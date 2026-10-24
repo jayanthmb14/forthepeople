@@ -13,6 +13,7 @@ reviewed and pushed; see "Manual actions" at the bottom of this entry.
 ### Fixed — failing scheduled jobs (branch `fix/jobs-2026-10`, 2026-10-24)
 
 - Petrol/diesel (`scrape-fuel`): BPCL replaced its Delhi price build-up sheets on 30 Sep 2026 with "Microsoft: Print To PDF" files whose text is glyph numbers (Type0 / Identity-H fonts), so `parseBpclBuildUp` found nothing and the job wrote nothing ("BPCL petrol/diesel price build-up could not be read"). `src/scraper/lib/pdf-text.ts` now reads such fonts through their `/ToUnicode` map (Page → Resources → Font), the BPCL URLs use the lower-case file names the old names redirect to, and the job's error now says why a sheet could not be read. Fixture tests use the real 24 Oct content streams. Dry run against the live sources: PPAC and both BPCL sheets read, double-check passes.
+- MGNREGA (`scrape-mgnrega`): `At_a_glance.aspx` answers 502 for minutes at a time (21 Oct run died at its first request after one 2 s retry). `fetchSource` / `fetchSourceBytes` take `retries` + `retryDelayMs` with an exponential backoff (never past the run's deadline); the NREGA session uses 3 retries at 5 s / 10 s / 20 s, and a portal that stays down ends the run with "last saved figures kept" and writes nothing, so every district keeps its last good snapshot and "As on" date.
 
 ### Added — support nudge + support page refresh (branch `v57/support`, 2026-09-28)
 

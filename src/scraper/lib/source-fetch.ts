@@ -10,7 +10,10 @@
 //
 //   • every call has a hard timeout (AbortSignal.timeout);
 //   • one retry, after a short pause, on a network error or a
-//     500 / 502 / 503 / 504 (government portals blip);
+//     500 / 502 / 503 / 504 (government portals blip); a caller that needs
+//     more (NREGA's At_a_glance.aspx answers 502 for minutes at a time) asks
+//     for `retries` and `retryDelayMs` and gets an exponential backoff
+//     (delay, 2 × delay, 4 × delay, …), never past its `deadlineMs`;
 //   • at most one request every `minGapMs` (default 2.5 s) per host,
 //     as CLAUDE.md asks ("one request every 2–3 s per source domain");
 //   • never throws: the caller gets { ok:false, error } and writes
@@ -25,8 +28,10 @@ export interface SourceFetchOptions {
   body?: string;
   /** Per-attempt timeout. */
   timeoutMs?: number;
-  /** Retries on network errors and 502/503/504. Default 1. */
+  /** Retries on network errors and 500/502/503/504. Default 1. */
   retries?: number;
+  /** Pause before the first retry; it doubles for each further one. Default 2,000 ms. */
+  retryDelayMs?: number;
   /** Minimum gap between two requests to the same host. Default 2,500 ms. */
   minGapMs?: number;
   /** Stop (without trying) when Date.now() is past this. */
@@ -55,6 +60,11 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // 500 too: the NIC portals (GePNIC, NREGA) return a stray 500 now and then.
 const RETRY_STATUS = new Set([500, 502, 503, 504]);
 
+/** Pause before retry number `attempt` (1 = the first retry): delay, 2×, 4×, … capped at 60 s. */
+export function retryPause(attempt: number, baseMs = 2_000): number {
+  return Math.min(60_000, baseMs * 2 ** Math.max(0, attempt - 1));
+}
+
 /**
  * Wait until `minGapMs` after the previous request to this host. The slot is
  * reserved before sleeping, so callers that start together queue up one gap
@@ -70,7 +80,7 @@ async function waitForHost(host: string, minGapMs: number): Promise<void> {
 
 /** Fetch a URL politely. Never throws. */
 export async function fetchSource(url: string, opts: SourceFetchOptions = {}): Promise<SourceFetchResult> {
-  const { method = "GET", headers = {}, body, timeoutMs = 20_000, retries = 1, minGapMs = 2_500, deadlineMs, redirect = "follow" } = opts;
+  const { method = "GET", headers = {}, body, timeoutMs = 20_000, retries = 1, retryDelayMs = 2_000, minGapMs = 2_500, deadlineMs, redirect = "follow" } = opts;
   const host = new URL(url).host;
   const started = Date.now();
   let lastError = "";
@@ -80,7 +90,12 @@ export async function fetchSource(url: string, opts: SourceFetchOptions = {}): P
     if (deadlineMs !== undefined && Date.now() > deadlineMs) {
       return { ok: false, status: lastStatus, text: "", ms: Date.now() - started, error: lastError || "time budget used up", cookies: [] };
     }
-    if (attempt > 0) await sleep(2_000);
+    if (attempt > 0) {
+      const pause = retryPause(attempt, retryDelayMs);
+      // Never sleep past the caller's time budget.
+      if (deadlineMs !== undefined && Date.now() + pause > deadlineMs) break;
+      await sleep(pause);
+    }
     await waitForHost(host, minGapMs);
     try {
       const res = await fetch(url, {
@@ -129,7 +144,7 @@ export async function fetchSourceBytes(
   url: string,
   opts: Omit<SourceFetchOptions, "method" | "body"> & { maxBytes?: number } = {},
 ): Promise<SourceBytesResult> {
-  const { headers = {}, timeoutMs = 30_000, retries = 1, minGapMs = 2_500, deadlineMs, maxBytes = 8 * 1024 * 1024 } = opts;
+  const { headers = {}, timeoutMs = 30_000, retries = 1, retryDelayMs = 2_000, minGapMs = 2_500, deadlineMs, maxBytes = 8 * 1024 * 1024 } = opts;
   const host = new URL(url).host;
   const started = Date.now();
   let lastError = "";
@@ -140,7 +155,11 @@ export async function fetchSourceBytes(
     if (deadlineMs !== undefined && Date.now() > deadlineMs) {
       return { ok: false, status: lastStatus, bytes: empty, contentType: "", ms: Date.now() - started, error: lastError || "time budget used up" };
     }
-    if (attempt > 0) await sleep(2_000);
+    if (attempt > 0) {
+      const pause = retryPause(attempt, retryDelayMs);
+      if (deadlineMs !== undefined && Date.now() + pause > deadlineMs) break;
+      await sleep(pause);
+    }
     await waitForHost(host, minGapMs);
     try {
       const res = await fetch(url, {

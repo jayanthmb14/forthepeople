@@ -8,7 +8,7 @@
 // the redirect mode passed through (the exams collector must not follow
 // upsc.gov.in's redirect to its home page). Global fetch is mocked.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchSource } from "@/scraper/lib/source-fetch";
+import { fetchSource, retryPause } from "@/scraper/lib/source-fetch";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -70,5 +70,61 @@ describe("fetchSource redirect mode", () => {
     expect(res.ok).toBe(false);
     expect(res.error).toBe("HTTP 301");
     expect(calls).toHaveLength(1);
+  });
+});
+
+describe("fetchSource retry with backoff", () => {
+  /** A fetch that answers the given statuses in turn, then the last one for ever. */
+  function stubSequence(statuses: number[]) {
+    const calls: number[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        calls.push(Date.now());
+        return new Response("body", { status: statuses[Math.min(calls.length - 1, statuses.length - 1)] });
+      }),
+    );
+    return calls;
+  }
+
+  it("doubles the pause for each retry and caps it", () => {
+    expect([1, 2, 3, 4].map((a) => retryPause(a, 5_000))).toEqual([5_000, 10_000, 20_000, 40_000]);
+    expect(retryPause(1)).toBe(2_000);
+    expect(retryPause(9, 5_000)).toBe(60_000);
+  });
+
+  it("retries a 502 and succeeds when the portal comes back (At_a_glance.aspx)", async () => {
+    const calls = stubSequence([502, 502, 200]);
+    const res = await fetchSource("https://retry1.example.gov.in/At_a_glance.aspx", { minGapMs: 0, retries: 3, retryDelayMs: 10 });
+    expect(res.ok).toBe(true);
+    expect(calls).toHaveLength(3);
+    // 10 ms, then 20 ms between the attempts.
+    expect(calls[2] - calls[1]).toBeGreaterThanOrEqual(15);
+  });
+
+  it("gives up after the retries it was given and reports the status", async () => {
+    const calls = stubSequence([502]);
+    const res = await fetchSource("https://retry2.example.gov.in/", { minGapMs: 0, retries: 2, retryDelayMs: 5 });
+    expect(res.ok).toBe(false);
+    expect(res.error).toBe("HTTP 502");
+    expect(calls).toHaveLength(3);
+  });
+
+  it("does not retry a 404, and keeps the default of one retry", async () => {
+    const c404 = stubSequence([404]);
+    await fetchSource("https://retry3.example.gov.in/", { minGapMs: 0, retries: 3, retryDelayMs: 5 });
+    expect(c404).toHaveLength(1);
+    const c502 = stubSequence([502]);
+    await fetchSource("https://retry4.example.gov.in/", { minGapMs: 0, retryDelayMs: 5 });
+    expect(c502).toHaveLength(2);
+  });
+
+  it("never sleeps past the run's time budget", async () => {
+    const calls = stubSequence([502]);
+    const t0 = Date.now();
+    const res = await fetchSource("https://retry5.example.gov.in/", { minGapMs: 0, retries: 3, retryDelayMs: 60_000, deadlineMs: Date.now() + 500 });
+    expect(res.ok).toBe(false);
+    expect(calls).toHaveLength(1);
+    expect(Date.now() - t0).toBeLessThan(2_000);
   });
 });
