@@ -31,9 +31,11 @@ import {
   parseTnpscNotificationLines,
   parseTnpscRoot,
   titleCaseOfficial,
+  tnpscDisplayName,
   tnpscShortName,
 } from "@/scraper/lib/exam-feeds";
 import { officialExamStatus } from "@/scraper/lib/exam-sources";
+import { sameExam } from "@/lib/dedupe/keys";
 
 const fx = (name: string) => readFileSync(`tests/fixtures/exams/${name}`, "utf8");
 const lines = (name: string) => fx(name).split("\n").filter(Boolean);
@@ -81,9 +83,17 @@ describe("TNPSC", () => {
     expect(tnpscShortName("COMBINED CIVIL SERVICES EXAMINATION-I (GROUP-I SERVICES)", 2026)).toBe("TNPSC Group I 2026");
   });
 
+  it("drops the repeated numeral after 'Examination' so the exam key can match the stored row", () => {
+    expect(tnpscDisplayName("COMBINED CIVIL SERVICES EXAMINATION-IV (GROUP-IV SERVICES)")).toBe("COMBINED CIVIL SERVICES EXAMINATION (GROUP-IV SERVICES)");
+    expect(tnpscDisplayName("COMBINED TECHNICAL SERVICES EXAMINATION (DIPLOMA / ITI LEVEL)")).toBe("COMBINED TECHNICAL SERVICES EXAMINATION (DIPLOMA / ITI LEVEL)");
+    const e = parseTnpscAnnouncements(fx("tnpsc-home-2026-10-24.html"), NOW).find((x) => x.shortName === "TNPSC Group IV 2026")!;
+    // The seed row "TNPSC Group IV (Combined Civil Services IV) 2026" and this exam answer to the same key.
+    expect(sameExam({ title: "TNPSC Group IV (Combined Civil Services IV) 2026", shortName: null, organizingBody: null }, { title: e.title, shortName: e.shortName, organizingBody: e.body })).toBe(true);
+  });
+
   it("reads Group II/IIA: notification 11 Aug, prelims 1 Nov, hall ticket out", () => {
     const e = byShort("TNPSC Group II & IIA 2026");
-    expect(e?.title).toBe("Combined Civil Services Examination-II (Group-II and IIA Services)");
+    expect(e?.title).toBe("Combined Civil Services Examination (Group-II and IIA Services) 2026");
     expect(day(e?.notificationDate ?? null)).toBe("2026-08-11");
     expect(day(e?.examDate ?? null)).toBe("2026-11-01");
     expect(e?.admitCardOut).toBe(true);

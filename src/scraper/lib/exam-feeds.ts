@@ -170,6 +170,14 @@ export function tnpscShortName(name: string, year: number): string {
   return `TNPSC ${titleCaseOfficial(name)} ${year}`;
 }
 
+/**
+ * "COMBINED CIVIL SERVICES EXAMINATION-IV (GROUP-IV SERVICES)" → "… EXAMINATION (GROUP-IV SERVICES)": the numeral
+ * after "Examination" repeats the group's, and left in it keeps the exam key from matching the stored row.
+ */
+export function tnpscDisplayName(name: string): string {
+  return clean(name.replace(/(EXAMINATION)\s*-?\s*[IVX]+(?=\s*\(\s*GROUP)/i, "$1"));
+}
+
 interface TnpscItem {
   name: string;
   notificationNo: string;
@@ -225,7 +233,8 @@ export function parseTnpscAnnouncements(html: string, now: Date): OfficialExam[]
 
   const byNo = new Map<string, OfficialExam>();
   for (const it of items) {
-    const title = titleCaseOfficial(it.name);
+    // The year goes in the title: TNPSC's names carry none, and the exam key needs it to match the stored row.
+    const title = `${titleCaseOfficial(tnpscDisplayName(it.name))} ${it.year}`;
     const exam = blank("TNPSC", "Tamil Nadu Public Service Commission", title, tnpscShortName(it.name, it.year), it.url);
     exam.level = "state";
     exam.stateSlug = "tamil-nadu";

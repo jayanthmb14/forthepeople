@@ -10,12 +10,16 @@
 // Run state: Redis "ftp:cron:update-exams"
 //
 // Passes:
-//   0) Official sources (Sept 2026 v5): UPSC's active-exams pages and
-//      SSC's live-exams feed create/update national exams with their
-//      official dates, notice PDF and page link, and set lastVerifiedAt.
-//      See src/scraper/jobs/exams.ts.
-//   A) Auto-advance status based on calendar dates (no AI, just logic).
-//      "Applications open" needs a published closing date.
+//   0) Official sources (Sept 2026 v5, Oct 2026: seven sources): UPSC,
+//      SSC, TNPSC, NTA, DSSSB, KPSC, KEA create/update national and state
+//      exams with their official dates, notice PDF and page link, and set
+//      lastVerifiedAt. Each source is independent: one that fails, or that
+//      blocks automated access (UPSC's Akamai 403), is reported and the
+//      others still run. See src/scraper/jobs/exams.ts.
+//   A) Auto-advance status based on calendar dates (no AI, just logic),
+//      only for rows that have an official link: dates nobody can source
+//      (old seed rows) must not drive a status. "Applications open" needs
+//      a published closing date.
 //   B) Mark exams whose lastVerifiedAt is >30 days old as
 //      needsVerification=true so the UI shows an "unverified" hint.
 //   C) An exam that claims "open" without a published closing date is
@@ -29,6 +33,7 @@ import { prisma } from "@/lib/db";
 import { verifyCron, cronStarted, cronFinished } from "@/lib/cron-auth";
 import { collectOfficialExams } from "@/scraper/jobs/exams";
 import { examStatusRank } from "@/lib/dedupe/keys";
+import { isOfficialUrl } from "@/components/community/examTimeline";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -103,11 +108,18 @@ export async function GET(req: Request) {
         admitCardDate: true,
         examDate: true,
         resultDate: true,
+        notificationUrl: true,
+        sourceUrls: true,
       },
     });
     scanned = exams.length;
 
     for (const e of exams) {
+      const sourced =
+        // The notice or a recorded source page, not the body's home page (seed rows have that).
+        isOfficialUrl(e.notificationUrl) ||
+        (Array.isArray(e.sourceUrls) && e.sourceUrls.some((u) => typeof u === "string" && isOfficialUrl(u)));
+      if (!sourced) continue;
       const nextStatus = computeStatusFromDates(e);
       if (nextStatus) {
         await prisma.governmentExam.update({
@@ -140,9 +152,10 @@ export async function GET(req: Request) {
     });
     unverified = unconfirmed.count;
 
-    const failedSources = official.sources.filter((s) => !s.ok);
+    // "partial" only for a source that really failed. A publisher that blocks
+    // automated access (UPSC) is reported in the response, not as an error.
+    const failedSources = official.sources.filter((s) => !s.ok && !s.blocked);
     await cronFinished(CRON_NAME, startedAt, {
-      // A failed official source still leaves passes A–C done → "partial".
       status: failedSources.length > 0 ? "partial" : "ok",
       count: official.recordsNew,
       updated: official.recordsUpdated + statusAdvanced + flaggedStale + unverified,
