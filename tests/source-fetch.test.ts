@@ -72,3 +72,32 @@ describe("fetchSource redirect mode", () => {
     expect(calls).toHaveLength(1);
   });
 });
+
+describe("fetchSource retries and error text", () => {
+  it("retries a network error after retryDelayMs (growing per retry) and names the cause", async () => {
+    const calls: number[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        calls.push(Date.now());
+        throw Object.assign(new TypeError("fetch failed"), { cause: { code: "ECONNRESET" } });
+      }),
+    );
+    const res = await fetchSource("https://retry.example.gov.in/x", { minGapMs: 0, retries: 2, retryDelayMs: 40 });
+    expect(res.ok).toBe(false);
+    expect(res.error).toBe("fetch failed (ECONNRESET)");
+    expect(calls).toHaveLength(3);
+    expect(calls[1] - calls[0]).toBeGreaterThanOrEqual(35); // 1 x 40 ms
+    expect(calls[2] - calls[1]).toBeGreaterThanOrEqual(75); // 2 x 40 ms
+  });
+
+  it("does not start another attempt past the deadline", async () => {
+    const f = vi.fn(async () => {
+      throw new TypeError("fetch failed");
+    });
+    vi.stubGlobal("fetch", f);
+    const res = await fetchSource("https://late.example.gov.in/x", { minGapMs: 0, retries: 3, retryDelayMs: 50, deadlineMs: Date.now() + 20 });
+    expect(res.ok).toBe(false);
+    expect(f.mock.calls.length).toBeLessThan(4);
+  });
+});

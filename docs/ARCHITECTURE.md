@@ -132,9 +132,15 @@ old Docker files are archived in `docs/archive/docker/`.
    failure a job writes **nothing** and returns a failed status; it never
    estimates.
    - The v5.1 portal collectors are `courts-njdg.ts`, `jjm-dashboard.ts`,
-     `udise-schools.ts`, `mgnrega-glance.ts` and `gepnic-tenders.ts`. Their
+     `udise-schools.ts`, `mgnrega-glance.ts`, `gepnic-tenders.ts` and
+     `institution-tenders.ts`. Their
      parsers and checks are in `src/scraper/lib/` (`jjm.ts`, `udise.ts`,
-     `nrega.ts`, `gepnic.ts`) and `src/lib/courts/`. Each one cross-checks the
+     `nrega.ts`, `gepnic.ts`, `gepnic-central.ts`, `institution-tenders.ts`)
+     and `src/lib/courts/`. The tender collectors write through a sink
+     (`tender-sink.ts`: dry run; `jobs/tender-sink-db.ts`: Tender rows, one
+     `TenderScraperRun` row per portal, a Redis "not ours" list); the portals,
+     central-body rules and PIN ranges are data in
+     `src/lib/constants/tender-portals.ts`. Each one cross-checks the
      source against itself (totals add up, two endpoints agree) before it
      writes anything.
    - `src/scraper/lib/collector-registry.ts` (`PORTAL_COLLECTORS`) lists them

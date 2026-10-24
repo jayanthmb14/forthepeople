@@ -77,7 +77,14 @@ export type CentralPortalKey = "etenders" | "cppp" | "defproc" | "bel";
 export const CENTRAL_PORTALS: Record<CentralPortalKey, GepnicPortal> = {
   etenders: { host: "etenders.gov.in", app: "https://etenders.gov.in/eprocure/app", code: "ETENDERS", name: "Central PSU e-Tenders (etenders.gov.in)" },
   cppp: { host: "eprocure.gov.in", app: "https://eprocure.gov.in/eprocure/app", code: "CPPP", name: "Central Public Procurement Portal (eprocure.gov.in)" },
-  defproc: { host: "defproc.gov.in", app: "https://defproc.gov.in/nicgep/app", code: "DEFPROC", name: "Defence e-Procurement (defproc.gov.in)" },
+  // The Military Engineer Services page is ~9 MB and takes 35-60 s to send: it gets a long timeout.
+  defproc: {
+    host: "defproc.gov.in",
+    app: "https://defproc.gov.in/nicgep/app",
+    code: "DEFPROC",
+    name: "Defence e-Procurement (defproc.gov.in)",
+    tuning: { orgTimeoutMs: 150_000, retries: 1, retryDelayMs: 5_000 },
+  },
   bel: { host: "eprocurebel.co.in", app: "https://eprocurebel.co.in/nicgep/app", code: "BEL_NIC", name: "BEL / BEML / shipyards e-Procurement (eprocurebel.co.in)" },
 };
 

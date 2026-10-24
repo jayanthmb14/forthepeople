@@ -70,6 +70,15 @@ async function waitForHost(host: string, minGapMs: number): Promise<void> {
   if (at > now) await sleep(at - now);
 }
 
+/** "fetch failed" says nothing; add the network error code behind it (ECONNRESET, ENOTFOUND, …). */
+function describeFetchError(err: unknown, timeoutMs: number): string {
+  if (!(err instanceof Error)) return String(err);
+  if (err.name === "TimeoutError") return `timeout after ${timeoutMs} ms`;
+  const cause = (err as { cause?: { code?: string; message?: string } }).cause;
+  const detail = cause?.code ?? cause?.message;
+  return detail ? `${err.message} (${detail})` : err.message;
+}
+
 /** Fetch a URL politely. Never throws. */
 export async function fetchSource(url: string, opts: SourceFetchOptions = {}): Promise<SourceFetchResult> {
   const { method = "GET", headers = {}, body, timeoutMs = 20_000, retries = 1, retryDelayMs = 2_000, minGapMs = 2_500, deadlineMs, redirect = "follow" } = opts;
@@ -106,7 +115,7 @@ export async function fetchSource(url: string, opts: SourceFetchOptions = {}): P
       lastError = `HTTP ${res.status}`;
       if (!RETRY_STATUS.has(res.status)) break;
     } catch (err) {
-      lastError = err instanceof Error ? (err.name === "TimeoutError" ? `timeout after ${timeoutMs} ms` : err.message) : String(err);
+      lastError = describeFetchError(err, timeoutMs);
     }
   }
   return { ok: false, status: lastStatus, text: "", ms: Date.now() - started, error: lastError, cookies: [] };
@@ -165,7 +174,7 @@ export async function fetchSourceBytes(
       lastError = `HTTP ${res.status}`;
       if (!RETRY_STATUS.has(res.status)) break;
     } catch (err) {
-      lastError = err instanceof Error ? (err.name === "TimeoutError" ? `timeout after ${timeoutMs} ms` : err.message) : String(err);
+      lastError = describeFetchError(err, timeoutMs);
     }
   }
   return { ok: false, status: lastStatus, bytes: empty, contentType: "", ms: Date.now() - started, error: lastError };
