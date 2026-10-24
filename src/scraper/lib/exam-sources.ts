@@ -32,7 +32,8 @@ export const SSC_HOME = "https://ssc.gov.in";
 export const SSC_LIVE_EXAMS_URL = `${SSC_HOME}/api/admin/5.1/liveExams`;
 
 export interface OfficialExam {
-  body: "UPSC" | "SSC";
+  /** The commission or agency that published it: "UPSC", "SSC", "TNPSC", "NTA", "KEA" … */
+  body: string;
   department: string;
   title: string;
   /** Stable identity used for upserts: "<BODY> <official title>". */
@@ -53,6 +54,16 @@ export interface OfficialExam {
   resultOut: boolean;
   ageLimit: string | null;
   applicationFee: string | null;
+  /** "national" (default) or "state": where the exam is listed. */
+  level?: "national" | "state";
+  /** State.slug of a state exam ("karnataka", "tamil-nadu"). */
+  stateSlug?: string;
+  /** CENTRAL | STATE_PSC | TEACHING | OTHER … (default CENTRAL). */
+  category?: string;
+  /** The source says the admit card / hall ticket can be downloaded now (it gives no date for that). */
+  admitCardOut?: boolean;
+  /** Vacancies, only when the source's own notice states one total. */
+  vacancies?: number | null;
 }
 
 const clean = (s: string) => s.replace(/\s+/g, " ").trim();
@@ -223,14 +234,26 @@ export function officialExamStatus(e: OfficialExam, nowMs: number): string | nul
   const closes = t(e.endDate);
   const exam = t(e.examDate);
   const admit = t(e.admitCardDate);
+  const admitReached = e.admitCardOut === true || (admit !== null && admit <= nowMs);
 
   if (e.resultOut) return "RESULT_OUT";
   if (e.examHeld || (exam !== null && exam <= nowMs)) return "RESULT_PENDING";
   if (opens !== null && closes !== null && opens <= nowMs && nowMs <= closes) return "APPLICATIONS_OPEN";
-  if (admit !== null && admit <= nowMs) return "ADMIT_CARD_OUT";
+  if (admitReached) return "ADMIT_CARD_OUT";
   if (closes !== null && closes < nowMs) return exam !== null ? "EXAM_SCHEDULED" : "APPLICATIONS_CLOSED";
   if (opens !== null || e.notificationUrl) return "NOTIFICATION_OUT";
   return null;
+}
+
+/**
+ * Did the publisher refuse us on purpose (bot protection), as opposed to a
+ * blip or a moved page? A 401/403/429 whose body is a block page ("Access
+ * Denied", a CAPTCHA) is "blocked": we do not retry it, do not work around
+ * it, and do not call the run failed because of it.
+ */
+export function isBlockedResponse(status: number, body: string): boolean {
+  if (status === 401 || status === 403 || status === 429) return true;
+  return status === 406 && /access denied|request unsuccessful|captcha|not a robot|are you human/i.test(body);
 }
 
 /** Skip exams whose newest year in the title is older than last year. */
