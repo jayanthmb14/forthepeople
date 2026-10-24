@@ -10,6 +10,10 @@ Branch `audit-fixes-2026-09`, five parallel work-streams merged from one end-to-
 production site (prod = `38df958`, deployed 2026-06-11). Nothing here is deployed until it is
 reviewed and pushed; see "Manual actions" at the bottom of this entry.
 
+### Fixed — failing scheduled jobs (branch `fix/jobs-2026-10`, 2026-10-24)
+
+- Petrol/diesel (`scrape-fuel`): BPCL replaced its Delhi price build-up sheets on 30 Sep 2026 with "Microsoft: Print To PDF" files whose text is glyph numbers (Type0 / Identity-H fonts), so `parseBpclBuildUp` found nothing and the job wrote nothing ("BPCL petrol/diesel price build-up could not be read"). `src/scraper/lib/pdf-text.ts` now reads such fonts through their `/ToUnicode` map (Page → Resources → Font), the BPCL URLs use the lower-case file names the old names redirect to, and the job's error now says why a sheet could not be read. Fixture tests use the real 24 Oct content streams. Dry run against the live sources: PPAC and both BPCL sheets read, double-check passes.
+
 ### Added — support nudge + support page refresh (branch `v57/support`, 2026-09-28)
 
 - A small, non-modal "Sorry to interrupt" card asks for support once, after 90 s of active (visible-tab) time across pages: never on /support, admin, contribute or payment pages, never after a verified payment on that browser, never in the first 20 s of a visit, never while another dialog or the first-visit tour is up, at most once per session; closing snoozes 7 days, "Support the project" 30 days. Prices come from `TIER_CONFIG`; en/hi/kn strings; rules unit-tested (`tests/support-nudge.test.ts`); dev-only `?nudge=1`. `/support` moved to White Calm: white bordered cards, two light bands (plans, supporters), hover lift, selected-plan outline, checkout in its own card footer.
