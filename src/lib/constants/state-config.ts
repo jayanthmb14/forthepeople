@@ -8,7 +8,7 @@
 // SINGLE SOURCE OF TRUTH — Per-State Configuration
 // When adding a new state, ONLY add a new entry here.
 // ═══════════════════════════════════════════════════════════
-import { tenderPortalFor } from "./tender-portals";
+import { tenderPortalFor, tenderSourcesFor } from "./tender-portals";
 
 export interface StateConfig {
   slug: string;
@@ -453,7 +453,10 @@ const SOURCE_LINKS: Record<string, string> = {
 // run. Update this when vercel.json changes.
 export function getModuleSources(moduleName: string, stateSlug: string, districtSlug?: string): ModuleSourceInfo {
   const config = getStateConfig(stateSlug, districtSlug);
+  // Tenders: the portals and pages that actually give this district its rows (state portal, central portals, institution pages).
+  const tenderSources = districtSlug ? tenderSourcesFor(stateSlug, districtSlug) : [];
   const tenderPortal = tenderPortalFor(stateSlug);
+  const tenderHosts = districtSlug ? tenderSources.map((x) => x.host) : tenderPortal ? [tenderPortal.host] : [];
   const map: Record<string, ModuleSourceInfo> = {
     // Sept 2026 audit: readings come from OpenWeatherMap and the forecast
     // (and its cross-check) from Open-Meteo (src/scraper/jobs/weather.ts,
@@ -521,7 +524,7 @@ export function getModuleSources(moduleName: string, stateSlug: string, district
     // is its host); states without one have no tender collector, so no source
     // is named (Sept 2026: the list named six portals none of which supplied
     // a row).
-    tenders:           { sources: tenderPortal ? [tenderPortal.host] : [], frequency: "When the source publishes" },
+    tenders:           { sources: tenderHosts, frequency: "When the source publishes" },
   };
   const info = map[moduleName] ?? { sources: ["Government public data portals"], frequency: "Periodic" };
   const links: Record<string, string> = {};
@@ -530,6 +533,7 @@ export function getModuleSources(moduleName: string, stateSlug: string, district
   if (config?.discomPortalUrl && info.sources.includes(config.discomFullName)) links[config.discomFullName] = config.discomPortalUrl;
   if (config?.stateTransportUrl && info.sources.includes(config.stateTransportFullName)) links[config.stateTransportFullName] = config.stateTransportUrl;
   if (tenderPortal && info.sources.includes(tenderPortal.host)) links[tenderPortal.host] = tenderPortal.app;
+  for (const x of tenderSources) if (info.sources.includes(x.host)) links[x.host] = x.url;
   return Object.keys(links).length ? { ...info, links } : info;
 }
 

@@ -52,11 +52,13 @@ import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import MoneyToolbar from "@/components/money/MoneyToolbar";
 import TenderDisclaimer from "@/components/tenders/TenderDisclaimer";
 import TenderLockedState from "@/components/tenders/TenderLockedState";
+import TenderSources from "@/components/tenders/TenderSources";
 import { ShareDonut, TopBarList, type DonutSlice } from "@/components/money/visuals";
 import { useMoney } from "@/components/money/useMoney";
 import { TenderSheet, TenderTapCard } from "@/components/money/TenderSheet";
 import type { TenderListRow } from "@/components/money/tender-types";
-import { useDistrictName, useModuleText } from "@/i18n/client";
+import { useDistrictName, useModuleText, usePlaceText } from "@/i18n/client";
+import { tenderCoverageFor } from "@/lib/constants/tender-portals";
 
 interface AccessResponse {
   tendersActive: boolean;
@@ -115,6 +117,7 @@ export default function TendersPage({
   const t = useTranslations("page_tenders");
   const tm = useTranslations("page_money");
   const mt = useModuleText();
+  const place = usePlaceText();
   const m = useMoney();
   const [tab, setTab] = useState<Tab>("LIVE");
   const [valuePreset, setValuePreset] = useState(0);
@@ -349,8 +352,15 @@ export default function TendersPage({
             {!listQuery.isLoading && !listQuery.error && tenders.length === 0 && (
               <EmptyState
                 title={t("list.empty")}
-                // Honest cadence: no tender cron is scheduled, so we do not promise a refresh interval.
-                body={tab === "LIVE" ? t("list.emptyLive") : t("list.emptyOther")}
+                // Honest cadence: no refresh interval is promised. Where only central-government
+                // bodies are covered the empty state says so (no state or city tenders are read).
+                body={
+                  tab !== "LIVE"
+                    ? t("list.emptyOther")
+                    : tenderCoverageFor(stateSlug, districtSlug) === "central"
+                      ? t("sources.emptyCentral", { state: place.state(stateSlug, access.data?.stateName ?? "") })
+                      : t("list.emptyLive")
+                }
               />
             )}
             {tenders.length > 0 && (
@@ -380,6 +390,9 @@ export default function TendersPage({
             </nav>
           )}
         </Section>
+
+        {/* Where the list comes from, and what it does not cover. */}
+        <TenderSources stateSlug={stateSlug} stateName={place.state(stateSlug, access.data?.stateName ?? "")} districtSlug={districtSlug} districtName={districtName || access.data?.districtName || ""} />
 
         {/* 5. Charts: kind of work, who is buying, when they close. */}
         {hasCharts && (

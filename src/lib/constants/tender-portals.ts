@@ -315,6 +315,19 @@ export const DISTRICT_PINCODES: Record<string, { strict: [number, number][]; loo
   hyderabad: { strict: [], loose: [[500001, 500100]] },
 };
 
+/** The state each district with a central rule belongs to (so a district slug under the wrong state gets no source). */
+export const DISTRICT_STATE: Record<string, string> = {
+  "bengaluru-urban": "karnataka",
+  mysuru: "karnataka",
+  mandya: "karnataka",
+  pune: "maharashtra",
+  mumbai: "maharashtra",
+  chennai: "tamil-nadu",
+  kolkata: "west-bengal",
+  lucknow: "uttar-pradesh",
+  hyderabad: "telangana",
+};
+
 // ── Institution pages (a body's own notice page) ──
 
 export interface InstitutionSource {
@@ -367,12 +380,13 @@ export function tenderSourcesFor(stateSlug: string, districtSlug: string): Tende
   const out: TenderSourceInfo[] = [];
   const state = GEPNIC_PORTALS[stateSlug];
   if (state && (GEPNIC_ORGS[districtSlug]?.length ?? 0) > 0) out.push({ host: state.host, name: state.name, url: state.app, kind: "state" });
+  if (DISTRICT_STATE[districtSlug] !== undefined && DISTRICT_STATE[districtSlug] !== stateSlug) return out;
   const keys = new Set(CENTRAL_RULES.filter((r) => r.district === districtSlug).map((r) => r.portal));
   for (const key of Object.keys(CENTRAL_PORTALS) as CentralPortalKey[]) {
     if (keys.has(key)) out.push({ host: CENTRAL_PORTALS[key].host, name: CENTRAL_PORTALS[key].name, url: CENTRAL_PORTALS[key].app, kind: "central" });
   }
   for (const i of INSTITUTION_SOURCES) {
-    if (i.district === districtSlug) out.push({ host: i.host, name: i.name, url: i.pageUrl, kind: "institution" });
+    if (i.district === districtSlug && i.stateSlug === stateSlug) out.push({ host: i.host, name: i.name, url: i.pageUrl, kind: "institution" });
   }
   return out;
 }
