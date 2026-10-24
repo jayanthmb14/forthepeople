@@ -7,7 +7,7 @@
 //
 // What is official and what is not:
 //   - Official: the Census of India 2011 count of the district, and the
-//     Registrar General's (RGI) STATE projections for 1 March 2026
+//     Technical Group's STATE projections for 1 March 2026
 //     (Report of the Technical Group on Population Projections 2011–2036,
 //     National Commission on Population, Ministry of Health and Family
 //     Welfare; report dated November 2019, published July 2020).
@@ -93,14 +93,16 @@ export function projectDistrictPopulation(census2011: number | null | undefined,
 
 /**
  * Census 2027 timetable, from official sources only (checked 24 Oct 2026).
- *  - Population count (nationwide): February 2027, reference date 00:00 hours
- *    on 1 March 2027 (Government of India / PIB, Lok Sabha reply, Cabinet
- *    note of Dec 2025). Exact February days are NOT stated on an official
- *    page we could open, so none are shown.
+ *  - Reference date (nationwide): 00:00 hours on 1 March 2027 — Gazette
+ *    notification S.O. 2681(E) of 16 June 2025 (Registrar General).
+ *  - Population count (nationwide): February 2027 — Cabinet approval of the
+ *    scheme (PIB, 12 Dec 2025). Exact February days are NOT stated on an
+ *    official page we could open (only a Wikipedia line says 9–28 Feb), so
+ *    none are shown.
  *  - Goa, Uttar Pradesh, Punjab and non-snow-bound Uttarakhand were moved
- *    ahead (Registrar General's Gazette notification dated 5 Sept 2026,
- *    shown on censusindia.gov.in): door-to-door count 1 Dec 2026 – 4 Jan
- *    2027, self-enumeration 16–30 Nov 2026, revisional round 5–9 Jan 2027.
+ *    ahead — Gazette notification S.O. 4729(E) of 5 Sept 2026: door-to-door
+ *    count 1 Dec 2026 – 4 Jan 2027, self-enumeration 16–30 Nov 2026,
+ *    revisional round 5–9 Jan 2027, reference date 00:00 hours on 5 Jan 2027.
  */
 export type NextCensusPlan = "february2027" | "advanced";
 
@@ -111,9 +113,14 @@ export function nextCensusPlan(stateSlug: string): NextCensusPlan {
   return ADVANCED_STATES.has(stateSlug) ? "advanced" : "february2027";
 }
 
-export const NEXT_CENSUS_SOURCES = {
-  /** Census of India, "What's New" and the 5 Sept 2026 Gazette notification. */
-  official: { label: "censusindia.gov.in", href: "https://censusindia.gov.in" },
-  /** Press Information Bureau release on Census 2027. */
-  pib: { label: "PIB", href: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2255461&reg=1&lang=1" },
-} as const;
+/** Official pages behind each plan, shown as source links. */
+export const NEXT_CENSUS_SOURCES: Record<NextCensusPlan, Array<{ label: string; href: string }>> = {
+  february2027: [
+    { label: "Gazette notification, 16 June 2025", href: "https://censusindia.gov.in/nada/index.php/catalog/45572" },
+    { label: "Cabinet approval (PIB, 12 Dec 2025)", href: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2202983&reg=3&lang=1" },
+  ],
+  advanced: [
+    { label: "Gazette notification, 5 Sept 2026", href: "https://censusindia.gov.in/nada/index.php/catalog/47171" },
+    { label: "Census of India", href: "https://censusindia.gov.in" },
+  ],
+};
