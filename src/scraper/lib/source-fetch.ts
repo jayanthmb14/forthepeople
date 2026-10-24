@@ -27,6 +27,8 @@ export interface SourceFetchOptions {
   timeoutMs?: number;
   /** Retries on network errors and 502/503/504. Default 1. */
   retries?: number;
+  /** Pause before the first retry (it grows by this much for each further retry). Default 2,000 ms. */
+  retryDelayMs?: number;
   /** Minimum gap between two requests to the same host. Default 2,500 ms. */
   minGapMs?: number;
   /** Stop (without trying) when Date.now() is past this. */
@@ -70,7 +72,7 @@ async function waitForHost(host: string, minGapMs: number): Promise<void> {
 
 /** Fetch a URL politely. Never throws. */
 export async function fetchSource(url: string, opts: SourceFetchOptions = {}): Promise<SourceFetchResult> {
-  const { method = "GET", headers = {}, body, timeoutMs = 20_000, retries = 1, minGapMs = 2_500, deadlineMs, redirect = "follow" } = opts;
+  const { method = "GET", headers = {}, body, timeoutMs = 20_000, retries = 1, retryDelayMs = 2_000, minGapMs = 2_500, deadlineMs, redirect = "follow" } = opts;
   const host = new URL(url).host;
   const started = Date.now();
   let lastError = "";
@@ -80,7 +82,7 @@ export async function fetchSource(url: string, opts: SourceFetchOptions = {}): P
     if (deadlineMs !== undefined && Date.now() > deadlineMs) {
       return { ok: false, status: lastStatus, text: "", ms: Date.now() - started, error: lastError || "time budget used up", cookies: [] };
     }
-    if (attempt > 0) await sleep(2_000);
+    if (attempt > 0) await sleep(retryDelayMs * attempt);
     await waitForHost(host, minGapMs);
     try {
       const res = await fetch(url, {

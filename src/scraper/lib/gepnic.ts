@@ -37,14 +37,24 @@
 // ═══════════════════════════════════════════════════════════
 import * as cheerio from "cheerio";
 import { normName } from "./source-districts";
-import { GEPNIC_PORTALS, type GepnicPortal } from "@/lib/constants/tender-portals";
+import { CENTRAL_PORTALS, GEPNIC_PORTALS, type GepnicPortal } from "@/lib/constants/tender-portals";
 
 // The portal list and the followed bodies are plain data shared with the
 // source panels and the tender switch (src/lib/constants/tender-portals.ts).
-export { GEPNIC_ORGS, GEPNIC_PORTALS, type FollowedOrg, type GepnicPortal } from "@/lib/constants/tender-portals";
+export {
+  CENTRAL_PORTALS,
+  CENTRAL_RULES,
+  GEPNIC_ORGS,
+  GEPNIC_PORTALS,
+  type CentralRule,
+  type FollowedOrg,
+  type GepnicPortal,
+} from "@/lib/constants/tender-portals";
 
-/** Every GePNIC portal host (Tender.sourcePortal) we collect from. */
-export const GEPNIC_HOSTS: string[] = [...new Set(Object.values(GEPNIC_PORTALS).map((p) => p.host))];
+/** Every GePNIC portal host (Tender.sourcePortal) we collect from: the state portals and the central ones. */
+export const GEPNIC_HOSTS: string[] = [
+  ...new Set([...Object.values(GEPNIC_PORTALS), ...Object.values(CENTRAL_PORTALS)].map((p) => p.host)),
+];
 
 export const orgListUrl = (p: GepnicPortal) => `${p.app}?page=FrontEndTendersByOrganisation&service=page`;
 

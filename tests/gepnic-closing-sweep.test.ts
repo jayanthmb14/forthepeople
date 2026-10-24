@@ -16,13 +16,14 @@ vi.mock("@/lib/db", () => ({
 }));
 
 import { collectGepnicTenders } from "@/scraper/jobs/gepnic-tenders";
-import { GEPNIC_HOSTS, GEPNIC_PORTALS } from "@/scraper/lib/gepnic";
+import { CENTRAL_PORTALS, GEPNIC_HOSTS, GEPNIC_PORTALS } from "@/scraper/lib/gepnic";
 
 describe("GEPNIC_HOSTS", () => {
   it("lists every portal host once", () => {
-    const hosts = Object.values(GEPNIC_PORTALS).map((p) => p.host);
+    const hosts = [...Object.values(GEPNIC_PORTALS), ...Object.values(CENTRAL_PORTALS)].map((p) => p.host);
     expect([...GEPNIC_HOSTS].sort()).toEqual([...new Set(hosts)].sort());
     expect(GEPNIC_HOSTS).toContain("mahatenders.gov.in");
+    expect(GEPNIC_HOSTS).toContain("etenders.gov.in");
   });
 });
 
@@ -32,6 +33,7 @@ describe("collectGepnicTenders closing sweep", () => {
   it("closes past-deadline tenders on every portal even when no body was read", async () => {
     const before = Date.now();
     const out = await collectGepnicTenders(
+      // Mandya has no source of any kind: nothing is read, the sweep still runs.
       [{ id: "d1", slug: "mandya", name: "Mandya", stateSlug: "karnataka", stateName: "Karnataka" }],
       { deadlineMs: Date.now() + 60_000, log: () => {} },
     );
