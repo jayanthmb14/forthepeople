@@ -33,11 +33,11 @@ describe("collectGepnicTenders closing sweep", () => {
   it("closes past-deadline tenders on every portal even when no body was read", async () => {
     const before = Date.now();
     const out = await collectGepnicTenders(
-      // Mandya has no source of any kind: nothing is read, the sweep still runs.
-      [{ id: "d1", slug: "mandya", name: "Mandya", stateSlug: "karnataka", stateName: "Karnataka" }],
+      // Tumakuru has no source of any kind: nothing is read, the sweep still runs.
+      [{ id: "d1", slug: "tumakuru", name: "Tumakuru", stateSlug: "karnataka", stateName: "Karnataka" }],
       { deadlineMs: Date.now() + 60_000, log: () => {} },
     );
-    expect(out.notCovered).toEqual(["mandya"]);
+    expect(out.notCovered).toEqual(["tumakuru"]);
     expect(updateMany).toHaveBeenCalledTimes(1);
     const arg = updateMany.mock.calls[0][0] as {
       where: { sourcePortal: { in: string[] }; status: string; bidSubmissionEnd: { lt: Date } };

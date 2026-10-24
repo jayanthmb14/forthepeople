@@ -236,13 +236,14 @@ async function runPortal(
       );
       if (listedAll.length === 0 && link.count > 0) throw new Error(`${orgName}: list said ${link.count} tenders, page had none`);
 
-      // Each tender goes to the first followed unit whose chain pattern matches.
-      const assigned: Array<{ t: ListedTender; e: Entry }> = [];
+      // Every followed unit whose chain pattern matches is a candidate for the
+      // tender; its own page then says which district (if any) it belongs to.
+      const assigned: Array<{ t: ListedTender; es: Entry[] }> = [];
       for (const t of listedAll) {
-        const e = group.find((x) => unitMatches(x.org, t.orgChain));
-        if (!e) continue;
-        assigned.push({ t, e });
-        out.perDistrict[e.district.slug].listed++;
+        const es = group.filter((x) => unitMatches(x.org, t.orgChain));
+        if (es.length === 0) continue;
+        assigned.push({ t, es });
+        out.perDistrict[es[0].district.slug].listed++;
       }
 
       const ids = assigned.map((a) => a.t.tenderId);
@@ -261,11 +262,10 @@ async function runPortal(
       let done = 0;
       let failedInARow = 0;
       const newlyNotOurs: string[] = [];
-      for (const { t, e } of todo) {
+      for (const { t, es } of todo) {
         if (done >= share || detailsLeft <= 0 || Date.now() + 5_000 > opts.deadlineMs) break;
         done++;
         detailsLeft--;
-        const stats = out.perDistrict[e.district.slug];
         let html: string;
         try {
           html = await get(t.href, tune.detailTimeoutMs);
@@ -286,15 +286,19 @@ async function runPortal(
           opts.log(`${t.tenderId}: skipped (${problems.join("; ")})`);
           continue;
         }
-        const where = districtDecision(e.org, e.district.slug, d.pincode);
-        if (!where.ok) {
+        const decisions = es.map((x) => ({ e: x, where: districtDecision(x.org, x.district.slug, d.pincode) }));
+        const hit = decisions.find((x) => x.where.ok);
+        if (!hit) {
           out.skipped++;
           summary.skipped++;
-          stats.notOurs++;
+          out.perDistrict[es[0].district.slug].notOurs++;
           newlyNotOurs.push(t.tenderId);
-          opts.log(`${t.tenderId}: not ${e.district.slug} (${where.reason})`);
+          const why = decisions.map((x) => `${x.e.district.slug}: ${(x.where as { reason: string }).reason}`).join("; ");
+          opts.log(`${t.tenderId}: not ours (${why})`);
           continue;
         }
+        const e = hit.e;
+        const stats = out.perDistrict[e.district.slug];
         const res = await sink.write(await authorityFor(e), toTenderWrite(portal, e.district, d), now);
         if (res === "created") {
           out.created++;
@@ -309,7 +313,7 @@ async function runPortal(
       }
       if (newlyNotOurs.length > 0) await sink.reject(portal.host, newlyNotOurs);
       const pending = todo.length - done;
-      for (const { e } of todo.slice(done)) out.perDistrict[e.district.slug].pending++;
+      for (const { es } of todo.slice(done)) out.perDistrict[es[0].district.slug].pending++;
       out.pending += pending;
       if (pending > 0) {
         out.budgetExhausted = true;

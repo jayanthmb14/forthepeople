@@ -177,6 +177,8 @@ const DRDO = "Defence Research and Development Organisation";
 const DAE = "Department of Atomic Energy";
 const DARE = "Department of Agricultural Research and Education";
 const POSTS = "Department of Posts";
+const MORTH = "Ministry of Road Transport and Highways";
+const CWC = "Central Water Commission- DoWR RD and GR";
 
 export const CENTRAL_RULES: CentralRule[] = [
   // ── Mysuru ──
@@ -187,6 +189,13 @@ export const CENTRAL_RULES: CentralRule[] = [
   P("cppp", DRDO, "mysuru", "KA_DRDO_MYSURU", "DRDO - Mysuru", "CENTRAL_MINISTRY", "Mysore|Mysuru|DFRL"),
   P("cppp", POSTS, "mysuru", "KA_POSTS_MYSURU", "Department of Posts - Mysuru", "CENTRAL_MINISTRY", "Mysore|Mysuru"),
   P("defproc", MES, "mysuru", "KA_MES_MYSURU", "Military Engineer Services - Mysuru", "CENTRAL_MINISTRY", "MYSORE|MYSURU"),
+  P("cppp", MORTH, "mysuru", "KA_MORTH_MYSURU", "Ministry of Road Transport and Highways - works in Mysuru", "CENTRAL_MINISTRY", "RO Bangalore"),
+  P("etenders", "National Highways Authority of India", "mysuru", "KA_NHAI_MYSURU", "National Highways Authority of India - works in Mysuru", "PSU", "RO-Bangalore"),
+
+  // ── Mandya: no portal of its own is readable; these central bodies buy for works that sit there (decided by the tender's PIN code) ──
+  P("cppp", MORTH, "mandya", "KA_MORTH_MANDYA", "Ministry of Road Transport and Highways - works in Mandya", "CENTRAL_MINISTRY", "RO Bangalore"),
+  P("etenders", "National Highways Authority of India", "mandya", "KA_NHAI_MANDYA", "National Highways Authority of India - works in Mandya", "PSU", "RO-Bangalore"),
+  P("cppp", CWC, "mandya", "KA_CWC_MANDYA", "Central Water Commission - Cauvery Division (works in Mandya)", "CENTRAL_MINISTRY", "Cauvery Division"),
 
   // ── Bengaluru Urban ──
   U("etenders", "Bangalore Metro Rail Corporation Limited", "bengaluru-urban", "KA_BMRCL", "Bangalore Metro Rail Corporation Limited", "PARASTATAL"),
@@ -209,8 +218,9 @@ export const CENTRAL_RULES: CentralRule[] = [
   P("cppp", POSTS, "bengaluru-urban", "KA_POSTS_BENGALURU", "Department of Posts - Bengaluru", "CENTRAL_MINISTRY", "Bangalore|Bengaluru"),
   P("cppp", "DG,BSF,MHA", "bengaluru-urban", "KA_BSF_BENGALURU", "Border Security Force - Bengaluru", "CENTRAL_MINISTRY", "Bangalore"),
   P("cppp", "Geological Survey of India", "bengaluru-urban", "KA_GSI_BENGALURU", "Geological Survey of India - Bengaluru", "CENTRAL_MINISTRY", "Bangalore"),
-  P("cppp", "Central Water Commission- DoWR RD and GR", "bengaluru-urban", "KA_CWC_BENGALURU", "Central Water Commission - Bengaluru", "CENTRAL_MINISTRY", "Bangalore"),
-  P("cppp", "Ministry of Road Transport and Highways", "bengaluru-urban", "KA_MORTH_BENGALURU", "Ministry of Road Transport and Highways - Bengaluru region", "CENTRAL_MINISTRY", "NH Division-Bangalore"),
+  P("cppp", CWC, "bengaluru-urban", "KA_CWC_BENGALURU", "Central Water Commission - Bengaluru", "CENTRAL_MINISTRY", "Bangalore"),
+  P("cppp", MORTH, "bengaluru-urban", "KA_MORTH_BENGALURU", "Ministry of Road Transport and Highways - works in Bengaluru", "CENTRAL_MINISTRY", "RO Bangalore"),
+  P("etenders", "National Highways Authority of India", "bengaluru-urban", "KA_NHAI_BENGALURU", "National Highways Authority of India - works in Bengaluru", "PSU", "RO-Bangalore"),
   P("defproc", MES, "bengaluru-urban", "KA_MES_BENGALURU", "Military Engineer Services - Bengaluru", "CENTRAL_MINISTRY", "BANGALORE|BENGALURU|YELEHANKA|YELAHANKA"),
   P("defproc", "Indian Air Force", "bengaluru-urban", "KA_IAF_BENGALURU", "Indian Air Force - Bengaluru", "CENTRAL_MINISTRY", "BANGALORE"),
   P("defproc", "SITAR", "bengaluru-urban", "KA_SITAR_BENGALURU", "SITAR (DRDO) - Bengaluru", "CENTRAL_MINISTRY", "Bangalore"),
@@ -291,6 +301,12 @@ export const DISTRICT_PINCODES: Record<string, { strict: [number, number][]; loo
   "bengaluru-urban": { strict: [[560001, 560110]], loose: [[560001, 560110]] },
   // Mysuru city; the district's towns (Nanjangud 571301, Hunsur 571105) are left out on purpose.
   mysuru: { strict: [[570001, 570034]], loose: [[570001, 570034]] },
+  // Mandya: 571401-571438 (Mandya, Maddur, Malavalli, Nagamangala, K R Pete, Pandavapura, Srirangapatna) and the four codes in src/lib/constants/districts.ts above it
+  // (571441, 571443, 571448, 571453). 571439-571440 (Hanur, Kollegal) are Chamarajanagar's and are left out.
+  mandya: {
+    strict: [[571401, 571438], [571441, 571441], [571443, 571443], [571448, 571448], [571453, 571453]],
+    loose: [[571401, 571438], [571441, 571441], [571443, 571443], [571448, 571448], [571453, 571453]],
+  },
   pune: { strict: [[411001, 411062]], loose: [[410501, 412412]] },
   mumbai: { strict: [[400001, 400104]], loose: [[400001, 400104]] },
   chennai: { strict: [], loose: [[600001, 600130]] },

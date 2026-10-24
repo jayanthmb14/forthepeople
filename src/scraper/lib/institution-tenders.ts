@@ -62,11 +62,26 @@ function ist(y: number, mon: number, d: number, h = 0, min = 0): Date | null {
   return back.getUTCDate() === d && back.getUTCMonth() === mon ? date : null;
 }
 
-/** "25.09.2026 at 1830 Hrs" / "12.10.2026 till 1500 Hrs" / "25.09.2026" → Date; "-" or other → null. */
+/**
+ * The first date in a line, with its time when there is one, as Indian time:
+ * "25.09.2026 at 1830 Hrs", "17-11-2026 1500 Hrs", "24.10.2026 till 05:00 PM",
+ * "25.09.2026" (midnight). A line with no date → null ("-").
+ */
 export function parseDotDate(s: string | null | undefined): Date | null {
-  const m = /(\d{1,2})[./-](\d{1,2})[./-](\d{4})(?:\s*(?:at|till)\s*(\d{2})(\d{2})\s*Hrs)?/i.exec(s ?? "");
+  const m = /(\d{1,2})[./-](\d{1,2})[./-](\d{4})(?:\D{0,12}?(?:(\d{2})(\d{2})\s*Hrs|(\d{1,2}):(\d{2})\s*(AM|PM)))?/i.exec(s ?? "");
   if (!m) return null;
-  return ist(Number(m[3]), Number(m[2]) - 1, Number(m[1]), m[4] ? Number(m[4]) : 0, m[5] ? Number(m[5]) : 0);
+  let h = 0;
+  let min = 0;
+  if (m[4]) {
+    h = Number(m[4]);
+    min = Number(m[5]);
+  } else if (m[6]) {
+    const h12 = Number(m[6]);
+    if (h12 < 1 || h12 > 12) return null;
+    h = (h12 % 12) + (m[8].toUpperCase() === "PM" ? 12 : 0);
+    min = Number(m[7]);
+  }
+  return ist(Number(m[3]), Number(m[2]) - 1, Number(m[1]), h, min);
 }
 
 /** "07 Oct 2026" → midnight IST; null when malformed. `endOfDay` gives 23:59 IST instead. */
@@ -96,7 +111,12 @@ const absolute = (href: string | undefined, base: string): string | null => {
 
 // ── CFTRI ────────────────────────────────────────────────────
 
-/** The dates cell: struck-through (superseded) values are dropped; first "at" = start, first "till" = last date, "at" after "Technical bid opening" = opening. */
+/**
+ * The dates cell. Superseded (struck-through) values are dropped. Two layouts:
+ *   "25.09.2026 at 1830 Hrs / 12.10.2026 till 1500 Hrs / Technical bid opening / 13.10.2026 at 1500 Hrs"
+ *   "Last Date & Time of Submission of e-Bid: 17-11-2026 1500 Hrs / Bid opening online on 18-11-2026 1530 Hrs"
+ * and the older "13.10.2026 from 03:00 PM / 24.10.2026 till 05:00 PM / Technical Bid opening date / 26.10.2026 at 03:00 PM".
+ */
 export function parseCftriDates(cellHtml: string): { start: Date | null; end: Date | null; opening: Date | null } {
   const live = cellHtml.replace(/<s>[\s\S]*?<\/s>/gi, "");
   const lines = live
@@ -108,14 +128,16 @@ export function parseCftriDates(cellHtml: string): { start: Date | null; end: Da
   let opening: Date | null = null;
   let afterOpeningLabel = false;
   for (const l of lines) {
-    if (/technical bid opening|bid opening/i.test(l)) {
-      afterOpeningLabel = true;
-      continue;
-    }
-    if (/\btill\b/i.test(l) && !end) end = parseDotDate(l);
-    else if (/\bat\b/i.test(l)) {
-      if (afterOpeningLabel) opening = parseDotDate(l);
-      else if (!start && !end) start = parseDotDate(l);
+    const date = parseDotDate(l);
+    if (/bid opening|opening date/i.test(l) && !date) {
+      afterOpeningLabel = true; // a label; its date is on the next line
+    } else if (/bid opening|opening online/i.test(l)) {
+      opening = date;
+    } else if (/\btill\b|last date|submission of e-?bid/i.test(l)) {
+      if (!end) end = date;
+    } else if (date) {
+      if (afterOpeningLabel) opening = date;
+      else if (!start && !end) start = date;
     }
   }
   return { start, end, opening };
