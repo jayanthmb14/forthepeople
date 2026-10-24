@@ -34,6 +34,7 @@ import { selectProjectsNeedingAnalysis, generateInfraAnalysis } from "@/lib/infr
 import { translatePendingContent } from "@/lib/translation/job";
 import { verifyCron, cronStarted, cronFinished } from "@/lib/cron-auth";
 import { insightExpired, leadersNeedsRefresh } from "@/lib/insight-refresh";
+import { AI_KEY_REJECTED_MESSAGE } from "@/lib/ai-key";
 
 const INFRA_ANALYSIS_CAP_PER_RUN = 10;
 const CRON_NAME = "generate-insights";
@@ -59,6 +60,8 @@ export async function POST(req: NextRequest) {
   const insightsDeadline = startTime + INSIGHTS_BUDGET_MS;
   const results: { district: string; module: string; ok: boolean; error?: string }[] = [];
   const skipped = { fresh: 0, noChange: 0, emptyData: 0, notReached: 0 };
+  // Set when OpenRouter answers 401: no other model or district can work, so the run stops.
+  let keyRejected = false;
 
   try {
     // Get all active districts
@@ -146,6 +149,14 @@ export async function POST(req: NextRequest) {
         skipped.emptyData++;
         continue; // no AI call was made
       }
+      if (outcome.status === "key-rejected") {
+        // One 401 is enough: stop calling models, keep the previous insights
+        // (they expire out of sight on their own; see insight-age.ts).
+        keyRejected = true;
+        skipped.notReached = work.length - i;
+        console.error(`[generate-insights] ${AI_KEY_REJECTED_MESSAGE}`);
+        break;
+      }
       results.push({
         district: district.slug,
         module: config.module,
@@ -166,7 +177,7 @@ export async function POST(req: NextRequest) {
     let infraAnalysed = 0;
     let infraFailed = 0;
     try {
-      const pending = await selectProjectsNeedingAnalysis(INFRA_ANALYSIS_CAP_PER_RUN);
+      const pending = keyRejected ? [] : await selectProjectsNeedingAnalysis(INFRA_ANALYSIS_CAP_PER_RUN);
       for (const projectId of pending) {
         if (Date.now() - startTime > INFRA_BUDGET_MS) break;
         const out = await generateInfraAnalysis(projectId);
@@ -182,12 +193,19 @@ export async function POST(req: NextRequest) {
     // A run with nothing to do (all insights still fresh) is a success.
     const allFailed = results.length > 0 && succeeded === 0;
     const firstError = results.find((r) => r.error)?.error;
+    // A dead key is its own, clearer error (the admin alert was already sent
+    // once by callAI(), so no second "cron failed" email).
+    const runError = keyRejected
+      ? AI_KEY_REJECTED_MESSAGE
+      : allFailed
+        ? `${failed} insight(s) attempted, 0 succeeded. ${firstError ?? ""}`.trim()
+        : undefined;
     await cronFinished(CRON_NAME, startTime, {
-      status: allFailed ? "error" : "ok",
+      status: allFailed || keyRejected ? "error" : "ok",
       count: succeeded + infraAnalysed,
-      error: allFailed ? `${failed} insight(s) attempted, 0 succeeded. ${firstError ?? ""}`.trim() : undefined,
+      error: runError,
     });
-    if (allFailed) alertCronFailed(CRON_NAME, `${failed} insight(s) attempted, 0 succeeded. ${firstError ?? ""}`.trim()).catch(() => {});
+    if (allFailed && !keyRejected) alertCronFailed(CRON_NAME, `${failed} insight(s) attempted, 0 succeeded. ${firstError ?? ""}`.trim()).catch(() => {});
 
     // Translate the new insights once into every switched-on language
     // (stored; see src/lib/translation). Leftovers go to translate-content.
@@ -199,6 +217,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       ok: true,
+      aiKeyRejected: keyRejected,
       processed: results.length,
       succeeded,
       failed,
