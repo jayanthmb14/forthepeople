@@ -19,8 +19,9 @@
 //  Text: "page_population" namespace, `now.*` (en / hi / kn).
 "use client";
 
+import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { CalendarClock } from "lucide-react";
+import { CalendarClock, ChevronDown, ChevronRight } from "lucide-react";
 import { AsOfText, Card, Pill, SourcePill } from "@/components/district/ui";
 import { useFormat, usePlaceText } from "@/i18n/client";
 import {
@@ -51,6 +52,7 @@ export default function PopulationNow({
   const projection = census.year === 2011 ? projectDistrictPopulation(census.value, stateSlug) : null;
   const stateName = place.state(stateSlug);
   const plan = nextCensusPlan(stateSlug);
+  const [howOpen, setHowOpen] = useState(false);
 
   return (
     <Card padding={18} as="section" aria-label={t("now.title", { name: districtName })} style={{ marginBottom: 16 }}>
@@ -95,30 +97,52 @@ export default function PopulationNow({
       </div>
 
       {projection && (
-        <details style={{ marginTop: 12 }}>
-          <summary style={{ cursor: "pointer", minHeight: 32, display: "flex", alignItems: "center", fontSize: 14, fontWeight: 600, color: "var(--hue-deep)" }}>
+        <div style={{ marginTop: 12 }}>
+          <button
+            type="button"
+            onClick={() => setHowOpen((v) => !v)}
+            aria-expanded={howOpen}
+            aria-controls="pop-how"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+              minHeight: 32,
+              padding: 0,
+              border: 0,
+              background: "none",
+              cursor: "pointer",
+              font: "inherit",
+              fontSize: 14,
+              fontWeight: 600,
+              color: "var(--hue-deep)",
+            }}
+          >
+            {howOpen ? <ChevronDown size={16} aria-hidden /> : <ChevronRight size={16} aria-hidden />}
             {t("now.howSummary")}
-          </summary>
-          <div style={{ display: "grid", gap: 8, paddingTop: 4, fontSize: 14, lineHeight: "21px", color: "var(--ftp-text)" }}>
-            <p style={{ margin: 0 }}>
-              {t("now.howBody", {
-                name: districtName,
-                state: stateName,
-                census: f.number(census.value),
-                stateFrom: f.number(projection.state.census2011),
-                stateTo: f.number(projection.state.projected2026),
-                growth: f.number(projection.growthPct / 100, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 }),
-              })}
-            </p>
-            <p style={{ margin: 0, color: "var(--ftp-text-2)" }}>{t("now.howCaveat")}</p>
-            <p style={{ margin: 0, color: "var(--ftp-text-2)", fontSize: 13, lineHeight: "20px" }}>
-              {t("now.howSource")}{" "}
-              <a href={STATE_PROJECTION_SOURCE.url} target="_blank" rel="noopener noreferrer" style={{ color: "var(--hue-deep)", fontWeight: 600 }}>
-                {t("now.howSourceLink")}
-              </a>
-            </p>
-          </div>
-        </details>
+          </button>
+          {howOpen && (
+            <div id="pop-how" style={{ display: "grid", gap: 8, paddingTop: 4, fontSize: 14, lineHeight: "21px", color: "var(--ftp-text)" }}>
+              <p style={{ margin: 0 }}>
+                {t("now.howBody", {
+                  name: districtName,
+                  state: stateName,
+                  census: f.number(census.value),
+                  stateFrom: f.number(projection.state.census2011),
+                  stateTo: f.number(projection.state.projected2026),
+                  growth: f.number(projection.growthPct / 100, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+                })}
+              </p>
+              <p style={{ margin: 0, color: "var(--ftp-text-2)" }}>{t("now.howCaveat")}</p>
+              <p style={{ margin: 0, color: "var(--ftp-text-2)", fontSize: 13, lineHeight: "20px" }}>
+                {t("now.howSource")}{" "}
+                <a href={STATE_PROJECTION_SOURCE.url} target="_blank" rel="noopener noreferrer" style={{ color: "var(--hue-deep)", fontWeight: 600 }}>
+                  {t("now.howSourceLink")}
+                </a>
+              </p>
+            </div>
+          )}
+        </div>
       )}
 
       {/* Next census: official notices only (no guessed days). */}
