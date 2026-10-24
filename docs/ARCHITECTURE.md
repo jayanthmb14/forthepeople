@@ -263,6 +263,11 @@ old Docker files are archived in `docs/archive/docker/`.
      every named-row writer does before it creates.
    - `exam-rules.ts`: government organisers only; one row per exam per
      place (national: no state or district; state: no district).
+   - Exam sources (`src/scraper/jobs/exams.ts`): `src/scraper/lib/exam-sources.ts`
+     (UPSC, SSC, status rule), `exam-feeds.ts` (TNPSC, NTA, DSSSB, KPSC, KEA
+     parsers), `exam-write.ts` (what an official record does to a stored row),
+     `robots.ts`, `tls-intermediates.ts` + `https-with-ca.ts`; hand-read dates in
+     `src/lib/exams/verified-exam-dates.ts`. See `docs/RUNBOOKS/exams-sources.md`.
    - `guard.ts` + cron `dedupe-data`: exact duplicates merged
      automatically, conflicts and similar names queued once in
      `NewsActionQueue` (dataType `verify-duplicates`).

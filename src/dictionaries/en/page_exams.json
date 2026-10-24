@@ -40,7 +40,11 @@
     "newsError": "Could not load the news right now.",
     "noNews": "No news story about this exam in the last six months.",
     "source": "Where this comes from",
-    "checkOfficial": "Always read the official notice before you apply or pay a fee."
+    "checkOfficial": "Always read the official notice before you apply or pay a fee.",
+    "datesHidden": "We have no official notice on record for this exam, so we show no dates for it. Check the official website.",
+    "datesFrom": "Dates as published on {host}. Last checked {when}.",
+    "datesFromOnly": "Dates as published on {host}.",
+    "openSource": "Open the notice"
   },
   "facts": {
     "vacancies": "Posts",
@@ -60,6 +64,7 @@
   "newsMeta": "{publisher} · {when}",
   "opensNewTab": "(opens in a new tab)",
   "lastFromNews": "Last confirmed by a news report: <n>{when}</n>",
+  "lastChecked": "Last checked against the official source: <n>{when}</n>",
   "groupCount": "({n})",
   "noData": "No exam information yet.",
   "noDataBody": "Exams appear here once the recruitment boards announce them.",

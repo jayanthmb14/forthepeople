@@ -301,6 +301,9 @@ function ExamSheet({
   const f = useFormat();
   const e = view.exam;
   const confirmed = view.confirm.confirmed;
+  // A date is shown only when it can be traced to an official notice (zero-error rule);
+  // an exam known only from news shows none, and says so.
+  const officialUrl = view.confirm.officialUrl;
   const notGiven = t("notGiven");
   const sources = (Array.isArray(e.sourceUrls) ? e.sourceUrls : []).filter((u) => typeof u === "string" && u).slice(0, 3);
   const host = (u: string) => {
@@ -348,7 +351,7 @@ function ExamSheet({
         <PhasePill phase={view.phase} confirmed={confirmed} />
       </div>
 
-      {!confirmed && view.phase !== "done" && (
+      {!confirmed && view.phase !== "done" && officialUrl && (
         <CalmNote tone="warn" icon={AlertTriangle}>
           <strong>{t("v5.notConfirmed")}.</strong> {t("v5.datesAsStored")}
           <div style={{ marginTop: 4 }}>
@@ -365,7 +368,21 @@ function ExamSheet({
 
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <SheetHeading>{t("sheet.dates")}</SheetHeading>
-        <ExamStepper now={now} variant="full" relative={confirmed} {...e} />
+        {officialUrl ? (
+          <>
+            <ExamStepper now={now} variant="full" relative={confirmed} {...e} />
+            <p style={{ margin: 0, fontSize: 12, lineHeight: "17px", color: "var(--ftp-text-2)" }} suppressHydrationWarning>
+              {e.lastVerifiedAt ? t("sheet.datesFrom", { host: host(officialUrl), when: f.ago(e.lastVerifiedAt) }) : t("sheet.datesFromOnly", { host: host(officialUrl) })}{" "}
+              <a href={withScheme(officialUrl)} target="_blank" rel="noopener noreferrer" style={{ color: "var(--hue-deep)", fontWeight: 600 }}>
+                {t("sheet.openSource")}
+              </a>
+            </p>
+          </>
+        ) : (
+          <CalmNote tone="warn" icon={AlertTriangle}>
+            {t("sheet.datesHidden")}
+          </CalmNote>
+        )}
       </section>
 
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -432,7 +449,7 @@ function ExamSheet({
         <SheetHeading>{t("sheet.source")}</SheetHeading>
         {e.lastVerifiedAt && (
           <p style={{ margin: 0, fontSize: 13, lineHeight: "20px", color: "var(--ftp-text-2)" }} suppressHydrationWarning>
-            {t.rich("lastFromNews", { when: f.ago(e.lastVerifiedAt), n: (c) => <span className="ftp-num">{c}</span> })}
+            {t.rich(officialUrl ? "lastChecked" : "lastFromNews", { when: f.ago(e.lastVerifiedAt), n: (c) => <span className="ftp-num">{c}</span> })}
           </p>
         )}
         {sources.length > 0 && (

@@ -10,6 +10,19 @@ Branch `audit-fixes-2026-09`, five parallel work-streams merged from one end-to-
 production site (prod = `38df958`, deployed 2026-06-11). Nothing here is deployed until it is
 reviewed and pushed; see "Manual actions" at the bottom of this entry.
 
+### Fixed — exams & jobs: seven official sources, no more daily "partial" (branch `fix/exams-2026-10`, 2026-10-24)
+
+- The daily `update-exams` run ended "partial" every day on `upsc.gov.in HTTP 403`: UPSC's Akamai answers every automated client (robots.txt too) with "Access Denied". It is now reported as **blocked** (one request a day, not retried, not worked around, not a failure) and the run stays "ok".
+- Five new official sources, each with its own parser and fixture tests: TNPSC (home announcements + newest notification PDF), NTA (public notices that open applications), DSSSB (vacancy notices + advertisement PDFs), KPSC (English headlines), KEA (dated notice list per recruitment: VAO, police constable, KSRP, land surveyor). UPSC and SSC keep theirs. Sources run side by side; one failing never fails the run; robots.txt is read and obeyed per host.
+- State exams are written into their state (they were national-only); a source that gives an exam matches the stored row by its exam key.
+- An official record now replaces the dates and post count of a row that never had an official source (the April seed rows carried invented ones, e.g. TNPSC Group I "applications Feb-Mar, exam 20 May" next to a notification of 23 June); a row already written from an official source is only filled in, never wiped. Status follows the dates.
+- `update-exams` Pass A only moves the status of rows that have an official source.
+- KPSC's server omits its intermediate certificate (Node: UNABLE_TO_VERIFY_LEAF_SIGNATURE): the right GlobalSign intermediate is supplied for that one host; certificate checking stays on.
+- Exams page: a date is shown only when it traces to an official link; an exam known only from news shows none and says so; every dated exam says which site published the dates and when it was last checked.
+- `src/lib/exams/verified-exam-dates.ts`: dates read by hand from official PDFs no collector can read (KEA's calendar now; UPSC/IBPS/RRB when needed): official URL, read-on day, 45-day life.
+- `scripts/dry-run-exams.ts`: runs the job live against a read-only view of the database and prints what it would write. Runbook: `docs/RUNBOOKS/exams-sources.md`.
+- Manual action: the audit of the 58 stored rows is in `scratch-audit/fix-exams.json` (not applied): corrections, inserts and rows to clear or delete. Apply after review.
+
 ### Added — support nudge + support page refresh (branch `v57/support`, 2026-09-28)
 
 - A small, non-modal "Sorry to interrupt" card asks for support once, after 90 s of active (visible-tab) time across pages: never on /support, admin, contribute or payment pages, never after a verified payment on that browser, never in the first 20 s of a visit, never while another dialog or the first-visit tour is up, at most once per session; closing snoozes 7 days, "Support the project" 30 days. Prices come from `TIER_CONFIG`; en/hi/kn strings; rules unit-tested (`tests/support-nudge.test.ts`); dev-only `?nudge=1`. `/support` moved to White Calm: white bordered cards, two light bands (plans, supporters), hover lift, selected-plan outline, checkout in its own card footer.
