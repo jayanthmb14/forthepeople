@@ -29,6 +29,7 @@ import { ChevronDown, ChevronRight, Clock, Sparkles } from "lucide-react";
 import { Card, Pill } from "@/components/district/ui";
 import type { Tone } from "@/components/district/ui";
 import { MAX_INSIGHT_DAYS } from "@/lib/insight-age";
+import { aiCreditModel, aiCreditName } from "@/lib/ai-credit";
 
 type Severity = "good" | "watch" | "alert" | "critical";
 
@@ -144,7 +145,8 @@ export default function AIInsightCard({ module, district }: AIInsightCardProps) 
     );
   }
 
-  if (!insight) return null;
+  // Never an empty card: a row without its opinion text is not shown.
+  if (!insight || !insight.opinion?.trim()) return null;
 
   const cfg = SEVERITY_CONFIG[insight.severity] ?? SEVERITY_CONFIG.watch;
   const timing = insight.generatedAt ? formatInsightTiming(insight.generatedAt, insight.expiresAt, t) : null;
@@ -212,8 +214,8 @@ export default function AIInsightCard({ module, district }: AIInsightCardProps) 
         }}
       >
         <span>
-          {t("writtenBy", { who: insight.aiProvider === "anthropic" ? "Claude AI" : "Gemini AI" })}
-          {insight.aiModel ? ` (${insight.aiModel})` : ""} · ForThePeople.in
+          {t("writtenBy", { who: aiCreditName(insight.aiProvider, insight.aiModel) })}
+          {aiCreditModel(insight.aiModel)} · ForThePeople.in
         </span>
         {timing && (
           <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }} suppressHydrationWarning>
