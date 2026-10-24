@@ -360,6 +360,7 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
             <PopulationNow
               districtName={districtName}
               stateSlug={state}
+              census2001={censusRows.find((r) => r.year === 2001)?.population ?? null}
               census={{
                 value: headlinePopulation.value,
                 year: headlinePopulation.year,

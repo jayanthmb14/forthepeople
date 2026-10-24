@@ -248,6 +248,7 @@
     "projectedValue": "About {n}",
     "projectedSub": "Our estimate for 1 March 2026. It is not an official figure.",
     "projectedPeriod": "Estimate for 1 March 2026",
+    "noEstimate": "We do not give a 2026 estimate for {name}. Its population changed by {change} between 2001 and 2011, far less than the {stateRate} that its state's official projection implies for ten years, so applying the state's growth to it would mislead. The official Census 2011 count above stands until Census 2027.",
     "howSummary": "How this estimate is made",
     "howBody": "{name} had {census} people at Census 2011. For {state}, the official projection goes from {stateFrom} thousand to {stateTo} thousand people between 1 March 2011 and 1 March 2026, a rise of {growth}. We applied that same rise to {name}.",
     "howCaveat": "There is no official projection for single districts, so this is our estimate, rounded to the nearest 10,000. Districts do not all grow at the same speed (cities usually faster, some districts slower), so the real number can be higher or lower. It will give way to the Census 2027 count once that is officially released.",

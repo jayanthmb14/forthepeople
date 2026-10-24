@@ -20,7 +20,8 @@
 //     one: district Census 2011 population × (state projected 2026 ÷ state
 //     Census 2011). This is the district's 2011 share of the state, applied
 //     to the official state projection for 1 March 2026 (the same date the
-//     Census uses as its reference day).
+//     Census uses as its reference day). It is withheld for a district whose
+//     own 2001 → 2011 growth was far below the state's (see MIN_GROWTH_SHARE).
 //
 // The state numbers are in thousands, copied from Table 8 ("Projected total
 // population by sex as on 1st March, 2011–2036"; Telangana from Table 21,
@@ -68,24 +69,61 @@ export interface DistrictProjection {
   /** State growth in per cent, one decimal. */
   growthPct: number;
   state: StateProjection;
+  /** The district's own change 2001 → 2011, in per cent (one decimal). */
+  priorGrowthPct: number;
+  /** What the state projection implies for ten years (same rate), in per cent. */
+  stateTenYearPct: number;
 }
 
 /**
- * Our estimate of a district's population on 1 March 2026: its Census 2011
- * population grown by its state's official projected growth. Null when the
- * state has no verified projection here or the Census figure is missing.
+ * A district that grew by less than this share of what its state's projected
+ * rate implies for ten years (or shrank) gets NO estimate: applying the
+ * state's growth to it would be clearly wrong (New Delhi district fell 21 %
+ * and Kolkata fell 2 % between 2001 and 2011; Mandya grew 2 % against a
+ * state rate near 9 % per ten years). Owner can tune this one number.
  */
-export function projectDistrictPopulation(census2011: number | null | undefined, stateSlug: string): DistrictProjection | null {
+export const MIN_GROWTH_SHARE = 0.5;
+
+/** Why no estimate is shown for a district, when the state has a projection. */
+export type ProjectionVerdict =
+  | { kind: "estimate"; projection: DistrictProjection }
+  | { kind: "unreliable"; priorGrowthPct: number; stateTenYearPct: number }
+  | null;
+
+/**
+ * Our estimate of a district's population on 1 March 2026: its Census 2011
+ * population grown by its state's official projected growth — but only when
+ * the district's own 2001 → 2011 growth was at least MIN_GROWTH_SHARE of the
+ * state's projected rate (the state average is then a fair guide). Null when
+ * the state has no verified projection, or a Census figure (2011 or 2001) is
+ * missing.
+ */
+export function projectDistrictPopulation(
+  census2011: number | null | undefined,
+  stateSlug: string,
+  census2001: number | null | undefined,
+): ProjectionVerdict {
   const state = STATE_PROJECTIONS[stateSlug];
-  if (!state || !census2011 || census2011 <= 0) return null;
+  if (!state || !census2011 || census2011 <= 0 || !census2001 || census2001 <= 0) return null;
   const factor = state.projected2026 / state.census2011;
+  const priorGrowth = census2011 / census2001 - 1;
+  const stateTenYear = Math.pow(factor, 10 / 15) - 1;
+  const round1 = (x: number) => Math.round(x * 1000) / 10;
+  if (priorGrowth < MIN_GROWTH_SHARE * stateTenYear) {
+    return { kind: "unreliable", priorGrowthPct: round1(priorGrowth), stateTenYearPct: round1(stateTenYear) };
+  }
   const estimate = census2011 * factor;
   return {
-    estimate,
-    rounded: Math.round(estimate / 10_000) * 10_000,
-    factor,
-    growthPct: Math.round((factor - 1) * 1000) / 10,
-    state,
+    kind: "estimate",
+    projection: {
+      estimate,
+      rounded: Math.round(estimate / 10_000) * 10_000,
+      factor,
+      growthPct: Math.round((factor - 1) * 1000) / 10,
+      state,
+      priorGrowthPct: round1(priorGrowth),
+      stateTenYearPct: round1(stateTenYear),
+    },
   };
 }
 

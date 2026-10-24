@@ -12,7 +12,9 @@
 //    2. "Projected (2026)" — OUR estimate, always labelled "Estimate": the
 //       district's Census 2011 count grown by its state's official projected
 //       growth (src/lib/population-projection.ts). Shown only for states
-//       with a verified projection; never presented as an official figure.
+//       with a verified projection, and only where the district's own 2001–2011
+//       growth was close enough to its state's; otherwise a line says why there
+//       is no estimate. Never presented as an official figure.
 //  Under the panels: a "How this estimate is made" disclosure (numbers,
 //  caveat, source link) and a "Next census" line from official notices.
 //
@@ -38,18 +40,23 @@ export default function PopulationNow({
   districtName,
   stateSlug,
   census,
+  census2001,
 }: {
   districtName: string;
   stateSlug: string;
   /** The district's official Census count (2011) and where it came from. */
   census: { value: number; year: number; sourceLabel: string; sourceHref?: string };
+  /** The district's Census 2001 count, used to check the estimate is fair. */
+  census2001?: number | null;
 }) {
   const t = useTranslations("page_population");
   const f = useFormat();
   const place = usePlaceText();
 
   // The projection is built on the 2011 count only.
-  const projection = census.year === 2011 ? projectDistrictPopulation(census.value, stateSlug) : null;
+  const verdict = census.year === 2011 ? projectDistrictPopulation(census.value, stateSlug, census2001) : null;
+  const projection = verdict?.kind === "estimate" ? verdict.projection : null;
+  const pctOf = (n: number) => f.number(n / 100, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "exceptZero" });
   const stateName = place.state(stateSlug);
   const plan = nextCensusPlan(stateSlug);
   const [howOpen, setHowOpen] = useState(false);
@@ -95,6 +102,16 @@ export default function PopulationNow({
           </div>
         )}
       </div>
+
+      {verdict?.kind === "unreliable" && (
+        <p style={{ margin: "12px 0 0", fontSize: 13, lineHeight: "20px", color: "var(--ftp-text-2)" }}>
+          {t("now.noEstimate", {
+            name: districtName,
+            change: pctOf(verdict.priorGrowthPct),
+            stateRate: pctOf(verdict.stateTenYearPct),
+          })}
+        </p>
+      )}
 
       {projection && (
         <div style={{ marginTop: 12 }}>
