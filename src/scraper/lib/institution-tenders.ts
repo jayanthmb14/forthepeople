@@ -143,7 +143,57 @@ export function parseCftriDates(cellHtml: string): { start: Date | null; end: Da
   return { start, end, opening };
 }
 
+/**
+ * CFTRI's site since November 2026 (Drupal): one card per tender,
+ *   li.cftri-tcard > .cftri-tcard__tag ("GeM" / "CPP Portal" / kind),
+ *   .cftri-tcard__title a, .cftri-tcard__ref (the tender number),
+ *   dl.cftri-tcard__dates ("Posted 30 Oct 2026", "Last date 19 Nov 2026"),
+ *   ul.cftri-tcard__docs a (the notice PDF).
+ * "CPP Portal" cards send bids to eprocure.gov.in, which the GePNIC collector
+ * already reads, so bidPortalHost marks them as covered (dropped downstream).
+ */
+export function parseCftriCards(html: string, pageUrl: string): InstitutionTender[] {
+  const $ = cheerio.load(html);
+  const out: InstitutionTender[] = [];
+  const seen = new Set<string>();
+  $("li.cftri-tcard").each((_, li) => {
+    const card = $(li);
+    const title = clean(card.find(".cftri-tcard__title").first().text());
+    const refText = clean(card.find(".cftri-tcard__ref").first().text()).replace(/^Tender number:\s*/i, "");
+    const ref = /^(\S+)/.exec(refText)?.[1] ?? "";
+    if (!title || !ref || seen.has(ref)) return;
+    seen.add(ref);
+    const dates = clean(card.find(".cftri-tcard__dates").first().text());
+    const posted = /Posted\s*(\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})/i.exec(dates)?.[1];
+    const last = /Last date\s*(\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})/i.exec(dates)?.[1];
+    const tags = card.find(".cftri-tcard__tag").map((_i, t) => clean($(t).text())).get();
+    const portal = tags.some((t) => /^GeM$/i.test(t)) || /GEM\//i.test(refText)
+      ? "gem.gov.in"
+      : tags.some((t) => /CPP Portal/i.test(t))
+        ? "eprocure.gov.in"
+        : null;
+    const notice = card.find(".cftri-tcard__docs a").first().attr("href") ?? card.find(".cftri-tcard__title a").first().attr("href");
+    out.push({
+      sourceTenderId: ref.slice(0, 120),
+      title: title.slice(0, 500),
+      refNo: refText.slice(0, 200),
+      publishedAt: parseDayMonthYear(posted),
+      bidStartAt: null,
+      bidEndAt: parseDayMonthYear(last, true),
+      openingAt: null,
+      preBidAt: null,
+      noticeUrl: absolute(notice, pageUrl),
+      bidPortalHost: portal,
+      place: null,
+    });
+  });
+  return out;
+}
+
 export function parseCftriTenders(html: string, pageUrl: string): InstitutionTender[] {
+  // The card layout (Nov 2026 onwards) first; the old table layout below stays for older copies.
+  const cards = parseCftriCards(html, pageUrl);
+  if (cards.length) return cards;
   const $ = cheerio.load(html);
   const out: InstitutionTender[] = [];
   const seen = new Set<string>();
