@@ -273,6 +273,7 @@ export async function GET(req: NextRequest) {
       ? { date: new Date(nrega.asOf ? `${nrega.asOf}T12:00:00+05:30` : nrega.fetchedAt), checked: new Date(nrega.fetchedAt) }
       : null,
     udiseAt: udise ? new Date(udise.fetchedAt) : null,
+    districtSlug: districtSlug ?? "",
     alertsCheckedAt,
     // The crops dataset counts only the prices the page shows (Sept 2026 audit).
     crops: { rows: crops._count._all, date: crops._max.date, checked: crops._max.fetchedAt },
