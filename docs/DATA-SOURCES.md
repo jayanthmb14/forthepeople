@@ -30,8 +30,15 @@ display data without a citation back to one of these entries.
   - District Census Handbooks (DCHB) — e.g., https://censusindia.gov.in/2011census/dchb/2918_PART_A_DCHB_BANGALORE.pdf
 - **Licence:** Public. Attribution: "Office of the Registrar General & Census
   Commissioner, India."
-- **Update frequency:** Decennial. Census 2027 fieldwork in progress (Phase I
-  April-September 2026; reference date 1 March 2027).
+- **Update frequency:** Decennial. Census 2027: houselisting ran April-September 2026;
+  the population count is due in February 2027 with reference date 1 March 2027
+  (Gazette S.O. 2681(E), 16 Jun 2025); in Uttar Pradesh, Punjab, Goa and non-snow-bound
+  Uttarakhand it runs 1 Dec 2026 - 4 Jan 2027 with reference date 5 Jan 2027 (Gazette
+  S.O. 4729(E), 5 Sep 2026).
+- **Projections (state level only):** Report of the Technical Group on Population
+  Projections 2011-2036, National Commission on Population, MoHFW (dated Nov 2019,
+  online Jul 2020), https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf
+  - Table 8 (1 March). No official district projection is used.
 - **Seeded as:** `dataset: "Census 2011"` — 1 STATE row + 30 DISTRICT rows for Karnataka.
 
 ### NITI Aayog National MPI — Progress Review 2023

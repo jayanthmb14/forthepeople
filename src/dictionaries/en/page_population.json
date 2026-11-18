@@ -1,8 +1,6 @@
 {
   "title": "Population and demographics",
   "description": "Census data, literacy, sex ratio, religion, caste, age, economy, migration, household amenities",
-  "currencyLead": "Headline figures are from Census of India 2011.",
-  "currencyBody": "India's next Census is under way: houselisting runs April to September 2026 and the population count is taken as of 1 March 2027. Updated figures will appear here within 90 days of their official release.",
   "censusYear": "Census {year}",
   "statPopulation": "Population",
   "statPopulationYear": "Population ({year})",
@@ -203,7 +201,7 @@
       "about": "ForThePeople.in is an independent civic transparency initiative by Jayanth M B. Demographic indicators shown here are reproduced in aggregate form from publicly released datasets of the Government of India — principally Census of India 2011 (Office of the Registrar General & Census Commissioner), National Family Health Survey (NFHS-5), datasets under the National Data Sharing and Accessibility Policy 2012 available on data.gov.in under the Government Open Data Licence – India (GODL-India), and NITI Aayog's Multidimensional Poverty Index 2023. ForThePeople.in is an independent publisher, is not a Government website, and is not endorsed by any Government department or agency. Data is provided \"as is\" for public education and civic engagement.",
       "caste": "Caste-category figures use only the constitutional categories — Scheduled Caste, Scheduled Tribe and Other. Individual jati or sub-caste data is not displayed. The Government of India formally stated in Supreme Court proceedings (State of Maharashtra v. Union of India, 2021) that raw SECC 2011 caste data contained classification errors and was \"unusable\"; the raw data has not been publicly released. ForThePeople.in does not attempt to reconstruct or display that un-released data. Figures shown are statutory classifications and are not an endorsement of, or commentary on, any caste or community. No content here is intended to insult, intimidate, humiliate or promote ill-will within the meaning of the Scheduled Castes and the Scheduled Tribes (Prevention of Atrocities) Act, 1989.",
       "childSexRatio": "The Child Sex Ratio (0–6) is published in the public interest to support gender-equity monitoring. Pre-natal and pre-conception sex determination, and sex-selective abortion, are prohibited offences under the Pre-Conception and Pre-Natal Diagnostic Techniques (Prohibition of Sex Selection) Act, 1994. ForThePeople.in carries no advertising and no listings or links to sex-determination services on any page.",
-      "dataCurrency": "The Census of India is conducted once every ten years. The 2011 Census data shown here is more than 14 years old as on 2026. The 2021 Census was deferred; Phase I houselisting is scheduled for April–September 2026 and the population-enumeration reference date is 1 March 2027. Where more recent survey data is available — NFHS-5 (2019–21), NITI MPI (2023), PLFS (latest quarter), Civil Registration System — those figures are shown with clear labels. Readers should treat Census 2011 figures as historical reference.",
+      "dataCurrency": "The Census of India is conducted once every ten years. The 2011 Census data shown here is more than 14 years old as on 2026. The 2021 Census was deferred; Phase I houselisting ran from April to September 2026 and the population-enumeration reference date is 1 March 2027 (in a few states the count is held earlier, with its own reference date). Where more recent survey data is available — NFHS-5 (2019–21), NITI MPI (2023), PLFS (latest quarter), Civil Registration System — those figures are shown with clear labels. Readers should treat Census 2011 figures as historical reference.",
       "electionMode": "Election Mode is active. Constituency-level demographic visualisations have been temporarily disabled in compliance with the Model Code of Conduct and Section 126 of the Representation of the People Act, 1951. State- and district-level aggregate data remain available.",
       "methodology": "Every chart carries a data badge identifying the data provider, dataset name and reference year, source URL, and reuse licence (principally GODL-India, Gazette notification February 2017). Derivative computations (ratios, rankings, percentages) are labelled as such. ForThePeople.in does not endorse any data provider. For errors, omissions or takedown requests write to support@forthepeople.in.",
       "religion": "Religion-wise figures are reproduced from Census of India 2011 tables C-01. Categories reflect self-declaration by respondents and the official classification used by the Census. Ordering is alphabetical. No inference about the merit, desirability, character or conduct of any religious community is intended or should be drawn. Publication is a lawful exercise of the right under Article 19(1)(a) of the Constitution to disseminate public-interest information."
@@ -239,5 +237,27 @@
     "sexRatio": "sex ratio",
     "mpi": "poverty index"
   },
-  "missingLine": "Not available for this district yet: {list}."
+  "missingLine": "Not available for this district yet: {list}.",
+  "now": {
+    "title": "People in {name}",
+    "officialLabel": "Official (Census 2011)",
+    "officialBadge": "Official count",
+    "officialSub": "Counted by the Census of India. Reference day: 1 March 2011.",
+    "projectedLabel": "Projected (2026)",
+    "projectedBadge": "Estimate",
+    "projectedValue": "About {n}",
+    "projectedSub": "Our estimate for 1 March 2026. It is not an official figure.",
+    "projectedPeriod": "Estimate for 1 March 2026",
+    "noEstimate": "We do not give a 2026 estimate for {name}. Its population changed by {change} between 2001 and 2011, far less than the {stateRate} that its state's official projection implies for ten years, so applying the state's growth to it would mislead. The official Census 2011 count above stands until Census 2027.",
+    "howSummary": "How this estimate is made",
+    "howBody": "{name} had {census} people at Census 2011. For {state}, the official projection goes from {stateFrom} thousand to {stateTo} thousand people between 1 March 2011 and 1 March 2026, a rise of {growth}. We applied that same rise to {name}.",
+    "howCaveat": "There is no official projection for single districts, so this is our estimate, rounded to the nearest 10,000. Districts do not all grow at the same speed (cities usually faster, some districts slower), so the real number can be higher or lower. It will give way to the Census 2027 count once that is officially released.",
+    "howSource": "State projection: Report of the Technical Group on Population Projections 2011–2036, National Commission on Population, Ministry of Health and Family Welfare (dated November 2019, published July 2020).",
+    "howSourceLink": "Open the report (PDF)",
+    "nextLabel": "Next census",
+    "nextFeb": "Census 2027. The population count is due in February 2027, with 1 March 2027 as its reference day.",
+    "nextAdvanced": "Census 2027. In {state} the population count was moved ahead: house to house from 1 December 2026 to 4 January 2027 (self-enumeration 16 to 30 November 2026), with 5 January 2027 as its reference day.",
+    "nextAfter": "New figures will be added here after the Census releases them.",
+    "nextSources": "Official sources"
+  }
 }

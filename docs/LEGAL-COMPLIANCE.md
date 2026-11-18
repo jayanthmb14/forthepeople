@@ -94,6 +94,6 @@ carries update history — helps establish good-faith due diligence.
 - Any household-level or individual-level data
 - Any colour-coded "which religion is dominant in which area" map
 - Any jati / sub-caste / OBC drilldown (statutory categories only)
-- Any forward population projection except UN WUP numbers cited as such
+- Any forward population projection except UN WUP numbers cited as such, and (owner decision, 24 Oct 2026) the population page's "Projected (2026)" figure: our own labelled estimate built from the official state projection (Technical Group, National Commission on Population), shown beside the official Census 2011 count, never as an official figure, and withheld where it would mislead (`src/lib/population-projection.ts`). Re-confirm this exception with counsel before release.
 - Any overlay of crime or controversy data on religion/caste visualisations
 - Any data from SECC 2011 raw caste tables (un-released by GoI)

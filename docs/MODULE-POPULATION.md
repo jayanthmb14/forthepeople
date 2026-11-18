@@ -11,7 +11,7 @@ provenance-transparent, culturally neutral UI.
 
 ## Non-goals (hard limits — see LEGAL-COMPLIANCE.md)
 
-- Forecasting / projection beyond what cited sources themselves publish
+- Forecasting / projection beyond what cited sources themselves publish — one owner-approved exception (24 Oct 2026): the "Projected (2026)" figure on the page, a labelled estimate = district Census 2011 count × the official state projection's growth to 1 March 2026 (`src/lib/population-projection.ts`; Technical Group report, Table 8)
 - Individual or household-level data display
 - Ward-level cross-tabulation of sensitive fields (religion × caste × ward)
 - Sub-caste or jati drilldown (statutory categories only)

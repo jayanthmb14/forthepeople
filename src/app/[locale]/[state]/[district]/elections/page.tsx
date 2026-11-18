@@ -12,7 +12,9 @@
 //  the Lok Sabha election, in 42 days (or 'about May 2028')."
 //
 //  ModulePage → PageHeader → Explainer (from the calendar) → 4 StatTiles
-//  → the picture: a CountdownBar to the next election → "How voting
+//  → the picture: a CountdownBar to the next election → "Next elections"
+//  (Lok Sabha, assembly, city and village councils: "due by" a verified
+//  month, or "not yet announced", each with its sources) → "How voting
 //  works" in 4 picture steps (register → check your name → find your
 //  booth → vote) → the "results are being checked" notice → the election
 //  calendar (tappable cards → DetailSheet with every date) → past results
@@ -56,6 +58,7 @@ import ElectionSection, {
   type ElectionEvent,
 } from "@/components/district/ElectionSection";
 import { ElectionResults } from "@/components/district/civic/ElectionResults";
+import NextElections from "@/components/district/NextElections";
 import { hueClass } from "@/lib/design/hues";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 import knDict from "@/dictionaries/kn.json";
@@ -329,6 +332,11 @@ function ElectionsPageInner({ params }: { params: Promise<{ locale: string; stat
           <NextElectionCountdown e={next} />
         </div>
       )}
+
+      {/* Next elections: Lok Sabha, assembly and local bodies, each "due by" or "not yet announced". */}
+      <div style={{ marginTop: 8 }}>
+        <NextElections stateSlug={state} districtSlug={district} districtName={districtName} />
+      </div>
 
       {/* How voting works, in 4 picture steps, with the official links. */}
       <div style={{ marginTop: 16 }}>
