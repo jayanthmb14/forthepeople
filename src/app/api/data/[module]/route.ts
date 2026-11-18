@@ -19,7 +19,7 @@ import { localizeRows } from "@/lib/translation/overlay";
 import {
   ACTIVE_TRANSPORT,
   BORN_HERE_PERSONALITY,
-  ELECTION_RESULTS_WITHHELD,
+  electionResultsWithheld,
   JJM_DISTRICT_TOTAL,
   LOCAL_INFRA,
   NJDG_COURTSTAT,
@@ -490,8 +490,9 @@ async function fetchModule(module: string, districtSlug: string, stateSlug: stri
       // them would break the no-fabrication rule. Flip ELECTION_RESULTS_WITHHELD
       // (src/lib/data-filters.ts) to false once the table is re-loaded from
       // results.eci.gov.in.
+      const withheld = electionResultsWithheld(districtSlug);
       const [results, booths] = await Promise.all([
-        ELECTION_RESULTS_WITHHELD
+        withheld
           ? Promise.resolve([])
           : prisma.electionResult.findMany({
               where: { districtId: did },
@@ -504,7 +505,7 @@ async function fetchModule(module: string, districtSlug: string, stateSlug: stri
           take: 50,
         }),
       ]);
-      return { data: { results, booths, resultsWithheld: ELECTION_RESULTS_WITHHELD }, meta };
+      return { data: { results, booths, resultsWithheld: withheld }, meta };
     }
 
     // ══════════════════════════════════════════════════

@@ -27,7 +27,7 @@ import {
   SHOWN_BUDGET_ALLOCATION,
   SHOWN_BUDGET_ENTRY,
   VERIFIED_PANCHAYAT,
-  ELECTION_RESULTS_WITHHELD,
+  electionResultsWithheld,
   shownCropPrices,
 } from "@/lib/data-filters";
 import { readDistrictSnapshot } from "@/scraper/lib/district-snapshot";
@@ -165,7 +165,7 @@ export async function collectDatasetDates(
     rti: { rows: rtiCount, newest: null, period: rtiTop._max.year ? String(rtiTop._max.year) : null },
     leaders: { rows: leaders._count._all, newest: iso(leaders._max.lastVerifiedAt), period: null },
     // Results withheld (ELECTION_RESULTS_WITHHELD): none are shown, so none are counted.
-    elections: ELECTION_RESULTS_WITHHELD
+    elections: electionResultsWithheld(districtSlug)
       ? { rows: 0, newest: null, period: null }
       : { rows: elections._count._all, newest: null, period: elections._max.year ? String(elections._max.year) : null },
     panchayats: {
