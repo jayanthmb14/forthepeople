@@ -66,7 +66,7 @@
     "DIRECT_NOMINATION": "Awarded via nomination/single-source rather than open tender. Allowed under Rule 194 in specific cases but always flagged for transparency."
   },
   "disclaimer": {
-    "compact": "<s>Data source:</s> tenders published on the state government's procurement portal — aggregated under RTI §4 proactive-disclosure rules and the GODL-India licence.",
+    "compact": "<s>Data source:</s> tenders published on the official procurement portals listed on this page — aggregated under RTI §4 proactive-disclosure rules and the GODL-India licence.",
     "fullLink": "Full disclaimer",
     "heading": "Legal and usage disclaimer for tenders",
     "englishOnly": "The official version of this legal text is in English.",
@@ -190,7 +190,7 @@
   "header": {
     "title": "Government Tenders",
     "titleIn": "Government Tenders in {district}",
-    "description": "Open tenders from the state government's procurement portal. Factual red-flag indicators and an apply guide.",
+    "description": "Open government tenders from the official portals listed below. Factual red-flag indicators and an apply guide.",
     "newest": "Newest tender published"
   },
   "tiles": {
