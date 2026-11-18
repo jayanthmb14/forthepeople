@@ -62,7 +62,7 @@ const RETRY_STATUS = new Set([500, 502, 503, 504]);
  * reserved before sleeping, so callers that start together queue up one gap
  * apart instead of all firing when the first gap ends.
  */
-async function waitForHost(host: string, minGapMs: number): Promise<void> {
+export async function waitForHost(host: string, minGapMs: number): Promise<void> {
   const now = Date.now();
   const prev = lastStart.get(host);
   const at = prev === undefined ? now : Math.max(now, prev + minGapMs);
