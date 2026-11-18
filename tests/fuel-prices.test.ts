@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { deflateSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { contentTextRuns, pdfLines, pdfTextRuns } from "@/scraper/lib/pdf-text";
+import { cidFontMaps, contentTextRuns, parseToUnicode, pdfLines, pdfTextRuns } from "@/scraper/lib/pdf-text";
 import {
   fuelDay,
   isFuelSnapshot,
@@ -22,6 +22,7 @@ import {
   parsePpacMetroTable,
   ppacMetroPdfLinks,
   verifyFuel,
+  BPCL_BUILDUP_URL,
   type FuelInputs,
 } from "@/scraper/lib/fuel-prices";
 
@@ -133,6 +134,84 @@ describe("BPCL price build-up", () => {
   });
   it("gives nothing when the retail price line is missing", () => {
     expect(parseBpclBuildUp(linesOf(BPCL_MS).filter((l) => !l.join(" ").includes("Retail Selling Price")))).toBeNull();
+  });
+});
+
+/**
+ * BPCL's build-up sheets changed on 30 Sep 2026: "Microsoft: Print To PDF"
+ * files with Type0 / Identity-H fonts (glyph numbers, text only through the
+ * /ToUnicode map). The fixtures are the real page content and ToUnicode maps
+ * from 24 Oct 2026 (font programs left out); this wraps them in the same
+ * object layout as the real files (Page → Resources → Font → ToUnicode).
+ */
+function printToPdf(prefix: string, opts: { toUnicode?: boolean } = {}): Buffer {
+  const content = fx(`${prefix}.content.txt`);
+  const objs: Record<number, Buffer> = {};
+  const stream = (dict: string, body: string, flate: boolean) => {
+    const data = flate ? deflateSync(Buffer.from(body, "latin1")) : Buffer.from(body, "latin1");
+    return Buffer.concat([Buffer.from(`<<${dict}${flate ? " /Filter /FlateDecode" : ""} /Length ${data.length} >>\nstream\n`, "latin1"), data, Buffer.from("\nendstream", "latin1")]);
+  };
+  const font = (toUni: number) =>
+    Buffer.from(
+      `<<\n/BaseFont /CIDFont+F\n/DescendantFonts [ <<\n/BaseFont /CIDFont+F\n/CIDToGIDMap /Identity\n/Subtype /CIDFontType2\n/Type /Font\n>> ]\n/Encoding /Identity-H\n/Subtype /Type0\n${opts.toUnicode === false ? "" : `/ToUnicode ${toUni} 0 R\n`}/Type /Font\n>>`,
+      "latin1",
+    );
+  objs[1] = Buffer.from("<< /Pages 2 0 R /Type /Catalog >>");
+  objs[2] = Buffer.from("<< /Count 1 /Kids [ 3 0 R ] /Type /Pages >>");
+  objs[3] = Buffer.from("<< /Contents [ 20 0 R ] /MediaBox [ 0.0 0.0 612.0 792.0 ] /Parent 2 0 R /Resources 21 0 R /Rotate 0 /Type /Page >>");
+  objs[10] = stream("", fx(`${prefix}.F1.tounicode.txt`), false);
+  objs[11] = font(10);
+  objs[18] = stream("", fx(`${prefix}.F2.tounicode.txt`), false);
+  objs[19] = font(18);
+  objs[20] = stream("", content, true);
+  objs[21] = Buffer.from("<< /Font << /F1 11 0 R /F2 19 0 R >> >>");
+  const parts: Buffer[] = [Buffer.from("%PDF-1.7\n")];
+  for (const [n, body] of Object.entries(objs)) parts.push(Buffer.from(`${n} 0 obj\n`), body, Buffer.from("\nendobj\n"));
+  parts.push(Buffer.from("%%EOF\n"));
+  return Buffer.concat(parts);
+}
+
+describe("BPCL price build-up — Print To PDF files (Type0 fonts, since 30 Sep 2026)", () => {
+  it("finds each page's fonts and their ToUnicode tables", () => {
+    const maps = cidFontMaps(printToPdf("bpcl-ms-delhi-2026-10-01"));
+    expect([...maps.keys()]).toEqual([20]);
+    const f1 = maps.get(20)!.get("F1")!;
+    expect(f1.get(0x0003)).toBe(" ");
+    expect(f1.get(0x011e)).toBe("e");
+  });
+
+  it("reads the petrol sheet: Delhi price and the day it took effect", () => {
+    const lines = pdfLines(pdfTextRuns(printToPdf("bpcl-ms-delhi-2026-10-01")));
+    expect(lines[0]).toEqual(["Price Build-up of Petrol at Delhi at BPCL Retail Pump Outlets"]);
+    expect(parseBpclBuildUp(lines)).toEqual({ fuel: "petrol", effective: "2026-10-01", rsp: 102.12 });
+  });
+
+  it("reads the diesel sheet", () => {
+    const lines = pdfLines(pdfTextRuns(printToPdf("bpcl-hsd-delhi-2026-10-01")));
+    expect(parseBpclBuildUp(lines)).toEqual({ fuel: "diesel", effective: "2026-10-01", rsp: 95.2 });
+  });
+
+  it("a font without a ToUnicode map gives glyph numbers, never a price", () => {
+    const lines = pdfLines(pdfTextRuns(printToPdf("bpcl-ms-delhi-2026-10-01", { toUnicode: false })));
+    expect(parseBpclBuildUp(lines)).toBeNull();
+  });
+
+  it("parses bfrange sections (a run of codes, and an explicit list)", () => {
+    const m = parseToUnicode("1 beginbfrange\n<0010> <0013> <0030>\n<0020> <0021> [<0041> <0042>]\nendbfrange\n1 beginbfchar\n<0003> <0020>\nendbfchar");
+    expect([0x10, 0x11, 0x12, 0x13].map((c) => m.get(c)).join("")).toBe("0123");
+    expect(m.get(0x20)).toBe("A");
+    expect(m.get(0x21)).toBe("B");
+    expect(m.get(3)).toBe(" ");
+  });
+
+  it("the old Excel-export sheets still read (plain WinAnsi text)", () => {
+    expect(cidFontMaps(pdfOf(BPCL_MS)).size).toBe(0);
+    expect(parseBpclBuildUp(pdfLines(pdfTextRuns(pdfOf(BPCL_MS))))?.rsp).toBe(102.12);
+  });
+
+  it("asks for the lower-case file names (the mixed-case ones answer 301)", () => {
+    expect(BPCL_BUILDUP_URL.petrol).toMatch(/\/pdf\/ms_delhi_price_web_upload\.pdf$/);
+    expect(BPCL_BUILDUP_URL.diesel).toMatch(/\/pdf\/hsd_delhi_price_web_upload\.pdf$/);
   });
 });
 

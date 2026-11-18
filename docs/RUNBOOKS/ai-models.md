@@ -56,6 +56,17 @@ per call; if fallbacks were used, `errorMsg` says `fallback after: <model> (gone
   - 404 / 400 "not found / unavailable / no endpoints" -> model marked dead for **24 h**
   - 429 -> model skipped for **10 min**
   - 5xx / timeout -> no breaker, just move to the next model
+  - **401 (the key itself is rejected, e.g. "User not found")** -> NOT a model
+    problem: the first 401 stops the call (no other model is tried), Redis
+    `ftp:ai:auth-rejected` remembers it for **30 min** (stored as a short hash of
+    that key, so a replaced key is tried at once), `callAI()` throws
+    `AIKeyRejectedError`, one usage-log row is written and the admin gets **one
+    critical alert a day** ("AI key rejected — owner action needed",
+    `ftp:ai:alerted:401`). `generate-insights` and `news-intelligence` stop their
+    loops and record `AI key rejected — owner action needed: ...` in ScraperLog.
+    Fix: new key at openrouter.ai -> Vercel `OPENROUTER_API_KEY` -> redeploy.
+    Pages keep working: the AI cards simply do not render while there is no
+    fresh analysis (`/api/data/insight` returns nothing older than 30 days).
 - **Degraded flag.** When all attempted models fail, Redis `ftp:ai:degraded`
   is set for 24 h (cleared on the next success) and `/api/health` reports
   `ai: degraded`. The admin gets **one email per day** (`ftp:ai:alerted`).

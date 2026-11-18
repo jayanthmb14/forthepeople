@@ -57,6 +57,15 @@ export interface MgnregaRunResult {
   summary: Record<string, { asOf: string; fy: string; persondaysLakh: number | null; totalExpenditureRupees: number | null; droppedYears: string[] }>;
 }
 
+/**
+ * At_a_glance.aspx answers "502 Bad Gateway" for minutes at a time (it
+ * failed the whole 21 Oct run at the first request). Every request to it is
+ * tried up to four times, 5 s, 10 s, 20 s apart (src/scraper/lib/source-fetch.ts),
+ * never past the run's time budget.
+ */
+const PORTAL_RETRIES = 3;
+const PORTAL_RETRY_DELAY_MS = 5_000;
+
 /** A tiny cookie jar + form poster for one ASP.NET session. */
 class GlanceSession {
   private cookies = new Map<string, string>();
@@ -77,6 +86,8 @@ class GlanceSession {
       headers: { Cookie: this.header(), Referer: NREGA_GLANCE_URL },
       timeoutMs,
       deadlineMs: this.deadlineMs,
+      retries: PORTAL_RETRIES,
+      retryDelayMs: PORTAL_RETRY_DELAY_MS,
     });
     this.keep(res.cookies);
     if (!res.ok) throw new Error(`${new URL(url).pathname.split("/").pop()}: ${res.error ?? `HTTP ${res.status}`}`);
@@ -96,6 +107,8 @@ class GlanceSession {
       body: new URLSearchParams(fields).toString(),
       timeoutMs: 25_000,
       deadlineMs: this.deadlineMs,
+      retries: PORTAL_RETRIES,
+      retryDelayMs: PORTAL_RETRY_DELAY_MS,
     });
     this.keep(res.cookies);
     if (!res.ok) throw new Error(`form (${target || "View Detail"}): ${res.error ?? `HTTP ${res.status}`}`);
@@ -122,7 +135,15 @@ export async function collectMgnregaGlance(
   const today = opts.today ?? new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
 
   const session = new GlanceSession(opts.deadlineMs);
-  const home = await session.get(NREGA_GLANCE_URL);
+  let home: string;
+  try {
+    home = await session.get(NREGA_GLANCE_URL);
+  } catch (err) {
+    // The portal is down for this run (after the retries above). Nothing is
+    // written, so every district keeps its last good snapshot and its own
+    // "As on" date; the next daily run tries again.
+    throw new Error(`${err instanceof Error ? err.message : String(err)} (after ${PORTAL_RETRIES + 1} tries; last saved figures kept, retried on the next run)`);
+  }
   const stateOptions = selectOptions(home, "ddl_state");
   if (stateOptions.length < 20) throw new Error(`state list has ${stateOptions.length} entries`);
 

@@ -23,7 +23,7 @@
 // ═══════════════════════════════════════════════════════════
 import { prisma } from "@/lib/db";
 import { NOT_FROM_NEWS_OPTIONAL, OFFICIAL_ALERTS, shownCropPrices } from "@/lib/data-filters";
-import { AIDeadlineError, callAIJSON } from "@/lib/ai-provider";
+import { AIDeadlineError, AIKeyRejectedError, callAIJSON } from "@/lib/ai-provider";
 import {
   NEWS_INTEL_MODULES,
   buildNewsIntelPrompt,
@@ -171,6 +171,8 @@ export interface AnalyzerStats {
   aiFailures: number;
   insightsSaved: number;
   stoppedEarly: boolean;
+  /** OpenRouter answered 401: the run stopped at the first district (no other model or district can work). */
+  keyRejected: boolean;
   /** First few AI error messages (for the cron record and admin email). */
   errors: string[];
   durationMs: number;
@@ -230,6 +232,7 @@ export async function runAIAnalyzer(opts: { budgetMs?: number } = {}): Promise<A
     aiFailures: 0,
     insightsSaved: 0,
     stoppedEarly: false,
+    keyRejected: false,
     errors: [],
     durationMs: 0,
   };
@@ -316,6 +319,16 @@ export async function runAIAnalyzer(opts: { budgetMs?: number } = {}): Promise<A
       }
       stats.aiCalls++;
       stats.aiFailures++;
+      if (err instanceof AIKeyRejectedError) {
+        // One 401 is enough: no further districts, one log row, one clear error.
+        stats.keyRejected = true;
+        stats.stoppedEarly = true;
+        stats.notReached = plan.order.length - idx - 1;
+        stats.errors.push(err.message);
+        console.error(`[AI Analyzer] ${err.message}`);
+        await log(district.id, "llm", "error", err.message, { durationMs: Date.now() - t0, itemsProcessed: articles.length });
+        break;
+      }
       const msg = err instanceof Error ? err.message : String(err);
       if (stats.errors.length < 3) stats.errors.push(`${district.slug}: ${msg.slice(0, 200)}`);
       console.error(`[AI Analyzer] AI call failed for ${district.slug}:`, msg);

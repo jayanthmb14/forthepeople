@@ -22,7 +22,10 @@
 //   C. BPCL "Price Build-up of Petrol / Diesel at Delhi at BPCL Retail Pump
 //      Outlets" (bharatpetroleum.in/pdf/MS_Delhi_Price_Web_Upload.pdf and
 //      HSD_…): the Delhi retail selling price and the day it took effect —
-//      a second oil company's own publication.
+//      a second oil company's own publication. Since 30 Sep 2026 these are
+//      "Microsoft: Print To PDF" files (Type0 / Identity-H fonts, text only
+//      readable through the /ToUnicode map — see pdf-text.ts); before that
+//      they were Excel exports with plain WinAnsi text.
 //   (IOCL's own price page, iocl.com/petrol-diesel-price, sits behind a
 //    JavaScript bot check, so it is not used.)
 //
@@ -47,8 +50,10 @@ export const PPAC_METRO_PAGE_URL =
   "https://ppac.gov.in/retail-selling-price-rsp-of-petrol-diesel-and-domestic-lpg/rsp-of-petrol-and-diesel-in-metro-cities-since-16-6-2017";
 export const BPCL_PRICES_PAGE_URL = "https://www.bharatpetroleum.in/our-businesses/fuels-and-services/petro-prices.aspx";
 export const BPCL_BUILDUP_URL: Record<Fuel, string> = {
-  petrol: "https://www.bharatpetroleum.in/pdf/MS_Delhi_Price_Web_Upload.pdf",
-  diesel: "https://www.bharatpetroleum.in/pdf/HSD_Delhi_Price_Web_Upload.pdf",
+  // Lower-case file names: the mixed-case names the page links to answer
+  // "301 Object Moved" to exactly these (one request saved per run).
+  petrol: "https://www.bharatpetroleum.in/pdf/ms_delhi_price_web_upload.pdf",
+  diesel: "https://www.bharatpetroleum.in/pdf/hsd_delhi_price_web_upload.pdf",
 };
 
 /** A plausible retail price, rupees per litre. */

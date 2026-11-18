@@ -93,6 +93,8 @@ export async function collectFuelPrices(opts: { deadlineMs: number; log: (m: str
     const parsed = lines ? parseBpclBuildUp(lines) : null;
     bpcl[fuel] = parsed && parsed.fuel === fuel ? parsed : null;
     if (!res.ok) problems.push(`BPCL ${fuel} price build-up: ${res.error ?? `HTTP ${res.status}`}`);
+    else if (!lines) problems.push(`BPCL ${fuel} price build-up: ${isPdf(res.bytes) ? "PDF opened but no text could be read (font format changed?)" : `not a PDF (${res.contentType || "unknown type"})`}`);
+    else if (!bpcl[fuel]) problems.push(`BPCL ${fuel} price build-up: text read (${lines.length} lines) but title, effective day or Delhi price not found (layout changed?)`);
     log(`bpcl ${fuel}: ${bpcl[fuel] ? `${bpcl[fuel]!.rsp} from ${bpcl[fuel]!.effective}` : res.ok ? "not readable" : res.error}`);
   }
 
