@@ -106,6 +106,15 @@ export const DISTRICT_META: Record<string, DistrictMeta> = {
       "🌊 Khadakwasla Reservoir",
     ],
   },
+  nagpur: {
+    nativeScript: "नागपूर",
+    tagline: "Orange City",
+    bullets: [
+      "🍊 Orange City of India",
+      "🏛️ Winter Capital of Maharashtra",
+      "📍 Zero Mile Centre of India",
+    ],
+  },
 };
 
 /**

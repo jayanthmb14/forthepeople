@@ -54,6 +54,7 @@ const NAMES: Record<string, SourceNames> = {
   mysuru: { jjm: ["Mysuru", "Mysore"], nrega: ["MYSURU", "MYSORE"], udise: ["MYSURU", "MYSORE"] },
   mandya: { jjm: ["Mandya"], nrega: ["MANDYA"], udise: ["MANDYA"] },
   pune: { jjm: ["Pune"], nrega: ["PUNE"], udise: ["PUNE"] },
+  nagpur: { jjm: ["Nagpur"], nrega: ["NAGPUR"], udise: ["NAGPUR"] },
   lucknow: { jjm: ["Lucknow"], nrega: ["LUCKNOW"], udise: ["LUCKNOW"] },
   // Greater Mumbai. JJM and NREGA are rural schemes and do not list it;
   // never match one half ("Mumbai Suburban") for the whole city.
