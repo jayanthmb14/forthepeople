@@ -111,6 +111,7 @@ export const DISTRICT_HUE: Record<string, Hue> = {
   chennai: "cyan",
   mumbai: "blue",
   pune: "pink",
+  nagpur: "orange",
   lucknow: "violet",
   kolkata: "teal",
   "new-delhi": "rose",

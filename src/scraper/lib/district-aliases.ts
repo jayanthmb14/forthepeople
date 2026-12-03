@@ -77,6 +77,11 @@ const ALIASES: Record<string, AliasEntry> = {
     agmarknet: ["Pune"],
     alertNames: ["Pune"],
   },
+  nagpur: {
+    weatherCity: "Nagpur",
+    agmarknet: ["Nagpur"],
+    alertNames: ["Nagpur"],
+  },
   kolkata: {
     weatherCity: "Kolkata",
     agmarknet: ["Kolkata", "Calcutta"],

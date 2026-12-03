@@ -64,6 +64,9 @@ npx prisma db push
 
 # 5. (Optional) Load districts, states and taluks (upsert only, no deletes)
 npx tsx prisma/seed-hierarchy.ts
+#    Nagpur is live, so also load its sourced Census 2011 demographic profile
+#    and population history (idempotent; safe to re-run, it repairs old rows):
+npx tsx prisma/seed-nagpur-demographics.ts
 #    There is no demo-data seed: the old one invented figures and wiped
 #    tables, so it lives in prisma/archive/ (never run; see its README).
 
