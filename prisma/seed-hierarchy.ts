@@ -408,6 +408,15 @@ async function main() {
       },
     });
 
+    // Correct previously seeded Nagpur demographics as well as fresh rows.
+    // The general Maharashtra upsert above intentionally only toggles active.
+    if (def.slug === "nagpur") {
+      await prisma.district.update({
+        where: { id: district.id },
+        data: { literacy: def.literacy, sexRatio: def.sexRatio },
+      });
+    }
+
     for (const t of def.taluks) {
       await prisma.taluk.upsert({
         where: { districtId_slug: { districtId: district.id, slug: t.slug } },
