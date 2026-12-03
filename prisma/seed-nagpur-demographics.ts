@@ -119,28 +119,30 @@ export async function seedNagpurDemographics(prisma?: DBClient) {
     });
 
     let created = 0;
-    let skipped = 0;
-    for (const row of POPULATION_HISTORY) {
+    let updated = 0;
+    for (const { year, ...values } of POPULATION_HISTORY) {
       const exists = await client.populationHistory.findFirst({
-        where: { districtId: nagpur.id, year: row.year },
+        where: { districtId: nagpur.id, year },
       });
       if (exists) {
-        // Keep existing rows aligned with the authoritative seed values.
-        // This repairs the previously rounded 1991 population on re-runs.
+        // Re-runs repair existing rows with every value this row supplies
+        // (population, source and, for 2011, sexRatio / literacy / density).
+        // Optional fields a row does not list are absent from `values`, so
+        // any value already stored for them is left alone.
         await client.populationHistory.update({
           where: { id: exists.id },
-          data: { population: row.population, source: row.source },
+          data: values,
         });
-        skipped++;
+        updated++;
         continue;
       }
       await client.populationHistory.create({
-        data: { districtId: nagpur.id, ...row },
+        data: { districtId: nagpur.id, year, ...values },
       });
       created++;
     }
 
-    console.log(`Nagpur demographics seeded (PopulationHistory created=${created} skipped=${skipped})`);
+    console.log(`Nagpur demographics seeded (PopulationHistory created=${created} updated=${updated})`);
   } finally {
     if (standalone) await client.$disconnect();
   }
