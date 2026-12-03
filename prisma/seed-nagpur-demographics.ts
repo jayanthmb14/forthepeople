@@ -29,7 +29,7 @@ function makeClient() {
 type DBClient = ReturnType<typeof makeClient>;
 
 const POPULATION_HISTORY = [
-  { year: 1991, population: 3287000, source: "Census of India 1991 (via nagpur.gov.in/demography)" },
+  { year: 1991, population: 3287139, source: "Census of India 1991 — Nagpur district demographic table, District Administration Nagpur (https://nagpur.gov.in/demography/)" },
   { year: 2001, population: 4067637, source: "Census of India 2001 (via nagpur.gov.in/demography)" },
   {
     year: 2011,
@@ -125,6 +125,12 @@ export async function seedNagpurDemographics(prisma?: DBClient) {
         where: { districtId: nagpur.id, year: row.year },
       });
       if (exists) {
+        // Keep existing rows aligned with the authoritative seed values.
+        // This repairs the previously rounded 1991 population on re-runs.
+        await client.populationHistory.update({
+          where: { id: exists.id },
+          data: { population: row.population, source: row.source },
+        });
         skipped++;
         continue;
       }
