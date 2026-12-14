@@ -81,6 +81,13 @@ const nextConfig: NextConfig = {
   // Enable standalone output for Docker deployments
   output: process.env.DOCKER_BUILD === "1" ? "standalone" : undefined,
 
+  // Build hosts like Render report the machine's full core count (47), so
+  // Next starts one static-generation worker per core and the build runs out
+  // of memory. NEXT_BUILD_CPUS caps the workers; unset = Next's default.
+  ...(process.env.NEXT_BUILD_CPUS || process.env.RENDER
+    ? { experimental: { cpus: Number(process.env.NEXT_BUILD_CPUS) || 2 } }
+    : {}),
+
   // Security + cache headers
   async headers() {
     return [
