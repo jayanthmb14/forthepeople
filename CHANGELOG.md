@@ -10,6 +10,10 @@ Branch `audit-fixes-2026-09`, five parallel work-streams merged from one end-to-
 production site (prod = `38df958`, deployed 2026-06-11). Nothing here is deployed until it is
 reviewed and pushed; see "Manual actions" at the bottom of this entry.
 
+### Changed — privacy page names the current hosts (2026-12-14)
+
+- Privacy policy clauses 8 and 12: Vercel replaced by Cloudflare (content delivery, security, cookie-free Web Analytics; global edge) and Render (hosting; Singapore). Server-log retention reason no longer names Vercel. Last updated → 2026-12-14. Policy body is the binding English text, so hi/kn need no new strings.
+
 ### Added — tenders for Karnataka and more cities: central portals, institution pages, run log (branch `fix/tenders-2026-10`, 2026-10-24)
 
 - 2026-10-24: Mysuru, Bengaluru Urban and Mandya had no tenders because Karnataka's own portal (KPPP) refuses automated reading (robots.txt) and nothing else was read. The tender collector now also reads the central-government GePNIC portals (etenders.gov.in, eprocure.gov.in, defproc.gov.in, eprocurebel.co.in; public "Tenders by Organisation" pages, no login, no captcha, no robots rules) and etender.up.nic.in (Lucknow). One central body spans the country, so `CENTRAL_RULES` (`src/lib/constants/tender-portals.ts`) names the units that sit in a district (CSIR-CFTRI, BEML and BEL, BMRCL, IISc, AAI, MES, MoRTH, ... for Mysuru, Bengaluru Urban, Pune, Mumbai, Chennai, Kolkata, Lucknow, Hyderabad; MoRTH, NHAI and CWC works for Mandya) and a tender is kept only when its own page agrees on the district: a unit that sits in the district is dropped if its PIN code is elsewhere; a unit that only hints at the place needs a PIN inside the district's range. A tender whose district cannot be told is skipped and remembered in Redis (`ftp:tenders:notours:<host>`, 14 days), never guessed.
