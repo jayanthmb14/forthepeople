@@ -40,6 +40,7 @@ import { prisma } from "@/lib/db";
 import { JobContext, ScraperResult } from "../types";
 import { logUpdate } from "@/lib/update-log";
 import { agmarknetDistrictNames, isMarketInDistrict } from "../lib/district-aliases";
+import { fetchFromIndia } from "../lib/india-fetch";
 import { isRetryableStatus, toCropRow, type AgmarkRecord } from "../lib/agmarknet";
 
 const API_KEY = process.env.DATA_GOV_API_KEY;
@@ -73,7 +74,7 @@ async function fetchRecords(url: string, deadlineMs: number | undefined): Promis
       throw new SourceError("time budget left is too short for another request");
     }
     try {
-      const res = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+      const res = await fetchFromIndia(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
       if (res.ok) {
         const json = (await res.json()) as { records?: AgmarkRecord[] };
         return Array.isArray(json.records) ? json.records : [];

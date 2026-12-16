@@ -10,6 +10,11 @@ Branch `audit-fixes-2026-09`, five parallel work-streams merged from one end-to-
 production site (prod = `38df958`, deployed 2026-06-11). Nothing here is deployed until it is
 reviewed and pushed; see "Manual actions" at the bottom of this entry.
 
+### Fixed — crop prices and dam levels fetched from India again (2026-12-16)
+
+- `api.data.gov.in` and `water.karnataka.gov.in` stopped answering the Render server in Singapore on 14 Dec. The crop and dam jobs now send those requests through a small Cloudflare Worker placed in Mumbai (`src/scraper/lib/india-fetch.ts`, new optional env var `INDIA_FETCH_URL`; unset = direct, as before). The Worker reaches only those two sites and needs the cron secret.
+- The dam job retries once, because the portal leaves about one request in ten hanging.
+
 ### Changed — privacy page names the current hosts (2026-12-14)
 
 - Privacy policy clauses 8 and 12: Vercel replaced by Cloudflare (content delivery, security, cookie-free Web Analytics; global edge) and Render (hosting; Singapore). Server-log retention reason no longer names Vercel. Last updated → 2026-12-14. Policy body is the binding English text, so hi/kn need no new strings.

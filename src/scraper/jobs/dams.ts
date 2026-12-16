@@ -49,6 +49,7 @@ import {
   damSpellings,
   parsePortalDate,
 } from "../lib/dams";
+import { fetchFromIndia } from "../lib/india-fetch";
 
 // ── Karnataka state portal (the only working live source) ──
 const KARNATAKA_WATER_URL =
@@ -92,21 +93,36 @@ const num = (v: unknown): number | null => {
 // One portal download per run (every Karnataka district reads the same payload).
 let portalCache: { at: number; data: Promise<KarnatakaReservoir[]> } | null = null;
 const PORTAL_CACHE_MS = 5 * 60_000;
+const PORTAL_TIMEOUT_MS = 15_000;
+const PORTAL_RETRY_DELAY_MS = 2_500;
+
+/** The portal leaves about one request in ten hanging, so it gets one retry. */
+async function requestPortal(): Promise<Response> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await fetchFromIndia(KARNATAKA_WATER_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          Referer: "https://water.karnataka.gov.in/ReservoirPublic",
+          "User-Agent": "ForThePeople.in Data Aggregator",
+        },
+        body: "{}",
+        signal: AbortSignal.timeout(PORTAL_TIMEOUT_MS),
+      });
+      if (res.ok) return res;
+      throw new Error(`Karnataka water portal HTTP ${res.status}`);
+    } catch (err) {
+      if (attempt >= 2) throw err;
+      await new Promise((r) => setTimeout(r, PORTAL_RETRY_DELAY_MS));
+    }
+  }
+}
 
 function loadKarnatakaPortal(): Promise<KarnatakaReservoir[]> {
   if (portalCache && Date.now() - portalCache.at < PORTAL_CACHE_MS) return portalCache.data;
   const data = (async () => {
-    const res = await fetch(KARNATAKA_WATER_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json; charset=utf-8",
-        Referer: "https://water.karnataka.gov.in/ReservoirPublic",
-        "User-Agent": "ForThePeople.in Data Aggregator",
-      },
-      body: "{}",
-      signal: AbortSignal.timeout(15_000),
-    });
-    if (!res.ok) throw new Error(`Karnataka water portal HTTP ${res.status}`);
+    const res = await requestPortal();
     const json = await res.json();
     const geojson = JSON.parse(json.d ?? "{}");
     const features: { properties: KarnatakaReservoir }[] = geojson.features ?? [];
