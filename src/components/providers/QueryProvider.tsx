@@ -20,7 +20,9 @@ export default function QueryProvider({
         defaultOptions: {
           queries: {
             staleTime: 4_000,        // 4 seconds before data is considered stale
-            gcTime: 5 * 60_000,      // 5 min garbage collection
+            // No gcTime here. The default is 5 min in the browser and no timer
+            // on the server; setting it made the server hold every rendered
+            // page's data for 5 min, which ran it out of memory (Dec 2026).
             retry: 2,
             refetchOnWindowFocus: false,
           },

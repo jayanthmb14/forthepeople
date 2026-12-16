@@ -10,6 +10,12 @@ Branch `audit-fixes-2026-09`, five parallel work-streams merged from one end-to-
 production site (prod = `38df958`, deployed 2026-06-11). Nothing here is deployed until it is
 reviewed and pushed; see "Manual actions" at the bottom of this entry.
 
+### Fixed — server ran out of memory and restarted (2026-12-16)
+
+- The Render server (512 MB) restarted 9 times on 16 Dec. `QueryProvider` set a 5-minute `gcTime`, which on the server kept every rendered page's data in memory for 5 minutes; the line is gone (the browser default is the same 5 minutes). Next's in-memory page cache is off (`cacheMaxMemorySize: 0`; pages are still cached on disk and by Cloudflare), and on Render a page's code now loads on its first visit.
+- Measured over 600 pages on a local production build: memory in use after garbage collection was 655 MB and rising, now flat at about 110-130 MB.
+- Render start command: `--max-old-space-size=256 --max-semi-space-size=8` (was 400).
+
 ### Fixed — crop prices and dam levels fetched from India again (2026-12-16)
 
 - `api.data.gov.in` and `water.karnataka.gov.in` stopped answering the Render server in Singapore on 14 Dec. The crop and dam jobs now send those requests through a small Cloudflare Worker placed in Mumbai (`src/scraper/lib/india-fetch.ts`, new optional env var `INDIA_FETCH_URL`; unset = direct, as before). The Worker reaches only those two sites and needs the cron secret.
