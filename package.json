@@ -59,7 +59,7 @@
     "otpauth": "^9.5.0",
     "prisma": "^7.5.0",
     "qrcode": "^1.5.4",
-    "razorpay": "^2.9.6",
+    "razorpay": "^2.9.9",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-simple-maps": "^3.0.0",
