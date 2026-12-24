@@ -9,8 +9,8 @@ import { inBackground } from "@/lib/background";
 import { prisma } from "@/lib/db";
 import { calculateBadgeLevel } from "@/lib/badge-level";
 import { alertPaymentReceived } from "@/lib/admin-alerts";
-import { capturedPaymentFromRazorpay, expiryOnCancel, validRazorpaySignature } from "@/lib/supporter-payment";
-import { recordOneTimePayment } from "@/lib/record-supporter-payment";
+import { capturedPaymentFromRazorpay, expiryOnCancel, subscriptionExpiry, validRazorpaySignature } from "@/lib/supporter-payment";
+import { createSubscriptionSupporter, recordOneTimePayment } from "@/lib/record-supporter-payment";
 import { bustSupporterCaches } from "@/lib/supporter-cache";
 
 export async function POST(req: NextRequest) {
@@ -120,10 +120,19 @@ export async function POST(req: NextRequest) {
           where: { id: supporter.id },
           data: {
             subscriptionStatus: "active",
-            expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+            // Razorpay's own end of the paid period (plus grace); the
+            // 30 days are only for an event without one.
+            expiresAt: subscriptionExpiry(subscriptionEntity.current_end) ?? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
             badgeLevel,
           },
         });
+      } else {
+        // The browser never came back after checkout: build the row from the
+        // subscription's notes. This event means money was taken.
+        await createSubscriptionSupporter(
+          { ...subscriptionEntity, status: "active" },
+          paymentEntity?.id ? String(paymentEntity.id) : null,
+        );
       }
     } else if ((event === "subscription.halted" || event === "subscription.cancelled") && subscriptionEntity) {
       // A stopped subscription stays on the wall until the end of the period

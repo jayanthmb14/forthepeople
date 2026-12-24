@@ -19,6 +19,9 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { TIER_CONFIG, type TierConfigItem } from "@/lib/constants/razorpay-plans";
 import { calculateOneTimeExpiry } from "@/lib/contribution-expiry";
 import { MASKED_NAME, looksLikeContactInfo } from "@/lib/supporter-name";
+import { detectAndCleanSocialLink } from "@/lib/social-detect";
+import { validateContributorName } from "@/lib/validators/contributor-name";
+import { validateSupporterMessage } from "@/lib/validators/supporter-message";
 
 /** A TIER_CONFIG entry by key (own keys only: "constructor" is not a tier). */
 function tierConfig(tier: unknown): TierConfigItem | null {
@@ -36,6 +39,11 @@ export function validRazorpaySignature(payload: string, signature: unknown, secr
   const a = Buffer.from(expected, "utf8");
   const b = Buffer.from(signature, "utf8");
   return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/** True for the monthly plan keys ("district", "founder" …). */
+export function isMonthlyTier(tier: unknown): boolean {
+  return tierConfig(tier)?.isRecurring === true;
 }
 
 // ── One-time payments ───────────────────────────────────────
@@ -233,4 +241,95 @@ export function expiryOnCancel(currentEnd: unknown, existing: Date | null, now: 
   const end = Number(currentEnd);
   const candidate = Number.isFinite(end) && end > 0 ? new Date(end * 1000) : now;
   return existing && existing.getTime() < candidate.getTime() ? existing : candidate;
+}
+
+// ── Subscription state, as Razorpay holds it ────────────────
+
+/** Days a monthly supporter stays listed after a paid period ends, so a debit that is a little late does not remove them. */
+export const SUBSCRIPTION_GRACE_DAYS = 3;
+
+/** Razorpay's `current_end` (Unix seconds) plus the grace days, or null when it has none. */
+export function subscriptionExpiry(currentEnd: unknown): Date | null {
+  const end = Number(currentEnd);
+  if (!Number.isFinite(end) || end <= 0) return null;
+  return new Date((end + SUBSCRIPTION_GRACE_DAYS * 24 * 60 * 60) * 1000);
+}
+
+export interface SubscriptionState {
+  subscriptionStatus: "active" | "paused" | "cancelled" | "expired";
+  expiresAt: Date | null;
+}
+
+/**
+ * What a subscription's row should say now, from the Razorpay subscription
+ * entity; null when Razorpay's status says nothing about it yet ("created",
+ * "authenticated", or one we do not know), so the row is left alone.
+ *
+ * - active: paid up to `current_end` (plus grace);
+ * - pending (a debit failed and is being retried): never extended;
+ * - paused, halted, cancelled, completed, expired: shown until the end of
+ *   the period already paid for, never later than the row already says.
+ */
+export function subscriptionState(
+  sub: Record<string, unknown>,
+  existingExpiry: Date | null,
+  now: Date = new Date(),
+): SubscriptionState | null {
+  const status = sub.status;
+  if (status === "active") {
+    return { subscriptionStatus: "active", expiresAt: subscriptionExpiry(sub.current_end) ?? existingExpiry };
+  }
+  if (status === "pending") {
+    return { subscriptionStatus: "active", expiresAt: existingExpiry ?? subscriptionExpiry(sub.current_end) };
+  }
+  const ended =
+    status === "paused" ? "paused"
+    : status === "cancelled" ? "cancelled"
+    : status === "halted" || status === "completed" || status === "expired" ? "expired"
+    : null;
+  if (!ended) return null;
+  return { subscriptionStatus: ended, expiresAt: expiryOnCancel(sub.current_end, existingExpiry, now) };
+}
+
+/**
+ * The Supporter row of a subscription whose checkout never came back, from
+ * the notes create-subscription wrote. Null when no row may be made: not
+ * started on forthepeople.in (the Razorpay account may take other payments),
+ * no money taken yet, a status that says nothing, or notes that
+ * create-subscription would have refused.
+ *
+ * The notes do not say whether the supporter wanted to be shown, so the row
+ * is hidden (the same rule as a one-time payment without a checkout).
+ */
+export function subscriptionSupporterData(sub: Record<string, unknown>, now: Date = new Date()) {
+  const id = typeof sub.id === "string" ? sub.id : "";
+  const notes = (sub.notes ?? {}) as Record<string, unknown>;
+  if (!id || notes.platform !== "forthepeople.in" || !(Number(sub.paid_count) > 0)) return null;
+  const plan = subscriptionFieldsFromNotes(notes);
+  const state = subscriptionState(sub, null, now);
+  if (!plan.ok || !state) return null;
+
+  const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+  const name = validateContributorName(notes.name);
+  const message = validateSupporterMessage(text(notes.message));
+  const link = text(notes.socialLink) ? detectAndCleanSocialLink(text(notes.socialLink)) : null;
+  const startedAt = Number(sub.start_at || sub.created_at);
+  const activatedAt = startedAt > 0 ? new Date(startedAt * 1000) : now;
+  return {
+    ...plan.fields,
+    ...state,
+    name: name.ok && !looksLikeContactInfo(name.cleaned) ? name.cleaned : MASKED_NAME,
+    email: text(notes.email) || null,
+    phone: text(notes.phone) || null,
+    message: message.ok ? message.cleaned : null,
+    socialLink: link?.cleanUrl ?? null,
+    socialPlatform: link?.platform ?? null,
+    isPublic: false,
+    razorpaySubscriptionId: id,
+    isRecurring: true,
+    status: "success",
+    activatedAt,
+    // So a row added later is not listed as if it had just arrived.
+    createdAt: activatedAt,
+  };
 }
