@@ -25,6 +25,7 @@
 //  i18n: page_famous-personalities (en / kn / hi). Names, bios, "known for"
 //  lines and birthplaces are data, shown as saved (English on Wikipedia).
 "use client";
+import { topShare } from "@/lib/top-share";
 import { use, useCallback, useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
@@ -407,6 +408,7 @@ export default function FamousPersonalitiesPage({ params }: { params: Promise<{ 
     personalities.reduce((m, p) => m.set(p.category, (m.get(p.category) ?? 0) + 1), new Map<string, number>()),
     ([category, count]) => ({ category, count }),
   ).sort((a, b) => b.count - a.count || a.category.localeCompare(b.category));
+  const topField = topShare(fieldCounts, (c) => c.count);
   const activeField = filter === "all" || fieldCounts.some((c) => c.category === filter) ? filter : "all";
 
   const q = search.trim().toLowerCase();
@@ -464,7 +466,8 @@ export default function FamousPersonalitiesPage({ params }: { params: Promise<{ 
               count: personalities.length,
               name: districtLabel,
               born: bornTotal,
-              field: fieldCounts[0] ? fieldLabel(t, fieldCounts[0].category) : "",
+              share: topField?.share ?? "none",
+              field: topField ? fieldLabel(t, topField.row.category) : "",
               b: bold,
             })}
           </Explainer>

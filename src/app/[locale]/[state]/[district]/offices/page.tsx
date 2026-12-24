@@ -42,6 +42,7 @@
 //  data and stay as published.
 "use client";
 
+import { topShare } from "@/lib/top-share";
 import { use, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -300,6 +301,7 @@ function OfficesPageInner({ params }: { params: Promise<{ locale: string; state:
       return acc;
     }, {}),
   ).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const topDept = topShare(deptCounts, ([, c]) => c);
 
   const withPhone = offices.filter((o) => phoneList(o.phone).length > 0).length;
   const reach: Array<{ key: string; icon: LucideIcon; label: string; count: number }> = [
@@ -433,14 +435,14 @@ function OfficesPageInner({ params }: { params: Promise<{ locale: string; state:
           </div>
 
           {/* 6. Charts: where the offices are, and how you can reach them. */}
-          {(deptCounts.length > 1 || reach.some((r) => r.count > 0)) && (
+          {((deptCounts.length > 1 && topDept) || reach.some((r) => r.count > 0)) && (
             <Section title={t("charts.title")}>
               <div className="ftp-grid" style={{ ["--ftp-grid-min" as string]: "340px" }}>
-                {deptCounts.length > 1 && (
+                {deptCounts.length > 1 && topDept && (
                   <ChartCard
                     title={t("dept.title")}
                     units={t("dept.units")}
-                    simple={t.rich("dept.simple", { dept: deptCounts[0][0], n: n(deptCounts[0][1]), total: n(offices.length), b: bold })}
+                    simple={t.rich("dept.simple", { dept: topDept.row[0], n: n(topDept.count), total: n(topDept.total), b: bold })}
                     table={deptCounts.map(([d, c]) => ({ label: d, value: n(c) }))}
                   >
                     <BarList

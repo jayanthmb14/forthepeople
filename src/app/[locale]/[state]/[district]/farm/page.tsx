@@ -29,6 +29,7 @@
 //  "page_farm"; numbers and dates through useFormat().
 "use client";
 
+import { topShare } from "@/lib/top-share";
 import { use, useState } from "react";
 import type React from "react";
 import { useTranslations } from "next-intl";
@@ -132,7 +133,8 @@ function FarmPageInner({ params }: { params: Promise<{ locale: string; state: st
   }
   const topics = Array.from(topicCounts.values()).sort((a, b) => b.n - a.n);
   const topicSlices: DonutSlice[] = topics.map((x) => ({ key: x.key, label: x.label, value: x.n }));
-  const showTopics = activeAdvisories.length >= 2 && topicSlices.length >= 2;
+  const topTopic = topShare(topicSlices, (s) => s.value);
+  const showTopics = topTopic !== null && topicSlices.length >= 2;
   const topicKeyOf = (a: AgriAdvisory) => advisoryTopic(a.category) ?? `other:${a.category.trim().toLowerCase()}`;
   const shownAdvisories = [...activeAdvisories]
     .sort((a, b) => b.weekOf.localeCompare(a.weekOf))
@@ -172,7 +174,7 @@ function FarmPageInner({ params }: { params: Promise<{ locale: string; state: st
       })}
     />
   );
-  const topicsSimple = topicSlices.length > 0 ? t.rich("topicsSimple", { b: bold, topic: topicSlices[0].label, n: topicSlices[0].value, total: activeAdvisories.length }) : null;
+  const topicsSimple = topTopic ? t.rich("topicsSimple", { b: bold, share: topTopic.share, topic: topTopic.row.label, n: topTopic.count, total: topTopic.total }) : null;
 
   return (
     <ModulePage>

@@ -37,6 +37,7 @@
 //  stay as published; kinds of warning get a plain name (types.*).
 "use client";
 
+import { topShare } from "@/lib/top-share";
 import { use, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Bell } from "lucide-react";
@@ -184,6 +185,7 @@ function AlertsPageInner({ params }: { params: Promise<{ locale: string; state: 
       return acc;
     }, {}),
   ).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const topKind = topShare(byType, ([, c]) => c);
   const otherKinds = byType.slice(TOP_KINDS).reduce((s, [, c]) => s + c, 0);
   const kindSegments: DonutSegment[] = [
     ...byType.slice(0, TOP_KINDS).map(([type, count]) => ({ key: type, label: typeLabel(type), value: count, display: n(count) })),
@@ -366,12 +368,12 @@ function AlertsPageInner({ params }: { params: Promise<{ locale: string; state: 
           </Section>
 
           {/* 6. Kinds of warning as a ring (needs two kinds to say anything). */}
-          {byType.length > 1 && (
+          {byType.length > 1 && topKind && (
             <Section title={t("charts.title")}>
               <ChartCard
                 title={t("kinds.title")}
                 units={t("kinds.units")}
-                simple={t.rich("kinds.simple", { type: typeLabel(byType[0][0]), n: n(byType[0][1]), total: n(alerts.length), b: bold })}
+                simple={t.rich("kinds.simple", { share: topKind.share, type: typeLabel(topKind.row[0]), n: n(topKind.count), total: n(topKind.total), b: bold })}
                 asOf={newest}
                 table={kindSegments.map((s) => ({ label: s.label, value: s.display }))}
               >

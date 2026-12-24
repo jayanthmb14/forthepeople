@@ -56,7 +56,7 @@
   "nutrientAria": "{nutrient}: ಕಡಿಮೆ {low}, ಮಧ್ಯಮ {medium}, ಹೆಚ್ಚು {high}",
   "topicsTitle": "ಸಲಹೆಗಳು ಯಾವ ವಿಷಯದ ಬಗ್ಗೆ",
   "topicsUnits": "ಜಾರಿಯಲ್ಲಿರುವ ಸಲಹೆಗಳು, ವಿಷಯವಾರು",
-  "topicsSimple": "ಜಾರಿಯಲ್ಲಿರುವ ಹೆಚ್ಚಿನ ಸಲಹೆಗಳು <b>{topic}</b> ಕುರಿತು: {total} ರಲ್ಲಿ {n}.",
+  "topicsSimple": "{share, select, most {ಜಾರಿಯಲ್ಲಿರುವ ಹೆಚ್ಚಿನ ಸಲಹೆಗಳು} other {ಅತಿ ದೊಡ್ಡ ಗುಂಪು}} <b>{topic}</b> ಕುರಿತು: {total} ರಲ್ಲಿ {n}.",
   "topicsCenter": "{n, plural, =1 {ಸಲಹೆ} other {ಸಲಹೆಗಳು}}",
   "topicsAria": "ಜಾರಿಯಲ್ಲಿರುವ ಸಲಹೆಗಳು, ವಿಷಯವಾರು: {list}",
   "topicsAriaItem": "{topic} {n}",

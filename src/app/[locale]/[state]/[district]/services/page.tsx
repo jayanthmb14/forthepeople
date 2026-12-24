@@ -32,6 +32,7 @@
 //  published.
 "use client";
 
+import { topShare } from "@/lib/top-share";
 import { use, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -172,7 +173,7 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
     ...categoryCounts.slice(0, TOP_CATEGORIES).map(([c, count]) => ({ key: c, label: c, value: count, display: n(count) })),
     ...(otherCount > 0 ? [{ key: "__other", label: t("cats.other"), value: otherCount, display: n(otherCount), color: MUTED_SHADE }] : []),
   ];
-  const topCat = categoryCounts[0];
+  const topCat = topShare(categoryCounts, ([, c]) => c);
   const docs = topDocuments(guides);
 
   const open = guides.find((g) => g.id === openId) ?? null;
@@ -291,14 +292,14 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
           </div>
 
           {/* 6. Charts: which kinds of service, and which papers to carry. */}
-          {(catSegments.length > 1 || docs.length > 0) && (
+          {((catSegments.length > 1 && topCat) || docs.length > 0) && (
             <Section title={t("charts.title")}>
               <div className="ftp-grid" style={{ ["--ftp-grid-min" as string]: "340px" }}>
                 {catSegments.length > 1 && topCat && (
                   <ChartCard
                     title={t("cats.title")}
                     units={t("cats.units")}
-                    simple={t.rich("cats.simple", { category: topCat[0], n: n(topCat[1]), total: n(guides.length), b: bold })}
+                    simple={t.rich("cats.simple", { share: topCat.share, category: topCat.row[0], n: n(topCat.count), total: n(topCat.total), b: bold })}
                     table={catSegments.map((s) => ({ label: s.label, value: s.display }))}
                   >
                     <HueDonut segments={catSegments} center={n(guides.length)} centerSub={t("tiles.guides")} ariaLabel={t("cats.aria", { total: guides.length })} percentOf={pct} />

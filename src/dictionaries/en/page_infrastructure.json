@@ -215,7 +215,7 @@
     "kindChart": {
       "title": "Projects by type",
       "units": "Number of projects of each type, cancelled ones included",
-      "simple": "Most projects here are <b>{name}</b>: {n} of {total}."
+      "simple": "{share, select, most {Most projects here are} other {The largest group is}} <b>{name}</b>: {n} of {total}."
     },
     "legalSummary": "Legal notice (how this page is compiled)"
   }

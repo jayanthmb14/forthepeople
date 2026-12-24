@@ -34,6 +34,7 @@
 //
 //  i18n: page_news (en / kn / hi).
 "use client";
+import { topShare } from "@/lib/top-share";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import Link from "next/link";
 import { use, useCallback, useState } from "react";
@@ -279,7 +280,7 @@ function NewsPageInner({ params }: { params: Promise<{ locale: string; state: st
     news.reduce((m, n) => m.set(topicOf(n), (m.get(topicOf(n)) ?? 0) + 1), new Map<string, number>()),
     ([category, count]) => ({ category, count }),
   ).sort((a, b) => b.count - a.count);
-  const topTopic = topicCounts[0];
+  const topTopic = topShare(topicCounts, (c) => c.count);
   const activeTopic = topic === "all" || topicCounts.some((c) => c.category === topic) ? topic : "all";
   const shown = activeTopic === "all" ? news : news.filter((n) => topicOf(n) === activeTopic);
   const rows: NewsRowItem[] = shown.map((n) => {
@@ -370,12 +371,13 @@ function NewsPageInner({ params }: { params: Promise<{ locale: string; state: st
       {!isLoading && news.length > 0 && (
         <>
           <Explainer>
-            {topTopic && latest
+            {latest
               ? t.rich("simple", {
                   count: news.length,
                   district: districtName,
-                  topic: topicLabel(t, topTopic.category),
-                  topicCount: topTopic.count,
+                  share: topTopic?.share ?? "none",
+                  topic: topTopic ? topicLabel(t, topTopic.row.category) : "",
+                  topicCount: topTopic?.count ?? 0,
                   newest: f.ago(latest),
                   b: bold,
                 })
@@ -387,7 +389,6 @@ function NewsPageInner({ params }: { params: Promise<{ locale: string; state: st
             <StatTile
               label={t("statTopics")}
               value={f.number(topicCounts.length)}
-              sub={topTopic ? t("statTopicsSub", { topic: topicLabel(t, topTopic.category) }) : undefined}
             />
             <StatTile label={t("statPublishers")} value={f.number(publisherCounts.length)} sub={t("statPublishersSub")} />
             <StatTile label={t("statLinked")} value={f.number(linkedCount)} sub={t("statLinkedSub")} />

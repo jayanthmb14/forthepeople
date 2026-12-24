@@ -25,6 +25,7 @@
 
 "use client";
 
+import { topShare } from "@/lib/top-share";
 import type React from "react";
 import { use, useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -214,11 +215,12 @@ export default function TendersPage({
     value: x.count,
     display: m.num(x.count),
   }));
+  const topWork = topShare(workSlices, (s) => s.value);
   const workRest = liveCount - workSlices.reduce((s, x) => s + x.value, 0);
   if (workRest > 0) workSlices.push({ key: "__other", label: tm("other"), value: workRest, display: m.num(workRest), other: true });
   // Who is buying: the government bodies with the most open tenders.
   const buyers = (stats.data?.topAuthorities ?? []).filter((x) => x.count > 0);
-  const hasCharts = liveCount > 0 && (workSlices.length >= 2 || buyers.length >= 2 || deadlineChart.length > 1);
+  const hasCharts = liveCount > 0 && ((workSlices.length >= 2 && topWork !== null) || buyers.length >= 2 || deadlineChart.length > 1);
 
   return (
     <ModuleErrorBoundary moduleName={mt.label("tenders")}>
@@ -397,11 +399,11 @@ export default function TendersPage({
         {/* 5. Charts: kind of work, who is buying, when they close. */}
         {hasCharts && (
           <div className="ftp-grid" style={{ marginTop: 28, alignItems: "start", ["--ftp-grid-min" as string]: "340px" } as React.CSSProperties}>
-            {workSlices.length >= 2 && (
+            {workSlices.length >= 2 && topWork && (
               <ChartCard
                 title={t("work.title")}
                 units={t("work.units")}
-                simple={t.rich("work.simple", { name: workSlices[0].label, n: workSlices[0].value, total: liveCount, b })}
+                simple={t.rich("work.simple", { name: topWork.row.label, n: topWork.count, total: liveCount, b })}
                 source={{ label: t("sourceLabel") }}
                 asOf={statsAsOf}
                 table={workSlices.map((x) => ({ label: x.label, value: `${x.display} (${m.pct(x.value / liveCount)})` }))}

@@ -47,7 +47,7 @@
   "cats": {
     "title": "Kinds of service",
     "units": "Number of guides of each kind",
-    "simple": "Most guides are about <b>{category}</b>: {n} of {total}.",
+    "simple": "{share, select, most {Most guides are} other {The largest group is}} about <b>{category}</b>: {n} of {total}.",
     "other": "Other kinds",
     "aria": "{total, plural, one {# guide} other {# guides}}, split by the kind of service."
   },

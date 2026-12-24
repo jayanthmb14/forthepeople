@@ -42,11 +42,10 @@
     "news": "सामान्य",
     "exams": "परीक्षाएँ और नौकरियाँ"
   },
-  "simple": "अभी सूची में {district} के बारे में <b>{count}</b> {count, plural, =1 {ख़बर है} other {ख़बरें हैं}}। ज़्यादातर <b>{topic}</b> पर हैं ({topicCount, plural, =1 {# ख़बर} other {# ख़बरें}})। सबसे नई ख़बर: {newest}।",
+  "simple": "सूची में {district} के बारे में <b>{count}</b> {count, plural, =1 {ख़बर है} other {ख़बरें हैं}}।{share, select, none {} most { ज़्यादातर <b>{topic}</b> पर हैं ({topicCount})।} other { सबसे बड़ा समूह <b>{topic}</b> पर है ({topicCount})।}} सबसे नई ख़बर: {newest}।",
   "statArticles": "ख़बरें",
   "statArticlesSub": "अभी सूची में",
   "statTopics": "विषय",
-  "statTopicsSub": "ज़्यादातर {topic} पर",
   "statPublishers": "प्रकाशक",
   "statPublishersSub": "अख़बार और वेबसाइटें",
   "statLinked": "डेटा पेज से जुड़ी",

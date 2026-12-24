@@ -34,6 +34,7 @@
 //  "page_responsibility" namespace.
 "use client";
 
+import { SHARE_MIN_ITEMS } from "@/lib/top-share";
 import { use, useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
@@ -109,12 +110,12 @@ interface AreaCount {
   value: number;
 }
 
-/** Chart: how the actions spread across areas (hidden with fewer than two areas). */
+/** Chart: how the actions spread across areas (hidden with fewer than two areas or five actions). */
 function AreasRing({ areas }: { areas: AreaCount[] }) {
   const t = useTranslations("page_responsibility");
   const f = useFormat();
   const total = areas.reduce((n, a) => n + a.value, 0);
-  if (areas.length < 2 || total === 0) return null;
+  if (areas.length < 2 || total < SHARE_MIN_ITEMS) return null;
   const sorted = [...areas].sort((a, b) => b.value - a.value);
   const top = sorted[0];
   const tied = sorted.filter((a) => a.value === top.value).length;
@@ -179,7 +180,9 @@ export default function ResponsibilityPage({ params }: { params: Promise<{ local
   const newsFailed = newsError || (newsResp !== undefined && !news);
   const topics = news?.topics ?? [];
   const topTopics = topics.slice(0, TOP_TOPICS);
-  const lead = topTopics[0] ?? null;
+  // Named only when one topic is clearly first among enough stories.
+  const first = topTopics[0];
+  const lead = first && news && news.totalStories >= SHARE_MIN_ITEMS && first.count > (topTopics[1]?.count ?? 0) ? first : null;
   // An area of actions is "in the news" when a busy topic points at it.
   const areaInNews = (title: string) => topTopics.some((x) => topicRule(x.topic)?.areas?.test(title));
   const newsRank = (title: string) => {
@@ -262,6 +265,7 @@ export default function ResponsibilityPage({ params }: { params: Promise<{ local
         <Explainer>
           {lead
             ? t.rich("simpleNews", {
+                share: news !== null && lead.count * 2 > news.totalStories ? "most" : "largest",
                 name: districtName,
                 topic: topicText.label(lead.topic),
                 n: lead.count,

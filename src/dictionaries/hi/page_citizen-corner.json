@@ -50,7 +50,7 @@
   },
   "topicsTitle": "इस महीने के सुझाव किस बारे में हैं",
   "topicsUnits": "हर विषय पर कितने सुझाव",
-  "topicsTop": "सबसे ज्यादा सुझाव <b>{topic}</b> पर हैं: {total} में से {n}।",
+  "topicsTop": "{share, select, most {ज़्यादातर सुझाव <b>{topic}</b> पर हैं} other {सबसे बड़ा समूह <b>{topic}</b> पर है}}: {total} में से {n}।",
   "topicsTied": "{count} विषयों पर सबसे ज्यादा, {n}-{n} सुझाव हैं।",
   "topicsEven": "हर विषय पर बराबर सुझाव हैं: {n}-{n}।",
   "topicsCenter": "{n, plural, =1 {सुझाव} other {सुझाव}}",

@@ -27,6 +27,7 @@
 //  AI output shown as written; known tip categories are translated.
 "use client";
 
+import { SHARE_MIN_ITEMS, topShare } from "@/lib/top-share";
 import { use, useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Handshake, PhoneCall, Sparkles } from "lucide-react";
@@ -163,11 +164,11 @@ function HelplineKinds({ helplines, onPick }: { helplines: Helpline[]; onPick: (
   );
 }
 
-/** Chart: the tips' topics as a ring (hidden with fewer than two tips). */
+/** Chart: the tips' topics as a ring (hidden with fewer than five tips). */
 function TopicsRing({ tips, period }: { tips: CitizenTip[]; period: string | null }) {
   const t = useTranslations("page_citizen-corner");
   const f = useFormat();
-  if (tips.length < 2) return null;
+  if (tips.length < SHARE_MIN_ITEMS) return null;
   const counts = new Map<string, number>();
   for (const tip of tips) counts.set(tip.category, (counts.get(tip.category) ?? 0) + 1);
   const topic = (cat: string) => {
@@ -185,7 +186,7 @@ function TopicsRing({ tips, period }: { tips: CitizenTip[]; period: string | nul
       ? t("topicsEven", { n: f.number(top.value) })
       : tied > 1
         ? t("topicsTied", { count: f.number(tied), n: f.number(top.value) })
-        : t.rich("topicsTop", { topic: top.label, n: f.number(top.value), total: f.number(total), b: (c) => <strong>{c}</strong> });
+        : t.rich("topicsTop", { share: topShare(slices, (s) => s.value)?.share ?? "largest", topic: top.label, n: f.number(top.value), total: f.number(total), b: (c) => <strong>{c}</strong> });
   const summary = slices.map((s) => `${s.label}: ${f.number(s.value)}`).join(", ");
   return (
     <ChartCard

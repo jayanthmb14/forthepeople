@@ -21,7 +21,7 @@
   "statPeople": "Personalities",
   "statBorn": "Born in {name}",
   "statFields": "Fields",
-  "simple": "We list <b>{count}</b> well-known people linked to {name}; <b>{born}</b> of them {born, plural, one {was} other {were}} born here. Most are known for <b>{field}</b>.",
+  "simple": "We list <b>{count}</b> well-known {count, plural, one {person} other {people}} linked to {name}; <b>{born}</b> of them {born, plural, one {was} other {were}} born here.{share, select, none {} most { Most are known for <b>{field}</b>.} other { The largest group is known for <b>{field}</b>.}}",
   "bornPicto": "About {n} of every 10 people listed here were born in {name}.",
   "knownFor": "What they are known for",
   "timelineTitle": "When they were born",

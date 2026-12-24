@@ -42,11 +42,10 @@
     "news": "General",
     "exams": "Exams and jobs"
   },
-  "simple": "The feed has <b>{count}</b> news {count, plural, one {story} other {stories}} about {district} right now. Most are about <b>{topic}</b> ({topicCount, plural, one {# story} other {# stories}}). Newest story: {newest}.",
+  "simple": "The feed has <b>{count}</b> news {count, plural, one {story} other {stories}} about {district}.{share, select, none {} most { Most are about <b>{topic}</b> ({topicCount}).} other { The largest group is about <b>{topic}</b> ({topicCount}).}} Newest story: {newest}.",
   "statArticles": "Stories",
   "statArticlesSub": "In the feed now",
   "statTopics": "Topics",
-  "statTopicsSub": "Most about {topic}",
   "statPublishers": "Publishers",
   "statPublishersSub": "Papers and sites",
   "statLinked": "Linked to a data page",

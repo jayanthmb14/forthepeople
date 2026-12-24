@@ -42,11 +42,10 @@
     "news": "ಸಾಮಾನ್ಯ",
     "exams": "ಪರೀಕ್ಷೆಗಳು ಮತ್ತು ಉದ್ಯೋಗಗಳು"
   },
-  "simple": "ಈಗ ಸುದ್ದಿ ಪಟ್ಟಿಯಲ್ಲಿ {district} ಕುರಿತು <b>{count}</b> ಸುದ್ದಿಗಳಿವೆ. ಹೆಚ್ಚಿನವು <b>{topic}</b> ಕುರಿತು ({topicCount} ಸುದ್ದಿಗಳು). ಹೊಸ ಸುದ್ದಿ: {newest}.",
+  "simple": "ಸುದ್ದಿ ಪಟ್ಟಿಯಲ್ಲಿ {district} ಕುರಿತು <b>{count}</b> ಸುದ್ದಿಗಳಿವೆ.{share, select, none {} most { ಹೆಚ್ಚಿನವು <b>{topic}</b> ಕುರಿತು ({topicCount}).} other { ಅತಿ ದೊಡ್ಡ ಗುಂಪು <b>{topic}</b> ಕುರಿತು ({topicCount}).}} ಹೊಸ ಸುದ್ದಿ: {newest}.",
   "statArticles": "ಸುದ್ದಿಗಳು",
   "statArticlesSub": "ಈಗ ಪಟ್ಟಿಯಲ್ಲಿ",
   "statTopics": "ವಿಷಯಗಳು",
-  "statTopicsSub": "ಹೆಚ್ಚಾಗಿ {topic}",
   "statPublishers": "ಪ್ರಕಾಶಕರು",
   "statPublishersSub": "ಪತ್ರಿಕೆಗಳು ಮತ್ತು ಜಾಲತಾಣಗಳು",
   "statLinked": "ಡೇಟಾ ಪುಟಕ್ಕೆ ಜೋಡಿಸಿದವು",

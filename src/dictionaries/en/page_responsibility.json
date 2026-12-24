@@ -1,7 +1,7 @@
 {
   "descSpecific": "Civic actions picked for {name}, with who to tell when something goes wrong",
   "descGeneric": "Simple things you can do as a citizen to help {name} grow",
-  "simpleNews": "In the last 2 weeks, most news about {name} was about <b>{topic}</b> ({n, plural, one {# story} other {# stories}}). So <b>{action}</b> is at the top of your list.",
+  "simpleNews": "In the last 2 weeks, {share, select, most {most news about {name} was} other {the biggest topic in news about {name} was}} about <b>{topic}</b> ({n, plural, one {# story} other {# stories}}). So <b>{action}</b> is at the top of your list.",
   "simpleSpecific": "You can do <b>{n}</b> {n, plural, one {thing} other {things}} for {name}, in <b>{areas}</b> {areas, plural, one {area} other {areas}}.",
   "simpleGeneric": "Here {n, plural, one {is <b>#</b> simple thing} other {are <b>#</b> simple things}} you can do for {name}, in <b>{areas}</b> {areas, plural, one {area} other {areas}}. Pick one and start today.",
   "tileNews": "News in 2 weeks",

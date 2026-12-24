@@ -30,6 +30,7 @@
  */
 
 "use client";
+import { topShare } from "@/lib/top-share";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import { use, useCallback, useMemo, useState } from "react";
 import { CheckCircle2, Clock, HardHat } from "lucide-react";
@@ -67,7 +68,7 @@ import {
   type ProjectPoint,
   type ProjectStage,
 } from "@/lib/civic/project-facts";
-import { STAGE_FILL, isCancelled, isCompleted, kindOf, stageOf } from "./components/infra-utils";
+import { STAGE_FILL, isCancelled, kindOf, stageOf } from "./components/infra-utils";
 import { useInfraText } from "./components/infra-i18n";
 import ProjectCard, { budgetOf } from "./components/ProjectCard";
 import ProjectSheet from "./components/ProjectSheet";
@@ -163,6 +164,7 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
 
   // Chart rows: projects of each kind (largest first).
   const kindChart = kindOrder.map((k) => ({ key: k, kind: kind(k), count: kindCounts.get(k) ?? 0 }));
+  const topKind = topShare(kindChart, (r) => r.count);
   // Biggest projects by money (latest reported budget), cancelled ones left out.
   const biggest = activeList.filter((p) => (budgetOf(p) ?? 0) > 0).sort((a, c) => (budgetOf(c) ?? 0) - (budgetOf(a) ?? 0));
 
@@ -358,7 +360,7 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
           )}
 
           {/* 5. Charts, two to a row on wide screens. */}
-          {(biggest.length >= 2 || kindChart.length >= 2) && (
+          {(biggest.length >= 2 || (kindChart.length >= 2 && topKind)) && (
             <div className="ftp-grid" style={{ ...GRID_CHARTS, marginTop: 28 }}>
               {biggest.length >= 2 && (
                 <ChartCard
@@ -384,11 +386,11 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
                   />
                 </ChartCard>
               )}
-              {kindChart.length >= 2 && (
+              {kindChart.length >= 2 && topKind && (
                 <ChartCard
                   title={t("v5.kindChart.title")}
                   units={t("v5.kindChart.units")}
-                  simple={t.rich("v5.kindChart.simple", { name: kindChart[0].kind, n: kindChart[0].count, total: counts.total, b })}
+                  simple={t.rich("v5.kindChart.simple", { share: topKind.share, name: topKind.row.kind, n: topKind.count, total: topKind.total, b })}
                   source={{ label: t("sourceLabel") }}
                   asOf={asOf}
                   table={kindChart.map((r) => ({ label: r.kind, value: m.num(r.count) }))}

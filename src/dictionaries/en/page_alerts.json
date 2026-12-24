@@ -70,7 +70,7 @@
   "kinds": {
     "title": "Kinds of warning",
     "units": "Warnings of each kind",
-    "simple": "Most warnings are about <b>{type}</b>: {n} of {total}.",
+    "simple": "{share, select, most {Most warnings are} other {The largest group is}} about <b>{type}</b>: {n} of {total}.",
     "aria": "{total} warnings, split by kind.",
     "other": "Other kinds",
     "center": "warnings"

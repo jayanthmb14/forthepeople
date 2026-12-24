@@ -184,7 +184,7 @@
   },
   "topicsTitle": "What this month's tips are about",
   "topicsUnits": "Number of tips in each topic",
-  "topicsTop": "Most tips are about <b>{topic}</b>: {n} of {total}.",
+  "topicsTop": "{share, select, most {Most tips are} other {The largest group is}} about <b>{topic}</b>: {n} of {total}.",
   "topicsTied": "{count} topics have the most tips, {n} each.",
   "topicsEven": "Every topic has the same number of tips: {n} each.",
   "topicsCenter": "{n, plural, one {tip} other {tips}}",

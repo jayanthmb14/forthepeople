@@ -56,7 +56,7 @@
   "nutrientAria": "{nutrient}: {low} low, {medium} medium, {high} high",
   "topicsTitle": "What the advice is about",
   "topicsUnits": "Active advisories by topic",
-  "topicsSimple": "Most active advisories are about <b>{topic}</b>: {n} of {total}.",
+  "topicsSimple": "{share, select, most {Most active advisories are} other {The largest group is}} about <b>{topic}</b>: {n} of {total}.",
   "topicsCenter": "{n, plural, one {advisory} other {advisories}}",
   "topicsAria": "Active advisories by topic: {list}",
   "topicsAriaItem": "{topic} {n}",
