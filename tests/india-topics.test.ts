@@ -7,6 +7,7 @@
 import { readFileSync } from "node:fs";
 import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
+import { sourceText } from "@/components/india/figure-text";
 import { formatIndicatorText } from "@/components/india/format";
 import { INDIA_MODULES, type IndiaModuleDef } from "@/lib/india/india-modules";
 import { INDIA_SOURCES } from "@/lib/india/india-sources";
@@ -125,6 +126,15 @@ describe("formatIndicatorText", () => {
   });
   it("writes a rank the way each language says it", () => {
     expect([text("en", 7, "rank"), text("kn", 7, "rank"), text("hi", 7, "rank"), text("hi", 6, "rank"), text("hi", 1, "rank")]).toEqual(["#7", "7ನೇ", "7वाँ", "छठा", "पहला"]);
+  });
+});
+
+describe("sourceText", () => {
+  it("names the publisher in the page language, or keeps its own name", () => {
+    const messages = JSON.parse(readFileSync("src/dictionaries/hi/page_india.json", "utf8"));
+    const t = createTranslator({ locale: "hi", messages }) as unknown as Parameters<typeof sourceText>[0];
+    expect(sourceText(t, "Constitution Schedule 8")).toBe("संविधान की आठवीं अनुसूची");
+    expect(sourceText(t, "GSTN · GST collections")).toBe("GSTN");
   });
 });
 

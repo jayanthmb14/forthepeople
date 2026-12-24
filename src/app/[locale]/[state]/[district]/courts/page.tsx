@@ -42,7 +42,7 @@ import { downloadCSV } from "@/lib/csv";
 import { istYear, summarise } from "@/lib/courts/snapshot";
 import { NJDG_DISTRICT_BASE, njdgUnitsFor, njdgUnitUrl } from "@/lib/courts/sources";
 import { useCourtPendency } from "./_parts/data";
-import { AgeList, ChecksList, TookList, UnitDetails, UnitRow } from "./_parts/CourtParts";
+import { AgeList, ChecksList, TookList, UnitDetails, UnitRow, useCourtName } from "./_parts/CourtParts";
 
 const ECOURTS = "https://services.ecourts.gov.in/";
 /** NJDG refreshes daily; older than this and the header says how old. */
@@ -56,6 +56,7 @@ const HIGH_COURT = "__high-court";
 function CourtsPageInner({ params }: { params: Promise<{ locale: string; state: string; district: string }> }) {
   const { locale, state, district } = use(params);
   const t = useTranslations("page_courts");
+  const courtName = useCourtName();
   const f = useFormat();
   const mt = useModuleText();
   const districtName = useDistrictName(state, district);
@@ -212,7 +213,7 @@ function CourtsPageInner({ params }: { params: Promise<{ locale: string; state: 
               )}
               {snap.missing.length > 0 && (
                 <CalmNote tone="quiet" icon={Info}>
-                  {t("missingNote", { courts: snap.missing.join(", ") })}
+                  {t("missingNote", { courts: snap.missing.map(courtName).join(", ") })}
                 </CalmNote>
               )}
             </div>
@@ -272,9 +273,9 @@ function CourtsPageInner({ params }: { params: Promise<{ locale: string; state: 
                     { key: "filed", name: t("legendFiled"), fill: CHART_MUTED },
                     { key: "disposed", name: t("legendDisposed"), fill: "var(--ftp-brand)" },
                   ]}
-                  axisValue={(v) => f.number(v, { notation: "compact" })}
+                  axisValue={num}
                   value={num}
-                  yWidth={52}
+                  yWidth={64}
                 />
               </ChartCard>
             </div>
@@ -337,8 +338,7 @@ function CourtsPageInner({ params }: { params: Promise<{ locale: string; state: 
       <DetailSheet
         open={openUnit !== null}
         onClose={closeSheet}
-        title={openUnit?.name ?? ""}
-        titleLang="en"
+        title={openUnit ? courtName(openUnit.name) : ""}
         subtitle={openUnit ? t(openUnit.kind === "high-court" ? "sheetSubHigh" : "sheetSubDistrict") : undefined}
         footer={
           openUnit ? (

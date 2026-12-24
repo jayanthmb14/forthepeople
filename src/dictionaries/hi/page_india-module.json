@@ -132,8 +132,8 @@
       "states_count": "राज्य",
       "uts_count": "केंद्र शासित प्रदेश",
       "scheduled_languages": "अनुसूचित भाषाएँ",
-      "smartphone_users_millions": "स्मार्टफ़ोन उपयोगकर्ता",
-      "world_rank_smartphone_users": "दुनिया में स्थान: स्मार्टफ़ोन उपयोगकर्ता"
+      "smartphone_users_millions": "स्मार्टफ़ोन चलाने वाले लोग",
+      "world_rank_smartphone_users": "दुनिया में स्थान: स्मार्टफ़ोन चलाने वाले लोग"
     },
     "economy-employment": {
       "workforce_size": "काम करने वाले लोग"
@@ -349,7 +349,7 @@
     "science-digital": {
       "upi_txn_per_month_billion": "यूपीआई भुगतान",
       "aadhaar_enrolled_crore": "आधार धारक",
-      "digilocker_users_crore": "डिजिलॉकर उपयोगकर्ता",
+      "digilocker_users_crore": "डिजिलॉकर इस्तेमाल करने वाले",
       "fastag_active_crore": "चालू फ़ास्टैग"
     },
     "science-isro": {

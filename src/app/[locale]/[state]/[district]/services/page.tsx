@@ -40,6 +40,7 @@ import {
   searchRows,
 } from "@/components/services-2/kit";
 import { useUrlQuery } from "@/hooks/useUrlQuery";
+import { plainFact } from "@/lib/service-facts";
 
 /** The API sends every column; the shared type leaves a few out. */
 type Guide = ServiceGuide & { officeLocal?: string | null; onlinePortal?: string | null };
@@ -80,6 +81,14 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
     if (asked) window.history.replaceState(null, "", pathname);
   };
   const openUrl = open ? extUrl(open.onlineUrl) : null;
+  // The sheet's title is the name in the page language, the other name under it.
+  const openName = open ? localName(open.serviceName, open.serviceNameLocal) : null;
+  const otherName = open && openName ? (openName.text === open.serviceName ? open.serviceNameLocal : open.serviceName) : null;
+  /** A time or fee: the plain ones in the page language, the rest as stored. */
+  const fact = (text: string | null | undefined): { text: string | null; lang?: string } => {
+    const plain = plainFact(text);
+    return plain ? { text: t(`facts.${plain.key}`, { range: plain.range }) } : { text: text ?? null, lang: dataLang(text, locale) };
+  };
   const officesHref = (office: string) => `${base}/offices?q=${encodeURIComponent(office)}`;
 
   return (
@@ -111,7 +120,7 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
               {list.rows.map((s) => {
                 const name = localName(s.serviceName, s.serviceNameLocal);
                 const office = localName(s.office, s.officeLocal);
-                const facts = [s.timeline, s.fees && s.fees.length <= SHORT_FEE ? s.fees : null].filter(Boolean).join(" · ");
+                const facts = [s.timeline, s.fees && s.fees.length <= SHORT_FEE ? s.fees : null].map(fact).filter((x) => x.text);
                 return (
                   <Row
                     key={s.id}
@@ -120,7 +129,7 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
                     sub={
                       <>
                         <span lang={office.lang ?? dataLang(office.text, locale)}>{office.text}</span>
-                        {facts && <span lang={dataLang(facts, locale)}> · {facts}</span>}
+                        {facts.map((x) => <span key={x.text} lang={x.lang}> · {x.text}</span>)}
                       </>
                     }
                     aside={extUrl(s.onlineUrl) && online < guides.length ? t("list.online") : undefined}
@@ -140,9 +149,9 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
       <DetailSheet
         open={!!open}
         onClose={closeSheet}
-        title={open?.serviceName ?? ""}
-        titleLang={open ? dataLang(open.serviceName, locale) : undefined}
-        subtitle={open?.serviceNameLocal ? <span lang={dataLang(open.serviceNameLocal, locale)}>{open.serviceNameLocal}</span> : undefined}
+        title={openName?.text ?? ""}
+        titleLang={openName ? openName.lang ?? dataLang(openName.text, locale) : undefined}
+        subtitle={otherName ? <span lang={dataLang(otherName, locale)}>{otherName}</span> : undefined}
         footer={
           open && (
             <>
@@ -161,7 +170,7 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
         {open && (
           <>
             <SheetNote>
-              {t.rich(openUrl ? "sheet.noteOnline" : "sheet.noteOffice", { office: open.office, docs: open.documentsNeeded.length, b: bold })}
+              {t.rich(openUrl ? "sheet.noteOnline" : "sheet.noteOffice", { office: localName(open.office, open.officeLocal).text, docs: open.documentsNeeded.length, b: bold })}
             </SheetNote>
             <DetailList
               rows={[
@@ -180,8 +189,8 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
                   ),
                   lang: dataLang(open.office, locale),
                 },
-                { label: t("sheet.fee"), value: open.fees, lang: dataLang(open.fees, locale) },
-                { label: t("sheet.time"), value: open.timeline, lang: dataLang(open.timeline, locale) },
+                { label: t("sheet.fee"), value: fact(open.fees).text, lang: fact(open.fees).lang },
+                { label: t("sheet.time"), value: fact(open.timeline).text, lang: fact(open.timeline).lang },
                 {
                   label: t("sheet.online"),
                   value: openUrl ? (open.onlinePortal?.trim() || hostOf(openUrl)) : t("sheet.onlineNo"),

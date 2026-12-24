@@ -80,5 +80,27 @@
   "bandValue": "{count} · {pct}%",
   "yearsPerTen": "For every 10 new cases in {year}, the courts decided about {n}.",
   "yearsClear": "At that pace, clearing the cases waiting today would take about {years} years, even with no new ones.",
-  "splitHint": "Civil cases are disputes between people or firms: land, money, family. In criminal cases the State takes the accused to court."
+  "splitHint": "Civil cases are disputes between people or firms: land, money, family. In criminal cases the State takes the accused to court.",
+  "court": {
+    "bengaluru": "Bengaluru courts",
+    "mandya": "Mandya courts",
+    "mysuru": "Mysuru courts",
+    "new-delhi": "New Delhi courts",
+    "mumbai-city-civil-court": "Mumbai City Civil Court",
+    "mumbai-cmm-courts": "Mumbai Chief Metropolitan Magistrate's courts",
+    "mumbai-small-causes-court": "Mumbai Small Causes Court",
+    "mumbai-motor-accident-claims-tribunal": "Mumbai Motor Accident Claims Tribunal",
+    "pune": "Pune courts",
+    "chennai": "Chennai courts",
+    "hyderabad-ccc": "Hyderabad City Civil Court",
+    "lucknow": "Lucknow courts",
+    "calcutta": "Kolkata courts",
+    "high-court-of-karnataka": "High Court of Karnataka",
+    "high-court-of-delhi": "High Court of Delhi",
+    "bombay-high-court": "Bombay High Court",
+    "madras-high-court": "Madras High Court",
+    "high-court-for-the-state-of-telangana": "High Court for the State of Telangana",
+    "allahabad-high-court": "Allahabad High Court",
+    "calcutta-high-court": "Calcutta High Court"
+  }
 }

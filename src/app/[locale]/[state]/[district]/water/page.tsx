@@ -25,6 +25,7 @@ import type React from "react";
 import { useTranslations } from "next-intl";
 import { useWater } from "@/hooks/useRealtimeData";
 import type { CanalRelease, DamReading } from "@/hooks/useRealtimeData";
+import { useSourceName } from "@/hooks/useSourceName";
 import { useDistrictData } from "@/hooks/useDistrictData";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 import { ModulePage, PageHeader, Section, LoadingShell, ErrorBlock, useShowAll } from "@/components/district/ui";
@@ -61,6 +62,7 @@ const canalDay = (c: CanalRelease) => c.scheduledDate.slice(0, 10);
 function WaterPageInner({ params }: { params: Promise<{ locale: string; state: string; district: string }> }) {
   const { locale, state, district } = use(params);
   const t = useTranslations("page_water");
+  const sourceName = useSourceName();
   const f = useFormat();
   const mt = useModuleText();
   const districtName = useDistrictName(state, district);
@@ -127,7 +129,7 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
         title={mt.label("water")}
         description={answer}
         freshness={newest ? { asOf: newest, maxAgeDays: MAX_AGE_DAYS } : undefined}
-        source={dams[0]?.source ? { label: dams[0].source, href: portal?.href } : undefined}
+        source={dams[0]?.source ? { label: sourceName(dams[0].source), href: portal?.href } : undefined}
       />
 
       {isLoading && <LoadingShell rows={4} />}

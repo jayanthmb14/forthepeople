@@ -17,9 +17,16 @@ import { GlyphBarList } from "@/components/graphics/GlyphBarList";
 import { DetailList } from "@/components/district/DetailSheet";
 import { Row } from "@/components/services-2/rows";
 import { useFormat } from "@/i18n/client";
+import { nameKey } from "@/lib/name-key";
 import { checkTextKey, mergeChecks, type CourtCheck, type CourtUnitSnapshot } from "@/lib/courts/snapshot";
 
 type Bands = NonNullable<CourtUnitSnapshot["age"]>;
+
+/** A court's name in the reader's language: NJDG calls Mandya's courts "Mandya". */
+export function useCourtName(): (name: string) => string {
+  const t = useTranslations("page_courts");
+  return (name) => (t.has(`court.${nameKey(name)}`) ? t(`court.${nameKey(name)}`) : name);
+}
 
 /** Five rows: the band, how many cases, their share, and a bar. */
 function BandList({ bands, prefix, sub }: { bands: Bands; prefix: "age" | "took"; sub?: (i: number) => string }) {
@@ -60,6 +67,7 @@ export function TookList({ bands }: { bands: Bands }) {
 export function UnitRow({ unit, lastYear, onOpen }: { unit: CourtUnitSnapshot; lastYear: number | null; onOpen: () => void }) {
   const t = useTranslations("page_courts");
   const f = useFormat();
+  const courtName = useCourtName();
   const isHigh = unit.kind === "high-court";
   const flow = lastYear !== null ? unit.years.find((y) => y.year === lastYear) : undefined;
   const over10 = unit.age ? unit.age[4] : 0;
@@ -72,8 +80,7 @@ export function UnitRow({ unit, lastYear, onOpen }: { unit: CourtUnitSnapshot; l
   ].filter(Boolean);
   return (
     <Row
-      title={unit.name}
-      titleLang="en"
+      title={courtName(unit.name)}
       sub={facts.join(" · ")}
       aside={t("cardWaiting", { count: f.number(unit.pending.total) })}
       onOpen={onOpen}

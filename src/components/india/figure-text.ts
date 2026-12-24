@@ -8,6 +8,7 @@
  */
 
 import { isStandingFact } from "@/lib/india/figure-dates";
+import { nameKey } from "@/lib/name-key";
 import { namedMonth, periodOf, shortSource, type Figure } from "@/lib/india/topics";
 import { fmtDate, formatIndicatorText } from "./format";
 import type { Tr } from "./i18n";
@@ -28,6 +29,13 @@ export function whenText(locale: string, row: { source: string; asOf: string }, 
   return periodOf(row.source) ?? (day && !month ? fmtDate(locale, row.asOf) : fmtDate(locale, month ? `${month}-15T00:00:00Z` : row.asOf, { month: "short", year: "numeric" }));
 }
 
+/** Who published a figure, in the reader's language; a publisher without a translation keeps its own name. */
+export function sourceText(t: Tr, source: string): string {
+  const name = shortSource(source);
+  const key = `source.${nameKey(name)}`;
+  return t.has(key) ? t(key) : name;
+}
+
 /**
  * @param t   translator for "page_india" (units, "checked")
  * @param tm  translator for "page_india-module" (metric names)
@@ -38,6 +46,6 @@ export function figureText(t: Tr, tm: Tr, locale: string, row: Figure): FigureTe
     ...(tm.has(key) ? { label: tm(key) } : { label: row.metricLabel, labelLang: "en" as const }),
     value: formatIndicatorText(t, locale, row.value, row.unit),
     when: isStandingFact(row.metricKey) ? t("checked", { date: fmtDate(locale, row.asOf, { month: "short", year: "numeric" }) }) : whenText(locale, row),
-    source: shortSource(row.source),
+    source: sourceText(t, row.source),
   };
 }

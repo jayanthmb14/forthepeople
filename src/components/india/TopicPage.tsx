@@ -18,9 +18,9 @@ import { getSeries, getStates } from "@/lib/india/indicators";
 import { INDIA_MODULES, type IndiaModuleDef } from "@/lib/india/india-modules";
 import { INDIA_SOURCES } from "@/lib/india/india-sources";
 import { getModulesForSuperCategory, getSuperCategoryBySlug } from "@/lib/india/india-super-categories";
-import { figuresOf, headlineOf, listTopics, mixRest, periodOf, shortSource, topicFigures, yearOf } from "@/lib/india/topics";
+import { figuresOf, headlineOf, listTopics, mixRest, periodOf, topicFigures, yearOf } from "@/lib/india/topics";
 import TopicActions from "./TopicActions";
-import { whenText } from "./figure-text";
+import { sourceText, whenText } from "./figure-text";
 import { fmtDate, fmtDecimal, formatIndicatorText } from "./format";
 import { indiaPage } from "./page-text";
 import { BarTable, Fold, IndiaSection, KeyFigures, RowList } from "./parts";
@@ -179,7 +179,7 @@ export default async function TopicPage({ locale, module: mod }: { locale: strin
           takeaway={tm("states.takeaway", { first: stateBars[0].name, value: stateBars[0].text })}
           columns={{ name: tm("states.name"), value: tm("states.value") }}
           bars={stateBars}
-          note={tm("states.note", { when: whenText(locale, stateFrom), source: shortSource(stateFrom.source) })}
+          note={tm("states.note", { when: whenText(locale, stateFrom), source: sourceText(t, stateFrom.source) })}
         />
       )}
       {mix.length > 0 && (
@@ -191,7 +191,7 @@ export default async function TopicPage({ locale, module: mod }: { locale: strin
             ...mix.map((m) => ({ key: m.part, name: tm(`parts.${m.part}`), value: m.row.value, text: m.size ? `${share(m.row.value)}, ${show(m.size.value, m.size.unit)}` : share(m.row.value) })),
             ...(other ? [{ key: "other", name: tm("mix.other"), value: other, text: share(other) }] : []),
           ]}
-          note={tm("mix.note", { when: whenText(locale, mix[0].row), source: shortSource(mix[0].row.source) })}
+          note={tm("mix.note", { when: whenText(locale, mix[0].row), source: sourceText(t, mix[0].row.source) })}
         />
       )}
       {goals.map((g) => (

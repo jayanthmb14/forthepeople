@@ -31,9 +31,9 @@
   "loading": "लोड हो रहा है…",
   "openPage": "{page} खोलें",
   "rowWhen": "कब",
-  "rowEntries": "लॉग में प्रविष्टियाँ",
+  "rowEntries": "सूची में दर्ज बदलाव",
   "rowTable": "डेटा तालिका",
-  "entriesTitle": "हर प्रविष्टि",
+  "entriesTitle": "हर बदलाव",
   "entriesNote": "नोट वैसे ही दिखाए गए हैं जैसे लॉग में लिखे गए थे (अंग्रेज़ी में)।",
-  "andMore": "{n, plural, =1 {और # प्रविष्टि} other {और # प्रविष्टियाँ}}"
+  "andMore": "{n, plural, =1 {और # बदलाव} other {और # बदलाव}}"
 }

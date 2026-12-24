@@ -25,5 +25,12 @@
     "ready": "{done} of {total} ready",
     "tip": "Tip",
     "check": "Fees and papers can change: confirm at the office before you go."
+  },
+  "facts": {
+    "days": "{range} days",
+    "day": "1 day",
+    "daysPlus": "More than {range} days",
+    "free": "Free",
+    "varies": "Varies"
   }
 }
