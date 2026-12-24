@@ -158,10 +158,11 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
   // The MP and MLAs, wherever they are listed (a chief minister's row is with the state).
   const elected = people.filter((l) => l.tier === 4 || l.also?.tier === 4);
   const keyPeople = pickKeyPeople(people, district);
-  const head = keyPeople.find((l) => isCollectorRole(l.role));
+  // Mumbai's page covers two revenue districts, each with its own Collector.
+  const heads = keyPeople.filter((l) => isCollectorRole(l.role)).map((l) => `${l.name} (${roleText(l, f.locale).text.replace(/ \((IAS|IPS)\)$/, "")})`);
   const answer =
     [
-      head ? t("answerHead", { person: head.name, role: roleText(head, f.locale).text }) : null,
+      heads.length > 0 ? t("answerHead", { m: heads.length, people: new Intl.ListFormat(f.intl).format(heads) }) : null,
       elected.length > 0 ? t("answerVote", { m: elected.length, n: f.number(people.length) }) : null,
     ].filter(Boolean).join(" ") || undefined;
   // "INC 5, JD(S) 2, BJP 1": the elected representatives by party, as last reported.

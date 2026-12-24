@@ -103,8 +103,8 @@
   "key": {
     "title": "Key people for {name}"
   },
-  "answerHead": "{person} ({role}) heads the district administration.",
-  "answerVote": "{m, plural, one {You vote for # of the {n} people listed here.} other {You vote for # of the {n} people listed here: the MP and MLAs.}}",
+  "answerHead": "{people} {m, plural, one {heads} other {head}} the district administration.",
+  "answerVote": "{m, plural, one {Voters elect # of the {n} people listed here.} other {Voters elect # of the {n} people listed here: MPs and MLAs.}}",
   "partyLine": "By party, as last reported: {list}.",
   "everyoneTitle": "Everyone, by level",
   "levelCount": "{level} ({n})",
