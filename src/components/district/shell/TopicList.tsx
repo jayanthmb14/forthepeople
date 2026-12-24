@@ -5,7 +5,7 @@
 
 // TopicList — every topic of a district under its group, then one list of
 // the topics we have not collected here. Used by "All topics" (DistrictBar)
-// and by the overview, so both always say the same.
+// and, without that last list, by the overview.
 "use client";
 
 import Link from "next/link";
@@ -25,9 +25,11 @@ interface Props {
   onCurrent?: () => void;
   /** Prefix for the heading ids; two lists can be on one page. */
   id: string;
+  /** On the overview: the other topics with something to show; "All topics" lists the rest. */
+  onOverview?: boolean;
 }
 
-export default function TopicList({ base, stateSlug, districtSlug, current, onCurrent, id }: Props) {
+export default function TopicList({ base, stateSlug, districtSlug, current, onCurrent, id, onOverview }: Props) {
   const t = useTranslations("page_shell.topics");
   const mt = useModuleText();
   const district = useDistrictName(stateSlug, districtSlug);
@@ -55,10 +57,10 @@ export default function TopicList({ base, stateSlug, districtSlug, current, onCu
       {groups.map((g) => (
         <section key={g.key} aria-labelledby={`${id}-${g.key}`}>
           <h3 id={`${id}-${g.key}`} className={s.groupName}>{mt.group(g.key)}</h3>
-          {list(g.topics)}
+          {list(onOverview ? g.topics.filter((x) => x.slug !== "overview") : g.topics)}
         </section>
       ))}
-      {missing.length > 0 && (
+      {!onOverview && missing.length > 0 && (
         <section aria-labelledby={`${id}-missing`} className={s.missing}>
           <h3 id={`${id}-missing`} className={s.groupName}>{t("missing")}</h3>
           <p className={s.note}>{t("missingNote", { district })}</p>

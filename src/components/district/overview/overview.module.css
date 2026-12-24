@@ -1,0 +1,77 @@
+/*
+ * ForThePeople.in — Your District. Your Data. Your Right.
+ * © 2026 Jayanth M B. MIT License.
+ *
+ * overview.module.css — the plain rows of the district overview, the state,
+ * taluk and not-live pages. Tokens only.
+ */
+
+/* News on the left, weather and prices on the right of a wide page. */
+.pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 24px; }
+@media (min-width: 1024px) { .pair { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+
+/* Both titles on one line, whether or not a link stands beside them. */
+.pair h2 { display: flex; align-items: center; min-height: 44px; }
+
+/* One white card of rows with thin lines between them. */
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--ftp-surface);
+  border: 1px solid var(--ftp-border);
+  border-radius: var(--ftp-radius-card);
+  overflow: hidden;
+}
+.rows > li + li { border-top: 1px solid var(--ftp-border); }
+.row {
+  display: grid;
+  gap: 2px;
+  min-height: 44px;
+  padding: 12px 16px;
+  box-sizing: border-box;
+  color: var(--ftp-text);
+  text-decoration: none;
+}
+.label { font-size: 14px; line-height: 20px; color: var(--ftp-text-2); }
+.value { font-size: 16px; line-height: 24px; font-weight: 600; color: var(--ftp-text); overflow-wrap: anywhere; }
+.note { margin: 0; font-size: 14px; line-height: 20px; color: var(--ftp-text-2); overflow-wrap: anywhere; }
+.after { margin-top: 12px; max-width: 72ch; }
+a.row:hover .value { color: var(--ftp-brand); text-decoration: underline; text-underline-offset: 3px; }
+a.row:focus-visible { outline: 2px solid var(--ftp-focus); outline-offset: -3px; }
+
+/* A person: post, name, party and seat; side by side on a wide page. */
+@media (min-width: 768px) {
+  .person { grid-template-columns: 260px minmax(0, 1fr) auto; gap: 2px 16px; align-items: baseline; }
+}
+.dot { display: inline-block; width: 8px; height: 8px; margin-inline-end: 6px; border-radius: 50%; }
+.contact { display: flex; flex-wrap: wrap; gap: 0 16px; }
+
+.warning { margin-bottom: 12px; }
+.warning .row { grid-template-columns: 20px minmax(0, 1fr); gap: 0 10px; }
+.warning svg { margin-top: 2px; color: var(--ftp-danger); }
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--ftp-brand);
+  text-decoration: none;
+}
+.link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.link:focus-visible, .place:focus-visible { outline: 2px solid var(--ftp-focus); outline-offset: 2px; border-radius: 4px; }
+
+/* Places as a plain list of links, in as many columns as fit. */
+.places { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 0 24px; margin: 0; padding: 0; list-style: none; }
+.place { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; min-height: 44px; font-size: 16px; line-height: 24px; color: var(--ftp-brand); text-decoration: none; }
+a.place:hover { text-decoration: underline; text-underline-offset: 3px; }
+span.place { color: var(--ftp-text); }
+.place small { font-size: 14px; line-height: 20px; color: var(--ftp-text-2); }
+
+.supporters { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--ftp-border); }
+.supporters h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--ftp-text); }
+.supporters a:not(.link) { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.links { display: flex; flex-wrap: wrap; gap: 0 24px; }

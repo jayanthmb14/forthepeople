@@ -4,17 +4,20 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// ═══════════════════════════════════════════════════════════
-// ForThePeople.in — District Overview Dashboard
-// Shows full dashboard for active districts, preview for locked
-// ═══════════════════════════════════════════════════════════
+// A district's first page: the overview where the district is live, the
+// "not here yet" page where it is not.
 export const revalidate = 3600; // ISR: hourly — data changes at most every 30-60 min, shorter windows multiplied ISR writes
 
 import { notFound } from "next/navigation";
 import { getDistrict, getState, shownSubUnits } from "@/lib/constants/districts";
 import OverviewClient from "./OverviewClient";
 import LockedDistrictPreview from "@/components/district/LockedDistrictPreview";
+import type { ListedPlace } from "@/components/district/overview/PlaceList";
+import PageData from "@/components/providers/PageData";
+import { placeNamePair, type NamedPlace } from "@/i18n/place-name";
 import ScopedMessages from "@/i18n/ScopedMessages";
+import { overviewQueries } from "@/lib/overview";
+import { TopicPageData } from "@/components/providers/PageData";
 
 async function DistrictPageContent({
   params,
@@ -48,33 +51,25 @@ async function DistrictPageContent({
     );
   }
 
-  // Active district → full dashboard
+  const names = placeNamePair(districtData, locale);
+  const listed = (u: NamedPlace, slug?: string): ListedPlace => {
+    const pair = placeNamePair(u, locale);
+    return { slug, name: pair.primary, lang: pair.primaryLang, note: pair.secondary, noteLang: pair.secondaryLang };
+  };
+  // Units the district website names but that have no page here are plain text.
+  const units = [...subUnits.taluks.map((u) => listed(u, u.slug)), ...subUnits.missing.map((u) => listed(u))];
+  const place = { locale, state: stateSlug, district: districtSlug };
   return (
-    <OverviewClient
-      locale={locale}
-      stateSlug={stateSlug}
-      districtSlug={districtSlug}
-      districtData={{
-        name: districtData.name,
-        nameLocal: districtData.nameLocal,
-        tagline: districtData.tagline,
-        population: districtData.population,
-        area: districtData.area,
-        talukCount: subUnits.count ?? undefined,
-        literacy: districtData.literacy,
-        sexRatio: districtData.sexRatio,
-        active: districtData.active,
-        badges: districtData.badges,
-        taluks: subUnits.taluks.map((t) => ({
-          slug: t.slug,
-          name: t.name,
-          nameLocal: t.nameLocal,
-          tagline: t.tagline,
-        })),
-        taluksWithoutPage: subUnits.missing,
-      }}
-      stateName={stateData.name}
-    />
+    <PageData queries={Object.values(overviewQueries({ ...place, name: districtData.name }))}>
+      <OverviewClient
+        state={stateSlug}
+        district={districtSlug}
+        nameLocal={names.secondary}
+        tagline={districtData.tagline}
+        unitCount={subUnits.count}
+        units={units}
+      />
+    </PageData>
   );
 }
 
@@ -82,7 +77,9 @@ export default async function DistrictPage(props: Parameters<typeof DistrictPage
   const { locale } = await props.params;
   return (
     <ScopedMessages scope="state/district/overview" locale={locale}>
-      <DistrictPageContent {...props} />
+      <TopicPageData topic="overview" params={props.params}>
+        <DistrictPageContent {...props} />
+      </TopicPageData>
     </ScopedMessages>
   );
 }
