@@ -38,6 +38,7 @@ import {
 } from "@/lib/constants/dataset-collection";
 import { useFreshness } from "@/hooks/useFreshness";
 import { topicSummary } from "@/lib/freshness";
+import { districtTopics } from "@/lib/topics";
 import { getModuleSources } from "@/lib/constants/state-config";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 import { apiQuery } from "@/lib/api-client";
@@ -111,9 +112,14 @@ export default function DataSourcesPage({ params }: { params: Promise<{ locale: 
   }, [data, district, now]);
 
   const withData = rows.filter((r) => r.date.rows > 0);
-  const missing = rows.filter((r) => r.date.rows === 0);
-
   const name = (key: string) => t(`datasets.${key}`);
+  // The topics the sentence above counts as empty (tenders and hospitals have
+  // no row in this page's list), then the empty datasets of the other topics.
+  const missingTopics = fresh.datasets.length > 0 ? districtTopics(fresh.datasets).missing.map((m) => m.slug) : [];
+  const missing = [
+    ...missingTopics.map((slug) => mt.label(slug)),
+    ...rows.filter((r) => r.date.rows === 0 && !missingTopics.includes(r.info.slug ?? "")).map((r) => name(r.info.key)),
+  ];
   const sourcesOf = (r: Row): string[] =>
     OWN_SOURCES[r.info.key] ?? (r.info.slug || SOURCE_MODULE[r.info.key] ? getModuleSources(SOURCE_MODULE[r.info.key] ?? (r.info.slug as string), state).sources : []);
   const howLine = (r: Row) => (r.kind === "auto" && r.info.every ? t("how.autoEvery", { every: t(`every.${r.info.every}`) }) : t(`how.${r.kind}`));
@@ -162,7 +168,7 @@ export default function DataSourcesPage({ params }: { params: Promise<{ locale: 
       {/* Said once, not as empty rows. */}
       {data && missing.length > 0 && (
         <Section title={t("missingTitle", { district: districtName })}>
-          <p className="ftp-body ftp-prose">{missing.map((r) => name(r.info.key)).join(" · ")}</p>
+          <p className="ftp-body ftp-prose">{missing.join(" · ")}</p>
         </Section>
       )}
 
