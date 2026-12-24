@@ -10,7 +10,7 @@
 //  boundary), no Prisma types, safe to import from client components.
 // ═══════════════════════════════════════════════════════════════════════
 
-/** A market price the ticker and the "Prices today" section show. */
+/** A market price the ticker and the price cards show. */
 export type MarketKey = "gold24" | "gold22" | "silver" | "sensex" | "nifty" | "usdInr";
 
 export interface MarketFigure {
@@ -30,8 +30,6 @@ export interface MarketFigure {
   sourceUrl: string;
   /** The last ~30 daily values, oldest first, for the small trend line. */
   spark: number[];
-  /** Whole days between `day` and today (IST) when the page was built. */
-  ageDays: number;
   /** Older than a market's normal weekend / holiday gap. */
   old: boolean;
 }
@@ -48,7 +46,6 @@ export interface FuelFigure {
   others: Array<{ city: "Mumbai" | "Chennai" | "Kolkata"; value: number }>;
   /** PPAC's "as on" day, "YYYY-MM-DD" (prices in force from 6 am that day). */
   day: string;
-  ageDays: number;
   /** Older than a normal weekend / holiday gap in PPAC's posting. */
   old: boolean;
   /** PPAC's page (the source the ticker item opens). */

@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { buildMapStat, fuelFigures, pickSupporters, type PublicSupporter } from "@/components/home/home-picks";
-import { agoShort, dayWords, money, pct, shortDay } from "@/components/home/home-format";
+import { agoShort, money, pct, shortDay } from "@/components/home/home-format";
 import { pickDistrictHead, pickHeadline, pickWeatherNow } from "@/components/home/your-district";
 import type { Leader, WeatherReading } from "@/hooks/useRealtimeData";
 
@@ -43,7 +43,6 @@ describe("fuelFigures", () => {
         { city: "Kolkata", value: 113.51 },
       ],
       day: "2026-09-25",
-      ageDays: 2,
       old: false,
       sourceUrl: "https://ppac.gov.in/",
     });
@@ -52,7 +51,7 @@ describe("fuelFigures", () => {
 
   it("an old day is marked old; no snapshot, a broken one or no Delhi shows nothing", () => {
     const later = Date.parse("2026-10-02T06:00:00Z");
-    expect(fuelFigures(snap, later)[0]).toMatchObject({ ageDays: 7, old: true });
+    expect(fuelFigures(snap, later)[0]).toMatchObject({ old: true });
     expect(fuelFigures(null, NOW)).toEqual([]);
     expect(fuelFigures({ ...snap, cities: [{ ...snap.cities[0], petrol: Number.NaN }] }, NOW)).toEqual([]);
     expect(fuelFigures({ ...snap, cities: snap.cities.slice(1) }, NOW)).toEqual([]);
@@ -122,9 +121,6 @@ describe("home formats", () => {
 
   it("dates read as words in the page language", () => {
     expect(shortDay("2026-06-22", "en")).toMatch(/22 Jun/);
-    expect(dayWords("2026-09-27", 0, "en")).toBe("today");
-    expect(dayWords("2026-09-26", 1, "en")).toBe("yesterday");
-    expect(dayWords("2026-09-25", 2, "en")).toMatch(/25 Sep/);
     expect(agoShort(new Date(NOW - 6 * 3600_000), NOW, "en")).toMatch(/6 hr\.? ago/);
     expect(agoShort(new Date(NOW - 3 * 86400_000), NOW, "en")).toMatch(/3 days ago/);
   });
@@ -150,7 +146,7 @@ describe("Your district cards (your-district.ts)", () => {
     expect(two?.more).toBe(1);
   });
 
-  it("pickWeatherNow: a stored reading only while it is at most 3 hours old", () => {
+  it("pickWeatherNow: a stored reading only while it is recent", () => {
     const reading = (hoursAgo: number): WeatherReading => ({
       id: "w",
       temperature: 27.4,

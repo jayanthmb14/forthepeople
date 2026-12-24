@@ -35,7 +35,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Pause, Play } from "lucide-react";
 import { Glyph, glyphFor } from "./HomeGlyphs";
-import { FUEL_HUE, UNIT_KEY, dayWords, money, pct, shortDay } from "./home-format";
+import { FUEL_HUE, UNIT_KEY, money, pct, shortDay } from "./home-format";
 import type { FuelFigure, MarketFigure } from "./home-types";
 import styles from "./home.module.css";
 
@@ -71,7 +71,7 @@ function MarketItem({ m, locale, tab }: { m: MarketFigure; locale: string; tab: 
           </span>
         )}
         <span className={styles.tickDate} data-old={m.old ? "true" : undefined}>
-          {m.old ? t("ticker.oldDate", { date: shortDay(m.day, locale), days: m.ageDays }) : dayWords(m.day, m.ageDays, locale)}
+          {shortDay(m.day, locale)}
         </span>
       </Link>
     </li>
@@ -100,7 +100,7 @@ function FuelItem({ f, locale, tab }: { f: FuelFigure; locale: string; tab: 0 | 
           <span className={styles.tickUnit}>{t("ticker.perLitre")}</span>
         </span>
         <span className={styles.tickDate} data-old={f.old ? "true" : undefined}>
-          {f.old ? t("ticker.oldDate", { date: shortDay(f.day, locale), days: f.ageDays }) : dayWords(f.day, f.ageDays, locale)}
+          {shortDay(f.day, locale)}
         </span>
         <span className="sr-only">{t("ticker.srcPpac")}</span>
       </a>

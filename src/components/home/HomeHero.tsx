@@ -9,7 +9,7 @@
 // ═══════════════════════════════════════════════════════════════════════
 //
 //        Your district. Your **data**. Your right. 🇮🇳
-//     India's first free, real-time district transparency platform.
+//     India's first free district transparency platform.
 //        [ 🔍 Type your district, e.g. Mysore            ]
 //          [Find your district]  [⌖ Use my location]
 //

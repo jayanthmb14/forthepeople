@@ -31,18 +31,9 @@ export function dayDate(day: string): Date {
   return new Date(`${day}T12:00:00+05:30`);
 }
 
-/** "26 Sep" in the page language. */
+/** "26 Sep" in the page language. Always a date: this text is saved in a published file, where "today" goes stale. */
 export function shortDay(day: string, locale: string): string {
   return formatDate(dayDate(day), intlLocale(locale), { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
-}
-
-/** "today" / "yesterday" (Intl, in the page language) for 0 or 1 day old, else "26 Sep". */
-export function dayWords(day: string, ageDays: number, locale: string): string {
-  if (ageDays <= 1) {
-    const rtf = new Intl.RelativeTimeFormat(intlLocale(locale), { numeric: "auto" });
-    return rtf.format(-ageDays, "day");
-  }
-  return shortDay(day, locale);
 }
 
 /** "6 hr ago" / "3 days ago" (narrow Intl wording, page language) from `then` to `now`. */

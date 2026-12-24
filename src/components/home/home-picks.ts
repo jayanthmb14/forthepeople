@@ -14,8 +14,8 @@
 //    buildMapStat    a live district's facts on the map card (the same
 //                    order of sources as the district pages)
 //    pickSupporters  which supporters' names the support band lists
-import { isNonProject, projectStage } from "@/lib/civic/project-facts";
-import { ageInDays as marketAgeDays, isStale } from "@/lib/markets/compute";
+import { projectStage, realProjects } from "@/lib/civic/project-facts";
+import { isStale } from "@/lib/markets/compute";
 import { isFuelSnapshot, type FuelSnapshot } from "@/scraper/lib/fuel-prices";
 import type { FuelFigure, MapDistrictStat } from "./home-types";
 
@@ -33,7 +33,6 @@ export function fuelFigures(snap: FuelSnapshot | null, nowMs: number = Date.now(
   const delhi = snap.cities.find((c) => c.city === "Delhi");
   if (!delhi) return [];
   const others = snap.cities.filter((c): c is typeof c & { city: "Mumbai" | "Chennai" | "Kolkata" } => c.city !== "Delhi");
-  const ageDays = marketAgeDays(snap.asOf, nowMs);
   const old = isStale(snap.asOf, nowMs);
   return (["petrol", "diesel"] as const).map((fuel) => ({
     fuel,
@@ -42,7 +41,6 @@ export function fuelFigures(snap: FuelSnapshot | null, nowMs: number = Date.now(
     check: delhi.check,
     others: others.map((c) => ({ city: c.city, value: c[fuel] })),
     day: snap.asOf,
-    ageDays,
     old,
     sourceUrl: snap.sources.ppacHome,
   }));
@@ -58,7 +56,7 @@ export interface MapStatInput {
   /** The District row's own population (treated as an estimate). */
   districtPopulation: number | null;
   /** The district's local projects (LOCAL_INFRA), or null when the query failed. */
-  projects: ReadonlyArray<{ status: string | null; name: string | null }> | null;
+  projects: ReadonlyArray<{ status: string | null; name: string; description?: string | null }> | null;
   newest: string | null;
 }
 
@@ -77,7 +75,7 @@ export function buildMapStat(input: MapStatInput): MapDistrictStat {
       : districtPopulation
         ? { value: districtPopulation, dataset: null, estimate: true }
         : null;
-  const real = projects ? projects.filter((p) => !isNonProject({ name: p.name ?? "" })) : null;
+  const real = projects ? realProjects(projects) : null;
   const building = real && real.length > 0 ? real.filter((p) => projectStage(p.status) === "building").length : null;
   return {
     population,

@@ -3,7 +3,7 @@
   "onInstagram": "ForThePeople on Instagram",
   "onGithub": "ForThePeople on GitHub",
   "ticker": {
-    "region": "Prices today",
+    "region": "Latest prices",
     "pause": "Stop the moving prices",
     "play": "Move the prices again",
     "gold24": "Gold 24K",
@@ -15,7 +15,6 @@
     "perKg": "/kg",
     "up": "up {pct}",
     "down": "down {pct}",
-    "oldDate": "{date} · {days} days old",
     "petrol": "Petrol",
     "diesel": "Diesel",
     "perLitre": "/litre",
@@ -24,7 +23,7 @@
   },
   "hero": {
     "headline": "Your district. Your <hl>data</hl>. Your right.",
-    "sub": "India's first free, real-time district transparency platform.",
+    "sub": "India's first free district transparency platform, updated every few hours.",
     "flag": "India",
     "find": "Find your district",
     "quickPicks": "Live districts — pick one, or type any district"
@@ -82,10 +81,10 @@
     "lead": "Pick a district to see a few of its latest figures.",
     "tabs": "Pick a district",
     "open": "Open {name} dashboard",
-    "weather": "Weather now",
+    "weather": "Weather",
     "news": "Latest news",
     "head": "District head",
-    "empty": "Not available right now",
+    "empty": "Not available",
     "loading": "Loading…",
     "checked": "Checked {date}",
     "undated": "Date not published by the source",

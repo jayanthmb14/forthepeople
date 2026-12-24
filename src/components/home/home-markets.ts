@@ -4,7 +4,7 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// Home page — prices for the ticker and the "Prices today" section.
+// Home page — prices for the ticker and the price cards.
 // Server side, no database, and the home page stays statically generated:
 //   - gold, silver, Sensex, Nifty 50, US dollar: the same snapshot as the
 //     /prices page (IBJA + Yahoo Finance) through Next's data cache (15 min);
@@ -15,7 +15,7 @@
 // left out.
 import { unstable_cache } from "next/cache";
 import { getPricesSnapshot, type PriceKey } from "@/lib/markets/prices";
-import { ageInDays as marketAgeDays, isStale, latestWithChange } from "@/lib/markets/compute";
+import { isStale, latestWithChange } from "@/lib/markets/compute";
 import { readFuelSnapshot } from "@/lib/markets/fuel";
 import { fuelFigures } from "./home-picks";
 import type { FuelFigure, MarketFigure, MarketKey } from "./home-types";
@@ -43,7 +43,7 @@ const MARKET_ORDER: Array<{ key: MarketKey; from: PriceKey; decimals: number; cu
 export async function loadMarketFigures(nowMs: number = Date.now()): Promise<MarketFigure[]> {
   let series: Awaited<ReturnType<typeof getPricesSnapshot>>["series"] = {};
   try {
-    series = (await getPricesSnapshot({ revalidate: 900 })).series;
+    series = (await getPricesSnapshot()).series;
   } catch {
     return [];
   }
@@ -69,7 +69,6 @@ export async function loadMarketFigures(nowMs: number = Date.now()): Promise<Mar
       source: m.from.startsWith("gold") || m.from === "silver" ? "ibja" : "yahoo",
       sourceUrl: s.sourceUrl,
       spark: points.slice(-30).map((p) => p.v),
-      ageDays: marketAgeDays(lw.latest.d, nowMs),
       old: isStale(lw.latest.d, nowMs),
     });
   }

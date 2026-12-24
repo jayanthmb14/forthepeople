@@ -9,12 +9,10 @@
 // outside a page. `t` is a translator for the "page_prices" namespace.
 
 import {
-  ageInDays,
   beforeNow,
   chartWindow,
   isStale,
   latestWithChange,
-  todayIST,
   type Change,
   type PricePoint,
 } from "@/lib/markets/compute";
@@ -39,7 +37,6 @@ export function makePriceViewBuilder(t: PricesT, locale: string, nowMs: number =
   const dayLong = dateFormatter(intl, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   const timeIST = new Intl.DateTimeFormat(intl, { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
   const asDate = (d: string) => new Date(`${d}T00:00:00Z`);
-  const today = todayIST(nowMs);
 
   const money = (item: PriceItem, v: number) => {
     const n = numberFmt(item.decimals).format(Math.abs(v));
@@ -77,7 +74,6 @@ export function makePriceViewBuilder(t: PricesT, locale: string, nowMs: number =
       ? t("line", {
           name: t(`lineName_${key}`),
           amount: t(`amount_${key}`, { value: money(item, latest.v) }),
-          when: latest.d === today ? "today" : "other",
           date: dayShort.format(asDate(latest.d)),
           dir: month.change.direction,
           pct: pct(month.change),
@@ -127,7 +123,7 @@ export function makePriceViewBuilder(t: PricesT, locale: string, nowMs: number =
         unit: t(`unit_${key}`),
         sincePrevious,
         line,
-        stale: isStale(latest.d, nowMs) ? t("stale", { days: ageInDays(latest.d, nowMs) }) : null,
+        stale: isStale(latest.d, nowMs) ? t("stale", { date: dayLong.format(asDate(latest.d)) }) : null,
         chart,
         rows: rows.map((r) => ({
           label: t(`ago_${r.span}`, { date: dayShort.format(asDate(r.before.d)) }),

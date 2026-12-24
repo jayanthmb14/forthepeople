@@ -5,17 +5,17 @@
  */
 
 // ═══════════════════════════════════════════════════════════════════════
-//  /[locale]/prices — "Prices today"
+//  /[locale]/prices — "Latest prices"
 // ═══════════════════════════════════════════════════════════════════════
 //
 //  The question it answers: "What do gold, silver, the dollar, crude oil and
-//  the share market cost today, and are they going up or down?"
+//  the share market cost, and are they going up or down?"
 //
 //  One card per price (gold 24K and 22K per gram, silver per kg, USD/INR,
 //  Brent crude per barrel, Sensex, Nifty 50, Nifty Bank) with:
 //    • the latest value and its unit in words,
 //    • the change since the previous trading day,
-//    • one plain sentence ("24 carat gold is ₹15,211 per gram today, down
+//    • one plain sentence ("24 carat gold is ₹15,211 per gram on 24 Dec, down
 //      6.1% in a month"),
 //    • a 3-month line and "before → now" for 1 week / 1 month / 3 months,
 //    • the source, the "as of" time and a link to check it,
@@ -72,7 +72,7 @@ export default async function PricesPage({ params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "page_prices" });
   // Next's data cache, not Redis, so this page stays statically generated.
-  const snap = await getPricesSnapshot({ revalidate: 900 });
+  const snap = await getPricesSnapshot();
   const build = makePriceViewBuilder(t, locale);
   const anyData = Object.keys(snap.series).length > 0;
   const b = (c: React.ReactNode) => <strong style={{ color: "var(--ftp-text)", fontWeight: 600 }}>{c}</strong>;
