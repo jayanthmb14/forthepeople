@@ -28,7 +28,7 @@ import { prisma } from "@/lib/db";
 import { cacheGet, cacheKey, cacheSet } from "@/lib/cache";
 import { LOCAL_INFRA, NOT_FROM_NEWS_OPTIONAL, OFFICIAL_ALERTS, SHOWN_BUDGET_ENTRY, bySeverity } from "@/lib/data-filters";
 import type { GlanceData } from "@/components/district/shell/glance-types";
-import { isNonProject, projectStage } from "@/lib/civic/project-facts";
+import { projectStage, realProjects } from "@/lib/civic/project-facts";
 import { isCollectorRole } from "@/lib/leader-roles";
 import { publicCacheControl } from "@/lib/read-api";
 
@@ -91,7 +91,7 @@ export async function GET(req: NextRequest) {
       orderBy: [{ year: "desc" }, { updatedAt: "desc" }],
       select: { totalPopulation: true, dataset: true, year: true },
     }),
-    prisma.infraProject.findMany({ where: { districtId: did, ...LOCAL_INFRA }, select: { status: true, name: true } }),
+    prisma.infraProject.findMany({ where: { districtId: did, ...LOCAL_INFRA }, select: { status: true, name: true, description: true } }),
     // Census head count from the population history when there is no census profile.
     prisma.populationHistory.findFirst({
       where: {
@@ -165,8 +165,8 @@ export async function GET(req: NextRequest) {
   // Same ranking as the alerts page (bySeverity).
   const sortedAlerts = [...alertRows].sort(bySeverity);
   // Same rule as the Projects page and the home map (src/lib/civic/project-facts.ts).
-  const realProjects = projects.filter((p) => !isNonProject({ name: p.name ?? "" }));
-  const beingBuilt = realProjects.filter((p) => projectStage(p.status) === "building");
+  const listed = realProjects(projects);
+  const beingBuilt = listed.filter((p) => projectStage(p.status) === "building");
 
   const data: GlanceData = {
     collector: collector ? { name: collector.name, role: collector.role } : null,

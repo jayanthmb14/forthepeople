@@ -77,7 +77,7 @@ export async function loadMapStats(districts: LiveDistrictRow[]): Promise<Record
     safe(
       prisma.infraProject.findMany({
         where: { districtId: { in: ids }, ...LOCAL_INFRA },
-        select: { districtId: true, status: true, name: true },
+        select: { districtId: true, status: true, name: true, description: true },
         take: 5000,
       }),
       null,

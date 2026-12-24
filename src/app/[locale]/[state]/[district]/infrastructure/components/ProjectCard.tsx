@@ -124,8 +124,9 @@ export default function ProjectCard({
   const due = finishDate(p);
   const updated = daysAgo(lastUpdateAt(p));
   const sources = sourceCount(p);
-  // Finished → 100% whatever the row says (Sept 2026 audit).
   const progress = shownProgress(p);
+
+  const late = points.some((pt) => pt.kind === "deadlinePassed");
 
   const dateLine = cancelled
     ? p.cancelledDate
@@ -136,7 +137,7 @@ export default function ProjectCard({
         ? t("v5.card.finished", { date: monthYear(p.completionDate) })
         : null
       : due
-        ? t("v5.card.due", { date: monthYear(typeof due === "string" ? due : due.toISOString()) })
+        ? t(late ? "v5.card.wasDue" : "v5.card.due", { date: monthYear(typeof due === "string" ? due : due.toISOString()) })
         : t("v5.card.noDue");
 
   return (
@@ -184,7 +185,7 @@ export default function ProjectCard({
         {dateLine && <span style={{ color: "var(--ftp-text-2)" }}>{dateLine}</span>}
       </span>
 
-      {!cancelled && progress !== null && (
+      {progress !== null && (
         <span style={{ display: "block" }}>
           <ProgressBar pct={progress} label={t("card.progress")} />
         </span>

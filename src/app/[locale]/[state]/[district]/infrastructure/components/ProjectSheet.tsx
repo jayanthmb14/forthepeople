@@ -54,7 +54,7 @@ export default function ProjectSheet({
   const cancelled = st === "cancelled";
   // A finished project is 100% (a stored 70/85 came from old news); plan
   // end dates are not shown once it is finished (Sept 2026 audit).
-  const progress = finished ? 0 : shownProgress(p) ?? 0;
+  const progress = shownProgress(p);
   const updates = p.updates ?? [];
   const verified = p.verificationCount ?? 0;
   const latestNews = updates.find((u) => !NOT_NEWS.has(u.newsUrl) && safeUrl(u.newsUrl));
@@ -99,18 +99,16 @@ export default function ProjectSheet({
 
       {/* Where it stands. */}
       <SheetHighlight label={t("sheet.statusNow")}>
-        {progress > 0 && !cancelled ? t("sheet.statusLine", { status: stage(st), pct: m.num(progress) }) : stage(st)}
+        {progress !== null ? t("sheet.statusLine", { status: stage(st), pct: m.num(progress) }) : stage(st)}
       </SheetHighlight>
-      {!cancelled && (
+      {progress !== null && (
         <div>
-          <ProgressBar pct={finished ? 100 : progress} label={t("card.progress")} height={10} />
-          {progress > 0 && (
-            <p className="ftp-body" style={{ color: "var(--ftp-text-2)", marginTop: 4 }}>
-              {p.lastNewsAt
-                ? t("sheet.progressAsOf", { date: fullDate(p.lastNewsAt) })
-                : t("sheet.progressApprox", { date: fullDate(p.lastVerifiedAt) })}
-            </p>
-          )}
+          <ProgressBar pct={progress} label={t("card.progress")} height={10} />
+          <p className="ftp-body" style={{ color: "var(--ftp-text-2)", marginTop: 4 }}>
+            {p.lastNewsAt
+              ? t("sheet.progressAsOf", { date: fullDate(p.lastNewsAt) })
+              : t("sheet.progressApprox", { date: fullDate(p.lastVerifiedAt) })}
+          </p>
         </div>
       )}
 

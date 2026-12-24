@@ -1,7 +1,7 @@
 {
-  "description": "Government projects tracked through news — every fact linked to its source",
+  "description": "Government projects in the news, with the reports we have for each",
   "sourceLabel": "News reports",
-  "notice": "<b>Data transparency notice:</b> Infrastructure project data on this page is aggregated from publicly available news articles and government press releases. ForThePeople.in does not independently verify construction progress or budget figures. Each data point is linked to its source article. For official project status, contact the executing agency directly. This is not an official government tracker.",
+  "notice": "<b>Data transparency notice:</b> Infrastructure project data on this page is aggregated from publicly available news articles and government press releases. ForThePeople.in does not independently verify construction progress or budget figures. Where we have the source article, the project links to it. For official project status, contact the executing agency directly. This is not an official government tracker.",
   "empty": {
     "title": "No infrastructure projects tracked yet.",
     "body": "We have not added projects for this district yet."
@@ -108,7 +108,7 @@
     "p5": "News headlines are displayed under fair dealing provisions of the <hl>Indian Copyright Act, 1957 §52(1)(a)(ii)</hl> for reporting current events and public interest.",
     "p6": "For verified project information, contact the relevant executing agency directly. ForThePeople.in is an independent citizen transparency initiative and is not affiliated with, endorsed by, or opposed to any government body, political party, or executing agency."
   },
-  "noticeShort": "From news reports and government press releases, each linked to its source.",
+  "noticeShort": "From news reports and government press releases. A project without a source link says so.",
   "noticeMore": "Read more",
   "explainerTap": "Tap a project to see its money, its dates and every news update.",
   "sheet": {
@@ -189,16 +189,15 @@
       "due": "Due {date}",
       "finished": "Finished {date}",
       "cancelled": "Cancelled {date}",
-      "noDue": "No finish date published"
+      "noDue": "No finish date published",
+      "wasDue": "Was due {date}"
     },
     "tiles": {
       "total": "Projects we follow",
       "totalSub": "{n} under construction",
       "late": "Late or stalled",
       "lateSub": "Past the finish date, or stopped",
-      "completed": "Completed",
-      "budget": "Money announced",
-      "budgetSub": "{n, plural, one {# project} other {# projects}} with a budget"
+      "completed": "Completed"
     },
     "explainer": "We follow <num>{total}</num> {total, plural, one {project} other {projects}} in {district}: <num>{building}</num> under construction, <num>{planned}</num> announced or approved and <num>{done}</num> completed.",
     "explainerLate": "<num>{late}</num> {late, plural, one {is} other {are}} late or stalled.",
@@ -208,7 +207,7 @@
       "aria": "Projects by stage: {list}",
       "item": "{n} {label}"
     },
-    "hidden": "Not counted here: {n, plural, one {# news item that is not a building project} other {# news items that are not building projects}} (for example a road renaming).",
+    "hidden": "Not counted here: {n, plural, one {# row} other {# rows}} that are news items (for example a road renaming) or the same project listed twice.",
     "sortStage": "Being built first",
     "pointsTitle": "Our notes",
     "pointsHint": "Worked out by ForThePeople.in from the dates, budgets and sources above. They are not a judgement.",

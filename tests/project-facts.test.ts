@@ -8,7 +8,9 @@ import {
   budgetChangePct,
   plausibleBudgetRevision,
   politicalParty,
+  realProjects,
   shownProgress,
+  stageCounts,
   isLate,
   isNonProject,
   lastUpdateAt,
@@ -145,8 +147,9 @@ describe("ownSourceLinks", () => {
 
 describe("shownProgress", () => {
   it("shows a finished project as 100% whatever the row says", () => {
-    expect(shownProgress({ status: "COMPLETED", progressPct: 70 })).toBe(100);
-    expect(shownProgress({ status: "Commissioned", progressPct: 0 })).toBe(100);
+    expect(shownProgress({ status: "COMPLETED", progressPct: 70 })).toBeNull();
+    expect(shownProgress({ status: "Announced", progressPct: 0 })).toBeNull();
+    expect(shownProgress({ status: "UNDER_CONSTRUCTION", progressPct: 0 })).toBeNull();
     expect(shownProgress({ status: "CANCELLED", progressPct: 40 })).toBeNull();
     expect(shownProgress({ status: "UNDER_CONSTRUCTION", progressPct: 22 })).toBe(22);
     expect(shownProgress({ status: "UNDER_CONSTRUCTION", progressPct: null })).toBeNull();
@@ -172,5 +175,54 @@ describe("plausibleBudgetRevision", () => {
     expect(plausibleBudgetRevision(3680000000, 36800000000)).toBe(false);
     expect(plausibleBudgetRevision(100, 40)).toBe(false);
     expect(plausibleBudgetRevision(null, 100)).toBe(false);
+  });
+});
+
+describe("realProjects (local rows, Dec 2026 audit)", () => {
+  const visit = {
+    name: "Mandya road facelift",
+    status: "APPROVED",
+    description: "The project involves resurfacing and improving the main road in Mandya district to accommodate the upcoming visit of former U.S. President Barack Obama.",
+  };
+
+  it("leaves out tidying up for a visitor and renamings", () => {
+    expect(realProjects([visit, { name: "Rice Museum" }, { name: "Hyderabad Donald Trump Avenue Renaming" }]).map((p) => p.name)).toEqual(["Rice Museum"]);
+  });
+
+  it("shows a project stored under two names once, with the fuller row and the newest news date", () => {
+    const rows = [
+      { name: "Chennai Metro Rail Phase II", status: "UNDER_CONSTRUCTION", lastNewsAt: "2026-10-01" },
+      { name: "Chennai Metro Phase 2 (3 corridors)", status: "UNDER_CONSTRUCTION", budget: 632460000000, progressPct: 54, description: "Three corridors." },
+      { name: "Chennai Metro Phase 1 Extension", status: "COMPLETED" },
+    ];
+    const out = realProjects(rows);
+    expect(out.map((p) => p.name)).toEqual(["Chennai Metro Phase 2 (3 corridors)", "Chennai Metro Phase 1 Extension"]);
+    expect(out[0].lastNewsAt).toBe("2026-10-01");
+  });
+
+  it("keeps lines and phases that only look alike", () => {
+    const names = [
+      "Namma Metro Phase 2 (75 km: Purple/Green extensions, Yellow and Pink lines)",
+      "Namma Metro Phase 2A & 2B — Blue Line (Central Silk Board–KR Puram–KIA Airport)",
+      "Namma Metro Phase 3A — Red Line (Sarjapur–Hebbal)",
+      "Kolkata Metro Orange Line (New Garia-Airport)",
+      "Kolkata Metro Yellow Line (Noapara-Barasat)",
+      "Mumbai Metro Line 2A (Yellow Line)",
+      "Mumbai Metro Line 4 (Green Line)",
+    ];
+    expect(realProjects(names.map((name) => ({ name }))).length).toBe(names.length);
+  });
+
+  it("does not end a sentence at an abbreviation", () => {
+    expect(oneLine(visit.description, 200)).toBe(visit.description);
+    expect(oneLine("18.6 km elevated metro from Dahisar to D.N. Nagar connecting the western suburbs. It opened in 2023.")).toBe(
+      "18.6 km elevated metro from Dahisar to D.N. Nagar connecting the western suburbs.",
+    );
+    expect(oneLine("Cost is Rs. 500 crore. Work has begun.")).toBe("Cost is Rs. 500 crore.");
+  });
+
+  it("counts every project in one stage", () => {
+    const c = stageCounts([{ status: "COMPLETED" }, { status: "APPROVED" }, { status: "Announced" }, { status: "DELAYED" }, { status: "STALLED" }, { status: "CANCELLED" }]);
+    expect(c).toEqual({ building: 1, stalled: 1, planned: 2, completed: 1, cancelled: 1 });
   });
 });

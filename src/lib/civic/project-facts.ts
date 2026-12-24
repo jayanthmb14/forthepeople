@@ -18,6 +18,8 @@
 //    isNonProject(p)        a clear, safe rule for rows that are news
 //                           items, not building work (a road RENAMING, a
 //                           one-day railway MAINTENANCE BLOCK)
+//    realProjects(rows)     the rows without news items and doubles
+//    stageCounts(rows)      how many are being built, planned, completed …
 //    oneLine(description)   the first plain sentence of the description
 //    projectPoints(p, all)  our own helpful points, computed only from the
 //                           row: deadline passed, budget revised, no news
@@ -163,22 +165,40 @@ export function projectKind(category: string | null | undefined, name?: string |
  */
 export const NON_PROJECT_RE = /\b(renam(e|ed|es|ing)|maintenance\s+block)\b/i;
 
-export function isNonProject(p: Pick<ProjectLike, "name">): boolean {
-  return NON_PROJECT_RE.test(p.name ?? "");
+/**
+ * Tidying up for a visitor is an event, not a public project: Mandya's
+ * "road facelift" came from one report about a former U.S. President's
+ * visit (Dec 2026 audit).
+ */
+const FOR_A_VISIT_RE = /\b(upcoming|planned|scheduled)\s+visit\s+(of|by)\b/i;
+
+export function isNonProject(p: Pick<ProjectLike, "name" | "description">): boolean {
+  return NON_PROJECT_RE.test(p.name ?? "") || FOR_A_VISIT_RE.test(p.description ?? "");
 }
 
 // ─────────────────────────────────────────────────────────────────────
 //  Words and dates
 // ─────────────────────────────────────────────────────────────────────
 
+/** Words before a full stop that do not end a sentence: "U.S.", "D.N.", "Dr.", "Rs.". */
+const ABBREVIATION_RE = /(?:^|[\s("“])(?:(?:[A-Za-z]\.)+|(?:Dr|Mr|Mrs|Ms|Smt|Shri|Sri|St|Jr|Sr|Prof|Lt|Col|Gen|Capt|No|Nos|Rs|Govt|Dept|Ltd|Pvt|Co|Ph|vs|approx|etc)\.)$/i;
+
+/** The first sentence of a text (the whole text when it has only one). */
+function firstSentence(text: string): string {
+  // A sentence ends at ". " followed by a capital letter or digit.
+  for (const m of text.matchAll(/[.!?](?=\s+[A-Z0-9“"(])/g)) {
+    const upTo = text.slice(0, m.index + 1);
+    if (!ABBREVIATION_RE.test(upTo)) return upTo;
+  }
+  return text;
+}
+
 /** First sentence of a description, cut at a word boundary to `max` characters. */
 export function oneLine(description: string | null | undefined, max = 160): string | null {
   if (!description) return null;
   const text = description.replace(/\s+/g, " ").trim();
   if (!text) return null;
-  // End of the first sentence: ". " followed by a capital letter or digit.
-  const m = /^(.+?[.!?])\s+(?=[A-Z0-9“"(])/.exec(text);
-  const first = m ? m[1] : text;
+  const first = firstSentence(text);
   if (first.length <= max) return first;
   const cut = first.slice(0, max);
   const space = cut.lastIndexOf(" ");
@@ -242,15 +262,14 @@ export function plausibleBudgetRevision(first: number | null | undefined, next: 
 }
 
 /**
- * Progress to show: a finished project is 100% whatever the row says (a
- * stored 70/80/85 next to "Completed" came from old news); a cancelled
- * one has none; otherwise the reported figure, if any.
+ * Progress to show: only a reported figure above zero for a project that
+ * is being built. "Progress 0%" on an announced project said nothing (the
+ * 0 was a default), and "Completed" needs no bar (Dec 2026 audit).
  */
 export function shownProgress(p: Pick<ProjectLike, "status" | "progressPct">): number | null {
-  const stage = projectStage(p.status);
-  if (stage === "completed") return 100;
-  if (stage === "cancelled") return null;
-  return p.progressPct ?? null;
+  if (projectStage(p.status) !== "building") return null;
+  const v = p.progressPct ?? null;
+  return v !== null && v > 0 && v <= 100 ? Math.round(v) : null;
 }
 
 // ─────────────────────────────────────────────────────────────────────
@@ -397,6 +416,62 @@ export function lookalike(p: ProjectLike, all: ProjectLike[]): { kind: "maybeSam
   return null;
 }
 
+/** Same work under two names: the name without its bracketed part and the word "rail". */
+function sameWorkKey(name: string): string | null {
+  const t = tokens(name.replace(/\([^)]*\)/g, " "));
+  t.delete("rail");
+  return t.size >= 3 ? [...t].sort().join(" ") : null;
+}
+
+const filledFacts = (p: ProjectLike): number =>
+  [p.description, budgetNow(p), finishDate(p), p.progressPct].filter((v) => v !== null && v !== undefined && v !== "").length + sourceCount(p);
+
+/**
+ * The rows that are projects, each once: news items are left out, and a
+ * project stored under two names ("Chennai Metro Phase 2 (3 corridors)"
+ * and "Chennai Metro Rail Phase II") is one row, the fuller one, with the
+ * newest news date and the news updates of both.
+ */
+export function realProjects<T extends ProjectLike>(rows: readonly T[]): T[] {
+  const out: T[] = [];
+  const at = new Map<string, number>();
+  for (const row of rows) {
+    if (isNonProject(row)) continue;
+    const key = sameWorkKey(row.name ?? "");
+    const seen = key === null ? undefined : at.get(key);
+    if (seen === undefined) {
+      if (key !== null) at.set(key, out.length);
+      out.push(row);
+      continue;
+    }
+    const other = out[seen];
+    const [keep, drop] = filledFacts(row) > filledFacts(other) ? [row, other] : [other, row];
+    const newer = (toTime(drop.lastNewsAt) ?? 0) > (toTime(keep.lastNewsAt) ?? 0);
+    out[seen] = {
+      ...keep,
+      lastNewsAt: newer ? drop.lastNewsAt : keep.lastNewsAt,
+      updates: keep.updates || drop.updates ? [...(keep.updates ?? []), ...(drop.updates ?? [])] : keep.updates,
+    };
+  }
+  return out;
+}
+
+/** How many projects stand where. Every row is in exactly one of the first five. */
+export function stageCounts(projects: ReadonlyArray<Pick<ProjectLike, "status">>): {
+  building: number;
+  stalled: number;
+  planned: number;
+  completed: number;
+  cancelled: number;
+} {
+  const n = { building: 0, stalled: 0, planned: 0, completed: 0, cancelled: 0 };
+  for (const p of projects) {
+    const s = projectStage(p.status);
+    n[s === "announced" || s === "approved" ? "planned" : s]++;
+  }
+  return n;
+}
+
 /**
  * Our own points about a project, most useful first. Each one needs its
  * data: no finish date → no "deadline passed"; no budgets → no "revised".
@@ -431,7 +506,7 @@ export function projectPoints(p: ProjectLike, all: ProjectLike[] = [], now: numb
     else if (sources === 1) out.push({ kind: "oneSource" });
   }
 
-  if (stage === "building" && (p.progressPct === null || p.progressPct === undefined)) out.push({ kind: "progressUnknown" });
+  if (stage === "building" && shownProgress(p) === null) out.push({ kind: "progressUnknown" });
 
   const look = all.length ? lookalike(p, all) : null;
   if (look) out.push(look);

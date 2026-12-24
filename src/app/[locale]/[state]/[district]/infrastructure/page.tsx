@@ -3,7 +3,7 @@
  * © 2026 Jayanth M B. MIT License.
  *
  * Projects being built — "Where does the money go, and is the work done?"
- * News-driven: every fact links to a news article or press release; the
+ * News-driven: facts come from news articles and press releases; the
  * platform presents facts, never judgment. The API sends only this
  * district's own projects (LOCAL_INFRA).
  *
@@ -12,8 +12,8 @@
  * stalled."
  * Page recipe (docs/LAYOUT.md, v5 calm):
  *   ModulePage → PageHeader (the district shell adds the "N days old" note
- *   above it when the list is stale) → Explainer → 4 StatTiles (followed, late or stalled, completed,
- *   money announced) → the picture (one stage bar) → one provenance line →
+ *   above it when the list is stale) → Explainer → 3 StatTiles (followed, late or stalled,
+ *   completed) → the picture (one stage bar) → one provenance line →
  *   filters + descriptive project cards (what it is, kind, where, stage,
  *   budget in rupees, finish date, our own points, last update); tapping a
  *   card opens the project's DetailSheet → cancelled projects → charts
@@ -32,7 +32,7 @@
 "use client";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import { use, useCallback, useMemo, useState } from "react";
-import { CheckCircle2, Clock, HardHat, Wallet } from "lucide-react";
+import { CheckCircle2, Clock, HardHat } from "lucide-react";
 import { useInfrastructure, useOverview } from "@/hooks/useRealtimeData";
 import type { InfraProject } from "@/hooks/useRealtimeData";
 import {
@@ -61,8 +61,8 @@ import {
   STAGE_ORDER,
   daysAgo,
   isLate,
-  isNonProject,
   projectPoints,
+  realProjects,
   type ProjectKind,
   type ProjectPoint,
   type ProjectStage,
@@ -98,8 +98,8 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
   const { data: overview } = useOverview(district, state);
   const all = useMemo<Row[]>(() => (data?.data ?? []) as Row[], [data]);
 
-  // Clear non-projects (a renaming, a railway maintenance block) are left out.
-  const projects = useMemo(() => all.filter((p) => !isNonProject(p)), [all]);
+  // News items (a renaming, a maintenance block) and doubles are left out.
+  const projects = useMemo(() => realProjects(all), [all]);
   const hiddenCount = all.length - projects.length;
 
   const [kindFilter, setKindFilter] = useState<string>("all");
@@ -146,10 +146,9 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
   for (const p of projects) stageCounts.set(stageOf(p), (stageCounts.get(stageOf(p)) ?? 0) + 1);
   const count = (s: ProjectStage) => stageCounts.get(s) ?? 0;
 
-  const totalBudget = activeList.reduce((s, p) => s + (budgetOf(p) ?? 0), 0);
-  const withBudget = activeList.filter((p) => (budgetOf(p) ?? 0) > 0).length;
   const quiet = activeList.filter((p) => {
-    if (isCompleted(p)) return false;
+    // Only work that has begun: "no news" says nothing about a plan.
+    if (stageOf(p) !== "building" && stageOf(p) !== "stalled") return false;
     const d = daysAgo(p.lastNewsAt ? new Date(p.lastNewsAt).getTime() : null);
     return d === null || d > NO_NEWS_DAYS;
   }).length;
@@ -248,18 +247,11 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
             {t("explainerTap")}
           </Explainer>
 
-          {/* 2. Four big numbers. */}
-          <StatStrip cols={4}>
+          {/* 2. Three big numbers. No combined money figure: a metro phase and its own lines are both in the list. */}
+          <StatStrip cols={3}>
             <StatTile icon={HardHat} label={t("v5.tiles.total")} value={m.num(counts.total)} sub={t("v5.tiles.totalSub", { n: counts.building })} asOf={asOf} />
             <StatTile icon={Clock} label={t("v5.tiles.late")} value={m.num(counts.late)} sub={t("v5.tiles.lateSub")} />
             <StatTile icon={CheckCircle2} label={t("v5.tiles.completed")} value={m.num(counts.completed)} />
-            <StatTile
-              icon={Wallet}
-              label={t("v5.tiles.budget")}
-              value={totalBudget > 0 ? inr(totalBudget) : "—"}
-              sub={totalBudget > 0 ? t("v5.tiles.budgetSub", { n: withBudget }) : t("v5.card.budgetUnknown")}
-              countUp={false}
-            />
           </StatStrip>
 
           {/* 3. The picture: where the projects stand, in one bar. */}

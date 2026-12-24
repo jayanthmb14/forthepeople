@@ -1,38 +1,4 @@
 {
-  "infra": {
-    "aria": "ನಿರ್ಮಾಣ ಹಂತದ ಯೋಜನೆಗಳು, ಒಂದು ನೋಟದಲ್ಲಿ",
-    "title": "ನಿರ್ಮಾಣ ಹಂತದ ಯೋಜನೆಗಳು",
-    "viewAll": "ಎಲ್ಲವನ್ನೂ ನೋಡಿ",
-    "projects": "{n, plural, =1 {# ಯೋಜನೆ} other {# ಯೋಜನೆಗಳು}}",
-    "active": "{n} ಚಾಲ್ತಿಯಲ್ಲಿ",
-    "completed": "{n} ಪೂರ್ಣ",
-    "delayed": "{n} ವಿಳಂಬ",
-    "done": "ಪೂರ್ಣಗೊಂಡಿದೆ",
-    "notStarted": "ಆರಂಭವಾಗಿಲ್ಲ · {status}",
-    "progressUnknown": "{status} · ಪ್ರಗತಿ ವರದಿಯಾಗಿಲ್ಲ",
-    "progress": "{pct}% · {status}",
-    "total": "ದಾಖಲಾದ ಒಟ್ಟು ಬಜೆಟ್: <b>{amount}</b>",
-    "checked": "ಪರಿಶೀಲಿಸಿದ್ದು",
-    "status": {
-      "PROPOSED": "ಪ್ರಸ್ತಾಪಿತ",
-      "APPROVED": "ಅನುಮೋದಿತ",
-      "TENDER_ISSUED": "ಟೆಂಡರ್ ಹೊರಡಿಸಲಾಗಿದೆ",
-      "UNDER_CONSTRUCTION": "ನಿರ್ಮಾಣ ಹಂತದಲ್ಲಿ",
-      "ON_TRACK": "ಸಮಯಕ್ಕೆ ಸರಿಯಾಗಿ",
-      "DELAYED": "ವಿಳಂಬ",
-      "STALLED": "ಸ್ಥಗಿತ",
-      "COMPLETED": "ಪೂರ್ಣ",
-      "CANCELLED": "ರದ್ದು",
-      "OPERATIONAL": "ಚಾಲನೆಯಲ್ಲಿದೆ",
-      "OTHER": "ಕೆಲಸ ನಡೆಯುತ್ತಿದೆ"
-    }
-  },
-  "money": {
-    "lakhCrore": "₹{n} ಲಕ್ಷ ಕೋಟಿ",
-    "crore": "₹{n} ಕೋಟಿ",
-    "lakh": "₹{n} ಲಕ್ಷ",
-    "rupees": "₹{n}"
-  },
   "leaders": {
     "aria": "ಜಿಲ್ಲಾ ನಾಯಕರು, ಒಂದು ನೋಟದಲ್ಲಿ",
     "title": "ಜಿಲ್ಲಾ ನಾಯಕರು",
@@ -51,5 +17,19 @@
     "spPending": "ಹೆಸರು ಇನ್ನೂ ಪ್ರಕಟವಾಗಿಲ್ಲ — ರಾಜ್ಯ ಪೊಲೀಸ್ ವೆಬ್‌ಸೈಟ್ ನೋಡಿ",
     "more": "+{n} ಇನ್ನೂ",
     "other": "ಇತರ"
+  },
+  "infra": {
+    "title": "ಯೋಜನೆಗಳು",
+    "viewAll": "ಎಲ್ಲವನ್ನೂ ನೋಡಿ",
+    "summary": "{n, plural, =1 {# ಯೋಜನೆ} other {# ಯೋಜನೆಗಳು}}: {list}.",
+    "count": {
+      "building": "{n} ನಿರ್ಮಾಣ ಹಂತದಲ್ಲಿ",
+      "stalled": "{n} ಸ್ಥಗಿತ",
+      "planned": "{n} ಘೋಷಿತ ಅಥವಾ ಅನುಮೋದಿತ",
+      "completed": "{n} ಪೂರ್ಣ",
+      "cancelled": "{n} ರದ್ದು"
+    },
+    "progress": "{status}, {pct}% ಪೂರ್ಣ",
+    "checked": "ಪರಿಶೀಲಿಸಿದ್ದು"
   }
 }
