@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import {
   cleanHeadline,
   displayHeadline,
+  isNotNews,
   isPlaceChecked,
   isPromotional,
   looksTruncated,
@@ -87,6 +88,58 @@ describe("isPromotional", () => {
     expect(isPromotional("Mandya ranked first in paddy procurement")).toBe(false);
     expect(isPromotional("Petrol price hike: autos go on strike")).toBe(false);
     expect(isPromotional("Maharashtra declares drought in 265 talukas")).toBe(false);
+  });
+});
+
+// Real rows of the district lists, 21–24 December 2026.
+describe("isNotNews", () => {
+  const drop: [string, string | null][] = [
+    ["Ather Konarc price in Mandya - December 2026 on road price of Konarc in Mandya", "BikeWale"],
+    ["Ather Konarc price in Mandya - December 2026 on road price of Konarc in Mandya", null],
+    ["Maharashtra Cricket Association Stadium, Pune details, matches, stats", "Cricbuzz"],
+    ["Mumbai Under-16s vs Maharashtra Under-16s at Surat, Vijay Merchant Trophy Elite, Semi-Final, 26-29 Dec 2026", "BCCI"],
+    ["Mumbai race results: Vortex takes the honours in Indian 1000 Guineas", null],
+    ["Mangalam Global opens new NEAT EVERYDAY retail kiosk in Pune", "scanx.trade"],
+    ["Mangalam Global opens new NEAT EVERYDAY retail kiosk in Pune", null],
+    ["Shivalik Bimetal Controls receives Pune CTO valid until June 30, 2032", "scanx.trade"],
+    ["Weekly Recap: POWERGRID acquires Pune West Power Transmission and opens 14 MW data centre", "TradingView"],
+    ["Christmas & New Year Celebrations at The LaLiT New Delhi", "HospiBuz"],
+    ["Anurag Sharma takes charge as Director of Operations at Crowne Plaza Today New Delhi Okhla", "BW Hotelier"],
+    ["Shiv Nadar School, Chennai, Tamil Nadu by Vastushilpa Sangath", "ArchitectureLive!"],
+    ["11 New Year’s Eve 2027 Parties In Mumbai To Dance, Dine & Drink Your Way Into 2027", "Curly Tales"],
+    ["Mumbai Foodies, Rejoice! 155-YO Leopold Cafe & Bar Has Reopened And Is Set To Welcome You Again", "Curly Tales"],
+    ["Review: Hyderabad’s OG grilled chicken spot now has 3 new flavours", "The Siasat Daily"],
+    ["Mumbai Airport to redevelop T1 in phases; no flights to shift to Navi Mumbai: Maharashtra CM Fadnavis - CNBC TV18", "LinkedIn"],
+    ["In Pictures", "Outlook India"],
+    // The same page types, in other words
+    ["Horoscope today, December 25: Aries, Leo", null],
+    ["Railway recruitment 2027: 500 posts in Mysuru, apply online by January 10", null],
+    ["Petrol price in Pune on 24 December", null],
+  ];
+  it.each(drop)("leaves out: %s (%s)", (title, publisher) => {
+    expect(isNotNews({ title, publisher, source: publisher ?? "Google News" })).toBe(true);
+  });
+
+  // Real news that shares a word with the pages above.
+  const keep: [string, string | null][] = [
+    ["BJP Protests Against Karnataka Government Over Milk Price Hike in Mandya", "Asianet Newsable"],
+    ["'Pickpocket government, price hike badshah': BJP targets Congress over milk price hike as leaders protest in Mandya", "ANI News"],
+    ["NBCC sells 71 apartments in Delhi's Sarojini Nagar for ₹1,892 crore", "Business Standard"],
+    ["18 hotels booked for illegal sale and consumption of liquor in Mysuru", "The Hindu"],
+    ["New Year bookings soar as Bengaluru hotels hike tariffs", "Deccan Herald"],
+    ["No walk-ins on New Year's Eve? Bengaluru restaurants seek leeway", "Deccan Herald"],
+    ["Maharashtra: Thieves Break Into CaratLane Showroom In Pune, Flee With Jewellery Worth Rs 3.5 Crore", "ETV Bharat"],
+    ["UP Teacher Recruitment: Aspirants Protest in Lucknow, Demand Hiring Against 60,958 Vacancies", "Jagran Josh"],
+    ["SSC defends Delhi Police constable recruitment result, says similarities in names do not indicate malpractice", null],
+    ["Karnataka Deputy CM chairs talks on recruitment and reservation, says Priyank Kharge", "The Bengaluru Live"],
+    ["Mysuru boxers bag 14 medals", "Star of Mysore"],
+    ["Traffic diversion for construction of Railway Under Bridges in Mysuru", "The Hindu"],
+    ["Mysuru Palace Flower Show From December 23 to January 1: Plan Your Christmas and New Year Visit", "The Bengaluru Live"],
+    ["Chennai to host Total Chess World Championship Tour opener in March 2027", "The Hindu"],
+    ["70 flights cancelled, 16 delayed as dense fog disrupts aviation operations at Delhi's IGI Airport", "The Economic Times"],
+  ];
+  it.each(keep)("keeps: %s (%s)", (title, publisher) => {
+    expect(isNotNews({ title, publisher, source: publisher ?? "Google News" })).toBe(false);
   });
 });
 

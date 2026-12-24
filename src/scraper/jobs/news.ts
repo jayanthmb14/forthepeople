@@ -31,7 +31,7 @@ import {
 import { JobContext, ScraperResult } from "../types";
 import { NEWS_MAX_AGE_DAYS, findCanonicalStory, planNewsRetention, titleKey, type StoredStory } from "@/lib/news-dedupe";
 import { deleteNewsItems } from "@/lib/news-store";
-import { cleanHeadline, isPromotional, stripFeedSuffix } from "@/lib/news-quality";
+import { cleanHeadline, isNotNews, stripFeedSuffix } from "@/lib/news-quality";
 import { urlKey } from "@/lib/dedupe/keys";
 
 // Keyword-matcher categories that still benefit from AI-driven data extraction
@@ -282,9 +282,9 @@ export async function scrapeNews(
         if (!item.headline || item.headline.length < 5) continue;
         if (!item.url) continue;
         if (seenUrls.has(urlKey(item.url))) continue;
-        // Advertorials, price pages, listicles: not civic news (v5.4).
-        if (isPromotional(item.headline)) {
-          ctx.log(`[News] SKIPPED (promotion): "${item.headline.slice(0, 60)}"`);
+        // Price pages, product pages, job adverts, score pages: not news.
+        if (isNotNews({ title: item.headline, source: item.source })) {
+          ctx.log(`[News] SKIPPED (not news): "${item.headline.slice(0, 60)}"`);
           continue;
         }
         // Date freshness check (defensive — already filtered at fetch time)

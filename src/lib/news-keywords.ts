@@ -47,7 +47,7 @@ export function compileKeywords(keywords: readonly string[]): RegExp {
 // candidates), "house" (a death "at a relative's house" is not housing).
 export const MODULE_KEYWORDS: ReadonlyArray<readonly [string, readonly string[]]> = [
   ["leaders",        ["mla", "mp", "minister", "collector", "superintendent of police", "deputy commissioner", "dc", "elected", "appointed", "appointment", "sworn in", "cabinet", "official"]],
-  ["police",         ["police", "police station", "arrest*", "fir", "crime", "murder*", "theft", "robbery", "accused", "case registered", "custody", "ips officer", "fraud", "scam*", "cheat*", "fake"]],
+  ["police",         ["police", "police station", "arrest*", "fir", "crime", "murder*", "theft", "robbery", "accused", "case registered", "custody", "ips officer", "fraud", "scam*", "cheat*", "fake", "stabbed", "road rage"]],
   ["infrastructure", ["road", "bridge", "highway", "nh", "overbridge", "underpass", "construction", "inaugurat*", "flyover", "project"]],
   ["transport",      [
     "bus", "transport", "ksrtc", "bmtc", "railway", "metro", "taxi", "autorickshaw", "road accident", "traffic",
@@ -99,10 +99,15 @@ const CATEGORY_MATCHERS = CATEGORY_KEYWORDS.map(([c, kws]) => [c, compileKeyword
  */
 const EVENT_RE = compileKeywords(["championship", "tournament", "world cup", "kambala", "marathon", "sports meet"]);
 
+/** "road" that is not about building or repairing one. */
+const NOT_ROADWORK = /\bon[- ]road\s+prices?\b|\broad\s+(?:rage|accident|crash|mishap)(?:e?s)?\b/gi;
+
 /** First module whose keywords appear as whole words in the headline; "news" when none. */
 export function classifyModule(headline: string): string {
   if (EVENT_RE.test(headline)) return "news";
-  for (const [module, re] of MODULE_MATCHERS) if (re.test(headline)) return module;
+  for (const [module, re] of MODULE_MATCHERS) {
+    if (re.test(module === "infrastructure" ? headline.replace(NOT_ROADWORK, " ") : headline)) return module;
+  }
   return "news";
 }
 

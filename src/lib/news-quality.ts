@@ -12,7 +12,9 @@
 //   cleanHeadline()      publisher suffixes, "India News |" kickers and
 //                        invisible characters out of a headline
 //   displayHeadline()    a headline the feed cut short ends with "…"
-//   isPromotional()      advertorials, price pages and listicles
+//   isPromotional()      a headline of a price page, product page, job
+//                        advert, horoscope, match card or party list
+//   isNotNews()          isPromotional(), or a site that does not report news
 //   isPlaceChecked()     a keyword-only row that may be about another place
 //   newsForDisplay()     all of the above over one district's rows
 //   newsDisplayTitle()   one row's headline exactly as the list shows it
@@ -114,25 +116,80 @@ export function newsDisplayTitle(row: { title: string; publisher?: string | null
 
 // ── Promotions ──────────────────────────────────────────────
 /**
- * Advertorials, daily price pages and travel listicles. They are not civic
- * news; the job does not save them and the list does not show them.
+ * Pages that are not news: price and product pages, horoscopes, job
+ * adverts, match cards, shop openings, party lists. The job does not save
+ * them and the list does not show them. Every pattern is a page type, not a
+ * topic: "Milk price hike", "teacher recruitment protest" and "thieves break
+ * into a showroom" are news and must pass (tests/news-quality.test.ts).
  */
 const PROMO_RE = new RegExp(
   [
     String.raw`\branked\s+(?:#|no\.?\s*)?1\b`,
-    String.raw`\b(?:gold|silver|petrol|diesel)\s+(?:rate|rates|price|prices)\s+today\b`,
+    // Prices, vehicles and products
+    String.raw`\b(?:gold|silver|petrol|diesel)\s+(?:rate|rates|price|prices)\s+(?:today|in|on)\b`,
+    String.raw`\bon[- ]road\s+prices?\b`,
+    String.raw`\bex[- ]showroom\b`,
+    String.raw`\bspec(?:s|ifications)\s*(?:,|and|&)\s*(?:features|price|mileage)\b`,
+    String.raw`\b(?:mileage|price)\s*(?:,|and|&)\s*(?:specs|specifications|features|colou?rs|variants)\b`,
+    String.raw`\bemi\s+(?:calculator|plans?|options?|starts?)\b`,
+    String.raw`\b(?:coupon|promo)\s+codes?\b`,
+    String.raw`\b(?:flat|up\s*to)\s+\d+%\s+off\b`,
+    String.raw`\bopens?\b.*\b(?:retail|flagship|franchise|exclusive\s+brand)\s+(?:kiosk|store|outlet|showroom|boutique)\b`,
+    // Share tips
+    String.raw`\bstocks?\s+to\s+(?:buy|watch)\b`,
+    String.raw`\bipo\s+(?:gmp|allotment|subscription)\b`,
+    // Match pages
+    String.raw`\b(?:live\s+score|scorecard|dream11|race\s+results)\b`,
+    String.raw`\bdetails,\s*matches,\s*stats\b`,
+    String.raw`\bunder-\d+s?\s+vs?\.?\s`,
+    // Horoscopes and lotteries
+    String.raw`\b(?:horoscope|rashifal|panchang|numerology|lottery\s+result)s?\b`,
+    // Job adverts (a protest over vacancies has no "apply")
+    String.raw`\b(?:recruitment|vacanc(?:y|ies)|hiring|jobs?)\b.*\bapply\s+(?:now|online|here|by|before|for|till)\b`,
+    String.raw`\bapply\s+(?:now|online|here|for)\b.*\b(?:vacanc(?:y|ies)|jobs?)\b`,
+    String.raw`\bwalk[- ]in\s+interviews?\b`,
+    // Lists and going out
     String.raw`\bplaces\s+you\s+(?:can|must|should)\s+(?:explore|visit)\b`,
     String.raw`\bthings\s+to\s+do\b`,
+    String.raw`^\d+\s+(?:new\s+year|christmas|diwali|holi|valentine)\S*\s.*\b(?:parties|getaways|gifts?)\b`,
+    String.raw`^\d+\s+best\s+(?:places|restaurants|cafes|hotels|gifts?|phones?|cars|bikes|getaways)\b`,
+    String.raw`^(?:the\s+)?(?:top|best)\s+\d+\s+(?:places|restaurants|cafes|hotels|schools|colleges|gifts?|phones?|cars|bikes)\b`,
+    String.raw`\bfoodies\b`,
+    String.raw`^review\s*:`,
     String.raw`\bhair\s+(?:restoration|transplant)\b`,
     String.raw`\breal\s+estate\s+(?:companies|hotspots?)\b`,
     String.raw`\bdestination\s+wedding\b`,
-    String.raw`\b(?:horoscope|lottery\s+result)s?\b`,
+    // A picture page with no headline of its own
+    String.raw`^in\s+(?:pictures|photos|pics)\W*$`,
   ].join("|"),
   "i",
 );
 
 export function isPromotional(title: string): boolean {
-  return PROMO_RE.test(title);
+  return PROMO_RE.test(title.trim());
+}
+
+/**
+ * Sites Google News lists that do not report news: vehicle, property and
+ * job portals, share-market notice pages, score pages, hotel and design
+ * trade pages, and social networks (the link opens a post, not a report).
+ * Compared in lower case with everything but letters and digits removed.
+ */
+const NOT_NEWS_SITES = new Set([
+  "bikewale", "bikedekho", "cardekho", "carwale", "zigwheels", "91wheels", "cars24",
+  "magicbricks", "99acres", "nobroker", "housingcom", "justdial", "indiamart", "goodreturns", "bankbazaar",
+  "naukri", "naukricom", "indeed", "shine", "freejobalert", "sarkariresult",
+  "scanxtrade", "tradingview", "equitybulls", "marketscreener",
+  "cricbuzz", "bcci", "bccitv", "espncricinfo", "sofascore",
+  "hospibuz", "bwhotelier", "architecturelive", "archdaily", "medianews4u", "vogueindia",
+  "linkedin", "facebook", "instagram", "youtube", "reddit", "quora", "twitter", "x", "howllink",
+]);
+
+const siteKey = (name: string | null | undefined): string => (name ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/** True for a page that is not a news report, by its headline or by who published it. */
+export function isNotNews(item: { title: string; publisher?: string | null; source?: string | null }): boolean {
+  return isPromotional(item.title) || NOT_NEWS_SITES.has(siteKey(item.publisher)) || NOT_NEWS_SITES.has(siteKey(item.source));
 }
 
 // ── Place ───────────────────────────────────────────────────
@@ -166,7 +223,7 @@ export interface NewsDisplayRow extends NewsRowLike {
 
 /**
  * The rows a district's news list may show, cleaned and in the same order:
- * promotions and keyword-only rows that may be about another place are
+ * pages that are not news and keyword-only rows that may be about another place are
  * left out; headlines are cleaned; category (always keyword-based) and a
  * keyword row's page tag follow today's classifier (rows saved by the old
  * substring classifier said "Crop prices" for "Kalaburagi").
@@ -178,7 +235,7 @@ export function newsForDisplay<T extends NewsDisplayRow>(
   const out: T[] = [];
   for (const row of rows) {
     const title = cleanHeadline(row.title, row.publisher ?? row.source);
-    if (isPromotional(title)) continue;
+    if (isNotNews({ ...row, title })) continue;
     if (!isPlaceChecked({ ...row, title }, place.districtName, place.stateName)) continue;
     const keywordOnly = !row.classifiedBy || row.classifiedBy === "keyword";
     out.push({
