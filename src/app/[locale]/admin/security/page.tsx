@@ -121,9 +121,9 @@ export default function SecurityPage() {
       )}
 
       <div style={{ marginBottom: 20 }}>
-        <h1 style={{ fontSize: 20, fontWeight: 700, color: "#1A1A1A", margin: 0 }}>🔐 Security</h1>
+        <h1 style={{ fontSize: 20, fontWeight: 700, color: "#1A1A1A", margin: 0 }}>Security</h1>
         <div style={{ fontSize: 13, color: "#6B6B6B", marginTop: 4 }}>
-          Two-factor authentication, recovery options, team members, and audit log.
+          Two-factor login, lost phone, team members and the audit log.
         </div>
       </div>
 

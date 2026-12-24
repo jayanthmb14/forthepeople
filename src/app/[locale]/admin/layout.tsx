@@ -8,6 +8,7 @@ import { cookies } from "next/headers";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminBot from "@/components/admin/AdminBot";
 import { loginAction, totpAction } from "./actions";
+import LoginError from "./LoginError";
 import { requireAdmin } from "@/lib/admin-auth";
 import { TOTP_PENDING_TOKEN_COOKIE } from "@/lib/admin-auth";
 import ScopedMessages from "@/i18n/ScopedMessages";
@@ -42,9 +43,8 @@ async function AdminLayoutContent({
           background: "#FAFAF8",
         }}
       >
-        <div style={{ fontSize: 24 }}>{showTOTP ? "🔐" : "🛡️"}</div>
-        <div style={{ fontSize: 20, fontWeight: 700, color: "#1A1A1A" }}>Admin Dashboard</div>
-        <div style={{ fontSize: 13, color: "#6B6B6B" }}>ForThePeople.in</div>
+        <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: "#1A1A1A" }}>Admin login</h1>
+        <LoginError />
 
         {showTOTP ? (
           <div style={{ width: 320 }}>
@@ -60,6 +60,7 @@ async function AdminLayoutContent({
               <input
                 type="text"
                 name="code"
+                aria-label="6-digit code"
                 placeholder="000 000"
                 autoFocus
                 autoComplete="one-time-code"
@@ -80,7 +81,7 @@ async function AdminLayoutContent({
               <button
                 type="submit"
                 style={{
-                  padding: "10px 0",
+                  minHeight: 44,
                   background: "#2563EB",
                   color: "#fff",
                   border: "none",
@@ -94,7 +95,7 @@ async function AdminLayoutContent({
               </button>
             </form>
             <details style={{ marginTop: 12 }}>
-              <summary style={{ fontSize: 12, color: "#6B6B6B", cursor: "pointer" }}>
+              <summary style={{ padding: "12px 0", fontSize: 13, color: "#6B6B6B", cursor: "pointer" }}>
                 Lost your phone? Use backup code
               </summary>
               <form
@@ -105,12 +106,13 @@ async function AdminLayoutContent({
                 <input
                   type="text"
                   name="backupCode"
+                  aria-label="Backup code"
                   placeholder="XXXX-XXXX"
                   style={{
-                    padding: "8px 10px",
+                    padding: "10px 12px",
                     border: "1.5px solid #E8E8E4",
-                    borderRadius: 7,
-                    fontSize: 14,
+                    borderRadius: 8,
+                    fontSize: 16,
                     letterSpacing: "0.1em",
                     fontFamily: "monospace",
                     width: "100%",
@@ -120,12 +122,12 @@ async function AdminLayoutContent({
                 <button
                   type="submit"
                   style={{
-                    padding: "8px 0",
-                    background: "#7C3AED",
-                    color: "#fff",
-                    border: "none",
-                    borderRadius: 7,
-                    fontSize: 13,
+                    minHeight: 44,
+                    background: "#fff",
+                    color: "#1A1A1A",
+                    border: "1.5px solid #E8E8E4",
+                    borderRadius: 8,
+                    fontSize: 14,
                     fontWeight: 600,
                     cursor: "pointer",
                   }}
@@ -137,7 +139,7 @@ async function AdminLayoutContent({
             <div style={{ marginTop: 10, textAlign: "center" }}>
               <a
                 href={`/${locale}/admin`}
-                style={{ fontSize: 11, color: "#9B9B9B", textDecoration: "underline" }}
+                style={{ display: "inline-block", padding: "12px 0", fontSize: 13, color: "#6B6B6B", textDecoration: "underline" }}
               >
                 Back to password
               </a>
@@ -152,6 +154,7 @@ async function AdminLayoutContent({
             <input
               type="password"
               name="password"
+              aria-label="Admin password"
               placeholder="Admin password"
               autoFocus
               required
@@ -159,8 +162,7 @@ async function AdminLayoutContent({
                 padding: "10px 12px",
                 border: "1.5px solid #E8E8E4",
                 borderRadius: 8,
-                fontSize: 14,
-                outline: "none",
+                fontSize: 16,
                 width: "100%",
                 boxSizing: "border-box",
               }}
@@ -168,7 +170,7 @@ async function AdminLayoutContent({
             <button
               type="submit"
               style={{
-                padding: "10px 0",
+                minHeight: 44,
                 background: "#2563EB",
                 color: "#fff",
                 border: "none",

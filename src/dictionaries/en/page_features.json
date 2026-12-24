@@ -27,6 +27,8 @@
   "rowVotes": "Votes",
   "voteButton": "Vote for this idea",
   "votedButton": "You voted for this",
+  "voteLimit": "Too many votes from this network. Try again later.",
+  "voteFailed": "Could not save your vote. Try again.",
   "doneButton": "Already built",
   "howTitle": "What happens to your idea",
   "step_share": "You share it",

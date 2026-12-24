@@ -175,6 +175,14 @@ function VoteButton({
   );
 }
 
+function VoteRefused({ text, inset = 0 }: { text: string; inset?: number }) {
+  return (
+    <p role="alert" style={{ flexBasis: "100%", margin: 0, padding: `0 ${inset}px 12px`, fontSize: 14, lineHeight: 1.5, color: "var(--ftp-text)" }}>
+      {text}
+    </p>
+  );
+}
+
 // ═══ Vote section (was VoteTab) ══════════════════════════════
 function VoteSection() {
   const t = useTranslations("page_features");
@@ -190,6 +198,8 @@ function VoteSection() {
   const [voting, setVoting] = useState<string | null>(null);
   const [activeCategory, setActiveCategory] = useState<string>(ALL);
   const [openId, setOpenId] = useState<string | null>(null);
+  // A vote the server did not take: say so next to the button that was pressed.
+  const [refused, setRefused] = useState<{ id: string; text: string } | null>(null);
 
   useEffect(() => {
     fetch("/api/features")
@@ -204,17 +214,23 @@ function VoteSection() {
   async function handleVote(featureId: string) {
     if (voted.has(featureId) || voting) return;
     setVoting(featureId);
+    setRefused(null);
     try {
       const res = await fetch(`/api/features?id=${featureId}`, { method: "POST" });
       const data = await res.json() as { success?: boolean; votes?: number; error?: string };
-      if (res.ok && data.success) {
-        setFeatures((prev) => prev.map((f) => f.id === featureId ? { ...f, votes: data.votes ?? f.votes + 1 } : f));
+      // 409: this browser voted for it before, so show it as voted.
+      if ((res.ok && data.success) || res.status === 409) {
+        setFeatures((prev) => prev.map((f) => f.id === featureId ? { ...f, votes: data.votes ?? f.votes } : f));
         const newVoted = new Set(voted);
         newVoted.add(featureId);
         setVoted(newVoted);
         localStorage.setItem("ftp_votes", JSON.stringify([...newVoted]));
+      } else {
+        setRefused({ id: featureId, text: t(res.status === 429 ? "voteLimit" : "voteFailed") });
       }
-    } catch { /* ignore */ }
+    } catch {
+      setRefused({ id: featureId, text: t("voteFailed") });
+    }
     setVoting(null);
   }
 
@@ -320,6 +336,7 @@ function VoteSection() {
                 tinted={hasVoted}
                 style={{
                   display: "flex",
+                  flexWrap: "wrap",
                   alignItems: "stretch",
                   borderColor: hasVoted ? "var(--hue)" : "var(--ftp-border)",
                   height: "100%",
@@ -380,6 +397,7 @@ function VoteSection() {
                     onVote={() => handleVote(feature.id)}
                   />
                 </span>
+                {refused?.id === feature.id && !open && <VoteRefused text={refused.text} inset={16} />}
               </Card>
             );
           })}
@@ -396,13 +414,16 @@ function VoteSection() {
         subtitle={open ? t(`status_${open.status}`) : undefined}
         footer={
           open && (
-            <VoteButton
-              wide
-              feature={open}
-              hasVoted={voted.has(open.id)}
-              isVoting={voting === open.id}
-              onVote={() => handleVote(open.id)}
-            />
+            <>
+              {refused?.id === open.id && <VoteRefused text={refused.text} />}
+              <VoteButton
+                wide
+                feature={open}
+                hasVoted={voted.has(open.id)}
+                isVoting={voting === open.id}
+                onVote={() => handleVote(open.id)}
+              />
+            </>
           )
         }
       >
