@@ -10,7 +10,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ComposableMap, Geographies, Geography } from "react-simple-maps";
-import { geoStyle, MapLegend, MapTooltip } from "@/components/map/mapTheme";
+import { geoStyle, MapTooltip } from "@/components/map/mapTheme";
 
 interface KarnatakaMapProps {
   locale: string;
@@ -75,9 +75,6 @@ export default function KarnatakaMap({ locale, activeDistricts }: KarnatakaMapPr
       {tooltip && (
         <MapTooltip name={tooltip.name} active={tooltip.active} x={tooltip.x} y={tooltip.y} maxLeft={260} lockedHint={tm("comingSoon")} />
       )}
-
-      {/* Legend */}
-      <MapLegend liveLabel={tm("activeState")} lockedLabel={tm("comingSoon")} />
     </div>
   );
 }

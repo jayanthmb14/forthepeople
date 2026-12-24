@@ -231,42 +231,16 @@ function LegendRow({ swatch, border, label }: { swatch: string; border: string; 
 }
 
 /**
- * Small "Active / Coming soon" legend pinned to the bottom-right of a map.
+ * "Active / Coming soon" legend, one line under a state map (it used to sit
+ * on the map and covered districts on a phone).
  * (Says "Active", not "Live": "Live" only ever means data < 30 min old.)
- * `solid` is accepted for old call sites; v5 draws one swatch style.
  */
-export function MapLegend({
-  liveLabel,
-  lockedLabel,
-}: {
-  /** Kept for old call sites; ignored in v5 (one swatch style for every map). */
-  solid?: boolean;
-  liveLabel?: string;
-  lockedLabel?: string;
-}) {
+export function MapLegend() {
   const t = useTranslations("map");
   return (
-    <div
-      style={{
-        position: "absolute",
-        bottom: 8,
-        right: 8,
-        display: "flex",
-        flexDirection: "column",
-        gap: 4,
-        background: "var(--ftp-surface)",
-        border: "1px solid var(--ftp-border)",
-        boxShadow: "var(--ftp-shadow-1)",
-        borderRadius: "var(--ftp-radius-tile)",
-        padding: "6px 10px",
-        fontSize: 13,
-        lineHeight: "16px",
-        color: "var(--ftp-text-2)",
-        pointerEvents: "none",
-      }}
-    >
-      <LegendRow swatch="var(--ftp-map-live-fill)" border="var(--ftp-map-live)" label={liveLabel ?? t("legendActive")} />
-      <LegendRow swatch="var(--ftp-map-locked)" border="var(--ftp-border-strong)" label={lockedLabel ?? t("legendSoon")} />
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 16px", fontSize: 13, lineHeight: "18px", color: "var(--ftp-text-2)" }}>
+      <LegendRow swatch="var(--ftp-map-live-fill)" border="var(--ftp-map-live)" label={t("legendActive")} />
+      <LegendRow swatch="var(--ftp-map-locked)" border="var(--ftp-border-strong)" label={t("legendSoon")} />
     </div>
   );
 }

@@ -11,6 +11,7 @@
 
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
+import { MapLegend } from "@/components/map/mapTheme";
 
 const KarnatakaMap = dynamic(() => import("@/components/map/KarnatakaMap"), {
   ssr: false,
@@ -66,7 +67,10 @@ export default function StateMapSection({ locale, stateSlug, activeDistrictSlugs
           <GenericStateMap locale={locale} stateSlug={stateSlug} activeDistricts={new Set(activeDistrictSlugs)} />
         )}
       </div>
-      <div style={{ padding: "0 16px 6px", fontSize: 13, lineHeight: "18px", color: "var(--ftp-text-2)" }}>
+      <div style={{ padding: "0 16px 6px" }}>
+        <MapLegend />
+      </div>
+      <div style={{ padding: "0 16px 10px", fontSize: 13, lineHeight: "18px", color: "var(--ftp-text-2)" }}>
         {t("credit")}
       </div>
     </div>

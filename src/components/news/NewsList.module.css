@@ -10,10 +10,10 @@
   overflow: hidden;
 }
 
-/* Inside a Card that already draws the border. */
+/* First thing in a Card that already draws the border: keep its round top. */
 .flush {
   border: 0;
-  border-radius: 0;
+  border-radius: var(--ftp-radius-card) var(--ftp-radius-card) 0 0;
 }
 
 .row {
@@ -41,10 +41,6 @@
   color: var(--ftp-text);
   text-align: start;
   text-decoration: none;
-}
-
-.flush .main {
-  padding-inline: 0;
 }
 
 button.main {
