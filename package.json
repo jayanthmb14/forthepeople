@@ -42,7 +42,7 @@
     "geo:rewind": "node scripts/rewind-geo.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.84.0",
+    "@anthropic-ai/sdk": "^0.91.1",
     "@prisma/adapter-pg": "^7.5.0",
     "@prisma/client": "^7.5.0",
     "@sentry/nextjs": "^10.78.2",
