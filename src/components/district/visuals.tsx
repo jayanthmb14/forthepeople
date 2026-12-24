@@ -9,7 +9,7 @@
 //
 //    Explainer    the answer in one or two plain sentences
 //    Pictogram    "8 of every 10" as a row of blocks, with the sentence
-//    Gauge / WaterTank  a per cent, its bar and its name
+//    Gauge              a per cent, its bar and its name
 //    ChartCard    the frame of every chart: title, takeaway, table view,
 //                 text version, date and source
 //    ChartGradients / chartTooltipStyle / CHART_AXIS — the Recharts look
@@ -92,11 +92,6 @@ function PercentFigure({ pct, label, width, spoken }: { pct: number; label: stri
 export function Gauge({ value, label, caption }: { value: number; label: string; caption?: string; size?: number }) {
   const tKit = useTranslations("kit");
   return <PercentFigure pct={value} label={caption ?? label} spoken={tKit("outOf100", { n: Math.round(Math.max(0, Math.min(100, value))) })} />;
-}
-
-/** WaterTank — how full something is. `height` is accepted, not used. */
-export function WaterTank({ pct, label, width }: { pct: number; label: string; width?: number; height?: number }) {
-  return <PercentFigure pct={pct} label={label} width={width === undefined ? undefined : Math.max(width, 96)} />;
 }
 
 // ─── Charts ──────────────────────────────────────────────────────────

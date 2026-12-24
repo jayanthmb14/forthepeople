@@ -72,7 +72,7 @@ All in `src/components/district/`. Older props such as `emoji`, `icon`,
 | `EmptyState`, `ErrorBlock`, `LoadingShell` | `ui.tsx` | no data, failed, loading |
 | `Explainer` | `visuals.tsx` | the answer in one or two sentences; the general `description` of the page is then hidden |
 | `ChartCard` | `visuals.tsx` | the frame of every chart |
-| `Pictogram`, `Gauge`, `WaterTank`, `CountdownBar`, `HowItWorks` | `visuals.tsx` | a share, a per cent, a wait, numbered steps |
+| `Pictogram`, `Gauge`, `CountdownBar`, `HowItWorks` | `visuals.tsx` | a share, a per cent, a wait, numbered steps |
 | `ReadingAge`, `PageActions` | `page-kit.tsx` | age of a reading; CSV, Share, Compare |
 | `ShareButton` | `ShareButton.tsx` | the one Share button: phone share sheet, or copies the link |
 | `CalmNote`, `StaleNote`, `ListCard`, `CardButton`, `SearchBox`, `ThenNowBars` | `calm-parts.tsx` | notes, cards that open a sheet, search |
