@@ -56,6 +56,21 @@ describe("validateSocialLink", () => {
     expect(detectAndCleanSocialLink("httpx://myblog.example")).toBeNull();
   });
 
+  it("links to the person named, not to a shorter name or another site", () => {
+    const clean = (s: string) => detectAndCleanSocialLink(s)?.cleanUrl ?? null;
+    expect(clean("@priya")).toBe("https://instagram.com/priya");
+    expect(clean("https://www.instagram.com/reelsbyasha/?hl=en")).toBe("https://instagram.com/reelsbyasha");
+    expect(clean("instagram.com/stories/priya/123")).toBe("https://instagram.com/priya");
+    expect(clean("https://www.instagram.com/p/Cxyz")).toBeNull();
+    expect(clean("https://www.instagram.com/reel/Cxyz")).toBeNull();
+    expect(clean("https://netflix.com/title")).toBe("https://netflix.com/title");
+    expect(clean("https://evil.example/x.com/me")).toBe("https://evil.example/x.com/me");
+    expect(clean("https://x.com@evil.example/me")).toBeNull();
+    expect(clean("linkedin.com/company/pinnakle")).toBe("https://linkedin.com/company/pinnakle");
+    expect(clean("javascript:alert(1).x")).toBeNull();
+    expect(detectSocialPlatform("https://fedex.com")?.platform).toBe("website");
+  });
+
   it("rejects input that is too short to be a handle or a link", () => {
     const r = validateSocialLink("ab");
     expect(r.valid).toBe(false);

@@ -11,13 +11,27 @@ export interface SocialDetectResult {
   username: string;
 }
 
+/** The site a link really opens: "netflix.com" is not x.com, and "evil.in/x.com/me" is evil.in. */
+function siteOf(url: string): URL | null {
+  try {
+    const site = new URL(/^https?:\/\//i.test(url) ? url : `https://${url}`);
+    // A name before an @ hides the real site.
+    return site.username || site.password ? null : site;
+  } catch {
+    return null;
+  }
+}
+const isAt = (site: URL, domain: string) => site.hostname === domain || site.hostname.endsWith(`.${domain}`);
+
 export function detectSocialPlatform(url: string): { platform: string; icon: string } | null {
   if (!url) return null;
-  const lower = url.toLowerCase();
-  if (lower.includes("instagram.com")) return { platform: "instagram", icon: "instagram" };
-  if (lower.includes("linkedin.com")) return { platform: "linkedin", icon: "linkedin" };
-  if (lower.includes("github.com")) return { platform: "github", icon: "github" };
-  if (lower.includes("twitter.com") || lower.includes("x.com")) return { platform: "twitter", icon: "twitter" };
+  const site = siteOf(url.trim());
+  if (site) {
+    if (isAt(site, "instagram.com")) return { platform: "instagram", icon: "instagram" };
+    if (isAt(site, "linkedin.com")) return { platform: "linkedin", icon: "linkedin" };
+    if (isAt(site, "github.com")) return { platform: "github", icon: "github" };
+    if (isAt(site, "twitter.com") || isAt(site, "x.com")) return { platform: "twitter", icon: "twitter" };
+  }
   return { platform: "website", icon: "external-link" };
 }
 
@@ -27,7 +41,7 @@ export function detectAndCleanSocialLink(rawInput: string): SocialDetectResult |
   let url = rawInput.trim();
 
   // Handle bare handles: @jayanth_m_b → instagram.com/jayanth_m_b
-  if (!url.startsWith("http")) {
+  if (!/^https?:\/\//i.test(url)) {
     if (url.startsWith("@")) {
       url = `https://instagram.com/${url.slice(1)}`;
     } else if (!url.includes(".")) {
@@ -38,52 +52,39 @@ export function detectAndCleanSocialLink(rawInput: string): SocialDetectResult |
     }
   }
 
-  // INSTAGRAM
-  if (url.includes("instagram.com")) {
-    const match = url.match(/instagram\.com\/(?:p|reel|stories\/)?([a-zA-Z0-9._]+)/);
-    const username = match?.[1] ?? "";
-    if (["p", "reel", "explore", "direct", "accounts"].includes(username)) {
-      return null; // can't determine profile from post/reel URL
-    }
-    if (!username) return null;
+  const site = siteOf(url);
+  if (!site) return null;
+  const [first = "", second = ""] = site.pathname.split("/").filter(Boolean);
+
+  // INSTAGRAM: a post, reel or Instagram's own page names no profile
+  if (isAt(site, "instagram.com")) {
+    const username = first === "stories" ? second : first;
+    if (!/^[a-zA-Z0-9._]+$/.test(username) || ["p", "reel", "reels", "tv", "explore", "direct", "accounts"].includes(username)) return null;
     return { cleanUrl: `https://instagram.com/${username}`, platform: "instagram", icon: "instagram", username };
   }
 
   // LINKEDIN
-  if (url.includes("linkedin.com")) {
-    const match = url.match(/linkedin\.com\/(?:in|company)\/([a-zA-Z0-9-]+)/);
-    const username = match?.[1] ?? "";
-    if (!username) return null;
-    return { cleanUrl: `https://linkedin.com/in/${username}`, platform: "linkedin", icon: "linkedin", username };
+  if (isAt(site, "linkedin.com")) {
+    if (!["in", "company"].includes(first) || !/^[\w%-]+$/.test(second)) return null;
+    return { cleanUrl: `https://linkedin.com/${first}/${second}`, platform: "linkedin", icon: "linkedin", username: second };
   }
 
   // GITHUB
-  if (url.includes("github.com")) {
-    const match = url.match(/github\.com\/([a-zA-Z0-9-]+)/);
-    const username = match?.[1] ?? "";
-    if (!username || ["settings", "notifications", "marketplace"].includes(username)) return null;
-    return { cleanUrl: `https://github.com/${username}`, platform: "github", icon: "github", username };
+  if (isAt(site, "github.com")) {
+    if (!/^[a-zA-Z0-9-]+$/.test(first) || ["settings", "notifications", "marketplace"].includes(first)) return null;
+    return { cleanUrl: `https://github.com/${first}`, platform: "github", icon: "github", username: first };
   }
 
   // TWITTER / X
-  if (url.includes("twitter.com") || url.includes("x.com")) {
-    const match = url.match(/(?:twitter|x)\.com\/([a-zA-Z0-9_]+)/);
-    const username = match?.[1] ?? "";
-    if (!username || ["home", "explore", "search", "settings", "i"].includes(username)) return null;
+  if (isAt(site, "twitter.com") || isAt(site, "x.com")) {
+    const username = first.replace(/^@/, "");
+    if (!/^\w+$/.test(username) || ["home", "explore", "search", "settings", "i"].includes(username)) return null;
     return { cleanUrl: `https://x.com/${username}`, platform: "twitter", icon: "twitter", username };
   }
 
-  // GENERIC WEBSITE
-  try {
-    // Shown as a link on the supporter wall: a plain https address only.
-    url = url.replace(/^http:/i, "https:");
-    const site = new URL(url);
-    if (site.protocol !== "https:" || site.username || site.password) return null;
-    const hostname = site.hostname.replace("www.", "");
-    return { cleanUrl: url, platform: "website", icon: "external-link", username: hostname };
-  } catch {
-    return null;
-  }
+  // GENERIC WEBSITE, shown on the supporter wall as a plain https link
+  if (!site.hostname.includes(".")) return null;
+  return { cleanUrl: url.replace(/^http:/i, "https:"), platform: "website", icon: "external-link", username: site.hostname.replace("www.", "") };
 }
 
 export interface SocialValidation {
