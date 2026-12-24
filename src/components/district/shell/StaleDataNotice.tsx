@@ -47,13 +47,15 @@ export default function StaleDataNotice() {
     const portal = modulePortal(topic, state, district);
     return (
       <p className="ftp-stale" role="note">
-        {t("notCollected", { district: districtName })}{" "}
-        {portal && (
-          <a href={portal} target="_blank" rel="noopener noreferrer" className="ftp-stale-link" aria-label={tv("portalAria")}>
-            {tv("portal")}
-            <ExternalLink size={14} aria-hidden />
-          </a>
-        )}
+        <span>
+          {t("notCollected", { district: districtName })}{" "}
+          {portal && (
+            <a href={portal} target="_blank" rel="noopener noreferrer" className="ftp-stale-link" aria-label={tv("portalAria")}>
+              {tv("portal")}
+              <ExternalLink size={14} aria-hidden />
+            </a>
+          )}
+        </span>
       </p>
     );
   }
@@ -62,7 +64,9 @@ export default function StaleDataNotice() {
   if (d.status === "unknown") {
     return (
       <p className="ftp-stale" role="note">
-        {t("unknown")} {how}
+        <span>
+          {t("unknown")} {how}
+        </span>
       </p>
     );
   }
@@ -76,9 +80,11 @@ export default function StaleDataNotice() {
       : t("lateDays", { n: d.ageDays ?? 0 });
   return (
     <p className="ftp-stale" data-tone="late" role="note">
-      <strong>{age}</strong>{" "}
-      {d.lastChecked && `${t("lastChecked", { date: f.date(d.lastChecked, { day: "numeric", month: "short", year: "numeric" }) })} `}
-      {how}
+      <span>
+        <strong>{age}</strong>{" "}
+        {d.lastChecked && `${t("lastChecked", { date: f.date(d.lastChecked, { day: "numeric", month: "short", year: "numeric" }) })} `}
+        {how}
+      </span>
     </p>
   );
 }
