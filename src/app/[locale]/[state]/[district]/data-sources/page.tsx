@@ -17,7 +17,7 @@
 //    how each dataset reaches us: src/lib/constants/dataset-collection.ts
 //      ("automatic" only when a cron collects it; tests/dataset-collection.test.ts);
 //    rows and newest date per district: GET /api/data/dataset-dates.
-// Source names are the publishers' own names (English, lang="en").
+// Source names are shown in the reader's language (useSourceName).
 "use client";
 
 import { use, useCallback, useMemo, useState } from "react";
@@ -39,7 +39,8 @@ import {
 import { useFreshness } from "@/hooks/useFreshness";
 import { topicSummary } from "@/lib/freshness";
 import { districtTopics } from "@/lib/topics";
-import { getModuleSources } from "@/lib/constants/state-config";
+import { useSourceName } from "@/hooks/useSourceName";
+import { moduleSourceNames } from "@/components/district/shell/sources";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 import { apiQuery } from "@/lib/api-client";
 import { datasetDatesUrl } from "@/lib/page-queries";
@@ -82,6 +83,7 @@ export default function DataSourcesPage({ params }: { params: Promise<{ locale: 
   const fresh = useFreshness(state, district);
   const f = useFormat();
   const mt = useModuleText();
+  const sourceName = useSourceName();
   const districtName = useDistrictName(state, district);
   const base = `/${locale}/${state}/${district}`;
   const num = (n: number) => f.number(n);
@@ -121,7 +123,7 @@ export default function DataSourcesPage({ params }: { params: Promise<{ locale: 
     ...rows.filter((r) => r.date.rows === 0 && !missingTopics.includes(r.info.slug ?? "")).map((r) => name(r.info.key)),
   ];
   const sourcesOf = (r: Row): string[] =>
-    OWN_SOURCES[r.info.key] ?? (r.info.slug || SOURCE_MODULE[r.info.key] ? getModuleSources(SOURCE_MODULE[r.info.key] ?? (r.info.slug as string), state).sources : []);
+    (OWN_SOURCES[r.info.key] ?? (r.info.slug || SOURCE_MODULE[r.info.key] ? moduleSourceNames(SOURCE_MODULE[r.info.key] ?? (r.info.slug as string), state, district) : [])).map(sourceName);
   const howLine = (r: Row) => (r.kind === "auto" && r.info.every ? t("how.autoEvery", { every: t(`every.${r.info.every}`) }) : t(`how.${r.kind}`));
   const dayText = (iso: string) => f.date(iso, { day: "numeric", month: "short", year: "numeric" });
   /** Rainfall "2024-12" → "December 2024"; budget/housing "2024-25" → "FY 2024-25"; other periods as published. */
@@ -200,7 +202,7 @@ export default function DataSourcesPage({ params }: { params: Promise<{ locale: 
           <>
             <DetailList
               rows={[
-                { label: t("rowSource"), value: sourcesOf(open).join(" · ") || (open.info.key === "aiSummaries" ? t("aiSource") : null), lang: sourcesOf(open).length ? "en" : undefined },
+                { label: t("rowSource"), value: sourcesOf(open).join(" · ") || (open.info.key === "aiSummaries" ? t("aiSource") : null) },
                 { label: t("rowHow"), value: howLine(open) },
                 { label: t("rowNewest"), value: dateLine(open) },
                 { label: t("rowExpect"), value: open.info.maxAgeHours ? t("expectWithin", { n: Math.round(open.info.maxAgeHours / 24) }) : t("expectEvent") },
@@ -247,7 +249,6 @@ function Group({
               key={r.info.key}
               title={name(r.info.key)}
               sub={src.length > 0 ? src.slice(0, ROW_SOURCES).join(" · ") : undefined}
-              subLang="en"
               aside={when(r)}
               onOpen={() => onOpen(r.info.key)}
             />

@@ -23,6 +23,7 @@ import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import PageEnd from "@/components/services-1/PageEnd";
 import { SheetBlock, SheetNote, SheetSmall } from "@/components/services-2/kit";
 import { Row, Rows } from "@/components/services-2/rows";
+import { useSourceName } from "@/hooks/useSourceName";
 import { useRTI } from "@/hooks/useRealtimeData";
 import { getLanguage } from "@/i18n/languages";
 import { useFormat, useModuleText } from "@/i18n/client";
@@ -51,7 +52,8 @@ export default function FileRTIPage({ params }: { params: Promise<{ locale: stri
   const f = useFormat();
   const mt = useModuleText();
   const config = getStateConfig(state, district);
-  const commission = config?.stateInformationCommission ?? t("stateCommission");
+  const commissionEn = config?.stateInformationCommission ?? "State Information Commission";
+  const commission = useSourceName()(commissionEn);
   const { data, isLoading, error } = useRTI(district, state);
   const [openId, setOpenId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -121,7 +123,7 @@ export default function FileRTIPage({ params }: { params: Promise<{ locale: stri
           steps={[
             { title: t("tl2Title"), body: t("tl2Body") },
             { title: t("tl3Title"), body: t("tl3Body") },
-            { title: t("tl4Title"), body: t.rich(commission === "Central Information Commission" ? "tl4BodyCentral" : "tl4Body", { commission, b: bold }) },
+            { title: t("tl4Title"), body: t.rich(commissionEn === "Central Information Commission" ? "tl4BodyCentral" : "tl4Body", { commission, b: bold }) },
           ]}
         />
         <div className="ftp-card" style={{ padding: 16, marginTop: 16 }}>
@@ -155,7 +157,7 @@ export default function FileRTIPage({ params }: { params: Promise<{ locale: stri
         {config?.rtiPortalUrl && (
           <div style={{ marginTop: 12 }}>
             <Rows>
-              <Row title={commission} titleLang="en" sub={t("commissionSub")} href={config.rtiPortalUrl} />
+              <Row title={commission} sub={t("commissionSub")} href={config.rtiPortalUrl} />
             </Rows>
           </div>
         )}

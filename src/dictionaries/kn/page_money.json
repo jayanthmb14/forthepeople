@@ -4,27 +4,5 @@
     "lakh": "₹{n} ಲಕ್ಷ",
     "lakhCrore": "₹{n} ಲಕ್ಷ ಕೋಟಿ",
     "rupees": "₹{n}"
-  },
-  "source": {
-    "stateSchemePortals": "ರಾಜ್ಯದ ಯೋಜನಾ ಪೋರ್ಟಲ್‌ಗಳು",
-    "newsArticles": "ಸುದ್ದಿ ಲೇಖನಗಳು (ಗೂಗಲ್ ನ್ಯೂಸ್ ಮತ್ತು ಪ್ರಾದೇಶಿಕ ಮಾಧ್ಯಮ)",
-    "pressReleases": "ಸರ್ಕಾರಿ ಪತ್ರಿಕಾ ಪ್ರಕಟಣೆಗಳು",
-    "stateIndustrialCorp": "ರಾಜ್ಯ ಕೈಗಾರಿಕಾ ಅಭಿವೃದ್ಧಿ ನಿಗಮ",
-    "stateTreasury": "ರಾಜ್ಯ ಖಜಾನೆ / eGramSwaraj",
-    "districtAdmin": "ಜಿಲ್ಲಾಡಳಿತ",
-    "districtNic": "ಜಿಲ್ಲಾ NIC ಪೋರ್ಟಲ್",
-    "stateDirectory": "ರಾಜ್ಯ ಸರ್ಕಾರದ ಮಾಹಿತಿ ಕೋಶ",
-    "districtIndustries": "ಜಿಲ್ಲಾ ಕೈಗಾರಿಕಾ ಕೇಂದ್ರ",
-    "statePsc": "ರಾಜ್ಯ ಲೋಕಸೇವಾ ಆಯೋಗ ಮತ್ತು ನೇಮಕಾತಿ ಮಂಡಳಿಗಳು",
-    "govPortals": "ಸರ್ಕಾರಿ ಸಾರ್ವಜನಿಕ ಮಾಹಿತಿ ಪೋರ್ಟಲ್‌ಗಳು",
-    "newsReports": "ಸುದ್ದಿ ವರದಿಗಳು",
-    "statePolice": "ರಾಜ್ಯ ಪೊಲೀಸ್ ವೆಬ್‌ಸೈಟ್‌ಗಳು"
-  },
-  "freq": {
-    "whenPublished": "ಮೂಲದಲ್ಲಿ ಪ್ರಕಟವಾದಾಗ",
-    "daily": "ಪ್ರತಿದಿನ",
-    "monthly": "ಪ್ರತಿ ತಿಂಗಳು",
-    "quarterly": "ಮೂರು ತಿಂಗಳಿಗೊಮ್ಮೆ",
-    "annual": "ವರ್ಷಕ್ಕೊಮ್ಮೆ"
   }
 }

@@ -27,7 +27,7 @@ import { ExternalLink } from "lucide-react";
 import { topicSummary } from "@/lib/freshness";
 import { useFreshness, type DatasetFreshness } from "@/hooks/useFreshness";
 import { useDistrictName, useFormat } from "@/i18n/client";
-import { useSourceText } from "@/components/money/useMoney";
+import { useSourceName } from "@/hooks/useSourceName";
 import { districtRoute } from "./path";
 import { periodText } from "./period";
 import { modulePortal, moduleSourceNames } from "./sources";
@@ -49,6 +49,7 @@ function DatasetLine({ d, v }: { d: DatasetFreshness; v: DatasetVerification | n
   const tv = useTranslations("page_verify");
   const td = useTranslations("page_district-shell");
   const f = useFormat();
+  const sourceName = useSourceName();
   const dateText = useDateText()(d);
   const status = d.status === "late" ? tv("status.late", { n: d.lateByDays ?? 0 }) : tv(`status.${d.status}`);
   const agreed = v ? v.checks.filter((c) => c.agreed === true && c.independent).length : 0;
@@ -74,7 +75,7 @@ function DatasetLine({ d, v }: { d: DatasetFreshness; v: DatasetVerification | n
           {/* Only a real comparison says "agrees" / "does not agree". */}
           {v?.checks
             .map((c) => {
-              const said = td(`verify.${checkKind(c, v.status)}`, { source: c.source });
+              const said = td(`verify.${checkKind(c, v.status)}`, { source: sourceName(c.source) });
               return c.checkedAt ? `${said} (${td("verify.checkedOn", { date: f.date(c.checkedAt, DAY) })})` : said;
             })
             .join(" · ")}
@@ -96,7 +97,7 @@ export default function VerifyPanel({
 }) {
   const tv = useTranslations("page_verify");
   const td = useTranslations("page_district-shell");
-  const src = useSourceText();
+  const sourceName = useSourceName();
   const locale = useLocale();
   const route = districtRoute(usePathname());
   const fresh = useFreshness(stateSlug, districtSlug);
@@ -138,7 +139,7 @@ export default function VerifyPanel({
   const shown = own.filter((d) => d.status !== "not_collected");
   const absent = own.filter((d) => d.status === "not_collected");
   const portal = topic ? modulePortal(topic, stateSlug, districtSlug) : null;
-  const sources = topic ? moduleSourceNames(topic, stateSlug, districtSlug).map(src.name).join(", ") : "";
+  const sources = topic ? moduleSourceNames(topic, stateSlug, districtSlug).map(sourceName).join(", ") : "";
 
   const compared = isOverview && verification ? summariseVerification(fresh.datasets.map((d) => verificationFor(verification, d))) : null;
   const waiting = (isOverview || own.length === 0) && fresh.loading && fresh.datasets.length === 0;

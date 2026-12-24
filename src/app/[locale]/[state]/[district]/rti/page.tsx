@@ -19,6 +19,7 @@ import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import PageEnd from "@/components/services-1/PageEnd";
 import { ActionLink, SheetBlock, SheetSmall } from "@/components/services-2/kit";
 import { Row, Rows } from "@/components/services-2/rows";
+import { useSourceName } from "@/hooks/useSourceName";
 import { useRTI } from "@/hooks/useRealtimeData";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 import { REPLY_DAYS, officeTotals, type RtiRow } from "@/lib/civic/rti";
@@ -29,6 +30,7 @@ const FIRST_SHOWN = 8;
 function RTIPageInner({ params }: { params: Promise<{ locale: string; state: string; district: string }> }) {
   const { locale, state, district } = use(params);
   const t = useTranslations("page_rti");
+  const sourceName = useSourceName();
   const f = useFormat();
   const mt = useModuleText();
   const districtName = useDistrictName(state, district);
@@ -105,7 +107,7 @@ function RTIPageInner({ params }: { params: Promise<{ locale: string; state: str
         <Rows label={t("askTitle")}>
           <Row title={t("fileRti")} sub={t("fileRtiSub")} href={askHref} />
           {config?.rtiPortalUrl && (
-            <Row title={config.stateInformationCommission} titleLang="en" sub={t("commissionSub")} href={config.rtiPortalUrl} />
+            <Row title={sourceName(config.stateInformationCommission)} sub={t("commissionSub")} href={config.rtiPortalUrl} />
           )}
         </Rows>
       </Section>

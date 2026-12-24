@@ -24,6 +24,7 @@ import { useUrlQuery } from "@/hooks/useUrlQuery";
 import { API_STALE_MS, apiKey, apiQuery } from "@/lib/api-client";
 import { supportersUrl } from "@/lib/page-queries";
 import { useDistrictName, useFormat, usePlaceText } from "@/i18n/client";
+import { districtNameIn } from "@/i18n/place-name";
 import { Card, ErrorBlock, LoadingShell, ModulePage, PageHeader, Section, useShowAll } from "@/components/district/ui";
 import { PageActions } from "@/components/district/page-kit";
 import { Row, Rows } from "@/components/services-2/rows";
@@ -38,6 +39,7 @@ interface Contributor {
   districtName: string | null;
   stateName: string | null;
   stateSlug: string | null;
+  districtSlug?: string | null;
   isRecurring: boolean;
   message: string | null;
   createdAt: string;
@@ -59,7 +61,7 @@ function Supporter({ c, first }: { c: Contributor; first: boolean }) {
   const place = usePlaceText();
   const link = normalizeSocialLink(c.socialLink);
   const kind =
-    c.tier === "district" && c.districtName ? t("label.district", { name: c.districtName })
+    c.tier === "district" && c.districtName ? t("label.district", { name: c.stateSlug && c.districtSlug ? districtNameIn(f.locale, { slug: c.districtSlug, stateSlug: c.stateSlug, name: c.districtName }) : c.districtName })
     : c.tier === "state" && (c.stateSlug || c.stateName) ? t("label.state", { name: place.state(c.stateSlug ?? c.stateName, c.stateName ?? undefined) })
     : t.has(`label.${c.tier}`) && c.tier !== "district" && c.tier !== "state" ? t(`label.${c.tier}`)
     : t("label.supporter");

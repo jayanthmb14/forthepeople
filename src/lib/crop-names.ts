@@ -9,6 +9,8 @@
 // brackets change; the local name in brackets stays, and a name we do not
 // know is shown as published. The stored rows are never touched.
 
+import { nameKey } from "@/lib/name-key";
+
 /** AGMARKNET's own misspellings → the usual spelling (whole words only). */
 const SPELLING: ReadonlyArray<[RegExp, string]> = [
   [/\bCucumbar\b/gi, "Cucumber"],
@@ -39,7 +41,7 @@ export function cropName(raw: string): string {
 
 /** "Gur (Jaggery)" → "gur-jaggery": the key of a crop under page_crop-names "name.*" (Hindi and Kannada names). */
 export function cropKey(name: string): string {
-  return (cropName(name).toLowerCase().match(/[a-z0-9]+/g) ?? []).join("-");
+  return nameKey(cropName(name));
 }
 
 /** Does the search text match a crop, by the name on the page or by its English name? */

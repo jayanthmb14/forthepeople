@@ -30,7 +30,6 @@
   "replyBy": "The reply is due by {date}",
   "appealBy": "No reply by then? You can file the first appeal until <b>{date}</b>.",
   "actSource": "RTI Act, 2005",
-  "stateCommission": "State Information Commission",
   "answer": "An RTI is a letter that asks a government office for information it holds. The office must answer <b>within 30 days</b>. If you are below the poverty line, you pay no fee.",
   "feeLabel": "Fee",
   "checkAddress": "Check the address with the office before you post the letter.",
