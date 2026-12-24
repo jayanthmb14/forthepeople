@@ -11,10 +11,12 @@ import { createCipheriv, randomBytes, scryptSync } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { decrypt, encrypt, isEncrypted, isOldFormat } from "@/lib/encryption";
 
+const oldKeys = new Map(["test-encryption-secret", "test-admin-password", "a third secret"].map((s) => [s, scryptSync(s, "forthepeople-salt-v2", 32)]));
+
 /** What encrypt() wrote until Dec 2026. */
 function oldEncrypt(text: string, secret: string): string {
   const iv = randomBytes(16);
-  const cipher = createCipheriv("aes-256-cbc", scryptSync(secret, "forthepeople-salt-v2", 32), iv);
+  const cipher = createCipheriv("aes-256-cbc", oldKeys.get(secret)!, iv);
   return `${iv.toString("hex")}:${cipher.update(text, "utf8", "hex")}${cipher.final("hex")}`;
 }
 
@@ -46,12 +48,12 @@ describe("encrypt / decrypt", () => {
   it("still reads old values, whichever of the two keys wrote them", () => {
     expect(decrypt(oldEncrypt("one", "test-encryption-secret"))).toBe("one");
     // Many rounds: a wrong key gets past the padding check now and then.
-    for (let i = 0; i < 20; i++) expect(decrypt(oldEncrypt(`two ${i}`, "test-admin-password"))).toBe(`two ${i}`);
+    for (let i = 0; i < 300; i++) expect(decrypt(oldEncrypt(`two ${i}`, "test-admin-password"))).toBe(`two ${i}`);
     expect(() => decrypt(oldEncrypt("three", "a third secret"))).toThrow();
   });
 
   it("tells old, new and plain values apart (the rewrite script)", () => {
-    const old = oldEncrypt("x", "s");
+    const old = oldEncrypt("x", "a third secret");
     expect([isEncrypted(old), isOldFormat(old)]).toEqual([true, true]);
     expect([isEncrypted(encrypt("x")), isOldFormat(encrypt("x"))]).toEqual([true, false]);
     expect(isEncrypted("hunter2:abc")).toBe(false);

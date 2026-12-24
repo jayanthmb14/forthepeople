@@ -17,7 +17,14 @@
 
 import { createCipheriv, createDecipheriv, randomBytes, scryptSync } from "crypto";
 
-const key = (secret: string, version: "v2" | "v2-gcm") => scryptSync(secret, `forthepeople-salt-${version}`, 32);
+// scrypt is slow on purpose, so each key is worked out once per process.
+const keys = new Map<string, Buffer>();
+function key(secret: string, version: "v2" | "v2-gcm"): Buffer {
+  const id = `${version}:${secret}`;
+  const known = keys.get(id) ?? scryptSync(secret, `forthepeople-salt-${version}`, 32);
+  keys.set(id, known);
+  return known;
+}
 
 export function encrypt(text: string): string {
   const secret = process.env.ENCRYPTION_SECRET;
