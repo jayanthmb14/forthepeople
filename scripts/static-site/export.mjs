@@ -211,6 +211,21 @@ function page(url, { required = true } = {}) {
   });
 }
 
+/**
+ * The page's content for in-place page changes (/_rsc/…, see pageScript).
+ * Next first answers with the address that carries its cache-busting mark.
+ */
+async function saveContent(p, at) {
+  const headers = { RSC: "1" };
+  let res = await get(p, { at, headers });
+  const to = res.status === 307 && new URL(res.headers.get("location"), at);
+  if (to && to.pathname === p) res = await get(to.pathname + to.search, { at, headers });
+  if (!res.ok || !(res.headers.get("content-type") ?? "").startsWith("text/x-component")) throw new Error(`no content file for ${p}: ${res.status}`);
+  const body = await res.text();
+  if (/localhost:31\d\d/.test(body)) throw new Error(`local address inside the content of ${p}`);
+  await save(pageFile(p).slice(1), body);
+}
+
 async function saveHtml(file, html) {
   if (!html.includes("</html>")) throw new Error(`incomplete page ${file}`);
   if (/localhost:31\d\d/.test(html)) throw new Error(`local address inside ${file}`);
@@ -238,6 +253,11 @@ ${lines.join("\n")}
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
 /_data/*
+  Cache-Control: public, max-age=60, stale-while-revalidate=600
+  X-Robots-Tag: noindex
+
+/_rsc/*
+  Content-Type: text/x-component
   Cache-Control: public, max-age=60, stale-while-revalidate=600
   X-Robots-Tag: noindex
 `;
