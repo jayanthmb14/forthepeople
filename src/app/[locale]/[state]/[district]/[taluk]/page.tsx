@@ -201,9 +201,9 @@ export default function TalukPage({
 
   const metaLine = hasVillages
     ? t("descVillages", { district: districtName, n: villages.length, label: villageInline })
-    : t("descUrban", { district: districtName });
+    : t(showVillages ? "descPart" : "descUrban", { district: districtName });
 
-  const tileCount = (showVillages ? 1 : 0) + 1 + (talukData.area != null ? 1 : 0);
+  const tileCount = (hasVillages ? 1 : 0) + (talukPopulation != null ? 1 : 0) + (talukData.area != null ? 1 : 0);
 
   const localLeads = Boolean(talukData.nameLocal && scriptLang(talukData.nameLocal) === locale);
 
@@ -229,7 +229,7 @@ export default function TalukPage({
           backHref={districtBase}
           backLabel={t("backTo", { name: districtName })}
         >
-          {asOf && <FreshnessPill asOf={asOf} />}
+          {asOf && tileCount > 0 && <FreshnessPill asOf={asOf} />}
         </SiteHeader>
 
         {/* 2. The answer in one sentence — only from numbers on record */}
@@ -248,18 +248,13 @@ export default function TalukPage({
         )}
 
         {/* 3. Stats */}
-        <StatStrip cols={Math.max(2, tileCount) as 2 | 3}>
-          {showVillages && <StatTile emoji="🏡" label={villageLabel} value={talukData._count.villages} />}
-          <StatTile
-            emoji="👥"
-            label={t("tilePopulation")}
-            value={talukPopulation != null ? number(talukPopulation) : "—"}
-            asOf={asOf}
-          />
-          {talukData.area != null && (
-            <StatTile emoji="📐" label={t("tileArea")} value={number(talukData.area)} unit={t("unitKm2")} />
-          )}
-        </StatStrip>
+        {tileCount > 0 && (
+          <StatStrip cols={Math.max(2, tileCount) as 2 | 3}>
+            {hasVillages && <StatTile emoji="🏡" label={villageLabel} value={talukData._count.villages} />}
+            {talukPopulation != null && <StatTile emoji="👥" label={t("tilePopulation")} value={number(talukPopulation)} asOf={asOf} />}
+            {talukData.area != null && <StatTile emoji="📐" label={t("tileArea")} value={number(talukData.area)} unit={t("unitKm2")} />}
+          </StatStrip>
+        )}
 
         {/* 4. The pictures — only when at least two villages have a population on record */}
         {biggest.length >= 2 && (

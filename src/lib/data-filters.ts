@@ -116,8 +116,8 @@ export const VERIFIED_PANCHAYAT = { source: { in: VERIFIED_PANCHAYAT_SOURCES } }
  * (Census 2011: 4.6 million, 175 km²), Bengaluru Urban's to a round
  * 12,765,000 (Census: 9,621,551), Mysuru's to 8,692 km² (district: 6,307),
  * and New Delhi lists its whole-district subdivision beside its parts.
- * While this is false the taluks API sends null for both, and the map's
- * "How the land is shared" ring and the taluk tiles hide themselves.
+ * While this is false the taluks API sends null for both, and the
+ * taluk cards and tiles hide themselves.
  */
 export const SHOW_TALUK_FIGURES = false;
 
@@ -145,6 +145,22 @@ export function taluksForDisplay<T extends { population: number | null; area: nu
     if (censusArea && area > censusArea * (1 + TALUK_SUM_TOLERANCE)) return hidden();
   }
   return rows;
+}
+
+/**
+ * Village rows are sent only once they come from an official list (the
+ * Local Government Directory). The rows were typed into the seeds with no
+ * source: 5 "villages" for every Mysuru taluk (the district has over a
+ * thousand), city localities filed as villages, places of other taluks and
+ * districts (Doddaballapur, Heggadadevanakote), one name with Chinese
+ * characters in it, and made-up people counts and PIN codes. Counting them
+ * told readers "Mysuru has 35 villages" (Dec 2026 audit).
+ */
+export const SHOW_VILLAGES = false;
+
+/** Taluk rows without their villages while SHOW_VILLAGES is off. */
+export function villagesForDisplay<T extends { villageCount: number | null; villages: unknown[]; _count: { villages: number } }>(rows: T[], show = SHOW_VILLAGES): T[] {
+  return show ? rows : rows.map((r) => ({ ...r, villageCount: null, villages: [], _count: { villages: 0 } }));
 }
 
 // ── Government area (Sept 2026 audit) ───────────────────────────────────

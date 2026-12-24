@@ -38,6 +38,7 @@ import {
   bySeverity,
   shownCropPrices,
   taluksForDisplay,
+  villagesForDisplay,
 } from "@/lib/data-filters";
 import { withPublishedSpend } from "@/lib/money/budget-shown";
 import { readDistrictSnapshot } from "@/scraper/lib/district-snapshot";
@@ -401,6 +402,8 @@ async function fetchModule(module: string, districtSlug: string, stateSlug: stri
         where: { districtId: did, duplicateOf: null },
         orderBy: { publishedAt: "desc" },
         take: 60,
+        // The feed's raw HTML text; no page uses it.
+        omit: { originalSummary: true },
       });
       const stateName = district.state.name || getStateConfig(stateSlug)?.name || "";
       // Sept 2026 audit (src/lib/news-quality.ts): no promotions, no
@@ -746,9 +749,9 @@ async function fetchModule(module: string, districtSlug: string, stateSlug: stri
         },
         orderBy: { name: "asc" },
       });
-      // Seeded taluk people and areas are never sent (SHOW_TALUK_FIGURES).
+      // Seeded taluk people, areas and villages are never sent (SHOW_TALUK_FIGURES, SHOW_VILLAGES).
       const census = SHOW_TALUK_FIGURES ? await loadCensus2011(did) : null;
-      return { data: taluksForDisplay(rows, { census }), meta };
+      return { data: villagesForDisplay(taluksForDisplay(rows, { census })), meta };
     }
 
     case "famous-personalities": {

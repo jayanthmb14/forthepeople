@@ -3,7 +3,7 @@
  * © 2026 Jayanth M B. MIT License.
  */
 import { describe, expect, it } from "vitest";
-import { SHOW_TALUK_FIGURES, taluksForDisplay } from "@/lib/data-filters";
+import { SHOW_TALUK_FIGURES, SHOW_VILLAGES, taluksForDisplay, villagesForDisplay } from "@/lib/data-filters";
 
 const taluk = (name: string, population: number | null, area: number | null) => ({ name, slug: name.toLowerCase(), population, area });
 
@@ -35,5 +35,18 @@ describe("taluksForDisplay (seeded taluk people and areas are hidden)", () => {
   it("keeps every other field", () => {
     const [t] = taluksForDisplay([{ ...taluk("Pandavapura", 1, 2), villages: [{ name: "X" }], _count: { villages: 1 } }]);
     expect(t).toMatchObject({ name: "Pandavapura", slug: "pandavapura", villages: [{ name: "X" }], _count: { villages: 1 } });
+  });
+});
+
+describe("villagesForDisplay (seeded villages are hidden)", () => {
+  const row = { name: "Hunsur", slug: "hunsur", villageCount: 5, villages: [{ name: "Bilikere" }], _count: { villages: 5 } };
+
+  it("sends no village and no village count while SHOW_VILLAGES is off", () => {
+    expect(SHOW_VILLAGES).toBe(false);
+    expect(villagesForDisplay([row])).toEqual([{ name: "Hunsur", slug: "hunsur", villageCount: null, villages: [], _count: { villages: 0 } }]);
+  });
+
+  it("sends them unchanged once the flag is on", () => {
+    expect(villagesForDisplay([row], true)).toEqual([row]);
   });
 });

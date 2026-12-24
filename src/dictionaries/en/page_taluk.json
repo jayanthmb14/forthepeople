@@ -50,5 +50,6 @@
       "title": "Wards",
       "inline": "wards"
     }
-  }
+  },
+  "descPart": "Part of {district} district."
 }

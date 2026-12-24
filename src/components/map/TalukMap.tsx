@@ -92,7 +92,7 @@ interface TalukMapProps {
   locale: string;
   state: string;
   district: string;
-  taluks?: Array<{ slug: string; name: string; population?: number; villageCount?: number }>;
+  taluks?: Array<{ slug: string; name: string }>;
   /** The sub-district word in the page language ("taluk", "ತಾಲೂಕು"), for the hint. */
   unitLabel: string;
 }
