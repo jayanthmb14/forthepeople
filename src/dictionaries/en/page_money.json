@@ -5,11 +5,6 @@
     "lakhCrore": "₹{n} lakh crore",
     "rupees": "₹{n}"
   },
-  "actions": {
-    "label": "Page actions",
-    "csv": "Download CSV",
-    "compare": "Compare with another district"
-  },
   "source": {
     "stateSchemePortals": "State scheme portals",
     "newsArticles": "News articles (Google News RSS + regional media)",
@@ -31,6 +26,5 @@
     "monthly": "Monthly",
     "quarterly": "Quarterly",
     "annual": "Annual"
-  },
-  "other": "Other"
+  }
 }

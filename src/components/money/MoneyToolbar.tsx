@@ -4,46 +4,7 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// The end of a module page: the Download CSV / Share / Compare buttons,
-// translated (v5: the "not an official website" line lives once in the
-// district shell's verification panel). Share
-// is the site's one ShareButton.
-"use client";
-
-import { useTranslations } from "next-intl";
-import { ArrowLeftRight, Download } from "lucide-react";
-import { Toolbar, ToolbarButton } from "@/components/district/ui";
-import ShareButton from "@/components/district/ShareButton";
-
-export default function MoneyToolbar({
-  compareHref,
-  onCsv,
-  csvDisabled,
-}: {
-  /** No longer used: the page's own title is shared. */
-  shareTitle?: string;
-  compareHref?: string;
-  onCsv?: () => void;
-  csvDisabled?: boolean;
-}) {
-  const t = useTranslations("page_money");
-
-  return (
-    <Toolbar label={t("actions.label")}>
-      {onCsv && (
-        <ToolbarButton icon={Download} onClick={onCsv} disabled={csvDisabled}>
-          {t("actions.csv")}
-        </ToolbarButton>
-      )}
-      <ShareButton />
-      {compareHref && (
-        <ToolbarButton icon={ArrowLeftRight} href={compareHref}>
-          {t("actions.compare")}
-        </ToolbarButton>
-      )}
-    </Toolbar>
-  );
-}
+// downloadCsv: the rows of a page as a CSV file (for PageActions onCsv).
 
 /** Turn rows into a CSV file and start a download in the browser. */
 export function downloadCsv(filename: string, rows: Array<Record<string, string | number | null | undefined>>) {

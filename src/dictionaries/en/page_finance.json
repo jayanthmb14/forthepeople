@@ -1,87 +1,20 @@
 {
-  "description": "District budget allocation, utilisation, lapsed funds and revenue collections",
   "fy": "FY {year}",
-  "sourceMixed": "Several sources (tap a department)",
-  "empty": {
-    "title": "No budget data yet for this district.",
-    "body": "We add allocations and spending as PFMS and the state treasury publish them."
-  },
-  "tiles": {
-    "total": "Total budget",
-    "spent": "Spent",
-    "utilisation": "Utilisation",
-    "lapsed": "Lapsed funds",
-    "lapsedSub": "Not spent in the year, so it went back",
-    "unitCr": "₹ Cr",
-    "dataPending": "Data pending",
-    "pending": "Pending"
-  },
-  "explainer": "Out of every <b>₹100</b> given to {district} in FY {year}, about <b>₹{pct}</b> was spent. The rest is still unspent or has lapsed.",
-  "explainerAllocOnly": "{district} was given <b>{amount}</b> in FY {year}. How much of it was spent is not published yet.",
-  "explainerTap": "Tap a department to see where its money went.",
-  "pictogram": "About {n} of every 10 coins given were spent.",
-  "gauge": {
-    "label": "Budget used",
-    "caption": "Budget used in FY {year}"
-  },
-  "share": {
-    "title": "How each ₹100 is shared, FY {year}",
-    "units": "Share of the total budget given to each sector",
-    "simple": "<b>{sector}</b> gets the biggest share: about ₹{n} of every ₹100.",
-    "center": "total budget",
-    "other": "{n, plural, one {# other sector} other {# other sectors}}",
-    "aria": "Budget shares in FY {year}: {list}"
-  },
-  "sectors": {
-    "title": "Where the money went, FY {year}",
-    "units": "Crore rupees per sector. Grey is what was given, colour is what was spent.",
-    "simple": "The biggest share went to <b>{sector}</b>: {given} given, {spent} spent.",
-    "legendGiven": "Given (allocated)",
-    "legendSpent": "Spent",
-    "given": "Given",
-    "spent": "Spent",
-    "row": "{spent} of {given}"
-  },
-  "depts": {
-    "title": "Departments and their money",
-    "yearAria": "Pick a financial year",
-    "showAria": "Show all departments or only those with lapsed money",
-    "all": "All departments",
-    "lapsedOnly": "Money lapsed",
-    "more": "See details",
-    "cardAria": "{name}: show details",
-    "given": "Given",
-    "spent": "Spent",
-    "lapsed": "{amount} lapsed",
-    "notSpentYet": "Spending not published yet",
-    "noMatch": "No departments match this choice.",
-    "empty": "No department allocations published for this district yet."
-  },
+  "sourceMixed": "Several sources, named in each department",
   "sheet": {
-    "story": "{dept} was given {given} in FY {year} and spent {spent}.",
-    "storyNoSpend": "{dept} was given {given} in FY {year}. Spending is not published yet.",
-    "storyLabel": "In simple words",
-    "fy": "Financial year",
     "category": "Category",
     "scheme": "Scheme",
     "allocated": "Given (allocated)",
     "released": "Released",
     "spent": "Spent",
     "lapsed": "Lapsed (went back unspent)",
-    "used": "Share spent",
     "period": "Period",
     "quarter": "Quarter {n}",
     "remarks": "Notes",
     "source": "Source",
     "asOf": "As of",
-    "openSource": "Open source"
-  },
-  "revenue": {
-    "title": "Revenue collected each month",
-    "units": "Lakh rupees. Colour is what was collected, grey is the target.",
-    "collected": "Collected",
-    "target": "Target",
-    "rowWithTarget": "{amount} of {target}"
+    "openSource": "Open source",
+    "notPublished": "Not published yet"
   },
   "sectorNames": {
     "Education": "Education",
@@ -117,5 +50,28 @@
     "Power Subsidy": "Power Subsidy",
     "Fire Brigade": "Fire Brigade",
     "Storm Water Drains": "Storm Water Drains"
-  }
+  },
+  "answer": {
+    "spent": "About <num>₹{pct} of every ₹100</num> given to {district} in FY {year} was spent: <num>{spent}</num> of <num>{given}</num>.",
+    "given": "{district} was given <num>{given}</num> in FY {year}.",
+    "partly": "Spending is published for {n} of its {total} parts.",
+    "notPublished": "How much of it was spent is not published yet.",
+    "lapsed": "{amount} was not spent in time and went back."
+  },
+  "depts": "Departments",
+  "deptsIn": "Departments, FY {year}",
+  "pickYear": "Pick a financial year",
+  "sectors": "Sectors, FY {year}",
+  "row": {
+    "given": "{amount} given",
+    "spent": "{amount} spent",
+    "lapsed": "{amount} lapsed",
+    "notPublished": "spending not published yet",
+    "share": "{pct} spent"
+  },
+  "revenue": {
+    "title": "Revenue collected",
+    "target": "target {amount}"
+  },
+  "share": "Budget of {district}: what was given and what was spent"
 }

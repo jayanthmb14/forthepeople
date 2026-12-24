@@ -5,11 +5,6 @@
     "lakhCrore": "₹{n} लाख करोड़",
     "rupees": "₹{n}"
   },
-  "actions": {
-    "label": "पेज के विकल्प",
-    "csv": "CSV डाउनलोड करें",
-    "compare": "दूसरे जिले से तुलना करें"
-  },
   "source": {
     "stateSchemePortals": "राज्य के योजना पोर्टल",
     "newsArticles": "समाचार लेख (Google News RSS + क्षेत्रीय मीडिया)",
@@ -31,6 +26,5 @@
     "monthly": "हर महीने",
     "quarterly": "हर तिमाही",
     "annual": "हर साल"
-  },
-  "other": "अन्य"
+  }
 }
