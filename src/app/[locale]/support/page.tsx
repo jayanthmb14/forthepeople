@@ -73,7 +73,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const nf = new Intl.NumberFormat(NUMBER_LOCALE);
   const title = t("metaTitle");
   const description = t("metaDescription", { amount: `₹${nf.format(TIER_CONFIG.district.amount)}` });
-  return { title, description, ...sharePreview({ locale, path: "/support", title, description }) };
+  return { title: { absolute: title }, description, ...sharePreview({ locale, path: "/support", title, description }) };
 }
 
 export default async function SupportPage({ params }: Props) {

@@ -102,7 +102,7 @@ const MODULE_META: Record<string, (c: MetaContext) => TunedMeta> = {
   }),
   // 💰 Money & projects
   finance: ({ d, s }) => ({
-    description: `District budget allocations, spending and lapsed funds for ${d}, ${s}. Fiscal transparency data.`,
+    description: `District budget allocations, spending and lapsed funds of ${d} district, ${s}.`,
     keywords: [`${d} budget`, `${d} government spending`, `${d} lapsed funds`, `${s} district finance`],
   }),
   infrastructure: ({ d, s }) => ({

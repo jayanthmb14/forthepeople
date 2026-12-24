@@ -1,7 +1,6 @@
 {
   "metaTitle": "About ForThePeople.in: India's citizen transparency platform",
-  "metaDescription": "ForThePeople.in is India's free citizen transparency platform, built by Jayanth M B in 2026. It brings district data from government portals and other reputed sources together: live in {live, plural, one {# district} other {# districts}} across {states, plural, one {# state} other {# states}}, with all {total} districts of India as the goal.",
-  "ogDescription": "India's citizen transparency platform: free district-level government data for every Indian citizen.",
+  "metaDescription": "Who builds ForThePeople.in, where its data comes from, and the {live, plural, one {# district} other {# districts}} in {states, plural, one {# state} other {# states}} it covers so far, out of {total} in India.",
   "title": "About ForThePeople.in",
   "description": "A free, independent website that brings public data about your district into one place, with its source and date.",
   "coverage": "{d, plural, one {# district} other {# districts}} across {s, plural, one {# state} other {# states}}",

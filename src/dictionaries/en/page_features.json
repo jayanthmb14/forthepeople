@@ -1,6 +1,6 @@
 {
   "metaTitle": "Vote on new features",
-  "metaDescription": "Vote for the features you want most on ForThePeople.in, or share your own idea. The highest-voted features get built first.",
+  "metaDescription": "Vote for the features you want most on ForThePeople.in, or share your own idea.",
   "title": "Vote on new features",
   "description": "Vote for what you want most. The ideas with the most votes are built first.",
   "summary": "{votes} votes on {ideas, plural, one {# idea} other {# ideas}}",

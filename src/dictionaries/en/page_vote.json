@@ -1,6 +1,6 @@
 {
   "metaTitle": "Vote for the next district",
-  "metaDescription": "{n} districts are on the voting list. Your vote decides which goes live next on India's free district transparency platform.",
+  "metaDescription": "Vote for the district that should go live next on ForThePeople.in, from a list of {n}.",
   "title": "Vote for the next district",
   "answer": "{leader} leads with {n} of {votes} votes; {waiting} districts are waiting to go live.",
   "description": "{n} districts are on the voting list. Your vote decides which goes live next.",

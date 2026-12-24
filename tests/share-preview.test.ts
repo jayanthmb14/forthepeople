@@ -33,3 +33,18 @@ describe("pages", () => {
     expect(files).toContain(SHARE_IMAGE.url.slice(1) + "/route.tsx");
   });
 });
+
+describe("the sentence under a shared link", () => {
+  const dir = path.join(__dirname, "../src/dictionaries");
+  const all = ["en", "hi", "kn"].flatMap((l) =>
+    readdirSync(path.join(dir, l)).flatMap((f) => {
+      const text = (JSON.parse(readFileSync(path.join(dir, l, f), "utf8")) as Record<string, unknown>).metaDescription;
+      return typeof text === "string" ? [[`${l}/${f}`, text] as const] : [];
+    }),
+  );
+
+  it("is one sentence in every language", () => {
+    expect(all.length).toBeGreaterThan(30);
+    expect(all.filter(([, text]) => /[.?!।;]\s/.test(text)).map(([f]) => f)).toEqual([]);
+  });
+});

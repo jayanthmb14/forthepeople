@@ -1,6 +1,6 @@
 {
   "metaTitle": "{state} districts: free government data",
-  "metaDescription": "{n} districts in {state} on ForThePeople.in. Free district-level government data: crop prices, water levels, schemes, budgets and more.",
+  "metaDescription": "The {n} districts of {state}, and which of them have free government data on ForThePeople.in.",
   "backIndia": "India",
   "censusOfIndia": "Census of India",
   "simpleNone": "We list <b>{total}</b> {total, plural, one {district} other {districts}} in {state}. None is open yet; the ones with most votes open first.",

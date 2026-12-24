@@ -30,11 +30,8 @@ type Props = { params: Promise<{ locale?: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = (await params).locale ?? "en";
   const t = await getTranslations({ locale, namespace: "page_about" });
-  return {
-    title: { absolute: t("metaTitle") },
-    description: t("metaDescription", { live: FACTS.activeDistricts, states: FACTS.activeStates, total: FACTS.totalIndiaDistricts }),
-    ...sharePreview({ locale, path: "/about", title: t("title"), description: t("ogDescription") }),
-  };
+  const description = t("metaDescription", { live: FACTS.activeDistricts, states: FACTS.activeStates, total: FACTS.totalIndiaDistricts });
+  return { title: { absolute: t("metaTitle") }, description, ...sharePreview({ locale, path: "/about", title: t("title"), description }) };
 }
 
 const PRINCIPLES = ["data", "time", "lang", "free", "rti"];
