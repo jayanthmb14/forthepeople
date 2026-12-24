@@ -20,11 +20,13 @@ import styles from "@/components/prices/prices.module.css";
 import PlainList from "@/components/site/PlainList";
 import SiteHeader from "@/components/site/SiteHeader";
 import siteStyles from "@/components/site/site.module.css";
+import PageData from "@/components/providers/PageData";
 import NationalSupporters from "@/components/support/NationalSupporters";
 import { dateFormatter } from "@/i18n/format-date";
 import { NUMBER_LOCALE, intlLocale } from "@/i18n/languages";
 import { readFuelSnapshot } from "@/lib/markets/fuel";
 import { getPricesSnapshot, PRICE_ITEMS, type PriceGroup } from "@/lib/markets/prices";
+import { topSupportersUrl } from "@/lib/page-queries";
 import { sharePreview } from "@/lib/share-preview";
 
 export const revalidate = 900; // 15 min, the same as the snapshot's market-hours cache
@@ -112,7 +114,9 @@ export default async function PricesPage({ params }: Props) {
           </div>
         </details>
 
-        <NationalSupporters />
+        <PageData queries={[{ url: topSupportersUrl }]}>
+          <NationalSupporters />
+        </PageData>
       </ModulePage>
     </main>
   );

@@ -21,8 +21,8 @@ import DisclaimerLine from "@/components/home/DisclaimerLine";
 import { useFormat, useModuleText } from "@/i18n/client";
 import { apiQuery } from "@/lib/api-client";
 import { getGroupedModules } from "@/lib/constants/sidebar-modules";
-import { requestCounts, type DistrictRequest } from "@/lib/overview";
-import { supportersUrl } from "@/lib/page-queries";
+import { requestCounts } from "@/lib/overview";
+import { stateRequests, supportersUrl } from "@/lib/page-queries";
 
 interface Props {
   state: string;
@@ -78,11 +78,11 @@ function Vote({ stateName, districtName, label }: { stateName: string; districtN
   const t = useTranslations("page_locked");
   const f = useFormat();
   const locale = useLocale();
-  const { data } = useQuery(apiQuery<{ all: DistrictRequest[] }>("/api/district-request?all=1"));
+  const { data } = useQuery(apiQuery(stateRequests(stateName)));
   const [step, setStep] = useState<"idle" | "sending" | "thanks" | "voteError" | "limited">("idle");
   // After a vote: the total the server sent back.
   const [voted, setVoted] = useState<number | null>(null);
-  const asked = voted ?? (data ? (requestCounts(data.all, stateName).get(districtName.toLowerCase()) ?? 0) : null);
+  const asked = voted ?? (data ? (requestCounts(data, stateName).get(districtName.toLowerCase()) ?? 0) : null);
 
   async function vote() {
     setStep("sending");

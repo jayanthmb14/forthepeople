@@ -10,6 +10,7 @@ export const revalidate = 3600; // ISR: hourly — data changes at most every 30
 
 import { notFound } from "next/navigation";
 import { getDistrict, getState, shownSubUnits } from "@/lib/constants/districts";
+import { stateRequests, supportersUrl } from "@/lib/page-queries";
 import OverviewClient from "./OverviewClient";
 import LockedDistrictPreview from "@/components/district/LockedDistrictPreview";
 import type { ListedPlace } from "@/components/district/overview/PlaceList";
@@ -17,7 +18,6 @@ import PageData from "@/components/providers/PageData";
 import { placeNamePair, type NamedPlace } from "@/i18n/place-name";
 import ScopedMessages from "@/i18n/ScopedMessages";
 import { overviewQueries } from "@/lib/overview";
-import { TopicPageData } from "@/components/providers/PageData";
 
 async function DistrictPageContent({
   params,
@@ -36,16 +36,18 @@ async function DistrictPageContent({
 
   if (!districtData.active) {
     return (
-      <LockedDistrictPreview
-        state={stateSlug}
-        district={districtSlug}
-        nameLocal={names.secondary}
-        stateNameEn={stateData.name}
-        districtNameEn={districtData.name}
-        population={districtData.population}
-        area={districtData.area}
-        unitCount={subUnits.count}
-      />
+      <PageData queries={[stateRequests(stateData.name), { url: supportersUrl(stateSlug, districtSlug) }]}>
+        <LockedDistrictPreview
+          state={stateSlug}
+          district={districtSlug}
+          nameLocal={names.secondary}
+          stateNameEn={stateData.name}
+          districtNameEn={districtData.name}
+          population={districtData.population}
+          area={districtData.area}
+          unitCount={subUnits.count}
+        />
+      </PageData>
     );
   }
 
@@ -74,9 +76,7 @@ export default async function DistrictPage(props: Parameters<typeof DistrictPage
   const { locale } = await props.params;
   return (
     <ScopedMessages scope="state/district/overview" locale={locale}>
-      <TopicPageData topic="overview" params={props.params}>
-        <DistrictPageContent {...props} />
-      </TopicPageData>
+      <DistrictPageContent {...props} />
     </ScopedMessages>
   );
 }

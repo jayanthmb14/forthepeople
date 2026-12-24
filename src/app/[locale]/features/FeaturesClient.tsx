@@ -21,6 +21,7 @@ import SiteHeader from "@/components/site/SiteHeader";
 import styles from "@/components/site/site.module.css";
 import { useFormat } from "@/i18n/client";
 import { apiQuery } from "@/lib/api-client";
+import { featuresUrl } from "@/lib/page-queries";
 
 interface Feature {
   id: string;
@@ -44,7 +45,7 @@ function votedBefore(): Set<string> {
 export default function FeaturesClient() {
   const t = useTranslations("page_features");
   const { number } = useFormat();
-  const { data, isLoading, error, refetch } = useQuery<{ features: Feature[] }>(apiQuery<{ features: Feature[] }>("/api/features"));
+  const { data, isLoading, error, refetch } = useQuery<{ features: Feature[] }>(apiQuery<{ features: Feature[] }>(featuresUrl));
   const [voted, setVoted] = useState<Set<string>>(votedBefore);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [voting, setVoting] = useState<string | null>(null);

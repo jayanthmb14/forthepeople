@@ -15,12 +15,13 @@ import { useQuery } from "@tanstack/react-query";
 import { ErrorBlock, LoadingShell, ModulePage, PrimaryButton, Section } from "@/components/district/ui";
 import PlainList from "@/components/site/PlainList";
 import SiteHeader from "@/components/site/SiteHeader";
-import { ALL_SUPPORTERS_URL, type AllSupporters } from "@/components/support/OurSupporters";
+import { type AllSupporters } from "@/components/support/OurSupporters";
 import SupporterRows from "@/components/support/SupporterRows";
 import { groupSupporters } from "@/components/support/supporter-order";
 import { useFormat, usePlaceText } from "@/i18n/client";
 import { placeName } from "@/i18n/place-name";
 import { apiQuery } from "@/lib/api-client";
+import { allSupportersUrl, supportersByDistrictUrl } from "@/lib/page-queries";
 import { getDistrict } from "@/lib/constants/districts";
 import { TIER_CONFIG } from "@/lib/constants/razorpay-plans";
 
@@ -45,8 +46,8 @@ export default function GlobalContributorsClient({ locale }: { locale: string })
   const place = usePlaceText();
   const inr = (n: number) => `₹${number(n)}`;
 
-  const { data, isLoading, error, refetch } = useQuery<AllSupporters>(apiQuery<AllSupporters>(ALL_SUPPORTERS_URL));
-  const { data: ranked } = useQuery<Rankings>(apiQuery<Rankings>("/api/data/contributors?type=district-rankings"));
+  const { data, isLoading, error, refetch } = useQuery<AllSupporters>(apiQuery<AllSupporters>(allSupportersUrl));
+  const { data: ranked } = useQuery<Rankings>(apiQuery<Rankings>(supportersByDistrictUrl));
 
   const groups = groupSupporters(data?.subscribers ?? [], data?.oneTime ?? []);
   const monthly = data?.subscribersTotal ?? data?.subscribers.length ?? 0;

@@ -5,13 +5,15 @@
  */
 
 // Sends this page only the message namespaces it reads (src/i18n/ScopedMessages.tsx).
+import PageData from "@/components/providers/PageData";
 import ScopedMessages from "@/i18n/ScopedMessages";
+import { allSupportersUrl, supportersByDistrictUrl } from "@/lib/page-queries";
 
 export default async function Layout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   return (
     <ScopedMessages scope="contributors" locale={locale}>
-      {children}
+      <PageData queries={[{ url: allSupportersUrl }, { url: supportersByDistrictUrl }]}>{children}</PageData>
     </ScopedMessages>
   );
 }

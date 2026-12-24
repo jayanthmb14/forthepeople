@@ -11,8 +11,10 @@
 // first, on every page", so this line stands on the pages that have no
 // supporters list of their own (home, prices). Nothing while loading or when
 // there is nobody. Data: gifts of ₹9,999 and up (type=top-tier).
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { apiQuery } from "@/lib/api-client";
+import { topSupportersUrl } from "@/lib/page-queries";
 import { normalizeSocialLink } from "@/lib/social-link";
 import { isFoundingBuilder, placeSupporters, type PlacedSupporter } from "./placement";
 import { publicName } from "./public-name";
@@ -22,21 +24,9 @@ interface TopSupporter extends PlacedSupporter {
 }
 
 export default function NationalSupporters() {
-  const t = useTranslations("page_support");
-  const [list, setList] = useState<TopSupporter[]>([]);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/api/data/contributors?type=top-tier&limit=12")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: { contributors?: TopSupporter[] } | null) => {
-        if (!cancelled && Array.isArray(d?.contributors)) setList(d.contributors);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const t = useTranslations("page_support-nudge");
+  const { data } = useQuery(apiQuery<{ contributors?: TopSupporter[] }>(topSupportersUrl));
+  const list = data?.contributors ?? [];
 
   const named = placeSupporters(list).india.named.filter((s) => publicName(s.name));
   if (named.length === 0) return null;

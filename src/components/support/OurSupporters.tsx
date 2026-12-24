@@ -11,11 +11,11 @@ import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import { LoadingShell } from "@/components/district/ui";
 import { apiQuery } from "@/lib/api-client";
+import { allSupportersUrl } from "@/lib/page-queries";
 import SupporterRows, { type SupporterRow } from "./SupporterRows";
 import { publicName } from "./public-name";
 import { groupSupporters } from "./supporter-order";
 
-export const ALL_SUPPORTERS_URL = "/api/data/contributors?limit=500";
 export interface AllSupporters {
   subscribers: SupporterRow[];
   oneTime: SupporterRow[];
@@ -25,7 +25,7 @@ export interface AllSupporters {
 
 export default function OurSupporters() {
   const t = useTranslations("page_support");
-  const { data, isLoading } = useQuery<AllSupporters>(apiQuery<AllSupporters>(ALL_SUPPORTERS_URL));
+  const { data, isLoading } = useQuery<AllSupporters>(apiQuery<AllSupporters>(allSupportersUrl));
   if (isLoading) return <LoadingShell rows={4} />;
   const g = groupSupporters(data?.subscribers ?? [], data?.oneTime ?? []);
   const list = [...g.india, ...g.monthly, ...g.once].filter((s) => publicName(s.name)).slice(0, 6);

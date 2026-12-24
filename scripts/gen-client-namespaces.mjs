@@ -14,13 +14,15 @@
 //     default, unscoped layouts) up to the next scoped layout.
 //   - A page.tsx that renders <ScopedMessages scope="x"> covers itself only.
 //   - From those entry files, follow every import ("@/…" and relative,
-//     static and dynamic) and collect each string literal that names a
-//     namespace ("page_finance", "common.more", `page_india.${x}`), plus any
+//     static and dynamic). In the files that run in the browser ("use client"
+//     and everything such a file imports) collect each string literal that
+//     names a namespace ("page_finance", "common.more", `page_india.${x}`), plus any
 //     identifier exported as a namespace constant (INDIA_NS).
 //   - Leave out what a scoped layout above already sends (root → state →
 //     district → topic); src/i18n/MoreMessages.tsx joins them in the browser.
-// This over-includes (server-only strings count too) and never under-includes
-// a namespace that is named anywhere a scope can reach.
+// Server components read their words on the server, so theirs are not sent.
+// This over-includes (any matching string counts) and never under-includes a
+// namespace named in code that a scope runs in the browser.
 //
 // Usage: node scripts/gen-client-namespaces.mjs          (write)
 //        node scripts/gen-client-namespaces.mjs --check  (exit 1 if stale)
@@ -78,6 +80,8 @@ function resolveImport(from, spec) {
 }
 
 const IMPORT_RE = /(?:from\s+|import\s*\(\s*|import\s+|require\s*\(\s*)["'`]([^"'`]+)["'`]/g;
+// "use client" before any code; comments may stand above it.
+const USE_CLIENT = /^(?:\s|\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*["']use client["']/;
 const SCOPE_RE = /<ScopedMessages\b[^>]*\bscope="([^"]+)"/g;
 
 export function computeScopes() {
@@ -107,17 +111,18 @@ export function computeScopes() {
   }
 
   function graphNamespaces(entries) {
-    const seen = new Set();
-    const stack = [...entries];
+    const seen = new Map(); // file → was it reached from browser code
+    const stack = entries.map((f) => [f, false]);
     const out = new Set();
     while (stack.length) {
-      const f = stack.pop();
-      if (seen.has(f) || SKIP.has(f)) continue;
-      seen.add(f);
-      for (const ns of namespacesIn(f)) out.add(ns);
+      const [f, fromClient] = stack.pop();
+      const client = fromClient || USE_CLIENT.test(text.get(f) ?? "");
+      if (SKIP.has(f) || (seen.has(f) && (seen.get(f) || !client))) continue;
+      seen.set(f, client);
+      if (client) for (const ns of namespacesIn(f)) out.add(ns);
       for (const m of (text.get(f) ?? "").matchAll(IMPORT_RE)) {
         const r = resolveImport(f, m[1]);
-        if (r && !seen.has(r)) stack.push(r);
+        if (r) stack.push([r, client]);
       }
     }
     return out;

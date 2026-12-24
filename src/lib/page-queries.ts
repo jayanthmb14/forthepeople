@@ -11,9 +11,7 @@
 // Something a page asks for that is not listed still works: the browser
 // then reads it after the page has opened.
 import { apiUrl, type PageQuery } from "./api-client";
-import { realProjects, type ProjectLike } from "./civic/project-facts";
 import type { DistrictRequest } from "./overview";
-import { isExamDateTrusted, type ExamLike } from "./next-exam";
 
 /** Modules whose answer depends on the language (stored translations). */
 const LOCALIZED = new Set(["news", "exam-news", "leader-news", "responsibility-news"]);
@@ -84,69 +82,6 @@ function rowsWith<T extends object, K extends keyof T>(rows: readonly T[] | null
   return (rows ?? []).map((r) => Object.fromEntries(keys.filter((k) => k in r).map((k) => [k, r[k]])) as Pick<T, K>);
 }
 
-// ── The overview shows a little of many topics, so it keeps only that little ──
-
-/** The newest stories, for the headline list. */
-export function headlines(state: string, district: string, locale: string): PageQuery<StoredStory[]> {
-  return {
-    url: moduleUrl("news", state, district, locale),
-    part: "headlines",
-    pick: (body: { data?: StoredStory[] | null }) =>
-      rowsWith(body.data?.slice(0, 6), ["id", "headline", "source", "publisher", "url", "publishedAt", "lang"]),
-  };
-}
-
-export type LeaderName = { id: string; name: string; role: string; party?: string | null; constituency?: string | null };
-
-export function leaderNames(state: string, district: string): PageQuery<LeaderName[]> {
-  return {
-    url: moduleUrl("leaders", state, district),
-    part: "names",
-    pick: (body: { data?: LeaderName[] | null }) => rowsWith(body.data, ["id", "name", "role", "party", "constituency"]),
-  };
-}
-
-export type ProjectName = Pick<ProjectLike, "status" | "progressPct" | "lastNewsAt" | "lastVerifiedAt"> & { id: string; name: string };
-
-/** The projects the Projects page counts (duplicates and visits removed), names and stages only. */
-export function projectNames(state: string, district: string): PageQuery<ProjectName[]> {
-  return {
-    url: moduleUrl("infrastructure", state, district),
-    part: "names",
-    pick: (body: { data?: (ProjectLike & ProjectName)[] | null }) =>
-      rowsWith(realProjects(body.data ?? []), ["id", "name", "status", "progressPct", "lastNewsAt", "lastVerifiedAt"]),
-  };
-}
-
-type ExamDate = Pick<ExamLike, "title" | "level" | "examDate" | "endDate" | "status" | "needsVerification" | "notificationUrl" | "lastVerifiedAt" | "sourceUrls">;
-export type ExamDates = { districtExams: ExamDate[]; stateExams: ExamDate[] };
-
-/** The exam dates that may be shown as fact (src/lib/next-exam.ts). */
-export function examDates(state: string, district: string): PageQuery<ExamDates> {
-  const slim = (rows?: ExamDate[]) =>
-    rowsWith((rows ?? []).filter((e) => isExamDateTrusted(e) && (e.examDate || e.endDate) && e.level !== "national"), [
-      "title", "level", "examDate", "endDate", "status", "needsVerification", "notificationUrl", "lastVerifiedAt", "sourceUrls",
-    ]);
-  return {
-    url: moduleUrl("exams", state, district),
-    part: "dates",
-    pick: (body: { data?: { districtExams?: ExamDate[]; stateExams?: ExamDate[] } | null }) => ({
-      districtExams: slim(body.data?.districtExams),
-      stateExams: slim(body.data?.stateExams),
-    }),
-  };
-}
-
-export type CropPriceNow = { commodity: string; market: string; modalPrice: number; date: string };
-
-export function newestCropPrice(state: string, district: string): PageQuery<CropPriceNow | null> {
-  return {
-    url: moduleUrl("crops", state, district),
-    part: "newest",
-    pick: (body: { data?: CropPriceNow[] | null }) => rowsWith(body.data?.slice(0, 1), ["commodity", "market", "modalPrice", "date"])[0] ?? null,
-  };
-}
-
 // ── Lists that are read a page at a time ──
 
 export const UPDATE_LOG_PAGE = 100;
@@ -204,21 +139,8 @@ interface TopicData {
   more?: (p: PagePlace) => (string | PageQuery)[];
 }
 
+// The overview keeps a little of many topics: overviewQueries in src/lib/overview.ts.
 const TOPICS: Record<string, TopicData> = {
-  overview: {
-    modules: ["glance", "alerts", "budget", "population/profile", "forecast"],
-    insight: "overview",
-    more: (p) => [
-      headlines(p.state, p.district, p.locale),
-      leaderNames(p.state, p.district),
-      projectNames(p.state, p.district),
-      examDates(p.state, p.district),
-      newestCropPrice(p.state, p.district),
-      electionEventsUrl(p.state),
-      tendersUrl(p.district, "stats"),
-      supportersUrl(p.state, p.district, 120),
-    ],
-  },
   alerts: { modules: ["alerts"], insight: "alerts", news: "alerts" },
   "citizen-corner": { news: "citizen-corner", more: (p) => [citizenTipsUrl(p.state, p.district)] },
   contributors: { more: (p) => [supportersUrl(p.state, p.district)] },

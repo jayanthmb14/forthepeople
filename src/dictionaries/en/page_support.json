@@ -1,6 +1,6 @@
 {
   "metaTitle": "Support ForThePeople.in",
-  "metaDescription": "Help keep free public data about Indian districts online. Give any amount once, or monthly from {amount}. Your name can appear on the district, state or all-India pages you support.",
+  "metaDescription": "Help keep free public data about Indian districts online with any amount once, or from {amount} a month.",
   "title": "Support ForThePeople.in",
   "lead": "Your support pays the running costs that keep every district page free for everyone. No ads, no fees.",
   "tiersTitle": "Choose how you want to help",
@@ -109,9 +109,6 @@
   "co_done": "Done",
   "co_anonSoon": "You will be listed as \"Anonymous\".",
   "co_failedHelp": "If money left your account anyway, write to <link>support@forthepeople.in</link> with the time you paid.",
-  "banner_founder": "Founding Builder",
-  "banner_patron": "All-India Patron",
-  "national_title": "Supported across India by",
   "noteOnce": "Any amount from {min}.",
   "contributeLink": "Six ways to help without money",
   "unnamed": "{n, plural, one {# anonymous supporter} other {# anonymous supporters}}"

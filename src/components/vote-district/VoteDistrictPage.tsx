@@ -24,6 +24,7 @@ import styles from "@/components/site/site.module.css";
 import { useFormat, usePlaceText } from "@/i18n/client";
 import { placeName } from "@/i18n/place-name";
 import { apiQuery } from "@/lib/api-client";
+import { districtRequestsUrl } from "@/lib/page-queries";
 import { WAITING, voteKey, voteRows, type WaitingDistrict } from "./vote-rows";
 
 interface Requests {
@@ -38,7 +39,7 @@ export default function VoteDistrictPage({ locale }: { locale: string }) {
   const t = useTranslations("page_vote");
   const { number } = useFormat();
   const place = usePlaceText();
-  const { data } = useQuery<Requests>(apiQuery<Requests>("/api/district-request?all=1"));
+  const { data } = useQuery<Requests>(apiQuery<Requests>(districtRequestsUrl));
   const counted = !!data?.all && !data.error;
 
   const [search, setSearch] = useState("");

@@ -17,6 +17,7 @@ import LiveDistricts from "@/components/home/LiveDistricts";
 import { loadDataPointCount, loadIndiaFigures, loadMapStats, platformStats } from "@/components/home/home-data";
 import SiteHeader from "@/components/site/SiteHeader";
 import siteStyles from "@/components/site/site.module.css";
+import PageData from "@/components/providers/PageData";
 import NationalSupporters from "@/components/support/NationalSupporters";
 import { formatDate } from "@/i18n/format-date";
 import { intlLocale, NUMBER_LOCALE } from "@/i18n/languages";
@@ -24,6 +25,7 @@ import { placeName } from "@/i18n/place-name";
 import ScopedMessages from "@/i18n/ScopedMessages";
 import { getDistrict } from "@/lib/constants/districts";
 import { prisma } from "@/lib/db";
+import { topSupportersUrl } from "@/lib/page-queries";
 import { sharePreview } from "@/lib/share-preview";
 
 // Rebuilt at most once an hour.
@@ -125,7 +127,9 @@ async function HomePageContent({ params }: { params: Promise<{ locale: string }>
               <PrimaryButton href={`/${locale}/support`}>{t("support.cta")}</PrimaryButton>
               <Link href={`/${locale}/contributors`} className={siteStyles.link} style={{ marginInlineStart: 8 }}>{t("support.all")}</Link>
             </div>
-            <NationalSupporters />
+            <PageData queries={[{ url: topSupportersUrl }]}>
+              <NationalSupporters />
+            </PageData>
           </div>
         </Section>
       </ModulePage>

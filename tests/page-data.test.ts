@@ -10,7 +10,11 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { apiKey, apiQuery, apiUrl, fetchJson } from "@/lib/api-client";
 import { routeFor } from "@/lib/page-data";
-import { districtQueries, examDates, headlines, relatedNews, topicQueries, TOPIC_PAGES } from "@/lib/page-queries";
+import { overviewQueries } from "@/lib/overview";
+import {
+  allSupportersUrl, districtQueries, districtRequestsUrl, featuresUrl, relatedNews, stateRequests, stateSupportersUrl, supportersByDistrictUrl,
+  supportersUrl, topicQueries, TOPIC_PAGES, topSupportersUrl,
+} from "@/lib/page-queries";
 import { dataFile } from "../scripts/static-site/data-files.mjs";
 
 const PLACE = { state: "karnataka", district: "mandya", locale: "kn" };
@@ -39,7 +43,13 @@ describe("apiUrl and apiQuery", () => {
 });
 
 describe("page data lists", () => {
-  const all = [...districtQueries(PLACE), ...TOPIC_PAGES.flatMap((t) => topicQueries(t, PLACE))];
+  const all = [
+    ...districtQueries(PLACE),
+    ...Object.values(overviewQueries({ ...PLACE, name: "Mandya" })),
+    ...TOPIC_PAGES.flatMap((t) => topicQueries(t, PLACE)),
+    stateRequests("Karnataka"),
+    ...[allSupportersUrl, districtRequestsUrl, featuresUrl, stateSupportersUrl("karnataka"), supportersByDistrictUrl, supportersUrl("kerala", "kochi"), topSupportersUrl].map((url) => ({ url })),
+  ];
 
   it("names only addresses that a route answers and the static site has a file for", () => {
     for (const q of all) {
@@ -77,17 +87,9 @@ describe("parts kept for a page", () => {
     expect(rows[0]).not.toHaveProperty("summary");
   });
 
-  it("keeps six headlines", () => {
-    const rows = headlines("karnataka", "mandya", "en").pick!({ data: Array.from({ length: 9 }, (_, i) => story(String(i))) } as never);
-    expect(rows).toHaveLength(6);
-  });
-
-  it("drops exam dates that may not be shown as fact", () => {
-    const exam = { title: "KPSC", level: "state", examDate: "2027-01-10", sourceUrls: ["https://kpsc.kar.nic.in"], needsVerification: false };
-    const dates = examDates("karnataka", "mandya").pick!({
-      data: { stateExams: [exam, { ...exam, title: "Unchecked", needsVerification: true }, { ...exam, title: "All India", level: "national" }], districtExams: null },
-    } as never);
-    expect(dates.stateExams.map((e) => e.title)).toEqual(["KPSC"]);
-    expect(dates.districtExams).toEqual([]);
+  it("keeps the votes of one state, without ids and dates", () => {
+    const vote = (stateName: string, districtName: string) => ({ id: "x", stateName, districtName, requestCount: 3, createdAt: "2026-04-07" });
+    const rows = stateRequests("Kerala").pick!({ all: [vote("Kerala", "Ernakulam"), vote("Tamil Nadu", "Salem")] } as never);
+    expect(rows).toEqual([{ stateName: "Kerala", districtName: "Ernakulam", requestCount: 3 }]);
   });
 });

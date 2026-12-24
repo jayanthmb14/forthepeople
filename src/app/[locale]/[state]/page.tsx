@@ -19,6 +19,7 @@ import { getState, shownSubUnits } from "@/lib/constants/districts";
 import { getStateConfig } from "@/lib/constants/state-config";
 import { prisma } from "@/lib/db";
 import { NUMBER_LOCALE } from "@/i18n/languages";
+import { stateRequests, stateSupportersUrl } from "@/lib/page-queries";
 import { sharePreview } from "@/lib/share-preview";
 import { placeNamePair } from "@/i18n/place-name";
 import Link from "next/link";
@@ -26,6 +27,7 @@ import StateMapSection from "@/components/map/StateMapSection";
 import { DistrictsToCome, StateSupporters } from "@/components/district/overview/StateParts";
 import s from "@/components/district/overview/overview.module.css";
 import { Card, ModulePage, PageHeader, Section, SourcesFooter } from "@/components/district/ui";
+import PageData from "@/components/providers/PageData";
 import ScopedMessages from "@/i18n/ScopedMessages";
 
 /** A district counts as New for this many days after it goes live. */
@@ -203,10 +205,13 @@ async function StatePageContent({ params }: Props) {
 }
 
 export default async function StatePage(props: Parameters<typeof StatePageContent>[0]) {
-  const { locale } = await props.params;
+  const { locale, state: stateSlug } = await props.params;
+  const state = getState(stateSlug);
   return (
     <ScopedMessages scope="state" locale={locale}>
-      <StatePageContent {...props} />
+      <PageData queries={state ? [stateRequests(state.name), { url: stateSupportersUrl(state.slug) }] : []}>
+        <StatePageContent {...props} />
+      </PageData>
     </ScopedMessages>
   );
 }

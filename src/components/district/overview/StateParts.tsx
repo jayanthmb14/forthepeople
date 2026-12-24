@@ -12,8 +12,9 @@ import { useLocale, useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import { useShowAll } from "@/components/district/ui";
 import { useFormat } from "@/i18n/client";
-import { apiQuery, apiUrl } from "@/lib/api-client";
-import { requestCounts, type DistrictRequest } from "@/lib/overview";
+import { apiQuery } from "@/lib/api-client";
+import { requestCounts } from "@/lib/overview";
+import { stateRequests, stateSupportersUrl } from "@/lib/page-queries";
 import PlaceList, { type ListedPlace } from "./PlaceList";
 import SupporterLines, { type NamedSupporter } from "./SupporterLines";
 import s from "./overview.module.css";
@@ -23,8 +24,8 @@ export function DistrictsToCome({ stateSlug, stateName, places }: { stateSlug: s
   const t = useTranslations("page_state");
   const f = useFormat();
   const locale = useLocale();
-  const { data } = useQuery(apiQuery<{ all: DistrictRequest[] }>("/api/district-request?all=1"));
-  const votes = requestCounts(data?.all ?? [], stateName);
+  const { data } = useQuery(apiQuery(stateRequests(stateName)));
+  const votes = requestCounts(data ?? [], stateName);
   const count = (p: { nameEn: string }) => votes.get(p.nameEn.toLowerCase()) ?? 0;
   const sorted = [...places]
     .sort((a, b) => count(b) - count(a))
@@ -48,7 +49,7 @@ export function DistrictsToCome({ stateSlug, stateName, places }: { stateSlug: s
 export function StateSupporters({ stateSlug }: { stateSlug: string }) {
   const locale = useLocale();
   const { data } = useQuery(
-    apiQuery<{ contributors: NamedSupporter[] }>(apiUrl("/api/data/contributors", { type: "state-page", state: stateSlug, limit: 60 })),
+    apiQuery<{ contributors: NamedSupporter[] }>(stateSupportersUrl(stateSlug)),
   );
   return <SupporterLines supporters={data?.contributors} stateSlug={stateSlug} allHref={`/${locale}/contributors`} />;
 }

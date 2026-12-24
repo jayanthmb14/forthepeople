@@ -43,13 +43,14 @@ export interface SupporterRow {
 export default function SupporterRows({ list, first = 8, label }: { list: SupporterRow[]; first?: number; label: string }) {
   const t = useTranslations("page_contributors");
   const ts = useTranslations("page_support");
+  const tn = useTranslations("page_support-nudge");
   const { number, date, locale } = useFormat();
   const place = usePlaceText();
 
   /** "Founding Builder", "Mandya champion"; nothing for a plain gift. */
   function kind(c: SupporterRow): string | null {
-    if (isFoundingBuilder(c)) return ts("banner_founder");
-    if (placementLevel(c) === "india") return ts("banner_patron");
+    if (isFoundingBuilder(c)) return tn("banner_founder");
+    if (placementLevel(c) === "india") return tn("banner_patron");
     if (c.tier === "district" && c.districtName) {
       const d = c.stateSlug && c.districtSlug ? getDistrict(c.stateSlug, c.districtSlug) : undefined;
       return t("label.district", { name: d ? placeName(d, locale) : c.districtName });
