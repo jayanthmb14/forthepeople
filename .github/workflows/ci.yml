@@ -15,7 +15,21 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  # Branch protection on main waits for one check with this exact name. It is
+  # green only when the three jobs below are, so their names can change freely.
+  required:
+    name: build
+    needs: [compile, lint, test]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Every job must have passed
+        run: test "$RESULTS" = "success success success"
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+
+  compile:
     name: Type-check & Build
     runs-on: ubuntu-latest
 
@@ -111,3 +125,7 @@ jobs:
       - run: npm ci
       - name: Run vitest
         run: npm test
+      # Fails when a library that ships with the site or the jobs has a known
+      # serious hole. Update that one library; never `npm audit fix`.
+      - name: Known holes in shipped libraries
+        run: npm audit --omit=dev --audit-level=high

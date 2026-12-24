@@ -58,7 +58,7 @@ function run(command, args, input, cwd) {
 
 if (where !== "github") {
   const input = JSON.stringify(Object.fromEntries(names.map((n) => [n, values[n]])));
-  run("npx", ["-y", "wrangler@4.177.0", "secret", "bulk"], input, path.join(import.meta.dirname, where === "relay" ? "../india-fetch" : "."));
+  run("npx", ["--no-install", "wrangler", "secret", "bulk"], input, path.join(import.meta.dirname, where === "relay" ? "../india-fetch" : "."));
 } else {
   // gh reads the value from the pipe when --body is not given.
   for (const n of names) run("gh", ["secret", "set", n, "--repo", REPO, "--env", "production"], values[n]);
