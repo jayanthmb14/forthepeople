@@ -1,5 +1,5 @@
 {
-  "answer": "{district} की जानकारी में {count} बदलाव दर्ज हैं; सबसे नया: {page} पेज पर {what}।",
+  "answer": "{district} की जानकारी में {count} बदलाव दर्ज हैं; सबसे नया {page} पेज पर है।",
   "filterLabel": "किसके बदलाव दिखाएँ",
   "tabs": {
     "all": "सभी",

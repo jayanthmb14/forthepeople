@@ -1,5 +1,5 @@
 {
-  "answer": "{total, plural, one {{count} change} other {{count} changes}} to {district}'s data on record; the newest is {what} on the {page} page.",
+  "answer": "{total, plural, one {{count} change} other {{count} changes}} to {district}'s data on record; the newest is on the {page} page.",
   "filterLabel": "Show changes made by",
   "tabs": {
     "all": "All",

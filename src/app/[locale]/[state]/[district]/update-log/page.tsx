@@ -16,9 +16,8 @@
 // edit is never shown. Notes are shown as logged (English), in the sheet.
 "use client";
 
-import { Suspense, use, useCallback, useMemo, useState } from "react";
+import { use, useCallback, useMemo, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
@@ -28,7 +27,10 @@ import { PageActions } from "@/components/district/page-kit";
 import { Row, Rows } from "@/components/services-2/rows";
 import { byDay, changeLines, type ChangeRow } from "@/lib/change-lines";
 import { getModuleMeta } from "@/lib/design/hues";
+import { useUrlQuery } from "@/hooks/useUrlQuery";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
+import { API_STALE_MS, apiKey, fetchJson } from "@/lib/api-client";
+import { updateLogUrl } from "@/lib/page-queries";
 
 interface UpdateLogResponse {
   data: ChangeRow[];
@@ -46,8 +48,6 @@ const ACTIONS = new Set(["create", "update", "delete"]);
 /** Pages with their own wording for "N new …" (line.<slug>). */
 const OWN_WORDS = new Set(["news", "weather", "crops"]);
 
-/** Rows per API call (the API's maximum). */
-const PAGE_SIZE = 100;
 /** Lines shown before "Show older changes". */
 const FIRST_LINES = 8;
 /** Entries listed in one line's sheet before "and N more". */
@@ -65,7 +65,7 @@ function UpdateLogInner({ params }: { params: Promise<{ locale: string; state: s
   const mt = useModuleText();
   const districtName = useDistrictName(state, district);
   const base = `/${locale}/${state}/${district}`;
-  const moduleParam = useSearchParams().get("module");
+  const moduleParam = useUrlQuery().get("module");
   const moduleFilter = moduleParam && getModuleMeta(moduleParam) ? moduleParam : null;
   const [filter, setFilter] = useState<Filter>("all");
   const [older, setOlder] = useState(false);
@@ -74,18 +74,11 @@ function UpdateLogInner({ params }: { params: Promise<{ locale: string; state: s
   const closeSheet = useCallback(() => setOpenKey(null), []);
 
   const { data, isLoading, error, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery<UpdateLogResponse>({
-    queryKey: ["update-log", district, filter, moduleFilter],
+    queryKey: apiKey({ url: updateLogUrl(district, filter, moduleFilter), part: "pages" }),
     initialPageParam: null as string | null,
-    queryFn: async ({ pageParam }) => {
-      const qs = new URLSearchParams({ district, filter, limit: String(PAGE_SIZE) });
-      if (moduleFilter) qs.set("module", moduleFilter);
-      if (pageParam) qs.set("cursor", String(pageParam));
-      const res = await fetch(`/api/data/update-log?${qs.toString()}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    },
+    queryFn: ({ pageParam }) => fetchJson<UpdateLogResponse>(updateLogUrl(district, filter, moduleFilter, pageParam as string | null)),
     getNextPageParam: (last) => last.nextCursor ?? undefined,
-    staleTime: 30_000,
+    staleTime: API_STALE_MS,
   });
 
   const lines = useMemo(() => changeLines((data?.pages ?? []).flatMap((p) => p.data)), [data]);
@@ -115,7 +108,7 @@ function UpdateLogInner({ params }: { params: Promise<{ locale: string; state: s
         title={mt.label("update-log")}
         description={
           newest && filter === "all" && !moduleFilter
-            ? t("answer", { total, count: f.number(total), district: districtName, what: words(newest.moduleName, newest.action, records(newest)), page: pageName(newest.moduleName) })
+            ? t("answer", { total, count: f.number(total), district: districtName, page: pageName(newest.moduleName) })
             : mt.description("update-log")
         }
         backHref={base}
@@ -204,9 +197,7 @@ export default function UpdateLogPage({ params }: { params: Promise<{ locale: st
   const mt = useModuleText();
   return (
     <ModuleErrorBoundary moduleName={mt.label("update-log")}>
-      <Suspense fallback={<LoadingShell rows={5} />}>
-        <UpdateLogInner params={params} />
-      </Suspense>
+      <UpdateLogInner params={params} />
     </ModuleErrorBoundary>
   );
 }
