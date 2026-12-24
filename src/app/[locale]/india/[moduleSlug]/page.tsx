@@ -58,12 +58,13 @@ export default async function IndiaTopicRoute({ params }: Params) {
   if (!mod) notFound();
 
   // schema.org/Dataset, only for a topic that has figures.
-  const figures = figuresOf((await indiaPage(locale)).rows[mod.slug] ?? []);
+  const en = await indiaPage("en");
+  const figures = figuresOf(en.rows[mod.slug] ?? []);
   const dataset = figures.length > 0 && {
     "@context": "https://schema.org",
     "@type": "Dataset",
     name: `${mod.title}: India`,
-    description: `Published figures for India with date and source: ${figures.slice(0, 8).map((r) => r.metricLabel).join(", ")}.`,
+    description: `Published figures for India with date and source: ${figures.slice(0, 8).map((r) => en.text(r).label).join(", ")}.`,
     url: `${BASE_URL}/${locale}/india/${mod.slug}`,
     license: "https://data.gov.in/national-data-sharing-and-accessibility-policy-ndsap-0",
     isAccessibleForFree: true,

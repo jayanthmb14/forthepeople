@@ -8,7 +8,7 @@
  */
 
 import { isStandingFact } from "@/lib/india/figure-dates";
-import { periodOf, shortSource, type Figure } from "@/lib/india/topics";
+import { namedMonth, periodOf, shortSource, type Figure } from "@/lib/india/topics";
 import { fmtDate, formatIndicatorText } from "./format";
 import type { Tr } from "./i18n";
 
@@ -22,17 +22,22 @@ export interface FigureText {
   source: string;
 }
 
+/** When a figure is about: the period or month its source names, else the source's date (`day`: with the day). */
+export function whenText(locale: string, row: { source: string; asOf: string }, day = false): string {
+  const month = namedMonth(row.source, row.asOf);
+  return periodOf(row.source) ?? (day && !month ? fmtDate(locale, row.asOf) : fmtDate(locale, month ? `${month}-15T00:00:00Z` : row.asOf, { month: "short", year: "numeric" }));
+}
+
 /**
  * @param t   translator for "page_india" (units, "checked")
  * @param tm  translator for "page_india-module" (metric names)
  */
 export function figureText(t: Tr, tm: Tr, locale: string, row: Figure): FigureText {
   const key = `metric.${row.moduleSlug}.${row.metricKey}`;
-  const month = fmtDate(locale, row.asOf, { month: "short", year: "numeric" });
   return {
     ...(tm.has(key) ? { label: tm(key) } : { label: row.metricLabel, labelLang: "en" as const }),
     value: formatIndicatorText(t, locale, row.value, row.unit),
-    when: isStandingFact(row.metricKey) ? t("checked", { date: month }) : (periodOf(row.source) ?? month),
+    when: isStandingFact(row.metricKey) ? t("checked", { date: fmtDate(locale, row.asOf, { month: "short", year: "numeric" }) }) : whenText(locale, row),
     source: shortSource(row.source),
   };
 }

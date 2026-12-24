@@ -3,11 +3,13 @@
  * © 2026 Jayanth M B. MIT License.
  *
  * The newest India figures under month headings: 20 at first, then 20 more
- * at a time. The rows arrive written; this only decides how many show.
+ * at a time. The rows arrive written; this only decides how many show. After
+ * "Show more" the first new row has the focus, so a keyboard or screen-reader
+ * user goes on from there (the last press also removes the button).
  */
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { groupByMonth } from "@/lib/india/topics";
 import { IndiaSection, RowList, type ListRow } from "./parts";
@@ -20,9 +22,13 @@ export type UpdateRow = ListRow & { month: string; monthName: string };
 export default function UpdateList({ rows }: { rows: readonly UpdateRow[] }) {
   const t = useTranslations("page_india-updates");
   const [count, setCount] = useState(STEP);
+  const list = useRef<HTMLDivElement>(null);
   const shown = rows.slice(0, count);
+  useEffect(() => {
+    if (count > STEP) list.current?.querySelectorAll<HTMLElement>("li > a")[count - STEP]?.focus();
+  }, [count]);
   return (
-    <>
+    <div ref={list}>
       {groupByMonth(shown).map((g) => (
         <IndiaSection key={g.month} title={g.rows[0].monthName}>
           <RowList rows={g.rows} />
@@ -34,6 +40,6 @@ export default function UpdateList({ rows }: { rows: readonly UpdateRow[] }) {
           {t("showMore")}
         </button>
       )}
-    </>
+    </div>
   );
 }

@@ -17,6 +17,7 @@ import {
   listTopics,
   mixRest,
   monthKey,
+  namedMonth,
   newestFigures,
   periodOf,
   shortSource,
@@ -112,6 +113,20 @@ describe("dates and sources", () => {
     expect(periodOf("World Bank WDI · Personal remittances received (BX.TRF.PWKR.CD.DT), 2025")).toBe("2025");
     expect(periodOf("MeitY via PIB (Rajya/Lok Sabha reply, 12 Aug 2026)")).toBeNull();
     expect(periodOf("CEA · Installed Capacity Report, 31 Aug 2026")).toBeNull();
+  });
+  it("reads the year of a yearly report, not the year it came out", () => {
+    expect(periodOf("ORGI · SRS Statistical Report 2024")).toBe("2024");
+    expect(periodOf("NTCA · Status of Tigers 2022 (All India Tiger Estimation, released 29 Jul 2023)")).toBe("2022");
+    expect(periodOf("FSI · ISFR 2023 (released 21 Dec 2024) (change vs ISFR 2021)")).toBe("2023");
+  });
+  it("reads the month a figure is about when it came out later", () => {
+    expect(namedMonth("MoSPI · CPI (base 2024=100), August 2026 (provisional)", "2026-09-13T18:30:00.000Z")).toBe("2026-08");
+    expect(namedMonth("TRAI · Telecom Subscription Data, end of July 2026", "2026-08-27T18:30:00.000Z")).toBe("2026-07");
+    expect(namedMonth("DPIIT via PIB (recognised startups as on 31 Mar 2026)", "2026-04-16T18:30:00.000Z")).toBe("2026-03");
+    // The stored date already is that month, or the source compares two months.
+    expect(namedMonth("GSTN · GST revenue report, August 2026 (provisional)", "2026-08-30T18:30:00.000Z")).toBeNull();
+    expect(namedMonth("CEA · Installed Capacity Reports, Aug 2025 vs Aug 2026", "2026-08-30T18:30:00.000Z")).toBeNull();
+    expect(namedMonth("Tea Board of India", "2026-05-01T00:00:00.000Z")).toBeNull();
   });
   it("shortens a source to who published it", () => {
     expect(shortSource("CEA · Installed Capacity Report, 31 Aug 2026")).toBe("CEA");

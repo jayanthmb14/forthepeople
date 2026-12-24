@@ -13,7 +13,8 @@
   "statesAndUts": "States and union territories",
   "alreadyShown": "Its figures are already on this page.",
   "constitutionRow": "When it was written, and its well-known articles",
-  "symbols": "National symbols",
+  "symbols": "Capital, currency and national symbols",
+  "symbolsSource": "Animal, bird, flower and tree: <a>Embassy of India, Zagreb</a>.",
   "preamble": "Read the Preamble",
   "notCollected": {
     "title": "Not collected yet: {n, plural, one {# topic} other {# topics}}",

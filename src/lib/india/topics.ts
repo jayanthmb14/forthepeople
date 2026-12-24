@@ -216,12 +216,25 @@ export const yearOf = (iso: string): string => monthKey(iso).slice(0, 4);
 /**
  * The period a figure covers, when its source names one ("… Estimates 2025-26"
  * → "2025-26"). In brackets first: "Economic Survey 2025-26 (2024-25 final)" is
- * a 2024-25 figure. Null means the stored date is the best there is.
+ * a 2024-25 figure. A yearly report's own year counts too: "SRS Statistical
+ * Report 2024" came out in 2026 but is about 2024. Null: see namedMonth.
  */
 export function periodOf(source: string): string | null {
   const years = /(?<!\d)20\d\d-\d\d(?!\d)/;
   const inBrackets = (source.match(/\([^)]*\)/g) ?? []).join(" ");
-  return years.exec(inBrackets)?.[0] ?? years.exec(source)?.[0] ?? /, (20\d\d)\)?$/.exec(source)?.[1] ?? null;
+  return years.exec(inBrackets)?.[0] ?? years.exec(source)?.[0] ?? /, (20\d\d)\)?$/.exec(source)?.[1] ?? /\b(?:Statistical Report|Status of Tigers|ISFR) (20\d\d)\b/.exec(source)?.[1] ?? null;
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/**
+ * The month a figure is about ("2026-07"), when its source names one that is
+ * not the month it came out: "Telecom Subscription Data, end of July 2026" was
+ * published in August. Null when the stored date already is that month.
+ */
+export function namedMonth(source: string, asOf: string): string | null {
+  const named = [...source.matchAll(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* (20\d\d)\b/g)].map((m) => `${m[2]}-${String(MONTHS.indexOf(m[1]) + 1).padStart(2, "0")}`);
+  return named.length === 1 && named[0] !== monthKey(asOf) ? named[0] : null;
 }
 
 /** Who published it, without the report's name: "CEA · Installed Capacity Report" → "CEA". */

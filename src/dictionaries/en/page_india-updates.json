@@ -5,7 +5,7 @@
   },
   "title": "Latest figures",
   "lead": "The newest figures on the India pages, by the month their source gives.",
-  "before": "before: {value}",
+  "before": "in {year}: {value}",
   "showMore": "Show more",
   "shown": "{shown} of {total} figures shown.",
   "empty": "No figures yet. They appear here when a source publishes them."

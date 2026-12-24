@@ -24,6 +24,7 @@ import { figuresOf, listTopics, newestFigures, type Figure } from "@/lib/india/t
 export const revalidate = 3600; // 1 hour
 
 const SYMBOLS = ["capital", "currency", "animal", "bird", "flower", "tree"] as const;
+const SYMBOLS_URL = "https://www.indianembassyzagreb.gov.in/page/national-symbols/";
 const PREAMBLE_URL = "https://www.constitutionofindia.net/articles/preamble/";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -104,6 +105,9 @@ export default async function IndiaPage({ params }: { params: Promise<{ locale: 
                     ))}
                   </dl>
                 </div>
+                <p className={s.small}>
+                  {t.rich("symbolsSource", { a: (chunks) => <a className={s.link} href={SYMBOLS_URL} target="_blank" rel="noopener noreferrer">{chunks}</a> })}
+                </p>
                 <a className={`${s.link} ${s.action}`} href={PREAMBLE_URL} target="_blank" rel="noopener noreferrer">{t("preamble")}</a>
               </>
             )}

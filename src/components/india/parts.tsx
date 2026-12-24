@@ -142,7 +142,7 @@ export function BarTable({ title, takeaway, columns, bars, note, max }: { title:
           <thead className={s.hidden}>
             <tr>
               <th scope="col">{columns.name}</th>
-              <td />
+              <td aria-hidden="true" />
               <th scope="col">{columns.value}</th>
             </tr>
           </thead>

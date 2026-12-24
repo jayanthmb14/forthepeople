@@ -18,6 +18,7 @@ import { INDIA_MODULES, type IndiaModuleDef } from "@/lib/india/india-modules";
 import { INDIA_SOURCES } from "@/lib/india/india-sources";
 import { getModulesForSuperCategory, getSuperCategoryBySlug } from "@/lib/india/india-super-categories";
 import { figuresOf, headlineOf, listTopics, mixRest, periodOf, shortSource, topicFigures, yearOf } from "@/lib/india/topics";
+import { whenText } from "./figure-text";
 import { fmtDate, fmtDecimal, formatIndicatorText } from "./format";
 import { indiaPage } from "./page-text";
 import { BarTable, Fold, IndiaSection, KeyFigures, RowList } from "./parts";
@@ -116,7 +117,8 @@ export default async function TopicPage({ locale, module: mod }: { locale: strin
   const rest = figures.filter((r) => r !== headline && !drawn.has(r.metricKey));
   const answer = text(headline);
   const standing = isStandingFact(headline.metricKey);
-  const oldYear = standing ? null : oldFigureYear(headline.asOf);
+  const period = periodOf(headline.source);
+  const oldYear = standing || !oldFigureYear(headline.asOf) ? null : (period ?? oldFigureYear(headline.asOf));
   // A figure never breaks from its unit; "40%, 224 GW" may break after the comma.
   const show = (value: number, unit: string | null) => formatIndicatorText(t, locale, value, unit).replaceAll(" ", "\u00a0");
   const stateName = (slug: string, fallback: string) => (tStates.has(slug) ? tStates(slug) : fallback);
@@ -128,7 +130,6 @@ export default async function TopicPage({ locale, module: mod }: { locale: strin
   const stateFrom = states?.items[0].row ?? breakdown[0];
   const other = mixRest(mix);
   const share = (v: number) => `${fmtDecimal(locale, v)}%`;
-  const when = (row: { source: string; asOf: string }) => periodOf(row.source) ?? fmtDate(locale, row.asOf, { month: "short", year: "numeric" });
 
   // Where each figure comes from: one line per report, naming its figures.
   const reports = new Map<string, { source: string; url: string; labels: string[] }>();
@@ -147,7 +148,7 @@ export default async function TopicPage({ locale, module: mod }: { locale: strin
       {head(
         tm("answer", { label: answer.label, value: answer.value }),
         <p className={s.small}>
-          {tm.rich(standing ? "dateCap" : "dateLine", { date: standing ? fmtDate(locale, headline.asOf) : (periodOf(headline.source) ?? fmtDate(locale, headline.asOf)), source: headline.source, a: outside(headline.sourceUrl) })}
+          {tm.rich(standing ? "dateCap" : "dateLine", { date: standing ? fmtDate(locale, headline.asOf) : whenText(locale, headline, true), source: headline.source, a: outside(headline.sourceUrl) })}
           {oldYear && <> {tm("old", { year: oldYear })}</>}
         </p>,
       )}
@@ -176,7 +177,7 @@ export default async function TopicPage({ locale, module: mod }: { locale: strin
           takeaway={tm("states.takeaway", { first: stateBars[0].name, value: stateBars[0].text })}
           columns={{ name: tm("states.name"), value: tm("states.value") }}
           bars={stateBars}
-          note={tm("states.note", { when: when(stateFrom), source: shortSource(stateFrom.source) })}
+          note={tm("states.note", { when: whenText(locale, stateFrom), source: shortSource(stateFrom.source) })}
         />
       )}
       {mix.length > 0 && (
@@ -188,7 +189,7 @@ export default async function TopicPage({ locale, module: mod }: { locale: strin
             ...mix.map((m) => ({ key: m.part, name: tm(`parts.${m.part}`), value: m.row.value, text: m.size ? `${share(m.row.value)}, ${show(m.size.value, m.size.unit)}` : share(m.row.value) })),
             ...(other ? [{ key: "other", name: tm("mix.other"), value: other, text: share(other) }] : []),
           ]}
-          note={tm("mix.note", { when: when(mix[0].row), source: shortSource(mix[0].row.source) })}
+          note={tm("mix.note", { when: whenText(locale, mix[0].row), source: shortSource(mix[0].row.source) })}
         />
       )}
       {goals.map((g) => (

@@ -24,10 +24,10 @@
     "value": "Figure"
   },
   "mix": {
-    "title": "Where the power comes from",
-    "takeaway": "{part}: {pct} of the total, the largest share.",
+    "title": "Installed capacity by source",
+    "takeaway": "{part}: {pct} of installed capacity, the largest share.",
     "other": "Other sources",
-    "note": "Shares of installed capacity. Other sources is what is left of 100. {when}, {source}.",
+    "note": "Capacity is the most that power plants can make, not what they made. Other sources is what is left of 100. {when}, {source}.",
     "name": "Source of power",
     "value": "Share"
   },
@@ -95,15 +95,11 @@
     },
     "meaning": {
       "title": "What the tiger number means",
-      "body": "The headline figure, 3,682, is the average estimate of the All India Tiger Estimation 2022. NTCA publishes a range around it, from 3,167 to 3,925; 3,167 is the minimum number of tigers actually photographed by camera traps. The methodology PDF explains the full range."
+      "body": "The headline figure, 3,682, is the average estimate of the All India Tiger Estimation 2022. NTCA publishes a range around it, from 3,167 to 3,925; 3,167 is the estimate for the areas with camera traps only. The methodology PDF explains the full range."
     },
     "gaps": {
       "title": "Uncertainty and known gaps",
       "body": "Areas with few cameras carry more uncertainty. The Northeast and parts of central India are sampled less densely. Because the count happens every four years, the change between two counts reflects both real change in tiger numbers and better counting methods."
-    },
-    "report": {
-      "title": "The full report",
-      "body": "NTCA, Status of Tigers in India 2022: the official report (PDF)."
     }
   },
   "metric": {
@@ -121,7 +117,7 @@
     "economy-gdp": {
       "gdp_nominal_usd_trillion": "GDP in US dollars",
       "gdp_growth_yoy": "GDP growth in a year",
-      "gdp_per_capita_inr": "Income per person",
+      "gdp_per_capita_inr": "GDP per person",
       "gdp_ppp_usd_trillion": "GDP at purchasing power",
       "world_rank_gdp_nominal": "World rank: GDP",
       "world_rank_gdp_ppp": "World rank: GDP at purchasing power",
@@ -312,7 +308,7 @@
       "change_yoy_lakh": "Change in a year"
     },
     "justice-pendency": {
-      "total_pending_crore_cases": "Cases pending"
+      "total_pending_crore_cases": "Cases pending in district and lower courts"
     },
     "justice-prisons": {
       "prison_population_lakh": "People in prison"

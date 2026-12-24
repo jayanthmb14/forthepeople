@@ -16,7 +16,7 @@ import { indiaPage } from "@/components/india/page-text";
 import UpdateList, { type UpdateRow } from "@/components/india/UpdateList";
 import { languageAlternates } from "@/i18n/seo";
 import { getIndiaModuleBySlug } from "@/lib/india/india-modules";
-import { monthKey, newestFigures } from "@/lib/india/topics";
+import { monthKey, newestFigures, yearOf } from "@/lib/india/topics";
 
 export const revalidate = 1800; // 30 minutes
 
@@ -38,14 +38,16 @@ export default async function IndiaUpdatesPage({ params }: { params: Promise<{ l
     const mod = getIndiaModuleBySlug(row.moduleSlug);
     if (!mod) return [];
     const f = text(row);
-    const before = row.previousValue === null ? "" : ` (${tu("before", { value: formatIndicatorText(t, locale, row.previousValue, row.unit) })})`;
+    const before = row.previousValue === null || !row.previousAsOf ? "" : ` (${tu("before", { year: yearOf(row.previousAsOf), value: formatIndicatorText(t, locale, row.previousValue, row.unit) })})`;
+    // The heading is the month the source gives; the period is said when it is another one.
+    const period = f.when === fmtDate(locale, row.asOf, { month: "short", year: "numeric" }) ? "" : `${f.when}, `;
     return [{
       key: `${row.moduleSlug}.${row.metricKey}`,
       href: `/${locale}/india/${row.moduleSlug}`,
       name: f.label,
       nameLang: f.labelLang,
       value: f.value,
-      note: `${names.topic(mod)}, ${f.source}${before}`,
+      note: `${names.topic(mod)}, ${period}${f.source}${before}`,
       month: monthKey(row.asOf),
       monthName: fmtDate(locale, row.asOf, { month: "long", year: "numeric" }),
     }];

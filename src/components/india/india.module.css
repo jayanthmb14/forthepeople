@@ -1,7 +1,7 @@
 /* The India pages: one stylesheet for the India page, its groups, its topics
    and the update log (docs/DESIGN-SYSTEM.md v6). Sizes: 28, 20, 16, 14, 13. */
 
-.main { min-height: 100vh; padding-bottom: 32px; color: var(--ftp-text); }
+.main { min-height: 40vh; padding-bottom: 32px; color: var(--ftp-text); }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
 @media (min-width: 640px) { .wrap { padding: 0 20px; } }
 @media (min-width: 1024px) { .wrap { padding: 0 28px; } }
