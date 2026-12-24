@@ -147,13 +147,10 @@ export default function AIInsightCard({ module, district }: AIInsightCardProps) 
 
   return (
     <Card as="section" aria-label={t("title")} style={{ marginTop: 24 }}>
-      {/* Header row: label · severity pill · age */}
+      {/* Header row: label · severity pill */}
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 6 }}>
         <span className="ftp-title">{t("title")}</span>
         <Pill tone={cfg.tone}>{t(cfg.label)}</Pill>
-        <span style={{ fontSize: 13, lineHeight: "18px", color: "var(--ftp-text-2)", marginLeft: "auto" }}>
-          {timing ? timing.lastUpdated : f.date(insight.generatedAt, { day: "numeric", month: "short", year: "numeric" })}
-        </span>
       </div>
 
       {/* Opinion text */}
@@ -199,12 +196,11 @@ export default function AIInsightCard({ module, district }: AIInsightCardProps) 
           {t("writtenBy", { who: aiCreditName(insight.aiProvider, insight.aiModel) })}
           {aiCreditModel(insight.aiModel)} · ForThePeople.in
         </span>
-        {timing && (
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-            <Clock size={11} aria-hidden />
-            {timing.isStale ? timing.nextRefresh : t("analysisFrom", { when: timing.lastUpdated, next: timing.nextRefresh })}
-          </span>
-        )}
+        <span>
+          {timing
+            ? timing.isStale ? timing.nextRefresh : t("analysisFrom", { when: timing.lastUpdated, next: timing.nextRefresh })
+            : f.date(insight.generatedAt, { day: "numeric", month: "short", year: "numeric" })}
+        </span>
       </div>
     </Card>
   );
