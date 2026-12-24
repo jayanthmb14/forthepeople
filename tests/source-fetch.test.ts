@@ -12,6 +12,7 @@ import { fetchSource, retryPause } from "@/scraper/lib/source-fetch";
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 function stubFetch(status = 200) {
@@ -36,11 +37,14 @@ describe("fetchSource politeness", () => {
   });
 
   it("queues callers that start together instead of letting them burst", async () => {
+    // A simulated clock: on a busy computer real timers fire late and squeeze the gap.
+    vi.useFakeTimers();
     const calls = stubFetch();
-    await Promise.all(["a", "b", "c"].map((p) => fetchSource(`https://burst.example.gov.in/${p}`, { minGapMs: 80 })));
+    const all = Promise.all(["a", "b", "c"].map((p) => fetchSource(`https://burst.example.gov.in/${p}`, { minGapMs: 80 })));
+    await vi.advanceTimersByTimeAsync(1_000);
+    await all;
     const times = calls.map((c) => c.at).sort((x, y) => x - y);
-    expect(times[1] - times[0]).toBeGreaterThanOrEqual(75);
-    expect(times[2] - times[1]).toBeGreaterThanOrEqual(75);
+    expect(times.map((t) => t - times[0])).toEqual([0, 80, 160]);
   });
 
   it("does not make different hosts wait for each other", async () => {
