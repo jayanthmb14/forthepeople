@@ -637,7 +637,6 @@ body {
 /* ── Motion ── none on content: no entrances, no growing bars, no count-up.
    Class names such as .ftp-rise or .ftp-grow-x may still appear in markup;
    they have no rule on purpose. Hovers change colour only (120 ms). */
-.ftp-map-ping { display: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 }

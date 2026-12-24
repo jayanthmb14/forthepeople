@@ -44,6 +44,7 @@ export default function KarnatakaMap({ locale, activeDistricts }: KarnatakaMapPr
                 <Geography
                   key={geo.rsmKey}
                   geography={geo}
+                  tabIndex={-1}
                   onClick={() => {
                     if (isActive) {
                       router.push(`/${locale}/karnataka/${slug}`);

@@ -60,7 +60,9 @@ export default function StateMapSection({ locale, stateSlug, activeDistrictSlugs
       <div style={{ padding: "10px 16px 0", display: "flex", alignItems: "center", gap: 8 }}>
         <span className="ftp-label">{t("clickDistrict")}</span>
       </div>
-      <div style={{ height: "clamp(300px, 55vw, 460px)", padding: "8px 16px" }}>
+      {/* The page lists the same districts as links, so the picture is
+          left out for keyboards and screen readers. */}
+      <div aria-hidden style={{ height: "clamp(300px, 55vw, 460px)", padding: "8px 16px" }}>
         {stateSlug === "karnataka" ? (
           <KarnatakaMap locale={locale} activeDistricts={new Set(activeDistrictSlugs)} />
         ) : (

@@ -91,6 +91,7 @@ export default function GenericStateMap({ locale, stateSlug, activeDistricts }: 
                   <Geography
                     key={geo.rsmKey}
                     geography={geo}
+                    tabIndex={-1}
                     onClick={() => {
                       if (hasPage) router.push(`/${locale}/${stateSlug}/${slug}`);
                     }}
@@ -113,7 +114,6 @@ export default function GenericStateMap({ locale, stateSlug, activeDistricts }: 
           </Geographies>
           {pins.map((p) => (
             <Marker key={p.slug} coordinates={p.at} style={{ default: { pointerEvents: "none" } }}>
-              <circle r={11} className="ftp-map-ping" fill="var(--ftp-map-live)" opacity={0.35} />
               <circle r={6} fill="var(--ftp-map-live)" stroke="#fff" strokeWidth={2} />
             </Marker>
           ))}
