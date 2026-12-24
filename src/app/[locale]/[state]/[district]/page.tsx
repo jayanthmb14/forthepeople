@@ -32,26 +32,23 @@ async function DistrictPageContent({
   // Only the sub-district units checked against the district portal (Sept 2026 audit).
   const subUnits = shownSubUnits(stateSlug, districtData);
 
-  // Locked district → show preview page
+  const names = placeNamePair(districtData, locale);
+
   if (!districtData.active) {
     return (
       <LockedDistrictPreview
-        locale={locale}
-        stateSlug={stateSlug}
-        districtSlug={districtSlug}
-        stateName={stateData.name}
-        districtName={districtData.name}
-        districtNameLocal={districtData.nameLocal}
-        tagline={districtData.tagline}
+        state={stateSlug}
+        district={districtSlug}
+        nameLocal={names.secondary}
+        stateNameEn={stateData.name}
+        districtNameEn={districtData.name}
         population={districtData.population}
         area={districtData.area}
-        talukCount={subUnits.count ?? undefined}
-        literacy={districtData.literacy}
+        unitCount={subUnits.count}
       />
     );
   }
 
-  const names = placeNamePair(districtData, locale);
   const listed = (u: NamedPlace, slug?: string): ListedPlace => {
     const pair = placeNamePair(u, locale);
     return { slug, name: pair.primary, lang: pair.primaryLang, note: pair.secondary, noteLang: pair.secondaryLang };
