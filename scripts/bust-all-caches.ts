@@ -20,7 +20,6 @@ const PATTERNS = [
   "ftp:*:budget*",
   "ftp:contributors:*",
   "ftp:freshness:*",
-  "ftp:infra-analysis:*",
 ];
 
 async function scanAndDelete(pattern: string): Promise<number> {

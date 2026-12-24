@@ -28,7 +28,6 @@ const ROUTES: Route[] = [
   [/^\/api\/data\/exam-news$/, [], () => import("@/app/api/data/exam-news/route")],
   [/^\/api\/data\/responsibility$/, [], () => import("@/app/api/data/responsibility/route")],
   [/^\/api\/data\/responsibility-news$/, [], () => import("@/app/api/data/responsibility-news/route")],
-  [/^\/api\/data\/scheme-coverage$/, [], () => import("@/app/api/data/scheme-coverage/route")],
   [/^\/api\/data\/population\/profile$/, [], () => import("@/app/api/data/population/profile/route")],
   [/^\/api\/data\/contributors$/, [], () => import("@/app/api/data/contributors/route")],
   [/^\/api\/data\/update-log$/, [], () => import("@/app/api/data/update-log/route")],

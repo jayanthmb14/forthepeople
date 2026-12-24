@@ -236,7 +236,7 @@ Details: `docs/VERIFICATION.md`.
 | `/api/cron/scrape-weather` | `*/30 * * * *` | one weather reading per district (OpenWeather, Open-Meteo fallback) |
 | `/api/cron/scrape-dams` | `0 */6 * * *` | reservoir levels (Karnataka water portal) |
 | `/api/cron/scrape-alerts` | `*/30 * * * *` | official disaster alerts (NDMA SACHET) |
-| `/api/cron/generate-insights` | `0 0,12 * * *` | AI module insights, only when data changed; infra analyses |
+| `/api/cron/generate-insights` | `0 0,12 * * *` | AI module insights, only when data changed |
 | `/api/cron/news-intelligence` | `0 */4 * * *` | AI classification and extraction of fresh news |
 | `/api/cron/scrape-budget` | `0 6 * * 1` | returns "skipped" until a real dataset exists |
 | `/api/cron/generate-citizen-tips` | `0 6 * * 0` | AI tips per district into Redis |

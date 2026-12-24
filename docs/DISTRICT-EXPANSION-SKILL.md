@@ -269,9 +269,7 @@ placeholders and fill in as soon as the hourly `scrape-news` cron runs:
 ### AI cost guardrails (applies to BOTH modules)
 - Use `purpose: "classify"` (Tier-1 chain: free models first, paid backstop
   last; the ids live in `src/lib/ai-models.ts`).
-- `purpose: "insight"` (Tier 2, see `src/lib/ai-models.ts`) is only used for the lazy
-  /api/data/infra-analysis endpoint, triggered by the user clicking
-  "Generate AI Analysis". 24h Redis cache.
+- No page asks a model for project analysis (removed Dec 2026).
 - try/catch around every extract/verify/sync call — one failure never
   aborts the news pipeline.
 
