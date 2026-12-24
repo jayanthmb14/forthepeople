@@ -15,7 +15,7 @@
  * exist does not answer 200, or the site gets too big for the free plan.
  */
 import { spawn } from "node:child_process";
-import { cp, mkdir, readdir, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { INDIA_STATES } from "../../src/lib/constants/districts.ts";
 import { dataFile, pageFile, pageScript } from "./data-files.mjs";
@@ -322,8 +322,8 @@ async function main() {
     for (const d of districts) {
       const [state, district] = d.split("/");
       districtData(state, district);
-      const { data: taluks } = await json(`/api/data/taluks?district=${district}&state=${state}`);
-      LOCALES.forEach((l) => taluks.forEach((t) => page(`/${l}/${d}/${t.slug}`, { required: false })));
+      const { taluks } = INDIA_STATES.find((x) => x.slug === state).districts.find((x) => x.slug === district);
+      LOCALES.forEach((l) => taluks.forEach((t) => page(`/${l}/${d}/${t.slug}`)));
       if (withTenders.some((x) => x.districtSlug === district)) {
         data(`/api/tenders/${district}`, {
           load: () => allTenders(district),
@@ -353,8 +353,8 @@ async function main() {
     await drain(queue);
 
     await save("_headers", headersFile((await get("/en")).headers));
-    const notFound = await get("/en/page-that-does-not-exist");
-    await saveHtml("404.html", await notFound.text());
+    // The one missing-page file, for every address: in three languages, readable without JavaScript.
+    await saveHtml("404.html", await readFile(".next/server/app/_not-found.html", "utf8"));
     await save("_data/build.json", JSON.stringify({ builtAt: new Date().toISOString(), pages: savedPages.size - redirected.length, commit: process.env.GITHUB_SHA ?? null }));
   } finally {
     children.forEach((c) => c.kill());
@@ -362,7 +362,7 @@ async function main() {
 
   const total = (await readdir(OUT, { recursive: true, withFileTypes: true })).filter((f) => f.isFile()).length;
   console.log(`pages ${savedPages.size - redirected.length} (${redirected.length} redirects), data ${savedData.size}, files ${total}, ${Math.round((Date.now() - started) / 1000)} s`);
-  if (missing.length) console.log(`optional and absent: ${missing.length}\n  ${missing.slice(0, 40).join("\n  ")}`);
+  if (missing.length) console.log(`linked or listed, but absent: ${missing.length}\n  ${missing.slice(0, 40).join("\n  ")}`);
   if (total > MAX_FILES) failures.push(`${total} files is over ${MAX_FILES}`);
   if (savedPages.size - redirected.length < 1000) failures.push("fewer than 1,000 pages");
   if (failures.length) {
