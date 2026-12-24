@@ -53,6 +53,28 @@ const HEADERS = { "Cache-Control": "private, no-store", "X-Content-Type-Options"
 const refuse = (error: string, status: number, more = {}) => Response.json({ success: false, error }, { status, headers: { ...HEADERS, ...more } });
 const unavailable = () => refuse("This is temporarily unavailable. Please try again later.", 503, { "Retry-After": "3600" });
 
+/** The body, or null as soon as it is longer than `max`: the rest is never held in memory. */
+async function readUpTo(request: Request, max: number): Promise<Uint8Array<ArrayBuffer> | null> {
+  const parts: Uint8Array[] = [];
+  let size = 0;
+  const reader = request.body?.getReader();
+  for (let next = await reader?.read(); reader && next && !next.done; next = await reader.read()) {
+    size += next.value.byteLength;
+    if (size > max) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    parts.push(next.value);
+  }
+  const body = new Uint8Array(size);
+  let at = 0;
+  for (const part of parts) {
+    body.set(part, at);
+    at += part.byteLength;
+  }
+  return body;
+}
+
 export async function api(request: Request, env: ApiEnv, ctx: { waitUntil(p: Promise<unknown>): void }): Promise<Response | null> {
   const url = new URL(request.url);
   const route = ROUTES[url.pathname];
@@ -79,11 +101,11 @@ export async function api(request: Request, env: ApiEnv, ctx: { waitUntil(p: Pro
     if (!limit.success) return refuse("Too many requests. Please wait a minute and try again.", 429, { "Retry-After": "60" });
   }
 
-  // The header first, so a large body is not read; it can be absent, so count too.
+  // The header first, so a large body is not read; it can be absent, so count while reading.
   const maxBody = route.server ? MAX_EVENT_BODY : MAX_VISITOR_BODY;
   if (Number(request.headers.get("content-length")) > maxBody) return refuse("Too large", 413);
-  const body = await request.arrayBuffer();
-  if (body.byteLength > maxBody) return refuse("Too large", 413);
+  const body = await readUpTo(request, maxBody);
+  if (!body) return refuse("Too large", 413);
 
   // The address Cloudflare saw replaces whatever the visitor claimed.
   const headers = new Headers(request.headers);

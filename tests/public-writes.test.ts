@@ -110,6 +110,13 @@ describe("the gate in front of every form", () => {
     expect((await post("/api/feedback", "{}", { headers: { "content-length": "90000" } })).status).toBe(413);
     expect((await post("/api/feedback", { ...feedback, message: "ಕ".repeat(2000) })).status).toBe(200);
   });
+  it("stops reading an endless body that does not say how long it is", async () => {
+    let sent = 0;
+    const endless = new ReadableStream<Uint8Array>({ pull: (c) => (sent++, c.enqueue(new Uint8Array(4_000))) });
+    const request = new Request("https://forthepeople.in/api/feedback", { method: "POST", body: endless, duplex: "half" } as RequestInit);
+    expect((await api(request, open, { waitUntil: () => {} }))!.status).toBe(413);
+    expect(sent).toBeLessThan(10);
+  });
   it("counts an IPv6 visitor by the /64, at the minute limit and the hourly one", async () => {
     seen.length = 0;
     for (let i = 1; i <= 11; i++) {
