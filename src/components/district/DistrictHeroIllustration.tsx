@@ -27,6 +27,7 @@ export const PALETTES: Record<string, Palette> = {
   kolkata:          { primary: "#c4a050", secondary: "#a8862e", accent: "#f0e0b0", gradientBase: "250,246,235" },
   lucknow:          { primary: "#a87d9e", secondary: "#8a6185", accent: "#e0cede", gradientBase: "248,242,247" },
   pune:             { primary: "#c48a5a", secondary: "#a87045", accent: "#e8d0b8", gradientBase: "250,245,238" },
+  nagpur:           { primary: "#c47a3a", secondary: "#a35e22", accent: "#f0d4b8", gradientBase: "252,245,236" },
 };
 
 export const DEFAULT_PALETTE: Palette = { primary: "#9B9B9B", secondary: "#7a7a7a", accent: "#e0e0e0", gradientBase: "248,248,245" };

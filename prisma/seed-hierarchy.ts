@@ -322,13 +322,28 @@ async function main() {
         { slug: "daund",     name: "Daund",     nameLocal: "दौंड",    tagline: undefined, pop: undefined, area: undefined, villages: undefined },
       ],
     },
-    // Nagpur (unchanged) — source: https://nagpur.gov.in
+    // Nagpur — source: Census of India 2011 PCA & https://nagpur.gov.in
     {
       slug: "nagpur", name: "Nagpur", nameLocal: "नागपूर",
-      tagline: "Orange City", active: false,
+      tagline: "Orange City", active: true,
       population: 4653570, area: 9892, talukCount: 14, villageCount: 1969,
-      literacy: 88.54, sexRatio: 948, density: 470,
-      taluks: [],
+      literacy: 88.39, sexRatio: 951, density: 470,
+      taluks: [
+        { slug: "nagpur-urban", name: "Nagpur (Urban)", nameLocal: "नागपूर (शहर)",    tagline: undefined, pop: undefined, area: undefined, villages: undefined },
+        { slug: "nagpur-rural", name: "Nagpur (Rural)", nameLocal: "नागपूर (ग्रामीण)", tagline: undefined, pop: undefined, area: undefined, villages: undefined },
+        { slug: "hingna",       name: "Hingna",         nameLocal: "हिंगणा",           tagline: undefined, pop: undefined, area: undefined, villages: undefined },
+        { slug: "kamptee",      name: "Kamptee",        nameLocal: "कामठी",           tagline: undefined, pop: undefined, area: undefined, villages: undefined },
+        { slug: "katol",        name: "Katol",          nameLocal: "काटोल",           tagline: undefined, pop: undefined, area: undefined, villages: undefined },
+        { slug: "narkhed",      name: "Narkhed",        nameLocal: "नरखेड",           tagline: undefined, pop: undefined, area: undefined, villages: undefined },
+        { slug: "savner",       name: "Savner",         nameLocal: "सावनेर",           tagline: undefined, pop: undefined, area: undefined, villages: undefined },
+        { slug: "kalameshwar",  name: "Kalameshwar",    nameLocal: "कळमेश्वर",          tagline: undefined, pop: undefined, area: undefined, villages: undefined },
+        { slug: "ramtek",       name: "Ramtek",         nameLocal: "रामटेक",           tagline: undefined, pop: undefined, area: undefined, villages: undefined },
+        { slug: "parseoni",     name: "Parseoni",       nameLocal: "पारशिवनी",         tagline: undefined, pop: undefined, area: undefined, villages: undefined },
+        { slug: "mouda",        name: "Mouda",          nameLocal: "मौदा",            tagline: undefined, pop: undefined, area: undefined, villages: undefined },
+        { slug: "kuhi",         name: "Kuhi",           nameLocal: "कुही",            tagline: undefined, pop: undefined, area: undefined, villages: undefined },
+        { slug: "umred",        name: "Umred",          nameLocal: "उमरेड",           tagline: undefined, pop: undefined, area: undefined, villages: undefined },
+        { slug: "bhiwapur",     name: "Bhiwapur",       nameLocal: "भिवापूर",          tagline: undefined, pop: undefined, area: undefined, villages: undefined },
+      ],
     },
     // Nashik (unchanged) — source: https://nashik.gov.in
     {
@@ -392,6 +407,15 @@ async function main() {
         density: def.density,
       },
     });
+
+    // Correct previously seeded Nagpur demographics as well as fresh rows.
+    // The general Maharashtra upsert above intentionally only toggles active.
+    if (def.slug === "nagpur") {
+      await prisma.district.update({
+        where: { id: district.id },
+        data: { literacy: def.literacy, sexRatio: def.sexRatio },
+      });
+    }
 
     for (const t of def.taluks) {
       await prisma.taluk.upsert({

@@ -76,6 +76,7 @@ export const NJDG_DISTRICT_UNITS: Readonly<Record<string, readonly NjdgUnit[]>> 
     { stateCode: "27~1", distCode: 39, name: "Mumbai Motor Accident Claims Tribunal" },
   ],
   pune: [{ stateCode: "27~1", distCode: 25, name: "Pune" }],
+  nagpur: [{ stateCode: "27~1", distCode: 9, name: "Nagpur" }],
   chennai: [{ stateCode: "33~10", distCode: 13, name: "Chennai" }],
   // NJDG files all of Hyderabad's district courts, civil and criminal,
   // under "Hyderabad CCC"; its "Hyderabad MSJ" and "Hyderabad CSCC"

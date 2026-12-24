@@ -79,7 +79,7 @@ const DAY = 24;
  * fully urban districts (Chennai, Hyderabad, Kolkata, Mumbai, New Delhi)
  * are not on them.
  */
-export const RURAL_SCHEME_DISTRICTS = ["mandya", "mysuru", "bengaluru-urban", "pune", "lucknow"] as const;
+export const RURAL_SCHEME_DISTRICTS = ["mandya", "mysuru", "bengaluru-urban", "pune", "nagpur", "lucknow"] as const;
 
 /** Districts whose court figures the NJDG collector reads (src/lib/courts/sources.ts). */
 export const NJDG_COVERED_DISTRICTS: readonly string[] = Object.keys(NJDG_DISTRICT_UNITS);
