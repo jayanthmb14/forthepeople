@@ -17,15 +17,21 @@ import VerifyPanel from "./VerifyPanel";
 
 export function ShellBottom({ base, stateSlug, districtSlug }: { base: string; stateSlug: string; districtSlug: string }) {
   const { kind } = districtRoute(usePathname());
-  const share = (
-    <div style={{ marginTop: 24 }}>
-      <ShareButton />
-    </div>
-  );
-  if (kind === "overview") return share;
+  // The same column and padding as the page above it (ftp-page).
+  if (kind === "overview") {
+    return (
+      <div className="ftp-dshell-end">
+        <ShareButton />
+      </div>
+    );
+  }
   return (
     <div className="ftp-dshell-end">
-      {kind !== "module" && share}
+      {kind !== "module" && (
+        <div style={{ marginBottom: 20 }}>
+          <ShareButton />
+        </div>
+      )}
       <RelatedModules base={base} stateSlug={stateSlug} districtSlug={districtSlug} />
       <VerifyPanel stateSlug={stateSlug} districtSlug={districtSlug} />
     </div>

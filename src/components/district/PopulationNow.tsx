@@ -77,7 +77,7 @@ export default function PopulationNow({
       <div className="ftp-prose">
         <h3 className="ftp-title">{t("nextLabel")}</h3>
         <p className="ftp-body">{plan === "advanced" ? t("nextAdvanced", { state: stateName }) : t("nextFeb")}</p>
-        <p className="ftp-label" style={{ marginTop: 4, fontWeight: 400, display: "flex", flexWrap: "wrap", gap: "0 12px" }}>
+        <p className="ftp-label" style={{ marginTop: 4, fontWeight: 400, display: "flex", flexWrap: "wrap", gap: "10px 12px" }}>
           {NEXT_CENSUS_SOURCES[plan].map((s) => (
             <SourcePill key={s.href} label={s.label} href={s.href} />
           ))}

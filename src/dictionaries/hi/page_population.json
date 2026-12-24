@@ -97,6 +97,7 @@
   "childRatioValue": "हर {thousand} लड़कों पर {v} लड़कियाँ (0 से 6 साल)",
   "sinceTitle": "जनगणना के बाद",
   "moreTitle": "जनगणना {year} के और आँकड़े",
+  "showAllLists": "जनगणना की सभी {n} सूचियाँ दिखाएँ",
   "peopleTitle": "लोग और घर",
   "mpiHeadcount": "गरीब लोग",
   "mpiIntensity": "उनकी औसत कमी (ज़रूरतों का हिस्सा)",

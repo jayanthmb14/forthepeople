@@ -97,6 +97,7 @@
   "childRatioValue": "{v} girls per {thousand} boys (age 0 to 6)",
   "sinceTitle": "Since the census",
   "moreTitle": "More from Census {year}",
+  "showAllLists": "Show all {n} census lists",
   "peopleTitle": "People and homes",
   "mpiHeadcount": "People who are poor",
   "mpiIntensity": "Average share of needs they lack",

@@ -660,7 +660,7 @@ export function CardGrid({ children, cols = "repeat(auto-fill, minmax(min(200px,
 // ─── Show all N ──────────────────────────────────────────────────────
 
 /** The button under a shortened list: "Show all 24" / "Show fewer". */
-export function ShowAllButton({ expanded, total, onToggle }: { expanded: boolean; total: number; onToggle: () => void }) {
+export function ShowAllButton({ expanded, total, label, onToggle }: { expanded: boolean; total: number; label?: string; onToggle: () => void }) {
   const t = useTranslations("page_kit");
   const f = useFormat();
   const row = React.useRef<HTMLDivElement>(null);
@@ -672,7 +672,7 @@ export function ShowAllButton({ expanded, total, onToggle }: { expanded: boolean
   return (
     <div ref={row} style={{ marginTop: 12 }}>
       <ToolbarButton onClick={toggle} expanded={expanded}>
-        {expanded ? t("showLess") : t("showAll", { n: f.number(total) })}
+        {expanded ? t("showLess") : (label ?? t("showAll", { n: f.number(total) }))}
       </ToolbarButton>
     </div>
   );
@@ -685,14 +685,15 @@ export function ShowAllButton({ expanded, total, onToggle }: { expanded: boolean
  *   <ul>{list.rows.map(…)}</ul>
  *   {list.button}
  *
- * `button` is null when the list is short enough to show whole.
+ * `button` is null when the list is short enough to show whole. `label`
+ * replaces "Show all 24" where the number alone does not say of what.
  */
-export function useShowAll<T>(rows: readonly T[], first: number = FIRST_ROWS): { rows: readonly T[]; button: React.ReactNode } {
+export function useShowAll<T>(rows: readonly T[], first: number = FIRST_ROWS, label?: string): { rows: readonly T[]; button: React.ReactNode } {
   const [expanded, setExpanded] = React.useState(false);
   const { shown, folds } = firstRows(rows, expanded, first);
   return {
     rows: shown,
-    button: folds ? <ShowAllButton expanded={expanded} total={rows.length} onToggle={() => setExpanded((v) => !v)} /> : null,
+    button: folds ? <ShowAllButton expanded={expanded} total={rows.length} label={label} onToggle={() => setExpanded((v) => !v)} /> : null,
   };
 }
 

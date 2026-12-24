@@ -84,7 +84,8 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
 
   const lists = censusLists(profile);
   const missing = profile ? missingLists(lists).map((k) => t(`short.${k}`)) : [];
-  const cards = useShowAll<"facts" | CensusList>(facts.length > 0 ? ["facts", ...lists] : lists);
+  const allCards: ("facts" | CensusList)[] = facts.length > 0 ? ["facts", ...lists] : lists;
+  const cards = useShowAll(allCards, 6, t("showAllLists", { n: f.number(allCards.length) }));
 
   const rowName: Partial<Record<CensusList["key"], (key: string) => string>> = {
     literacy: (k) => t(k === "men" ? "male" : "female"),
