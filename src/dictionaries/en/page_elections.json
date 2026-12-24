@@ -169,7 +169,7 @@
     "trust": "We show a date only when the law or an official source fixes it. The Election Commission sets the polling day, and its notices have the final word. ForThePeople.in is independent and is not linked to the Election Commission or any party."
   },
   "answer": {
-    "due": "The next election with a known date for {name} voters: {election}, {when}.",
+    "due": "Next election with a known date for {name} voters: {election}, {when}.",
     "day": "{n, plural, =0 {{name} votes today: {election}.} one {{name} votes in # day: {election}.} other {{name} votes in # days: {election}.}}",
     "undated": "{n, plural, one {One more has no date yet.} other {# more have no date yet.}}",
     "none": "No coming election for {name} has a date yet. The Election Commission of India announces the dates."

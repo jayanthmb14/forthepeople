@@ -5,7 +5,7 @@
   "answer": "{n} योगदानों ने ForThePeople.in को सबके लिए मुफ़्त रखा है; इनमें से {m} हर महीने आते हैं।",
   "description": "ForThePeople.in पर न विज्ञापन हैं, न कोई शुल्क। इसका साथ देने वाले लोग इसे मुफ़्त रखते हैं।",
   "srcRecords": "हमारे समर्थक रिकॉर्ड से; भुगतान Razorpay से होते हैं",
-  "join": "समर्थक बनें, {amount} प्रति माह से",
+  "join": "समर्थक बनें, हर महीने {amount} से",
   "indiaTitle": "पूरा भारत",
   "subsTitle": "हर महीने",
   "badgesNote": "बैज बताते हैं कि कोई कितने समय से हर महीने साथ दे रहा है: 3 महीने से कांस्य, 6 से रजत, 12 से स्वर्ण, 24 से प्लैटिनम।",
@@ -13,6 +13,6 @@
   "districtsTitle": "समर्थकों वाले जिले",
   "districtPlace": "{district}, {state}",
   "contributors": "{n, plural, =1 {# मासिक समर्थक} other {# मासिक समर्थक}}",
-  "perMonth": "{amount} प्रति माह",
+  "perMonth": "हर महीने {amount}",
   "awaitingRow": "{supporters}; यह जिला अभी वेबसाइट पर नहीं है"
 }

@@ -7,8 +7,8 @@
   "processingTitle": "Your contribution is being processed.",
   "processingBody": "It will appear here within a minute. This page refreshes itself every 15 seconds for the next 3 minutes.",
   "label": {
-    "founder": "Royal contributor",
-    "patron": "India patron",
+    "founder": "Founding Builder",
+    "patron": "All-India Patron",
     "state": "{name} champion",
     "district": "{name} champion",
     "chai": "Chai supporter",

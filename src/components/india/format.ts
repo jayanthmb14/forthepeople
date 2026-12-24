@@ -49,9 +49,11 @@ interface FormattedValue {
 /**
  * Machine units stored in IndiaIndicator.unit → a key under "units" in
  * page_india, plus how to dress the number. Units not listed here are
- * shown as stored.
+ * shown as stored. `phrase` units are a whole phrase around the number
+ * ("{v} per 1,000 births", "ಪ್ರತಿ 1,000 ಜನನಕ್ಕೆ {v}"). Sources that count in
+ * millions are shown in lakh and crore (only the decimal point moves).
  */
-type UnitRule = { key?: string; prefix?: string; suffix?: string; scale?: "people" | "rupees"; year?: boolean; rank?: boolean; times?: number };
+type UnitRule = { key?: string; prefix?: string; suffix?: string; scale?: "people" | "rupees"; year?: boolean; rank?: boolean; times?: number; phrase?: boolean };
 
 const UNIT_RULES: Record<string, UnitRule> = {
   percent: { suffix: "%" },
@@ -75,23 +77,23 @@ const UNIT_RULES: Record<string, UnitRule> = {
   lakh: { key: "lakh" },
   lakh_schools: { key: "lakh" },
   lakh_tonnes: { key: "lakhTonnes" },
-  lakh_per_year: { key: "lakhPerYear" },
+  lakh_per_year: { key: "lakhPerYear", phrase: true },
   lakh_km2: { key: "lakhKm2" },
   thousand: { key: "thousand" },
-  million: { key: "million" },
-  millions_people: { key: "million" },
-  million_tonnes: { key: "millionTonnes" },
-  million_kg: { key: "millionKg" },
-  million_km2: { key: "millionKm2" },
-  billion_per_month: { key: "billionPerMonth" },
+  million: { scale: "people", times: 1e6 },
+  millions_people: { scale: "people", times: 1e6 },
+  million_tonnes: { key: "lakhTonnes", times: 10 },
+  million_kg: { key: "croreKg", times: 0.1 },
+  million_km2: { key: "lakhKm2", times: 10 },
+  billion_per_month: { key: "crorePerMonth", times: 100, phrase: true },
   gigawatts: { key: "gw" },
   km: { key: "km" },
   "km²": { key: "km2" },
   square_km: { key: "km2" },
-  per_1000_births: { key: "per1000Births" },
-  per_1000_people: { key: "per1000People" },
-  per_lakh: { key: "perLakh" },
-  per_sq_km: { key: "perKm2" },
+  per_1000_births: { key: "per1000Births", phrase: true },
+  per_1000_people: { key: "per1000People", phrase: true },
+  per_lakh: { key: "perLakh", phrase: true },
+  per_sq_km: { key: "perKm2", phrase: true },
   years: { key: "years" },
   seats: { key: "seats" },
   stages: { key: "stages" },
@@ -112,7 +114,7 @@ const UNIT_RULES: Record<string, UnitRule> = {
   museums: { key: "museums" },
   gi_tags: { key: "giTags" },
   medals: { key: "medals" },
-  films_per_year: { key: "filmsPerYear" },
+  films_per_year: { key: "filmsPerYear", phrase: true },
 };
 
 /**
@@ -127,7 +129,13 @@ function formatIndicator(
   const rule = unit ? UNIT_RULES[unit] : UNIT_RULES.count;
   if (!rule) return { value: fmtDecimal(locale, value), unit: unit ?? "" };
   if (rule.year) return { value: String(Math.round(value)), unit: "" };
-  if (rule.rank) return { value: `#${fmtNumber(locale, Math.round(value))}`, unit: "" };
+  if (rule.rank) return { value: t("units.rank", { n: Math.round(value) }), unit: "" };
+  if (rule.scale && rule.times) {
+    // Counted in millions by the source: whole people first, then crore or lakh.
+    const n = Math.round(value * rule.times);
+    const [by, key] = Math.abs(n) >= 1e7 ? [1e7, "crore"] : [1e5, "lakh"];
+    return { value: fmtDecimal(locale, n / by), unit: t(`units.${key}`) };
+  }
   if (rule.scale) {
     const abs = Math.abs(value);
     const pre = rule.scale === "rupees" ? "₹" : "";
@@ -136,6 +144,7 @@ function formatIndicator(
     return { value: `${pre}${fmtDecimal(locale, value, 0)}`, unit: "" };
   }
   const num = `${rule.prefix ?? ""}${fmtDecimal(locale, value * (rule.times ?? 1))}${rule.suffix ?? ""}`;
+  if (rule.phrase) return { value: t(`units.${rule.key}`, { v: num }), unit: "" };
   return { value: num, unit: rule.key ? t(`units.${rule.key}`) : "" };
 }
 

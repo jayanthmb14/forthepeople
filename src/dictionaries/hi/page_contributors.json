@@ -7,8 +7,8 @@
   "processingTitle": "आपका योगदान दर्ज हो रहा है।",
   "processingBody": "यह एक मिनट के भीतर यहाँ दिखेगा। अगले 3 मिनट तक यह पेज हर 15 सेकंड में अपने-आप ताज़ा होगा।",
   "label": {
-    "founder": "शाही समर्थक",
-    "patron": "भारत संरक्षक",
+    "founder": "फ़ाउंडिंग बिल्डर",
+    "patron": "पूरे भारत के समर्थक",
     "state": "{name} चैंपियन",
     "district": "{name} चैंपियन",
     "chai": "चाय समर्थक",
@@ -26,7 +26,7 @@
     "website": "वेबसाइट"
   },
   "waysTitle": "साथ देने के तरीके",
-  "perMonth": "{price} प्रति माह से",
+  "perMonth": "हर महीने {price} से",
   "ways": {
     "district": "{name} का साथ दें",
     "districtSub": "इस पेज पर आपका नाम",
@@ -35,6 +35,6 @@
     "india": "पूरे भारत का साथ दें",
     "indiaSub": "हर जिले के पेज पर आपका नाम",
     "company": "कंपनियों के लिए",
-    "companySub": "इस जिले को प्रायोजित करने के लिए support@forthepeople.in पर लिखें"
+    "companySub": "इस जिले का पेज प्रायोजित करने के लिए support@forthepeople.in पर लिखें"
   }
 }

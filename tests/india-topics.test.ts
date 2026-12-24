@@ -5,6 +5,7 @@
  * Which India figures are shown, and where (src/lib/india/topics.ts).
  */
 import { readFileSync } from "node:fs";
+import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 import { formatIndicatorText } from "@/components/india/format";
 import { INDIA_MODULES, type IndiaModuleDef } from "@/lib/india/india-modules";
@@ -102,6 +103,28 @@ describe("formatIndicatorText", () => {
   it("writes thousands of crore as crore", () => {
     const t = ((key: string) => key) as unknown as Parameters<typeof formatIndicatorText>[0];
     expect(formatIndicatorText(t, "en", 38.424, "thousand_cr")).toBe("₹38,424 units.crore");
+  });
+
+  const text = (locale: string, value: number, unit: string) => {
+    const messages = JSON.parse(readFileSync(`src/dictionaries/${locale}/page_india.json`, "utf8"));
+    const t = createTranslator({ locale, messages }) as unknown as Parameters<typeof formatIndicatorText>[0];
+    return formatIndicatorText(t, locale, value, unit);
+  };
+  it("shows a source's millions in lakh and crore, with the same digits", () => {
+    expect(text("en", 376.56, "million_tonnes")).toBe("3,765.6 lakh tonnes");
+    expect(text("en", 3.29, "million_km2")).toBe("32.9 lakh km²");
+    expect(text("en", 23.66, "billion_per_month")).toBe("2,366 crore a month");
+    expect(text("hi", 968.8, "million")).toBe("96.88 करोड़");
+    expect(text("en", 5.5, "millions_people")).toBe("55 lakh");
+    expect(text("en", 1382, "million_kg")).toBe("138.2 crore kg");
+  });
+  it("puts the number where the language wants it", () => {
+    expect(text("en", 24, "per_1000_births")).toBe("24 per 1,000 births");
+    expect(text("kn", 24, "per_1000_births")).toBe("ಪ್ರತಿ 1,000 ಜನನಕ್ಕೆ 24");
+    expect(text("hi", 445, "per_sq_km")).toBe("हर वर्ग किमी में 445");
+  });
+  it("writes a rank the way each language says it", () => {
+    expect([text("en", 7, "rank"), text("kn", 7, "rank"), text("hi", 7, "rank"), text("hi", 6, "rank"), text("hi", 1, "rank")]).toEqual(["#7", "7ನೇ", "7वाँ", "छठा", "पहला"]);
   });
 });
 

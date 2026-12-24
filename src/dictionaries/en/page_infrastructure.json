@@ -22,8 +22,8 @@
     "cancelReason": "Why it was cancelled"
   },
   "timeline": {
-    "footer": "Data sourced from news articles. Not independently verified. Contact {agency} for official status.",
-    "footerNoAgency": "Data sourced from news articles. Not independently verified. Contact the executing agency for official status."
+    "footer": "From news articles, not independently verified. Contact {agency} for official status.",
+    "footerNoAgency": "From news articles, not independently verified. Contact the executing agency for official status."
   },
   "legal": {
     "englishOnly": "The official version of this legal text is in English.",

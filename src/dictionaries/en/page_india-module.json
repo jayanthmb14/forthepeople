@@ -170,7 +170,7 @@
     "health-overview": {
       "life_expectancy_years": "Life expectancy",
       "life_expectancy_target_2030": "Life expectancy goal",
-      "life_expectancy_change_1990": "Years gained since 1990",
+      "life_expectancy_change_1990": "Life expectancy gained since 1990",
       "infant_mortality_rate": "Infant deaths",
       "doctors_per_1000": "Doctors",
       "state_leader_kerala_imr": "Kerala: infant deaths",

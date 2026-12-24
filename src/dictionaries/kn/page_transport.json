@@ -24,8 +24,8 @@
   },
   "answer": {
     "both": "{district} ಜಿಲ್ಲೆಗೆ ನಮ್ಮ ಪಟ್ಟಿಯಲ್ಲಿ <num>{busesN}</num> {buses, plural, =1 {ಬಸ್ ಮಾರ್ಗ} other {ಬಸ್ ಮಾರ್ಗಗಳು}} ಮತ್ತು <num>{trainsN}</num> {trains, plural, =1 {ರೈಲು} other {ರೈಲುಗಳು}} ಇವೆ.",
-    "buses": "{district} ಜಿಲ್ಲೆಗೆ ನಮ್ಮ ಪಟ್ಟಿಯಲ್ಲಿ <num>{busesN}</num> {buses, plural, =1 {ಬಸ್ ಮಾರ್ಗ ಇದೆ} other {ಬಸ್ ಮಾರ್ಗಗಳು ಇವೆ}}.",
-    "trains": "{district} ಜಿಲ್ಲೆಗೆ ನಮ್ಮ ಪಟ್ಟಿಯಲ್ಲಿ <num>{trainsN}</num> {trains, plural, =1 {ರೈಲು ಇದೆ} other {ರೈಲುಗಳು ಇವೆ}}; ಇದು ಪೂರ್ಣ ವೇಳಾಪಟ್ಟಿ ಅಲ್ಲ."
+    "buses": "{district} ಜಿಲ್ಲೆಗೆ ನಮ್ಮ ಪಟ್ಟಿಯಲ್ಲಿ <num>{busesN}</num> {buses, plural, =1 {ಬಸ್ ಮಾರ್ಗ ಇದೆ} other {ಬಸ್ ಮಾರ್ಗಗಳಿವೆ}}.",
+    "trains": "{district} ಜಿಲ್ಲೆಗೆ ನಮ್ಮ ಪಟ್ಟಿಯಲ್ಲಿ <num>{trainsN}</num> {trains, plural, =1 {ರೈಲು ಇದೆ} other {ರೈಲುಗಳಿವೆ}}; ಇದು ಪೂರ್ಣ ವೇಳಾಪಟ್ಟಿ ಅಲ್ಲ."
   },
   "route": "{from}ರಿಂದ {to}",
   "via": "{via} ಮೂಲಕ",

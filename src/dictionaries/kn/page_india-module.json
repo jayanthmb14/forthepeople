@@ -7,7 +7,7 @@
   "answer": "{label}: {value}.",
   "dateLine": "{date}. ಮೂಲ: <a>{source}</a>.",
   "dateCap": "ಪರಿಶೀಲನೆ {date}. ಮೂಲ: <a>{source}</a>.",
-  "old": "ಇದು {year}ರ ಅಂಕಿ. ನಮ್ಮ ಬಳಿ ಇರುವ ಅತ್ಯಂತ ಹೊಸದು ಇದೇ.",
+  "old": "ಇದು {year}ರ ಅಂಕಿ. ನಮ್ಮ ಬಳಿ ಇರುವ ಇತ್ತೀಚಿನ ಅಂಕಿ ಇದೇ.",
   "topicsIn": "{group}: ವಿಷಯಗಳು",
   "more": "ಇನ್ನಷ್ಟು ಅಂಕಿಗಳು",
   "showAll": "ಎಲ್ಲಾ {n} ತೋರಿಸಿ",
@@ -158,8 +158,8 @@
       "world_rank_by_area": "ವಿಸ್ತೀರ್ಣದಲ್ಲಿ ವಿಶ್ವ ಸ್ಥಾನ"
     },
     "know-india-parliament": {
-      "lok_sabha_seats": "ಲೋಕಸಭೆ ಸ್ಥಾನಗಳು",
-      "rajya_sabha_seats": "ರಾಜ್ಯಸಭೆ ಸ್ಥಾನಗಳು"
+      "lok_sabha_seats": "ಲೋಕಸಭಾ ಸ್ಥಾನಗಳು",
+      "rajya_sabha_seats": "ರಾಜ್ಯಸಭಾ ಸ್ಥಾನಗಳು"
     },
     "know-india-elections": {
       "registered_voters_millions": "ನೋಂದಾಯಿತ ಮತದಾರರು"
@@ -170,7 +170,7 @@
     "health-overview": {
       "life_expectancy_years": "ಜೀವಿತಾವಧಿ",
       "life_expectancy_target_2030": "ಜೀವಿತಾವಧಿ ಗುರಿ",
-      "life_expectancy_change_1990": "1990ರಿಂದ ಹೆಚ್ಚಾದ ವರ್ಷಗಳು",
+      "life_expectancy_change_1990": "1990ರಿಂದ ಜೀವಿತಾವಧಿಯಲ್ಲಿ ಹೆಚ್ಚಳ",
       "infant_mortality_rate": "ಶಿಶು ಮರಣ",
       "doctors_per_1000": "ವೈದ್ಯರು",
       "state_leader_kerala_imr": "ಕೇರಳ: ಶಿಶು ಮರಣ",
@@ -327,13 +327,13 @@
       "dpsu_count": "ರಕ್ಷಣಾ ಸಾರ್ವಜನಿಕ ಉದ್ದಿಮೆಗಳು"
     },
     "elections-loksabha": {
-      "loksabha_seats_total": "ಲೋಕಸಭೆ ಸ್ಥಾನಗಳು"
+      "loksabha_seats_total": "ಲೋಕಸಭಾ ಸ್ಥಾನಗಳು"
     },
     "elections-rajyasabha": {
-      "rajyasabha_seats_total": "ರಾಜ್ಯಸಭೆ ಸ್ಥಾನಗಳು"
+      "rajyasabha_seats_total": "ರಾಜ್ಯಸಭಾ ಸ್ಥಾನಗಳು"
     },
     "elections-turnout": {
-      "ge_2024_turnout_pct": "2024ರ ಲೋಕಸಭೆ ಚುನಾವಣೆಯ ಮತದಾನ ಪ್ರಮಾಣ"
+      "ge_2024_turnout_pct": "2024ರ ಲೋಕಸಭಾ ಚುನಾವಣೆಯ ಮತದಾನ ಪ್ರಮಾಣ"
     },
     "science-startups": {
       "dpiit_recognised_lakh": "ಮಾನ್ಯತೆ ಪಡೆದ ಸ್ಟಾರ್ಟ್‌ಅಪ್‌ಗಳು",

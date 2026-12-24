@@ -7,7 +7,7 @@
   },
   "source": {
     "stateSchemePortals": "राज्य के योजना पोर्टल",
-    "newsArticles": "समाचार लेख (Google News RSS + क्षेत्रीय मीडिया)",
+    "newsArticles": "ख़बरें (गूगल न्यूज़ और क्षेत्रीय मीडिया)",
     "pressReleases": "सरकारी प्रेस विज्ञप्तियाँ",
     "stateIndustrialCorp": "राज्य औद्योगिक विकास निगम",
     "stateTreasury": "राज्य कोषागार / eGramSwaraj",
@@ -17,7 +17,7 @@
     "districtIndustries": "जिला उद्योग केंद्र",
     "statePsc": "राज्य लोक सेवा आयोग और भर्ती बोर्ड",
     "govPortals": "सरकारी सार्वजनिक डेटा पोर्टल",
-    "newsReports": "समाचार रिपोर्टें",
+    "newsReports": "ख़बरें",
     "statePolice": "राज्य पुलिस की वेबसाइटें"
   },
   "freq": {

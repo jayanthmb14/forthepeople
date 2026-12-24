@@ -6,9 +6,9 @@
   },
   "answer": "{label}: {value}।",
   "dateLine": "{date}। स्रोत: <a>{source}</a>।",
-  "dateCap": "{date} में जाँचा। स्रोत: <a>{source}</a>।",
+  "dateCap": "{date} में जाँचा गया। स्रोत: <a>{source}</a>।",
   "old": "यह {year} का है। हमारे पास यही सबसे नया आँकड़ा है।",
-  "topicsIn": "{group} के विषय",
+  "topicsIn": "विषय: {group}",
   "more": "और आँकड़े",
   "showAll": "सभी {n} दिखाएँ",
   "showLess": "कम दिखाएँ",
@@ -112,17 +112,17 @@
       "population_total": "जनसंख्या",
       "population_growth_yoy": "एक साल में बढ़ोतरी",
       "population_density_per_sq_km": "प्रति वर्ग किमी लोग",
-      "global_rank": "जनसंख्या में विश्व रैंक"
+      "global_rank": "दुनिया में स्थान: जनसंख्या"
     },
     "economy-gdp": {
       "gdp_nominal_usd_trillion": "अमेरिकी डॉलर में जीडीपी",
       "gdp_growth_yoy": "एक साल में जीडीपी वृद्धि",
       "gdp_per_capita_inr": "प्रति व्यक्ति जीडीपी",
       "gdp_ppp_usd_trillion": "क्रय शक्ति के हिसाब से जीडीपी",
-      "world_rank_gdp_nominal": "विश्व रैंक: जीडीपी",
-      "world_rank_gdp_ppp": "विश्व रैंक: क्रय शक्ति के हिसाब से जीडीपी",
+      "world_rank_gdp_nominal": "दुनिया में स्थान: जीडीपी",
+      "world_rank_gdp_ppp": "दुनिया में स्थान: क्रय शक्ति के हिसाब से जीडीपी",
       "remittances_usd_billion": "विदेश से घर भेजा गया पैसा",
-      "world_rank_remittances": "विश्व रैंक: घर भेजा गया पैसा"
+      "world_rank_remittances": "दुनिया में स्थान: घर भेजा गया पैसा"
     },
     "economy-inflation": {
       "cpi_inflation": "उपभोक्ता मूल्य महँगाई",
@@ -133,10 +133,10 @@
       "uts_count": "केंद्र शासित प्रदेश",
       "scheduled_languages": "अनुसूचित भाषाएँ",
       "smartphone_users_millions": "स्मार्टफ़ोन उपयोगकर्ता",
-      "world_rank_smartphone_users": "विश्व रैंक: स्मार्टफ़ोन उपयोगकर्ता"
+      "world_rank_smartphone_users": "दुनिया में स्थान: स्मार्टफ़ोन उपयोगकर्ता"
     },
     "economy-employment": {
-      "workforce_size": "कार्यबल"
+      "workforce_size": "काम करने वाले लोग"
     },
     "budget-union": {
       "total_outlay_inr_lakh_crore": "कुल बजट"
@@ -155,7 +155,7 @@
     },
     "know-india-geography-physical": {
       "area_total_million_km2": "कुल क्षेत्रफल",
-      "world_rank_by_area": "क्षेत्रफल में विश्व रैंक"
+      "world_rank_by_area": "दुनिया में स्थान: क्षेत्रफल"
     },
     "know-india-parliament": {
       "lok_sabha_seats": "लोकसभा सीटें",
@@ -170,7 +170,7 @@
     "health-overview": {
       "life_expectancy_years": "औसत आयु (जीवन प्रत्याशा)",
       "life_expectancy_target_2030": "औसत आयु का लक्ष्य",
-      "life_expectancy_change_1990": "1990 से बढ़े वर्ष",
+      "life_expectancy_change_1990": "1990 के बाद औसत आयु में बढ़ोतरी",
       "infant_mortality_rate": "शिशु मृत्यु",
       "doctors_per_1000": "डॉक्टर",
       "state_leader_kerala_imr": "केरल: शिशु मृत्यु",
@@ -370,7 +370,7 @@
     "tourism-heritage": {
       "asi_monuments_count": "संरक्षित स्मारक",
       "unesco_sites_count": "यूनेस्को विश्व धरोहर स्थल",
-      "global_rank_unesco": "विश्व रैंक: यूनेस्को स्थल",
+      "global_rank_unesco": "दुनिया में स्थान: यूनेस्को स्थल",
       "bollywood_films_per_year": "एक साल में प्रमाणित फ़िल्में",
       "scheduled_languages_count": "अनुसूचित भाषाएँ",
       "museums_count": "संग्रहालय",
