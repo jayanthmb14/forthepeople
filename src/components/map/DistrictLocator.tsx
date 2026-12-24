@@ -13,7 +13,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ComposableMap, Geographies, Geography } from "react-simple-maps";
 import { geoStyle } from "@/components/map/mapTheme";
-import { geoToRegistrySlug, stateGeoUrl } from "@/lib/geo/aliases";
+import { geoToRegistrySlug, hasStateMap, stateGeoUrl } from "@/lib/geo/aliases";
 import { fitMercator } from "@/lib/geo/fit";
 
 const WIDTH = 500;
@@ -25,6 +25,7 @@ export default function DistrictLocator({ stateSlug, districtSlug, label }: { st
   const [geo, setGeo] = useState<any>(null);
 
   useEffect(() => {
+    if (!hasStateMap(stateSlug)) return;
     let gone = false;
     fetch(stateGeoUrl(stateSlug))
       .then((r) => (r.ok ? r.json() : null))

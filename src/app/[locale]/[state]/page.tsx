@@ -23,6 +23,7 @@ import { NUMBER_LOCALE } from "@/i18n/languages";
 import { stateRequests, stateSupportersUrl } from "@/lib/page-queries";
 import { sharePreview } from "@/lib/share-preview";
 import { placeNamePair } from "@/i18n/place-name";
+import { hasStateMap } from "@/lib/geo/aliases";
 import StateMapSection from "@/components/map/StateMapSection";
 import { DistrictsToCome, StateSupporters } from "@/components/district/overview/StateParts";
 import s from "@/components/district/overview/overview.module.css";
@@ -95,6 +96,7 @@ async function StatePageContent({ params }: Props) {
 
   const live = stateData.districts.filter((d) => d.active);
   const coming = stateData.districts.filter((d) => !d.active);
+  const hasMap = hasStateMap(stateSlug);
   const totalDistricts = stateData.districts.length;
   const subUnitEn = getStateConfig(stateSlug)?.subDistrictUnitPlural ?? "Taluks";
   const subUnitLabel = tSub.has(subUnitEn) ? tSub(subUnitEn) : subUnitEn;
@@ -126,7 +128,7 @@ async function StatePageContent({ params }: Props) {
         />
 
         {/* In a grid the margins of the header and the section add up. */}
-        <div className={s.pair} style={{ marginTop: -24 }}>
+        <div className={hasMap ? s.pair : undefined} style={hasMap ? { marginTop: -24 } : undefined}>
           <div>
             {live.length > 0 && (
               <Section title={t("sectionLive")}>
@@ -170,11 +172,13 @@ async function StatePageContent({ params }: Props) {
               </Section>
             )}
           </div>
-          <Section title={t("sectionMap")}>
-            <Card padding={0} style={{ overflow: "hidden" }}>
-              <StateMapSection locale={locale} stateSlug={stateSlug} activeDistrictSlugs={live.map((d) => d.slug)} />
-            </Card>
-          </Section>
+          {hasMap && (
+            <Section title={t("sectionMap")}>
+              <Card padding={0} style={{ overflow: "hidden" }}>
+                <StateMapSection locale={locale} stateSlug={stateSlug} activeDistrictSlugs={live.map((d) => d.slug)} />
+              </Card>
+            </Section>
+          )}
         </div>
 
         <StateSupporters stateSlug={stateSlug} />
@@ -183,7 +187,7 @@ async function StatePageContent({ params }: Props) {
           sources={[
             { name: t("srcRegistry") },
             ...(census.size > 0 ? [{ name: t("censusOfIndia"), url: "https://censusindia.gov.in/" }] : []),
-            { name: t("srcMap"), url: "https://github.com/datameet/maps" },
+            ...(hasMap ? [{ name: t("srcMap"), url: "https://github.com/datameet/maps" }] : []),
           ]}
         />
       </ModulePage>

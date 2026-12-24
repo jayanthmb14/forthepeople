@@ -39,7 +39,7 @@ import { INDIA_STATES, getState } from "@/lib/constants/districts";
 import { findStateForPoint, nearestDistrict, pointInPolygon, stateSlugFromName } from "@/lib/geo/locate";
 import type { DistrictCandidate, GeoFeatureCollection } from "@/lib/geo/locate";
 import { buildCandidates } from "@/lib/geo/district-centroids";
-import { geoToRegistrySlug, stateGeoUrl } from "@/lib/geo/aliases";
+import { geoToRegistrySlug, hasStateMap, stateGeoUrl } from "@/lib/geo/aliases";
 
 /** A place the visitor was found in. */
 export interface LocatedDistrict {
@@ -88,6 +88,7 @@ function loadStates(): Promise<GeoFeatureCollection> {
 
 const districtShapes = new Map<string, Promise<GeoFeatureCollection | null>>();
 function loadDistrictShapes(stateSlug: string): Promise<GeoFeatureCollection | null> {
+  if (!hasStateMap(stateSlug)) return Promise.resolve(null);
   let p = districtShapes.get(stateSlug);
   if (!p) {
     p = fetch(stateGeoUrl(stateSlug))

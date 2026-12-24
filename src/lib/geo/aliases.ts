@@ -99,6 +99,17 @@ export const INDIA_STATE_NAME_TO_SLUG: Record<string, string> = {
  */
 export const GEO_VERSION = "2";
 
+/**
+ * States without a district outline file: the 2011 maps have no Ladakh of its
+ * own, and draw Dadra, Daman and Diu as three specks far apart. Their pages
+ * read without a map and must not ask for one (tests/state-maps.test.ts).
+ */
+const WITHOUT_MAP: ReadonlySet<string> = new Set(["ladakh", "dadra-nagar-haveli"]);
+
+export function hasStateMap(stateSlug: string): boolean {
+  return !WITHOUT_MAP.has(stateSlug);
+}
+
 export function stateGeoUrl(stateSlug: string): string {
   return `/geo/${stateSlug}-districts.json?v=${GEO_VERSION}`;
 }
