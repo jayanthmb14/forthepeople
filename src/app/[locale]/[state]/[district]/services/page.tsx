@@ -14,7 +14,7 @@
 "use client";
 
 import { use, useState } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import NoDataCard from "@/components/common/NoDataCard";
