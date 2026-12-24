@@ -4,8 +4,7 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// The end of a daily-needs page (tap water, power, transport, health,
-// schools): related news, then the quiet Share / Compare row. Sources and
+// The end of a topic page: related news, then the quiet Share / Compare row. Sources and
 // the "not an official website" line are NOT here:
 // the district layout adds one verification panel at the bottom of every
 // page, so pages must not repeat them.
@@ -20,6 +19,9 @@ export default function PageEnd({
   state,
   district,
   shareText,
+  onCsv,
+  csvLabel,
+  compare,
 }: {
   /** Kept for callers; the words now come from page_pagekit. */
   ns?: string;
@@ -28,13 +30,16 @@ export default function PageEnd({
   state: string;
   district: string;
   /** One translated sentence for the share sheet. */
-  shareText: string;
+  shareText?: string;
+  onCsv?: () => void;
+  csvLabel?: string;
+  compare?: boolean;
 }) {
   return (
     <>
       <ModuleNews district={district} state={state} locale={locale} module={module} />
-      <div style={{ marginTop: 28 }}>
-        <PageActions locale={locale} district={district} moduleSlug={module} shareText={shareText} />
+      <div style={{ marginTop: 32 }}>
+        <PageActions locale={locale} district={district} moduleSlug={module} shareText={shareText} onCsv={onCsv} csvLabel={csvLabel} compare={compare} />
       </div>
     </>
   );
