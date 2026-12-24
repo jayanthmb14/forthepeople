@@ -50,14 +50,13 @@
   },
   "emptyTitle": "No election results or polling booths yet for this district.",
   "emptyBody": "We add constituency results and booths as the Election Commission of India publishes them.",
-  "simple": "In the {year} results, on average about <b>{pct}</b> of every <b>100</b> voters in {count, plural, one {this constituency} other {these # constituencies}} went out and voted.",
-  "chipsLabel": "Filter results by election type",
-  "all": "All",
+  "simple": "In the {election} election, {pct} of every 100 voters in {count, plural, one {this constituency} other {these # constituencies}} voted.",
+  "chipsLabel": "Choose an election",
   "types": {
     "assembly": "Assembly",
     "loksabha": "Lok Sabha"
   },
-  "results": "Past results",
+  "results": "General election results",
   "turnout": "Turnout",
   "winner": "Winner",
   "withheldBody": "We found mistakes in the election results we had, so we have taken them down. They will come back once every number is checked against the Election Commission of India (results.eci.gov.in).",
@@ -177,5 +176,17 @@
   "runnerUp": "Second",
   "margin": "Won by",
   "votes": "{n} votes",
-  "seatsLine": "Seats won in the {year} {type} election: {list}."
+  "seatsLine": "Seats won: {list}.",
+  "electionName": "{type} {year}",
+  "resultsNote": "These are the winners of the last general elections, not a list of today's members.",
+  "resultsLeaders": "See today's MLAs and MPs",
+  "resultSource": "Source: <link>{label}</link>",
+  "resultSourceRead": "Source: <link>{label}</link>, read on {date}",
+  "covers": "Parts of this district in it",
+  "changed": {
+    "byElection": "By-election, {when}: won by {name} ({party}).",
+    "died": "Seat vacant: {name} died on {when}.",
+    "disqualified": "Seat vacant: {name} was disqualified on {when}."
+  },
+  "changedSource": "Reported by {source}. Checked on {date}."
 }

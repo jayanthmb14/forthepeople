@@ -3,93 +3,122 @@
  * © 2026 Jayanth M B. MIT License.
  */
 
-// Past results on the Elections page. Shown only when /api/data/elections
-// returns results. Today the API WITHHOLDS them (resultsWithheld: true) until
-// every row is re-checked against results.eci.gov.in, so this renders
-// nothing; it is kept ready for when the owner switches results back on.
+// General election results on the Elections page, for districts whose every
+// row was checked against ECI (ELECTION_RESULTS_VERIFIED in
+// src/lib/data-filters.ts; the API sends none for the others).
 //
-// Two sentences (turnout, seats by party), then one row per constituency;
-// a tap opens the votes. Results have no "fetched at" time, so every line
-// names its election year. Party colour is only ever a small dot.
+// One election at a time: a sentence with the turnout and the seats by party,
+// then one row per constituency; a tap opens the votes. A seat that changed
+// later (src/lib/civic/seat-changes.ts) says so in its row, and the page
+// points to Leaders for today's members. Party colour is only a small dot.
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { ElectionResult } from "@/hooks/useRealtimeData";
 import { Chips, Section, useShowAll } from "@/components/district/ui";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { PartyName } from "@/components/district/civic/LeaderDirectory";
 import { Row, Rows } from "@/components/services-2/rows";
-import { seatsByParty, typeKey } from "@/lib/civic/election-results";
+import { electionGroups, resultSource, seatName } from "@/lib/civic/election-results";
+import { SEAT_CHANGES_CHECKED, seatChange, type SeatChange } from "@/lib/civic/seat-changes";
 import { useFormat } from "@/i18n/client";
 
-export function ElectionResults({ results }: { results: ElectionResult[] }) {
+export function ElectionResults({ results, district, leadersHref }: { results: ElectionResult[]; district: string; leadersHref: string }) {
   const t = useTranslations("page_elections");
   const f = useFormat();
-  const [typeFilter, setTypeFilter] = useState("all");
+  const groups = electionGroups(results);
+  const [chosen, setChosen] = useState<string | null>(null);
   const [open, setOpen] = useState<ElectionResult | null>(null);
-  const filtered = typeFilter === "all" ? results : results.filter((r) => typeKey(r.electionType) === typeFilter);
-  const list = useShowAll(filtered);
-  if (results.length === 0) return null;
+  const group = groups.find((g) => g.key === chosen) ?? groups[0];
+  const list = useShowAll(group?.rows ?? []);
+  if (!group) return null;
 
-  const typeLabel = (raw: string) => (t.has(`types.${typeKey(raw)}`) ? t(`types.${typeKey(raw)}`) : raw);
+  const electionName = (g: { key: string; type: string; year: number }) => t("electionName", { type: t.has(`types.${g.key}`) ? t(`types.${g.key}`) : g.type, year: String(g.year) });
   const pctText = (v: number) => f.number(v / 100, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const votes = (party: string | null | undefined, name: string | null | undefined, n: number | null | undefined) =>
     name ? [name, party, n ? t("votes", { n: f.number(n) }) : null].filter(Boolean).join(" · ") : null;
-  const b = (c: React.ReactNode) => <strong>{c}</strong>;
-
-  const typeKeys = Array.from(new Set(results.map((r) => typeKey(r.electionType))));
-  const recentYear = Math.max(...results.map((r) => r.year));
-  const latest = results.filter((r) => r.year === recentYear && r.turnoutPct);
-  const avgTurnout = latest.length > 0 ? latest.reduce((s, r) => s + (r.turnoutPct ?? 0), 0) / latest.length : 0;
-  const seats = seatsByParty(results);
+  const change = (c: SeatChange) =>
+    t(`changed.${c.kind}`, {
+      name: c.name,
+      party: c.party ?? "",
+      when: f.date(c.date, { day: c.date.length > 7 ? "numeric" : undefined, month: "long", year: "numeric" }),
+    });
+  const sources = [...new Set(group.rows.map((r) => r.source))].map(resultSource);
+  const openChange = open && seatChange(district, open);
+  const openSeat = open && seatName(open.constituency);
   const margin = open ? open.margin ?? (open.runnerUpVotes ? open.winnerVotes - open.runnerUpVotes : 0) : 0;
 
   return (
     <Section title={t("results")}>
-      {(latest.length > 0 || seats) && (
-        <p className="ftp-body ftp-prose" style={{ marginBottom: 12 }}>
-          {latest.length > 0 && <>{t.rich("simple", { year: String(recentYear), pct: Math.round(avgTurnout), count: latest.length, b })} </>}
-          {seats && t("seatsLine", { type: typeLabel(seats.type), year: String(seats.year), list: seats.parties.map((p) => `${p.party} ${f.number(p.n)}`).join(", ") })}
-        </p>
-      )}
-      {typeKeys.length > 1 && (
+      <p className="ftp-body ftp-prose" style={{ marginBottom: 12 }}>
+        {t("resultsNote")} <Link href={leadersHref} className="ftp-source">{t("resultsLeaders")}</Link>
+      </p>
+      {groups.length > 1 && (
         <div style={{ marginBottom: 12 }}>
           <Chips
             label={t("chipsLabel")}
-            value={typeFilter}
-            onChange={setTypeFilter}
-            items={["all", ...typeKeys].map((k) => ({
-              value: k,
-              label: k === "all" ? t("all") : typeLabel(results.find((r) => typeKey(r.electionType) === k)?.electionType ?? k),
-              count: k === "all" ? results.length : results.filter((r) => typeKey(r.electionType) === k).length,
-            }))}
+            value={group.key}
+            onChange={setChosen}
+            items={groups.map((g) => ({ value: g.key, label: electionName(g), count: g.rows.length }))}
           />
         </div>
       )}
-      <Rows label={t("results")}>
-        {list.rows.map((r) => (
-          <Row
-            key={r.id}
-            title={r.constituency}
-            sub={`${r.winnerName} · ${typeLabel(r.electionType)}, ${r.year}`}
-            aside={<PartyName party={r.winnerParty} />}
-            onOpen={() => setOpen(r)}
-          />
-        ))}
+      <p className="ftp-body ftp-prose" style={{ marginBottom: 12 }}>
+        {[
+          group.turnout !== null ? t("simple", { pct: Math.round(group.turnout), count: group.rows.length, election: electionName(group) }) : null,
+          group.rows.length > 1 ? t("seatsLine", { list: group.parties.map((p) => `${p.party} ${f.number(p.n)}`).join(", ") }) : null,
+        ].filter(Boolean).join(" ")}
+      </p>
+      <Rows label={electionName(group)}>
+        {list.rows.map((r) => {
+          const c = seatChange(district, r);
+          return (
+            <Row
+              key={r.id}
+              title={seatName(r.constituency).name}
+              sub={
+                <>
+                  {r.winnerName}
+                  {c && <strong style={{ display: "block", color: "var(--ftp-text)" }}>{change(c)}</strong>}
+                </>
+              }
+              aside={<PartyName party={r.winnerParty} />}
+              onOpen={() => setOpen(r)}
+            />
+          );
+        })}
       </Rows>
       {list.button}
-      <DetailSheet open={!!open} onClose={() => setOpen(null)} title={open?.constituency ?? ""} subtitle={open ? `${typeLabel(open.electionType)}, ${open.year}` : undefined}>
+      {sources.map((s) => (
+        <p key={s.label} className="ftp-body" style={{ marginTop: 12, color: "var(--ftp-text-2)" }}>
+          {t.rich(s.read ? "resultSourceRead" : "resultSource", {
+            label: s.label,
+            date: s.read ? f.date(s.read, { day: "numeric", month: "long", year: "numeric" }) : "",
+            link: (c) => (s.href ? <a href={s.href} target="_blank" rel="noopener noreferrer" className="ftp-source">{c}</a> : c),
+          })}
+        </p>
+      ))}
+      <DetailSheet open={!!open} onClose={() => setOpen(null)} title={openSeat?.name ?? ""} subtitle={open ? electionName(group) : undefined}>
         {open && (
-          <DetailList
-            rows={[
-              { label: t("winner"), value: votes(open.winnerParty, open.winnerName, open.winnerVotes) },
-              { label: t("runnerUp"), value: votes(open.runnerUpParty, open.runnerUpName, open.runnerUpVotes) },
-              { label: t("margin"), value: margin > 0 ? t("votes", { n: f.number(margin) }) : null },
-              { label: t("turnout"), value: open.turnoutPct ? pctText(open.turnoutPct) : null },
-              { label: t("next.sources"), value: open.source },
-            ]}
-          />
+          <>
+            {openChange && (
+              <p className="ftp-body" style={{ marginBottom: 12 }}>
+                <strong>{change(openChange)}</strong>{" "}
+                {t("changedSource", { source: openChange.source, date: f.date(SEAT_CHANGES_CHECKED, { day: "numeric", month: "long", year: "numeric" }) })}
+              </p>
+            )}
+            <DetailList
+              rows={[
+                { label: t("covers"), value: openSeat?.covers ?? null },
+                { label: t("winner"), value: votes(open.winnerParty, open.winnerName, open.winnerVotes) },
+                { label: t("runnerUp"), value: votes(open.runnerUpParty, open.runnerUpName, open.runnerUpVotes) },
+                { label: t("margin"), value: margin > 0 ? t("votes", { n: f.number(margin) }) : null },
+                { label: t("turnout"), value: open.turnoutPct ? pctText(open.turnoutPct) : null },
+              ]}
+            />
+          </>
         )}
       </DetailSheet>
     </Section>

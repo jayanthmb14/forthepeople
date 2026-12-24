@@ -22,6 +22,7 @@ import {
   ACTIVE_TRANSPORT,
   BORN_HERE_PERSONALITY,
   lastingBio,
+  ECI_RESULT,
   electionResultsWithheld,
   JJM_DISTRICT_TOTAL,
   LOCAL_INFRA,
@@ -504,22 +505,17 @@ async function fetchModule(module: string, districtSlug: string, stateSlug: stri
     // 16. ELECTIONS
     // ══════════════════════════════════════════════════
     case "elections": {
-      // Results are WITHHELD until checked against ECI (Sept 2026). The
-      // ElectionResult rows were seeded, not taken from ECI: wrong winners
-      // (Mandya 2024 lists Nikhil Kumaraswamy; H.D. Kumaraswamy won), a
-      // Mysuru seat filed under Mandya, round "votes" (520000), placeholder
-      // runners-up ("AIADMK candidate"), rows marked "approximate", and the
-      // same seat twice with different counts — all labelled "ECI". Showing
-      // them would break the no-fabrication rule. Flip ELECTION_RESULTS_WITHHELD
-      // (src/lib/data-filters.ts) to false once the table is re-loaded from
-      // results.eci.gov.in.
+      // Only districts whose every row was re-checked against ECI's
+      // statistical reports send results (ELECTION_RESULTS_VERIFIED in
+      // src/lib/data-filters.ts); the rows seeded in 2026 had wrong winners
+      // and rounded votes.
       const withheld = electionResultsWithheld(districtSlug);
       const [results, booths] = await Promise.all([
         withheld
           ? Promise.resolve([])
           : prisma.electionResult.findMany({
-              where: { districtId: did },
-              orderBy: [{ year: "desc" }, { constituency: "asc" }],
+              where: { districtId: did, ...ECI_RESULT },
+              orderBy: [{ year: "desc" }, { electionType: "asc" }, { constituency: "asc" }],
               take: 100,
             }),
         prisma.pollingBooth.findMany({
@@ -528,7 +524,7 @@ async function fetchModule(module: string, districtSlug: string, stateSlug: stri
           take: 50,
         }),
       ]);
-      return { data: { results, booths, resultsWithheld: withheld }, meta };
+      return { data: { results, booths, resultsWithheld: withheld || results.length === 0 }, meta };
     }
 
     // ══════════════════════════════════════════════════

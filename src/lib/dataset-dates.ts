@@ -27,6 +27,7 @@ import {
   SHOWN_BUDGET_ALLOCATION,
   SHOWN_BUDGET_ENTRY,
   VERIFIED_PANCHAYAT,
+  ECI_RESULT,
   electionResultsWithheld,
   shownCropPrices,
   SHOWN_SCHOOL,
@@ -88,7 +89,7 @@ export async function collectDatasetDates(
     prisma.rtiStat.count({ where: d }),
     prisma.rtiStat.aggregate({ where: d, _max: { year: true } }),
     prisma.leader.aggregate({ where: { ...d, active: true, ...NOT_FROM_NEWS_OPTIONAL }, _count: { _all: true }, _max: { lastVerifiedAt: true } }),
-    prisma.electionResult.aggregate({ where: d, _count: { _all: true }, _max: { year: true } }),
+    prisma.electionResult.aggregate({ where: { ...d, ...ECI_RESULT }, _count: { _all: true }, _max: { year: true } }),
     prisma.gramPanchayat.aggregate({ where: { ...d, ...VERIFIED_PANCHAYAT }, _count: { _all: true }, _max: { updatedAt: true } }),
     // Only the rows the NJDG collector wrote; "· read YYYY-MM-DD" sorts by date.
     prisma.courtStat.aggregate({ where: { ...d, ...NJDG_COURTSTAT }, _count: { _all: true }, _max: { source: true } }),

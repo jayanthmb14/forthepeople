@@ -323,6 +323,8 @@ export interface ElectionResult {
   runnerUpParty?: string | null;
   runnerUpVotes?: number | null;
   turnoutPct?: number | null;
+  votesPolled?: number | null;
+  totalVoters?: number | null;
   margin?: number | null;
   source: string;
 }

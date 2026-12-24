@@ -9,12 +9,12 @@
 //    PageHeader (the answer: the next election with a known date, and how
 //    many have none yet) → every election for these voters, one row each, a
 //    tap opens the dates and sources → how to vote, in four steps, and the
-//    helpline → polling booths, when we hold any → past results, or why they
-//    are not shown → AI insight → news → Share / CSV.
+//    helpline → polling booths, when we hold any → general election results,
+//    or why they are not shown → AI insight → news → Share / CSV.
 //
 //  Data: /api/data/election-events (calendar), src/lib/next-elections.ts (the
-//  checked "due by" list) and /api/data/elections (booths; results are
-//  WITHHELD by the API until re-checked against ECI, and the page says so).
+//  checked "due by" list) and /api/data/elections (booths, and
+//  results of the districts re-checked against ECI; the page says so for others).
 //  Text: "page_elections" namespace. Dates and numbers go through useFormat().
 "use client";
 
@@ -143,7 +143,7 @@ function ElectionsPageInner({ params }: { params: Promise<{ locale: string; stat
         next && undated > 0 ? t("answer.undated", { n: undated }) : null,
       ].filter(Boolean).join(" ");
 
-  // CSV = the calendar on screen (results are withheld; booths have their own sheet).
+  // CSV = the calendar on screen (results and booths have their own sheets).
   const onCsv = () =>
     downloadCSV(
       events.map((e) => ({
@@ -203,7 +203,7 @@ function ElectionsPageInner({ params }: { params: Promise<{ locale: string; stat
         </Section>
       )}
 
-      {/* Results: withheld on purpose until every number is checked against ECI. */}
+      {/* Results: withheld on purpose for a district until every number is checked against ECI. */}
       {isLoading && <LoadingShell rows={2} />}
       {error && <ErrorBlock />}
       {withheld && (
@@ -211,7 +211,7 @@ function ElectionsPageInner({ params }: { params: Promise<{ locale: string; stat
           <p className="ftp-body ftp-prose">{t("withheldBody")}</p>
         </Section>
       )}
-      {!isLoading && !error && !withheld && <ElectionResults results={results} />}
+      {!isLoading && !error && !withheld && <ElectionResults results={results} district={district} leadersHref={`/${locale}/${state}/${district}/leadership`} />}
       {!isLoading && !error && !withheld && results.length === 0 && booths.length === 0 && (
         <div style={{ marginTop: 16 }}>
           <EmptyState title={t("emptyTitle")} body={t("emptyBody")} />

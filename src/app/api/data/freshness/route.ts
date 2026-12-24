@@ -35,6 +35,7 @@ import { readDistrictSnapshot } from "@/scraper/lib/district-snapshot";
 import {
   COLLECTED_BUDGET_SOURCES,
   DATA_GOV_BUDGET_PREFIX,
+  ECI_RESULT_SOURCE_PREFIX,
   GOVERNMENT_URL_PATTERN,
   LOCAL_INFRA_SCOPES,
   NEWS_SOURCE_PREFIX,
@@ -116,8 +117,8 @@ async function queryRow(districtId: string): Promise<FreshnessRow | null> {
       (SELECT count(*) FROM "RtiStat" x WHERE x."districtId" = d.id)::int AS rti_rows,
       (SELECT max(x."lastVerifiedAt") FROM "Leader" x WHERE x."districtId" = d.id AND x.active AND (x.source IS NULL OR x.source NOT LIKE ${NEWS_SOURCE_LIKE})) AS leaders_date,
       (SELECT count(*) FROM "Leader" x WHERE x."districtId" = d.id AND x.active AND (x.source IS NULL OR x.source NOT LIKE ${NEWS_SOURCE_LIKE}))::int AS leaders_rows,
-      (SELECT max(x.year) FROM "ElectionResult" x WHERE x."districtId" = d.id) AS elections_year,
-      (SELECT count(*) FROM "ElectionResult" x WHERE x."districtId" = d.id)::int AS elections_rows,
+      (SELECT max(x.year) FROM "ElectionResult" x WHERE x."districtId" = d.id AND x.source LIKE ${`${ECI_RESULT_SOURCE_PREFIX}%`}) AS elections_year,
+      (SELECT count(*) FROM "ElectionResult" x WHERE x."districtId" = d.id AND x.source LIKE ${`${ECI_RESULT_SOURCE_PREFIX}%`})::int AS elections_rows,
       (SELECT max(COALESCE(e."resultDate", e."pollingDate", e."lastHeld")) FROM "ElectionEvent" e
         WHERE e."isActive" AND e.type IN ('LOK_SABHA', 'STATE_ASSEMBLY')
           AND (e.state IS NULL OR e.state = (SELECT s.slug FROM "State" s WHERE s.id = d."stateId"))

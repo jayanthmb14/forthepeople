@@ -178,21 +178,36 @@ export function districtForDisplay<T extends { villageCount: number | null }>(ro
 // ── Government area (Sept 2026 audit) ───────────────────────────────────
 
 /**
- * Election results are WITHHELD until the ElectionResult table is re-loaded
- * from results.eci.gov.in (the seeded rows had wrong winners and round
- * vote counts). Shared by the elections API, the freshness panel and the
+ * Election results are WITHHELD unless the district is in
+ * ELECTION_RESULTS_VERIFIED (the rows seeded in 2026 had wrong winners and
+ * round vote counts). Shared by the elections API, the freshness panel and the
  * dataset dates, so no screen calls withheld results "on time".
  */
 export const ELECTION_RESULTS_WITHHELD = true;
 
 /**
- * Districts whose every ElectionResult row has been re-checked, seat by seat,
- * against the published results (Mysuru: 11 Assembly 2023 seats + Mysuru-Kodagu
- * and Chamarajanagar 2024, from the IndiaVotes tables that reproduce ECI's
- * results, read 24 Oct 2026). Only these show results; every other district
- * stays withheld until its rows get the same check.
+ * Districts whose every ElectionResult row was checked, seat by seat, against
+ * ECI's statistical reports on 25 Dec 2026: every seat of the last Assembly
+ * and Lok Sabha general elections, and no older rows
+ * (scripts/fix-records-2026-12/elections.json, scripts/fix-records-2026-12.ts).
+ * A new district is added only after the same check.
  */
-export const ELECTION_RESULTS_VERIFIED = new Set<string>(["mysuru"]);
+export const ELECTION_RESULTS_VERIFIED = new Set<string>([
+  "bengaluru-urban",
+  "chennai",
+  "hyderabad",
+  "kolkata",
+  "lucknow",
+  "mandya",
+  "mumbai",
+  "mysuru",
+  "new-delhi",
+  "pune",
+]);
+
+/** The checked rows name ECI's report as their source; seeded rows, on a database the script has not reached yet, stay out. */
+export const ECI_RESULT_SOURCE_PREFIX = "Election Commission of India, Statistical Report";
+export const ECI_RESULT = { source: { startsWith: ECI_RESULT_SOURCE_PREFIX } };
 
 /** True when this district's results must not be shown. */
 export function electionResultsWithheld(districtSlug: string): boolean {
