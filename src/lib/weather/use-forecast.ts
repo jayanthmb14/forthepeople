@@ -4,8 +4,8 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// Client hook for /api/data/forecast (the weather page and the overview's
-// TodayWeatherTile share it, so the forecast is fetched once per visit).
+// Client hook for /api/data/forecast (the weather page and the overview
+// share it, so the forecast is fetched once per visit).
 "use client";
 
 import { useQuery } from "@tanstack/react-query";

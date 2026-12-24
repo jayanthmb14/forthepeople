@@ -1,37 +1,4 @@
 {
-  "hero": {
-    "kicker": "{state} · {n} {units}"
-  },
-  "tiles": {
-    "alerts": "ಈಗಿನ ಎಚ್ಚರಿಕೆಗಳು",
-    "estimate": "ಅಂದಾಜು, ಜನಗಣತಿಯ ಎಣಿಕೆ ಅಲ್ಲ",
-    "estimateFlag": "ಅಂದಾಜು",
-    "census": "ಜನಗಣತಿ {year}",
-    "projects": "ನಿರ್ಮಾಣದಲ್ಲಿರುವ ಯೋಜನೆಗಳು",
-    "projectsSub": "ನಾವು ಗಮನಿಸುವ ಒಟ್ಟು {total} ರಲ್ಲಿ",
-    "budget": "ನೀಡಿದ ಬಜೆಟ್",
-    "oldYear": "ಹಳೆಯ ವರ್ಷ",
-    "about": "ಸುಮಾರು {date}",
-    "inDays": "{n, plural, =0 {ಇಂದು} =1 {# ದಿನದಲ್ಲಿ} other {# ದಿನಗಳಲ್ಲಿ}}",
-    "inMonths": "{n, plural, =1 {# ತಿಂಗಳಲ್ಲಿ} other {# ತಿಂಗಳುಗಳಲ್ಲಿ}}",
-    "inYears": "{n, plural, =1 {ಸುಮಾರು # ವರ್ಷದಲ್ಲಿ} other {ಸುಮಾರು # ವರ್ಷಗಳಲ್ಲಿ}}"
-  },
-  "cards": {
-    "people": {
-      "people": "ಜನರು",
-      "readWrite": "ಪ್ರತಿ 100 ಜನರಲ್ಲಿ {n} ಜನರು ಓದಲು ಬರೆಯಲು ಬಲ್ಲರು",
-      "literacyAria": "ಸಾಕ್ಷರತೆ: {pct}% ಜನರು ಓದಲು ಬರೆಯಲು ಬಲ್ಲರು",
-      "womenPerMen": "ಪ್ರತಿ 1,000 ಪುರುಷರಿಗೆ {n} ಮಹಿಳೆಯರು",
-      "women": "ಮಹಿಳೆಯರು",
-      "men": "ಪುರುಷರು"
-    },
-    "projects": {
-      "building": "{n} ನಿರ್ಮಾಣದಲ್ಲಿವೆ",
-      "delayed": "ಅವುಗಳಲ್ಲಿ {n} ತಡವಾಗಿವೆ",
-      "done": "{n} ಪೂರ್ಣ",
-      "barAria": "{building} ನಿರ್ಮಾಣದಲ್ಲಿವೆ, ಅವುಗಳಲ್ಲಿ {delayed} ತಡವಾಗಿವೆ, {done} ಪೂರ್ಣ"
-    }
-  },
   "verify": {
     "chip": {
       "verified": "ಎರಡು ಬಾರಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ",

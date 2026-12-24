@@ -6,8 +6,8 @@
 // ═══════════════════════════════════════════════════════════
 // Which office a Leader row holds, from its role text — PURE, unit-tested
 // in tests/leader-roles.test.ts. One rule for the glance tile
-// (/api/data/glance) and the overview's "District leaders" card
-// (LeadersSnippet), so the two never disagree.
+// (/api/data/glance) and the overview's "Who to contact" list
+// (src/lib/overview.ts), so the two never disagree.
 //
 // Sept 2026 audit: the card only knew "District Collector …" and "Deputy
 // Commissioner …", so "Collector & District Magistrate, Hyderabad",

@@ -231,19 +231,7 @@
     "voteLink": "Vote for your district"
   },
   "overview": {
-    "today": "Today in {name}",
-    "explore": "Explore {name}",
-    "subUnits": "{units} in {name}",
-    "weather": "Weather",
-    "mandi": "Mandi",
-    "headline": "Headline",
-    "alert": "Alert",
-    "noNews": "No local news from the last 30 days.",
-    "population": "Population",
-    "area": "Area",
-    "literacy": "Literacy",
-    "addedRecentlyBody": "Data feeds are being connected one by one. Each module shows its own date as soon as its first update arrives.",
-    "censusOfIndia": "Census of India"
+    "subUnits": "{units} in {name}"
   },
   "footer2": {
     "note": "The data comes from government portals, research institutions and other reputed sources. Each figure shows its source and date. Check the source before you rely on a figure.",

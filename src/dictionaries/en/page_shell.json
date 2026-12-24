@@ -7,26 +7,6 @@
     "missing": "Not collected yet",
     "missingNote": "We have no data for {district} on these topics yet."
   },
-  "glance": {
-    "collector": "Collector",
-    "dc": "Deputy Commissioner",
-    "dm": "District Magistrate",
-    "mp": "MP",
-    "mps": "MPs",
-    "people": "People",
-    "peopleCensus": "{n} ({dataset})",
-    "projects": "Projects",
-    "budget": "Budget",
-    "lokSabha": "Lok Sabha",
-    "assembly": "Assembly",
-    "localBody": "Local body",
-    "voteDate": "{type}, {date}",
-    "alerts": "{n, plural, one {# warning now} other {# warnings now}}",
-    "lakh": "{n} lakh",
-    "crore": "{n} crore",
-    "fy": "FY {fy}",
-    "loading": "Loading key facts"
-  },
   "notice": {
     "lateDays": "This data is {n, plural, one {# day} other {# days}} old.",
     "lateHours": "This data is {n, plural, one {# hour} other {# hours}} old.",

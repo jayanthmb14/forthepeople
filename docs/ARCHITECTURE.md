@@ -90,10 +90,11 @@ old Docker files are archived in `docs/archive/docker/`.
     with the open group's topics, and "All topics" (a dialog with every topic
     by group and one "Not collected yet" list). Whether a topic has something
     to show is one shared rule, `topicHasContent` in `src/lib/freshness.ts`.
-  - `GlanceRow`: Collector, MPs, people, projects, budget and next election,
-    on the district overview only. Topic pages say the age of their
+  - Overview: one sentence and four figures, then plain lists: news, weather
+    and prices, five people to contact, topics, taluks (`district/overview/`;
+    what each list picks is in `src/lib/overview.ts`). The state, taluk and
+    not-open-yet pages use the same lists. Topic pages say the age of their
     data once, under the title.
-  - Overview: rows and plain lists that link to the topics (`district/overview/`).
   - `StaleNotice` / `StaleDataNotice`: "this data is N days old", from each
     module's expected max age in the registry.
   - `VerifyPanel`: "How we know this" at the end, closed until opened:
@@ -271,7 +272,7 @@ old Docker files are archived in `docs/archive/docker/`.
      time; else the old reading in grey with its age.
    - `src/components/weather/` draws it (`ForecastCards`, `ForecastStrip`,
      `ForecastDaySheet`, `WeatherArt`); the district overview shows today's
-     weather with `src/components/district/TodayWeatherTile.tsx`.
+     weather with `DailyFacts` in `district/overview/OverviewParts.tsx`.
 
 9. **Duplicates** — `src/lib/dedupe/`:
    - `keys.ts`: when two rows are the same thing (canonical names, exam

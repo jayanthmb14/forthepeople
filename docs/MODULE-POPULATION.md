@@ -148,7 +148,7 @@ prisma/
 
 src/app/
   [locale]/[state]/[district]/population/page.tsx   (answer, key figures, lists)
-  [locale]/[state]/[district]/page.tsx              (overview with PopulationSnippet)
+  [locale]/[state]/[district]/page.tsx              (overview: people, in the key figures)
   [locale]/admin/population/page.tsx                (admin audit grid)
   api/data/[module]/route.ts  case "population"     (population history, backward-compatible)
   api/data/population/profile/route.ts              (default: Census 2011 + MPI overlay)
@@ -158,7 +158,6 @@ src/components/
   common/EmptyBlock.tsx                             (compact, chart-level)
   demographics/DemographicDisclaimer.tsx            (legal notes)
   demographics/census-lists.ts                      (which lists a district gets)
-  district/PopulationSnippet.tsx                    (overview card)
   admin/AdminSidebar.tsx                            (nav item added)
 
 src/hooks/

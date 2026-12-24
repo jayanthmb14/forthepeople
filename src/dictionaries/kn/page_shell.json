@@ -7,26 +7,6 @@
     "missing": "ಇನ್ನೂ ಸಂಗ್ರಹಿಸಿಲ್ಲ",
     "missingNote": "ಈ ವಿಷಯಗಳ ಬಗ್ಗೆ {district} ಮಾಹಿತಿ ನಮ್ಮಲ್ಲಿ ಇನ್ನೂ ಇಲ್ಲ."
   },
-  "glance": {
-    "collector": "ಜಿಲ್ಲಾಧಿಕಾರಿ",
-    "dc": "ಜಿಲ್ಲಾಧಿಕಾರಿ",
-    "dm": "ಜಿಲ್ಲಾ ದಂಡಾಧಿಕಾರಿ",
-    "mp": "ಸಂಸದರು",
-    "mps": "ಸಂಸದರು",
-    "people": "ಜನಸಂಖ್ಯೆ",
-    "peopleCensus": "{n} ({dataset})",
-    "projects": "ಯೋಜನೆಗಳು",
-    "budget": "ಬಜೆಟ್",
-    "lokSabha": "ಲೋಕಸಭೆ",
-    "assembly": "ವಿಧಾನಸಭೆ",
-    "localBody": "ಸ್ಥಳೀಯ ಸಂಸ್ಥೆ",
-    "voteDate": "{type}, {date}",
-    "alerts": "{n, plural, =1 {ಈಗ # ಎಚ್ಚರಿಕೆ} other {ಈಗ # ಎಚ್ಚರಿಕೆಗಳು}}",
-    "lakh": "{n} ಲಕ್ಷ",
-    "crore": "{n} ಕೋಟಿ",
-    "fy": "ಆರ್ಥಿಕ ವರ್ಷ {fy}",
-    "loading": "ಮುಖ್ಯ ಮಾಹಿತಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ"
-  },
   "notice": {
     "lateDays": "ಈ ಮಾಹಿತಿ {n, plural, =1 {# ದಿನ} other {# ದಿನಗಳಷ್ಟು}} ಹಳೆಯದು.",
     "lateHours": "ಈ ಮಾಹಿತಿ {n, plural, =1 {# ಗಂಟೆ} other {# ಗಂಟೆಗಳಷ್ಟು}} ಹಳೆಯದು.",

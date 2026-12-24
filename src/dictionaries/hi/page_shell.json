@@ -7,26 +7,6 @@
     "missing": "अभी इकट्ठा नहीं किया",
     "missingNote": "इन विषयों पर {district} का डेटा हमारे पास अभी नहीं है।"
   },
-  "glance": {
-    "collector": "कलेक्टर",
-    "dc": "उपायुक्त",
-    "dm": "जिलाधिकारी",
-    "mp": "सांसद",
-    "mps": "सांसद",
-    "people": "आबादी",
-    "peopleCensus": "{n} ({dataset})",
-    "projects": "परियोजनाएँ",
-    "budget": "बजट",
-    "lokSabha": "लोकसभा",
-    "assembly": "विधानसभा",
-    "localBody": "स्थानीय निकाय",
-    "voteDate": "{type}, {date}",
-    "alerts": "{n, plural, =1 {अभी # चेतावनी} other {अभी # चेतावनियाँ}}",
-    "lakh": "{n} लाख",
-    "crore": "{n} करोड़",
-    "fy": "वित्त वर्ष {fy}",
-    "loading": "मुख्य जानकारी लोड हो रही है"
-  },
   "notice": {
     "lateDays": "यह डेटा {n, plural, =1 {# दिन} other {# दिन}} पुराना है।",
     "lateHours": "यह डेटा {n, plural, =1 {# घंटा} other {# घंटे}} पुराना है।",
