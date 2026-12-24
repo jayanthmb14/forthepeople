@@ -22,20 +22,17 @@ import { useClientNow } from "@/components/district/page-kit";
 import NewsList from "@/components/news/NewsList";
 import { useMoney } from "@/components/money/useMoney";
 import { useWeatherText } from "@/components/weather/useWeatherText";
-import { isFoundingBuilder, placeSupporters } from "@/components/support/placement";
-import { publicName } from "@/components/support/public-name";
-import { useDistrictName, useFormat, useModuleText, usePlaceText } from "@/i18n/client";
+import { useFormat, useModuleText } from "@/i18n/client";
 import { apiQuery } from "@/lib/api-client";
 import { getDistrict } from "@/lib/constants/districts";
 import { getPartyColor } from "@/lib/constants/party-colors";
-import { TIER_CONFIG } from "@/lib/constants/razorpay-plans";
 import { pickNextExam } from "@/lib/next-exam";
-import { NEWS_MAX_DAYS, PRICE_MAX_DAYS, overviewQueries, type OverviewSponsor } from "@/lib/overview";
-import { normalizeSocialLink } from "@/lib/social-link";
+import { NEWS_MAX_DAYS, PRICE_MAX_DAYS, overviewQueries } from "@/lib/overview";
 import { ageInDays } from "@/lib/utils/timeAgo";
 import { kindFromText } from "@/lib/weather/codes";
 import { FORECAST_SOURCES, todayOf, tomorrowOf, wholeDays, type ForecastDay } from "@/lib/weather/forecast";
 import { isPastFiscalYear } from "../shell/fiscal";
+import SupporterLines from "./SupporterLines";
 import s from "./overview.module.css";
 
 interface Place {
@@ -303,54 +300,7 @@ export function WhoToContact({ base, ...place }: Place & { base: string }) {
 
 // ── Supporters ─────────────────────────────────────────────
 
-const NAMES = 5;
-
 export function Supporters({ base, ...place }: Place & { base: string }) {
-  const t = useTranslations("page_support");
-  const f = useFormat();
-  const locale = useLocale();
-  const placeText = usePlaceText();
-  const district = useDistrictName(place.state, place.district);
-  const state = placeText.state(place.state);
   const { data } = useQuery(apiQuery(useOverviewQueries(place).supporters));
-  const rows = placeSupporters(data ?? []);
-  const all = `${base}/contributors`;
-
-  const name = (p: OverviewSponsor) => {
-    const shown = publicName(p.name);
-    const href = shown ? normalizeSocialLink(p.socialLink) : null;
-    return (
-      <>
-        {href ? <a href={href} target="_blank" rel="nofollow sponsored ugc noopener noreferrer" aria-label={t("wallProfile", { name: p.name })}>{shown}</a> : (shown ?? t("supporter"))}
-        {isFoundingBuilder(p) && ` (${t("banner_founder")})`}
-      </>
-    );
-  };
-  const line = (key: "india" | "state" | "district", label: string) => {
-    const { named, anonymous } = rows[key];
-    if (named.length + anonymous === 0) return null;
-    return (
-      <p key={key} className={s.note}>
-        {label}:{" "}
-        {named.slice(0, NAMES).map((p, i) => <span key={p.id}>{i > 0 && ", "}{name(p)}</span>)}
-        {named.length > NAMES && `, ${t("banner_more", { n: f.number(named.length - NAMES) })}`}
-        {anonymous > 0 && ` ${t(named.length > 0 ? "banner_anonAnd" : "banner_anon", { n: anonymous })}`}
-      </p>
-    );
-  };
-  const lines = [line("india", t("banner_india")), line("state", state), line("district", district)];
-  const some = lines.some(Boolean);
-  return (
-    <section className={s.supporters} aria-labelledby="overview-supporters">
-      <h2 id="overview-supporters">{t("banner_title")}</h2>
-      {lines}
-      {data && !some && <p className={s.note}>{t("banner_none", { district })}</p>}
-      <p className={s.links}>
-        {some && <Link href={all} className={s.link}>{t("banner_seeAll")}</Link>}
-        <Link href={`/${locale}/support?tier=district&state=${place.state}&district=${place.district}`} className={s.link}>
-          {t("banner_cta", { district, amount: `₹${f.number(TIER_CONFIG.district.amount)}` })}
-        </Link>
-      </p>
-    </section>
-  );
+  return <SupporterLines supporters={data} stateSlug={place.state} districtSlug={place.district} allHref={`${base}/contributors`} />;
 }

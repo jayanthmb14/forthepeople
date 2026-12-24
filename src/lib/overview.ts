@@ -246,3 +246,17 @@ export function overviewQueries({ state, district, locale, name }: PagePlace & {
     ),
   };
 }
+
+// ── Votes for districts that are not open ──────────────────
+
+export interface DistrictRequest {
+  stateName: string;
+  districtName: string;
+  requestCount: number;
+}
+
+/** Votes by district (its English name in lower case) for one state. */
+export function requestCounts(rows: readonly DistrictRequest[], stateName: string): Map<string, number> {
+  const state = stateName.toLowerCase();
+  return new Map(rows.filter((r) => r.stateName.toLowerCase() === state).map((r) => [r.districtName.toLowerCase(), r.requestCount]));
+}

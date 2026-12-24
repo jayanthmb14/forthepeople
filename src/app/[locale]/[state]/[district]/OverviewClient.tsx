@@ -15,12 +15,12 @@ import { useLocale, useTranslations } from "next-intl";
 import { ModulePage, PageHeader, Section } from "@/components/district/ui";
 import { DailyFacts, KeyFigures, Notices, Supporters, WhatIsNew, WhoToContact } from "@/components/district/overview/OverviewParts";
 import PlaceList, { type ListedPlace } from "@/components/district/overview/PlaceList";
+import { useIntro } from "@/components/district/overview/useIntro";
 import s from "@/components/district/overview/overview.module.css";
 import TopicList from "@/components/district/shell/TopicList";
 import VerifyPanel from "@/components/district/shell/VerifyPanel";
 import DisclaimerLine from "@/components/home/DisclaimerLine";
-import { useDistrictName, useFormat, usePlaceText } from "@/i18n/client";
-import { getStateConfig } from "@/lib/constants/state-config";
+import { usePlaceText } from "@/i18n/client";
 
 interface Props {
   state: string;
@@ -37,30 +37,17 @@ export default function OverviewClient({ state, district, nameLocal, tagline, un
   const t = useTranslations("page_overview.intro");
   const tt = useTranslations("page_shell.topics");
   const to = useTranslations("overview");
-  const tu = useTranslations("subUnits");
-  const to1 = useTranslations("subUnitOne");
-  const f = useFormat();
-  const placeText = usePlaceText();
-  const name = useDistrictName(state, district);
+  const { label } = usePlaceText();
+  const intro = useIntro(state, district, unitCount);
   const base = `/${useLocale()}/${state}/${district}`;
   const place = { state, district };
-  const unitEn = getStateConfig(state, district)?.subDistrictUnitPlural ?? "Taluks";
-  const unitName = tu.has(unitEn) ? tu(unitEn) : unitEn;
-  const oneEn = getStateConfig(state, district)?.subDistrictUnit ?? "Taluk";
-  const unitOne = to1.has(oneEn) ? to1(oneEn) : oneEn;
-  const stateName = placeText.state(state);
 
   return (
     <ModulePage>
       <PageHeader
-        title={name}
+        title={intro.name}
         titleLocal={nameLocal}
-        description={[
-          unitCount
-            ? t("units", { name, state: stateName, n: f.number(unitCount), units: (unitCount === 1 ? unitOne : unitName).toLocaleLowerCase() })
-            : t("place", { name, state: stateName }),
-          tagline && t("known", { tagline: placeText.label(tagline) }),
-        ].filter(Boolean).join(" ")}
+        description={tagline ? `${intro.sentence} ${t("known", { tagline: label(tagline) })}` : intro.sentence}
       >
         <DisclaimerLine />
       </PageHeader>
@@ -75,7 +62,7 @@ export default function OverviewClient({ state, district, nameLocal, tagline, un
         <TopicList id="overview-topics" base={base} stateSlug={state} districtSlug={district} onOverview />
       </Section>
       {units.length > 0 && (
-        <Section title={to("subUnits", { units: unitName, name })}>
+        <Section title={to("subUnits", { units: intro.units, name: intro.name })}>
           <PlaceList places={units} base={base} />
         </Section>
       )}

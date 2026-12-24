@@ -6,6 +6,12 @@
  * taluk and not-live pages. Tokens only.
  */
 
+/* A state's page has no district layout around it: the same width and sides as one. */
+.frame { min-height: 60vh; outline: none; }
+.frame > * { max-width: 1120px; padding: 16px 28px 48px; }
+@media (max-width: 1023px) { .frame > * { padding-inline: 20px; } }
+@media (max-width: 639px) { .frame > * { padding: 16px 16px 32px; } }
+
 /* News on the left, weather and prices on the right of a wide page. */
 .pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 24px; }
 @media (min-width: 1024px) { .pair { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
@@ -75,3 +81,6 @@ span.place { color: var(--ftp-text); }
 .supporters h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--ftp-text); }
 .supporters a:not(.link) { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .links { display: flex; flex-wrap: wrap; gap: 0 24px; }
+
+/* One action and the text beside it. */
+.act { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 12px; }

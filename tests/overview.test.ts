@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { CropPrice, Leader, LocalAlert } from "@/hooks/useRealtimeData";
-import { pickContacts, pickElection, pickPrices, pickWarning } from "@/lib/overview";
+import { pickContacts, pickElection, pickPrices, pickWarning, requestCounts } from "@/lib/overview";
 
 const NOW = Date.parse("2026-12-25T06:00:00Z");
 
@@ -86,5 +86,15 @@ describe("pickPrices", () => {
   it("gives only the date when the newest price is old", () => {
     expect(pickPrices([row("Onion", 1800, "2026-10-24")], NOW)).toMatchObject({ date: "2026-10-24", crops: [] });
     expect(pickPrices([], NOW)).toBeNull();
+  });
+});
+
+describe("requestCounts", () => {
+  it("counts the votes of one state only, whatever the case of the names", () => {
+    const rows = [
+      { stateName: "Karnataka", districtName: "Hassan", requestCount: 4 },
+      { stateName: "Bihar", districtName: "Patna", requestCount: 9 },
+    ];
+    expect([...requestCounts(rows, "karnataka")]).toEqual([["hassan", 4]]);
   });
 });

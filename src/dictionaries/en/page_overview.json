@@ -68,5 +68,18 @@
     "noHead": "We do not have the Collector's name yet.",
     "mps": "{n} MPs have a seat here; see All leaders for yours.",
     "checked": "Names last checked on {date}. Officers are moved often."
+  },
+  "supporters": {
+    "title": "Supported by",
+    "all": "See all",
+    "india": "All India",
+    "founder": "Founding Builder",
+    "none": "No one supports {place} yet.",
+    "support": "Support {place}: {amount} a month",
+    "more": "{n} more",
+    "anon": "{n, plural, one {# person who did not give a name} other {# people who did not give a name}}",
+    "anonAnd": "and {n, plural, one {# person who did not give a name} other {# people who did not give a name}}",
+    "unnamed": "Supporter",
+    "profile": "{name}'s profile"
   }
 }
