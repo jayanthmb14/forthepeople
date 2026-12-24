@@ -158,7 +158,7 @@ async function queryRow(districtId: string): Promise<FreshnessRow | null> {
         AND (x."rawHtmlSnapshot" IS NULL OR x."rawHtmlSnapshot" <> ${TENDER_STUB_MARKER}))::int AS tenders_rows,
       ((SELECT count(*) FROM "LocalIndustry" x WHERE x."districtId" = d.id AND x.active)
         + (SELECT count(*) FROM "SugarFactory" x WHERE x."districtId" = d.id AND x.active))::int AS industries_rows,
-      (SELECT count(*) FROM "Scheme" x WHERE x."districtId" = d.id AND x.active)::int AS schemes_rows,
+      (SELECT count(*) FROM "Scheme" x WHERE x."districtId" = d.id AND x.active AND x.name NOT ILIKE '%NREGA%')::int AS schemes_rows,
       (SELECT max(x."fiscalYear") FROM "HousingScheme" x WHERE x."districtId" = d.id) AS housing_fy,
       (SELECT max(x."updatedAt") FROM "HousingScheme" x WHERE x."districtId" = d.id) AS housing_checked,
       (SELECT count(*) FROM "HousingScheme" x WHERE x."districtId" = d.id)::int AS housing_rows,

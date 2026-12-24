@@ -33,6 +33,7 @@ import {
   SHOWN_BUDGET_ALLOCATION,
   SHOWN_BUDGET_ENTRY,
   SHOWN_CRIME,
+  SHOWN_SCHEME,
   SHOWN_TRAFFIC,
   VERIFIED_PANCHAYAT,
   VERIFIED_SUGAR_SEASON,
@@ -184,7 +185,7 @@ async function fetchModule(module: string, districtSlug: string, stateSlug: stri
           infraProjects: { where: LOCAL_INFRA, select: { name: true, status: true, description: true } },
           _count: {
             select: {
-              schemes: true,
+              schemes: { where: SHOWN_SCHEME },
               policeStations: true,
               schools: true,
             },
@@ -403,7 +404,7 @@ async function fetchModule(module: string, districtSlug: string, stateSlug: stri
       // Bhandar); the page never showed the flag, so retired schemes looked
       // current (Sept 2026 audit).
       const data = await prisma.scheme.findMany({
-        where: { districtId: did, active: true },
+        where: { districtId: did, ...SHOWN_SCHEME },
         orderBy: [{ category: "asc" }, { name: "asc" }],
       });
       return { data, meta };

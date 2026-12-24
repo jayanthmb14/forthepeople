@@ -85,6 +85,13 @@ const NOT_ESTIMATED_CRIME = { NOT: { source: { contains: "estimat", mode: "insen
 export const SHOWN_CRIME = { AND: [NOT_FROM_NEWS, NOT_ESTIMATED_CRIME] };
 
 /**
+ * Scheme rows a page may show or count: running, and not MGNREGA. The
+ * VB-G RAM G Act replaced it on 1 July 2026 with 125 days of work (source
+ * in civic/CitizenParts.tsx); the one stored row still promises 100.
+ */
+export const SHOWN_SCHEME = { active: true, NOT: { name: { contains: "NREGA", mode: "insensitive" as const } } };
+
+/**
  * TrafficCollection rows a page may show: the source is named and is not an
  * estimate ("Estimated from Telangana Traffic Police reports" — Hyderabad).
  * A row with no source cannot be checked, so it is left out too.
