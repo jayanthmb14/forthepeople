@@ -17,6 +17,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getState, shownSubUnits } from "@/lib/constants/districts";
 import { getStateConfig } from "@/lib/constants/state-config";
+import { loadCensusPopulations } from "@/lib/census-2011-db";
 import { prisma } from "@/lib/db";
 import { NUMBER_LOCALE } from "@/i18n/languages";
 import { stateRequests, stateSupportersUrl } from "@/lib/page-queries";
@@ -66,27 +67,10 @@ async function getGoLiveDates(stateSlug: string): Promise<Map<string, Date>> {
   }
 }
 
-/**
- * Census 2011 population per live district, from the sourced
- * DemographicProfile rows. The static registry mixes census counts with
- * later estimates, so it cannot be labelled "Census 2011". Empty map when
- * the database is unreachable.
- */
+/** Census 2011 population per live district: the checked rows the district pages show too. */
 async function getCensusPopulation(stateSlug: string): Promise<Map<string, number>> {
   try {
-    const rows = await prisma.demographicProfile.findMany({
-      where: {
-        dataset: "Census 2011",
-        district: { active: true, state: { slug: stateSlug } },
-        totalPopulation: { not: null },
-      },
-      select: { totalPopulation: true, district: { select: { slug: true } } },
-    });
-    return new Map(
-      rows
-        .filter((r) => r.district && r.totalPopulation)
-        .map((r) => [r.district!.slug, r.totalPopulation as number]),
-    );
+    return await loadCensusPopulations(stateSlug);
   } catch {
     return new Map();
   }
