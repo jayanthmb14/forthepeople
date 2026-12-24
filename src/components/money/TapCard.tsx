@@ -165,11 +165,6 @@ export function HueTag({
   );
 }
 
-/** A wrapping row of HueTags. */
-export function TagRow({ children }: { children: React.ReactNode }) {
-  return <span style={{ display: "flex", flexWrap: "wrap", gap: 6, minWidth: 0 }}>{children}</span>;
-}
-
 /** The big answer at the top of a DetailSheet ("You get ₹6,000"). */
 export function SheetHighlight({
   label,

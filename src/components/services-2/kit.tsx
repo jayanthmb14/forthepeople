@@ -301,8 +301,9 @@ export function PageEnd({
 
 // ─── useNow — the time, refreshed once a minute, shared by every caller ───
 // Kept outside React so render stays pure: the snapshot only changes when
-// the minute timer ticks. On the server (and while hydrating) it is 0,
-// meaning "time not known yet" — callers show nothing time-based then.
+// the minute timer ticks. In the published file (and while the page opens) it
+// is 0, meaning "time not known yet": "open now" must never be stored in a
+// file. For ages counted in days use useClientNow (src/hooks/useClientNow.ts).
 
 let nowValue = 0;
 let nowTimer: ReturnType<typeof setInterval> | null = null;
@@ -331,13 +332,9 @@ function nowSnapshot(): number {
   return nowValue;
 }
 
-function nowServerSnapshot(): number {
-  return 0;
-}
-
-/** Milliseconds since epoch, updated every minute; 0 on the server. */
+/** Milliseconds since epoch, updated every minute. */
 export function useNow(): number {
-  return useSyncExternalStore(subscribeNow, nowSnapshot, nowServerSnapshot);
+  return useSyncExternalStore(subscribeNow, nowSnapshot, () => 0);
 }
 
 // ─── Helpers ───
