@@ -92,7 +92,7 @@ export default function DemographicDisclaimer({
       {panelOpen && (
         <div style={{ paddingBottom: 4, borderTop: "1px solid var(--ftp-border)" }}>
           {locale !== "en" && (
-            <p style={{ margin: "10px 0 2px", fontSize: 12, lineHeight: "18px", color: "var(--ftp-text-2)" }}>{t("englishNote")}</p>
+            <p style={{ margin: "10px 0 2px", fontSize: 13, lineHeight: "18px", color: "var(--ftp-text-2)" }}>{t("englishNote")}</p>
           )}
           {sections.map((key, i) => {
             const open = expanded.has(key);

@@ -29,7 +29,8 @@ Use the tokens; no hex in components.
 | For | Token |
 |---|---|
 | Page, card, quiet fill | `--ftp-bg`, `--ftp-surface`, `--ftp-surface-2` |
-| Thin border, control border | `--ftp-border`, `--ftp-border-strong` |
+| Thin border (cards, lines) | `--ftp-border`, `--ftp-border-strong` |
+| Border of a button, chip or field (3:1) | `--ftp-border-control` |
 | Text, second text | `--ftp-text`, `--ftp-text-2` |
 | Pressable, chart | `--ftp-brand`, `--ftp-brand-deep` (hover) |
 | Status words | `--ftp-live-text`, `--ftp-warn`, `--ftp-danger` |
@@ -61,21 +62,21 @@ All in `src/components/district/`. Older props such as `emoji`, `icon`,
 | Component | File | For |
 |---|---|---|
 | `ModulePage` | `ui.tsx` | width and side space of a topic page |
-| `PageHeader` | `ui.tsx` | title, one sentence, one line with date and source |
+| `PageHeader` | `ui.tsx` | title, `description` (one sentence), one line with date, source and age |
 | `StatStrip`, `StatTile` | `ui.tsx` | up to four key figures; a tile without a figure is not drawn |
 | `Section`, `Card`, `CardGrid` | `ui.tsx` | a titled part; a white box; boxes in columns |
 | `useShowAll`, `ShowAllButton` | `ui.tsx` | first rows of a list, then "Show all N" |
-| `DataTable` | `ui.tsx` | a table, rows as cards on a phone |
+| `DataTable` | `ui.tsx` | a table; on a phone it scrolls sideways in its own box |
 | `Chips`, `ToolbarButton`, `PrimaryButton`, `Toolbar` | `ui.tsx` | filters and buttons; one primary button per view |
 | `Pill`, `SourcePill`, `AsOfText` | `ui.tsx` | a status word; a source link; a date |
 | `EmptyState`, `ErrorBlock`, `LoadingShell` | `ui.tsx` | no data, failed, loading |
-| `Explainer` | `visuals.tsx` | the answer in one or two sentences |
+| `Explainer` | `visuals.tsx` | the answer in one or two sentences; the general `description` of the page is then hidden |
 | `ChartCard` | `visuals.tsx` | the frame of every chart |
 | `Pictogram`, `Gauge`, `WaterTank`, `CountdownBar`, `HowItWorks` | `visuals.tsx` | a share, a per cent, a wait, numbered steps |
 | `ReadingAge`, `PageActions` | `page-kit.tsx` | age of a reading; CSV, Share, Compare |
 | `CalmNote`, `StaleNote`, `ListCard`, `CardButton`, `SearchBox`, `ThenNowBars` | `calm-parts.tsx` | notes, cards that open a sheet, search |
 | `DetailSheet`, `DetailList` | `DetailSheet.tsx` | everything about one item, without leaving the page |
-| `NewsList` | `../news/NewsList.tsx` | every list of headlines |
+| `NewsList` | `../news/NewsList.tsx` | every list of headlines; 8 first, then "Show all N" |
 | `CategoryGlyph`, `GlyphBarList` | `../graphics/` | a line icon per category; a ranked list |
 
 A long list:
@@ -91,8 +92,8 @@ const offices = useShowAll(rows);      // 6 first; pass a second number to chang
 - Every chart sits in `ChartCard`, with `simple` (the takeaway in one
   sentence), `units` and `table`. `table` feeds the "Table view" button and
   the text version for screen readers, so a chart without it is unfinished.
-- `ChartCard` names the drawing by its title and describes it by the
-  takeaway. For a Recharts tree written directly inside it, it also turns off
+- `ChartCard` names each Recharts drawing by its title and describes it by
+  the takeaway. Links and text beside the drawing stay readable. For a Recharts tree written directly inside it, it also turns off
   the entry animation and the extra keyboard stop. A chart in its own
   component must set `isAnimationActive={false}` on the series and
   `accessibilityLayer={false}` on the chart.

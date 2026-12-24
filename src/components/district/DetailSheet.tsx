@@ -81,10 +81,15 @@ export function DetailSheet({
         if (nodes.length === 0) return;
         const first = nodes[0];
         const last = nodes[nodes.length - 1];
-        if (e.shiftKey && (document.activeElement === first || (document.activeElement as HTMLElement | null)?.dataset.sheetTitle !== undefined)) {
+        const active = document.activeElement as HTMLElement | null;
+        if (!panelRef.current.contains(active)) {
+          // A press on plain text dropped the focus on the page behind.
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        } else if (e.shiftKey && (active === first || active?.dataset.sheetTitle !== undefined)) {
           e.preventDefault();
           last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
+        } else if (!e.shiftKey && active === last) {
           e.preventDefault();
           first.focus();
         }
@@ -105,7 +110,7 @@ export function DetailSheet({
     <div className="ftp-sheet-root">
       <div className="ftp-sheet-backdrop" onClick={onClose} aria-hidden />
       <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="ftp-sheet">
-        <header className="ftp-sheet-head">
+        <div className="ftp-sheet-head">
           {media}
           <div style={{ minWidth: 0, flex: 1 }}>
             <h2 id={titleId} data-sheet-title tabIndex={-1} lang={titleLang} className="ftp-sheet-title">
@@ -116,11 +121,12 @@ export function DetailSheet({
           <button type="button" onClick={onClose} className="ftp-sheet-close" aria-label={t("close")}>
             <X size={20} aria-hidden />
           </button>
-        </header>
-        <div className="ftp-sheet-body">
+        </div>
+        {/* A focus stop, so the arrow keys scroll a long sheet that has no links. */}
+        <div className="ftp-sheet-body" role="region" aria-labelledby={titleId} tabIndex={0}>
           <HeadingLevel.Provider value={3}>{children}</HeadingLevel.Provider>
         </div>
-        {footer && <footer className="ftp-sheet-foot">{footer}</footer>}
+        {footer && <div className="ftp-sheet-foot">{footer}</div>}
       </div>
     </div>,
     document.body,

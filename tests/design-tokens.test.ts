@@ -88,6 +88,11 @@ describe("surfaces, edges and motion (v5.7)", () => {
   it("secondary text stays AA on the darker ground", () => {
     expect(contrast("#4A5A70", tokenValue("--ftp-bg")!)).toBeGreaterThanOrEqual(4.5);
   });
+  it("the edge of a button, chip or field is 3:1 on every surface (WCAG 1.4.11)", () => {
+    for (const bg of ["--ftp-bg", "--ftp-surface", "--ftp-surface-2"]) {
+      expect(contrast(tokenValue("--ftp-border-control")!, tokenValue(bg)!)).toBeGreaterThanOrEqual(3);
+    }
+  });
   it("motion tokens are quick: hovers ≤ 160 ms, entrances and sheets ≤ 180 ms", () => {
     const ms = (n: string) => parseInt(tokenValue(n) ?? "9999", 10);
     expect(ms("--ftp-dur-fast")).toBeLessThanOrEqual(120);

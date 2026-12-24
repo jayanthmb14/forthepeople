@@ -32,15 +32,17 @@ function Track({ ratio, label }: { ratio: number; label: string }) {
   const t = useTranslations("page_population");
   const f = useFormat();
   const pct = toPct(ratio);
-  // Scale labels sit exactly under their marks (absolute positions).
+  // Scale labels sit exactly under their marks (absolute positions). Only
+  // three, so they do not touch at 320 px; the chart's units line gives the
+  // whole scale.
   const scaleLabels = [
     { v: MIN, text: f.number(MIN) },
-    ...MARKS.map((m) => ({ v: m, text: m === 1000 ? t("equalMark", { v: f.number(m) }) : f.number(m) })),
-    { v: MAX, text: f.number(MAX) },
+    { v: 900, text: f.number(900) },
+    { v: 1000, text: t("equalMark", { v: f.number(1000) }) },
   ];
   return (
     <div style={{ margin: "12px 0 20px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, flexWrap: "wrap", fontSize: 12, color: "var(--ftp-text-2)", marginBottom: 8 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, flexWrap: "wrap", fontSize: 13, color: "var(--ftp-text-2)", marginBottom: 8 }}>
         <span style={{ fontWeight: 600, color: "var(--ftp-text)" }}>{label}</span>
         <span>
           <span className="ftp-bignum" style={{ fontSize: 22, color: "var(--hue-deep)" }}>{f.number(ratio)}</span> {t("perThousand")}
@@ -87,9 +89,9 @@ function Track({ ratio, label }: { ratio: number; label: string }) {
             style={{
               position: "absolute",
               left: `${toPct(s.v)}%`,
-              // First label hugs the left edge, last hugs the right, the rest centre on the mark.
-              transform: i === 0 ? "none" : i === scaleLabels.length - 1 ? "translateX(-100%)" : "translateX(-50%)",
-              fontSize: 10,
+              // The first label hugs the left edge, the others centre on their mark.
+              transform: i === 0 ? "none" : "translateX(-50%)",
+              fontSize: 13,
               fontWeight: 400,
               color: "var(--ftp-text-2)",
               whiteSpace: "nowrap",

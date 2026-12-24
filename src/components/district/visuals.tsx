@@ -29,7 +29,7 @@ export function Explainer({ children, title }: { children: React.ReactNode; emoj
   const tk = useTranslations("kit");
   const heading = title && title !== "In simple words" && title !== tk("inSimpleWords") ? title : null;
   return (
-    <div style={{ margin: "0 0 24px", maxWidth: "72ch" }}>
+    <div className="ftp-answer" style={{ margin: "0 0 24px", maxWidth: "72ch" }}>
       {heading && <p className="ftp-title">{heading}</p>}
       <p style={{ margin: 0, fontSize: "var(--ftp-fs-16)", lineHeight: "24px", color: "var(--ftp-text)" }}>{children}</p>
     </div>
@@ -163,9 +163,10 @@ function ChartTable({ caption, rows }: { caption: string; rows: ChartRow[] }) {
 /**
  * ChartCard — the frame of every chart.
  *
- * Screen readers get the title as a heading, the drawing as one image named
- * by the title and described by the takeaway, and the rows of `table` as a
- * real table after it. The drawing is not a keyboard stop. The heading is an
+ * Screen readers get the title as a heading, each Recharts drawing as one
+ * image named by the title and described by the takeaway, and the rows of
+ * `table` as a real table after it. Text and links beside the drawing stay
+ * readable. The drawing is not a keyboard stop. The heading is an
  * h3 inside a Section and an h2 elsewhere, so no level is skipped.
  *
  * @prop units   What the numbers are ("Lakh rupees").
@@ -200,11 +201,30 @@ export function ChartCard({
   const id = React.useId();
   const Heading = React.useContext(HeadingLevel) === 3 ? "h3" : "h2";
   const [asTable, setAsTable] = React.useState(false);
-  // Lists drawn as HTML already read well; only a real drawing becomes an image.
+  // Lists drawn as HTML already read well; only the drawing itself becomes an
+  // image, not what stands beside it (a source link would be lost). The page
+  // or a part of it draws the chart, some of them later, so it is found in the DOM.
   const [isDrawing, setIsDrawing] = React.useState(false);
-  const frame = React.useCallback((el: HTMLDivElement | null) => {
-    if (el) setIsDrawing(el.querySelector(".recharts-responsive-container, .recharts-wrapper") !== null);
-  }, []);
+  const described = Boolean(simple);
+  const frame = React.useCallback(
+    (el: HTMLDivElement | null) => {
+      if (!el) return;
+      const name = () => {
+        const drawings = el.querySelectorAll(".recharts-responsive-container");
+        drawings.forEach((d) => {
+          d.setAttribute("role", "img");
+          d.setAttribute("aria-labelledby", `${id}t`);
+          if (described) d.setAttribute("aria-describedby", `${id}s`);
+        });
+        setIsDrawing(drawings.length > 0);
+      };
+      name();
+      const late = new MutationObserver(name);
+      late.observe(el, { childList: true, subtree: true });
+      return () => late.disconnect();
+    },
+    [id, described],
+  );
   const rows = Array.isArray(table) ? (table as ChartRow[]) : null;
   const hasTable = rows ? rows.length > 0 : Boolean(table);
   return (
@@ -236,14 +256,7 @@ export function ChartCard({
           rows ? <ChartTable caption={title} rows={rows} /> : (table as React.ReactNode)
         ) : (
           <>
-            <div
-              ref={frame}
-              role={isDrawing ? "img" : undefined}
-              aria-labelledby={isDrawing ? `${id}t` : undefined}
-              aria-describedby={isDrawing && simple ? `${id}s` : undefined}
-            >
-              {calmChart(children)}
-            </div>
+            <div ref={frame}>{calmChart(children)}</div>
             {isDrawing && rows && readsAsText(rows.length) && (
               <div className="sr-only">
                 <ChartTable caption={title} rows={rows} />

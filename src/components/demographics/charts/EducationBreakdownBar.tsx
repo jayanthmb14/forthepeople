@@ -67,7 +67,7 @@ export default function EducationBreakdownBar({ education }: Props) {
           <XAxis type="number" domain={[0, 100]} tick={AXIS_TICK} axisLine={AXIS_LINE} tickLine={AXIS_LINE} tickFormatter={(v) => pct(v, 0)} />
           <YAxis type="category" dataKey="name" hide />
           <Tooltip {...TOOLTIP_PROPS} formatter={(v) => (typeof v === "number" ? pct(v) : "—")} />
-          <Legend wrapperStyle={{ ...LEGEND_STYLE, fontSize: 11 }} />
+          <Legend wrapperStyle={{ ...LEGEND_STYLE, fontSize: 13 }} />
           {LEVELS.map((l, i) => (
             <Bar isAnimationActive={false}
               key={l.key}

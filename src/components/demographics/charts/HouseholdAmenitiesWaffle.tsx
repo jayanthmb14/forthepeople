@@ -73,7 +73,7 @@ function Waffle({ pct, icon: Icon, label }: { pct: number; icon: LucideIcon; lab
       <div className="ftp-bignum" style={{ marginTop: 8, fontSize: 20, lineHeight: "26px", color: "var(--hue-deep)" }}>
         {pctText}
       </div>
-      <div style={{ fontSize: 12, lineHeight: "16px", color: "var(--ftp-text-2)" }}>{label}</div>
+      <div style={{ fontSize: 13, lineHeight: "16px", color: "var(--ftp-text-2)" }}>{label}</div>
     </div>
   );
 }

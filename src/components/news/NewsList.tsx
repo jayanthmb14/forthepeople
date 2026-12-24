@@ -10,13 +10,18 @@
 //
 // A row opens a detail sheet (`onOpen`, with the original story on its own
 // button beside it) or is one link (`href`): other sites open in a new tab,
-// `internal` links stay here. No hooks, so server pages can use it; callers
-// pass translated text.
+// `internal` links stay here. A long list shows its first rows, then "Show
+// all N". Callers pass translated text.
+"use client";
 
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
+import { useShowAll } from "@/components/district/ui";
 import s from "./NewsList.module.css";
+
+/** Headlines shown before "Show all N". */
+const FIRST_HEADLINES = 8;
 
 export interface NewsRowItem {
   id: string;
@@ -55,12 +60,16 @@ export default function NewsList({
   /** Accessible name of the list. */
   label?: string;
 }) {
+  const list = useShowAll(items, FIRST_HEADLINES);
   return (
-    <ul className={`${s.list}${flush ? ` ${s.flush}` : ""}`} aria-label={label}>
-      {items.map((n) => (
-        <NewsRow key={n.id} n={n} newTabLabel={newTabLabel} openOriginalLabel={openOriginalLabel} />
-      ))}
-    </ul>
+    <>
+      <ul className={`${s.list}${flush ? ` ${s.flush}` : ""}`} aria-label={label}>
+        {list.rows.map((n) => (
+          <NewsRow key={n.id} n={n} newTabLabel={newTabLabel} openOriginalLabel={openOriginalLabel} />
+        ))}
+      </ul>
+      {list.button}
+    </>
   );
 }
 
@@ -100,7 +109,7 @@ function NewsRow({ n, newTabLabel, openOriginalLabel }: { n: NewsRowItem; newTab
   if (n.onOpen) {
     return (
       <li className={s.row}>
-        <button type="button" className={s.main} onClick={n.onOpen}>
+        <button type="button" className={s.main} onClick={n.onOpen} aria-haspopup="dialog">
           <RowBody n={n} externalIcon={false} />
         </button>
         {n.href && (

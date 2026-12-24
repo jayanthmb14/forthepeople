@@ -15,7 +15,7 @@ district and India pages, and in every footer.
 | Device | Width | Side space | Key figures | Cards |
 |---|---|---|---|---|
 | Phone | under 640 px | 16 px | 2 per row | 1 per row |
-| Tablet | 640–1023 px | 20 px | 2 per row | 2 per row |
+| Tablet | 640–1023 px | 16 px, 24 px from 768 px | 2 per row | 2 per row |
 | Laptop, PC | 1024 px and up | centred, 1120 px | 4 per row | 3 per row, charts 2 |
 
 ## A topic page, in this order
@@ -37,8 +37,8 @@ official source. Nothing else.
 - Wrap the page in `<ModulePage>`. Use `className="ftp-grid"` for cards and
   change the smallest width with `--ftp-grid-min`; never a fixed number of
   columns on a phone.
-- On a phone a table becomes cards or a two-column list. Only the "Table
-  view" of a chart may scroll sideways.
+- On a phone show a wide table as cards or a two-column list. `DataTable`
+  does not do this: it scrolls sideways in its own box.
 - Nothing scrolls sideways at 320 px. Touch targets are at least 44 px.
 - A jump link must not land under the two bars: give the target
   `data-section` or an `id` on `<Section>`.

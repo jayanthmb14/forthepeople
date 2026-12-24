@@ -73,7 +73,7 @@ export default function LiteracyDumbbell({
 
   return (
     <div>
-      <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap", margin: "4px 0 8px", fontSize: 12, color: "var(--ftp-text-2)" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap", margin: "4px 0 8px", fontSize: 13, color: "var(--ftp-text-2)" }}>
         <Key color={SEX_COLORS.male} label={t("male")} value={pct(literacyMale)} />
         <Key color={SEX_COLORS.female} label={t("female")} value={pct(literacyFemale)} />
       </div>
@@ -105,7 +105,7 @@ export default function LiteracyDumbbell({
           {dot(literacyMale, SEX_COLORS.male, t("male"))}
           {dot(literacyFemale, SEX_COLORS.female, t("female"))}
         </div>
-        <div className="ftp-num" style={{ fontSize: 12, color: "var(--hue-deep)", textAlign: "right", whiteSpace: "nowrap" }}>
+        <div className="ftp-num" style={{ fontSize: 13, color: "var(--hue-deep)", textAlign: "right", whiteSpace: "nowrap" }}>
           {t("gap", { gap: f.number(literacyMale - literacyFemale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })}
         </div>
       </div>

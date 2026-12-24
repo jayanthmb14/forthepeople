@@ -54,7 +54,7 @@ export default function DataSourceCard({
         borderTop: "1px solid var(--ftp-border)",
         paddingTop: 10,
         marginTop: 12,
-        fontSize: 11,
+        fontSize: 13,
         lineHeight: "16px",
         color: "var(--ftp-text-2)",
         display: "flex",

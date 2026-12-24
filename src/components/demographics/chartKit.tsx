@@ -26,7 +26,7 @@
 import type React from "react";
 import { CHART_AXIS, chartTooltipStyle } from "@/components/district/visuals";
 
-/** Axis tick labels: 11 px sans with tabular figures, secondary text colour. */
+/** Axis tick labels: 13 px sans with tabular figures, secondary text colour. */
 export const AXIS_TICK = { ...CHART_AXIS, fontVariantNumeric: "tabular-nums" };
 
 /** Category-axis labels (words, not numbers). */
@@ -38,14 +38,14 @@ export const AXIS_LINE = { stroke: "var(--ftp-border)" };
 /** Tooltip box: the kit tooltip (hue-tinted border, soft shadow). */
 export const TOOLTIP_PROPS = {
   contentStyle: chartTooltipStyle,
-  labelStyle: { color: "var(--ftp-text-2)", fontSize: 11 } as React.CSSProperties,
+  labelStyle: { color: "var(--ftp-text-2)", fontSize: 13 } as React.CSSProperties,
   itemStyle: { color: "var(--ftp-text)", fontFamily: "var(--ftp-font-sans)", fontVariantNumeric: "tabular-nums" } as React.CSSProperties,
   cursor: { fill: "var(--hue-tint)" },
 };
 
 /** Legend text under a chart. */
 export const LEGEND_STYLE: React.CSSProperties = {
-  fontSize: 12,
+  fontSize: 13,
   color: "var(--ftp-text-2)",
 };
 
@@ -69,9 +69,9 @@ export function ChartEmpty({ message }: { message: string }) {
   );
 }
 
-/** Small caption line under a chart (12 px, text-2). */
+/** Small caption line under a chart (13 px, text-2). */
 export function ChartNote({ children }: { children: React.ReactNode }) {
   return (
-    <p style={{ fontSize: 12, lineHeight: "17px", color: "var(--ftp-text-2)", margin: "8px 0 0" }}>{children}</p>
+    <p style={{ fontSize: 13, lineHeight: "17px", color: "var(--ftp-text-2)", margin: "8px 0 0" }}>{children}</p>
   );
 }

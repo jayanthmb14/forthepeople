@@ -371,7 +371,9 @@ export function StaleNotice({
  *
  * @prop title       Page title (the one h1).
  * @prop titleLocal  Name in the local script, from the dictionary.
- * @prop description The answer, or what the page is about, in one sentence.
+ * @prop description The answer in one sentence. While a page still passes its
+ *                   general description, it gives way to the page's Explainer
+ *                   (`.ftp-answer`), so the title is followed by one text.
  * @prop freshness   { asOf, maxAgeDays? }. Older than `maxAgeDays`: the line
  *                   says in words how old it is. `asOf: null`: it says that
  *                   the source gives no date. `undefined`: still loading.
@@ -393,7 +395,7 @@ export function PageHeader({
   icon?: LucideIcon;
   title: string;
   titleLocal?: string;
-  description?: string;
+  description?: React.ReactNode;
   backHref?: string;
   backLabel?: string;
   freshness?: { asOf?: string | Date | null; status?: FreshnessStatus; thresholdHours?: number; maxAgeDays?: number };
@@ -424,7 +426,7 @@ export function PageHeader({
   const stale = old || unknownDate;
 
   return (
-    <header className="ftp-page-header">
+    <header className="ftp-page-header" data-topic={ownPage ? "" : undefined}>
       {showBack && backHref && (
         <Link href={backHref} className="ftp-page-back">
           <ArrowLeft size={16} aria-hidden />
@@ -442,15 +444,14 @@ export function PageHeader({
       </h1>
       {shownDesc && <p className="ftp-page-desc">{shownDesc}</p>}
       {stale && <StaleNotice asOf={asOf} unknown={unknownDate} className="ftp-page-stale" />}
-      {/* The age is said once: by the page, or else by its freshness record. */}
-      {ownPage && !stale && <StaleDataNotice />}
-      {((asOf && !old) || source) && (
-        <div className="ftp-page-meta">
-          {asOf && !old && <FreshnessPill asOf={asOf} status={freshness?.status} thresholdHours={freshness?.thresholdHours} />}
-          {asOf && !old && source && <span aria-hidden>·</span>}
-          {source && <SourcePill label={source.label} href={source.href} />}
-        </div>
-      )}
+      {/* One line: date, source and, when the data is old, its age. The age is
+          said once: by the page, or else by its freshness record. */}
+      <div className="ftp-page-meta">
+        {asOf && !old && <FreshnessPill asOf={asOf} status={freshness?.status} thresholdHours={freshness?.thresholdHours} />}
+        {asOf && !old && source && <span aria-hidden> · </span>}
+        {source && <SourcePill label={source.label} href={source.href} />}
+        {ownPage && !stale && <StaleDataNotice />}
+      </div>
       {(actions || children) && (
         <div className="ftp-page-actions">
           {actions}
@@ -505,8 +506,8 @@ export function StatTile({
     <div className="ftp-card" style={{ padding: "12px 16px", minWidth: 0 }}>
       <p className="ftp-label">{label}</p>
       <p style={{ margin: "2px 0 0", display: "flex", alignItems: "baseline", gap: "0 6px", flexWrap: "wrap" }}>
-        <span className="ftp-stat-value">{value}</span>
-        {unit && <span className="ftp-body" style={{ color: "var(--ftp-text-2)" }}>{unit}</span>}
+        <span className="ftp-stat-value">{value}{unit === "%" && "%"}</span>
+        {unit && unit !== "%" && <span className="ftp-body" style={{ color: "var(--ftp-text-2)" }}>{unit}</span>}
       </p>
       {(sub || TrendIcon) && (
         <p className="ftp-label" style={{ marginTop: 2, fontWeight: 400, display: "flex", alignItems: "flex-start", gap: 4 }}>
@@ -655,9 +656,15 @@ export function CardGrid({ children, cols = "repeat(auto-fill, minmax(min(200px,
 export function ShowAllButton({ expanded, total, onToggle }: { expanded: boolean; total: number; onToggle: () => void }) {
   const t = useTranslations("page_kit");
   const f = useFormat();
+  const row = React.useRef<HTMLDivElement>(null);
+  const toggle = () => {
+    onToggle();
+    // Closing a long list pulls the page up: keep the button, and the focus, in view.
+    if (expanded) requestAnimationFrame(() => row.current?.scrollIntoView({ block: "nearest" }));
+  };
   return (
-    <div style={{ marginTop: 12 }}>
-      <ToolbarButton onClick={onToggle} expanded={expanded}>
+    <div ref={row} style={{ marginTop: 12 }}>
+      <ToolbarButton onClick={toggle} expanded={expanded}>
         {expanded ? t("showLess") : t("showAll", { n: f.number(total) })}
       </ToolbarButton>
     </div>
@@ -895,7 +902,7 @@ export function Chips({
               gap: 6,
               padding: "4px 12px",
               borderRadius: "var(--ftp-radius-pill)",
-              border: `1px solid ${active ? "var(--ftp-brand)" : "var(--ftp-border-strong)"}`,
+              border: `1px solid ${active ? "var(--ftp-brand)" : "var(--ftp-border-control)"}`,
               boxShadow: active ? "inset 0 0 0 1px var(--ftp-brand)" : undefined,
               background: "var(--ftp-surface)",
               color: active ? "var(--ftp-brand-deep)" : "var(--ftp-text)",
@@ -1013,7 +1020,7 @@ export function ToolbarButton({
     <KitButton
       {...rest}
       className="ftp-btn ftp-btn-secondary"
-      style={{ ...BUTTON, padding: "6px 12px", border: "1px solid var(--ftp-border-strong)", background: "var(--ftp-surface)", color: "var(--ftp-text)", fontWeight: 500, ...(rest.pressed ? { borderColor: "var(--ftp-brand)", color: "var(--ftp-brand-deep)" } : {}) }}
+      style={{ ...BUTTON, padding: "6px 12px", fontWeight: 500 }}
     >
       {Icon && <Icon size={16} aria-hidden style={{ flexShrink: 0 }} />}
       {children}
