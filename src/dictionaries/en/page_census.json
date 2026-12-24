@@ -1,0 +1,8 @@
+{
+  "india": "India",
+  "peer": "{place} ({value})",
+  "above": "above {list}",
+  "below": "below {list}",
+  "same": "same as {list}",
+  "source": "State and India figures: Census 2011, as printed by the Reserve Bank of India"
+}

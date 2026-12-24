@@ -29,7 +29,9 @@ import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import ModuleNews from "@/components/district/ModuleNews";
 import DemographicDisclaimer from "@/components/demographics/DemographicDisclaimer";
 import { censusLists, missingLists, type CensusList } from "@/components/demographics/census-lists";
+import { useCensusCompare } from "@/components/demographics/useCensusCompare";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
+import { CENSUS_COMPARE_SOURCE, type CensusMeasure } from "@/lib/census-compare";
 
 /** A history row counts as a Census figure only when its source says so. */
 const CENSUS_SOURCE = /^census of india/i;
@@ -43,6 +45,8 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
   const { locale, state, district } = use(params);
   const t = useTranslations("page_population");
   const tNo = useTranslations("noData");
+  const tc = useTranslations("page_census");
+  const compare = useCensusCompare(state);
   const f = useFormat();
   const districtName = useDistrictName(state, district);
   const profileQ = usePopulationProfile(district, state);
@@ -72,6 +76,10 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
       ? t("answerTwo", { name: districtName, pop: f.number(headline.value), year, first: String(before.year), from: f.number(before.value) })
       : t("answerPop", { name: districtName, pop: f.number(headline.value), year })
     : undefined;
+
+  /** "Aged 7 and over, below Karnataka (75.4%) and India (73.0%)": only a Census 2011 figure is compared. */
+  const versus = (measure: CensusMeasure, value: number | null | undefined, unit: string) =>
+    [unit, profile?.dataset === "Census 2011" ? compare(measure, value) : null].filter(Boolean).join(", ");
 
   const facts = [
     { label: t("menCount"), value: count(profile?.malePopulation) },
@@ -128,8 +136,8 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
         <>
           {profile && (
             <StatStrip>
-              <StatTile label={t("statLiteracy")} value={profile.literacyTotal ? f.number(profile.literacyTotal, oneDigit) : ""} unit="%" sub={t("statLiteracySub")} />
-              <StatTile label={t("statSexRatio")} value={count(profile.sexRatio) ?? ""} sub={t("statSexRatioSub")} />
+              <StatTile label={t("statLiteracy")} value={profile.literacyTotal ? f.number(profile.literacyTotal, oneDigit) : ""} unit="%" sub={versus("literacy", profile.literacyTotal, t("statLiteracySub"))} />
+              <StatTile label={t("statSexRatio")} value={count(profile.sexRatio) ?? ""} sub={versus("sexRatio", profile.sexRatio, t("statSexRatioSub"))} />
               <StatTile label={t("statUrban")} value={profile.urbanPct ? f.number(profile.urbanPct, { maximumFractionDigits: 1 }) : ""} unit="%" sub={t("statUrbanSub")} />
               <StatTile label={t("statDensity")} value={count(profile.density) ?? ""} sub={[t("statDensitySub"), areaAlone && profile.areaSqKm ? t("areaValue", { v: f.number(profile.areaSqKm) }) : null].filter(Boolean).join(" · ")} />
             </StatStrip>
@@ -192,6 +200,7 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
           <DemographicDisclaimer
             source={
               profile && (
+                <>
                 <p>
                   <SourcePill label={profile.sourceName} href={profile.sourceUrl ?? undefined} />
                   {profile.sourceLicense && <> · {t("source.licence", { licence: profile.sourceLicense })}</>}
@@ -199,6 +208,14 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
                   {t("source.retrieved", { date: f.date(profile.retrievedAt, { day: "numeric", month: "short", year: "numeric" }) })}
                   {profile.boundaryVintage === "Census_2011" && <> · {t("source.borders")}</>}
                 </p>
+                {profile.dataset === "Census 2011" && (
+                  <p>
+                    {tc("source")}: <SourcePill label={t("statLiteracy")} href={CENSUS_COMPARE_SOURCE.literacy} />
+                    {" · "}
+                    <SourcePill label={t("statSexRatio")} href={CENSUS_COMPARE_SOURCE.sexRatio} />
+                  </p>
+                )}
+                </>
               )
             }
           />

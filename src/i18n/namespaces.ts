@@ -3,6 +3,7 @@
 export const PAGE_NAMESPACES: readonly string[] = [
   "page_about",
   "page_alerts",
+  "page_census",
   "page_citizen-corner",
   "page_compare",
   "page_contribute",

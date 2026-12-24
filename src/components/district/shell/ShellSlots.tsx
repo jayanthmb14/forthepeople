@@ -5,7 +5,8 @@
 
 // ShellBottom — what the district layout puts under every page of a
 // district, always in this order: Share, "See also", "How we know this"
-// (#verify). A topic page has Share in its own last row (PageActions).
+// (#verify). A topic page has Share in its own last row (PageActions), and
+// the overview at the top.
 "use client";
 
 import { usePathname } from "next/navigation";
@@ -18,7 +19,7 @@ export function ShellBottom({ base, stateSlug, districtSlug }: { base: string; s
   const { kind } = districtRoute(usePathname());
   return (
     <div className="ftp-dshell-end">
-      {kind !== "module" && (
+      {kind === "taluk" && (
         <div className="ftp-dshell-share">
           <ShareButton />
         </div>

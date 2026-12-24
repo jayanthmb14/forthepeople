@@ -19,6 +19,8 @@ import { useQuery } from "@tanstack/react-query";
 import { TriangleAlert, Vote } from "lucide-react";
 import { Section, StatStrip, StatTile } from "@/components/district/ui";
 import { useClientNow } from "@/components/district/page-kit";
+import ShareButton from "@/components/district/ShareButton";
+import { useCensusCompare } from "@/components/demographics/useCensusCompare";
 import NewsList from "@/components/news/NewsList";
 import { useMoney } from "@/components/money/useMoney";
 import { useWeatherText } from "@/components/weather/useWeatherText";
@@ -46,6 +48,19 @@ function useOverviewQueries({ state, district }: Place) {
 
 const DAY = { day: "numeric", month: "short", year: "numeric" } as const;
 
+/** "18.1 lakh", and "Census 2011" (stored in English) in the reader's language. */
+function useCensusText() {
+  const t = useTranslations("page_overview.figures");
+  const f = useFormat();
+  return {
+    short: (n: number) => (n >= 1e7 ? t("crore", { n: f.number(n / 1e7, { maximumFractionDigits: 2 }) }) : t("lakh", { n: f.number(n / 1e5, { maximumFractionDigits: 1 }) })),
+    census: (name: string) => {
+      const year = /^census\D*(\d{4})$/i.exec(name.trim())?.[1];
+      return year ? t("census", { year }) : name;
+    },
+  };
+}
+
 // ── Key figures ────────────────────────────────────────────
 
 export function KeyFigures(place: Place) {
@@ -56,17 +71,12 @@ export function KeyFigures(place: Place) {
   const { data } = useQuery(apiQuery(q.glance));
   const { data: literacy } = useQuery(apiQuery(q.literacy));
   const now = useClientNow();
+  const compare = useCensusCompare(place.state);
+  const { short, census } = useCensusText();
   if (!data) return null;
-
-  // "Census 2011" is stored in English.
-  const census = (name: string) => {
-    const year = /^census\D*(\d{4})$/i.exec(name.trim())?.[1];
-    return year ? t("census", { year }) : name;
-  };
   const { population, budget, projects, election } = data;
-  const people = population && (population.value >= 1e7
-    ? t("crore", { n: f.number(population.value / 1e7, { maximumFractionDigits: 2 }) })
-    : t("lakh", { n: f.number(population.value / 1e5, { maximumFractionDigits: 1 }) }));
+  const literacyNote = literacy?.dataset === "Census 2011" ? compare("literacy", literacy.pct) : undefined;
+  const people = population && short(population.value);
   const oldYear = budget && isPastFiscalYear(budget.fiscalYear, now || Date.parse(data.checkedAt));
   const vote = election?.type === "LOK_SABHA" ? "lokSabha" : election?.type === "STATE_ASSEMBLY" ? "assembly" : "localBody";
   const voteDate = election && f.date(election.date, { month: "short", year: "numeric" });
@@ -85,9 +95,18 @@ export function KeyFigures(place: Place) {
     election && (
       <StatTile key="election" label={t(`vote.${vote}`)} value={voteDate ?? ""} sub={election.approximate ? t("voteExpected") : undefined} />
     ),
-    literacy && <StatTile key="literacy" label={t("literacy")} value={f.number(literacy.pct, { maximumFractionDigits: 1 })} unit="%" sub={t("literacyOf", { census: census(literacy.dataset) })} />,
+    literacy && <StatTile key="literacy" label={t("literacy")} value={f.number(literacy.pct, { maximumFractionDigits: 1 })} unit="%" sub={literacyNote ? `${census(literacy.dataset)}, ${literacyNote}` : t("literacyOf", { census: census(literacy.dataset) })} />,
   ].filter(Boolean);
   return tiles.length > 0 ? <StatStrip>{tiles.slice(0, 4)}</StatStrip> : null;
+}
+
+/** Share for the whole district: what it is, and how many people the Census counted there. */
+export function ShareDistrict({ sentence, ...place }: Place & { sentence: string }) {
+  const t = useTranslations("page_overview.figures");
+  const { short, census } = useCensusText();
+  const { data } = useQuery(apiQuery(useOverviewQueries(place).glance));
+  const people = data?.population;
+  return <ShareButton text={people?.dataset ? `${sentence} ${t("people")}: ${short(people.value)} (${census(people.dataset)}).` : sentence} />;
 }
 
 // ── Notices ────────────────────────────────────────────────
