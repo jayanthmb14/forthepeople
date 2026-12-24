@@ -9,8 +9,8 @@
 //    notification → applications open → last date to apply → admit card
 //    → exam → result
 //
-//  Pure helpers (no React) used by the Exams page, its detail sheet and
-//  ExamStepper (tests/exam-timeline.test.ts). Dates are the boards'
+//  Pure helpers (no React) used by the Exams page
+//  (tests/exam-timeline.test.ts). Dates are the boards'
 //  published dates as stored; a missing date stays missing ("not
 //  announced"), never guessed. Days are counted in India time (IST), so
 //  "today" matches the reader's calendar.
@@ -95,12 +95,6 @@ export function examSteps(e: ExamDates, now: number): ExamStep[] {
 /** The first step whose date is today or later, or null when none is announced. */
 export function nextExamStep(e: ExamDates, now: number): ExamStep | null {
   return examSteps(e, now).find((s) => s.state === "next") ?? null;
-}
-
-/** The most recent step date that has passed (the start of the current wait), or null. */
-export function lastPassedDate(e: ExamDates, now: number): string | null {
-  const done = examSteps(e, now).filter((s) => s.state === "done" && s.date);
-  return done.length ? (done[done.length - 1].date as string) : null;
 }
 
 const STATUS_PHASE: Record<string, ExamPhase> = {
