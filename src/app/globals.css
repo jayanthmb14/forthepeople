@@ -888,20 +888,20 @@ body {
    Big areas use tint/pop, never a saturated gradient band.
    The same values live in src/lib/design/hues.ts (HUE_HEX) for SVG/canvas. */
 /* v6 "Organised": one accent for every topic. The classes stay so pages keep working. */
-.ftp-hue-blue,
-.ftp-hue-sky,
-.ftp-hue-cyan,
-.ftp-hue-teal,
-.ftp-hue-green,
-.ftp-hue-lime,
-.ftp-hue-yellow,
-.ftp-hue-amber,
-.ftp-hue-orange,
-.ftp-hue-rose,
-.ftp-hue-pink,
-.ftp-hue-violet,
-.ftp-hue-indigo,
-.ftp-hue-slate { --hue: #2563EB; --hue-deep: #1E40AF; --hue-pop: #BFD3FB; --hue-tint: #EEF4FF; }
+.ftp-hue-blue   { --hue: #2563EB; --hue-deep: #1E40AF; --hue-pop: #BFD3FB; --hue-tint: #EEF4FF; }
+.ftp-hue-sky    { --hue: #2563EB; --hue-deep: #1E40AF; --hue-pop: #BFD3FB; --hue-tint: #EEF4FF; }
+.ftp-hue-cyan   { --hue: #2563EB; --hue-deep: #1E40AF; --hue-pop: #BFD3FB; --hue-tint: #EEF4FF; }
+.ftp-hue-teal   { --hue: #2563EB; --hue-deep: #1E40AF; --hue-pop: #BFD3FB; --hue-tint: #EEF4FF; }
+.ftp-hue-green  { --hue: #2563EB; --hue-deep: #1E40AF; --hue-pop: #BFD3FB; --hue-tint: #EEF4FF; }
+.ftp-hue-lime   { --hue: #2563EB; --hue-deep: #1E40AF; --hue-pop: #BFD3FB; --hue-tint: #EEF4FF; }
+.ftp-hue-yellow { --hue: #2563EB; --hue-deep: #1E40AF; --hue-pop: #BFD3FB; --hue-tint: #EEF4FF; }
+.ftp-hue-amber  { --hue: #2563EB; --hue-deep: #1E40AF; --hue-pop: #BFD3FB; --hue-tint: #EEF4FF; }
+.ftp-hue-orange { --hue: #2563EB; --hue-deep: #1E40AF; --hue-pop: #BFD3FB; --hue-tint: #EEF4FF; }
+.ftp-hue-rose   { --hue: #2563EB; --hue-deep: #1E40AF; --hue-pop: #BFD3FB; --hue-tint: #EEF4FF; }
+.ftp-hue-pink   { --hue: #2563EB; --hue-deep: #1E40AF; --hue-pop: #BFD3FB; --hue-tint: #EEF4FF; }
+.ftp-hue-violet { --hue: #2563EB; --hue-deep: #1E40AF; --hue-pop: #BFD3FB; --hue-tint: #EEF4FF; }
+.ftp-hue-indigo { --hue: #2563EB; --hue-deep: #1E40AF; --hue-pop: #BFD3FB; --hue-tint: #EEF4FF; }
+.ftp-hue-slate  { --hue: #2563EB; --hue-deep: #1E40AF; --hue-pop: #BFD3FB; --hue-tint: #EEF4FF; }
 
 /* Page background: the soft blue-white, nothing else. (v4 painted saffron
    and green washes here; v5 keeps the page quiet.) */
