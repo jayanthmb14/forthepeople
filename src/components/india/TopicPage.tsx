@@ -1,0 +1,248 @@
+/**
+ * ForThePeople.in — Your District. Your Data. Your Right.
+ * © 2026 Jayanth M B. MIT License.
+ *
+ * One India topic, in the order of docs/DESIGN-SYSTEM.md v6 §4: the answer,
+ * up to four key figures, the other figures, charts, how we know this. What
+ * is shown is decided in src/lib/india/topics.ts; this file only writes it.
+ */
+
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { getTranslations } from "next-intl/server";
+import SectionTabs from "@/components/common/SectionTabs";
+import { isStandingFact, oldFigureYear } from "@/lib/india/figure-dates";
+import { GOAL_PAIRS, goalProgress } from "@/lib/india/goals";
+import { getSeries, getStates } from "@/lib/india/indicators";
+import { INDIA_MODULES, type IndiaModuleDef } from "@/lib/india/india-modules";
+import { INDIA_SOURCES } from "@/lib/india/india-sources";
+import { getModulesForSuperCategory, getSuperCategoryBySlug } from "@/lib/india/india-super-categories";
+import { figuresOf, headlineOf, listTopics, mixRest, periodOf, shortSource, topicFigures, yearOf } from "@/lib/india/topics";
+import { fmtDate, fmtDecimal, formatIndicatorText } from "./format";
+import { indiaPage } from "./page-text";
+import { BarTable, Fold, IndiaSection, KeyFigures, RowList } from "./parts";
+import s from "./india.module.css";
+
+/** Rows shown before "Show all N". */
+const FIRST_ROWS = 6;
+/** The four dates below were checked on this website. */
+const CONSTITUTION_SOURCE = { name: "ConstitutionofIndia.net", url: "https://www.constitutionofindia.net/" };
+const TIGER_REPORT = "https://ntca.gov.in/Status-of-Tigers-2022.pdf";
+
+/** The Constitution page's own text (page_india-module "constitution.*"). */
+const CONSTITUTION = {
+  steps: [
+    ["assembly", "1946-12-09"],
+    ["drafting", "1947-08-29"],
+    ["adopted", "1949-11-26"],
+    ["inForce", "1950-01-26"],
+  ],
+  articles: ["14", "19", "21", "32", "370"],
+} as const;
+
+const outside = (href: string) =>
+  function OutsideLink(chunks: ReactNode) {
+    return href ? <a className={s.link} href={href} target="_blank" rel="noopener noreferrer">{chunks}</a> : <>{chunks}</>;
+  };
+
+export default async function TopicPage({ locale, module: mod }: { locale: string; module: IndiaModuleDef }) {
+  const [page, ti, tStates, series, breakdown] = await Promise.all([
+    indiaPage(locale),
+    getTranslations({ locale, namespace: "india" }),
+    getTranslations({ locale, namespace: "states" }),
+    getSeries(mod.slug),
+    getStates(mod.slug),
+  ]);
+  const { t, tm, names, text } = page;
+  const rows = page.rows[mod.slug] ?? [];
+  const title = names.topic(mod);
+  const group = getSuperCategoryBySlug(mod.superCategory);
+  const { topics } = listTopics(getModulesForSuperCategory(mod.superCategory, INDIA_MODULES), page.rows);
+
+  const shell = (content: ReactNode) => (
+    <main className={s.main}>
+      <SectionTabs
+        mode="pages"
+        label={tm("topicsIn", { group: group ? names.group(group) : t("name") })}
+        items={topics.map((x) => ({ key: x.module.slug, href: `/${locale}/india/${x.module.slug}`, label: names.topic(x.module) }))}
+        current={mod.slug}
+      />
+      <div className={s.wrap}>
+        <nav className={s.crumbs} aria-label={t("crumbs")}>
+          <Link href={`/${locale}/india`}>{t("name")}</Link>
+          {group && (
+            <>
+              <span aria-hidden="true">/</span>
+              <Link href={`/${locale}/india/category/${group.slug}`}>{names.group(group)}</Link>
+            </>
+          )}
+        </nav>
+        {content}
+      </div>
+    </main>
+  );
+  const head = (lead: string, below: ReactNode) => (
+    <header className={s.top}>
+      <h1 className={s.h1}>{title}</h1>
+      <p className={s.lead}>{lead}</p>
+      {below}
+    </header>
+  );
+
+  if (mod.slug === "know-india-constitution") {
+    return shell(
+      <>
+        {head(tm("constitution.lead"), <p className={s.small}>{tm.rich("constitution.source", { source: CONSTITUTION_SOURCE.name, a: outside(CONSTITUTION_SOURCE.url) })}</p>)}
+        <IndiaSection title={tm("constitution.timeline")}>
+          <RowList rows={CONSTITUTION.steps.map(([key, day]) => ({ key, name: tm(`constitution.steps.${key}`), value: fmtDate(locale, `${day}T00:00:00+05:30`) }))} />
+        </IndiaSection>
+        <IndiaSection title={tm("constitution.articles")}>
+          <RowList rows={CONSTITUTION.articles.map((n) => ({ key: n, name: tm(`constitution.named.a${n}`), value: tm("constitution.article", { n }) }))} />
+        </IndiaSection>
+      </>,
+    );
+  }
+
+  const { figures, states, mix } = topicFigures(rows);
+  const headline = headlineOf(figures);
+  if (!headline) {
+    const official = mod.sources.map((x) => INDIA_SOURCES[x.sourceKey]).find(Boolean);
+    return shell(head(tm("none.lead", { module: title }), official && <p className={s.small}>{tm.rich("none.body", { source: official.name, a: outside(official.url) })}</p>));
+  }
+
+  const byKey = new Map(rows.map((r) => [r.metricKey, r]));
+  const goals = (GOAL_PAIRS[mod.slug] ?? []).map((pair) => goalProgress(pair, byKey)).filter((g) => g !== null);
+  const drawn = new Set(goals.map((g) => g.goal.metricKey));
+  const rest = figures.filter((r) => r !== headline && !drawn.has(r.metricKey));
+  const answer = text(headline);
+  const standing = isStandingFact(headline.metricKey);
+  const oldYear = standing ? null : oldFigureYear(headline.asOf);
+  const show = (value: number, unit: string | null) => formatIndicatorText(t, locale, value, unit);
+  const stateName = (slug: string, fallback: string) => (tStates.has(slug) ? tStates(slug) : fallback);
+
+  // States: from the topic's own rows, or from the state table.
+  const stateBars = states
+    ? states.items.map(({ stateSlug, row }) => ({ key: stateSlug, name: stateName(stateSlug, row.metricLabel), value: row.value, text: show(row.value, row.unit) }))
+    : breakdown.map((b) => ({ key: b.stateSlug, name: stateName(b.stateSlug, b.stateName), value: b.value, text: show(b.value, b.unit) }));
+  const stateFrom = states?.items[0].row ?? breakdown[0];
+  const other = mixRest(mix);
+  const share = (v: number) => `${fmtDecimal(locale, v)}%`;
+  const when = (row: { source: string; asOf: string }) => periodOf(row.source) ?? fmtDate(locale, row.asOf, { month: "short", year: "numeric" });
+
+  // Where each figure comes from: one line per report, naming its figures.
+  const reports = new Map<string, { source: string; url: string; labels: string[] }>();
+  for (const r of figuresOf(rows)) {
+    const key = `${r.source}|${r.sourceUrl}`;
+    const entry = reports.get(key) ?? { source: r.source, url: r.sourceUrl, labels: [] };
+    entry.labels.push(text(r).label);
+    reports.set(key, entry);
+  }
+  const labelled = (quality: "derived" | "estimated") => figuresOf(rows).filter((r) => r.quality === quality).map((r) => text(r).label).join(", ");
+  const derived = labelled("derived");
+  const estimated = labelled("estimated");
+
+  return shell(
+    <>
+      {head(
+        tm("answer", { label: answer.label, value: answer.value }),
+        <p className={s.small}>
+          {tm.rich(standing ? "dateCap" : "dateLine", { date: standing ? fmtDate(locale, headline.asOf) : (periodOf(headline.source) ?? fmtDate(locale, headline.asOf)), source: headline.source, a: outside(headline.sourceUrl) })}
+          {oldYear && <> {tm("old", { year: oldYear })}</>}
+        </p>,
+      )}
+      <KeyFigures
+        items={rest.slice(0, 4).map((r) => {
+          const f = text(r);
+          return { label: f.label, labelLang: f.labelLang, value: f.value, note: `${f.when}, ${f.source}` };
+        })}
+      />
+      {rest.length > 4 && (
+        <IndiaSection title={tm("more")}>
+          <RowList
+            limit={FIRST_ROWS}
+            words={{ all: tm("showAll", { n: rest.length - 4 }), less: tm("showLess") }}
+            rows={rest.slice(4).map((r) => {
+              const f = text(r);
+              return { key: r.metricKey, name: f.label, nameLang: f.labelLang, value: f.value, note: `${f.when}, ${f.source}` };
+            })}
+          />
+        </IndiaSection>
+      )}
+
+      {stateBars.length > 0 && stateFrom && (
+        <BarTable
+          title={states?.crop ? tm(`states.crop.${states.crop}`) : tm("states.title", { measure: answer.label })}
+          takeaway={tm("states.takeaway", { first: stateBars[0].name, value: stateBars[0].text })}
+          columns={{ name: tm("states.name"), value: tm("states.value") }}
+          bars={stateBars}
+          note={tm("states.note", { when: when(stateFrom), source: shortSource(stateFrom.source) })}
+        />
+      )}
+      {mix.length > 0 && (
+        <BarTable
+          title={tm("mix.title")}
+          takeaway={tm("mix.takeaway", { part: tm(`parts.${mix[0].part}`), pct: share(mix[0].row.value) })}
+          columns={{ name: tm("mix.name"), value: tm("mix.value") }}
+          bars={[
+            ...mix.map((m) => ({ key: m.part, name: tm(`parts.${m.part}`), value: m.row.value, text: m.size ? `${share(m.row.value)}, ${show(m.size.value, m.size.unit)}` : share(m.row.value) })),
+            ...(other ? [{ key: "other", name: tm("mix.other"), value: other, text: share(other) }] : []),
+          ]}
+          note={tm("mix.note", { when: when(mix[0].row), source: shortSource(mix[0].row.source) })}
+        />
+      )}
+      {goals.map((g) => (
+        <BarTable
+          key={g.goal.metricKey}
+          title={tm("goal.title")}
+          takeaway={tm("goal.takeaway", { label: g.labelKey ? tm(g.labelKey) : answer.label, pct: `${fmtDecimal(locale, g.pct, 0)}%` })}
+          columns={{ name: tm("goal.name"), value: tm("goal.value") }}
+          bars={[
+            { key: "now", name: tm("goal.now"), value: g.nowValue, text: show(g.nowValue, g.goal.unit) },
+            { key: "goal", name: tm("goal.goal"), value: g.goal.value ?? 0, text: show(g.goal.value ?? 0, g.goal.unit) },
+          ]}
+          note={`${tm("goal.goal")}: ${g.goal.source}`}
+        />
+      ))}
+      {series && (
+        <BarTable
+          title={tm("trend.title")}
+          takeaway={tm("trend.takeaway", {
+            from: show(series.points[0].value, series.unit),
+            fromYear: yearOf(series.points[0].date),
+            to: show(series.points[series.points.length - 1].value, series.unit),
+            toYear: yearOf(series.points[series.points.length - 1].date),
+          })}
+          columns={{ name: tm("trend.name"), value: tm("trend.value") }}
+          bars={series.points.map((p) => ({ key: p.date, name: yearOf(p.date), value: p.value, text: show(p.value, series.unit) }))}
+          note={tm("trend.note", { source: series.source })}
+        />
+      )}
+
+      <Fold title={tm("how.title")}>
+        <p className={s.text}>{tm("how.dates")}</p>
+        {derived && <p className={s.text}>{tm("how.derived", { labels: derived })}</p>}
+        {estimated && <p className={s.text}>{tm("how.estimated", { labels: estimated })}</p>}
+        {mod.legalNote && ti.has(`disclaimers.${mod.legalNote}`) && <p className={s.text}>{ti(`disclaimers.${mod.legalNote}`)}</p>}
+        {mod.slug === "wildlife-tigers" && (
+          <>
+            {(["camera", "meaning", "gaps"] as const).map((k) => (
+              <div key={k}>
+                <h2 className={s.h3}>{tm(`tigers.${k}.title`)}</h2>
+                <p className={s.text}>{tm(`tigers.${k}.body`)}</p>
+              </div>
+            ))}
+            <p className={s.text}>{outside(TIGER_REPORT)(tm("how.openPdf"))}</p>
+          </>
+        )}
+        <h2 className={s.h3}>{tm("how.sources")}</h2>
+        <ul className={s.sources}>
+          {[...reports.values()].map((r) => (
+            <li key={r.source + r.url}>
+              {r.labels.join(", ")}: {outside(r.url)(r.source)}
+            </li>
+          ))}
+        </ul>
+      </Fold>
+    </>,
+  );
+}

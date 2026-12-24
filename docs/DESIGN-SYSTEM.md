@@ -274,11 +274,8 @@ soft duotone that uses only the hue variables (no hex):
   `GlyphStack` (a few overlapping chips, e.g. an "All" tile), `GlyphScene`,
   `GlyphEmptyState` (an empty state with a small illustration).
 - Used today on News (topics, stories, the story sheet), Police (crime types,
-  helplines, the station sheet), Infrastructure (kinds of project on
-  chips, cards, the sheet and both charts) and the India pages (every
-  module, topic and card; `src/components/india/glyphs.ts` picks the glyph
-  for a module slug, category or super-category, and `medalPick()` gives
-  gold, silver and bronze).
+  helplines, the station sheet) and Infrastructure (kinds of project on
+  chips, cards, the sheet and both charts). The India pages use none.
 - Adding one: draw it in `glyph-data.ts`, give it a hue in `GLYPH_HUE`
   (`category-map.ts`), map the words to it, extend
   `tests/category-glyph.test.ts`.

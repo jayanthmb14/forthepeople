@@ -4,8 +4,7 @@
  *
  * Locale-aware number, date and unit formatting for the India dashboard.
  *
- * Plain functions (no hooks) so server components can use them; client
- * components can use them too, or `useFormat()` from src/i18n/client.ts.
+ * Plain functions (no hooks), used by server components.
  * Digits stay Latin with Indian grouping (12,34,567) in every language,
  * as docs/I18N.md §4 asks.
  *
@@ -18,7 +17,7 @@ import { intlLocale, NUMBER_LOCALE } from "@/i18n/languages";
 import { formatDate } from "@/i18n/format-date";
 import type { Tr } from "./i18n";
 
-export function fmtNumber(
+function fmtNumber(
   locale: string,
   n: number,
   opts?: Intl.NumberFormatOptions,
@@ -31,11 +30,6 @@ export function fmtDecimal(locale: string, n: number, max = 2): string {
   return fmtNumber(locale, n, { maximumFractionDigits: max });
 }
 
-/** Exactly `d` decimals (for count-up targets that must not jump in width). */
-export function fmtFixed(locale: string, n: number, d: number): string {
-  return fmtNumber(locale, n, { minimumFractionDigits: d, maximumFractionDigits: d });
-}
-
 /** Full dates use dateStyle "medium": "26 Jan 1950" / "26 ಜನವರಿ 1950"
  *  (Kannada is written day first, src/i18n/format-date.ts). */
 export function fmtDate(
@@ -46,23 +40,8 @@ export function fmtDate(
   return formatDate(d, intlLocale(locale), { timeZone: "Asia/Kolkata", ...opts });
 }
 
-/** "3 days ago" / "3 ದಿನಗಳ ಹಿಂದೆ"; older than ~11 months → "Apr 2023". */
-export function fmtAgo(locale: string, d: Date | string | number): string {
-  const intl = intlLocale(locale);
-  const diffMin = Math.round((new Date(d).getTime() - Date.now()) / 60000);
-  const rtf = new Intl.RelativeTimeFormat(intl, { numeric: "auto" });
-  if (Math.abs(diffMin) < 60) return rtf.format(diffMin, "minute");
-  const diffH = Math.round(diffMin / 60);
-  if (Math.abs(diffH) < 24) return rtf.format(diffH, "hour");
-  const diffD = Math.round(diffH / 24);
-  if (Math.abs(diffD) < 30) return rtf.format(diffD, "day");
-  const diffMo = Math.round(diffD / 30);
-  if (Math.abs(diffMo) < 11) return rtf.format(diffMo, "month");
-  return fmtDate(locale, d, { month: "short", year: "numeric" });
-}
-
 /** A formatted indicator: the number part and its (translated) unit. */
-export interface FormattedValue {
+interface FormattedValue {
   value: string;
   unit: string;
 }
@@ -72,7 +51,7 @@ export interface FormattedValue {
  * page_india, plus how to dress the number. Units not listed here are
  * shown as stored.
  */
-type UnitRule = { key?: string; prefix?: string; suffix?: string; scale?: "people" | "rupees"; year?: boolean; rank?: boolean };
+type UnitRule = { key?: string; prefix?: string; suffix?: string; scale?: "people" | "rupees"; year?: boolean; rank?: boolean; times?: number };
 
 const UNIT_RULES: Record<string, UnitRule> = {
   percent: { suffix: "%" },
@@ -86,7 +65,7 @@ const UNIT_RULES: Record<string, UnitRule> = {
   billion_usd: { prefix: "$", key: "billion" },
   lakh_crore_inr: { prefix: "₹", key: "lakhCrore" },
   lakh_cr: { prefix: "₹", key: "lakhCrore" },
-  thousand_cr: { prefix: "₹", key: "thousandCrore" },
+  thousand_cr: { prefix: "₹", key: "crore", times: 1000 },
   crore: { key: "crore" },
   crore_cards: { key: "crore" },
   crore_doses: { key: "crore" },
@@ -139,7 +118,7 @@ const UNIT_RULES: Record<string, UnitRule> = {
 /**
  * @param t  translator for "page_india" (reads "units.*")
  */
-export function formatIndicator(
+function formatIndicator(
   t: Tr,
   locale: string,
   value: number,
@@ -156,7 +135,7 @@ export function formatIndicator(
     if (abs >= 1e5) return { value: `${pre}${fmtDecimal(locale, value / 1e5, 1)}`, unit: t("units.lakh") };
     return { value: `${pre}${fmtDecimal(locale, value, 0)}`, unit: "" };
   }
-  const num = `${rule.prefix ?? ""}${fmtDecimal(locale, value)}${rule.suffix ?? ""}`;
+  const num = `${rule.prefix ?? ""}${fmtDecimal(locale, value * (rule.times ?? 1))}${rule.suffix ?? ""}`;
   return { value: num, unit: rule.key ? t(`units.${rule.key}`) : "" };
 }
 
@@ -164,14 +143,4 @@ export function formatIndicator(
 export function formatIndicatorText(t: Tr, locale: string, value: number, unit: string | null | undefined): string {
   const f = formatIndicator(t, locale, value, unit);
   return f.unit ? `${f.value} ${f.unit}` : f.value;
-}
-
-/** Hostname of a URL without "www." (falls back to the input). */
-export function domainOf(url: string | null | undefined): string {
-  if (!url) return "";
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return url;
-  }
 }

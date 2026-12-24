@@ -5,8 +5,8 @@
  *
  * Small date helpers. timeAgoLabel is the English "Xm/Xh/Xd ago" formatter
  * for admin screens (the feedback inbox, the fact checker). Citizen pages
- * use the translated formatters instead (fmtAgo in components/india/format.ts,
- * ReadingAge / AsOfText in the district kit); ageInDays and
+ * use the translated formatters instead (ReadingAge / AsOfText in the
+ * district kit); ageInDays and
  * calendarDaysAgoIST serve "N days ago" counts on the overview, home and
  * tender cards.
  *

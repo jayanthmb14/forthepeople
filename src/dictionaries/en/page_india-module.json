@@ -1,41 +1,86 @@
 {
   "meta": {
-    "title": "{module}: India statistics",
-    "description": "{tagline} Figures from {sources}, each with its date. A free, independent citizen platform."
+    "title": "{module}: India",
+    "description": "{answer} With date and source, on a free, independent citizen platform.",
+    "descriptionNone": "What we know about {module} in India, and where to find the official figures."
   },
-  "crumbs": {
-    "aria": "Breadcrumb"
+  "answer": "{label}: {value}.",
+  "dateLine": "{date}. Source: <a>{source}</a>.",
+  "dateCap": "Checked {date}. Source: <a>{source}</a>.",
+  "old": "This is from {year}. It is the newest figure we have.",
+  "topicsIn": "Topics in {group}",
+  "more": "More figures",
+  "showAll": "Show all {n}",
+  "showLess": "Show fewer",
+  "states": {
+    "title": "{measure} by state",
+    "crop": {
+      "wheat": "Wheat by state",
+      "rice": "Rice by state"
+    },
+    "takeaway": "{first} has the most of the states listed: {value}.",
+    "note": "Only the states whose figure we have are listed, so this is not a full ranking. {when}, {source}.",
+    "name": "State",
+    "value": "Figure"
   },
-  "hero": {
-    "figures": "Latest published figures",
-    "emptyTitle": "No published figures for this module yet.",
-    "emptyBody": "Figures appear here as soon as {source} publishes them and we record them with their date.",
-    "tapHint": "Tap a figure to see its date, source and the figure before it."
+  "mix": {
+    "title": "Where the power comes from",
+    "takeaway": "{part}: {pct} of the total, the largest share.",
+    "other": "Other sources",
+    "note": "Shares of installed capacity. Other sources is what is left of 100. {when}, {source}.",
+    "name": "Source of power",
+    "value": "Share"
   },
-  "soon": {
-    "title": "This module is still being set up.",
-    "body": "Automatic updates for {module} are not connected yet. Once {source} is connected, new figures will appear here as soon as they are published. The sources we plan to use are listed below.",
-    "theSource": "the official source"
-  },
-  "vis": {
-    "heading": "In pictures",
-    "topTitle": "Top states",
-    "topSimple": "{first} is on top with {value}. Each bar shows a state next to the leader.",
-    "mixTitle": "Where the power comes from",
-    "mixSimple": "{part} gives {pct} of the total.",
-    "mixCenter": "from {part}",
-    "mixOther": "Other sources",
-    "ringsTitle": "Out of every 100",
-    "ringsSimple": "Each ring fills up to its share out of 100.",
-    "goalTitle": "How close to the goal",
-    "goalSimple": "{label} has reached {pct} of its goal.",
-    "goalLine": "Now {now}, goal {goal}",
-    "trendTitle": "Change over time",
-    "trendSimple": "It went from {from} in {fromYear} to {to} in {toYear}.",
-    "goalLabel": {
+  "goal": {
+    "title": "How close to the goal",
+    "takeaway": "{label} has reached {pct} of its goal.",
+    "now": "Now",
+    "goal": "Goal",
+    "name": "Stage",
+    "value": "Figure",
+    "label": {
       "nonFossil": "Non-fossil power (renewables, hydro and nuclear)",
       "forestTree": "Forest and tree cover"
     }
+  },
+  "trend": {
+    "title": "Change over time",
+    "takeaway": "It went from {from} in {fromYear} to {to} in {toYear}.",
+    "name": "Year",
+    "value": "Figure",
+    "note": "Source: {source}."
+  },
+  "how": {
+    "title": "How we know this",
+    "dates": "The date beside a figure is the period it covers, when the source names one. If not, it is the date the source gives, or the day we last checked a fact that rarely changes.",
+    "derived": "Worked out from the source's figures: {labels}.",
+    "estimated": "Estimates: {labels}.",
+    "sources": "Where each figure comes from",
+    "openPdf": "Open the report (PDF)"
+  },
+  "constitution": {
+    "lead": "The Constitution was adopted on 26 November 1949 and came into force on 26 January 1950.",
+    "timeline": "How it was written",
+    "articles": "Well-known articles",
+    "article": "Article {n}",
+    "source": "Source: <a>{source}</a>.",
+    "steps": {
+      "assembly": "Constituent Assembly meets",
+      "drafting": "Drafting Committee set up",
+      "adopted": "Constitution adopted",
+      "inForce": "Comes into force"
+    },
+    "named": {
+      "a14": "Equality before law",
+      "a19": "Freedom of speech",
+      "a21": "Right to life",
+      "a32": "Right to go to court",
+      "a370": "Former J&K status"
+    }
+  },
+  "none": {
+    "lead": "We do not have figures for {module} yet.",
+    "body": "We add them when a reliable source publishes them and we have checked them. Until then, see <a>{source}</a>."
   },
   "parts": {
     "coal": "Coal",
@@ -43,45 +88,23 @@
     "hydro": "Hydro",
     "nuclear": "Nuclear"
   },
-  "crop": {
-    "wheat": "{state} (wheat)",
-    "rice": "{state} (rice)"
-  },
-  "news": {
-    "title": "News on {module}",
-    "emptyTitle": "No news about {module} yet.",
-    "emptyBody": "We collect district news today; national news is not connected yet.",
-    "india": "India"
-  },
-  "next": {
-    "title": "Coming next to {module}",
-    "tag": "Planned",
-    "f1": "A longer history, back to 2016",
-    "f2": "Each state compared with similar states",
-    "f3": "Download as a spreadsheet or through an open API"
-  },
-  "related": {
-    "title": "Related modules"
-  },
-  "sources": {
-    "title": "Sources for {module}",
-    "type": {
-      "API": "Live data link",
-      "Static": "Fixed reference",
-      "Collected": "Collected from reports",
-      "RSS": "News feed",
-      "Institutional": "Institution"
+  "tigers": {
+    "camera": {
+      "title": "How the camera-trap count works",
+      "body": "NTCA's All India Tiger Estimation places camera traps across tiger habitats in the country. Each tiger is identified by its stripe pattern. The estimate combines tigers seen on camera with density estimates from sign surveys in areas without cameras. The 2022 round used cameras at 32,588 locations in 20 tiger states."
     },
-    "refresh": {
-      "Daily": "Daily",
-      "Weekly": "Weekly",
-      "Monthly": "Monthly",
-      "Quarterly": "Every three months",
-      "Annual": "Yearly",
-      "Event-driven": "When something happens",
-      "Manual": "Updated by hand"
+    "meaning": {
+      "title": "What the tiger number means",
+      "body": "The headline figure, 3,682, is the average estimate of the All India Tiger Estimation 2022. NTCA publishes a range around it, from 3,167 to 3,925; 3,167 is the minimum number of tigers actually photographed by camera traps. The methodology PDF explains the full range."
     },
-    "ofFigures": "Where each figure on this page comes from."
+    "gaps": {
+      "title": "Uncertainty and known gaps",
+      "body": "Areas with few cameras carry more uncertainty. The Northeast and parts of central India are sampled less densely. Because the count happens every four years, the change between two counts reflects both real change in tiger numbers and better counting methods."
+    },
+    "report": {
+      "title": "The full report",
+      "body": "NTCA, Status of Tigers in India 2022: the official report (PDF)."
+    }
   },
   "metric": {
     "wildlife-tigers": {
@@ -374,89 +397,5 @@
     "sports-khelo-india": {
       "khelo_athletes_thousand": "Khelo India athletes"
     }
-  },
-  "data": {
-    "sourceLine": "Source: <a>{source}</a>, {date}",
-    "recorded": "Recorded {ago}",
-    "methodology": "How it is measured",
-    "sources": "Sources",
-    "changeYear": "{dir, select, up {Up} down {Down} other {Same}} {pct} since {year}",
-    "changePrior": "{dir, select, up {Up} down {Down} other {Same}} {pct} since the last count",
-    "points": "{n, plural, one {# count so far} other {# counts so far}}",
-    "topTitle": "Top 5 states",
-    "methodTitle": "How the count is done",
-    "viewPdf": "Open the source PDF",
-    "cadenceLine": "{refresh}, {type}",
-    "differ": "Do sources disagree?",
-    "differYes": "{n, plural, one {# source differs} other {# sources differ}}",
-    "differNo": "No differences found",
-    "updateLog": "Update log",
-    "continue": "Keep exploring",
-    "allIn": "All {category} modules",
-    "news": {
-      "title": "Related news",
-      "ai": "AI summaries",
-      "readAt": "Read the original at {site}",
-      "tierGov": "Government source",
-      "tierMajor": "Major news outlet",
-      "tierSpecialist": "Specialist source",
-      "about": "About these summaries: AI writes them for quick context; they are not the original article. Follow the link to read the full report. ForThePeople is not the author of the original news."
-    },
-    "health": {
-      "firstLoad": "First dataset, entered by hand. Automatic updates are planned.",
-      "onTime": "Updated on its expected {cadence} schedule.",
-      "late": "The source is a little late.",
-      "veryLate": "The source is more than twice as late as expected.",
-      "aria": "How fresh the source is: {status}"
-    },
-    "cadence": {
-      "daily": "daily",
-      "weekly": "weekly",
-      "monthly": "monthly",
-      "quarterly": "three-monthly",
-      "annual": "yearly",
-      "quadrennial": "four-yearly",
-      "event-driven": "as-it-happens"
-    }
-  },
-  "tigers": {
-    "camera": {
-      "title": "How the camera-trap count works",
-      "body": "NTCA's All India Tiger Estimation places camera traps across tiger habitats in the country. Each tiger is identified by its stripe pattern. The estimate combines tigers seen on camera with density estimates from sign surveys in areas without cameras. The 2022 round used cameras at 32,588 locations in 20 tiger states."
-    },
-    "meaning": {
-      "title": "What the tiger number means",
-      "body": "The headline figure, 3,682, is the average estimate of the All India Tiger Estimation 2022. NTCA publishes a range around it, from 3,167 to 3,925; 3,167 is the minimum number of tigers actually photographed by camera traps. The methodology PDF explains the full range."
-    },
-    "gaps": {
-      "title": "Uncertainty and known gaps",
-      "body": "Areas with few cameras carry more uncertainty. The Northeast and parts of central India are sampled less densely. Because the count happens every four years, the change between two counts reflects both real change in tiger numbers and better counting methods."
-    },
-    "report": {
-      "title": "The full report",
-      "body": "NTCA, Status of Tigers in India 2022: the official report (PDF)."
-    }
-  },
-  "explain": {
-    "figure": "The most recent figure we have: {label} is {value}, as of {date} ({source}).",
-    "none": "No official figures for {module} are shown here yet. We add them only when {source} publishes them; nothing is guessed.",
-    "fact": "{label} is {value} ({source}). This does not change often; we last checked it on {date}."
-  },
-  "sheet": {
-    "open": "Details: {label}",
-    "asOf": "True as of",
-    "before": "Figure before",
-    "beforeValue": "{value} ({date})",
-    "change": "Change",
-    "kind": "Kind of figure",
-    "source": "Source",
-    "recorded": "We recorded it on",
-    "openSource": "Open the source",
-    "place": "Place",
-    "placeRank": "#{n} in India",
-    "vsTop": "Compared with the top state",
-    "vsTopValue": "{pct} of {leader}",
-    "checked": "Last checked",
-    "checkedOn": "Checked {date}"
   }
 }

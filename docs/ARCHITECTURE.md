@@ -81,8 +81,7 @@ old Docker files are archived in `docs/archive/docker/`.
   - Opens a short form that already knows the page: title, address and, on
     district pages, the state, district and dashboard. It posts to the
     existing `/api/feedback`; a 429 gets its own message.
-  - Hidden on admin pages and on India module pages, which keep
-    `IndiaReportIssueButton` in the same corner.
+  - Hidden on admin pages. India pages use it too.
   - It is the only report form on district pages too (v5.3 removed the
     separate "Report a mistake" button from "Check this data"):
     `reportContext()` sends the state, district and module (or taluk) with
@@ -116,6 +115,11 @@ old Docker files are archived in `docs/archive/docker/`.
   refuses.
 - `src/app/[locale]/india/...` — the national roll-up, driven by
   `src/lib/india/india-modules.ts` and statically generated with revalidation.
+  What a page shows is decided in `src/lib/india/topics.ts` (no empty value,
+  one figure per topic, no fact twice, states compared on one measure only);
+  `src/components/india/` holds one stylesheet and the shared parts
+  (`KeyFigures`, `IndiaSection`, `RowList`, `BarTable`, `Fold`). Topics
+  without figures are named once at the end and get no link.
 - `src/app/[locale]/admin/...` — the admin console (tabs are client components
   under the same folder). `/admin/review` and `/admin/security` are standalone
   tool pages. The admin is not on the public site; run the app locally.

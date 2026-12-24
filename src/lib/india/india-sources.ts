@@ -5,8 +5,7 @@
  * Canonical source registry for the India National Dashboard.
  *
  * Every numeric value rendered on /[locale]/india must cite a source
- * from this list. Adding a new source = adding one entry here so the
- * Data Sources Index (page section 14) can list it without duplication.
+ * from this list.
  *
  * Sources are limited to: .gov.in / .nic.in / NDSAP-published / accredited
  * institutional (e.g. NCAER, NPCI). See docs/india/32 §15 for the legal
@@ -401,6 +400,13 @@ export const INDIA_SOURCES: Record<string, IndiaSource> = {
     url: "https://surveyofindia.gov.in/",
     domain: "ministry",
     blurb: "Geographic area and territorial measurement.",
+  },
+  NCERT: {
+    key: "NCERT",
+    name: "NCERT textbooks",
+    url: "https://ncert.nic.in/textbook.php",
+    domain: "institutional",
+    blurb: "School textbooks on history, geography, polity and the economy.",
   },
   CONSTITUTION: {
     key: "CONSTITUTION",

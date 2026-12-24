@@ -2,11 +2,11 @@
  * ForThePeople.in — Your District. Your Data. Your Right.
  * © 2026 Jayanth M B. MIT License.
  *
- * "How close to the goal" pairs (src/components/india/module-page/goals.ts).
+ * "How close to the goal" pairs (src/lib/india/goals.ts).
  */
 import { describe, expect, it } from "vitest";
-import { GOAL_PAIRS, goalProgress } from "@/components/india/module-page/goals";
-import type { IndicatorRow } from "@/components/india/module-page/data";
+import { GOAL_PAIRS, goalProgress } from "@/lib/india/goals";
+import type { IndicatorRow } from "@/lib/india/topics";
 
 function row(metricKey: string, value: number | null, unit: string, asOf = "2026-08-31T00:00:00.000Z"): IndicatorRow {
   return {
@@ -14,16 +14,13 @@ function row(metricKey: string, value: number | null, unit: string, asOf = "2026
     metricKey,
     metricLabel: metricKey,
     value,
-    textValue: null,
     unit,
     asOf,
-    fetchedAt: asOf,
     source: "test",
     sourceUrl: "",
     quality: "published",
     previousValue: null,
     previousAsOf: null,
-    methodologyUrl: null,
   };
 }
 const map = (rows: IndicatorRow[]) => new Map(rows.map((r) => [r.metricKey, r]));
@@ -43,7 +40,7 @@ describe("goal pairs", () => {
     expect(g).not.toBeNull();
     expect(g!.nowValue).toBeCloseTo(304.33, 2);
     expect(Math.round(g!.pct)).toBe(61);
-    expect(g!.labelKey).toBe("vis.goalLabel.nonFossil");
+    expect(g!.labelKey).toBe("goal.label.nonFossil");
   });
 
   it("the one-third goal counts forest AND tree cover (NFP 1988)", () => {
