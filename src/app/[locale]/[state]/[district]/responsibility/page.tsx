@@ -85,7 +85,7 @@ export default function ResponsibilityPage({ params }: { params: Promise<{ local
 
       {areas.length > 0 && (
         <Section title={t("researchedTitle", { name })}>
-          <div style={{ display: "grid", gap: 12 }}>
+          <div>
             {areas.map((a) => (
               <RowFold key={a.section} title={`${a.section} (${a.items.length})`}>
                 {a.items.map((item) => (

@@ -190,7 +190,7 @@ function HealthPageInner({ params }: { params: Promise<{ locale: string; state: 
         {officesLoading ? (
           <LoadingShell rows={3} />
         ) : places.length === 0 ? (
-          <EmptyState title={t("list.empty", { district: districtName })} body={t("list.emptyBody", { ambulance })} />
+          <EmptyState title={t("list.empty", { district: districtName })} />
         ) : (
           <>
             {places.length > SEARCH_FROM && (

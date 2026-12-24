@@ -547,7 +547,7 @@ export function SectionHeader({
           </>
         )}
       </Tag>
-      {action && <div style={{ display: "flex", alignItems: "center", gap: 8 }}>{action}</div>}
+      {action && <div style={{ display: "flex", alignItems: "center", gap: 8, marginBlock: -10 }}>{action}</div>}
     </div>
   );
 }

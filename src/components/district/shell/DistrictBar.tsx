@@ -60,7 +60,9 @@ export default function DistrictBar({ locale, stateSlug, districtSlug }: Props) 
   const close = useCallback(() => setOpenOn(null), []);
 
   const group = getModuleGroup(route.module)?.key;
-  const topics = groups.find((g) => g.key === group)?.topics ?? [];
+  const listed = groups.find((g) => g.key === group)?.topics ?? [];
+  // A page without data is not offered, but someone on it sees where they are.
+  const topics = route.module && listed.length > 0 && !listed.some((m) => m.slug === route.module) ? [...listed, { slug: route.module }] : listed;
   useEffect(() => centreCurrent(rowRef.current), [route.module, topics.length]);
 
   return (

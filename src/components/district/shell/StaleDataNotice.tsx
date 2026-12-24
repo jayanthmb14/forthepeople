@@ -48,7 +48,7 @@ export default function StaleDataNotice() {
     if (!topicApplies(topic, state, district)) return null;
     const portal = modulePortal(topic, state, district);
     return (
-      <span className="ftp-stale" role="note">
+      <span className="ftp-stale" role="note" data-only>
         {t("notCollected", { district: districtName })}{" "}
         {portal && (
           <a href={portal} target="_blank" rel="noopener noreferrer" className="ftp-stale-link" aria-label={tv("portalAria")}>

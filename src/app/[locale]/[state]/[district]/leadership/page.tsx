@@ -226,7 +226,7 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
       {/* Everyone, one list per level of government. */}
       {people.length > 0 && (
         <Section title={t("everyoneTitle")}>
-          <div style={{ display: "grid", gap: 8 }}>
+          <div>
             {tiers.map((tier, i) => {
               const meta = tierMeta(tier, t);
               return (

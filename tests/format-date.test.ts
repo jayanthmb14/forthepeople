@@ -31,6 +31,14 @@ describe("formatDate (Kannada)", () => {
     expect(formatDate(D, KN, { ...IST, day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })).toMatch(/^27 ಸೆಪ್ಟೆಂಬರ್ 2026, 3:30/);
   });
 
+  it("puts a comma before the time when there is no year, in Kannada and Hindi", () => {
+    const opts = { ...IST, day: "numeric", month: "long", hour: "numeric", minute: "2-digit" } as const;
+    expect(formatDate(D, KN, opts)).toMatch(/^27 ಸೆಪ್ಟೆಂಬರ್, 3:30/);
+    expect(formatDate(D, KN, opts)).not.toContain("ಸಮಯಕ್ಕೆ");
+    expect(formatDate(D, HI, opts)).toMatch(/^27 सितंबर, 3:30/);
+    expect(formatDate(D, HI, opts)).not.toContain("बजे");
+  });
+
   it("formats trading days given as UTC dates", () => {
     expect(dateFormatter(KN, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date("2026-06-22T00:00:00Z"))).toBe("22 ಜೂನ್ 2026");
   });

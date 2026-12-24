@@ -12,7 +12,7 @@
 import { use } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { ModulePage, PageHeader, Section, LoadingShell, ErrorBlock, EmptyState } from "@/components/district/ui";
+import { ModulePage, PageHeader, Section, LoadingShell, ErrorBlock } from "@/components/district/ui";
 import { PageActions } from "@/components/district/page-kit";
 import { Row, Rows } from "@/components/services-2/rows";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
@@ -47,20 +47,20 @@ export default function TransparencyPage({ params }: { params: Promise<{ locale:
   const groups = Object.entries(data?.flagGroups ?? {}).sort((a, b) => b[1].length - a[1].length);
   const marked = new Set(groups.flatMap(([, rows]) => rows.map((r) => r.tenderId))).size;
 
+  // "None marked" only after the check has run.
+  const noneMarked = data && (data.flagsChecked === false && data.totalTenders > 0 ? t("transparency.unchecked") : t("transparency.none", { district: districtName }));
+
   return (
     <ModuleErrorBoundary moduleName={mt.label("tenders")}>
       <ModulePage>
         <PageHeader
           title={t("transparency.title")}
-          description={marked > 0 ? t("transparency.answer", { n: marked, total: data?.totalTenders ?? 0, district: districtName }) : undefined}
+          description={marked > 0 ? t("transparency.answer", { n: marked, total: data?.totalTenders ?? 0, district: districtName }) : noneMarked}
           backHref={base}
           backLabel={t("backToTenders")}
         />
         {isLoading && <LoadingShell rows={3} />}
         {error && <ErrorBlock message={t("transparency.loadError")} />}
-        {data && groups.length === 0 && (
-          <EmptyState title={data.flagsChecked === false && data.totalTenders > 0 ? t("transparency.unchecked") : t("transparency.none", { district: districtName })} />
-        )}
         {groups.map(([type, rows]) => {
           const name = t.has(`flagTitle.${type}`) ? t(`flagTitle.${type}`) : type;
           return (

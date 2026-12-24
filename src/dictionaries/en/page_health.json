@@ -29,7 +29,6 @@
   "list": {
     "title": "Hospitals and health centres",
     "empty": "No hospitals are listed here for {district}",
-    "emptyBody": "In an emergency, call {ambulance}.",
     "searchLabel": "Find a hospital",
     "searchPlaceholder": "Name, place or service",
     "noMatch": "Nothing matches “{query}”. Try the name of the town, or a service such as maternity.",

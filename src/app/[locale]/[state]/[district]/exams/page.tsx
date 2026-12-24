@@ -385,7 +385,7 @@ function ExamsPageInner({ params }: { params: Promise<{ locale: string; state: s
 
       {(unconfirmed.length > 0 || finished.length > 0) && (
         <Section title={t("otherTitle")}>
-          <div style={{ display: "grid", gap: 12 }}>
+          <div>
             {unconfirmed.length > 0 && (
               <RowFold title={t("unconfirmedFold", { n: unconfirmed.length })} note={t("v5.unconfirmedIntro")}>{unconfirmed.map(nameRow)}</RowFold>
             )}

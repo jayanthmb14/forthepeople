@@ -703,6 +703,7 @@ html { scroll-padding-top: calc(var(--ftp-header-h) + 48px + 16px); }
 /* PageHeader: title, answer in a sentence, one line with date and source. */
 .ftp-page-header { margin-bottom: 24px; }
 .ftp-page-back { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-size: var(--ftp-fs-14); line-height: 20px; color: var(--ftp-brand); text-decoration: none; }
+.ftp-page-header:has(> .ftp-page-back) { margin-top: -8px; }   /* the link is a 44 px target around one line */
 .ftp-page-back:hover { text-decoration: underline; }
 @media (max-width: 767px), (pointer: coarse) { .ftp-page-back { min-height: 44px; } }
 .ftp-page-title { margin: 0; font-family: var(--ftp-font-h1); font-size: var(--ftp-fs-28); line-height: 34px; font-weight: 700; letter-spacing: -0.015em; color: var(--ftp-text); text-wrap: balance; overflow-wrap: break-word; }
@@ -712,6 +713,8 @@ html { scroll-padding-top: calc(var(--ftp-header-h) + 48px + 16px); }
 .ftp-page-meta { max-width: 72ch; margin-top: 8px; font-size: var(--ftp-fs-14); line-height: 24px; color: var(--ftp-text-2); }
 .ftp-page-meta:empty { display: none; }
 .ftp-page-meta > * + .ftp-stale::before { content: " · "; }
+/* A topic with no answer to give: that sentence takes the answer's place. */
+.ftp-page-title + .ftp-page-meta > .ftp-stale[data-only]:first-child { font-size: var(--ftp-fs-16); line-height: 24px; color: var(--ftp-text); }
 /* A topic page that gives its answer (Explainer) does not also need the
    general description above it. */
 .ftp-module-page:has(> .ftp-answer) .ftp-page-header[data-topic] .ftp-page-desc { display: none; }

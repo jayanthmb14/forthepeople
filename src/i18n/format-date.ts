@@ -13,7 +13,10 @@
 // ("ಆಗ" for August also reads as the word "then"). Sept 2026 language audit.
 // For Kannada this writes every date day first with the full month name:
 // "27 ಸೆಪ್ಟೆಂಬರ್ 2026", "ಭಾನುವಾರ, 27 ಸೆಪ್ಟೆಂಬರ್ 2026", "27 ಸೆಪ್ಟೆಂಬರ್".
-// Every other language is passed to Intl unchanged. Unit tested in
+// A long date with a time gets a comma, in Kannada and Hindi alike: Intl
+// writes "25 ಡಿಸೆಂಬರ್ ರಂದು 3:44 AM ಸಮಯಕ್ಕೆ" and "25 दिसंबर को 3:44 am बजे",
+// which cannot stand inside our own sentences ("… IST ಕ್ಕೆ").
+// Everything else is passed to Intl unchanged. Unit tested in
 // tests/format-date.test.ts.
 
 type Opts = Intl.DateTimeFormatOptions;
@@ -38,27 +41,38 @@ function knOptions(opts: Opts): Opts | null {
   return o;
 }
 
+/** Kannada or Hindi, day and long month with a time: the time follows a comma. */
+function commaTime(intl: string, o: Opts): { format: (d: Date | string | number) => string } | null {
+  if (!/^(kn|hi)(-|$)/i.test(intl) || o.month !== "long" || !o.day || !TIME_FIELDS.some((k) => o[k] !== undefined)) return null;
+  const dateOnly: Opts = { ...o };
+  const timeOnly: Opts = { ...o };
+  for (const k of TIME_FIELDS) delete dateOnly[k];
+  for (const k of DATE_FIELDS) delete timeOnly[k];
+  delete dateOnly.hour12;
+  delete dateOnly.hourCycle;
+  const date = dateFormatter(intl, dateOnly);
+  const time = new Intl.DateTimeFormat(intl, timeOnly);
+  return { format: (d) => `${date.format(d)}, ${time.format(new Date(d))}` };
+}
+
 /** A formatter with Intl.DateTimeFormat's `format`, Kannada written day first. */
 export function dateFormatter(intl: string, opts: Opts = {}): { format: (d: Date | string | number) => string } {
   const plain = new Intl.DateTimeFormat(intl, opts);
   const o = isKannada(intl) ? knOptions(opts) : null;
+  const withTime = commaTime(intl, o ?? opts);
+  if (withTime) return withTime;
   if (!o) return { format: (d) => plain.format(new Date(d)) };
   const kn = new Intl.DateTimeFormat(intl, o);
   const textMonth = o.month === "long";
   // CLDR puts the month first only when day, text month and year appear together.
   if (!(textMonth && o.day && o.year)) return { format: (d) => kn.format(new Date(d)) };
-  const hasTime = TIME_FIELDS.some((k) => o[k] !== undefined);
-  const timeOnly: Opts = { timeZone: o.timeZone, hour12: o.hour12, hourCycle: o.hourCycle };
-  for (const k of TIME_FIELDS) if (o[k] !== undefined) (timeOnly as Record<string, unknown>)[k] = o[k];
-  const time = hasTime ? new Intl.DateTimeFormat(intl, timeOnly) : null;
   return {
     format: (d) => {
       const date = new Date(d);
       const parts = kn.formatToParts(date);
       const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value;
       const weekday = part("weekday");
-      const out = `${weekday ? `${weekday}, ` : ""}${part("day")} ${part("month")} ${part("year")}`;
-      return time ? `${out}, ${time.format(date)}` : out;
+      return `${weekday ? `${weekday}, ` : ""}${part("day")} ${part("month")} ${part("year")}`;
     },
   };
 }
