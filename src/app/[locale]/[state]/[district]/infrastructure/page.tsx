@@ -52,7 +52,7 @@ import { GlyphBarList, GlyphChips, GlyphEmptyState, projectKindGlyph } from "@/c
 import AIInsightCard from "@/components/common/AIInsightCard";
 import { ChartCard, Explainer } from "@/components/district/visuals";
 import ModuleNews from "@/components/district/ModuleNews";
-import { useDistrictName, useModuleText } from "@/i18n/client";
+import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 import { StageBar } from "@/components/money/visuals";
 import MoneyToolbar, { downloadCsv } from "@/components/money/MoneyToolbar";
 import { CalmNote } from "@/components/district/calm-parts";
@@ -94,6 +94,7 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
   const { locale, state, district } = use(params);
   const { t, m, kind, stage, inr } = useInfraText();
   const mt = useModuleText();
+  const f = useFormat();
   const districtName = useDistrictName(state, district);
   const { data, isLoading, error } = useInfrastructure(district, state);
   const { data: overview } = useOverview(district, state);
@@ -196,7 +197,11 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
   // only for now). PageHeader hides it when it is already the title.
   const titleLocal = state === "karnataka" ? knDict.moduleNames.infrastructure : undefined;
 
-  const stageParts = BAR_STAGES.map((s) => ({ key: s, label: stage(s), value: count(s), fill: STAGE_FILL[s] }));
+  const stageParts = BAR_STAGES.map((s) => ({ key: s, label: stage(s), value: count(s), fill: STAGE_FILL[s] })).filter((s) => s.value > 0);
+  // "5 announced or approved and 1 completed": only the stages that have projects.
+  const stages = new Intl.ListFormat(f.intl, { type: "conjunction" }).format(
+    (["building", "planned", "completed"] as const).filter((k) => counts[k] > 0).map((k) => t(`v5.count.${k}`, { n: m.num(counts[k]) })),
+  );
 
   const onCsv = () =>
     downloadCsv(
@@ -243,7 +248,7 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
         <>
           {/* 1. The answer in one sentence (plus what needs attention). */}
           <Explainer>
-            {t.rich("v5.explainer", { district: districtName, total: counts.total, building: counts.building, planned: counts.planned, done: counts.completed, num })}{" "}
+            {t.rich("v5.explainer", { district: districtName, total: counts.total, stages, num })}{" "}
             {counts.late > 0 && <>{t.rich("v5.explainerLate", { late: counts.late, num })} </>}
             {quiet > 0 && <>{t.rich("v5.explainerQuiet", { quiet, num })} </>}
             {t("explainerTap")}
@@ -251,9 +256,9 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
 
           {/* 2. Three big numbers. No combined money figure: a metro phase and its own lines are both in the list. */}
           <StatStrip cols={3}>
-            <StatTile icon={HardHat} label={t("v5.tiles.total")} value={m.num(counts.total)} sub={t("v5.tiles.totalSub", { n: counts.building })} asOf={asOf} />
-            <StatTile icon={Clock} label={t("v5.tiles.late")} value={m.num(counts.late)} sub={t("v5.tiles.lateSub")} />
-            <StatTile icon={CheckCircle2} label={t("v5.tiles.completed")} value={m.num(counts.completed)} />
+            <StatTile icon={HardHat} label={t("v5.tiles.total")} value={m.num(counts.total)} asOf={asOf} />
+            {counts.late > 0 && <StatTile icon={Clock} label={t("v5.tiles.late")} value={m.num(counts.late)} sub={t("v5.tiles.lateSub")} />}
+            {counts.completed > 0 && <StatTile icon={CheckCircle2} label={t("v5.tiles.completed")} value={m.num(counts.completed)} />}
           </StatStrip>
 
           {/* 3. The picture: where the projects stand, in one bar. */}
@@ -303,7 +308,7 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
                       { value: "planned", label: `${stage("announced")} / ${stage("approved")}`, count: counts.planned },
                       { value: "late", label: t("v5.tiles.late"), count: counts.late },
                       { value: "completed", label: stage("completed"), count: counts.completed },
-                    ]}
+                    ].filter((x) => x.count > 0)}
                   />
                 </div>
                 <label style={{ marginInlineStart: "auto", display: "flex", alignItems: "center", gap: 8 }}>

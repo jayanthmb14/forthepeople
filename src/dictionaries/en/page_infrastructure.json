@@ -194,12 +194,11 @@
     },
     "tiles": {
       "total": "Projects we follow",
-      "totalSub": "{n} under construction",
       "late": "Late or stalled",
       "lateSub": "Past the finish date, or stopped",
       "completed": "Completed"
     },
-    "explainer": "We follow <num>{total}</num> {total, plural, one {project} other {projects}} in {district}: <num>{building}</num> under construction, <num>{planned}</num> announced or approved and <num>{done}</num> completed.",
+    "explainer": "We follow <num>{total}</num> {total, plural, one {project} other {projects}} in {district}: {stages}.",
     "explainerLate": "<num>{late}</num> {late, plural, one {is} other {are}} late or stalled.",
     "explainerQuiet": "<num>{quiet}</num> {quiet, plural, one {has} other {have}} had no news for three months or more.",
     "stages": {
@@ -217,6 +216,11 @@
       "units": "Number of projects of each type, cancelled ones included",
       "simple": "{share, select, most {Most projects here are} other {The largest group is}} <b>{name}</b>: {n} of {total}."
     },
-    "legalSummary": "Legal notice (how this page is compiled)"
+    "legalSummary": "Legal notice (how this page is compiled)",
+    "count": {
+      "building": "{n} under construction",
+      "planned": "{n} announced or approved",
+      "completed": "{n} completed"
+    }
   }
 }

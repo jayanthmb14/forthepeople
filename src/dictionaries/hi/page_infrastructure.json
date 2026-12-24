@@ -188,12 +188,11 @@
     },
     "tiles": {
       "total": "हम जिन परियोजनाओं पर नज़र रखते हैं",
-      "totalSub": "{n} निर्माणाधीन",
       "late": "देरी में या रुकी हुई",
       "lateSub": "तय तारीख़ निकल गई, या काम रुका",
       "completed": "पूरी हुईं"
     },
-    "explainer": "हम {district} की <num>{total}</num> {total, plural, =1 {परियोजना} other {परियोजनाओं}} पर नज़र रखते हैं: <num>{building}</num> निर्माणाधीन, <num>{planned}</num> घोषित या मंज़ूर और <num>{done}</num> पूरी हो चुकी हैं।",
+    "explainer": "हम {district} की <num>{total}</num> {total, plural, =1 {परियोजना} other {परियोजनाओं}} पर नज़र रखते हैं: {stages}।",
     "explainerLate": "<num>{late}</num> {late, plural, =1 {देरी में है या रुकी हुई है।} other {देरी में हैं या रुकी हुई हैं।}}",
     "explainerQuiet": "<num>{quiet}</num> के बारे में तीन महीने या उससे ज़्यादा समय से कोई ख़बर नहीं है।",
     "stages": {
@@ -211,6 +210,11 @@
       "units": "हर प्रकार की परियोजनाओं की संख्या, रद्द परियोजनाएँ भी शामिल",
       "simple": "{share, select, most {यहाँ ज़्यादातर परियोजनाएँ <b>{name}</b> की हैं} other {सबसे बड़ा समूह <b>{name}</b> का है}}: {total} में से {n}।"
     },
-    "legalSummary": "क़ानूनी सूचना (यह पेज कैसे बना है)"
+    "legalSummary": "क़ानूनी सूचना (यह पेज कैसे बना है)",
+    "count": {
+      "building": "{n} निर्माणाधीन",
+      "planned": "{n} घोषित या मंज़ूर",
+      "completed": "{n} पूरी"
+    }
   }
 }

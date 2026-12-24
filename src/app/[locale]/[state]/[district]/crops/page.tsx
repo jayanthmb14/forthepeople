@@ -58,7 +58,7 @@ import type { PriceMove } from "@/components/crops/CropVisuals";
 import { HueBarList, useDistrictName } from "@/components/land-water/visuals";
 import { fitGrid, Chip, Sparkline, TapCard, TapHint } from "@/components/land-water/cards";
 import { CropSheet } from "@/components/land-water/CropSheet";
-import { PageActions, ReadingAge, ageInDays, isOlderThan, useClientNow } from "@/components/district/page-kit";
+import { PageActions, ageInDays, isOlderThan, useClientNow } from "@/components/district/page-kit";
 import { maxAgeHoursOf } from "@/lib/constants/dataset-collection";
 import { MOVES_MAX_AGE_DAYS, byMarketDay, commodityKey, dailySeries, dayOf, latestPerCrop, latestPerMarket, previousDay } from "@/components/land-water/crop-data";
 import { downloadCSV, todayISO } from "@/lib/csv";
@@ -229,9 +229,6 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
             })}{" "}
             {t("tapHint")}
           </Explainer>
-
-          {/* 2 · Said once more, in words, only when that day is over a week ago. */}
-          {isOld && <ReadingAge at={newestDate} maxAgeHours={MAX_AGE_HOURS} what="prices" now={now} />}
 
           {/* 3 · The picture: up / same / down since the last market day. */}
           {compared.length >= CHART_MIN && (
