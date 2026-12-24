@@ -1,0 +1,17 @@
+/* PlainList: rows in one white box. Name, sentence and end part side by side
+   from 768 px; on a phone the sentence goes under the name. */
+.list { list-style: none; margin: 0; padding: 0 16px; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; align-items: center; padding: 12px 0; overflow-wrap: anywhere; }
+.row + .row { border-top: 1px solid var(--ftp-border); }
+.name { font-size: var(--ftp-fs-16); line-height: 24px; font-weight: 600; color: var(--ftp-text); }
+.link { color: var(--ftp-brand); text-decoration: none; }
+.link:hover { text-decoration: underline; }
+.text { grid-column: 1 / -1; font-size: var(--ftp-fs-14); line-height: 21px; color: var(--ftp-text); }
+.text a:not([class]) { color: var(--ftp-brand); text-decoration: underline; text-underline-offset: 2px; }
+.aside { grid-column: 2; grid-row: 1; font-size: var(--ftp-fs-14); line-height: 21px; text-align: end; }
+@media (pointer: coarse), (max-width: 767px) { .link { padding-block: 10px; margin-block: -10px; } }
+@media (min-width: 768px) {
+  .row { grid-template-columns: 260px minmax(0, 1fr) auto; align-items: baseline; }
+  .text { grid-column: 2; }
+  .aside { grid-column: 3; }
+}

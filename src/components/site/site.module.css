@@ -1,0 +1,21 @@
+/* Shared by the site pages (About, Contribute, Feedback, …). */
+
+/* Running text: 16 px, at most 72 characters a line. */
+.prose { display: grid; gap: 12px; max-width: 72ch; font-size: var(--ftp-fs-16); line-height: 26px; color: var(--ftp-text); overflow-wrap: anywhere; }
+.prose p { margin: 0; line-height: inherit; }
+.prose a:not([class]) { color: var(--ftp-brand); text-decoration: underline; text-underline-offset: 2px; }
+
+/* A few links in a row; easy to press on a phone. */
+.links { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.link { color: var(--ftp-brand); text-decoration: none; }
+.link:hover { text-decoration: underline; }
+@media (pointer: coarse), (max-width: 767px) { .link { display: inline-flex; align-items: center; min-height: 44px; } }
+
+/* Forms: one column, label above the field. */
+.form { display: grid; gap: 20px; max-width: 640px; }
+.fields { display: grid; gap: 20px 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.field { display: grid; gap: 6px; align-content: start; min-width: 0; border: 0; margin: 0; padding: 0; }
+.label { padding: 0; font-size: var(--ftp-fs-14); line-height: 21px; font-weight: 600; color: var(--ftp-text); }
+.hint { margin: 0; font-size: var(--ftp-fs-14); line-height: 21px; font-weight: 400; color: var(--ftp-text-2); }
+.error { margin: 0; font-size: var(--ftp-fs-14); line-height: 21px; color: var(--ftp-danger); }
+.form textarea { min-height: 132px; padding: 10px 12px; line-height: 24px; resize: vertical; }
