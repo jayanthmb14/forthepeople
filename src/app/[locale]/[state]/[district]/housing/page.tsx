@@ -101,10 +101,11 @@ function HousingPageInner({ params }: { params: Promise<{ locale: string; state:
   const updated = rows.reduce<string | null>((m, r) => (r.updatedAt && (!m || r.updatedAt > m) ? r.updatedAt : m), null);
 
   const bold = (c: React.ReactNode) => <strong>{c}</strong>;
-  const answer = counted
-    ? t.rich("answer", { district: districtName, done: n(sum("completed")), target: n(sum("targetHouses")), building: n(sum("inProgress")), fy: period, b: bold })
-    : rows.length > 0
-      ? t.rich("answerPlanned", { district: districtName, target: n(sum("targetHouses")), fy: period, b: bold })
+  const counts = { district: districtName, done: n(sum("completed")), target: n(sum("targetHouses")), building: n(sum("inProgress")), fy: period };
+  const countsKey = counted ? "answer" : "answerPlanned";
+  const answer =
+    rows.length > 0
+      ? t.rich(countsKey, { ...counts, b: bold })
       : items.length > 0
         ? t.rich("answerNoRows", { district: districtName, count: items.length, b: bold })
         : undefined;
@@ -165,7 +166,7 @@ function HousingPageInner({ params }: { params: Promise<{ locale: string; state:
         </>
       )}
 
-      <PageEnd module="housing" locale={locale} state={state} district={district} onCsv={rows.length > 0 ? onCsv : undefined} />
+      <PageEnd module="housing" locale={locale} state={state} district={district} shareText={rows.length > 0 ? t.markup(countsKey, { ...counts, b: (c) => c }) : undefined} onCsv={rows.length > 0 ? onCsv : undefined} />
 
       {open && (
         <DetailSheet

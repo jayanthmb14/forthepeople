@@ -108,6 +108,11 @@ function FinancePageInner({ params }: { params: Promise<{ locale: string; state:
         {lapsed > 0 && <> {t("answer.lapsed", { amount: m.short(lapsed, 1) })}</>}
       </>
     ) : undefined;
+  // The same answer for the share sheet, with the publisher when there is one.
+  const shareText =
+    totals.given > 0
+      ? `${t.markup(totals.published === totals.rows ? "answer.spent" : "answer.given", { ...values, num: (c) => c, pct: f.number(Math.round((totals.spent / totals.given) * 100)) })}${source && source !== "mixed" ? ` (${source.label})` : ""}`
+      : t("share", { district: districtName });
   const any = entries.length + allocations.length + collections.length > 0;
   const cr = (rupees: number) => (rupees > 0 ? (rupees / CRORE).toFixed(2) : null);
   // Departments when we have them, else the sectors the page lists. A figure that is not published stays empty.
@@ -185,7 +190,7 @@ function FinancePageInner({ params }: { params: Promise<{ locale: string; state:
               locale={locale}
               district={district}
               moduleSlug="finance"
-              shareText={any ? t("share", { district: districtName }) : mt.label("finance")}
+              shareText={shareText}
               compare={any}
               onCsv={csv.length > 0 ? () => downloadCSV(csv, `${district}-budget.csv`) : undefined}
             />

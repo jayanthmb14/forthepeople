@@ -197,7 +197,7 @@ function AlertsPageInner({ params }: { params: Promise<{ locale: string; state: 
 
       <ModuleNews district={district} state={state} locale={locale} module="alerts" />
 
-      <PageActions locale={locale} district={district} moduleSlug="alerts" shareText={answer} />
+      <PageActions locale={locale} district={district} moduleSlug="alerts" shareText={answer && feedChecked ? `${answer} (${longDate(feed.lastChecked ?? new Date(now).toISOString())})` : answer} />
 
       {/* Everything about one warning. */}
       <DetailSheet

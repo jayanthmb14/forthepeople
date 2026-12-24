@@ -431,7 +431,7 @@ function WeatherPageInner({ params }: { params: Promise<{ locale: string; state:
         locale={locale}
         district={district}
         moduleSlug="weather"
-        shareText={answer ?? t("shareEmpty", { district: districtName })}
+        shareText={forecastAnswer && today ? `${forecastAnswer} (${f.date(today.date, { day: "numeric", month: "short", year: "numeric" })})` : answer ?? t("shareEmpty", { district: districtName })}
         onCsv={rainfallRows.length > 0 ? handleDownload : undefined}
         csvLabel={t("end.csv")}
       />

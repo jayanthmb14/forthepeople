@@ -80,16 +80,16 @@ export default function TendersPage({ params }: { params: Promise<{ locale: stri
   const checked = openRows.reduce<string | null>((max, x) => (x.lastCheckedAt && (!max || x.lastCheckedAt > max) ? x.lastCheckedAt : max), null);
   const marked = openRows.some((x) => x.redFlags.length > 0);
 
-  const answer = !hasList ? undefined : openCount === 0 ? (
+  const next = openRows[0] && {
+    n: openCount,
+    district: districtName,
+    date: f.date(openRows[0].bidSubmissionEnd, { day: "numeric", month: "short", year: "numeric" }),
+  };
+  const answer = !hasList ? undefined : !next ? (
     t("answer.none", { district: districtName })
   ) : (
     <>
-      {t.rich("answer.open", {
-        n: openCount,
-        district: districtName,
-        date: f.date(openRows[0].bidSubmissionEnd, { day: "numeric", month: "short", year: "numeric" }),
-        num,
-      })}
+      {t.rich("answer.open", { ...next, num })}
       {value && <> {t("answer.value", { n: value.n, value: m.short(value.sum) })}</>}
     </>
   );
@@ -164,7 +164,7 @@ export default function TendersPage({ params }: { params: Promise<{ locale: stri
         {hasList && <TenderDisclaimer href={`${base}/disclaimer`} />}
 
         <div style={{ marginTop: 24 }}>
-          <PageActions locale={locale} district={districtSlug} moduleSlug="tenders" shareText={t("share", { district: districtName })} compare={hasList} onCsv={shown && shown.tenders.length > 0 ? onCsv : undefined} />
+          <PageActions locale={locale} district={districtSlug} moduleSlug="tenders" shareText={hasList && next ? t.markup("answer.open", { ...next, num: (c) => c }) : t("share", { district: districtName })} compare={hasList} onCsv={shown && shown.tenders.length > 0 ? onCsv : undefined} />
         </div>
       </ModulePage>
     </ModuleErrorBoundary>

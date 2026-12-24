@@ -224,7 +224,7 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
       <LegalFooter />
 
       <div style={{ marginTop: 24 }}>
-        <PageActions locale={locale} district={district} moduleSlug="infrastructure" shareText={t("end.share", { district: districtName })} onCsv={projects.length > 0 ? onCsv : undefined} />
+        <PageActions locale={locale} district={district} moduleSlug="infrastructure" shareText={projects.length > 0 ? t.markup("v5.explainer", { district: districtName, total: projects.length, stages, num: (c) => c }) : t("end.share", { district: districtName })} onCsv={projects.length > 0 ? onCsv : undefined} />
       </div>
 
       <ProjectSheet p={open} points={open ? projectPoints(open, projects) : []} place={open ? placeOf(open) : null} onClose={closeSheet} />
