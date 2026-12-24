@@ -5,23 +5,12 @@
 
 // Small helpers shared by the "Know your district" pages (news, exams,
 // famous people, map, population, contributors):
-//   useNow           one "now" per page load, so every countdown on the
-//                    page agrees and render stays pure
+//   useNow           the clock a page counts with (src/hooks/useClientNow.ts)
 //   withScheme       make sure a stored URL has https:// before linking
 //   cleanText        tidy HTML entities that news feeds leave in text
 "use client";
 
-import { useState } from "react";
-
-/** Milliseconds since 1970 when this page was first drawn (stable across re-renders). */
-export function useNow(): number {
-  const [now] = useState(currentTime);
-  return now;
-}
-
-function currentTime(): number {
-  return Date.now();
-}
+export { useClientNow as useNow } from "@/hooks/useClientNow";
 
 /** Make sure a stored URL has a scheme before we link to it. */
 export function withScheme(url: string): string {

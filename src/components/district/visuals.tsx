@@ -21,6 +21,7 @@ import React from "react";
 import { useTranslations } from "next-intl";
 import type { LucideIcon } from "lucide-react";
 import { AsOfText, HeadingLevel, SourcePill, ToolbarButton } from "@/components/district/ui";
+import { useClientNow } from "@/hooks/useClientNow";
 import { calmChart, readsAsText } from "./kit-logic";
 
 /** Explainer — the answer in plain words. A `title` other than the old
@@ -322,9 +323,7 @@ export function CountdownBar({
 }) {
   const s = new Date(start).getTime();
   const e = new Date(target).getTime();
-  // eslint-disable-next-line react-hooks/purity -- a countdown is relative to now by definition
-  const now = Date.now();
-  // Whole per cent: the server and the browser render a moment apart.
+  const now = useClientNow();
   const pct = Math.round(Math.min(100, Math.max(0, ((now - s) / Math.max(e - s, 1)) * 100)));
   return (
     <div className="ftp-countdown">
@@ -336,9 +335,8 @@ export function CountdownBar({
         aria-valuemax={100}
         aria-valuenow={pct}
         aria-label={typeof label === "string" ? label : undefined}
-        suppressHydrationWarning
       >
-        <div className="ftp-countdown-fill" style={{ width: `${pct}%` }} suppressHydrationWarning />
+        <div className="ftp-countdown-fill" style={{ width: `${pct}%` }} />
       </div>
       {sub && <div className="ftp-countdown-sub">{sub}</div>}
     </div>

@@ -77,9 +77,9 @@ const bold = (chunks: React.ReactNode) => <strong>{chunks}</strong>;
 /** A stored reading as every part of this page shows it: one name and one rounded per cent. */
 const shownReading = (d: DamReading): DamReading => ({ ...d, ...shownDamName(d), storagePct: fillPct(d) });
 
-/** Today in India as "YYYY-MM-DD" (canal dates are calendar days). */
-function todayIST(): string {
-  return new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
+/** The day in India as "YYYY-MM-DD" (canal dates are calendar days). */
+function dayIST(now: number): string {
+  return new Date(now + 330 * 60_000).toISOString().slice(0, 10);
 }
 
 function WaterPageInner({ params }: { params: Promise<{ locale: string; state: string; district: string }> }) {
@@ -95,8 +95,8 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
   const { data, isLoading, error } = useWater(district, state);
   const { data: historyData } = useDistrictData<DamReading[]>("dam-history", district, state);
   const [openDam, setOpenDam] = useState<string | null>(null);
-  const [today] = useState(todayIST);
   const now = useClientNow();
+  const today = dayIST(now);
 
   const pct = (n: number, digits = 0) => f.number(n / 100, { style: "percent", maximumFractionDigits: digits, minimumFractionDigits: digits });
   const shortDay = (iso: string) => f.date(iso, { day: "numeric", month: "short" });

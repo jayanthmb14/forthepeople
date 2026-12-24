@@ -40,6 +40,7 @@ import { orderTiers, roleText, tierMeta } from "@/components/district/civic/lead
 import { isCollectorRole, isHeadquartersMla } from "@/lib/leader-roles";
 import { onePerPerson } from "@/lib/leader-people";
 import { ladderTier } from "@/lib/civic/leader-level";
+import { useClientNow } from "@/hooks/useClientNow";
 import { daysUntil, findActiveElection, findNextElection, type ElectionEvent } from "@/components/district/ElectionSection";
 import { useDistrictName, useFormat, useModuleText, usePlaceText } from "@/i18n/client";
 import { leaderSourceSummary } from "@/lib/government-checks";
@@ -100,9 +101,10 @@ function NextElectionRow({ event, href }: { event: ElectionEvent; href: string }
         : event.type === "LOK_SABHA"
           ? t("next.lokSabha")
           : event.label;
+  const now = useClientNow();
   const target = event.pollingDate ?? event.nextExpected;
   if (!target) return null;
-  const days = daysUntil(target) ?? 0;
+  const days = daysUntil(target, now) ?? 0;
   const when = event.pollingDate
     ? t("next.inDays", { n: Math.max(0, days) })
     : t("next.about", { date: f.date(target, { month: "long", year: "numeric" }) });
@@ -130,8 +132,9 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
   const { data: electionsData } = useQuery<{ data: ElectionEvent[] }>({
     ...apiQuery<{ data: ElectionEvent[] }>(electionEventsUrl(state)),
   });
-  const liveElection = findActiveElection(electionsData?.data);
-  const nextElection = findNextElection(electionsData?.data, state);
+  const now = useClientNow();
+  const liveElection = findActiveElection(electionsData?.data, now);
+  const nextElection = findNextElection(electionsData?.data, state, undefined, now);
 
   // One card per person, with both offices when someone holds two; rows
   // whose name is only a role are left out.

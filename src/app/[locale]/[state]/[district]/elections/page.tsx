@@ -29,6 +29,7 @@
 
 import { use, useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useClientNow } from "@/hooks/useClientNow";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeftRight, CalendarDays, Download, ExternalLink, History, Hourglass, MapPin, Phone, School, Search, Vote } from "lucide-react";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
@@ -143,8 +144,9 @@ function ActionLink({ href, icon: Icon, children, primary }: { href: string; ico
 function NextElectionCountdown({ e }: { e: ElectionEvent }) {
   const t = useTranslations("page_elections");
   const f = useFormat();
+  const now = useClientNow();
   const target = (e.pollingDate ?? e.nextExpected)!;
-  const days = Math.max(0, daysUntil(target) ?? 0);
+  const days = Math.max(0, daysUntil(target, now) ?? 0);
   // The wait starts at the last election; without one, one full term back.
   const start = e.lastHeld ?? new Date(new Date(target).getTime() - (e.termYears || 5) * 365.25 * 86_400_000).toISOString();
   const label = e.pollingDate
@@ -227,12 +229,13 @@ function ElectionsPageInner({ params }: { params: Promise<{ locale: string; stat
   const results = data?.data?.results ?? [];
   // The API holds results back until they are checked against ECI.
   const withheld = Boolean((data?.data as { resultsWithheld?: boolean } | undefined)?.resultsWithheld);
+  const now = useClientNow();
   const booths = (data?.data?.booths ?? []) as Booth[];
   const events = (calendar?.data ?? []).filter((e) => !e.district || e.district === district);
-  const next = findNextElection(events, state, district);
-  const nextDays = next ? daysUntil(next.pollingDate ?? next.nextExpected) : null;
+  const next = findNextElection(events, state, district, now);
+  const nextDays = next ? daysUntil(next.pollingDate ?? next.nextExpected, now) : null;
   const ahead = events.filter((e) => {
-    const d = daysUntil(e.pollingDate ?? e.nextExpected);
+    const d = daysUntil(e.pollingDate ?? e.nextExpected, now);
     return d != null && d >= 0;
   }).length;
   // The most recent election held: the latest past polling date or "last
@@ -240,7 +243,7 @@ function ElectionsPageInner({ params }: { params: Promise<{ locale: string; stat
   // counting day (4 Jun 2024) and polling ran in phases on different days per
   // seat, so no single stored day is "your" voting day (Sept 2026 audit).
   const lastHeld = events
-    .flatMap((e) => [e.lastHeld, e.pollingDate].filter((d): d is string => Boolean(d) && (daysUntil(d) ?? 1) < 0))
+    .flatMap((e) => [e.lastHeld, e.pollingDate].filter((d): d is string => Boolean(d) && (daysUntil(d, now) ?? 1) < 0))
     .sort()
     .pop();
 

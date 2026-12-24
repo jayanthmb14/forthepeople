@@ -16,11 +16,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { normalizeSocialLink } from "@/lib/social-link";
 import { TIER_CONFIG } from "@/lib/constants/razorpay-plans";
+import { useUrlQuery } from "@/hooks/useUrlQuery";
+import { API_STALE_MS, apiKey, apiQuery } from "@/lib/api-client";
+import { supportersUrl } from "@/lib/page-queries";
 import { useDistrictName, useFormat, usePlaceText } from "@/i18n/client";
 import { Card, ErrorBlock, LoadingShell, ModulePage, PageHeader, Section, useShowAll } from "@/components/district/ui";
 import { PageActions } from "@/components/district/page-kit";
@@ -92,32 +94,28 @@ export default function ContributorsClient({ locale, stateSlug, districtSlug, di
   const place = usePlaceText();
   const name = useDistrictName(stateSlug, districtSlug, nameEn);
   const stateName = place.state(stateSlug, stateEn);
-  const justPaid = useSearchParams().get("just_paid") === "true";
+  const justPaid = useUrlQuery().get("just_paid") === "true";
   const queryClient = useQueryClient();
-  const [waiting, setWaiting] = useState(justPaid);
+  const [over, setOver] = useState(false);
+  const waiting = justPaid && !over;
 
   // After a payment, refetch every 15 s for 3 minutes so the new name shows up.
   useEffect(() => {
     if (!justPaid) return;
-    const interval = setInterval(() => void queryClient.invalidateQueries({ queryKey: ["contributors-district"] }), 15_000);
+    const interval = setInterval(() => void queryClient.invalidateQueries({ queryKey: apiKey({ url: supportersUrl(stateSlug, districtSlug) }) }), 15_000);
     const timeout = setTimeout(() => {
       clearInterval(interval);
-      setWaiting(false);
+      setOver(true);
     }, 180_000);
     return () => {
       clearInterval(interval);
       clearTimeout(timeout);
     };
-  }, [justPaid, queryClient]);
+  }, [justPaid, queryClient, stateSlug, districtSlug]);
 
   const { data, isLoading, error } = useQuery<{ contributors: Contributor[] }>({
-    queryKey: ["contributors-district", districtSlug, stateSlug],
-    queryFn: async () => {
-      const r = await fetch(`/api/data/contributors?district=${districtSlug}&state=${stateSlug}&limit=500`);
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      return r.json();
-    },
-    staleTime: justPaid ? 15_000 : 120_000,
+    ...apiQuery<{ contributors: Contributor[] }>(supportersUrl(stateSlug, districtSlug)),
+    staleTime: justPaid ? 0 : API_STALE_MS,
   });
 
   const all = data?.contributors ?? [];

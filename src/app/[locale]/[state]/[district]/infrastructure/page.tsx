@@ -28,6 +28,7 @@ import { PageActions } from "@/components/district/page-kit";
 import { Row, Rows } from "@/components/services-2/rows";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import ModuleNews from "@/components/district/ModuleNews";
+import { useClientNow } from "@/hooks/useClientNow";
 import { useDistrictName, useModuleText } from "@/i18n/client";
 import { downloadCsv } from "@/components/money/MoneyToolbar";
 import { scriptLang } from "@/lib/utils/script-lang";
@@ -78,7 +79,8 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
     [all],
   );
   const hiddenCount = all.length - projects.length;
-  const late = useMemo(() => new Set(projects.filter((p) => isLate(p)).map((p) => p.id)), [projects]);
+  const now = useClientNow();
+  const late = useMemo(() => new Set(projects.filter((p) => isLate(p, now)).map((p) => p.id)), [projects, now]);
 
   const inFilter = (p: ProjectRow, x: StageFilter) => {
     const s: ProjectStage = stageOf(p);
@@ -112,7 +114,7 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
     const due = finishDate(p);
     if (!due) return null;
     const when = new Date(due);
-    return t(when.getTime() < Date.now() ? "v5.card.wasDue" : "v5.card.due", { date: monthYear(when.toISOString()) });
+    return t(when.getTime() < now ? "v5.card.wasDue" : "v5.card.due", { date: monthYear(when.toISOString()) });
   };
 
   const open = openId ? projects.find((p) => p.id === openId) ?? null : null;

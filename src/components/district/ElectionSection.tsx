@@ -33,6 +33,7 @@ import { ChevronRight, ExternalLink, Search } from "lucide-react";
 import { Pill, Section, SourcePill } from "@/components/district/ui";
 import type { Tone } from "@/components/district/ui";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
+import { useClientNow } from "@/hooks/useClientNow";
 import { useFormat } from "@/i18n/client";
 import { hueClass } from "@/lib/design/hues";
 
@@ -76,11 +77,16 @@ function validDate(iso: string | null | undefined): iso is string {
   return Boolean(iso) && !Number.isNaN(new Date(iso as string).getTime());
 }
 
-/** Whole days from today to the date (negative = past). */
-export function daysUntil(iso: string | null | undefined): number | null {
+/** Whole days from `now` (useClientNow) to the date (negative = past). */
+export function daysUntil(iso: string | null | undefined, now: number): number | null {
   if (!validDate(iso)) return null;
-  return Math.round((new Date(iso).getTime() - Date.now()) / 86_400_000);
+  return Math.round((new Date(iso).getTime() - now) / 86_400_000);
 }
+
+const DAY_MS = 86_400_000;
+const IST_MS = 5.5 * 3_600_000;
+/** Midnight in India on the day of `now`: the same on a server and in any browser. */
+const startOfDayIST = (now: number) => Math.floor((now + IST_MS) / DAY_MS) * DAY_MS - IST_MS;
 
 interface Urgency {
   tone: Tone;
@@ -102,10 +108,11 @@ export function electionTypeLabel(type: string, t: Translator): string {
 }
 
 function ElectionCard({ e, onOpen }: { e: ElectionEvent; onOpen: (e: ElectionEvent) => void }) {
+  const now = useClientNow();
   const t = useTranslations("page_elections");
   const f = useFormat();
   const target = e.pollingDate ?? e.nextExpected;
-  const days = daysUntil(target);
+  const days = daysUntil(target, now);
   const u = urgency(days, t);
   const past = days != null && days < 0;
   const line = e.pollingDate
@@ -166,13 +173,14 @@ function ElectionCard({ e, onOpen }: { e: ElectionEvent; onOpen: (e: ElectionEve
 }
 
 function ElectionSheet({ e, onClose }: { e: ElectionEvent | null; onClose: () => void }) {
+  const now = useClientNow();
   const t = useTranslations("page_elections");
   const f = useFormat();
   if (!e) return null;
   const full = (iso: string | null) => (validDate(iso) ? f.date(iso, { day: "numeric", month: "long", year: "numeric" }) : null);
   const monthYear = (iso: string | null) => (validDate(iso) ? f.date(iso, { month: "long", year: "numeric" }) : null);
   const target = e.pollingDate ?? e.nextExpected;
-  const days = daysUntil(target);
+  const days = daysUntil(target, now);
   const u = urgency(days, t);
   const live = days != null && days >= 0 && days <= 14;
   const phases = e.pollingPhases && e.pollingPhases.length > 1 ? e.pollingPhases : null;
@@ -322,9 +330,8 @@ export default function ElectionSection({ events }: { events: ElectionEvent[] })
  * The nearest election within 30 days of today (either side), or null.
  * The Leadership page uses it to warn that party links may change.
  */
-export function findActiveElection(events: ElectionEvent[] | undefined): ElectionEvent | null {
+export function findActiveElection(events: ElectionEvent[] | undefined, today: number): ElectionEvent | null {
   if (!events) return null;
-  const today = Date.now();
   const candidates = events.filter((e) => {
     if (!validDate(e.pollingDate)) return false;
     return Math.abs(new Date(e.pollingDate).getTime() - today) <= 30 * 86_400_000;
@@ -344,15 +351,15 @@ export function findActiveElection(events: ElectionEvent[] | undefined): Electio
 export function findNextElection(
   events: ElectionEvent[] | undefined,
   stateSlug: string,
-  districtSlug?: string,
+  districtSlug: string | undefined,
+  now: number,
 ): ElectionEvent | null {
   if (!events) return null;
-  const startOfToday = new Date();
-  startOfToday.setHours(0, 0, 0, 0);
+  const startOfToday = startOfDayIST(now);
   const ahead = events
     .filter((e) => (e.state === null || e.state === stateSlug) && (!e.district || !districtSlug || e.district === districtSlug))
     .map((e) => ({ e, at: validDate(e.pollingDate) ? new Date(e.pollingDate).getTime() : validDate(e.nextExpected) ? new Date(e.nextExpected).getTime() : NaN }))
-    .filter((x) => Number.isFinite(x.at) && x.at >= startOfToday.getTime())
+    .filter((x) => Number.isFinite(x.at) && x.at >= startOfToday)
     .sort((a, b) => a.at - b.at);
   return ahead[0]?.e ?? null;
 }

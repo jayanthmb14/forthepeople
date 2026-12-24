@@ -22,16 +22,17 @@ import { useTranslations } from "next-intl";
 import { ChevronRight } from "lucide-react";
 import type { ElectionEvent } from "@/components/district/ElectionSection";
 import { Card, Pill } from "@/components/district/ui";
+import { useClientNow } from "@/hooks/useClientNow";
 import { useFormat } from "@/i18n/client";
 import { hueClass } from "@/lib/design/hues";
 import { apiQuery } from "@/lib/api-client";
 import { electionEventsUrl } from "@/lib/page-queries";
 
-function daysFromToday(iso: string | null | undefined): number | null {
+function daysFromToday(iso: string | null | undefined, now: number): number | null {
   if (!iso) return null;
   const t = new Date(iso).getTime();
   if (Number.isNaN(t)) return null;
-  return Math.round((t - Date.now()) / 86_400_000);
+  return Math.round((t - now) / 86_400_000);
 }
 
 export default function LiveElectionBanner({
@@ -44,19 +45,20 @@ export default function LiveElectionBanner({
 }) {
   const t = useTranslations("page_elections");
   const f = useFormat();
+  const now = useClientNow();
   const { data } = useQuery<{ data: ElectionEvent[] }>({
     ...apiQuery<{ data: ElectionEvent[] }>(electionEventsUrl(stateSlug)),
   });
 
   const events = data?.data ?? [];
   const live = events.find((e) => {
-    const d = daysFromToday(e.pollingDate);
+    const d = daysFromToday(e.pollingDate, now);
     return d != null && d >= 0 && d <= 30 && e.state === stateSlug;
   });
   if (!live || !live.pollingDate) return null;
 
   const href = leadershipHref.replace(/\/leadership\/?$/, "/elections");
-  const days = daysFromToday(live.pollingDate)!;
+  const days = daysFromToday(live.pollingDate, now)!;
   const day = (iso: string) => f.date(iso, { day: "numeric", month: "short" });
   const phases =
     live.pollingPhases && live.pollingPhases.length > 1
