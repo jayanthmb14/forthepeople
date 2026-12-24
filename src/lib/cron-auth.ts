@@ -21,20 +21,14 @@
 // attacker cannot guess the secret one byte at a time by measuring
 // response times.
 //
-// The second half of this file records every cron run in two places:
-//  1. Redis hash "ftp:cron:<name>" so /api/health can tell whether a cron
-//     actually ran: startedAt, finishedAt, status ("running" | "ok" |
-//     "error"), outcome ("ok" | "partial" | "skipped" | "error"), count
-//     (records touched), error (message, if any), lastSuccessAt (updated on
-//     every run that was not an error).
-//  2. One ScraperLog row per run (Sept 2026 v5): the admin scraper-health
-//     panel and the public verification section read ScraperLog, and the
-//     Vercel crons had never written it. The row is created as "running"
-//     at the start, so a run that Vercel kills at maxDuration stays visible
-//     as "running" instead of vanishing. Row format: src/scraper/lib/run-log.ts.
+// The second half of this file records every run as one ScraperLog row
+// (format: src/scraper/lib/run-log.ts). It is created as "running" at the
+// start, so a run that is killed stays visible, and closed by cronFinished().
+// getCronRun() reads it back for /api/health and the job runner. (There used
+// to be a second copy in Redis; when Redis was suspended every job looked as
+// if it had never run.)
 // ═══════════════════════════════════════════════════════════
 import { timingSafeEqual } from "crypto";
-import { redis } from "@/lib/redis";
 import { prisma } from "@/lib/db";
 import {
   scraperJobName,
@@ -83,7 +77,7 @@ export function verifyCron(req: Request): boolean {
   return timingSafeEqual(a, b);
 }
 
-// ── Cron run bookkeeping (Redis hash "ftp:cron:<name>") ─────
+// ── Cron run bookkeeping (ScraperLog) ───────────────────────
 
 export type CronStatus = "running" | "ok" | "error";
 
@@ -99,15 +93,6 @@ export interface CronRunRecord {
   durationMs?: number;
 }
 
-/** Redis key for one cron's run record. `name` = the folder name under /api/cron. */
-export function cronRunKey(name: string): string {
-  return `ftp:cron:${name}`;
-}
-
-// Run records never expire on purpose: /api/health must be able to say
-// "last succeeded 40 days ago" for a cron that silently died, rather than
-// "never recorded". Ten tiny hashes cost nothing in Upstash.
-
 // ScraperLog row ids of runs in progress, keyed by "<name>@<startedAtMs>".
 // cronStarted() and cronFinished() run in the same function invocation.
 const openLogRows = new Map<string, string>();
@@ -119,17 +104,14 @@ const openLogRows = new Map<string, string>();
  */
 export async function cronStarted(name: string): Promise<number> {
   const startedAt = Date.now();
-  if (redis) {
-    try {
-      const key = cronRunKey(name);
-      await redis.hset(key, {
-        startedAt: new Date(startedAt).toISOString(),
-        status: "running",
-        error: "",
-      });
-    } catch (err) {
-      console.warn(`[cron:${name}] could not record start:`, err instanceof Error ? err.message : err);
-    }
+  try {
+    // Rows a killed run left open would otherwise say "running" for ever.
+    await prisma.scraperLog.updateMany({
+      where: { jobName: scraperJobName(name), status: "running", startedAt: { lt: new Date(startedAt - RUN_MAX_MINUTES * 60_000) } },
+      data: { status: "error", error: "stopped before finishing", completedAt: new Date(startedAt) },
+    });
+  } catch {
+    // Only tidying up: the run itself goes on.
   }
   try {
     const row = await prisma.scraperLog.create({
@@ -161,7 +143,7 @@ export interface CronFinishResult {
 /**
  * Mark a cron as finished. Call once at the end of the route, in both the
  * success and the failure path.
- *   status "ok" | "partial" | "skipped" -> Redis status "ok", lastSuccessAt
+ *   status "ok" | "partial" | "skipped" -> counts as a success
  *                                          updated (what /api/health reads)
  *   status "error"                      -> keeps the previous lastSuccessAt
  * Also closes the run's ScraperLog row (see the file header).
@@ -174,25 +156,6 @@ export async function cronFinished(name: string, startedAtMs: number, result: Cr
     result.error ??
     summariseFailures(failures, result.attempted ?? failures.length) ??
     "";
-
-  if (redis) {
-    try {
-      const key = cronRunKey(name);
-      const finishedAt = finishedAtDate.toISOString();
-      const fields: Record<string, string | number> = {
-        finishedAt,
-        status: result.status === "error" ? "error" : "ok",
-        outcome: result.status,
-        count: result.count ?? 0,
-        error: errorText.slice(0, 500),
-        durationMs,
-      };
-      if (result.status !== "error") fields.lastSuccessAt = finishedAt;
-      await redis.hset(key, fields);
-    } catch (err) {
-      console.warn(`[cron:${name}] could not record finish:`, err instanceof Error ? err.message : err);
-    }
-  }
 
   try {
     const job = scraperJobName(name);
@@ -288,21 +251,31 @@ export function cronIntervalsFor(
   return out;
 }
 
-/** Read one cron's run record (used by /api/health). Returns null if never recorded. */
+/** A run that never closed its row (the process was killed) is an error after this long. */
+const RUN_MAX_MINUTES = 30;
+
+/** Read one cron's run record from ScraperLog (used by /api/health and the job runner). Null if never recorded. */
 export async function getCronRun(name: string): Promise<CronRunRecord | null> {
-  if (!redis) return null;
+  const jobName = scraperJobName(name);
   try {
-    const raw = await redis.hgetall<Record<string, string | number>>(cronRunKey(name));
-    if (!raw || Object.keys(raw).length === 0) return null;
+    const last = await prisma.scraperLog.findFirst({ where: { jobName }, orderBy: { startedAt: "desc" } });
+    if (!last) return null;
+    const good = await prisma.scraperLog.findFirst({
+      where: { jobName, status: { in: ["success", "partial", "skipped"] } },
+      orderBy: { startedAt: "desc" },
+      select: { completedAt: true, startedAt: true },
+    });
+    const killed = last.status === "running" && Date.now() - last.startedAt.getTime() > RUN_MAX_MINUTES * 60_000;
+    const outcome = last.status === "success" ? "ok" : last.status;
     return {
-      startedAt: raw.startedAt ? String(raw.startedAt) : undefined,
-      finishedAt: raw.finishedAt ? String(raw.finishedAt) : undefined,
-      lastSuccessAt: raw.lastSuccessAt ? String(raw.lastSuccessAt) : undefined,
-      status: raw.status ? (String(raw.status) as CronStatus) : undefined,
-      outcome: raw.outcome ? (String(raw.outcome) as RunOutcome) : undefined,
-      count: raw.count !== undefined && raw.count !== "" ? Number(raw.count) : undefined,
-      error: raw.error ? String(raw.error) : undefined,
-      durationMs: raw.durationMs !== undefined && raw.durationMs !== "" ? Number(raw.durationMs) : undefined,
+      startedAt: last.startedAt.toISOString(),
+      finishedAt: last.completedAt?.toISOString(),
+      lastSuccessAt: (good?.completedAt ?? good?.startedAt)?.toISOString(),
+      status: killed || last.status === "error" ? "error" : last.status === "running" ? "running" : "ok",
+      outcome: last.status === "running" ? undefined : (outcome as RunOutcome),
+      count: last.recordsNew ?? undefined,
+      error: killed ? "stopped before finishing" : (last.error ?? undefined),
+      durationMs: last.duration ?? undefined,
     };
   } catch {
     return null;
