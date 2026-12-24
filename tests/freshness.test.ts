@@ -8,10 +8,10 @@ import {
   fyStartDate,
   isPrimary,
   judgeDataset,
-  liveFeedSummary,
   rejudged,
   ruleFor,
   topicHasContent,
+  topicSummary,
   yearEndDate,
   type DatasetFreshness,
 } from "@/lib/freshness";
@@ -145,19 +145,21 @@ describe("topicHasContent: one answer for tabs, lists and notices", () => {
   });
 });
 
-describe("liveFeedSummary", () => {
-  const row = (key: string, status: DatasetFreshness["status"]) => ({ key, status }) as DatasetFreshness;
+describe("topicSummary", () => {
+  const row = (module: string, status: DatasetFreshness["status"], primary = true) => ({ module, status, primary });
 
-  it("counts current fast feeds and skips feeds not collected here", () => {
-    const s = liveFeedSummary([
-      row("weather", "late"),
-      row("mandi", "current"),
-      row("dams", "not_collected"),
-      row("news", "current"),
-      row("alerts", "current"),
-      row("budget", "current"),
+  it("counts topics, not datasets or feeds", () => {
+    const s = topicSummary([
+      row("weather", "current"),
+      row("weather", "not_collected", false),
+      row("water", "late"),
+      row("water", "not_collected", false),
+      // No crime figures, but a list of stations: the topic has data.
+      row("police", "not_collected"),
+      row("police", "reference", false),
+      row("power", "not_collected"),
     ]);
-    expect(s).toEqual({ current: 3, total: 4 });
+    expect(s).toEqual({ topics: 4, withData: 3, late: 1 });
   });
 });
 

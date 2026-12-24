@@ -33,7 +33,6 @@
     "districts": "{n, plural, =1 {जिला लाइव} other {जिले लाइव}}",
     "states": "{n, plural, =1 {राज्य} other {राज्य}}",
     "dataPoints": "डेटा बिंदु दर्ज",
-    "dashboards": "डैशबोर्ड हर जिले में",
     "line": "<b>आपके जिले का डेटा</b> — जुटाया और जाँचा गया",
     "when": "{date}, {time} IST",
     "lastUpdate": "पिछला अपडेट"

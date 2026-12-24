@@ -125,7 +125,6 @@
   "local": {
     "explainer": "{district} has <num>{total}</num> {total, plural, one {place} other {places}} listed here.",
     "explainerTap": "Tap any place to see everything we have on it.",
-    "kindsAria": "Kinds of place on this page",
     "listTitle": "Places ({n})",
     "filterAria": "Filter places by kind",
     "all": "All",

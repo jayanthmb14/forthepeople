@@ -58,7 +58,7 @@ export const SUPPORT_DEFAULTS: SupportPageContent = {
     "When I was preparing for civil services during engineering, I spent hours trying to find basic government data about my own district — budgets, infrastructure projects, scheme eligibility, crop prices. The information existed, but it was scattered across dozens of portals, buried in PDFs, and nearly impossible for an ordinary citizen to navigate.",
     "That frustration stayed with me. Years later, I finally built what should have existed all along — ForThePeople.in. A platform that brings all of a district's government data into one clean, accessible dashboard.",
     "A single Instagram reel explaining the platform reached lakhs of people. Citizens from across India started asking for their districts, sharing it with families, telling me this was exactly what they needed.",
-    `Today — **${getCoveragePhrase()}**, ${FACTS.modulesPerDistrict} data modules each. Infrastructure projects, elected representatives, crop prices, dam levels, school data, budgets, government exams, and more. The goal: all ${FACTS.totalIndiaDistricts} districts in India.`,
+    `Today — **${getCoveragePhrase()}**, with up to ${FACTS.modulesPerDistrict} topics each. Infrastructure projects, elected representatives, crop prices, dam levels, school data, budgets, government exams, and more. The goal: all ${FACTS.totalIndiaDistricts} districts in India.`,
     "This is **not a startup**. It is a citizen initiative that uses India's Open Data Policy (NDSAP). Running it costs money every month — servers, data feeds and AI — and I fund it myself.",
     "Every rupee contributed keeps the data live, expands to more districts, and builds new modules.",
   ].join("\n\n"),

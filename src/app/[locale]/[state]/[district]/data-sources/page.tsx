@@ -10,10 +10,9 @@
 //  The question: "Where does each dataset come from, how does it reach
 //  the site, and how old is the newest part of it?"
 //
-//    PageHeader → Explainer (how many kinds of data, how many arrive
-//    automatically, how many are current) → 4 StatTiles → ONE picture: a
-//    bar split by how the data reaches us → the datasets in three lists
-//    (collected automatically · entered by hand or found in the news ·
+//    PageHeader → how many topics have data, and how many are out of date
+//    (topicSummary, the same count as the overview) → the datasets in
+//    three lists (collected automatically · entered by hand or found in the news ·
 //    fixed publications), each row with its source, how it reaches us and
 //    the date of the newest data; old data says "N days old" plainly →
 //    datasets not available for this district yet → our promise → Share.
@@ -36,7 +35,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { ChevronRight, Database } from "lucide-react";
-import { Card, EmptyState, ErrorBlock, LoadingShell, ModulePage, PageHeader, Section, StatStrip, StatTile } from "@/components/district/ui";
+import { Card, EmptyState, ErrorBlock, LoadingShell, ModulePage, PageHeader, Section } from "@/components/district/ui";
 import { Explainer } from "@/components/district/visuals";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { SheetAction } from "@/components/accountability/AccountabilityKit";
@@ -49,6 +48,8 @@ import {
   type DatasetDatesPayload,
   type DatasetInfo,
 } from "@/lib/constants/dataset-collection";
+import { useFreshness } from "@/hooks/useFreshness";
+import { topicSummary } from "@/lib/freshness";
 import { getModuleSources } from "@/lib/constants/state-config";
 import { hueClass } from "@/lib/design/hues";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
@@ -75,14 +76,6 @@ const GROUPS: Array<{ id: "auto" | "hand" | "published"; kinds: Collection[] }> 
   { id: "published", kinds: ["published"] },
 ];
 
-/** Colours of the "how it reaches us" bar (semantic, not module hues). */
-const KIND_COLOR: Record<Collection, string> = {
-  auto: "var(--ftp-brand)",
-  news: "color-mix(in srgb, var(--ftp-brand) 55%, #fff)",
-  hand: "color-mix(in srgb, var(--ftp-brand) 32%, #fff)",
-  published: "var(--ftp-border-strong)",
-};
-
 type Status = "current" | "old" | "noDate" | "period" | "checked";
 
 interface Row {
@@ -92,8 +85,6 @@ interface Row {
   status: Status;
   days: number;
 }
-
-const bold = (chunks: React.ReactNode) => <strong>{chunks}</strong>;
 
 /** Short label for a link: its host name. */
 function hostOf(url: string): string {
@@ -107,6 +98,8 @@ function hostOf(url: string): string {
 export default function DataSourcesPage({ params }: { params: Promise<{ locale: string; state: string; district: string }> }) {
   const { locale, state, district } = use(params);
   const t = useTranslations("page_data-sources");
+  const tv = useTranslations("page_verify");
+  const fresh = useFreshness(state, district);
   const f = useFormat();
   const mt = useModuleText();
   const districtName = useDistrictName(state, district);
@@ -155,12 +148,6 @@ export default function DataSourcesPage({ params }: { params: Promise<{ locale: 
   const ready = rows.length > 0;
   const withData = rows.filter((r) => r.date.rows > 0);
   const missing = rows.filter((r) => r.date.rows === 0);
-  const autoRows = withData.filter((r) => r.kind === "auto");
-  const autoCurrent = autoRows.filter((r) => r.status === "current").length;
-  const oldCount = withData.filter((r) => r.status === "old").length;
-  const byKind = (["auto", "news", "hand", "published"] as Collection[])
-    .map((k) => ({ kind: k, n: withData.filter((r) => r.kind === k).length }))
-    .filter((x) => x.n > 0);
 
   const name = (key: string) => t(`datasets.${key}`);
   const sourcesOf = (r: Row): string[] =>
@@ -180,11 +167,10 @@ export default function DataSourcesPage({ params }: { params: Promise<{ locale: 
     if (!r.date.newest) return t("date.none");
     return r.info.dateKind === "checked" ? t("date.checked", { date: dayText(r.date.newest) }) : t("date.reading", { date: dayText(r.date.newest) });
   };
-  const statusChip = (r: Row): { text: string; tone: "live" | "warn" | "neutral" } | null => {
+  const statusChip = (r: Row): { text: string; tone: "live" | "warn" } | null => {
     if (!now) return null;
     if (r.status === "current") return { text: t("status.current"), tone: "live" };
     if (r.status === "old") return { text: t("status.old", { n: r.days }), tone: "warn" };
-    if (r.status === "noDate") return { text: t("status.noDate"), tone: "neutral" };
     return null;
   };
 
@@ -197,13 +183,11 @@ export default function DataSourcesPage({ params }: { params: Promise<{ locale: 
         title={mt.label("data-sources")}
         description={mt.description("data-sources")}
         backHref={base}
-        freshness={data ? { asOf: data.checkedAt } : undefined}
       />
 
-      {ready && (
+      {ready && fresh.datasets.length > 0 && (
         <Explainer>
-          {t.rich("explain", { n: withData.length, auto: autoRows.length, district: districtName, b: bold })}{" "}
-          {autoRows.length > 0 ? t.rich("explainCurrent", { current: autoCurrent, auto: autoRows.length, b: bold }) : null}
+          {tv("summary", { ...topicSummary(fresh.datasets), district: districtName })} {t("explain")}
         </Explainer>
       )}
 
@@ -212,40 +196,6 @@ export default function DataSourcesPage({ params }: { params: Promise<{ locale: 
 
       {ready && (
         <>
-          <StatStrip>
-            <StatTile label={t("tileKinds")} value={num(withData.length)} sub={t("tileKindsSub", { district: districtName })} />
-            <StatTile label={t("tileAuto")} value={num(autoRows.length)} sub={t("tileAutoSub")} />
-            <StatTile label={t("tileCurrent")} value={t("nOfTotal", { n: num(autoCurrent), total: num(autoRows.length) })} sub={t("tileCurrentSub")} countUp={false} />
-            <StatTile label={t("tileOld")} value={num(oldCount)} sub={t("tileOldSub")} />
-          </StatStrip>
-
-          {/* ONE picture: how the data reaches us, one bar split by kind. */}
-          {withData.length > 0 && (
-            <Card padding={18} style={{ marginTop: 16 }}>
-              <h2 style={{ margin: "0 0 12px", fontSize: 17, lineHeight: 1.35, fontWeight: 650 }}>{t("barTitle")}</h2>
-              <div
-                role="img"
-                aria-label={byKind.map((x) => `${t(`kind.${x.kind}`)}: ${x.n}`).join(", ")}
-                style={{ display: "flex", height: 16, borderRadius: 999, overflow: "hidden", background: "var(--ftp-surface-2)" }}
-              >
-                {byKind.map((x) => (
-                  <span key={x.kind} style={{ width: `${(x.n / withData.length) * 100}%`, background: KIND_COLOR[x.kind] }} />
-                ))}
-              </div>
-              <ul style={{ listStyle: "none", margin: "12px 0 0", padding: 0, display: "grid", gap: 8, gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 240px), 1fr))" }}>
-                {byKind.map((x) => (
-                  <li key={x.kind} style={{ display: "flex", alignItems: "flex-start", gap: 8, fontSize: 13, lineHeight: "19px" }}>
-                    <span aria-hidden style={{ width: 12, height: 12, marginTop: 3, borderRadius: 4, background: KIND_COLOR[x.kind], flexShrink: 0 }} />
-                    <span>
-                      <strong className="ftp-num">{num(x.n)}</strong> {t(`kind.${x.kind}`)}
-                      <span style={{ display: "block", color: "var(--ftp-text-2)" }}>{t(`kindHint.${x.kind}`)}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          )}
-
           {GROUPS.map((g) => {
             const list = withData.filter((r) => g.kinds.includes(r.kind));
             if (list.length === 0) return null;

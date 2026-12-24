@@ -30,6 +30,7 @@ import {
   type FreshnessRule,
   type UpdateEvery,
 } from "@/lib/constants/sidebar-modules";
+import { calendarDaysAgoIST } from "@/lib/utils/timeAgo";
 
 export type DatasetStatus = "current" | "late" | "unknown" | "not_collected" | "reference";
 
@@ -121,9 +122,6 @@ export const DATASETS: ReadonlyArray<{ key: string; module: string; rule?: Fresh
   { key: "famous", module: "famous-personalities" },
 ];
 
-/** The five fast feeds the district bar summarises ("3 of 5 live feeds up to date"). */
-export const LIVE_FEED_KEYS: readonly string[] = ["weather", "mandi", "dams", "news", "alerts"];
-
 const FALLBACK_RULE: FreshnessRule = { maxAgeHours: null, every: "onChange", method: "manual" };
 
 /** The rule for a dataset: its own, else its module's. */
@@ -212,7 +210,8 @@ export function judgeDataset({
 }): Judgement {
   if (notCollected || rows <= 0) return { status: "not_collected", ageDays: null, ageHours: null, lateByDays: null };
   const ageHours = dataDate ? Math.max(0, (now.getTime() - dataDate.getTime()) / 3_600_000) : null;
-  const ageDays = ageHours === null ? null : Math.floor(ageHours / 24);
+  // Calendar days, as every other "N days old" on the site counts them.
+  const ageDays = calendarDaysAgoIST(dataDate, now.getTime());
   if (rule.maxAgeHours === null) return { status: "reference", ageDays, ageHours, lateByDays: null };
   if (ageHours === null) return { status: "unknown", ageDays: null, ageHours: null, lateByDays: null };
   if (ageHours > rule.maxAgeHours) {
@@ -251,8 +250,23 @@ export function electionResultsBehind(
   return Math.max(1, Math.floor((now.getTime() - lastResultDate.getTime()) / 86_400_000));
 }
 
-/** Live-feed summary for the district bar: how many of the fast feeds are current. */
-export function liveFeedSummary(datasets: readonly DatasetFreshness[]): { current: number; total: number } {
-  const feeds = datasets.filter((d) => LIVE_FEED_KEYS.includes(d.key) && d.status !== "not_collected");
-  return { current: feeds.filter((d) => d.status === "current").length, total: feeds.length };
+/**
+ * How complete and how fresh a district is, counted in topics: the one
+ * count the site shows ("19 of 25 topics have data, 2 are out of date").
+ * Topics with no dataset of their own (maps, guides, our own pages) are
+ * not counted. A topic goes by its main dataset, or the first one it has.
+ */
+export function topicSummary(datasets: readonly Pick<DatasetFreshness, "module" | "status" | "primary">[]): {
+  topics: number;
+  withData: number;
+  late: number;
+} {
+  const topics = [...new Set(datasets.map((d) => d.module))];
+  const main = topics
+    .map((slug) => {
+      const held = datasets.filter((d) => d.module === slug && d.status !== "not_collected");
+      return held.find((d) => d.primary) ?? held[0];
+    })
+    .filter((d) => d !== undefined);
+  return { topics: topics.length, withData: main.length, late: main.filter((d) => d.status === "late").length };
 }

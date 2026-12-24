@@ -27,7 +27,6 @@ import { prisma } from "@/lib/db";
 import { LOCAL_INFRA, VERIFIED_PANCHAYAT_SOURCES } from "@/lib/data-filters";
 import { COURTSTAT_SOURCE_PREFIX } from "@/lib/courts/snapshot";
 import { JJM_SOURCE } from "@/scraper/lib/jjm";
-import { getPlatformFacts } from "@/lib/platform-facts";
 import { buildMapStat } from "./home-picks";
 import type { IndiaFigure, MapDistrictStat, PlatformStats } from "./home-types";
 
@@ -199,8 +198,6 @@ export async function loadDataPointCount(): Promise<number | null> {
  *   districts live, states  the live District rows the page loaded from the
  *                           database (the same rows as the "Live districts"
  *                           list, so the two numbers always agree)
- *   dashboards each         the district sidebar (getPlatformFacts →
- *                           DASHBOARDS_PER_DISTRICT = SIDEBAR_MODULES.length)
  *   data points             loadDataPointCount() (null → left out)
  *   updated                 the newest collection time among the live
  *                           districts (from loadMapStats)
@@ -210,7 +207,6 @@ export function platformStats(
   dataPoints: number | null,
   live: ReadonlyArray<{ stateSlug: string }>,
 ): PlatformStats {
-  const facts = getPlatformFacts();
   const lastUpdate =
     Object.values(mapStats)
       .map((s) => s.newest)
@@ -220,7 +216,6 @@ export function platformStats(
   return {
     activeDistricts: live.length,
     activeStates: new Set(live.map((d) => d.stateSlug)).size,
-    modulesPerDistrict: facts.modulesPerDistrict,
     dataPoints,
     lastUpdate,
   };

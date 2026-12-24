@@ -25,12 +25,11 @@
 //    datasets          v5: one row per dataset on the district's pages
 //                      (src/lib/freshness.ts) — status current / late /
 //                      unknown / not_collected / reference
-//    live              v5: { current, total } of the five fast feeds
 //
 "use client";
 
 import { useEffect, useMemo, useSyncExternalStore } from "react";
-import { liveFeedSummary, rejudged, type DatasetFreshness } from "@/lib/freshness";
+import { rejudged, type DatasetFreshness } from "@/lib/freshness";
 
 export type { DatasetFreshness, DatasetStatus } from "@/lib/freshness";
 
@@ -67,7 +66,6 @@ export interface FreshnessResponse {
   summary: { green: number; amber: number; red: number; unknown: number };
   /** v5 — absent from a cached pre-v5 response. */
   datasets?: DatasetFreshness[];
-  live?: { current: number; total: number };
 }
 
 export interface FreshnessResult {
@@ -89,8 +87,6 @@ export interface FreshnessResult {
   datasetsFor: (slug: string) => DatasetFreshness[];
   /** v5: a module's main dataset, or null (meta pages, not loaded yet). */
   primary: (slug: string) => DatasetFreshness | null;
-  /** v5: fast feeds that are current, e.g. { current: 3, total: 5 }. */
-  live: { current: number; total: number } | null;
 }
 
 /**
@@ -155,10 +151,7 @@ export function loadFreshness(stateSlug: string, districtSlug: string, force = f
     .then(async (res) => {
       if (!res.ok) throw new Error(`Freshness HTTP ${res.status}`);
       const data = (await res.json()) as FreshnessResponse;
-      if (data.datasets) {
-        data.datasets = data.datasets.map((d) => rejudged(d));
-        data.live = liveFeedSummary(data.datasets);
-      }
+      if (data.datasets) data.datasets = data.datasets.map((d) => rejudged(d));
       store.set(key, { status: "ready", data, error: null, fetchedAt: Date.now() });
     })
     .catch((e: unknown) => {
@@ -234,6 +227,5 @@ export function useFreshness(stateSlug: string, districtSlug: string): Freshness
     datasets,
     datasetsFor: (slug: string) => datasets.filter((d) => d.module === slug),
     primary: (slug: string) => datasets.find((d) => d.module === slug && d.primary) ?? null,
-    live: data?.live ?? null,
   };
 }

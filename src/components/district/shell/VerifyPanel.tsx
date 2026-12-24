@@ -24,6 +24,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronDown, ExternalLink } from "lucide-react";
+import { topicSummary } from "@/lib/freshness";
 import { useFreshness, type DatasetFreshness } from "@/hooks/useFreshness";
 import { useDistrictName, useFormat } from "@/i18n/client";
 import { useSourceText } from "@/components/money/useMoney";
@@ -34,7 +35,6 @@ import { checkKind, summariseVerification, verificationFor, type DatasetVerifica
 
 const DAY = { day: "numeric", month: "short", year: "numeric" } as const;
 // Topics that are not collected are named in the line above.
-const FRESH_ORDER = ["current", "reference", "late", "unknown"] as const;
 const CHECK_ORDER = ["verified", "single-source", "disagreement", "unchecked"] as const;
 
 function useDateText() {
@@ -130,7 +130,6 @@ export default function VerifyPanel({
   const portal = topic ? modulePortal(topic, stateSlug, districtSlug) : null;
   const sources = topic ? moduleSourceNames(topic, stateSlug, districtSlug).map(src.name).join(", ") : "";
 
-  const count = (s: DatasetFreshness["status"]) => fresh.datasets.filter((d) => d.status === s).length;
   const compared = isOverview && verification ? summariseVerification(fresh.datasets.map((d) => verificationFor(verification, d))) : null;
   const waiting = (isOverview || own.length === 0) && fresh.loading && fresh.datasets.length === 0;
 
@@ -176,13 +175,7 @@ export default function VerifyPanel({
           </ul>
         )}
         {absent.length > 0 && <p>{tv("absent", { names: absent.map((d) => tv(`dataset.${d.key}`)).join(", ") })}</p>}
-        {isOverview && fresh.datasets.length > 0 && (
-          <p>
-            {FRESH_ORDER.filter((s) => count(s) > 0)
-              .map((s) => tv(`summary.${s}`, { n: count(s) }))
-              .join(" · ")}
-          </p>
-        )}
+        {isOverview && fresh.datasets.length > 0 && <p>{tv("summary", { ...topicSummary(fresh.datasets), district })}</p>}
         {compared && (
           <p>
             {td("verify.summaryTitle")}{" "}

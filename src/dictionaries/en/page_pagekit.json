@@ -11,7 +11,7 @@
     "pricesStale": "Latest prices: {date}",
     "dataStale": "Latest data: {date}",
     "noDate": "Date not published by the source",
-    "staleDays": "{n, plural, one {# day old} other {# days old}}. We could not find newer data.",
-    "staleHours": "Less than a day old. We could not find newer data."
+    "staleDays": "{n, plural, one {# day old} other {# days old}}. This is the newest we have.",
+    "staleHours": "Less than a day old. This is the newest we have."
   }
 }

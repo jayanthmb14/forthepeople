@@ -12,6 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { AUTO_DAM_DISTRICTS, DATASETS, collectionFor } from "@/lib/constants/dataset-collection";
+import { DATASETS as FRESHNESS, ruleFor } from "@/lib/freshness";
 import { SIDEBAR_MODULES } from "@/lib/constants/sidebar-modules";
 
 const root = path.resolve(__dirname, "..");
@@ -25,6 +26,15 @@ describe("dataset-collection", () => {
       expect(d.cron, `${d.key} is "auto" but names no cron`).toBeTruthy();
       expect(cronPaths.has(d.cron as string), `${d.key}: ${d.cron} is not in vercel.json`).toBe(true);
       expect(d.every, `${d.key} is "auto" but says nothing about how often`).toBeTruthy();
+    }
+  });
+
+  it("calls data old by the same limit as the topic's own page", () => {
+    const freshKey: Record<string, string> = { infrastructure: "projects", crops: "mandi" };
+    for (const d of DATASETS.filter((x) => x.maxAgeHours && x.slug)) {
+      const key = freshKey[d.key] ?? d.key;
+      expect(FRESHNESS.some((x) => x.key === key), key).toBe(true);
+      expect(ruleFor(key).maxAgeHours, d.key).toBe(d.maxAgeHours);
     }
   });
 

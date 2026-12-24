@@ -11,6 +11,9 @@
 /** Fewer items than this say nothing about what the district is like. */
 export const SHARE_MIN_ITEMS = 5;
 
+/** Two of nine is no "largest group". */
+const LARGEST_MIN = 3;
+
 export interface TopShare<T> {
   row: T;
   count: number;
@@ -21,7 +24,7 @@ export interface TopShare<T> {
 
 /**
  * The group to name, or null when nothing should be said (or drawn):
- * fewer than five items, or two groups tied for first.
+ * fewer than five items, two groups tied for first, or a first group of one or two.
  */
 export function topShare<T>(rows: readonly T[], countOf: (row: T) => number): TopShare<T> | null {
   const total = rows.reduce((s, r) => s + countOf(r), 0);
@@ -29,5 +32,7 @@ export function topShare<T>(rows: readonly T[], countOf: (row: T) => number): To
   const sorted = [...rows].sort((a, b) => countOf(b) - countOf(a));
   const count = countOf(sorted[0]);
   if (sorted.length > 1 && countOf(sorted[1]) === count) return null;
-  return { row: sorted[0], count, total, share: count * 2 > total ? "most" : "largest" };
+  const most = count * 2 > total;
+  if (!most && count < LARGEST_MIN) return null;
+  return { row: sorted[0], count, total, share: most ? "most" : "largest" };
 }

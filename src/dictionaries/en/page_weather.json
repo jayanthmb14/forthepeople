@@ -91,7 +91,7 @@
   "end": {
     "csv": "Download rain data (CSV)"
   },
-  "rainShortPast": "Rain in {period}: <b>{pct}</b> of normal. We could not find newer monthly rain figures.",
+  "rainShortPast": "Rain in {period}: <b>{pct}</b> of normal. These are the newest monthly rain figures we have.",
   "forecast": {
     "title": "Next 7 days",
     "hint": "Tap a day to see all its details.",

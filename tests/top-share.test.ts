@@ -16,6 +16,9 @@ describe("topShare", () => {
     expect(topShare([{ n: 2 }, { n: 5 }, { n: 1 }], n)).toMatchObject({ row: { n: 5 }, count: 5, total: 8, share: "most" });
     expect(topShare([{ n: 3 }, { n: 2 }, { n: 1 }], n)).toMatchObject({ count: 3, total: 6, share: "largest" });
   });
+  it("two of nine is no largest group (Mumbai places: finance 2 of 9)", () => {
+    expect(topShare([{ n: 2 }, ...Array.from({ length: 7 }, () => ({ n: 1 }))], n)).toBeNull();
+  });
   it("copes with an empty list", () => expect(topShare([], n)).toBeNull());
 });
 

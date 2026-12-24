@@ -18,7 +18,6 @@
 //             data date or period, last checked, the rule, and a status —
 //             current | late | unknown | not_collected | reference.
 //             The topic tabs, StaleDataNotice and VerifyPanel read this.
-//   live      { current, total } for the five fast feeds.
 //   modules   the older traffic-light shape (weather, crops, dam, news,
 //             alerts, aiInsights) kept for the data-sources and news pages.
 //             Thresholds are now realistic (v5): weather 6 h, crops 7 d,
@@ -28,7 +27,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { cacheGet, cacheKey, cacheSet } from "@/lib/cache";
-import { liveFeedSummary } from "@/lib/freshness";
 import { buildDatasets, courtsReadAt, iso, type FreshnessRow } from "@/lib/freshness-facts";
 import { COURTSTAT_SOURCE_PREFIX } from "@/lib/courts/snapshot";
 import { readCourtsSnapshot } from "@/lib/courts/store";
@@ -333,7 +331,6 @@ export async function GET(req: NextRequest) {
     districtSlug,
     checkedAt: now.toISOString(),
     datasets,
-    live: liveFeedSummary(datasets),
     modules,
     summary,
   };

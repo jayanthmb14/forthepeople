@@ -23,7 +23,6 @@
 //  (home-data.ts → platformStats):
 //    districts, states  the live District rows in the database (the same
 //                       rows as the "Live districts" list)
-//    dashboards         the district sidebar (DASHBOARDS_PER_DISTRICT)
 //    data points        rows of district data held for the live districts,
 //                       with the pages' own filters (no seeded demo rows)
 //    last update        the newest weather reading / news story / dam or
@@ -33,7 +32,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Clock3, Database, LayoutGrid, Map as MapIcon, MapPin } from "lucide-react";
+import { Clock3, Database, Map as MapIcon, MapPin } from "lucide-react";
 import { useFormat } from "@/i18n/client";
 import CountUp from "./CountUp";
 import { useMinute } from "./home-clock";
@@ -54,9 +53,6 @@ export default function HeroStats({ stats }: { stats: PlatformStats }) {
   }
   if (stats.activeStates > 0) {
     tiles.push({ key: "states", icon: <MapIcon size={14} aria-hidden />, n: stats.activeStates, label: t("stats.states", { n: stats.activeStates }) });
-  }
-  if (stats.modulesPerDistrict > 0) {
-    tiles.push({ key: "dashboards", icon: <LayoutGrid size={14} aria-hidden />, n: stats.modulesPerDistrict, label: t("stats.dashboards") });
   }
   if (stats.dataPoints !== null) {
     tiles.push({ key: "points", icon: <Database size={14} aria-hidden />, n: stats.dataPoints, label: t("stats.dataPoints") });

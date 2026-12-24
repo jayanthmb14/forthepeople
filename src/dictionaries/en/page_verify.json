@@ -8,12 +8,7 @@
   "absent": "Not collected here: {names}",
   "estimate": "Some figures here are estimates, not official counts.",
   "limits": "We copy this from published sources and can make mistakes. Please check the official source before you act on a number.",
-  "summary": {
-    "current": "{n} up to date",
-    "reference": "{n} reference",
-    "late": "{n} late",
-    "unknown": "{n} without a date"
-  },
+  "summary": "{withData} of {topics} topics have data for {district}. {late, plural, =0 {None is out of date.} one {# is out of date and says so on its page.} other {# are out of date and say so on their pages.}}",
   "col": {
     "checked": "We last checked",
     "every": "Should update"

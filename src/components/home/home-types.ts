@@ -61,11 +61,10 @@ export interface MapDistrictStat {
   newest: string | null;
 }
 
-/** "Your district data": 10 districts live · 7 states · 36 dashboards each · 5,874 data points · updated … */
+/** "Your district data": 10 districts live · 7 states · 5,874 data points · updated … */
 export interface PlatformStats {
   activeDistricts: number;
   activeStates: number;
-  modulesPerDistrict: number;
   /** Rows of district data we hold for the live districts; null when the count failed. */
   dataPoints: number | null;
   /** When we last collected anything (ISO), or null. */

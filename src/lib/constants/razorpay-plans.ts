@@ -4,14 +4,10 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-import { DASHBOARDS_PER_DISTRICT, TOTAL_INDIA_DISTRICTS } from "@/lib/constants";
+import { TOTAL_INDIA_DISTRICTS } from "@/lib/constants";
 
-// Counts shown in the All-India Patron copy. Derived, never typed by hand:
-// TOTAL_INDIA_DISTRICTS is the canonical district total and
-// DASHBOARDS_PER_DISTRICT is the length of the sidebar module registry,
-// so adding a module updates "N dashboards" here automatically.
+// The canonical district total, shown in the All-India Patron copy.
 const ALL_INDIA_DISTRICTS = TOTAL_INDIA_DISTRICTS.toLocaleString("en-IN");
-const ALL_INDIA_DASHBOARDS = (TOTAL_INDIA_DISTRICTS * DASHBOARDS_PER_DISTRICT).toLocaleString("en-IN");
 
 // Note: dynamic plan creation is now used — these static plan IDs are no
 // longer required (kept only for legacy compatibility). See create-subscription route.
@@ -99,7 +95,7 @@ export const TIER_CONFIG: Record<string, TierConfigItem> = {
     step: 1000,
     isRecurring: true,
     description: `Monthly · featured across all ${ALL_INDIA_DISTRICTS}+ districts, homepage spotlight`,
-    hookLine: `${ALL_INDIA_DISTRICTS} districts. ${ALL_INDIA_DASHBOARDS} dashboards. Your name on all of them`,
+    hookLine: "Your name on every district page, and on each new one we open",
     emoji: "🌟",
     badgeType: "patron",
     color: "#FEF2F2",

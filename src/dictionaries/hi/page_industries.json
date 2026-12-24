@@ -125,7 +125,6 @@
   "local": {
     "explainer": "{district} की <num>{total}</num> {total, plural, =1 {जगह} other {जगहें}} यहाँ दी गई हैं।",
     "explainerTap": "किसी भी जगह की पूरी जानकारी देखने के लिए उस पर टैप करें।",
-    "kindsAria": "इस पेज पर जगहों के प्रकार",
     "listTitle": "जगहें ({n})",
     "filterAria": "प्रकार के अनुसार जगहें चुनें",
     "all": "सभी",

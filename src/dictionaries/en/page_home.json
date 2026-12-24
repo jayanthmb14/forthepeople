@@ -33,7 +33,6 @@
     "districts": "{n, plural, one {district live} other {districts live}}",
     "states": "{n, plural, one {state} other {states}}",
     "dataPoints": "data points tracked",
-    "dashboards": "dashboards each",
     "line": "<b>Your district data</b> — tracked and checked",
     "when": "{date}, {time} IST",
     "lastUpdate": "last update"

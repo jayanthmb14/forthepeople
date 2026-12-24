@@ -73,7 +73,7 @@
     "weatherNow": "Weather: {temp}°C, {conditions} ({when})",
     "weatherOld": "Weather: the last reading is from {date}, {n, plural, one {# day} other {# days}} ago. We could not find a newer one.",
     "mandiNow": "Mandi: {commodity} ₹{price}/kg at {market} ({date})",
-    "mandiOld": "Mandi prices: the last update is from {date}, {n, plural, one {# day} other {# days}} ago. We could not find newer prices.",
+    "mandiOld": "Mandi prices: the last update is from {date}, {n, plural, one {# day} other {# days}} ago.",
     "examNext": "Next exam: {title}, {date}",
     "examApply": "Last day to apply: {title}, {date}",
     "alertLead": "Official warning",

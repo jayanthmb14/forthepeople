@@ -52,7 +52,7 @@ import { ChartCard, ChartGradients, Explainer, CHART_AXIS, chartTooltipStyle } f
 import { IconPictogram } from "@/components/district/calm-parts";
 import { topShare } from "@/lib/top-share";
 import { useDistrictName, useModuleText } from "@/i18n/client";
-import { IconCountRow, TopBarList } from "@/components/money/visuals";
+import { TopBarList } from "@/components/money/visuals";
 import { useMoney } from "@/components/money/useMoney";
 import MoneyToolbar, { downloadCsv } from "@/components/money/MoneyToolbar";
 import {
@@ -61,7 +61,6 @@ import {
   IndustryCard,
   IndustrySheet,
   companiesOf,
-  industryIcon,
   numeric,
   useGloss,
   visitorsOf,
@@ -78,6 +77,9 @@ type ViewData = { rows: CsvRow[] };
 const CRORE = 10_000_000;
 const GRID_CARDS = { ["--ftp-grid-min" as string]: "280px" } as React.CSSProperties;
 const GRID_CHARTS = { ["--ftp-grid-min" as string]: "360px", alignItems: "start", marginTop: 28 } as React.CSSProperties;
+
+/** Fewer places than this are read faster than filtered. */
+const FILTER_MIN_ROWS = 10;
 
 /** Cut long names for a chart axis; the tooltip keeps the full name. */
 function shortName(s: string, max = 22): string {
@@ -275,7 +277,6 @@ function SugarView({ district, state, onData }: { district: string; state: strin
 // ── Every listed place (IT parks, heritage, factories, markets …) ──
 function LocalView({ district, state, metaKey, onData }: { district: string; state: string; metaKey: string; onData: (d: ViewData) => void }) {
   const t = useTranslations("page_industries");
-  const m = useMoney();
   const gloss = useGloss();
   const districtName = useDistrictName(state, district);
   const { data, isLoading, error } = useLocalIndustries(district, state);
@@ -325,26 +326,15 @@ function LocalView({ district, state, metaKey, onData }: { district: string; sta
         {top && <> {t.rich("local.explainerTop", { share: top.share, name: gloss("cat", top.row[0]), n: top.count, b })}</>} {t("local.explainerTap")}
       </Explainer>
 
-      {/* 2. The picture: what kinds of place this district has, one tile per kind. */}
-      {kinds.length >= 2 && (
-        <div style={{ marginTop: 16 }}>
-          <IconCountRow
-            label={t("local.kindsAria")}
-            items={kinds.slice(0, 8).map(([c, v]) => ({ key: c, icon: industryIcon(v.sample), count: m.num(v.n), label: gloss("cat", c) }))}
-          />
-        </div>
-      )}
-
-      {/* 3. The list: every place as a card; tap for everything stored about it. */}
+      {/* 2. The list: every place as a card; tap for everything stored about it. */}
       <Section title={t("local.listTitle", { n: industries.length })}>
-        {kinds.length >= 2 && (
+        {industries.length >= FILTER_MIN_ROWS && kinds.length >= 2 && (
           <div style={{ marginBottom: 16 }}>
             <Chips
               label={t("local.filterAria")}
               value={kind}
               onChange={setKind}
-              // Counts are in the picture above, so the chips stay short.
-              items={[{ value: "all", label: t("local.all") }, ...kinds.map(([c]) => ({ value: c, label: gloss("cat", c) }))]}
+              items={[{ value: "all", label: t("local.all"), count: industries.length }, ...kinds.map(([c, v]) => ({ value: c, label: gloss("cat", c), count: v.n }))]}
             />
           </div>
         )}

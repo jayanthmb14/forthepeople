@@ -38,7 +38,7 @@ import { use, useMemo, useState } from "react";
 import type React from "react";
 import { useTranslations } from "next-intl";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Droplet, Equal, TrendingDown, TrendingUp, Waves } from "lucide-react";
+import { Equal, TrendingDown, TrendingUp, Waves } from "lucide-react";
 import { useWater } from "@/hooks/useRealtimeData";
 import type { CanalRelease, DamReading } from "@/hooks/useRealtimeData";
 import { useDistrictData } from "@/hooks/useDistrictData";
@@ -55,7 +55,7 @@ import {
   EmptyState,
 } from "@/components/district/ui";
 import { ChartCard, Explainer, WaterTank, CHART_AXIS, chartTooltipStyle } from "@/components/district/visuals";
-import { IconPictogram, PageActions, ReadingAge, isOlderThan, useClientNow } from "@/components/district/page-kit";
+import { PageActions, ReadingAge, useClientNow } from "@/components/district/page-kit";
 import { maxAgeHoursOf } from "@/lib/constants/dataset-collection";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
@@ -140,7 +140,6 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
   const capacityAll = withCapacity.reduce((s, d) => s + d.maxStorage, 0);
   const combinedPct = capacityAll > 0 ? (storedAll / capacityAll) * 100 : null;
   const fillingUp = damList.filter((d) => flowState(d) === "filling").length;
-  const overHalf = damList.filter((d) => d.storagePct > 50).length;
   const byLevel = [...damList].sort((a, b) => b.storagePct - a.storagePct);
   const fullest = byLevel[0];
   const lowest = byLevel[byLevel.length - 1];
@@ -151,11 +150,6 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
   const upcoming = canals.filter((c) => canalDay(c) >= today).sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate));
   const past = canals.filter((c) => canalDay(c) < today);
   const canalCards = [...upcoming, ...past];
-
-  const halfPicture =
-    damList.length <= 12
-      ? { filled: overHalf, total: damList.length, label: t("halfCount", { n: overHalf, total: damList.length }) }
-      : { filled: (overHalf / damList.length) * 10, total: 10, label: t("halfAbout", { n: Math.round((overHalf / damList.length) * 10) }) };
 
   // Chart: water in and out of each dam (needs two dams and some flow).
   const showFlows = damList.length >= 2 && damList.some((d) => d.inflow > 0 || d.outflow > 0);
@@ -255,13 +249,7 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
           )}
           {!fullest && canals.length > 0 && <Explainer>{t("explainerCanalsOnly", { n: upcoming.length })}</Explainer>}
 
-          {/* 2 · The big numbers, with the date they were true right above them. */}
-          {newestReading && (
-            <div style={{ margin: "0 0 10px" }}>
-              {/* Date only: the portal gives a day, not a time (Sept 2026 audit: "05:30 am" was UTC midnight). */}
-              <ReadingAge at={newestReading} maxAgeHours={MAX_AGE_HOURS} now={now} />
-            </div>
-          )}
+          {/* 2 · The big numbers. The header says how old they are. */}
           <StatStrip>
             {damList.length > 0 && <StatTile label={t("tileDams")} value={f.number(damList.length)} />}
             {combinedPct !== null && (
@@ -272,35 +260,12 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
                 sub={t("tileStoredSub", { stored: f.number(storedAll, { maximumFractionDigits: 1 }), capacity: f.number(capacityAll, { maximumFractionDigits: 1 }) })}
               />
             )}
-            {damList.length > 0 && (
-              <StatTile
-                label={t("tileFilling")}
-                value={`${f.number(fillingUp)}/${f.number(damList.length)}`}
-                sub={t("tileFillingSub")}
-                countUp={false}
-              />
-            )}
             {canals.length > 0 && (
               <StatTile label={t("tileCanals")} value={f.number(upcoming.length)} sub={t("tileCanalsSub", { n: canals.length })} />
             )}
           </StatStrip>
 
-          {/* 3 · The picture: all dams together as one tank, and how many are more than half full. */}
-          {damList.length >= 2 && combinedPct !== null && (
-            <div className="ftp-picture-row" style={{ marginTop: 16 }}>
-              <Card tinted padding={18} style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 12 }}>
-                <p className="ftp-display" style={{ margin: 0, fontSize: 17, lineHeight: "22px", fontWeight: 650 }}>
-                  {t("halfTitle")}
-                </p>
-                <IconPictogram icon={Droplet} filled={halfPicture.filled} total={halfPicture.total} label={halfPicture.label} />
-              </Card>
-              <Card tinted padding={18} style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <WaterTank pct={combinedPct} label={t("tankAll")} />
-              </Card>
-            </div>
-          )}
-
-          {/* 4 · One tank card per dam. Tap → everything about it. */}
+          {/* 3 · One tank card per dam. Tap → everything about it. */}
           {damList.length > 0 && (
             <Section title={t("damsTitle")}>
               <ul className="ftp-grid" style={{ listStyle: "none", margin: 0, padding: 0, ["--ftp-grid-min" as string]: "280px" }}>
@@ -322,10 +287,6 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
                                 {n.secondary}
                               </span>
                             )}
-                            <span className="ftp-bignum" style={{ fontSize: 28, lineHeight: "32px", color: isOlderThan(dam.recordedAt, MAX_AGE_HOURS, now) ? "var(--ftp-text-2)" : "var(--hue-deep)" }}>
-                              {pct(dam.storagePct)}
-                            </span>
-                            <span style={{ fontSize: 12, lineHeight: "16px", color: "var(--ftp-text-2)" }}>{t("fullOfCapacity")}</span>
                           </span>
                         </span>
                         <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>

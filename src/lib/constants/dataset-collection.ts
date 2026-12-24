@@ -18,8 +18,9 @@
 //  this file, so the page cannot claim data it does not have.
 //
 //  `maxAgeHours` is how old the newest data may be and still count as
-//  current for that kind of data. Older → the page says "N days old; we
-//  could not find newer data". Leave it out when the data only changes
+//  current for that kind of data: the same limit the topic's own page uses
+//  (src/lib/freshness.ts), so the two never disagree. Older → the page
+//  says "N days old". Leave it out when the data only changes
 //  on an event (an election, a new Census) and age is not a problem.
 //
 //  Update this file whenever vercel.json or a collector's coverage changes.
@@ -94,14 +95,14 @@ export const AUTO_DAM_DISTRICTS = ["mandya", "mysuru", "bengaluru-urban"] as con
 /** Every dataset, in the order of the sidebar groups (docs/MODULE-MAP.md). */
 export const DATASETS: readonly DatasetInfo[] = [
   // Start here
-  { key: "news", slug: "news", collection: "auto", cron: "/api/cron/scrape-news", every: "daily", dateKind: "reading", maxAgeHours: 3 * DAY },
+  { key: "news", slug: "news", collection: "auto", cron: "/api/cron/scrape-news", every: "daily", dateKind: "reading", maxAgeHours: DAY },
   { key: "alerts", slug: "alerts", collection: "news", dateKind: "checked" },
-  { key: "weather", slug: "weather", collection: "auto", cron: "/api/cron/scrape-weather", every: "4h", dateKind: "reading", maxAgeHours: DAY, url: "https://openweathermap.org" },
-  { key: "rainfall", slug: "weather", collection: "hand", dateKind: "period", maxAgeHours: 62 * DAY, url: "https://mausam.imd.gov.in" },
+  { key: "weather", slug: "weather", collection: "auto", cron: "/api/cron/scrape-weather", every: "4h", dateKind: "reading", maxAgeHours: 9, url: "https://openweathermap.org" },
+  { key: "rainfall", slug: "weather", collection: "hand", dateKind: "period", maxAgeHours: 2 * 365 * DAY, url: "https://mausam.imd.gov.in" },
   // You can help
   { key: "rti", slug: "rti", collection: "hand", dateKind: "period" },
   // Who runs it
-  { key: "leaders", slug: "leadership", collection: "hand", dateKind: "checked", maxAgeHours: 60 * DAY },
+  { key: "leaders", slug: "leadership", collection: "hand", dateKind: "checked", maxAgeHours: 90 * DAY },
   { key: "elections", slug: "elections", collection: "published", dateKind: "period", url: "https://results.eci.gov.in" },
   // MGNREGA district figures from the NREGA collector (PORTAL_COLLECTORS "mgnrega").
   // Hand-seeded GramPanchayat rows are never shown (VERIFIED_PANCHAYAT).
@@ -137,14 +138,14 @@ export const DATASETS: readonly DatasetInfo[] = [
   { key: "police", slug: "police", collection: "hand", dateKind: "period" },
   // Money & projects
   { key: "budget", slug: "finance", collection: "hand", dateKind: "period" },
-  { key: "infrastructure", slug: "infrastructure", collection: "hand", dateKind: "checked", maxAgeHours: 60 * DAY },
-  { key: "industries", slug: "industries", collection: "hand", dateKind: "none", maxAgeHours: 365 * DAY },
+  { key: "infrastructure", slug: "infrastructure", collection: "hand", dateKind: "checked", maxAgeHours: 90 * DAY },
+  { key: "industries", slug: "industries", collection: "hand", dateKind: "none" },
   // Help for you
-  { key: "schemes", slug: "schemes", collection: "hand", dateKind: "none", maxAgeHours: 90 * DAY, url: "https://www.myscheme.gov.in" },
+  { key: "schemes", slug: "schemes", collection: "hand", dateKind: "none", url: "https://www.myscheme.gov.in" },
   { key: "housing", slug: "housing", collection: "hand", dateKind: "period", url: "https://pmayg.nic.in" },
-  { key: "services", slug: "services", collection: "hand", dateKind: "checked", maxAgeHours: 180 * DAY },
-  { key: "offices", slug: "offices", collection: "hand", dateKind: "checked", maxAgeHours: 90 * DAY },
-  { key: "exams", slug: "exams", collection: "hand", dateKind: "checked", maxAgeHours: 30 * DAY },
+  { key: "services", slug: "services", collection: "hand", dateKind: "checked" },
+  { key: "offices", slug: "offices", collection: "hand", dateKind: "checked" },
+  { key: "exams", slug: "exams", collection: "hand", dateKind: "checked", maxAgeHours: 14 * DAY },
   // Daily needs
   // District total from the JJM collector (PORTAL_COLLECTORS "jjm"); seeded rows are never shown.
   {
