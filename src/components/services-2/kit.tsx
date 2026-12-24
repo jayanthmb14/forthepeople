@@ -33,7 +33,7 @@ import { scriptLang } from "@/lib/utils/script-lang";
  *
  * @prop hint          "See details", already translated.
  * @prop aside         A short value or status beside the title.
- * @prop emoji / icon  Accepted from older pages, not drawn.
+ * @prop emoji / icon / tone  Accepted from older pages, not drawn.
  */
 export function TapCard({
   subtitle,
@@ -56,6 +56,7 @@ export function TapCard({
   hint: string;
   onOpen: () => void;
   children?: React.ReactNode;
+  tone?: "alert";
   style?: React.CSSProperties;
 }) {
   return (

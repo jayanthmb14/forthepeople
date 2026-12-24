@@ -1,0 +1,36 @@
+/* A plain list in one white card: one row per item, a line between rows. */
+.list { list-style: none; margin: 0; padding: 0; }
+.list > li { min-width: 0; }
+.list > li + li { border-top: 1px solid var(--ftp-border); }
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ftp-text);
+  text-align: start;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.press { cursor: pointer; transition: background-color var(--ftp-dur-fast) ease; }
+.press:hover { background: var(--ftp-surface-2); }
+.press:focus-visible { outline-offset: -2px; }
+.list > li:first-child > .press { border-start-start-radius: var(--ftp-radius-tile); border-start-end-radius: var(--ftp-radius-tile); }
+.list > li:last-child > .press { border-end-start-radius: var(--ftp-radius-tile); border-end-end-radius: var(--ftp-radius-tile); }
+
+.main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sub { font-size: var(--ftp-fs-14); line-height: 20px; color: var(--ftp-text-2); }
+.aside { flex-shrink: 0; max-width: 45%; text-align: end; font-size: var(--ftp-fs-14); line-height: 20px; }
+.end { flex-shrink: 0; color: var(--ftp-text-2); }
+
+/* Folded rest of a list: closed until the reader opens it. */
+.fold > summary { display: flex; align-items: center; min-height: 48px; padding: 0 16px; cursor: pointer; font-size: var(--ftp-fs-16); line-height: 24px; font-weight: 600; color: var(--ftp-brand); }
+.fold[open] > summary { border-bottom: 1px solid var(--ftp-border); }
+.foldNote { padding: 12px 16px; border-bottom: 1px solid var(--ftp-border); }
