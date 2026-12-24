@@ -23,5 +23,6 @@ export default async function OfflinePage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "page_offline" });
-  return <ErrorScreen title={t("title")} body={t("body")} />;
+  const te = await getTranslations({ locale, namespace: "errors" });
+  return <ErrorScreen title={t("title")} body={t("body")} links={[{ href: `/${locale}`, label: te("home") }]} />;
 }
