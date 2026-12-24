@@ -1,7 +1,7 @@
 {
   "name": "forthepeople-in",
   "version": "1.0.0",
-  "description": "India's Citizen Transparency Platform \u2014 free district-level government data dashboards, updated daily or when sources publish",
+  "description": "India's Citizen Transparency Platform — free district-level government data dashboards, updated daily or when sources publish",
   "author": {
     "name": "Jayanth M B",
     "url": "https://forthepeople.in"
@@ -53,7 +53,7 @@
     "date-fns": "^4.1.0",
     "dotenv": "^17.3.1",
     "lucide-react": "^0.577.0",
-    "next": "^16.3.4",
+    "next": "^16.4.6",
     "next-intl": "^4.8.3",
     "node-cron": "^4.2.1",
     "otpauth": "^9.5.0",
@@ -80,7 +80,7 @@
     "@types/react-dom": "^19",
     "@types/react-simple-maps": "^3.0.6",
     "eslint": "^9",
-    "eslint-config-next": "^16.3.4",
+    "eslint-config-next": "^16.4.6",
     "pdf-parse": "^2.4.5",
     "tailwindcss": "^4",
     "typescript": "^5",
