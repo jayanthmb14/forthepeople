@@ -8,6 +8,7 @@
 // answer to the second comes up in one card (LocateResult).
 "use client";
 
+import { useCallback, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { LocateFixed } from "lucide-react";
 import { ToolbarButton } from "@/components/district/ui";
@@ -19,9 +20,16 @@ import styles from "./home.module.css";
 export default function HomeFind() {
   const t = useTranslations("locate");
   const loc = useLocate();
+  const { reset } = loc;
+  const row = useRef<HTMLDivElement>(null);
+  // The button is off while it looks for you, so it lost the focus: give it back.
+  const close = useCallback(() => {
+    reset();
+    (row.current?.lastElementChild as HTMLElement | null)?.focus();
+  }, [reset]);
   return (
     <>
-      <div className={styles.find} data-tour="home-search">
+      <div ref={row} className={styles.find} data-tour="home-search">
         <HomeSearch />
         <ToolbarButton icon={LocateFixed} onClick={loc.locate} disabled={loc.busy}>
           {loc.busy ? t("findingYou") : t("useLocation")}
@@ -31,7 +39,7 @@ export default function HomeFind() {
         <LocateResult
           floating
           status={loc.status}
-          onClose={loc.reset}
+          onClose={close}
           onRetry={loc.locate}
           onChooseInstead={() => {
             loc.reset();
