@@ -23,13 +23,13 @@
 import { use, useMemo, useState } from "react";
 import type React from "react";
 import { useTranslations } from "next-intl";
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useWater } from "@/hooks/useRealtimeData";
 import type { CanalRelease, DamReading } from "@/hooks/useRealtimeData";
 import { useDistrictData } from "@/hooks/useDistrictData";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 import { ModulePage, PageHeader, Section, LoadingShell, ErrorBlock, useShowAll } from "@/components/district/ui";
-import { ChartCard, CHART_AXIS, chartTooltipStyle } from "@/components/district/visuals";
+import { ChartCard } from "@/components/district/visuals";
+import { TimeLines } from "@/components/district/drawings";
 import { useClientNow } from "@/components/district/page-kit";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
@@ -173,29 +173,16 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
                 .join(" · "),
             }))}
           >
-            <div dir="ltr">
-              <ResponsiveContainer width="100%" height={230}>
-                <LineChart accessibilityLayer={false} data={trend.map((r) => ({ ...r, at: Date.parse(r.day) }))} margin={{ top: 5, right: 8, bottom: 0, left: 0 }}>
-                  <CartesianGrid stroke="var(--ftp-surface-2)" vertical={false} />
-                  {/* Real time on the axis: a week without readings is as wide as any other week. */}
-                  <XAxis dataKey="at" type="number" scale="time" domain={["dataMin", "dataMax"]} tickFormatter={dayOf} tick={CHART_AXIS} stroke="var(--ftp-border)" interval="preserveStartEnd" minTickGap={24} />
-                  <YAxis tick={CHART_AXIS} stroke="var(--ftp-border)" width={48} domain={[0, 100]} tickFormatter={(v) => pct(Number(v))} />
-                  <Tooltip contentStyle={chartTooltipStyle} formatter={(v, name) => [pct(Number(v)), name]} labelFormatter={(v) => fullDay(new Date(Number(v)).toISOString())} />
-                  {dams.map((d, i) => (
-                    <Line
-                      key={d.id}
-                      isAnimationActive={false}
-                      dataKey={`d${i}`}
-                      name={nameOf(d).primary}
-                      {...LINES[i % LINES.length]}
-                      strokeWidth={2}
-                      dot={false}
-                      connectNulls
-                    />
-                  ))}
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
+            <TimeLines
+              data={trend.map((r) => ({ ...r, at: Date.parse(r.day) }))}
+              lines={dams.map((d, i) => ({ key: `d${i}`, name: nameOf(d).primary, ...LINES[i % LINES.length] }))}
+              axisDay={dayOf}
+              fullDay={(at) => fullDay(new Date(at).toISOString())}
+              axisValue={pct}
+              value={pct}
+              yWidth={48}
+              yDomain={[0, 100]}
+            />
           </ChartCard>
         </div>
       )}

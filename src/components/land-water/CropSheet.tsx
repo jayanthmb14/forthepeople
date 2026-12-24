@@ -12,11 +12,11 @@
 
 import React from "react";
 import { useTranslations } from "next-intl";
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { CropPrice } from "@/hooks/useRealtimeData";
 import { useFormat } from "@/i18n/client";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
-import { CHART_AXIS, ChartCard, chartTooltipStyle } from "@/components/district/visuals";
+import { ChartCard } from "@/components/district/visuals";
+import { TimeLines } from "@/components/district/drawings";
 import { ActionLink, SheetBlock, SheetNote, SheetSmall } from "@/components/services-2/kit";
 import { Row, Rows } from "@/components/services-2/rows";
 import { dailySeries, dayOf, latestPerMarket, commodityKey, previousDay, weekBefore } from "./crop-data";
@@ -127,21 +127,15 @@ export function CropSheet({
             value: t("trendRowValue", { modal: rupees(dp(p.modalPrice)), min: rupees(dp(p.minPrice)), max: rupees(dp(p.maxPrice)) }),
           }))}
         >
-          <div dir="ltr">
-            <ResponsiveContainer width="100%" height={190}>
-              <LineChart data={series} margin={{ top: 5, right: 8, bottom: 0, left: 0 }}>
-                <CartesianGrid stroke="var(--ftp-border)" vertical={false} />
-                <XAxis dataKey="date" tickFormatter={(d) => shortDay(String(d))} tick={CHART_AXIS} stroke="var(--ftp-border)" minTickGap={20} />
-                <YAxis tick={CHART_AXIS} stroke="var(--ftp-border)" width={56} tickFormatter={(v) => rupees(dp(Number(v)))} />
-                <Tooltip
-                  contentStyle={chartTooltipStyle}
-                  formatter={(v) => [perUnit(Number(v)), t("seriesTypical")]}
-                  labelFormatter={(d) => fullDay(String(d))}
-                />
-                <Line type="linear" dataKey="modalPrice" stroke="var(--ftp-brand)" strokeWidth={2} dot={false} isAnimationActive={false} name={t("seriesTypical")} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
+          <TimeLines
+            data={series.map((p) => ({ at: Date.parse(p.date), price: p.modalPrice }))}
+            lines={[{ key: "price", name: t("seriesTypical"), stroke: "var(--ftp-brand)" }]}
+            axisDay={(at) => shortDay(new Date(at).toISOString())}
+            fullDay={(at) => fullDay(new Date(at).toISOString())}
+            axisValue={(v) => rupees(dp(v))}
+            value={perUnit}
+            yWidth={56}
+          />
         </ChartCard>
       )}
 

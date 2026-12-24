@@ -8,6 +8,7 @@
 // it (under it on a phone) shows where they are.
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -23,6 +24,22 @@ const HomeMap = dynamic(() => import("./HomeMap"), {
   ssr: false,
   loading: () => <div aria-hidden className={styles.mapLoading} />,
 });
+
+/**
+ * On a phone the map is below the list, and most visitors tap a name first:
+ * its 100 KB load only when it is about to be seen.
+ */
+function NearScreen({ waiting, children }: { waiting: React.ReactNode; children: React.ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    if (!box.current) return;
+    const watch = new IntersectionObserver((seen) => seen.some((e) => e.isIntersecting) && setNear(true), { rootMargin: "100px" });
+    watch.observe(box.current);
+    return () => watch.disconnect();
+  }, []);
+  return <div ref={box}>{near ? children : waiting}</div>;
+}
 
 export default function LiveDistricts({ locale, districts, stats }: { locale: string; districts: HomeDistrict[]; stats: Record<string, MapDistrictStat> }) {
   const t = useTranslations("page_home");
@@ -57,7 +74,9 @@ export default function LiveDistricts({ locale, districts, stats }: { locale: st
         </p>
       </div>
       <div className={`ftp-card ${styles.mapBox}`} data-tour="home-map">
-        <HomeMap locale={locale} districts={districts} stats={stats} />
+        <NearScreen waiting={<div aria-hidden className={styles.mapLoading} />}>
+          <HomeMap locale={locale} districts={districts} stats={stats} />
+        </NearScreen>
       </div>
     </div>
   );

@@ -32,7 +32,6 @@
 
 import { use, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import NoDataCard from "@/components/common/NoDataCard";
@@ -41,7 +40,8 @@ import { useWeather, useRainfall } from "@/hooks/useRealtimeData";
 import type { WeatherReading } from "@/hooks/useRealtimeData";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 import { LoadingShell, ModulePage, PageHeader, Section, StatStrip, StatTile } from "@/components/district/ui";
-import { ChartCard, CHART_AXIS, CHART_MUTED, chartTooltipStyle } from "@/components/district/visuals";
+import { ChartCard, CHART_MUTED } from "@/components/district/visuals";
+import { PairBars } from "@/components/district/drawings";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { PageActions, ReadingAge, useClientNow } from "@/components/district/page-kit";
 import { Row, RowFold, Rows } from "@/components/services-2/rows";
@@ -384,16 +384,16 @@ function WeatherPageInner({ params }: { params: Promise<{ locale: string; state:
               asOfPeriod={latestMonthLabel}
               table={chartData.map((d) => ({ label: d.longLabel, value: t("monthly.tableRow", { actual: mm(d.actual), normal: mm(d.normal), diff: signedMm(d.departure) }) }))}
             >
-              <ResponsiveContainer width="100%" height={240}>
-                <BarChart data={chartData} margin={{ top: 5, right: 8, bottom: 20, left: 0 }} barGap={2}>
-                  <CartesianGrid stroke="var(--ftp-border)" vertical={false} />
-                  <XAxis dataKey="label" tick={CHART_AXIS} interval="preserveStartEnd" minTickGap={24} />
-                  <YAxis tick={CHART_AXIS} width={40} tickFormatter={(v) => num(Number(v), 0)} />
-                  <Tooltip contentStyle={chartTooltipStyle} formatter={(v, name) => [mm(Number(v)), name]} labelFormatter={(_, payload) => payload?.[0]?.payload?.longLabel ?? ""} />
-                  <Bar dataKey="actual" fill="var(--hue)" name={t("monthly.actual")} isAnimationActive={false} />
-                  <Bar dataKey="normal" fill={CHART_MUTED} name={t("monthly.normal")} isAnimationActive={false} />
-                </BarChart>
-              </ResponsiveContainer>
+              <PairBars
+                data={chartData}
+                bars={[
+                  { key: "actual", name: t("monthly.actual"), fill: "var(--hue)" },
+                  { key: "normal", name: t("monthly.normal"), fill: CHART_MUTED },
+                ]}
+                axisValue={(v) => num(v, 0)}
+                value={mm}
+                yWidth={40}
+              />
             </ChartCard>
           )}
         </Section>

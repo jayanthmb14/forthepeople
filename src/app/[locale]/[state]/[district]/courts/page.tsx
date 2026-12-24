@@ -25,14 +25,14 @@
 import { use, useCallback, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AlertTriangle, ExternalLink, Info } from "lucide-react";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import {
   ModulePage, PageHeader, StatStrip, StatTile, Section, LoadingShell, ErrorBlock, EmptyState,
   PrimaryButton, ToolbarButton, useShowAll,
 } from "@/components/district/ui";
-import { ChartCard, HowItWorks, CHART_AXIS, CHART_MUTED, chartTooltipStyle } from "@/components/district/visuals";
+import { ChartCard, HowItWorks, CHART_MUTED } from "@/components/district/visuals";
+import { PairBars } from "@/components/district/drawings";
 import { CalmNote } from "@/components/district/calm-parts";
 import { PageActions } from "@/components/district/page-kit";
 import { DetailSheet } from "@/components/district/DetailSheet";
@@ -266,16 +266,16 @@ function CourtsPageInner({ params }: { params: Promise<{ locale: string; state: 
                 ]}
                 table={trend.map((r) => ({ label: r.label, value: t("yearsTableValue", { filed: num(r.filed), disposed: num(r.disposed) }) }))}
               >
-                <ResponsiveContainer width="100%" height={240}>
-                  <BarChart data={trend} margin={{ top: 5, right: 8, bottom: 5, left: 0 }} barGap={3}>
-                    <CartesianGrid stroke="var(--ftp-border)" vertical={false} />
-                    <XAxis dataKey="label" tick={CHART_AXIS} interval="preserveStartEnd" tickLine={false} />
-                    <YAxis tick={CHART_AXIS} tickFormatter={(v) => f.number(Number(v), { notation: "compact" })} tickCount={4} width={52} tickLine={false} axisLine={false} />
-                    <Tooltip formatter={(v, name) => [num(Number(v)), name]} contentStyle={chartTooltipStyle} cursor={{ fill: "var(--ftp-surface-2)" }} />
-                    <Bar dataKey="filed" name={t("legendFiled")} fill={CHART_MUTED} radius={[2, 2, 0, 0]} isAnimationActive={false} />
-                    <Bar dataKey="disposed" name={t("legendDisposed")} fill="var(--ftp-brand)" radius={[2, 2, 0, 0]} isAnimationActive={false} />
-                  </BarChart>
-                </ResponsiveContainer>
+                <PairBars
+                  data={trend}
+                  bars={[
+                    { key: "filed", name: t("legendFiled"), fill: CHART_MUTED },
+                    { key: "disposed", name: t("legendDisposed"), fill: "var(--ftp-brand)" },
+                  ]}
+                  axisValue={(v) => f.number(v, { notation: "compact" })}
+                  value={num}
+                  yWidth={52}
+                />
               </ChartCard>
             </div>
           )}

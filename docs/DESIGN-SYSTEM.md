@@ -79,6 +79,7 @@ All in `src/components/district/`. Older props such as `emoji`, `icon`,
 | `CalmNote`, `StaleNote`, `ListCard`, `CardButton`, `SearchBox`, `ThenNowBars` | `calm-parts.tsx` | notes, cards that open a sheet, search |
 | `DetailSheet`, `DetailList` | `DetailSheet.tsx` | everything about one item, without leaving the page |
 | `NewsList` | `../news/NewsList.tsx` | every list of headlines; 8 first, then "Show all N" |
+| `TimeLines`, `PairBars` | `drawings/` | the drawings inside a `ChartCard`; the chart library loads after the page works |
 | `CategoryGlyph`, `GlyphBarList` | `../graphics/` | a line icon per category; a ranked list |
 
 Shared classes, for plain HTML: `ftp-fold` with `ftp-fold-body` on a
@@ -108,6 +109,8 @@ const offices = useShowAll(rows);      // 6 first; pass a second number to chang
   the entry animation and the extra keyboard stop. A chart in its own
   component must set `isAnimationActive={false}` on the series and
   `accessibilityLayer={false}` on the chart.
+- Only `drawings/` imports `recharts` (163 KB): it loads after the page works,
+  in a box of the right height. A new kind of chart is a new file there.
 - One series is blue: `url(#ftpHueFill)` with `<ChartGradients />` inside the
   chart. A comparison series is grey: `url(#ftpMutedFill)`. Name both in
   `legend`.
