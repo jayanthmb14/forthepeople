@@ -145,7 +145,7 @@ export function normaliseSearch(text: string): string {
     .trim();
 }
 
-function compact(text: string): string {
+export function compact(text: string): string {
   return text.replace(/ /g, "");
 }
 
@@ -182,7 +182,7 @@ export function buildDistrictIndex(stateLabel?: (slug: string, name: string) => 
 }
 
 /** How well `key` matches the query: 4 exact, 3 starts with, 2 a word starts with, 1 contains, 0 no. */
-function keyScore(key: string, q: string, qc: string): number {
+export function keyScore(key: string, q: string, qc: string): number {
   if (!key) return 0;
   const kc = compact(key);
   if (key === q || kc === qc) return 4;

@@ -19,8 +19,7 @@
 //    never on      /support, /admin*, /contribute, and any
 //                  path with checkout / payment / thank-you in it
 //    never         for someone who paid on this browser; while another
-//                  dialog, sheet or the first-visit tour is open, or in the
-//                  session the tour was first offered; in the first 20 s of
+//                  dialog, sheet or the site tour is open; in the first 20 s of
 //                  the first page of a visit; twice in one session
 //    after it      shows or is closed → quiet for 7 days (and the counter
 //                  starts again); "Support the project" → quiet for 30 days
@@ -124,7 +123,7 @@ export interface NudgeInput {
   firstPageView: boolean;
   /** Another dialog, sheet or pop-up is open. */
   otherDialogOpen: boolean;
-  /** The first-visit tour (or its offer) is on screen, or was offered this session. */
+  /** The site tour is on screen. */
   tourBusy: boolean;
   thresholdMs?: number;
 }
@@ -171,20 +170,6 @@ export function onNudgeSupportClicked(state: NudgeState, now: number): NudgeStat
 /** A payment succeeded: never ask this browser again. */
 export function onPaid(state: NudgeState): NudgeState {
   return { ...state, paid: true };
-}
-
-/** The first-visit tour's attribute on <html> while it (or its offer) is on screen. */
-export const TOUR_ACTIVE_VALUE = "active";
-/** sessionStorage key the tour sets to "1" once it was offered this session. */
-export const TOUR_FIRST_SESSION_KEY = "ftp.tour.firstSession";
-
-/**
- * Is the first-visit tour busy? `htmlTour` is
- * `document.documentElement.dataset.ftpTour`, `firstSession` is
- * `sessionStorage[TOUR_FIRST_SESSION_KEY]`. Missing values mean "not busy".
- */
-export function tourBusyFrom(htmlTour: string | null | undefined, firstSession: string | null | undefined): boolean {
-  return htmlTour === TOUR_ACTIVE_VALUE || firstSession === "1";
 }
 
 /**

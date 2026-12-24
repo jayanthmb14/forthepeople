@@ -8,8 +8,8 @@
 //  • mode "sections": each href is "#id" on this page; the bar marks the
 //                     section being read.
 // The current item is scrolled into view inside the bar, so on a phone the
-// reader always sees where they are. Targets need `scroll-margin-top` of
-// about 120 px (globals.css sets it for [data-section]).
+// reader always sees where they are. A jump stops below the two bars
+// because of `scroll-padding-top` on html (globals.css).
 "use client";
 
 import Link from "next/link";

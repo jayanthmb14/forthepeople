@@ -8,12 +8,10 @@
 // else changed) and takes its title and text from the page_tour messages:
 //   page_tour.<kind>.<id>.title / .body
 //
-// Several elements may carry the same target (the header's Support link
-// and the home page's support band; the PC sidebar and the phone "Topics"
-// button). The first one that is VISIBLE is used, so each width gets the
-// right one. A step whose target is missing or hidden — a section that was
-// moved, the overview cards on a module page — is left out silently.
-import type { TourKind } from "./memory";
+// If several elements carry the same target, the first one that is VISIBLE
+// is used. A step whose target is missing or hidden — a section that was
+// moved, the topic row on a page without one — is left out silently.
+export type TourKind = "home" | "district";
 
 export interface TourStep {
   /** Message key under page_tour.<kind>. */
@@ -32,9 +30,8 @@ export const HOME_STEPS: readonly TourStep[] = [
 ];
 
 export const DISTRICT_STEPS: readonly TourStep[] = [
-  { id: "bar", target: "district-bar" },
+  { id: "place", target: "place" },
   { id: "topics", target: "district-topics" },
-  { id: "overview", target: "district-overview" },
   { id: "verify", target: "district-verify" },
   { id: "report", target: "report" },
 ];
@@ -43,9 +40,6 @@ export const TOUR_STEPS: Record<TourKind, readonly TourStep[]> = {
   home: HOME_STEPS,
   district: DISTRICT_STEPS,
 };
-
-/** A tour with fewer steps than this on the page is not offered at all. */
-export const MIN_TOUR_STEPS = 2;
 
 /** CSS selector for a step's candidates. */
 export function tourSelector(target: string): string {

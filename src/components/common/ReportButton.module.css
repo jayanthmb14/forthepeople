@@ -2,98 +2,41 @@
  * ForThePeople.in — Your District. Your Data. Your Right.
  * © 2026 Jayanth M B. MIT License.
  *
- * ReportButton.module.css — the site-wide "Report a problem" button and its
- * form (Design v5.1 "Warm Calm"). Tokens only. The button is a small white
- * pill with a warm amber flag on PCs and tablets, and a 44 px round flag on
- * phones, so it never hides much of the page. The form is a bottom sheet
- * on phones and a centred card from 640 px.
+ * ReportButton.module.css — the "Report a problem" link at the end of every
+ * page and its form: a sheet from the bottom on phones, a centred card from
+ * 640 px.
  */
 
-/* ── The button ── */
-.fab {
-  position: fixed;
-  right: 20px;
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-  /* Under the header menus (60), sheets (90) and pop-ups (70). */
-  z-index: 40;
+/* ── The link ── */
+.end {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 16px 24px;
+}
+@media (min-width: 640px) { .end { padding-inline: 20px; } }
+@media (min-width: 1024px) { .end { padding-inline: 28px; } }
+.open {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 16px 0 12px;
-  border: 1px solid var(--ftp-border-strong);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ftp-surface) 94%, transparent);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  color: var(--ftp-text);
-  font-family: var(--ftp-font-sans);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ftp-brand-deep);
+  font: inherit;
   font-size: 14px;
   line-height: 20px;
-  font-weight: 600;
-  box-shadow: var(--ftp-shadow-2);
+  text-align: start;
   cursor: pointer;
-  animation: fabIn var(--ftp-dur-slow) var(--ftp-ease) backwards;
-  transition: border-color var(--ftp-dur-fast) ease, background-color var(--ftp-dur-fast) ease, transform var(--ftp-dur-fast) ease;
 }
-.fab:hover {
-  border-color: var(--ftp-warn-border);
-  background: var(--ftp-warn-tint);
-  transform: translateY(-1px);
-}
-.fab:focus-visible {
+.open:hover { text-decoration: underline; text-underline-offset: 3px; }
+.open:focus-visible {
   outline: 2px solid var(--ftp-brand);
-  outline-offset: 3px;
+  outline-offset: 2px;
+  border-radius: 8px;
 }
-@keyframes fabIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.glyph {
-  flex-shrink: 0;
-  display: block;
-}
-.pole {
-  fill: none;
-  stroke: var(--ftp-text-2);
-  stroke-linecap: round;
-}
-.flag {
-  fill: color-mix(in srgb, var(--ftp-warn) 78%, var(--ftp-surface));
-}
-.base {
-  fill: var(--ftp-text-2);
-}
-
-@media (max-width: 639px) {
-  .fab {
-    right: 12px;
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    justify-content: center;
-  }
-  .fabText {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-}
-@media print {
-  .fab {
-    display: none;
-  }
-}
+@media print { .end { display: none; } }
 
 /* ── The form ── */
 .backdrop {
@@ -112,7 +55,7 @@
   padding: 16px 18px calc(20px + env(safe-area-inset-bottom, 0px));
   border: 1px solid var(--ftp-border);
   border-bottom: 0;
-  border-radius: 20px 20px 0 0;
+  border-radius: 12px 12px 0 0;
   background: var(--ftp-surface);
   color: var(--ftp-text);
   text-align: start;
@@ -137,7 +80,7 @@
     max-width: 520px;
     padding: 20px 22px;
     border-bottom: 1px solid var(--ftp-border);
-    border-radius: 20px;
+    border-radius: 12px;
   }
 }
 .head {
@@ -145,20 +88,10 @@
   align-items: center;
   gap: 10px;
 }
-.headGlyph {
-  width: 38px;
-  height: 38px;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 12px;
-  background: var(--ftp-warn-tint);
-}
 .title {
   flex: 1;
   margin: 0;
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1.4;
   font-weight: 700;
   color: var(--ftp-text);
@@ -198,13 +131,13 @@
   margin: 12px 0 0;
   padding: 10px 12px;
   border-radius: 12px;
-  background: var(--ftp-brand-tint);
+  background: var(--ftp-surface-2);
   font-size: 13px;
   line-height: 19px;
 }
 .aboutLabel {
   font-weight: 600;
-  color: var(--ftp-brand-deep);
+  color: var(--ftp-text-2);
 }
 .aboutPage {
   font-weight: 700;
@@ -214,7 +147,7 @@
 .aboutUrl {
   color: var(--ftp-text-2);
   font-family: var(--ftp-font-mono, ui-monospace, monospace);
-  font-size: 12px;
+  font-size: 13px;
   overflow-wrap: anywhere;
   text-align: left;
 }
@@ -228,7 +161,7 @@
   color: var(--ftp-text);
 }
 .kinds {
-  margin: 0;
+  margin: 14px 0 0;
   padding: 0;
   border: 0;
 }
@@ -242,7 +175,7 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 14px;
   border: 1px solid var(--ftp-border-strong);
   border-radius: 999px;
@@ -291,7 +224,7 @@
 }
 .hint {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 17px;
   color: var(--ftp-text-2);
 }
@@ -300,7 +233,7 @@
 }
 .privacy {
   margin: 12px 0 0;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 17px;
   color: var(--ftp-text-2);
 }
@@ -319,7 +252,7 @@
   background: var(--ftp-surface);
   color: var(--ftp-text);
   font-family: inherit;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 20px;
   font-weight: 600;
   cursor: pointer;
@@ -353,18 +286,11 @@
 }
 .done p {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 22px;
   color: var(--ftp-text);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fab,
-  .card {
-    animation: none;
-    transition: none;
-  }
-  .fab:hover {
-    transform: none;
-  }
+  .card { animation: none; }
 }

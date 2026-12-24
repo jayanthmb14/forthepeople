@@ -4,36 +4,21 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// ═══════════════════════════════════════════════════════════════════════
-//  ReportButton — "Report a problem", always one tap away, on every page
-// ═══════════════════════════════════════════════════════════════════════
+// "Report a problem with this page": a plain link-like button at the end of
+// every page, just above the footer (src/app/[locale]/layout.tsx).
 //
-//  Mounted once in src/app/[locale]/layout.tsx.
-//
-//    PC / tablet  a small pill in the bottom-right corner:  [⚑ Report a problem]
-//    Phone        a 44 px round flag button in the corner (icon only, with a
-//                 label for screen readers), so it covers almost nothing.
-//
-//  It opens a short form that already knows the page: the page title, its
-//  address, and — on a district page — the state, district and dashboard
-//  (or the taluk). The visitor picks what kind of problem (wrong or old
-//  data / something does not work / something else), writes what is wrong
-//  and, if they want a reply, an email. It posts to /api/feedback.
-//
-//  v5.3: this is the ONE report form on district pages too — the separate
-//  "Report a mistake" button in "Check this data" was removed, so the
-//  district, state and module travel with this form (reportContext).
-//
-//  Not shown on admin pages, nor on India dashboard module pages, which
-//  have their own report button (IndiaReportIssueButton) in the same corner.
-//
+// It opens a short form that already knows the page: its title, its
+// address and, on a district page, the state, district and topic (or the
+// taluk). The visitor picks what kind of problem, writes what is wrong and,
+// if they want a reply, an email. It posts to /api/feedback. Not shown on
+// admin pages.
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { CheckCircle2, X } from "lucide-react";
+import { CheckCircle2, Flag, X } from "lucide-react";
 import { getDistrict, getState } from "@/lib/constants/districts";
 import { getModule } from "@/lib/constants/sidebar-modules";
 import s from "./ReportButton.module.css";
@@ -68,24 +53,6 @@ export function reportContext(pathname: string): {
   }
   if (parts[1] === "india") return { module: parts[2] ? `india:${parts[2]}` : "india" };
   return { module: parts[1] ?? "home" };
-}
-
-/** India module pages carry their own report button in this corner. */
-function hiddenOn(pathname: string): boolean {
-  const parts = pathname.split("/").filter(Boolean);
-  if (parts[1] === "admin") return true;
-  return parts[1] === "india" && !!parts[2] && parts[2] !== "category" && parts[2] !== "updates";
-}
-
-/** A small flag on a pole, in the warm "attention" colour (decorative). */
-function FlagGlyph({ size = 18 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 20 20" aria-hidden focusable="false" className={s.glyph}>
-      <path d="M5 2.6v15" className={s.pole} strokeWidth="1.8" />
-      <path d="M5.6 3.4h9.2l-2.3 3.3 2.3 3.3H5.6z" className={s.flag} />
-      <circle cx="5" cy="17.6" r="1.2" className={s.base} />
-    </svg>
-  );
 }
 
 export default function ReportButton() {
@@ -145,7 +112,7 @@ export default function ReportButton() {
     };
   }, [open, close]);
 
-  if (hiddenOn(pathname)) return null;
+  if (pathname.split("/")[2] === "admin") return null;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -190,15 +157,14 @@ export default function ReportButton() {
   const ids = { title: `${uid}-t`, what: `${uid}-w`, hint: `${uid}-h`, email: `${uid}-e`, kind: `${uid}-k` };
 
   return (
-    <>
+    <div className={s.end}>
       <button
         ref={trigger}
         type="button"
-        className={s.fab}
+        className={s.open}
         data-tour="report"
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={t("buttonAria")}
         onClick={() => {
           // A fresh form after a report was sent.
           if (phase === "done") {
@@ -212,8 +178,8 @@ export default function ReportButton() {
           setOpen(true);
         }}
       >
-        <FlagGlyph />
-        <span className={s.fabText}>{t("button")}</span>
+        <Flag size={16} aria-hidden />
+        {t("button")}
       </button>
 
       {open &&
@@ -228,9 +194,6 @@ export default function ReportButton() {
               onClick={(e) => e.stopPropagation()}
             >
               <div className={s.head}>
-                <span className={s.headGlyph} aria-hidden>
-                  <FlagGlyph size={22} />
-                </span>
                 <h2 id={ids.title} className={s.title}>
                   {t("title")}
                 </h2>
@@ -324,6 +287,6 @@ export default function ReportButton() {
           </div>,
           document.body,
         )}
-    </>
+    </div>
   );
 }

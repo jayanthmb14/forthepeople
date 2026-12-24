@@ -3,166 +3,42 @@
  * © 2026 Jayanth M B. MIT License.
  */
 
-// ═══════════════════════════════════════════════════════════════════════
-//  TourLayer — the "New here?" card and the step-by-step tour
-// ═══════════════════════════════════════════════════════════════════════
+// The step-by-step tour (loaded by TourMount when it is asked for). The page
+// is dimmed except the step's element; a small card sits next to it, docked
+// at the bottom (or top) on phones.
 //
-//  Loaded lazily by TourMount (next/dynamic, browser only).
-//
-//  The offer (non-modal: it never takes focus, the page stays usable)
-//
-//    ┌─────────────────────────────────────────┐   bottom-left on PCs,
-//    │ (◎) New here? Take a 30-second tour  ✕ │   a bottom card on phones
-//    │ See government data for your district — │   (above the round
-//    │ every number shows its source and date. │   "Report a problem" flag)
-//    │ [Show me]  No thanks                    │
-//    └─────────────────────────────────────────┘
-//
-//  The tour (modal): the page is dimmed (35 %) except a rounded cut-out
-//  around the step's element; a small white card sits next to it (above,
-//  below or beside; docked at the bottom — or top — on phones):
-//
-//    ┌─────────────────────────────────────────┐
-//    │ Step 2 of 5  ● ● ○ ○ ○                ✕ │
-//    │ Your district data                      │
-//    │ How many districts are live, …          │
-//    │ Skip tour                 [Back] [Next] │
-//    └─────────────────────────────────────────┘
-//
-//  Leaving: "Skip tour", ✕ and Escape end it on every step (stored as
-//  "skipped"); the last step's "Done — start exploring" stores "done".
-//  Arrow keys go back / next. Clicking the dimmed page does nothing, so a
-//  stray tap never throws the visitor out. Focus moves into the card, is
-//  kept there while the tour runs (the page behind is `inert`) and goes
-//  back to where it was afterwards.
-//
-//  What is stored and why: src/lib/tour/memory.ts. The contract with other
-//  pop-ups (<html data-ftp-tour="active">): src/lib/tour/coordination.ts.
+// "Skip tour", the close button and Escape end it; arrow keys go back and
+// next. Clicking the dimmed page does nothing. Focus moves into the card,
+// stays there while the tour runs (the page behind is `inert`) and goes back
+// to where it was afterwards. Nothing is stored.
 "use client";
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
-import { Compass, X } from "lucide-react";
+import { X } from "lucide-react";
 import { markTourActive } from "@/lib/tour/coordination";
-import {
-  TOUR_ACCEPTED_KEY,
-  TOUR_FIRST_SESSION_KEY,
-  saveTourOutcome,
-  setSessionFlag,
-  type TourKind,
-} from "@/lib/tour/memory";
 import { PHONE_MAX_WIDTH, placeCard, scrollDelta, spotlightRect, type CardPosition, type Rect } from "@/lib/tour/placement";
-import type { TourStep } from "@/lib/tour/steps";
-import { findTarget, isPinned, prefersReducedMotion, safeStorage, stepsOnPage, stickyTop } from "./dom";
-import type { TourView } from "./TourMount";
+import type { TourKind, TourStep } from "@/lib/tour/steps";
+import { findTarget, isPinned, prefersReducedMotion, stepsOnPage, stickyTop } from "./dom";
 import s from "./tour.module.css";
 
-interface Props {
-  view: TourView;
-  onChange: (next: TourView | null) => void;
-}
-
-export default function TourLayer({ view, onChange }: Props) {
+export default function TourLayer({ kind, onEnd }: { kind: TourKind; onEnd: () => void }) {
   const locale = useLocale();
 
-  // <html data-ftp-tour="active"> while the card or the tour is on screen.
   useEffect(() => {
     markTourActive(true);
     return () => markTourActive(false);
   }, []);
 
-  const content =
-    view.mode === "offer" ? (
-      <TourOffer
-        kind={view.kind}
-        onAccept={() => {
-          setSessionFlag(safeStorage("session"), TOUR_ACCEPTED_KEY);
-          onChange({ ...view, mode: "tour" });
-        }}
-        onDismiss={() => onChange(null)}
-      />
-    ) : (
-      <TourSteps
-        kind={view.kind}
-        onEnd={(outcome) => {
-          saveTourOutcome(safeStorage("local"), view.kind, outcome);
-          onChange(null);
-        }}
-      />
-    );
-
   // Outside the page's root, so the page can be made inert under the tour.
   return createPortal(
     <div lang={locale} className={s.layer}>
-      {content}
+      <TourSteps kind={kind} onEnd={onEnd} />
     </div>,
     document.body,
   );
 }
-
-// ── The offer ──────────────────────────────────────────────────────────
-
-function TourOffer({ kind, onAccept, onDismiss }: { kind: TourKind; onAccept: () => void; onDismiss: () => void }) {
-  const t = useTranslations("page_tour.offer");
-  const titleId = useId();
-  // Filled one tick after the live region exists, so screen readers
-  // announce it (politely: it never interrupts or takes focus).
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    // Shown = remembered: "No thanks", ✕, or simply leaving all mean the
-    // card never comes back by itself (memory.ts). The session flag tells
-    // other cards that a tour was offered in this session.
-    saveTourOutcome(safeStorage("local"), kind, "offered-dismissed");
-    setSessionFlag(safeStorage("session"), TOUR_FIRST_SESSION_KEY);
-    const id = window.setTimeout(() => setReady(true), 30);
-    return () => window.clearTimeout(id);
-  }, [kind]);
-
-  return (
-    <section
-      className={s.offer}
-      aria-live="polite"
-      aria-labelledby={ready ? titleId : undefined}
-      aria-label={ready ? undefined : t("aria")}
-      data-ready={ready ? "true" : undefined}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") {
-          e.stopPropagation();
-          onDismiss();
-        }
-      }}
-    >
-      {ready && (
-        <>
-          <div className={s.offerHead}>
-            <span className={s.offerIcon} aria-hidden>
-              <Compass size={18} />
-            </span>
-            <p id={titleId} className={s.offerTitle}>
-              {t("title")}
-            </p>
-            <button type="button" className={s.x} onClick={onDismiss} aria-label={t("close")}>
-              <X size={18} aria-hidden />
-            </button>
-          </div>
-          <p className={s.offerBody}>{kind === "home" ? t("bodyHome") : t("bodyDistrict")}</p>
-          <div className={s.offerActions}>
-            <button type="button" className={s.primary} onClick={onAccept}>
-              {t("show")}
-            </button>
-            <button type="button" className={s.quiet} onClick={onDismiss}>
-              {t("noThanks")}
-            </button>
-          </div>
-        </>
-      )}
-    </section>
-  );
-}
-
-// ── The tour ───────────────────────────────────────────────────────────
 
 interface Layout {
   spot: Rect | null;
@@ -171,7 +47,7 @@ interface Layout {
 
 const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])';
 
-function TourSteps({ kind, onEnd }: { kind: TourKind; onEnd: (outcome: "done" | "skipped") => void }) {
+function TourSteps({ kind, onEnd }: { kind: TourKind; onEnd: () => void }) {
   const t = useTranslations("page_tour");
   const uid = useId();
   const ids = { title: `${uid}-t`, body: `${uid}-b`, keys: `${uid}-k` };
@@ -186,13 +62,6 @@ function TourSteps({ kind, onEnd }: { kind: TourKind; onEnd: (outcome: "done" | 
   const step = steps[index] as TourStep | undefined;
   const last = index === steps.length - 1;
 
-  // The parent hands a new onEnd on every render: keep the latest in a ref
-  // so the step effects below run once per step, not once per render.
-  const onEndRef = useRef(onEnd);
-  useEffect(() => {
-    onEndRef.current = onEnd;
-  }, [onEnd]);
-  const finish = useCallback((outcome: "done" | "skipped") => onEndRef.current(outcome), []);
   // The nearest step in that direction whose element is still on the page
   // (a section can go away while the tour runs); -1 when there is none.
   const seek = useCallback(
@@ -204,9 +73,9 @@ function TourSteps({ kind, onEnd }: { kind: TourKind; onEnd: (outcome: "done" | 
   );
   const next = useCallback(() => {
     const i = seek(index, 1);
-    if (i < 0) finish("done");
+    if (i < 0) onEnd();
     else setIndex(i);
-  }, [seek, index, finish]);
+  }, [seek, index, onEnd]);
   const back = useCallback(() => {
     const i = seek(index, -1);
     if (i >= 0) setIndex(i);
@@ -214,8 +83,8 @@ function TourSteps({ kind, onEnd }: { kind: TourKind; onEnd: (outcome: "done" | 
 
   // Nothing to show (the page changed under us): end quietly.
   useEffect(() => {
-    if (steps.length === 0) finish("skipped");
-  }, [steps.length, finish]);
+    if (steps.length === 0) onEnd();
+  }, [steps.length, onEnd]);
 
   // Where the spotlight and the card go, from the target's current box.
   const measure = useCallback(() => {
@@ -287,7 +156,7 @@ function TourSteps({ kind, onEnd }: { kind: TourKind; onEnd: (outcome: "done" | 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        finish("skipped");
+        onEnd();
         return;
       }
       const rtl = document.documentElement.dir === "rtl";
@@ -317,7 +186,7 @@ function TourSteps({ kind, onEnd }: { kind: TourKind; onEnd: (outcome: "done" | 
     };
     document.addEventListener("keydown", onKey, true);
     return () => document.removeEventListener("keydown", onKey, true);
-  }, [finish, next, back]);
+  }, [onEnd, next, back]);
 
   if (!step) return null;
   const { spot, card } = layout;
@@ -353,7 +222,7 @@ function TourSteps({ kind, onEnd }: { kind: TourKind; onEnd: (outcome: "done" | 
               <span key={x.id} className={s.dot} data-state={i === index ? "now" : i < index ? "done" : undefined} />
             ))}
           </span>
-          <button type="button" className={s.x} onClick={() => finish("skipped")} aria-label={t("card.close")}>
+          <button type="button" className={s.x} onClick={onEnd} aria-label={t("card.close")}>
             <X size={18} aria-hidden />
           </button>
         </div>
@@ -371,7 +240,7 @@ function TourSteps({ kind, onEnd }: { kind: TourKind; onEnd: (outcome: "done" | 
         </p>
 
         <div className={s.cardFoot}>
-          <button type="button" className={s.skip} onClick={() => finish("skipped")}>
+          <button type="button" className={s.skip} onClick={onEnd}>
             {t("card.skip")}
           </button>
           <span className={s.nav}>

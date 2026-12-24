@@ -2,104 +2,17 @@
  * ForThePeople.in — Your District. Your Data. Your Right.
  * © 2026 Jayanth M B. MIT License.
  *
- * First-visit tour: memory, offer rule, routes, step filtering, placement.
+ * The site tour: which pages have one, its steps, where it draws the card.
  * Pure helpers only (no DOM, no DB).
  */
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import {
-  TOUR_STORAGE_KEY,
-  parseTourMemory,
-  readTourMemory,
-  saveTourOutcome,
-  shouldAutoOffer,
-  withOutcome,
-} from "@/lib/tour/memory";
 import { tourKindForPath } from "@/lib/tour/route";
 import { DISTRICT_STEPS, HOME_STEPS, TOUR_STEPS, availableSteps, tourSelector } from "@/lib/tour/steps";
 import { placeCard, scrollDelta, spotlightRect } from "@/lib/tour/placement";
 import { INDIA_STATES } from "@/lib/constants/districts";
-
-class FakeStorage {
-  data = new Map<string, string>();
-  getItem(k: string) {
-    return this.data.has(k) ? this.data.get(k)! : null;
-  }
-  setItem(k: string, v: string) {
-    this.data.set(k, String(v));
-  }
-  removeItem(k: string) {
-    this.data.delete(k);
-  }
-}
-class ThrowingStorage {
-  getItem(): string | null {
-    throw new Error("blocked");
-  }
-  setItem() {
-    throw new Error("blocked");
-  }
-  removeItem() {
-    throw new Error("blocked");
-  }
-}
-
-describe("tour memory", () => {
-  it("parses only known kinds and outcomes", () => {
-    expect(parseTourMemory(null)).toEqual({});
-    expect(parseTourMemory("not json")).toEqual({});
-    expect(parseTourMemory("[1,2]")).toEqual({});
-    expect(parseTourMemory(JSON.stringify({ home: "done", district: "nope", other: "done", at: "x" }))).toEqual({ home: "done", at: "x" });
-  });
-
-  it("records an outcome with a timestamp and keeps the other tour", () => {
-    const now = new Date("2026-09-28T10:00:00.000Z");
-    const m = withOutcome({ home: "skipped" }, "district", "done", now);
-    expect(m).toEqual({ home: "skipped", district: "done", at: "2026-09-28T10:00:00.000Z" });
-  });
-
-  it("round-trips through storage under the versioned key", () => {
-    const s = new FakeStorage();
-    expect(readTourMemory(s)).toEqual({ ok: true, memory: {} });
-    expect(saveTourOutcome(s, "home", "offered-dismissed")).toBe(true);
-    expect(saveTourOutcome(s, "home", "done")).toBe(true);
-    expect(JSON.parse(s.getItem(TOUR_STORAGE_KEY)!).home).toBe("done");
-    expect(readTourMemory(s).memory.home).toBe("done");
-  });
-
-  it("reports blocked or missing storage instead of throwing", () => {
-    expect(readTourMemory(new ThrowingStorage())).toEqual({ ok: false, memory: {} });
-    expect(readTourMemory(null)).toEqual({ ok: false, memory: {} });
-    expect(saveTourOutcome(new ThrowingStorage(), "home", "done")).toBe(false);
-  });
-});
-
-describe("when to offer a tour", () => {
-  const base = { kind: "home" as const, memory: {}, storageOk: true, offeredThisSession: false, acceptedThisSession: false };
-
-  it("offers on a first visit", () => {
-    expect(shouldAutoOffer(base)).toBe(true);
-  });
-
-  it("never offers again once anything is stored for that tour", () => {
-    for (const outcome of ["done", "skipped", "offered-dismissed"] as const) {
-      expect(shouldAutoOffer({ ...base, memory: { home: outcome } })).toBe(false);
-    }
-    // …but the other tour is still its own first time.
-    expect(shouldAutoOffer({ ...base, kind: "district", memory: { home: "done" }, offeredThisSession: true, acceptedThisSession: true })).toBe(true);
-  });
-
-  it("never offers when storage is blocked (would nag on every page)", () => {
-    expect(shouldAutoOffer({ ...base, storageOk: false })).toBe(false);
-  });
-
-  it("offers at most one card per session unless the visitor took a tour", () => {
-    expect(shouldAutoOffer({ ...base, kind: "district", memory: { home: "offered-dismissed" }, offeredThisSession: true })).toBe(false);
-    expect(shouldAutoOffer({ ...base, kind: "district", memory: { home: "done" }, offeredThisSession: true, acceptedThisSession: true })).toBe(true);
-  });
-});
 
 describe("which pages have a tour", () => {
   const live = INDIA_STATES.flatMap((s) => s.districts.filter((d) => d.active).map((d) => ({ state: s.slug, district: d.slug })));

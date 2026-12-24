@@ -13,12 +13,10 @@ import QueryProvider from "@/components/providers/QueryProvider";
 import MigrationBanner from "@/components/layout/MigrationBanner";
 import PageProgressBar from "@/components/common/PageProgressBar";
 
-// Site-wide chrome — Design v5.1 "Warm Calm" (2026-09-27).
-// HeaderBar renders the disclaimer line, the 56 px sticky header and the
-// status strip under it. The GitHub star count is fetched here on the
-// server (cached for an hour) so no visitor's browser ever calls
-// api.github.com; the header and the footer both show it.
-// ReportButton is the floating "Report a problem" button on every page.
+// Site-wide chrome: the 56 px header, and at the end of every page the
+// "Report a problem" link and the footer. The footer's GitHub star count is
+// fetched here on the server (cached for an hour) so no visitor's browser
+// ever calls api.github.com.
 import HeaderBar from "@/components/home/HeaderBar";
 import { getGithubStars } from "@/components/home/github-stars";
 import Footer from "@/components/home/Footer";
@@ -32,8 +30,8 @@ import { TIER_CONFIG } from "@/lib/constants/razorpay-plans";
 
 const NUDGE_PRICES = smallestAmounts(TIER_CONFIG);
 
-// First-visit tour: a tiny client mount that loads the tour lazily (only
-// when it is offered or asked for) — src/components/tour/TourMount.tsx.
+// The site tour: a tiny client mount that loads the tour when the footer
+// link asks for it — src/components/tour/TourMount.tsx.
 import TourMount from "@/components/tour/TourMount";
 
 /**
@@ -90,10 +88,10 @@ export default async function LocaleLayout({
         <QueryProvider>
           <PageProgressBar />
           <MigrationBanner />
-          <HeaderBar locale={locale} githubStars={githubStars} />
+          <HeaderBar locale={locale} />
           {children}
-          <Footer locale={locale} githubStars={githubStars} />
           <ReportButton />
+          <Footer locale={locale} githubStars={githubStars} />
           <SupportNudgeMount monthlyFrom={NUDGE_PRICES.monthly} onceFrom={NUDGE_PRICES.once} />
           <TourMount />
         </QueryProvider>

@@ -3,1294 +3,274 @@
  * © 2026 Jayanth M B. MIT License.
  * https://github.com/jayanthmb14/forthepeople
  *
- * chrome.module.css — site-wide chrome, Design v5.1 "Warm Calm".
- *
- *   - DisclaimerLine  (the slim line above the header)
- *   - HeaderBar       (56 px sticky header, one full-width row)
- *   - ProductSwitcher, HeaderMenu, products.tsx (apps menu, phone menu, marks)
- *   - Footer          (light footer with the site links)
- *
- * Design v5.1 "Warm Calm": colours come from the --ftp-* tokens and the
- * module hue classes (globals.css) — a white surface on the soft
- * blue-white page, one brand blue for actions, a soft rose for Support,
- * pastel hue accents for character. No neon, no emoji. Touch targets are
- * 44 px on phones.
- *
- * v5.6 (28 Sep 2026, owner review): the chrome is mostly white with thin
- * grey rules, like the June site — no pastel ribbons, no gradient washes,
- * no filled pills. Colour is kept to small marks: the blue logo tile, the
- * blue district pin, the rose Support text, icon strokes in their hue.
+ * chrome.module.css — the parts of every page: the header (one 56 px row)
+ * and its menu, the footer, and on the home page the date line. White, thin
+ * grey rules, no colour but the logo tile. Controls are 44 px. The header
+ * and footer line up with the page: at most 1120 px, 16 / 20 / 28 px sides.
  */
 
-/* ───────────────────────── Disclaimer line ───────────────────────── */
-
-.disclaimer {
-  background: var(--ftp-bg);
-  border-bottom: 1px solid var(--ftp-border);
-  color: var(--ftp-text-2);
-  font-size: 12px;
-  line-height: 17px;
-}
-/* Full width, lined up with the header's logo and actions. */
-.disclaimerRow {
-  min-height: 34px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 24px;
-}
-@media (min-width: 1440px) {
-  .disclaimerRow {
-    padding: 0 28px;
-  }
-}
-@media (max-width: 1023px) {
-  .disclaimerRow {
-    padding: 0 20px;
-  }
-}
-@media (max-width: 639px) {
-  .disclaimerRow {
-    padding: 0 12px;
-  }
-}
-.disclaimerIcon {
-  flex-shrink: 0;
-  color: var(--ftp-brand);
-}
-.disclaimerText {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  padding: 7px 0;
-}
-.disclaimerText a {
-  margin-left: 6px;
-  color: var(--ftp-brand-deep);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  white-space: nowrap;
-}
-/* "Read the disclaimer" from 640 px up; "More" on phones. */
-.disclaimerLinkShort {
-  display: none;
-}
-.disclaimerClose {
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--ftp-text-2);
-  cursor: pointer;
-}
-.disclaimerClose:hover {
-  background: var(--ftp-surface);
-  color: var(--ftp-text);
-}
-
-/* ───────────────────────── Header ───────────────────────── */
-
+/* ── Header ── */
 .header {
   position: sticky;
   top: 0;
-  /* Above page content and the district bars; admin modals (60+) still win. */
+  /* Above the page and the tab bar (40); under menus (60) and dialogs (90). */
   z-index: 50;
-  background: color-mix(in srgb, var(--ftp-surface) 94%, transparent);
-  -webkit-backdrop-filter: saturate(1.2) blur(10px);
-  backdrop-filter: saturate(1.2) blur(10px);
+  box-sizing: border-box;
+  height: var(--ftp-header-h, 56px);
+  background: var(--ftp-surface);
   border-bottom: 1px solid var(--ftp-border);
 }
-/* Full width: logo in the left corner, actions in the right corner. */
 .headerRow {
   position: relative;
-  height: 56px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 24px;
-}
-
-/* Logo + the ▾ that opens the apps menu */
-.brand {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
+  max-width: 1120px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 8px 0 16px;
 }
 .wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  min-height: 44px;
-  padding: 0 2px;
-  border-radius: 10px;
+  gap: 8px;
   flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
   color: var(--ftp-text);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 700;
   text-decoration: none;
-  white-space: nowrap;
-}
-.wordmark:focus-visible {
-  outline: 2px solid var(--ftp-brand);
-  outline-offset: 2px;
 }
 .logoTile {
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 9px;
-  /* One flat brand blue (v5.6: no gradient, no glow). */
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
   background: var(--ftp-brand);
   color: var(--ftp-surface);
 }
-.wordmarkText {
-  font-family: var(--ftp-font-sans);
-  font-size: 17px;
-  line-height: 22px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+.wordmarkText { display: none; }
+.place {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ftp-text);
+  font: inherit;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
 }
-.wordmarkSuffix {
-  color: var(--ftp-brand);
+.placeName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.switcherBtn {
-  position: relative;
-  width: 32px;
-  height: 44px;
-  margin-left: 2px;
+.placeCaret { flex-shrink: 0; color: var(--ftp-text-2); }
+.spacer { flex: 1; }
+.search,
+.menuBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
   border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--ftp-text-2);
+  border-radius: 8px;
+  background: none;
+  color: var(--ftp-text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
   cursor: pointer;
 }
-.switcherBtn:hover,
-.switcherBtn[aria-expanded="true"] {
-  background: var(--ftp-brand-tint);
-  color: var(--ftp-brand-deep);
-}
-.switcherBtn:focus-visible {
+.searchText { display: none; }
+.place:hover,
+.search:hover,
+.menuBtn:hover { background: var(--ftp-surface-2); }
+.wordmark:focus-visible,
+.place:focus-visible,
+.search:focus-visible,
+.menuBtn:focus-visible {
   outline: 2px solid var(--ftp-brand);
-  outline-offset: 1px;
+  outline-offset: -2px;
+  border-radius: 8px;
 }
-/* A 44 px wide touch area around the narrow button (tablets). */
-.switcherBtn::after {
-  content: "";
-  position: absolute;
-  inset: 0 -6px;
+/* The smallest phones: the place button opens the same search. */
+@media (max-width: 359px) {
+  .search { display: none; }
 }
-.caretOpen {
-  transform: rotate(180deg);
+@media (min-width: 640px) {
+  .headerRow { gap: 8px; padding: 0 12px 0 20px; }
+  .wordmarkText { display: inline; }
+  .place { margin-inline-start: 8px; }
+}
+@media (min-width: 1024px) {
+  .headerRow { padding: 0 20px 0 28px; }
+  .search {
+    justify-content: flex-start;
+    height: 40px;
+    padding: 0 16px 0 12px;
+    border: 1px solid var(--ftp-border-strong);
+    color: var(--ftp-text-2);
+  }
+  .searchText { display: inline; }
 }
 
-/* The small menus hanging from the header (apps, "Menu") */
-.switcherPanel,
+/* ── Menu ── */
+.menu { position: relative; flex-shrink: 0; }
 .menuPanel {
   position: absolute;
   top: calc(100% + 8px);
+  right: 0;
   z-index: 60;
-  padding: 10px;
+  width: 264px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  padding: 8px;
   border: 1px solid var(--ftp-border);
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--ftp-surface);
   box-shadow: var(--ftp-shadow-2);
-  animation: panelIn var(--ftp-dur) var(--ftp-ease);
 }
-.switcherPanel {
-  left: 0;
-  width: 368px;
-}
-/* The mouse travels from the logo to the panel through this gap. */
-.switcherPanel::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -10px;
-  height: 10px;
-}
-@keyframes panelIn {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.menuTitle {
-  margin: 2px 8px 8px;
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 600;
-  color: var(--ftp-text-2);
-}
-
-/* The apps list (switcher, phone menu) */
-.productList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.productRow {
-  width: 100%;
+.menuPanel ul { margin: 0; padding: 0; list-style: none; }
+.menuPanel a {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 56px;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
   color: var(--ftp-text);
+  font-size: 16px;
+  line-height: 24px;
+  text-decoration: none;
+}
+.menuPanel a:hover { background: var(--ftp-surface-2); }
+.menuPanel a:focus-visible { outline: 2px solid var(--ftp-brand); outline-offset: -2px; }
+
+/* ── "Independent. Not a government website." ── */
+.independent {
+  margin: 4px 0 0;
+  color: var(--ftp-text-2);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* ── Date line (home) ── */
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+  box-sizing: border-box;
+  max-width: 1120px;
+  min-height: 44px;
+  margin: 0 auto;
+  padding: 0 16px;
+  color: var(--ftp-text-2);
+  font-size: 13px;
+  line-height: 18px;
+}
+.strip a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ftp-brand-deep);
+  text-decoration: none;
+}
+.strip a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.strip a:focus-visible { outline: 2px solid var(--ftp-brand); outline-offset: 2px; border-radius: 4px; }
+
+/* ── Footer ── */
+.footer {
+  padding: 32px 0 calc(24px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--ftp-border);
+  background: var(--ftp-surface);
+  color: var(--ftp-text-2);
+  font-size: 14px;
+  line-height: 20px;
+}
+.footerInner,
+.footerBottom {
+  box-sizing: border-box;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+.footerLogo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ftp-text);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.footer .independent { margin: 0; color: var(--ftp-text); font-weight: 600; }
+.footerNote { max-width: 60ch; margin: 4px 0 0; }
+.footerCols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 24px 16px;
+  margin-top: 24px;
+}
+.footerCols ul { margin: 0; padding: 0; list-style: none; }
+.footerColTitle {
+  margin: 0 0 4px;
+  color: var(--ftp-text);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.footerCols a,
+.footerCols button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ftp-text-2);
   font: inherit;
   text-align: start;
   text-decoration: none;
   cursor: pointer;
 }
-.productRow:hover,
-.productRow[aria-current="true"] {
-  background: var(--ftp-brand-tint);
-}
-.productRow:focus-visible {
-  outline: 2px solid var(--ftp-brand);
-  outline-offset: -2px;
-}
-.productRowSoon {
-  cursor: default;
-}
-.productRowSoon:hover {
-  background: var(--ftp-surface-2);
-}
-.productText {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-.productName {
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 700;
-}
-.productHint {
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--ftp-text-2);
-}
-.productHere,
-.productSoon {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.productHere {
-  color: var(--ftp-brand-deep);
-  background: var(--ftp-surface);
-}
-.productSoon {
-  color: var(--hue-deep);
-  background: var(--hue-tint);
-  border: 1px solid color-mix(in srgb, var(--hue-pop) 70%, transparent);
-}
-
-/* Product marks (products.tsx): colours from the hue class on the wrapper */
-.mark {
-  display: inline-flex;
-  flex-shrink: 0;
-}
-.mark svg {
-  display: block;
-}
-.markStopA {
-  stop-color: var(--hue-pop);
-}
-.markStopB {
-  stop-color: var(--hue-tint);
-}
-.markInk {
-  fill: var(--hue);
-}
-.markSoft {
-  fill: color-mix(in srgb, var(--hue) 55%, var(--hue-pop));
-}
-.markDeep {
-  fill: var(--hue-deep);
-}
-.markPaper {
-  fill: var(--ftp-surface);
-}
-.markLine {
-  fill: none;
-  stroke: var(--hue-deep);
-  stroke-linecap: round;
-}
-
-/* The district chip: "⌖ Choose district ▾" / "⌖ Mandya ▾" */
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  max-width: 260px;
-  height: 40px;
-  padding: 0 10px 0 11px;
-  border: 1px solid var(--ftp-border);
-  border-radius: 999px;
-  background: var(--ftp-surface);
-  color: var(--ftp-text);
-  font-family: var(--ftp-font-sans);
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color var(--ftp-dur-fast) ease, background-color var(--ftp-dur-fast) ease;
-}
-.chip:hover {
-  border-color: var(--ftp-brand);
-  background: var(--ftp-brand-tint);
-}
-.chip:focus-visible {
-  outline: 2px solid var(--ftp-brand);
-  outline-offset: 2px;
-}
-.chipActive {
-  border-color: var(--ftp-border-strong);
-  background: var(--ftp-surface);
-  color: var(--ftp-text);
-}
-.chipPin {
-  flex-shrink: 0;
-  color: var(--ftp-brand);
-}
-.chipText {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.chipCaret {
-  flex-shrink: 0;
-  color: currentColor;
-  opacity: 0.8;
-}
-
-.spacer {
-  flex: 1 1 0;
-  min-width: 0;
-}
-
-/* Search: a field-like button from 1280 px, an icon below */
-.searchBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-  width: 240px;
-  height: 40px;
-  padding: 0 14px;
-  border: 1px solid var(--ftp-border);
-  border-radius: 12px;
-  background: var(--ftp-surface);
-  color: var(--ftp-text-2);
-  font-family: var(--ftp-font-sans);
-  font-size: 14px;
-  line-height: 20px;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color var(--ftp-dur-fast) ease, background-color var(--ftp-dur-fast) ease;
-}
-.searchBtn:hover {
-  border-color: var(--ftp-border-strong);
-  background: var(--ftp-surface-2);
-}
-.searchBtn:focus-visible {
-  outline: 2px solid var(--ftp-brand);
-  outline-offset: 2px;
-}
-.searchBtnText {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* "Vote on features" and GitHub: quiet text links */
-.quietLink,
-.githubLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-  height: 40px;
-  padding: 0 8px;
-  border-radius: 10px;
-  color: var(--ftp-text-2);
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.quietLink:hover,
-.githubLink:hover {
-  color: var(--ftp-text);
-  background: var(--ftp-surface-2);
-}
-.quietLink:focus-visible,
-.githubLink:focus-visible,
-.supportLink:focus-visible {
-  outline: 2px solid var(--ftp-brand);
-  outline-offset: 2px;
-}
-.voteIcon {
-  color: var(--ftp-warn);
-}
-.githubStars {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 1px 7px;
-  border: 1px solid var(--ftp-border);
-  border-radius: 999px;
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--ftp-text-2);
-}
-.star {
-  color: var(--ftp-warn);
-  fill: color-mix(in srgb, var(--ftp-warn) 35%, transparent);
-}
-
-/* Support: a white pill with rose text and a thin rose rule (v5.6: the
-   rose fill only on hover) — never a crimson slab */
-.supportLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-  height: 38px;
-  padding: 0 14px 0 12px;
-  border: 1px solid var(--ftp-support-border);
-  border-radius: 999px;
-  background: var(--ftp-surface);
-  color: var(--ftp-support);
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color var(--ftp-dur-fast) ease;
-}
-.supportLink:hover {
-  background: var(--ftp-support-tint);
-}
-.supportHeart {
-  color: var(--ftp-support);
-  fill: color-mix(in srgb, var(--ftp-support) 22%, transparent);
-}
-
-/* "Menu" (below 1024 px): Vote on features, GitHub, Support (+ apps on phones) */
-.menuWrap {
-  position: relative;
-  flex-shrink: 0;
-  display: none;
-}
-.menuBtn {
-  width: 44px;
-  height: 44px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--ftp-border);
-  border-radius: 12px;
-  background: var(--ftp-surface);
-  color: var(--ftp-text);
-  cursor: pointer;
-}
-.menuBtn:hover,
-.menuBtn[aria-expanded="true"] {
-  border-color: var(--ftp-brand);
-  background: var(--ftp-brand-tint);
-}
-.menuBtn:focus-visible {
-  outline: 2px solid var(--ftp-brand);
-  outline-offset: 2px;
-}
-.menuPanel {
-  right: 0;
-  width: 300px;
-  max-height: min(78vh, 620px);
-  overflow-y: auto;
-}
-.menuApps {
-  display: none;
-  margin-bottom: 8px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--ftp-border);
-}
-.menuLinks {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.menuLink {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 48px;
-  padding: 0 10px;
-  border-radius: 12px;
-  color: var(--ftp-text);
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 600;
-  text-decoration: none;
-}
-.menuLink:hover {
-  background: var(--ftp-surface-2);
-}
-/* "Take the tour" is a button in the same list. */
-button.menuLink {
-  width: 100%;
-  border: 0;
-  background: transparent;
-  font-family: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-button.menuLink:hover {
-  background: var(--ftp-surface-2);
-}
-.menuLink:focus-visible {
-  outline: 2px solid var(--ftp-brand);
-  outline-offset: -2px;
-}
-.menuSupport {
-  color: var(--ftp-support);
-}
-.menuSupport:hover {
-  background: var(--ftp-support-tint);
-}
-.menuIcon {
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 10px;
-  background: var(--hue-tint);
-  color: var(--hue-deep);
-}
-.menuStars {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 13px;
-  color: var(--ftp-text-2);
-}
-
-/* ── Widths ── */
-@media (min-width: 1440px) {
-  .headerRow {
-    padding: 0 28px;
-  }
-}
-@media (max-width: 1279px) {
-  /* GitHub: icon + star count; the word stays for screen readers. */
-  .githubWord {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-  .searchBtn {
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    justify-content: center;
-    background: var(--ftp-surface);
-  }
-  .searchBtnText {
-    display: none;
-  }
-}
-@media (max-width: 1023px) {
-  .headerRow {
-    padding: 0 20px;
-  }
-  .quietLink,
-  .githubLink,
-  .supportLink {
-    display: none;
-  }
-  .menuWrap {
-    display: block;
-  }
-}
-@media (max-width: 767px) {
-  .wordmarkText {
-    display: none;
-  }
-}
-@media (max-width: 639px) {
-  .headerRow {
-    gap: 6px;
-    padding: 0 12px;
-  }
-  /* The chip opens the same finder with the search box focused. */
-  .searchBtn,
-  .switcherBtn {
-    display: none;
-  }
-  .menuApps {
-    display: block;
-  }
-  .chip {
-    height: 44px;
-    padding: 0 8px 0 10px;
-    gap: 5px;
-  }
-  .menuPanel {
-    position: fixed;
-    top: 60px;
-    left: 12px;
-    right: 12px;
-    width: auto;
-  }
-  .disclaimerClose {
-    width: 44px;
-    height: 44px;
-  }
-  /* Phones: "Independent, not a government website. More" — one line. */
-  .disclaimerText {
-    padding: 4px 0;
-  }
-  .disclaimerSources,
-  .disclaimerLinkLong {
-    display: none;
-  }
-  .disclaimerLinkShort {
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .chip,
-  .searchBtn,
-  .supportLink {
-    transition: none;
-  }
-  .switcherPanel,
-  .menuPanel {
-    animation: none;
-  }
-}
-
-/* ───────────────────────── Footer ───────────────────────── */
-
-.footer {
-  position: relative;
-  margin-top: 56px;
-  /* The bottom padding keeps the last line clear of the floating
-     "Report a problem" button (bottom-right corner) when the page is
-     scrolled to the very end. */
-  padding: 38px 0 calc(76px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--ftp-border);
-  /* v5.6: plain white, one thin rule on top. */
-  background: var(--ftp-surface);
-  color: var(--ftp-text-2);
-  font-size: 14px;
-  line-height: 21px;
-}
-.footerGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 28px;
-}
-.footerBrand {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-}
-.footerLogo {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 44px;
-  color: var(--ftp-text);
-  font-size: 17px;
-  line-height: 22px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  text-decoration: none;
-}
-.footerTagline {
-  margin: 0;
-  font-size: 15px;
-  line-height: 21px;
-  font-weight: 700;
-  color: var(--ftp-brand-deep);
-}
-.footerNote {
-  margin: 0;
-  max-width: 420px;
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--ftp-text-2);
-}
-.footerIcons {
-  display: flex;
-  gap: 8px;
-  margin-top: 4px;
-}
-.footerIcon {
-  min-width: 44px;
-  height: 44px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: 1px solid var(--ftp-border);
-  border-radius: 12px;
-  background: var(--ftp-surface);
-  color: var(--ftp-text-2);
-  text-decoration: none;
-}
-.footerIconWide {
-  padding: 0 12px;
-}
-.footerIcon:hover {
-  border-color: var(--ftp-border-strong);
-  color: var(--hue-deep);
-}
-.footerStars {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  margin-left: 6px;
-  padding: 1px 7px;
-  border: 1px solid var(--ftp-border);
-  border-radius: 999px;
-  background: var(--ftp-surface);
-  font-size: 12px;
-  line-height: 18px;
-  font-weight: 600;
-  color: var(--ftp-text-2);
-}
-.footerIcon .footerStars {
-  margin-left: 0;
-}
-.footerCols {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px;
-}
-.footerColTitle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 8px;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 700;
-  color: var(--ftp-text);
-}
-/* v5.6: just the icon in its hue, no tinted tile. */
-.footerColIcon {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--hue);
-}
-.footerColList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-}
-.footerColList a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  color: var(--ftp-text-2);
-  text-decoration: none;
-}
-.footerColList a:hover {
-  color: var(--hue-deep);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.footerColList a:focus-visible,
-.footerLogo:focus-visible,
-.footerIcon:focus-visible {
-  outline: 2px solid var(--ftp-brand);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-
-/* "Coming soon from ForThePeople": Connect and Jobs */
-.soon {
-  margin-top: 28px;
-  padding-top: 20px;
-  border-top: 1px dashed var(--ftp-border-strong);
-}
-.soonTitle {
-  margin: 0 0 10px;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 700;
-  color: var(--ftp-text);
-}
-.soonList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  /* auto-fit: the two cards share the row on wide screens. */
-  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-  gap: 10px;
-}
-.soonCard {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border: 1px solid var(--ftp-border);
-  border-radius: 14px;
-  background: var(--ftp-surface);
-}
-
-.footerBottom {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-  margin-top: 20px;
-  padding-top: 14px;
-  border-top: 1px solid var(--ftp-border);
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--ftp-text-2);
-}
-/* "Built by <Jayanth M B>": the name links to LinkedIn. */
-.builtByLink {
-  color: var(--ftp-text);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--ftp-border-strong);
-  text-underline-offset: 3px;
-}
-.builtByLink:hover {
-  color: var(--ftp-brand-deep);
-  text-decoration-color: currentColor;
-}
-.builtByLink:focus-visible {
-  outline: 2px solid var(--ftp-brand);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
+.footerCols a:hover,
+.footerCols button:hover,
+.footerBottom a:hover { color: var(--ftp-brand-deep); text-decoration: underline; text-underline-offset: 3px; }
+.footer a:focus-visible,
+.footer button:focus-visible { outline: 2px solid var(--ftp-brand); outline-offset: 2px; border-radius: 4px; }
+.stars { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }
+.footerBottom { font-size: 13px; line-height: 18px; }
+.footerBottom p { margin: 0; padding-top: 4px; }
+.footerBottom p:first-child { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--ftp-border); }
+.footerBottom a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 @media (min-width: 640px) {
-  .footerCols {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+  .strip, .footerInner, .footerBottom { padding-inline: 20px; }
 }
 @media (min-width: 1024px) {
-  .footerGrid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
-    gap: 40px;
-  }
-  .footerColList a {
-    min-height: 32px;
-  }
+  .strip, .footerInner, .footerBottom { padding-inline: 28px; }
+  .footerInner { display: grid; grid-template-columns: 1fr 2fr; gap: 48px; }
+  .footerCols { margin-top: 0; }
 }
-@media (max-width: 639px) {
-  .footerColList a {
-    min-height: 44px;
-  }
-}
-
-/* ── Slim footer (v5.3): district pages and India module pages ──
-   One thin line — logo mark, built by, About · Privacy · Disclaimer and a
-   "More" button (FooterFrame.tsx) — that opens the full footer under it.
-   These rules come after the .footer ones so they win at equal weight. */
-.footerSlim {
-  margin-top: 0;
-  padding: 0;
-}
-.slimLine {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0 16px;
-  min-height: 52px;
-  /* The right end stays clear of the floating "Report a problem" button
-     (bottom-right corner): the line wraps before it gets there. */
-  padding: 8px 200px 8px 0;
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--ftp-text-2);
-}
-.slimMark {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  border-radius: 8px;
-}
-.slimTile {
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-}
-.slimBuilt .builtByLink {
-  display: inline-block;
-  padding: 9px 0;
-}
-.slimLinks {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-}
-.slimLinks li {
-  display: inline-flex;
-  align-items: center;
-}
-.slimDot {
-  padding: 0 8px;
-  color: var(--ftp-border-strong);
-}
-.slimLinks a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  color: var(--ftp-text-2);
-  text-decoration: none;
-}
-.slimLinks a:hover {
-  color: var(--ftp-brand-deep);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.slimToggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 32px;
-  padding: 0 10px 0 12px;
-  border: 1px solid var(--ftp-border-strong);
-  border-radius: var(--ftp-radius-pill);
-  background: var(--ftp-surface);
-  color: var(--ftp-brand-deep);
-  font-family: var(--ftp-font-sans);
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color var(--ftp-dur-fast) ease, border-color var(--ftp-dur-fast) ease;
-}
-.slimToggle:hover {
-  background: var(--ftp-brand-tint);
-  border-color: color-mix(in srgb, var(--ftp-brand) 35%, var(--ftp-border));
-}
-.slimChevron {
-  flex-shrink: 0;
-  transition: transform var(--ftp-dur) ease;
-}
-.footerSlim[data-open="true"] .slimChevron {
-  transform: rotate(180deg);
-}
-.slimMark:focus-visible,
-.slimLinks a:focus-visible,
-.slimToggle:focus-visible {
-  outline: 2px solid var(--ftp-brand);
-  outline-offset: 2px;
-}
-.slimLinks a:focus-visible {
-  border-radius: 4px;
-}
-/* The full footer, folded under the line: rows 0fr → 1fr grows it
-   smoothly; hidden (and inert, in FooterFrame) while closed. */
-.slimMore {
-  display: grid;
-  grid-template-rows: 0fr;
-  visibility: hidden;
-  transition:
-    grid-template-rows var(--ftp-dur) var(--ftp-ease-out, ease-out),
-    visibility 0s linear var(--ftp-dur);
-}
-.slimMore[data-open="true"] {
-  grid-template-rows: 1fr;
-  visibility: visible;
-  transition:
-    grid-template-rows var(--ftp-dur) var(--ftp-ease-out, ease-out),
-    visibility 0s;
-}
-.slimMoreClip {
-  /* relative: also clips the absolutely placed screen-reader texts inside,
-     which would otherwise make the page scroll past the folded footer. */
-  position: relative;
-  min-height: 0;
-  overflow: hidden;
-}
-.slimMoreBody {
-  /* Room for the floating "Report a problem" button at the very end. */
-  padding: 22px 0 calc(76px + env(safe-area-inset-bottom, 0px));
-}
-@media (max-width: 639px) {
-  .footerSlim {
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-  /* Phones: the round report flag is 44 px in the corner. */
-  .slimLine {
-    gap: 0 12px;
-    min-height: 44px;
-    padding: 4px 60px 4px 0;
-  }
-  .slimMark,
-  .slimLinks a,
-  .slimToggle {
-    min-height: 44px;
-  }
-  .slimBuilt .builtByLink {
-    padding: 13px 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .slimMore,
-  .slimMore[data-open="true"],
-  .slimChevron,
-  .slimToggle {
-    transition: none;
-  }
-}
-
-/* ───────────────────────── Status strip ───────────────────────── */
-/* Day · date · IST clock · share market (· live-data freshness on a
-   district page). Under the sticky header, scrolls away with the page.
-   v5.6: white, one thin rule under it, the items CENTRED on every width
-   (like the June site's status line). Quiet grey text; the only colour is
-   the small blue glyphs and the market dot. */
-
-.strip {
-  border-bottom: 1px solid var(--ftp-border);
-  background: var(--ftp-surface);
-  color: var(--ftp-text-2);
-  font-size: 13px;
-  line-height: 18px;
-}
-.stripRow {
-  min-height: 32px;
-  display: flex;
-  align-items: center;
-  gap: 0;
-  padding: 0 24px;
-  overflow: hidden;
-  white-space: nowrap;
-}
-/* Centred with auto margins (not justify-content: center): when the row is
-   wider than the screen the margins fall to 0, so the start (the date) is
-   never cut off on the left. */
-.stripRow > :first-child {
-  margin-left: auto;
-}
-.stripRow > :last-child {
-  margin-right: auto;
-}
-.stripRow > * + * {
-  margin-left: 12px;
-  padding-left: 12px;
-  border-left: 1px solid var(--ftp-border);
-}
-.stripItem {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-  color: var(--ftp-text-2);
-  font-weight: 500;
-}
-.stripTime {
-  color: var(--ftp-text);
-  font-weight: 600;
-}
-.stripRefreshed {
-  flex-shrink: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.stripLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-  min-height: 32px;
-  color: var(--ftp-text-2);
-  font-weight: 500;
-  text-decoration: none;
-}
-.stripLink:hover {
-  color: var(--ftp-brand-deep);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.stripLink:focus-visible {
-  outline: 2px solid var(--ftp-brand);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-.stripShort {
-  display: none;
-}
-.stripGlyph {
-  flex-shrink: 0;
-  display: block;
-}
-.glyphPaper {
-  fill: var(--hue-tint);
-}
-.glyphInk {
-  fill: var(--hue);
-}
-.glyphSoft {
-  fill: var(--hue-pop);
-}
-.glyphDeep {
-  fill: var(--hue-deep);
-}
-.glyphRing {
-  fill: none;
-  stroke: var(--hue);
-}
-.glyphHand {
-  fill: none;
-  stroke: var(--hue-deep);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.dotOpen,
-.dotClosed {
-  position: relative;
-  width: 8px;
-  height: 8px;
-  flex-shrink: 0;
-  border-radius: 50%;
-}
-.dotOpen {
-  background: var(--ftp-live);
-}
-/* A slow ping while the market is open (off with reduced motion). */
-.dotOpen::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: var(--ftp-live);
-  animation: stripPing 2.4s ease-out infinite;
-}
-.dotClosed {
-  background: var(--ftp-border-strong);
-  box-shadow: inset 0 0 0 1.5px var(--ftp-text-2);
-  opacity: 0.8;
-}
-@keyframes stripPing {
-  0% {
-    transform: scale(1);
-    opacity: 0.55;
-  }
-  80%,
-  100% {
-    transform: scale(2.6);
-    opacity: 0;
-  }
-}
-
-@media (min-width: 1440px) {
-  .stripRow {
-    padding: 0 28px;
-  }
-}
-@media (max-width: 1023px) {
-  .stripRow {
-    padding: 0 20px;
-  }
-}
-@media (max-width: 639px) {
-  .strip {
-    font-size: 12px;
-  }
-  .stripRow {
-    min-height: 30px;
-    padding: 0 12px;
-  }
-  .stripRow > * + * {
-    margin-left: 9px;
-    padding-left: 9px;
-  }
-  .stripLong,
-  .stripRefreshed {
-    display: none;
-  }
-  .stripShort {
-    display: inline;
-  }
-  .stripLink {
-    min-height: 30px;
-  }
-}
-@media (max-width: 379px) {
-  .stripGlyph {
-    display: none;
-  }
-}
-/* The smallest phones (320–359 px): the chip keeps just its words. */
-@media (max-width: 359px) {
-  .chipPin,
-  .chipCaret {
-    display: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .dotOpen::after {
-    animation: none;
-    display: none;
-  }
+/* With a mouse the rows can sit closer. */
+@media (min-width: 1024px) and (pointer: fine) {
+  .footerCols a, .footerCols button { min-height: 32px; }
 }

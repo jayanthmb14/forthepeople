@@ -21,7 +21,6 @@ import {
   parseNudgeSession,
   parseNudgeState,
   smallestAmounts,
-  tourBusyFrom,
   type NudgeInput,
 } from "@/components/support/nudge-logic";
 import { TIER_CONFIG } from "@/lib/constants/razorpay-plans";
@@ -93,24 +92,12 @@ describe("decideNudge", () => {
     expect(decideNudge(input({ otherDialogOpen: true })).reason).toBe("dialog-open");
   });
 
-  it("waits for the first-visit tour", () => {
+  it("waits for the site tour", () => {
     expect(decideNudge(input({ tourBusy: true })).reason).toBe("tour");
   });
 
   it("takes a custom threshold", () => {
     expect(decideNudge(input({ thresholdMs: 5_000, state: { activeMs: 5_000, snoozeUntil: 0, paid: false } })).show).toBe(true);
-  });
-});
-
-describe("tourBusyFrom", () => {
-  it("is busy while the tour is on screen or was offered this session", () => {
-    expect(tourBusyFrom("active", null)).toBe(true);
-    expect(tourBusyFrom(undefined, "1")).toBe(true);
-  });
-  it("missing or other values mean not busy", () => {
-    expect(tourBusyFrom(undefined, null)).toBe(false);
-    expect(tourBusyFrom("done", "0")).toBe(false);
-    expect(tourBusyFrom("", "")).toBe(false);
   });
 });
 

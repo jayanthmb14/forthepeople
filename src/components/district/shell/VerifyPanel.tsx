@@ -33,7 +33,8 @@ import { useVerification } from "./useVerification";
 import { checkKind, summariseVerification, verificationFor, type DatasetVerification } from "./verification";
 
 const DAY = { day: "numeric", month: "short", year: "numeric" } as const;
-const FRESH_ORDER = ["current", "reference", "late", "unknown", "not_collected"] as const;
+// Topics that are not collected are named in the line above.
+const FRESH_ORDER = ["current", "reference", "late", "unknown"] as const;
 const CHECK_ORDER = ["verified", "single-source", "disagreement", "unchecked"] as const;
 
 function useDateText() {

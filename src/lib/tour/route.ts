@@ -8,7 +8,7 @@
 //   /en                               → "home"
 //   /en/karnataka/mandya[/weather/…]  → "district" (a LIVE district only:
 //                                       overview, module, taluk, village)
-//   everything else                   → null — no tour, no offer, no
+//   everything else                   → null: no tour and no
 //                                       "Take the tour" link: /admin*,
 //                                       /support (checkout, thank-you),
 //                                       /india, /about, the state page,
@@ -18,7 +18,7 @@
 // check uses the registry: a mistyped district is not a district page.
 import { getDistrict, getState } from "@/lib/constants/districts";
 import { routing } from "@/i18n/routing";
-import type { TourKind } from "./memory";
+import type { TourKind } from "./steps";
 
 export function tourKindForPath(pathname: string | null | undefined): TourKind | null {
   const parts = (pathname ?? "").split("/").filter(Boolean);

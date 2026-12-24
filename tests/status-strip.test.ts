@@ -2,12 +2,11 @@
  * ForThePeople.in — Your District. Your Data. Your Right.
  * © 2026 Jayanth M B. MIT License.
  *
- * The header status strip only says "Share market open/closed" and "Live
- * data refreshed …" when it is sure (src/components/home/status-strip.ts).
+ * The home page's status line says "Share market open" or "closed" only
+ * when it is certain (src/components/home/status-strip.ts).
  */
 import { describe, expect, it } from "vitest";
-import { isNseHours, liveDataRefreshedAt, marketStatus } from "@/components/home/status-strip";
-import type { DatasetFreshness } from "@/lib/freshness";
+import { isNseHours, marketStatus } from "@/components/home/status-strip";
 
 /** An IST wall-clock time as epoch ms. */
 const ist = (s: string) => Date.parse(`${s}+05:30`);
@@ -55,53 +54,5 @@ describe("marketStatus", () => {
 
   it("says nothing when the quote is missing", () => {
     expect(marketStatus(mon11, { quoteAsOf: null, fetchedAt: null })).toBeNull();
-  });
-});
-
-function feed(key: string, status: DatasetFreshness["status"], lastChecked: string | null): DatasetFreshness {
-  return {
-    module: "x",
-    key,
-    primary: true,
-    rows: 1,
-    dataDate: lastChecked,
-    period: null,
-    periodKind: null,
-    lastChecked,
-    maxAgeHours: 6,
-    every: "hourly",
-    method: "auto",
-    estimate: false,
-    status,
-    ageDays: 0,
-    ageHours: 0,
-    lateByDays: null,
-  } as DatasetFreshness;
-}
-
-describe("liveDataRefreshedAt", () => {
-  const now = Date.parse("2026-09-28T06:00:00Z");
-
-  it("returns the OLDEST check when every live feed is current", () => {
-    const got = liveDataRefreshedAt(
-      [feed("weather", "current", "2026-09-28T05:50:00Z"), feed("news", "current", "2026-09-28T04:00:00Z"), feed("budget", "late", null)],
-      now,
-    );
-    expect(got).toBe("2026-09-28T04:00:00.000Z");
-  });
-
-  it("returns null when any live feed is late", () => {
-    expect(liveDataRefreshedAt([feed("weather", "current", "2026-09-28T05:50:00Z"), feed("dams", "late", "2026-04-01T00:00:00Z")], now)).toBeNull();
-  });
-
-  it("ignores feeds that are not collected for the district", () => {
-    expect(liveDataRefreshedAt([feed("weather", "current", "2026-09-28T05:50:00Z"), feed("mandi", "not_collected", null)], now)).toBe(
-      "2026-09-28T05:50:00.000Z",
-    );
-  });
-
-  it("returns null with no live feeds, or a feed without a check time", () => {
-    expect(liveDataRefreshedAt([], now)).toBeNull();
-    expect(liveDataRefreshedAt([feed("weather", "current", null)], now)).toBeNull();
   });
 });

@@ -57,6 +57,7 @@ import { loadDataPointCount, loadIndiaFigures, loadMapStats, platformStats } fro
 import { loadFuelFigures, loadMarketFigures } from "@/components/home/home-markets";
 import HomeHero from "@/components/home/HomeHero";
 import LiveDistrictsCard from "@/components/home/LiveDistrictsCard";
+import StatusStrip from "@/components/home/StatusStrip";
 import IndiaGlance from "@/components/home/IndiaGlance";
 import SupportBand from "@/components/home/SupportBand";
 import DataChecks from "@/components/home/DataChecks";
@@ -158,6 +159,7 @@ async function HomePageContent({
       {/* Decides, before the first paint, whether the 1.2 s intro plays. */}
       <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
       <HomeIntro />
+      <StatusStrip />
       <PriceTicker locale={locale} markets={markets} fuel={fuel} />
       <div className={styles.heroBand}>
         <div className="ftp-container">

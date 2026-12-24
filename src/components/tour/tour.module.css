@@ -2,14 +2,8 @@
  * ForThePeople.in — Your District. Your Data. Your Right.
  * © 2026 Jayanth M B. MIT License.
  *
- * tour.module.css — the first-visit tour (TourLayer) and the "Take the
- * tour" link (TourReplayButton). Design v5.2 "White Calm": white cards,
- * 1 px border, 14 px radius, soft shadow, brand blue for the one action.
- * Tokens only. Every transition ≤ 160 ms and off under reduced motion.
- *
- * Layers: the offer card sits just above the "Report a problem" button
- * (40) and under the header menus (60) and sheets (90). The tour sits
- * above everything on the page (120–122); the page is inert under it.
+ * tour.module.css — the step-by-step tour (TourLayer). It sits above
+ * everything on the page (120 to 122); the page is inert under it.
  */
 
 .layer {
@@ -42,7 +36,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 16px;
   border-radius: 12px;
   font: inherit;
@@ -84,63 +78,9 @@
 .x:focus-visible,
 .primary:focus-visible,
 .quiet:focus-visible,
-.skip:focus-visible,
-.replay:focus-visible {
+.skip:focus-visible {
   outline: 2px solid var(--ftp-focus, var(--ftp-brand));
   outline-offset: 2px;
-}
-
-/* ── The offer: non-modal corner card ── */
-.offer {
-  position: fixed;
-  z-index: 45;
-  left: 20px;
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-  width: min(360px, calc(100vw - 40px));
-  padding: 16px 16px 14px;
-  border: 1px solid var(--ftp-border);
-  border-radius: var(--ftp-radius-card, 14px);
-  background: var(--ftp-surface);
-  box-shadow: inset 3px 0 0 var(--ftp-brand), var(--ftp-shadow-2);
-  animation: tourIn 160ms var(--ftp-ease-out, ease-out) both;
-}
-.offer:not([data-ready]) {
-  visibility: hidden;
-}
-.offerHead {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-.offerIcon {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 10px;
-  background: var(--ftp-brand-tint);
-  color: var(--ftp-brand-deep);
-}
-.offerTitle {
-  flex: 1;
-  margin: 4px 0 0;
-  font-size: 15px;
-  line-height: 22px;
-  font-weight: 700;
-}
-.offerBody {
-  margin: 6px 0 12px 40px;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--ftp-text-2);
-}
-.offerActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-left: 40px;
 }
 
 /* ── The tour ── */
@@ -174,7 +114,7 @@
   width: min(360px, calc(100vw - 24px));
   padding: 14px 16px 12px;
   border: 1px solid var(--ftp-border);
-  border-radius: var(--ftp-radius-card, 14px);
+  border-radius: 12px;
   background: var(--ftp-surface);
   box-shadow: var(--ftp-shadow-2);
 }
@@ -184,7 +124,7 @@
   gap: 10px;
 }
 .count {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 16px;
   font-weight: 600;
   color: var(--ftp-text-2);
@@ -245,16 +185,6 @@
   gap: 8px;
 }
 
-@keyframes tourIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 @keyframes tourFade {
   from {
     opacity: 0;
@@ -264,15 +194,8 @@
   }
 }
 
-/* Phones: the offer is a bottom card above the round report flag; the
-   tour card is docked (TourLayer sets top/left/width). */
+/* Phones: the card is docked (TourLayer sets top, left and width). */
 @media (max-width: 639px) {
-  .offer {
-    left: 12px;
-    right: 12px;
-    width: auto;
-    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
-  }
   .card {
     width: calc(100vw - 24px);
     padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
@@ -291,32 +214,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .offer,
   .cardBody {
     animation: none;
-  }
-}
-
-/* ── "Take the tour" link (footer, slim footer) ── */
-.replay {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  color: var(--ftp-text-2);
-  text-align: start;
-  cursor: pointer;
-}
-.replay:hover {
-  color: var(--ftp-brand-deep);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-@media (max-width: 639px) {
-  .replay {
-    min-height: 44px;
   }
 }

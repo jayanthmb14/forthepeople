@@ -12,8 +12,7 @@
     "current": "{n} up to date",
     "reference": "{n} reference",
     "late": "{n} late",
-    "unknown": "{n} without a date",
-    "missing": "{n} not collected yet"
+    "unknown": "{n} without a date"
   },
   "col": {
     "checked": "We last checked",

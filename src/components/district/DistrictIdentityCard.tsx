@@ -47,6 +47,7 @@ import { useFormat, usePlaceText } from "@/i18n/client";
 import { placeNamePair } from "@/i18n/place-name";
 import DistrictBadges from "@/components/district/DistrictBadges";
 import type { DistrictBadge, PlaceNames } from "@/lib/constants/districts";
+import DisclaimerLine from "@/components/home/DisclaimerLine";
 
 export interface DistrictIdentityCardProps {
   name: string;
@@ -156,6 +157,7 @@ export default function DistrictIdentityCard({
                 </span>
               )}
             </div>
+            <DisclaimerLine />
             {(tagline || (badges && badges.length > 0)) && (
               <div className="ftp-hero-tags">
                 <DistrictBadges tagline={tagline} badges={badges} />

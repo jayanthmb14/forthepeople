@@ -44,6 +44,7 @@ import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { LocateFixed, Search } from "lucide-react";
 import HomeSearch, { HOME_SEARCH_FORM_ID, HOME_SEARCH_ID } from "./HomeSearch";
+import DisclaimerLine from "./DisclaimerLine";
 import HeroStats from "./HeroStats";
 import LocateResult from "./LocateResult";
 import { useLocate } from "./useLocate";
@@ -79,6 +80,7 @@ export default function HomeHero({ locale, stats, districts, mapStats, side }: H
             🇮🇳
           </span>
         </h1>
+        <DisclaimerLine />
         <p className={styles.lead}>{tp("hero.sub")}</p>
 
         <div className={styles.heroSearch} data-tour="home-search">

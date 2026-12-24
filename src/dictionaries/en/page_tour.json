@@ -1,15 +1,5 @@
 {
-  "offer": {
-    "aria": "Site tour",
-    "title": "New here? Take a 30-second tour",
-    "bodyHome": "See government data for your district — every number shows its source and date.",
-    "bodyDistrict": "A quick look at how this district page works — every number shows its source and date.",
-    "show": "Show me",
-    "noThanks": "No thanks",
-    "close": "Close"
-  },
   "card": {
-    "aria": "Site tour",
     "step": "Step {n} of {total}",
     "back": "Back",
     "next": "Next",
@@ -46,25 +36,21 @@
     }
   },
   "district": {
-    "bar": {
+    "place": {
       "title": "Switch district or taluk",
       "body": "Move to another state, district or taluk from here."
     },
     "topics": {
       "title": "Every topic",
-      "body": "Every dashboard for this district is listed here: weather, crop prices, schools and more."
-    },
-    "overview": {
-      "title": "This district at a glance",
-      "body": "The main facts about this district, in short. Tap “View all” on a card to see more."
+      "body": "Six groups cover every topic: weather, crop prices, schools and more. “All topics” shows the full list."
     },
     "verify": {
-      "title": "Check this data",
-      "body": "See how old each dataset is and where it comes from, so you can check it yourself."
+      "title": "How we know this",
+      "body": "Where each figure on the page comes from, how it was checked and what it cannot tell you."
     },
     "report": {
       "title": "Found a mistake?",
-      "body": "Tap “Report a problem” to tell us. It sends this page along with your note."
+      "body": "Tap “Report a problem with this page” to tell us. It sends this page along with your note."
     }
   }
 }
