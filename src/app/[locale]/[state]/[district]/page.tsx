@@ -64,7 +64,6 @@ async function DistrictPageContent({
         state={stateSlug}
         district={districtSlug}
         nameLocal={names.secondary}
-        tagline={districtData.tagline}
         unitCount={subUnits.count}
         units={units}
       />

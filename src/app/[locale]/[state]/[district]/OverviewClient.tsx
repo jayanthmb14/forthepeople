@@ -20,25 +20,23 @@ import s from "@/components/district/overview/overview.module.css";
 import TopicList from "@/components/district/shell/TopicList";
 import VerifyPanel from "@/components/district/shell/VerifyPanel";
 import DisclaimerLine from "@/components/home/DisclaimerLine";
-import { usePlaceText } from "@/i18n/client";
 
 interface Props {
   state: string;
   district: string;
   /** The name in the other script. */
   nameLocal?: string;
-  tagline?: string;
   /** Taluks checked against the district website, or null when we have no count. */
   unitCount: number | null;
   units: ListedPlace[];
 }
 
-export default function OverviewClient({ state, district, nameLocal, tagline, unitCount, units }: Props) {
-  const t = useTranslations("page_overview.intro");
+export default function OverviewClient({ state, district, nameLocal, unitCount, units }: Props) {
+  const t = useTranslations("page_overview");
   const tt = useTranslations("page_shell.topics");
   const to = useTranslations("overview");
-  const { label } = usePlaceText();
   const intro = useIntro(state, district, unitCount);
+  const nickname = `taglines.${district}`;
   const base = `/${useLocale()}/${state}/${district}`;
   const place = { state, district };
 
@@ -47,7 +45,7 @@ export default function OverviewClient({ state, district, nameLocal, tagline, un
       <PageHeader
         title={intro.name}
         titleLocal={nameLocal}
-        description={tagline ? `${intro.sentence} ${t("known", { tagline: label(tagline) })}` : intro.sentence}
+        description={t.has(nickname) ? `${intro.sentence} ${t("intro.known", { tagline: t(nickname) })}` : intro.sentence}
       >
         <DisclaimerLine />
       </PageHeader>

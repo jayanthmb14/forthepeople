@@ -81,5 +81,17 @@
     "anonAnd": "and {n, plural, one {# person who did not give a name} other {# people who did not give a name}}",
     "unnamed": "Supporter",
     "profile": "{name}'s profile"
+  },
+  "taglines": {
+    "mandya": "Sugar Capital of Karnataka",
+    "bengaluru-urban": "Silicon Valley of India",
+    "mysuru": "City of Palaces",
+    "hyderabad": "City of Pearls",
+    "chennai": "Gateway to South India",
+    "mumbai": "Financial Capital of India",
+    "pune": "Oxford of the East",
+    "lucknow": "City of Nawabs",
+    "kolkata": "Cultural Capital of India",
+    "new-delhi": "Capital of India"
   }
 }
