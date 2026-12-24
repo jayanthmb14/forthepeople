@@ -11,6 +11,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import SectionTabs from "@/components/common/SectionTabs";
 import { fmtDate, formatIndicatorText } from "@/components/india/format";
 import s from "@/components/india/india.module.css";
 import { indiaPage } from "@/components/india/page-text";
@@ -32,7 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function IndiaUpdatesPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [tu, { t, rows, names, text }] = await Promise.all([getTranslations({ locale, namespace: "page_india-updates" }), indiaPage(locale)]);
+  const [tu, { t, rows, names, text, groupTabs }] = await Promise.all([getTranslations({ locale, namespace: "page_india-updates" }), indiaPage(locale)]);
 
   const list: UpdateRow[] = newestFigures(rows, 100).flatMap((row) => {
     const mod = getIndiaModuleBySlug(row.moduleSlug);
@@ -55,6 +56,7 @@ export default async function IndiaUpdatesPage({ params }: { params: Promise<{ l
 
   return (
     <main id="main-content" tabIndex={-1} className={s.main}>
+      <SectionTabs mode="pages" label={t("groups")} items={groupTabs((slug) => `/${locale}/india/category/${slug}`)} />
       <div className={s.wrap}>
         <header className="ftp-page-header">
           <Link href={`/${locale}/india`} className="ftp-page-back"><ArrowLeft size={16} aria-hidden /> {t("name")}</Link>

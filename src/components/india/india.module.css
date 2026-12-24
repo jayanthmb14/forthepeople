@@ -15,6 +15,8 @@
 .link { color: var(--ftp-brand); text-decoration: underline; text-underline-offset: 2px; }
 .link:hover { text-decoration-thickness: 2px; }
 
+/* "← India / At a glance": the way back in one line of 44 px targets. */
+.back { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin-top: -8px; color: var(--ftp-text-2); }
 @media (max-width: 639px) { .wrap > :global(.ftp-page-header) { padding-top: 16px; } }
 
 /* ── One key figure (inside .ftp-stat-strip) ── */

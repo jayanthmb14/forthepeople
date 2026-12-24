@@ -10,7 +10,7 @@ export const CLIENT_NAMESPACES = {
   "features": ["page_features", "page_site"],
   "feedback": ["page_feedback", "page_site"],
   "home": ["page_home", "page_pagekit"],
-  "india": ["page_india-updates"],
+  "india": ["page_india-updates", "page_pagekit"],
   "offline": [],
   "prices": [],
   "privacy": [],

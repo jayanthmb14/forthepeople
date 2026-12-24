@@ -19,6 +19,7 @@ import { INDIA_MODULES, type IndiaModuleDef } from "@/lib/india/india-modules";
 import { INDIA_SOURCES } from "@/lib/india/india-sources";
 import { getModulesForSuperCategory, getSuperCategoryBySlug } from "@/lib/india/india-super-categories";
 import { figuresOf, headlineOf, listTopics, mixRest, periodOf, shortSource, topicFigures, yearOf } from "@/lib/india/topics";
+import TopicActions from "./TopicActions";
 import { whenText } from "./figure-text";
 import { fmtDate, fmtDecimal, formatIndicatorText } from "./format";
 import { indiaPage } from "./page-text";
@@ -76,9 +77,15 @@ export default async function TopicPage({ locale, module: mod }: { locale: strin
   );
   const head = (lead: string, below: ReactNode) => (
     <header className="ftp-page-header">
-      <Link href={group ? `/${locale}/india/category/${group.slug}` : `/${locale}/india`} className="ftp-page-back">
-        <ArrowLeft size={16} aria-hidden /> {group ? names.group(group) : t("name")}
-      </Link>
+      <div className={s.back}>
+        <Link href={`/${locale}/india`} className="ftp-page-back"><ArrowLeft size={16} aria-hidden /> {t("name")}</Link>
+        {group && (
+          <>
+            <span aria-hidden>/</span>
+            <Link href={`/${locale}/india/category/${group.slug}`} className="ftp-page-back">{names.group(group)}</Link>
+          </>
+        )}
+      </div>
       <h1 className="ftp-page-title">{title}</h1>
       <p className="ftp-page-desc">{lead}</p>
       {below}
@@ -214,6 +221,12 @@ export default async function TopicPage({ locale, module: mod }: { locale: strin
           note={tm("trend.note", { source: series.source })}
         />
       )}
+
+      <TopicActions
+        slug={mod.slug}
+        shareText={`${title}, ${t("name")}. ${tm("answer", { label: answer.label, value: answer.value })} ${answer.when}, ${answer.source}.`}
+        rows={figuresOf(rows).map((r) => ({ figure: text(r).label, value: r.value, unit: r.unit, period: text(r).when, source: r.source, source_url: r.sourceUrl }))}
+      />
 
       <Fold title={tm("how.title")}>
         <p className={s.text}>{tm("how.dates")}</p>
