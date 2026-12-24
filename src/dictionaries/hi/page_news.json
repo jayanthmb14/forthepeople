@@ -1,6 +1,5 @@
 {
   "title": "स्थानीय ख़बरें",
-  "description": "अख़बार जिले के बारे में क्या कह रहे हैं, सबसे नई ख़बर पहले",
   "topics": {
     "politics": "राजनीति",
     "development": "विकास",
@@ -10,7 +9,7 @@
     "education": "शिक्षा",
     "infrastructure": "बुनियादी ढाँचा",
     "weather": "मौसम",
-    "general": "सामान्य"
+    "general": "अन्य"
   },
   "moduleTags": {
     "leaders": "नेतृत्व",
@@ -39,31 +38,17 @@
     "sugar-factory": "चीनी मिल",
     "soil": "मिट्टी की सेहत",
     "population": "जनसंख्या",
-    "news": "सामान्य",
     "exams": "परीक्षाएँ और नौकरियाँ"
   },
-  "simple": "सूची में {district} के बारे में <b>{count}</b> {count, plural, =1 {ख़बर है} other {ख़बरें हैं}}।{share, select, none {} most { ज़्यादातर <b>{topic}</b> पर हैं ({topicCount})।} other { सबसे बड़ा समूह <b>{topic}</b> पर है ({topicCount})।}} सबसे नई ख़बर: {newest}।",
-  "statArticles": "ख़बरें",
-  "statArticlesSub": "अभी सूची में",
-  "statTopics": "विषय",
-  "statPublishers": "प्रकाशक",
-  "statPublishersSub": "अख़बार और वेबसाइटें",
-  "statLinked": "डेटा पेज से जुड़ी",
-  "statLinkedSub": "ख़बर के पीछे के आँकड़े",
-  "aboutTitle": "ख़बरें किस बारे में हैं",
-  "aboutIntro": "सिर्फ़ उस विषय की ख़बरें देखने के लिए किसी विषय पर टैप करें।",
+  "simple": "{district} के बारे में {count} {count, plural, =1 {ख़बर} other {ख़बरें}}, सबसे नई पहले।{share, select, none {} most { ज़्यादातर {topic} पर हैं ({topicCount})।} other { सबसे बड़ा समूह {topic} पर है ({topicCount})।}}",
   "filterLabel": "इस विषय की ख़बरें दिखाएँ",
   "listTitle": "ताज़ा ख़बरें",
   "all": "सभी ख़बरें",
-  "groupCount": "({n})",
-  "byLine": "{publisher} · {when}",
   "unknownPublisher": "प्रकाशक का नाम नहीं दिया",
-  "readMore": "और पढ़ें",
   "opensNewTab": "(मूल ख़बर नए टैब में खुलती है)",
   "openStory": "ख़बर खोलें",
   "seePage": "{page} देखें",
   "sheet": {
-    "publisher": "प्रकाशक",
     "published": "कब",
     "publishedValue": "{date}, {time} ({ago})",
     "topic": "विषय",
@@ -72,15 +57,6 @@
     "inEnglish": "यह ख़बर अंग्रेज़ी में है। अनुवाद तैयार होने पर यहाँ दिखेगा।",
     "note": "यह अख़बार की रिपोर्ट है। आधिकारिक चेतावनियों के लिए चेतावनियाँ पेज देखें।"
   },
-  "chartsTitle": "पूरी तस्वीर",
-  "publishersTitle": "किसने ख़बर दी",
-  "publishersUnits": "सूची की ख़बरें, प्रकाशक के अनुसार",
-  "publishersSimple": "सबसे ज़्यादा ख़बरें <b>{name}</b> ने दीं: {total} में से {n}।",
-  "publishersAria": "सूची की ख़बरों का घेरा, प्रकाशक के अनुसार बँटा हुआ। सबसे ज़्यादा {name} ने दीं: {total} में से {n}।",
-  "otherPublishers": "दूसरे प्रकाशक",
-  "storiesWord": "{n, plural, =1 {ख़बर} other {ख़बरें}}",
-  "daysTitle": "ख़बरें कब आईं",
-  "daysUnits": "हर दिन की ख़बरें, पिछले {n} दिन",
-  "daysSimple": "सबसे ज़्यादा ख़बरें <b>{day}</b> को आईं: {n, plural, =1 {{count} ख़बर} other {{count} ख़बरें}}।",
-  "daysAria": "पिछले {n} दिनों में हर दिन के लिए एक पट्टी, कुल {total} ख़बरें।"
+  "publishedBy": "प्रकाशक: {list}।",
+  "publishedByMore": "प्रकाशक: {list} और {n} अन्य।"
 }

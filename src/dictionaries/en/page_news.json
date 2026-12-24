@@ -1,6 +1,5 @@
 {
   "title": "Local news",
-  "description": "What the papers are saying about the district, newest first",
   "topics": {
     "politics": "Politics",
     "development": "Development",
@@ -10,7 +9,7 @@
     "education": "Education",
     "infrastructure": "Infrastructure",
     "weather": "Weather",
-    "general": "General"
+    "general": "Other"
   },
   "moduleTags": {
     "leaders": "Leadership",
@@ -39,31 +38,17 @@
     "sugar-factory": "Sugar factory",
     "soil": "Soil health",
     "population": "Population",
-    "news": "General",
     "exams": "Exams and jobs"
   },
-  "simple": "The feed has <b>{count}</b> news {count, plural, one {story} other {stories}} about {district}.{share, select, none {} most { Most are about <b>{topic}</b> ({topicCount}).} other { The largest group is about <b>{topic}</b> ({topicCount}).}} Newest story: {newest}.",
-  "statArticles": "Stories",
-  "statArticlesSub": "In the feed now",
-  "statTopics": "Topics",
-  "statPublishers": "Publishers",
-  "statPublishersSub": "Papers and sites",
-  "statLinked": "Linked to a data page",
-  "statLinkedSub": "Numbers behind the story",
-  "aboutTitle": "What the news is about",
-  "aboutIntro": "Tap a topic to see only those stories.",
+  "simple": "{count} {count, plural, one {story} other {stories}} about {district}, newest first.{share, select, none {} most { Most are about {topic} ({topicCount}).} other { The largest group is about {topic} ({topicCount}).}}",
   "filterLabel": "Show stories about",
   "listTitle": "Latest stories",
   "all": "All stories",
-  "groupCount": "({n})",
-  "byLine": "{publisher} · {when}",
   "unknownPublisher": "Publisher not given",
-  "readMore": "Read more",
   "opensNewTab": "(opens the original story in a new tab)",
   "openStory": "Open the story",
   "seePage": "See {page}",
   "sheet": {
-    "publisher": "Published by",
     "published": "When",
     "publishedValue": "{date}, {time} ({ago})",
     "topic": "Topic",
@@ -72,15 +57,6 @@
     "inEnglish": "This story is in English. A translation will show here once it is ready.",
     "note": "This is what the paper reported. For official warnings, see Alerts."
   },
-  "chartsTitle": "The bigger picture",
-  "publishersTitle": "Who reported it",
-  "publishersUnits": "Stories in the feed, by publisher",
-  "publishersSimple": "<b>{name}</b> published the most stories: {n} of {total}.",
-  "publishersAria": "A ring of the stories in the feed, split by publisher. {name} published the most: {n} of {total}.",
-  "otherPublishers": "Other publishers",
-  "storiesWord": "{n, plural, one {story} other {stories}}",
-  "daysTitle": "When the stories came out",
-  "daysUnits": "Stories per day, last {n} days",
-  "daysSimple": "The busiest day was <b>{day}</b>, with {n, plural, one {{count} story} other {{count} stories}}.",
-  "daysAria": "A bar for each of the last {n} days, {total} stories in all."
+  "publishedBy": "Published by {list}.",
+  "publishedByMore": "Published by {list} and {n, plural, one {# other} other {# others}}."
 }

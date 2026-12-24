@@ -4,63 +4,39 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// ═══════════════════════════════════════════════════════════════════════
-//  Local news — "What are the papers saying about my district today?"
-//  (docs/LAYOUT.md recipe; docs/MODULE-MAP.md: News = what the papers say,
-//  Alerts = official warnings)
-// ═══════════════════════════════════════════════════════════════════════
+// Local news (design v6): "What are the papers saying about my district?"
+// (docs/MODULE-MAP.md: News = what the papers say, Alerts = official warnings)
 //
-//  ModulePage → PageHeader (freshness of the feed, source) →
-//  Explainer (how many stories, the biggest topic, how fresh the newest is)
-//  → 4 StatTiles → "Latest stories": a row of neutral topic chips with
-//  counts (the filter), then ONE quiet list, newest first (NewsList,
-//  src/components/news): the headline on one line, then "publisher · when ·
-//  topic" in small grey text and, when the story is about a data page, a
-//  tiny neutral tag. Tapping a row opens a DetailSheet (the summary,
-//  publisher, date and time, topic, the data page it is about, "Open the
-//  story"); the small arrow at the end of the row opens the original story
-//  in a new tab → AI summary → charts (2 per row on laptop/PC): who
-//  reported it, and when the stories came out → Share / Compare.
+//    PageHeader (how many stories, the biggest topic) → topic chips → ONE
+//    list, newest first → who published them, in one line → AI summary →
+//    Share / Compare.
 //
-//  v5.6 (Sept 2026, owner feedback): back to the June "News and Updates"
-//  list — one row per story, mostly white. The coloured topic tiles, the
-//  per-topic groups of cards and the coloured glyph on every story are gone;
-//  a topic keeps a tiny glyph in muted slate on its meta line. Stories with
-//  the same headline from the feed are shown once (the newest).
+//  A row says the headline, the publisher, when, and what it is about; a
+//  story we could not sort carries no topic, never "General". A tap opens a
+//  sheet (summary, date and time, topic, the data page it is about); the
+//  arrow opens the original story in a new tab.
 //
 //  Every story says WHERE it came from and WHEN. Headlines and summaries are
 //  live data (translated once in the backend when a translation exists; the
-//  row's `lang` says which language it is in).
+//  row's `lang` says which language it is in). Stories with the same headline
+//  are shown once (the newest).
 //
 //  i18n: page_news (en / kn / hi).
 "use client";
-import { topShare } from "@/lib/top-share";
-import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
-import Link from "next/link";
+
 import { use, useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Newspaper, ExternalLink } from "lucide-react";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
+import { ExternalLink } from "lucide-react";
+import { topShare } from "@/lib/top-share";
+import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import { useNews, type NewsItem } from "@/hooks/useRealtimeData";
 import { useFreshness } from "@/hooks/useFreshness";
-import {
-  ModulePage, PageHeader, LoadingShell, ErrorBlock, StatStrip, StatTile, Section, Chips,
-} from "@/components/district/ui";
-import { ChartCard, ChartGradients, CHART_AXIS, Explainer, chartTooltipStyle } from "@/components/district/visuals";
+import { Chips, EmptyState, ErrorBlock, LoadingShell, ModulePage, PageHeader, PrimaryButton, Section, ToolbarButton } from "@/components/district/ui";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
-import { OTHER_SHADE, ShareDonut, type DonutSlice } from "@/components/community/CommunityVisuals";
-import { cleanText, useNow } from "@/components/community/pageTools";
+import { cleanText } from "@/components/community/pageTools";
 import { PageActions } from "@/components/district/page-kit";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import NewsList, { type NewsRowItem } from "@/components/news/NewsList";
-import { hueClass } from "@/lib/design/hues";
-import {
-  CategoryGlyph,
-  GlyphEmptyState,
-  glyphPick,
-  newsStoryGlyph,
-  newsTopicGlyph,
-} from "@/components/graphics";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 
 /** A story as the API returns it; `lang` is set when a stored translation was swapped in. */
@@ -70,45 +46,19 @@ type Story = NewsItem & { lang?: string };
 type T = ReturnType<typeof useTranslations>;
 
 // Module tags: the news pipeline tags each story with the module it is about
-// (targetModule). Key = that slug (the link target); `hue` = the module whose
-// colour the tag borrows; label = page_news.moduleTags.<slug>.
-const MODULE_TAGS: Record<string, { hue: string }> = {
-  "leaders":              { hue: "leadership" },
-  "infrastructure":       { hue: "infrastructure" },
-  "budget":               { hue: "finance" },
-  "water":                { hue: "water" },
-  "crops":                { hue: "crops" },
-  "weather":              { hue: "weather" },
-  "police":               { hue: "police" },
-  "elections":            { hue: "elections" },
-  "education":            { hue: "schools" },
-  "health":               { hue: "health" },
-  "transport":            { hue: "transport" },
-  "schemes":              { hue: "schemes" },
-  "housing":              { hue: "housing" },
-  "power":                { hue: "power" },
-  "courts":               { hue: "courts" },
-  "industries":           { hue: "industries" },
-  "jjm":                  { hue: "jjm" },
-  "gram-panchayat":       { hue: "gram-panchayat" },
-  "alerts":               { hue: "alerts" },
-  "famous-personalities": { hue: "famous-personalities" },
-  "citizen-corner":       { hue: "citizen-corner" },
-  "offices":              { hue: "offices" },
-  "rti":                  { hue: "rti" },
-  "exams":                { hue: "exams" },
-  "sugar-factory":        { hue: "industries" },
-  "soil":                 { hue: "farm" },
-  "population":           { hue: "population" },
-  "news":                 { hue: "news" },
-};
+// (targetModule); the label is page_news.moduleTags.<slug>.
+const MODULE_TAGS = new Set([
+  "leaders", "infrastructure", "budget", "water", "crops", "weather", "police", "elections", "education", "health", "transport",
+  "schemes", "housing", "power", "courts", "industries", "jjm", "gram-panchayat", "alerts", "famous-personalities", "citizen-corner",
+  "offices", "rti", "exams", "sugar-factory", "soil", "population",
+]);
 
 /**
  * A module tag that points at a real data page. "news" is the pipeline's
- * "no particular page" tag, so it is neither a link nor a pill.
+ * "no particular page" tag, so it is not a link.
  */
 function linksToPage(slug: string | null | undefined): slug is string {
-  return Boolean(slug && slug !== "news" && MODULE_TAGS[slug]);
+  return Boolean(slug && MODULE_TAGS.has(slug));
 }
 
 /** Module tags that are not a page of their own link to the page that holds them. */
@@ -120,13 +70,13 @@ const TAG_ROUTE: Record<string, string> = {
   soil: "farm",
 };
 
-/** How many publishers get their own slice before the rest are grouped. */
+/** Publishers named under the list. */
 const TOP_PUBLISHERS = 5;
-/** Days shown in "When the stories came out". */
-const TIMELINE_DAYS = 14;
+/** The topic of a story we could not sort. */
+const UNSORTED = "general";
 
 function topicOf(n: Story): string {
-  return n.category || "general";
+  return n.category || UNSORTED;
 }
 
 /** Translated topic name; an unknown category is shown in sentence case. */
@@ -171,20 +121,6 @@ function newestFirstOnce(list: Story[]): Story[] {
   return out;
 }
 
-const sheetButton: React.CSSProperties = {
-  display: "inline-flex",
-  alignItems: "center",
-  justifyContent: "center",
-  gap: 6,
-  minHeight: 44,
-  padding: "0 16px",
-  borderRadius: "var(--ftp-radius-tile)",
-  fontSize: 14,
-  fontWeight: 650,
-  textDecoration: "none",
-  flex: "1 1 auto",
-};
-
 /** Everything about one story. */
 function StorySheet({ n, base, onClose }: { n: Story; base: string; onClose: () => void }) {
   const t = useTranslations("page_news");
@@ -192,8 +128,8 @@ function StorySheet({ n, base, onClose }: { n: Story; base: string; onClose: () 
   const f = useFormat();
   const headline = cleanText(n.headline);
   const summary = n.summary ? cleanText(n.summary) : "";
-  const tag = linksToPage(n.targetModule) ? MODULE_TAGS[n.targetModule] : undefined;
-  const route = tag && n.targetModule ? TAG_ROUTE[n.targetModule] ?? n.targetModule : null;
+  const slug = linksToPage(n.targetModule) ? n.targetModule : null;
+  const route = slug ? TAG_ROUTE[slug] ?? slug : null;
   const topic = topicOf(n);
   const english = f.locale !== "en" && (!n.lang || n.lang === "en");
 
@@ -201,35 +137,19 @@ function StorySheet({ n, base, onClose }: { n: Story; base: string; onClose: () 
     <DetailSheet
       open
       onClose={onClose}
-      title={<span style={{ fontSize: 17, lineHeight: "24px", fontWeight: 600 }}>{headline}</span>}
+      title={headline}
       titleLang={n.lang}
       subtitle={publisherOf(n) || undefined}
-      media={<CategoryGlyph pick={newsStoryGlyph(n)} size={44} chip />}
-      hueClassName={hueClass("news")}
       footer={
         <>
-          {n.url && (
-            <a href={n.url} target="_blank" rel="noopener noreferrer" style={{ ...sheetButton, background: "var(--hue)", color: "var(--ftp-surface)", border: "1px solid var(--hue)" }}>
-              {t("openStory")}
-              <ExternalLink size={14} aria-hidden />
-            </a>
-          )}
-          {tag && route && (
-            <Link href={`${base}/${route}`} style={{ ...sheetButton, background: "var(--ftp-surface)", color: "var(--ftp-brand-deep)", border: "1px solid var(--ftp-border)" }}>
-              {t("seePage", { page: mt.label(route) })}
-            </Link>
-          )}
+          {n.url && <PrimaryButton icon={ExternalLink} href={n.url} external>{t("openStory")}</PrimaryButton>}
+          {route && <ToolbarButton href={`${base}/${route}`}>{t("seePage", { page: mt.label(route) })}</ToolbarButton>}
         </>
       }
     >
-      {summary && summary !== headline && (
-        <p lang={n.lang} className="ftp-prose" style={{ margin: 0, fontSize: 15, lineHeight: "24px", color: "var(--ftp-text)" }}>
-          {summary}
-        </p>
-      )}
+      {summary && summary !== headline && <p lang={n.lang} className="ftp-body ftp-prose">{summary}</p>}
       <DetailList
         rows={[
-          { label: t("sheet.publisher"), value: publisherOf(n) || t("unknownPublisher") },
           {
             label: t("sheet.published"),
             value: (
@@ -242,17 +162,13 @@ function StorySheet({ n, base, onClose }: { n: Story; base: string; onClose: () 
               </span>
             ),
           },
-          { label: t("sheet.topic"), value: topicLabel(t, topic) },
-          { label: t("sheet.about"), value: n.targetModule && tag ? moduleTagLabel(t, n.targetModule) : null },
+          { label: t("sheet.topic"), value: topic === UNSORTED ? null : topicLabel(t, topic) },
+          { label: t("sheet.about"), value: slug ? moduleTagLabel(t, slug) : null },
           { label: t("sheet.change"), value: n.moduleAction ?? null },
         ]}
       />
-      {english && (
-        <p style={{ margin: 0, fontSize: 13, lineHeight: "20px", color: "var(--ftp-text-2)" }}>
-          {t("sheet.inEnglish")}
-        </p>
-      )}
-      <p style={{ margin: 0, fontSize: 13, lineHeight: "20px", color: "var(--ftp-text-2)" }}>
+      <p className="ftp-body" style={{ color: "var(--ftp-text-2)" }}>
+        {english && <>{t("sheet.inEnglish")} </>}
         {t("sheet.note")}
       </p>
     </DetailSheet>
@@ -264,7 +180,6 @@ function NewsPageInner({ params }: { params: Promise<{ locale: string; state: st
   const t = useTranslations("page_news");
   const tNo = useTranslations("noData");
   const f = useFormat();
-  const now = useNow();
   const base = `/${locale}/${state}/${district}`;
   const { data, isLoading, error } = useNews(district, state);
   const freshness = useFreshness(state, district).forModule("news");
@@ -279,13 +194,13 @@ function NewsPageInner({ params }: { params: Promise<{ locale: string; state: st
   const topicCounts = Array.from(
     news.reduce((m, n) => m.set(topicOf(n), (m.get(topicOf(n)) ?? 0) + 1), new Map<string, number>()),
     ([category, count]) => ({ category, count }),
-  ).sort((a, b) => b.count - a.count);
-  // "General" is the topic of a story we could not sort, so it is never named as the biggest.
-  const topTopic = topShare(topicCounts, (c) => c.count, (c) => c.category === "general");
+  ).sort((a, b) => Number(a.category === UNSORTED) - Number(b.category === UNSORTED) || b.count - a.count);
+  // A story we could not sort says nothing about the news, so that group is never named as the biggest.
+  const topTopic = topShare(topicCounts, (c) => c.count, (c) => c.category === UNSORTED);
   const activeTopic = topic === "all" || topicCounts.some((c) => c.category === topic) ? topic : "all";
   const shown = activeTopic === "all" ? news : news.filter((n) => topicOf(n) === activeTopic);
   const rows: NewsRowItem[] = shown.map((n) => {
-    const topicName = topicLabel(t, topicOf(n));
+    const topicName = topicOf(n) === UNSORTED ? null : topicLabel(t, topicOf(n));
     const pageLabel = linksToPage(n.targetModule) ? moduleTagLabel(t, n.targetModule) : null;
     return {
       id: n.id,
@@ -298,10 +213,7 @@ function NewsPageInner({ params }: { params: Promise<{ locale: string; state: st
         <time key="when" dateTime={n.publishedAt} title={f.date(n.publishedAt, { day: "numeric", month: "long", year: "numeric" })} suppressHydrationWarning>
           {f.ago(n.publishedAt)}
         </time>,
-        <span key="topic" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-          <CategoryGlyph pick={newsTopicGlyph(topicOf(n))} hue="slate" size={14} style={{ filter: "grayscale(1)" }} />
-          {topicName}
-        </span>,
+        topicName,
       ],
       // The data page the story is about, when it is not just the topic again.
       tag: pageLabel && pageLabel !== topicName ? pageLabel : undefined,
@@ -309,9 +221,6 @@ function NewsPageInner({ params }: { params: Promise<{ locale: string; state: st
   });
 
   const latest = news.reduce<string | null>((max, n) => (!max || n.publishedAt > max ? n.publishedAt : max), null);
-  // Stories tagged with a real data page ("news" = no particular page).
-  const linkedCount = news.filter((n) => linksToPage(n.targetModule)).length;
-
   // Publishers (the name shown on each card).
   const byPublisher = new Map<string, number>();
   for (const n of news) {
@@ -319,40 +228,25 @@ function NewsPageInner({ params }: { params: Promise<{ locale: string; state: st
     if (name) byPublisher.set(name, (byPublisher.get(name) ?? 0) + 1);
   }
   const publisherCounts = Array.from(byPublisher, ([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
-  const restCount = publisherCounts.slice(TOP_PUBLISHERS).reduce((s, p) => s + p.count, 0);
-  const publisherSlices: DonutSlice[] = [
-    ...publisherCounts.slice(0, TOP_PUBLISHERS).map((p) => ({ key: p.name, label: p.name, value: p.count })),
-    ...(restCount > 0 ? [{ key: "__other", label: t("otherPublishers"), value: restCount, color: OTHER_SHADE }] : []),
-  ];
-  const publishedTotal = publisherCounts.reduce((s, p) => s + p.count, 0);
-  const showPublishers = news.length >= 3 && publisherCounts.length >= 2;
-  const topPublisher = publisherCounts[0];
+  const rest = publisherCounts.length - TOP_PUBLISHERS;
+  const publisherLine = publisherCounts.slice(0, TOP_PUBLISHERS).map((p) => `${p.name} (${f.number(p.count)})`).join(", ");
 
-  // When the stories came out: one bar per day for the last TIMELINE_DAYS days (IST).
-  const dayKey = (d: string | number) => new Date(d).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
-  const days = Array.from({ length: TIMELINE_DAYS }, (_, i) => {
-    const ms = now - (TIMELINE_DAYS - 1 - i) * 86_400_000;
-    return { key: dayKey(ms), ms };
-  });
-  const perDay = days.map((d) => ({
-    key: d.key,
-    label: f.date(d.ms, { day: "numeric", month: "short" }),
-    stories: news.filter((n) => dayKey(n.publishedAt) === d.key).length,
-  }));
-  const inWindow = perDay.reduce((s, d) => s + d.stories, 0);
-  const activeDays = perDay.filter((d) => d.stories > 0).length;
-  const busiest = [...perDay].sort((a, b) => b.stories - a.stories)[0];
-  const showDays = inWindow >= 3 && activeDays >= 2;
-
-  const bold = (c: React.ReactNode) => <strong>{c}</strong>;
+  const answer =
+    news.length > 0
+      ? t("simple", {
+          count: news.length,
+          district: districtName,
+          share: topTopic?.share ?? "none",
+          topic: topTopic ? topicLabel(t, topTopic.row.category) : "",
+          topicCount: topTopic?.count ?? 0,
+        })
+      : undefined;
 
   return (
     <ModulePage>
       <PageHeader
-        icon={Newspaper}
         title={t("title")}
-        description={t("description")}
-        backHref={base}
+        description={answer}
         freshness={freshness?.asOf ? { asOf: freshness.asOf, status: freshness.status } : latest ? { asOf: latest } : undefined}
         source={{ label: "Google News RSS" }}
       />
@@ -360,119 +254,43 @@ function NewsPageInner({ params }: { params: Promise<{ locale: string; state: st
       {isLoading && <LoadingShell rows={5} />}
       {error && <ErrorBlock />}
 
-      {!isLoading && !error && news.length === 0 && (
-        <GlyphEmptyState
-          pick={glyphPick("general")}
-          companions={[glyphPick("weather"), glyphPick("farming")]}
-          title={tNo("news.title")}
-          body={tNo("news.body", { district: districtName })}
-        />
-      )}
+      {!isLoading && !error && news.length === 0 && <EmptyState title={tNo("news.title")} body={tNo("news.body", { district: districtName })} />}
 
       {!isLoading && news.length > 0 && (
         <>
-          <Explainer>
-            {latest
-              ? t.rich("simple", {
-                  count: news.length,
-                  district: districtName,
-                  share: topTopic?.share ?? "none",
-                  topic: topTopic ? topicLabel(t, topTopic.row.category) : "",
-                  topicCount: topTopic?.count ?? 0,
-                  newest: f.ago(latest),
-                  b: bold,
-                })
-              : null}
-          </Explainer>
-
-          <StatStrip cols={4}>
-            <StatTile label={t("statArticles")} value={f.number(news.length)} sub={t("statArticlesSub")} asOf={latest} />
-            <StatTile
-              label={t("statTopics")}
-              value={f.number(topicCounts.length)}
-            />
-            <StatTile label={t("statPublishers")} value={f.number(publisherCounts.length)} sub={t("statPublishersSub")} />
-            <StatTile label={t("statLinked")} value={f.number(linkedCount)} sub={t("statLinkedSub")} />
-          </StatStrip>
-
-          {/* The stories: topic chips (the filter), then one row per story, newest first. */}
           <Section title={t("listTitle")}>
-            <div style={{ marginBottom: 12 }}>
-              <Chips
-                label={t("filterLabel")}
-                value={activeTopic}
-                onChange={setTopic}
-                items={[
-                  { value: "all", label: t("all"), count: news.length },
-                  ...topicCounts.map((c) => ({ value: c.category, label: topicLabel(t, c.category), count: c.count })),
-                ]}
-              />
-            </div>
+            {topicCounts.length > 1 && (
+              <div style={{ marginBottom: 12 }}>
+                <Chips
+                  label={t("filterLabel")}
+                  value={activeTopic}
+                  onChange={setTopic}
+                  items={[
+                    { value: "all", label: t("all"), count: news.length },
+                    ...topicCounts.map((c) => ({ value: c.category, label: topicLabel(t, c.category), count: c.count })),
+                  ]}
+                />
+              </div>
+            )}
             <NewsList
+              key={activeTopic}
               items={rows}
               label={activeTopic === "all" ? t("all") : topicLabel(t, activeTopic)}
               newTabLabel={t("opensNewTab")}
               openOriginalLabel={t("openStory")}
             />
+            {publisherCounts.length > 1 && (
+              <p className="ftp-body ftp-prose" style={{ marginTop: 12, color: "var(--ftp-text-2)" }}>
+                {t(rest > 0 ? "publishedByMore" : "publishedBy", { list: publisherLine, n: rest })}
+              </p>
+            )}
           </Section>
 
-          <div style={{ marginTop: 20 }}>
-            <AIInsightCard module="news" district={district} />
-          </div>
-
-          {/* Charts: 2 per row on laptop and PC. */}
-          {(showPublishers || showDays) && (
-            <Section title={t("chartsTitle")}>
-              <div className="ftp-grid" style={{ ["--ftp-grid-min" as string]: "340px" }}>
-                {showPublishers && topPublisher && (
-                  <ChartCard
-                    title={t("publishersTitle")}
-                    units={t("publishersUnits")}
-                    simple={t.rich("publishersSimple", { name: topPublisher.name, n: f.number(topPublisher.count), total: f.number(publishedTotal), b: bold })}
-                    source={{ label: "Google News RSS" }}
-                    asOf={latest}
-                    table={publisherSlices.map((s) => ({ label: s.label, value: f.number(s.value) }))}
-                  >
-                    <ShareDonut
-                      slices={publisherSlices}
-                      centerValue={f.number(publishedTotal)}
-                      centerLabel={t("storiesWord", { n: publishedTotal })}
-                      ariaLabel={t("publishersAria", { name: topPublisher.name, n: f.number(topPublisher.count), total: f.number(publishedTotal) })}
-                    />
-                  </ChartCard>
-                )}
-                {showDays && busiest && (
-                  <ChartCard
-                    title={t("daysTitle")}
-                    units={t("daysUnits", { n: TIMELINE_DAYS })}
-                    simple={t.rich("daysSimple", { day: busiest.label, n: busiest.stories, count: f.number(busiest.stories), b: bold })}
-                    source={{ label: "Google News RSS" }}
-                    asOf={latest}
-                    table={perDay.map((d) => ({ label: d.label, value: f.number(d.stories) }))}
-                  >
-                    <div style={{ width: "100%", height: 230 }} role="img" aria-label={t("daysAria", { n: TIMELINE_DAYS, total: f.number(inWindow) })}>
-                      <ResponsiveContainer>
-                        <BarChart data={perDay} margin={{ left: 0, right: 8, top: 8, bottom: 0 }}>
-                          <ChartGradients />
-                          <CartesianGrid strokeDasharray="3 3" stroke="var(--ftp-surface-2)" vertical={false} />
-                          <XAxis dataKey="label" tick={CHART_AXIS} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={12} />
-                          <YAxis tick={CHART_AXIS} axisLine={false} tickLine={false} width={28} allowDecimals={false} />
-                          <Tooltip contentStyle={chartTooltipStyle} formatter={(v) => [f.number(Number(v)), t("storiesWord", { n: Number(v) })]} />
-                          <Bar dataKey="stories" fill="url(#ftpHueFill)" radius={[6, 6, 0, 0]} />
-                        </BarChart>
-                      </ResponsiveContainer>
-                    </div>
-                  </ChartCard>
-                )}
-              </div>
-            </Section>
-          )}
+          <AIInsightCard module="news" district={district} />
         </>
       )}
 
-      <div style={{ marginTop: 28 }}>
-        <PageActions locale={locale} district={district} moduleSlug="news" />
-      </div>
+      <PageActions locale={locale} district={district} moduleSlug="news" shareText={answer} />
 
       {selected && <StorySheet n={selected} base={base} onClose={close} />}
     </ModulePage>

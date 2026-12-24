@@ -1,6 +1,5 @@
 {
   "title": "ಸ್ಥಳೀಯ ಸುದ್ದಿ",
-  "description": "ಜಿಲ್ಲೆಯ ಬಗ್ಗೆ ಪತ್ರಿಕೆಗಳು ಏನು ಹೇಳುತ್ತಿವೆ, ಹೊಸ ಸುದ್ದಿ ಮೊದಲು",
   "topics": {
     "politics": "ರಾಜಕೀಯ",
     "development": "ಅಭಿವೃದ್ಧಿ",
@@ -10,7 +9,7 @@
     "education": "ಶಿಕ್ಷಣ",
     "infrastructure": "ಮೂಲಸೌಕರ್ಯ",
     "weather": "ಹವಾಮಾನ",
-    "general": "ಸಾಮಾನ್ಯ"
+    "general": "ಇತರೆ"
   },
   "moduleTags": {
     "leaders": "ನಾಯಕತ್ವ",
@@ -39,31 +38,17 @@
     "sugar-factory": "ಸಕ್ಕರೆ ಕಾರ್ಖಾನೆ",
     "soil": "ಮಣ್ಣಿನ ಆರೋಗ್ಯ",
     "population": "ಜನಸಂಖ್ಯೆ",
-    "news": "ಸಾಮಾನ್ಯ",
     "exams": "ಪರೀಕ್ಷೆಗಳು ಮತ್ತು ಉದ್ಯೋಗಗಳು"
   },
-  "simple": "ಸುದ್ದಿ ಪಟ್ಟಿಯಲ್ಲಿ {district} ಕುರಿತು <b>{count}</b> ಸುದ್ದಿಗಳಿವೆ.{share, select, none {} most { ಹೆಚ್ಚಿನವು <b>{topic}</b> ಕುರಿತು ({topicCount}).} other { ಅತಿ ದೊಡ್ಡ ಗುಂಪು <b>{topic}</b> ಕುರಿತು ({topicCount}).}} ಹೊಸ ಸುದ್ದಿ: {newest}.",
-  "statArticles": "ಸುದ್ದಿಗಳು",
-  "statArticlesSub": "ಈಗ ಪಟ್ಟಿಯಲ್ಲಿ",
-  "statTopics": "ವಿಷಯಗಳು",
-  "statPublishers": "ಪ್ರಕಾಶಕರು",
-  "statPublishersSub": "ಪತ್ರಿಕೆಗಳು ಮತ್ತು ಜಾಲತಾಣಗಳು",
-  "statLinked": "ಡೇಟಾ ಪುಟಕ್ಕೆ ಜೋಡಿಸಿದವು",
-  "statLinkedSub": "ಸುದ್ದಿಯ ಹಿಂದಿನ ಅಂಕಿಅಂಶಗಳು",
-  "aboutTitle": "ಸುದ್ದಿಗಳು ಯಾವುದರ ಬಗ್ಗೆ",
-  "aboutIntro": "ಆ ವಿಷಯದ ಸುದ್ದಿಗಳನ್ನು ಮಾತ್ರ ನೋಡಲು ಒಂದು ವಿಷಯವನ್ನು ಒತ್ತಿ.",
+  "simple": "{district} ಕುರಿತು {count} ಸುದ್ದಿಗಳು, ಹೊಸದು ಮೊದಲು.{share, select, none {} most { ಹೆಚ್ಚಿನವು {topic} ಕುರಿತು ({topicCount}).} other { ಅತಿ ದೊಡ್ಡ ಗುಂಪು {topic} ಕುರಿತು ({topicCount}).}}",
   "filterLabel": "ಈ ವಿಷಯದ ಸುದ್ದಿಗಳನ್ನು ತೋರಿಸಿ",
   "listTitle": "ಇತ್ತೀಚಿನ ಸುದ್ದಿಗಳು",
   "all": "ಎಲ್ಲಾ ಸುದ್ದಿಗಳು",
-  "groupCount": "({n})",
-  "byLine": "{publisher} · {when}",
   "unknownPublisher": "ಪ್ರಕಾಶಕರ ಹೆಸರು ಇಲ್ಲ",
-  "readMore": "ಇನ್ನಷ್ಟು ಓದಿ",
   "opensNewTab": "(ಮೂಲ ಸುದ್ದಿ ಹೊಸ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ತೆರೆಯುತ್ತದೆ)",
   "openStory": "ಸುದ್ದಿಯನ್ನು ತೆರೆಯಿರಿ",
   "seePage": "{page} ನೋಡಿ",
   "sheet": {
-    "publisher": "ಪ್ರಕಟಿಸಿದವರು",
     "published": "ಯಾವಾಗ",
     "publishedValue": "{date}, {time} ({ago})",
     "topic": "ವಿಷಯ",
@@ -72,15 +57,6 @@
     "inEnglish": "ಈ ಸುದ್ದಿ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿದೆ. ಅನುವಾದ ಸಿದ್ಧವಾದ ನಂತರ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.",
     "note": "ಇದು ಪತ್ರಿಕೆ ವರದಿ ಮಾಡಿದ್ದು. ಅಧಿಕೃತ ಎಚ್ಚರಿಕೆಗಳಿಗೆ ಎಚ್ಚರಿಕೆಗಳ ಪುಟ ನೋಡಿ."
   },
-  "chartsTitle": "ಒಟ್ಟಾರೆ ಚಿತ್ರಣ",
-  "publishersTitle": "ಯಾರು ವರದಿ ಮಾಡಿದರು",
-  "publishersUnits": "ಪಟ್ಟಿಯಲ್ಲಿನ ಸುದ್ದಿಗಳು, ಪ್ರಕಾಶಕರ ಪ್ರಕಾರ",
-  "publishersSimple": "ಅತಿ ಹೆಚ್ಚು ಸುದ್ದಿ ಪ್ರಕಟಿಸಿದ್ದು <b>{name}</b>: {total} ಸುದ್ದಿಗಳಲ್ಲಿ {n}.",
-  "publishersAria": "ಸುದ್ದಿಗಳನ್ನು ಪ್ರಕಾಶಕರ ಪ್ರಕಾರ ವಿಭಾಗಿಸಿದ ವೃತ್ತ. ಅತಿ ಹೆಚ್ಚು ಪ್ರಕಟಿಸಿದ್ದು {name}: {total} ಸುದ್ದಿಗಳಲ್ಲಿ {n}.",
-  "otherPublishers": "ಇತರ ಪ್ರಕಾಶಕರು",
-  "storiesWord": "{n, plural, =1 {ಸುದ್ದಿ} other {ಸುದ್ದಿಗಳು}}",
-  "daysTitle": "ಸುದ್ದಿಗಳು ಬಂದ ದಿನಗಳು",
-  "daysUnits": "ದಿನಕ್ಕೆ ಸುದ್ದಿಗಳು, ಕಳೆದ {n} ದಿನಗಳು",
-  "daysSimple": "ಅತಿ ಹೆಚ್ಚು ಸುದ್ದಿ ಬಂದ ದಿನ <b>{day}</b>: {n, plural, =1 {{count} ಸುದ್ದಿ} other {{count} ಸುದ್ದಿಗಳು}}.",
-  "daysAria": "ಕಳೆದ {n} ದಿನಗಳಲ್ಲಿ ಪ್ರತಿ ದಿನಕ್ಕೆ ಒಂದು ಪಟ್ಟಿ, ಒಟ್ಟು {total} ಸುದ್ದಿಗಳು."
+  "publishedBy": "ಪ್ರಕಟಿಸಿದವರು: {list}.",
+  "publishedByMore": "ಪ್ರಕಟಿಸಿದವರು: {list} ಮತ್ತು ಇತರ {n}."
 }
