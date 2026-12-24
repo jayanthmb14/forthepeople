@@ -4,8 +4,8 @@
   "usualHours": "{from}–{to}, {hours}",
   "answer": "{offices, plural, one {<b>#</b> Govt office} other {<b>#</b> Govt offices}} in {district}, with address, phone and directions where we have them.",
   "now": {
-    "open": "It is {day}, {time} in India: most offices are usually <b>open</b> now ({hours}).",
-    "closed": "It is {day}, {time} in India: most offices are usually <b>closed</b> now. They usually open {hours}.",
+    "open": "It is {day}, {time} in India: most offices should be <b>open</b> now ({hours}).",
+    "closed": "It is {day}, {time} in India: most offices should be <b>closed</b> now. They usually open {hours}.",
     "someSat": "It is {day}, {time} in India. <b>Offices open on some Saturdays only</b>, so call before you go.",
     "sunday": "It is {day} in India: Govt offices are <b>closed</b> on Sundays.",
     "closedDay": "It is {day} in India: Govt offices are usually <b>closed</b> today."

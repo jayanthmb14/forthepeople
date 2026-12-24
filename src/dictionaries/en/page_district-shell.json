@@ -3,7 +3,7 @@
     "text": {
       "verified": "{n, plural, one {# source agrees} other {# sources agree}} on this data.",
       "verifiedGeneric": "We compared this with a second source and they agree.",
-      "single-source": "We have not been able to compare this with a second, independent source yet.",
+      "single-source": "We could not compare this with a second source yet.",
       "partly": "A second source confirms part of this. The rest differs or could not be compared.",
       "disagreement": "Our sources do not agree on this data. Please check the official source before you use it.",
       "unchecked": "We have not compared this with a second source yet."
@@ -11,14 +11,14 @@
     "agrees": "{source} agrees",
     "disagrees": "{source} does not agree",
     "partly": "{source} differs on part of it",
-    "noData": "{source}: no data to compare with yet",
+    "noData": "{source}: nothing to compare with yet",
     "sameSource": "{source}: the same data read again, so not an independent check",
-    "shownOnly": "{source}: where our stored figures come from",
+    "shownOnly": "{source}: the source we use",
     "checkedOn": "checked {date}",
     "summaryTitle": "Compared with a second source:",
     "summary": {
       "verified": "{n, plural, one {# topic} other {# topics}} double-checked",
-      "single-source": "{n, plural, one {# topic} other {# topics}} not fully confirmed by a second source",
+      "single-source": "{n, plural, one {# topic} other {# topics}} not fully confirmed",
       "disagreement": "{n, plural, one {# topic} other {# topics}} where sources disagree",
       "unchecked": "{n, plural, one {# topic} other {# topics}} not checked yet"
     }

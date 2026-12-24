@@ -170,7 +170,7 @@ function HealthPageInner({ params }: { params: Promise<{ locale: string; state: 
   const steps = [
     { title: t("care.subCentre"), body: t("care.subCentreDesc") },
     { title: t("care.phc"), body: t("care.phcDesc") },
-    { title: subKey ? t(`care.sub.${subKey}`) : subLabelEn, body: t("care.subDesc", { unit }) },
+    { title: subKey ? t(`care.sub.${subKey}`) : subLabelEn, body: t("care.subDesc", { unit: unit.toLowerCase() }) },
     { title: t("care.district"), body: t("care.districtDesc") },
   ];
 

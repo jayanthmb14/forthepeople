@@ -11,12 +11,14 @@ import { useTranslations } from "next-intl";
 import { intlLocale } from "@/i18n/languages";
 import { formatDate } from "@/i18n/format-date";
 import { StatStrip, StatTile, ToolbarButton } from "@/components/district/ui";
+import { sourceText } from "@/components/india/figure-text";
 import siteStyles from "@/components/site/site.module.css";
 import { sourceLine } from "./home-picks";
 import type { IndiaFigure } from "./home-types";
 
 export default function IndiaGlance({ locale, figures }: { locale: string; figures: IndiaFigure[] }) {
   const t = useTranslations("page_home");
+  const tIndia = useTranslations("page_india");
   const date = (iso: string) => formatDate(iso, intlLocale(locale), { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
   const { sources, checked } = sourceLine(figures);
   return (
@@ -39,7 +41,7 @@ export default function IndiaGlance({ locale, figures }: { locale: string; figur
             {sources.map((s, i) => (
               <span key={s.name}>
                 {i > 0 && ", "}
-                {s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a> : s.name}
+                {s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer">{sourceText(tIndia, s.name)}</a> : sourceText(tIndia, s.name)}
               </span>
             ))}
             {checked && <> · {t("india.checked", { date: date(checked) })}</>}

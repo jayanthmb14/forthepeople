@@ -176,7 +176,7 @@
   "now": {
     "estimateTitle": "Estimate for 2026",
     "estimate": "About {n} people on 1 March 2026. This is our estimate, not an official figure.",
-    "noEstimate": "We do not give a 2026 estimate for {name}. Its population changed by {change} between 2001 and 2011, far less than the {stateRate} its state's official projection implies for ten years, so using the state's growth here would mislead. The official Census 2011 count above stands until Census 2027.",
+    "noEstimate": "We do not give a 2026 estimate for {name}. Its population changed by {change} between 2001 and 2011. The state's official projection works out to {stateRate} for ten years, far more than that, so using it here would mislead. The official Census 2011 count above stands until Census 2027.",
     "howSummary": "How this estimate is made",
     "howBody": "{name} had {census} people at Census 2011. For {state}, the official projection goes from {stateFrom} thousand to {stateTo} thousand people between 1 March 2011 and 1 March 2026, a rise of {growth}. We applied that same rise to {name}.",
     "howCaveat": "There is no official projection for single districts, so this is our estimate, rounded to the nearest 10,000. Districts grow at different speeds (cities usually faster), so the real number can be higher or lower. The Census 2027 count will replace it once officially released.",
