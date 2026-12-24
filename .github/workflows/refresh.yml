@@ -5,8 +5,9 @@
 # database's free plan allows 5 GB of reading a month.
 #
 # This repository is public, so:
-#  - it never runs for pull requests, and the secrets belong to the
-#    "production" environment, which only the main branch may use;
+#  - it never runs for pull requests, and the job runs only on the main branch;
+#  - the secrets belong to the "Production" environment. GitHub limits that to
+#    main only after the owner says so there (STATIC-SITE.md, "Set up once");
 #  - each secret is given only to the step that needs it;
 #  - the jobs print names, outcomes and counts only.
 name: Refresh data and publish
@@ -71,6 +72,7 @@ jobs:
         id: collect
         if: inputs.jobs != 'none'
         continue-on-error: true
+        timeout-minutes: 40 # a job that hangs must not stop the publishing
         run: node scripts/run-jobs.mjs $JOBS
         env:
           JOBS: ${{ inputs.jobs || 'due' }}

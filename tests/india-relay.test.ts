@@ -101,6 +101,13 @@ describe("relay requests", () => {
     expect(unlisted.headers.get("x-relay-refused")).toBe("target not allowed");
     expect(upstream).not.toHaveBeenCalled();
   });
+
+  it("takes only its own key once it has one", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("ok")));
+    const status = async (token: string) =>
+      (await worker.fetch(new Request("https://relay.example", { headers: { authorization: `Bearer ${token}`, "x-target-url": NREGA_GLANCE_URL } }), { INDIA_FETCH_SECRET: "own", CRON_SECRET: "s" })).status;
+    expect([await status("own"), await status("s")]).toEqual([200, 401]);
+  });
 });
 
 describe("fetchSource india option", () => {
