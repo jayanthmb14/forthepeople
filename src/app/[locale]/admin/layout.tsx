@@ -32,7 +32,9 @@ async function AdminLayoutContent({
     const showTOTP = totpPending;
 
     return (
-      <div
+      <main
+        id="main-content"
+        tabIndex={-1}
         style={{
           display: "flex",
           flexDirection: "column",
@@ -40,10 +42,9 @@ async function AdminLayoutContent({
           justifyContent: "center",
           minHeight: "60vh",
           gap: 16,
-          background: "#FAFAF8",
         }}
       >
-        <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: "#1A1A1A" }}>Admin login</h1>
+        <h1 className="ftp-page-title">Admin login</h1>
         <LoginError />
 
         {showTOTP ? (
@@ -184,7 +185,7 @@ async function AdminLayoutContent({
             </button>
           </form>
         )}
-      </div>
+      </main>
     );
   }
 
