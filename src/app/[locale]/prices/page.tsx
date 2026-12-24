@@ -40,23 +40,18 @@ import PriceCard from "@/components/prices/PriceCard";
 import { makePriceViewBuilder } from "@/components/prices/price-view";
 import { ModulePage, Section } from "@/components/district/ui";
 import { getPricesSnapshot, PRICE_ITEMS, type PriceGroup } from "@/lib/markets/prices";
-import { languageAlternates } from "@/i18n/seo";
+import { sharePreview } from "@/lib/share-preview";
 
 export const revalidate = 900; // 15 min, the same as the snapshot's market-hours cache
-
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://forthepeople.in";
 
 type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "page_prices" });
-  return {
-    title: t("metaTitle"),
-    description: t("metaDescription"),
-    alternates: languageAlternates("/prices", locale),
-    openGraph: { url: `${BASE_URL}/${locale}/prices` },
-  };
+  const title = t("metaTitle");
+  const description = t("metaDescription");
+  return { title, description, ...sharePreview({ locale, path: "/prices", title, description }) };
 }
 
 const GROUPS: Array<{ key: PriceGroup; title: string }> = [

@@ -16,7 +16,7 @@ import { INDIA_NS } from "@/components/india/i18n";
 import s from "@/components/india/india.module.css";
 import { indiaPage } from "@/components/india/page-text";
 import { IndiaSection, KeyFigures, NotCollected, RowList, type KeyFigure } from "@/components/india/parts";
-import { languageAlternates } from "@/i18n/seo";
+import { sharePreview } from "@/lib/share-preview";
 import { INDIA_MODULES } from "@/lib/india/india-modules";
 import { getModulesForSuperCategory, INDIA_SUPER_CATEGORIES } from "@/lib/india/india-super-categories";
 import { figuresOf, listTopics, newestFigures, type Figure } from "@/lib/india/topics";
@@ -30,10 +30,9 @@ const PREAMBLE_URL = "https://www.constitutionofindia.net/articles/preamble/";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: INDIA_NS });
-  const alternates = languageAlternates("/india", locale);
   const title = t("meta.title");
   const description = t("meta.description");
-  return { title, description, alternates, openGraph: { url: alternates.canonical, title, description } };
+  return { title, description, ...sharePreview({ locale, path: "/india", title, description }) };
 }
 
 export default async function IndiaPage({ params }: { params: Promise<{ locale: string }> }) {

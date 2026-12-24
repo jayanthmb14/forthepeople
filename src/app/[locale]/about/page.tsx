@@ -21,11 +21,9 @@ import { INDIA_STATES } from "@/lib/constants/districts";
 import { ABOUT_DATA_SOURCES } from "@/lib/constants/about-sources";
 import { placeName } from "@/i18n/place-name";
 import { getPlatformFacts } from "@/lib/platform-facts";
-import { languageAlternates } from "@/i18n/seo";
+import { sharePreview } from "@/lib/share-preview";
 
 const FACTS = getPlatformFacts();
-
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://forthepeople.in";
 
 type Props = { params: Promise<{ locale?: string }> };
 
@@ -35,12 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: { absolute: t("metaTitle") },
     description: t("metaDescription", { live: FACTS.activeDistricts, states: FACTS.activeStates, total: FACTS.totalIndiaDistricts }),
-    alternates: languageAlternates("/about", locale),
-    openGraph: {
-      url: `${BASE_URL}/${locale}/about`,
-      title: t("title"),
-      description: t("ogDescription"),
-    },
+    ...sharePreview({ locale, path: "/about", title: t("title"), description: t("ogDescription") }),
   };
 }
 

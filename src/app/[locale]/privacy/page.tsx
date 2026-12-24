@@ -16,18 +16,16 @@ import {
   LegalSeeAlso,
   LegalTable,
 } from "@/components/site/LegalSection";
-import { languageAlternates } from "@/i18n/seo";
+import { sharePreview } from "@/lib/share-preview";
 
 type Props = { params: Promise<{ locale?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = (await params).locale ?? "en";
   const t = await getTranslations({ locale, namespace: "page_privacy" });
-  return {
-    title: t("metaTitle"),
-    description: t("metaDescription"),
-    alternates: languageAlternates("/privacy", locale),
-  };
+  const title = t("metaTitle");
+  const description = t("metaDescription");
+  return { title, description, ...sharePreview({ locale, path: "/privacy", title, description }) };
 }
 
 // The point in one sentence, four main points, then the numbered clauses

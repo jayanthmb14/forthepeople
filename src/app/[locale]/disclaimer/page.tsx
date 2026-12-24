@@ -9,18 +9,16 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ModulePage } from "@/components/district/ui";
 import { LegalBody, LegalEnglishNote, LegalLayout, LegalPageHeader, LegalPoints, LegalSection, LegalSeeAlso } from "@/components/site/LegalSection";
-import { languageAlternates } from "@/i18n/seo";
+import { sharePreview } from "@/lib/share-preview";
 
 type Props = { params: Promise<{ locale?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = (await params).locale ?? "en";
   const t = await getTranslations({ locale, namespace: "page_disclaimer" });
-  return {
-    title: t("metaTitle"),
-    description: t("metaDescription"),
-    alternates: languageAlternates("/disclaimer", locale),
-  };
+  const title = t("metaTitle");
+  const description = t("metaDescription");
+  return { title, description, ...sharePreview({ locale, path: "/disclaimer", title, description }) };
 }
 
 // The point in one sentence, four main points, then the numbered clauses

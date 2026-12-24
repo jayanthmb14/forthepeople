@@ -124,7 +124,7 @@ old Docker files are archived in `docs/archive/docker/`.
   under `src/app/` there are only the root layout and page, the error and
   not-found pages, global CSS, the favicon and the SEO/metadata routes below.
 - SEO: `src/app/robots.ts`, `src/app/sitemap.ts` (built from the active
-  district list), `opengraph-image.tsx`, `manifest.ts`. `public/.well-known/`
+  district list), `share-image.png/route.tsx` (the one picture for every shared link, used by `src/lib/share-preview.ts`), `manifest.ts`. `public/.well-known/`
   holds `security.txt` and `funding-manifest-urls`; `public/funding.json` is the
   FLOSS/fund manifest.
 

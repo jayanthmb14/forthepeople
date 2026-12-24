@@ -741,11 +741,10 @@
     "weatherAsOf": "{date} का मौसम"
   },
   "seo": {
-    "districtTitle": "{district} जिला — सरकारी डेटा डैशबोर्ड",
-    "districtDescription": "{district} जिला, {state}: फसल के दाम, बाँधों का जल स्तर, योजनाएँ, बजट और बहुत कुछ। हर आँकड़े के साथ उसकी तारीख़ और स्रोत (सरकारी पोर्टल और दूसरे भरोसेमंद स्रोत)।",
-    "districtDescriptionTagline": "{district} जिला, {state} ({tagline}): फसल के दाम, बाँधों का जल स्तर, योजनाएँ, बजट और बहुत कुछ। हर आँकड़े के साथ उसकी तारीख़ और स्रोत (सरकारी पोर्टल और दूसरे भरोसेमंद स्रोत)।",
+    "districtTitle": "{district} जिला, {state}: सरकारी डेटा, स्रोत के साथ",
+    "districtDescription": "{district} जिला, {state} की ख़बरें, मौसम, दाम, नेता और अधिकारी, योजनाएँ और सेवाएँ, हर आँकड़े के साथ उसकी तारीख़ और स्रोत।",
     "moduleTitle": "{module} — {district}",
-    "moduleDescription": "{district} जिला, {state}: {description}। हर आँकड़े के साथ उसकी तारीख़ और स्रोत (सरकारी पोर्टल और दूसरे भरोसेमंद स्रोत)।",
+    "moduleDescription": "{district} जिला, {state}: {description}।",
     "talukTitle": "{taluk} {unit} — {district}",
     "talukDescription": "{district} जिला, {state} — {taluk} {unit}: गाँव और जनसंख्या, सरकारी रिकॉर्ड से।"
   },

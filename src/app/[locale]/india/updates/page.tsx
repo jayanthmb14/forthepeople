@@ -14,7 +14,7 @@ import { fmtDate, formatIndicatorText } from "@/components/india/format";
 import s from "@/components/india/india.module.css";
 import { indiaPage } from "@/components/india/page-text";
 import UpdateList, { type UpdateRow } from "@/components/india/UpdateList";
-import { languageAlternates } from "@/i18n/seo";
+import { sharePreview } from "@/lib/share-preview";
 import { getIndiaModuleBySlug } from "@/lib/india/india-modules";
 import { monthKey, newestFigures, yearOf } from "@/lib/india/topics";
 
@@ -23,10 +23,9 @@ export const revalidate = 1800; // 30 minutes
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "page_india-updates" });
-  const alternates = languageAlternates("/india/updates", locale);
   const title = t("meta.title");
   const description = t("meta.description");
-  return { title, description, alternates, openGraph: { url: alternates.canonical, title, description } };
+  return { title, description, ...sharePreview({ locale, path: "/india/updates", title, description }) };
 }
 
 export default async function IndiaUpdatesPage({ params }: { params: Promise<{ locale: string }> }) {

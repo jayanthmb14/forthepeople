@@ -1,5 +1,5 @@
 {
-  "metaTitle": "{name} ಬೆಂಬಲಿಗರು | ForThePeople.in",
+  "metaTitle": "{name} ಬೆಂಬಲಿಗರು",
   "metaDescription": "ForThePeople.in ನಲ್ಲಿ {name} ಜಿಲ್ಲೆಯ ಪುಟವನ್ನು ಉಚಿತವಾಗಿಡಲು ನೆರವಾಗುವವರು, ಮತ್ತು ನೀವು ಹೇಗೆ ಸೇರಬಹುದು.",
   "title": "ಬೆಂಬಲಿಗರು",
   "answer": "{n, plural, =1 {# ಕೊಡುಗೆ} other {# ಕೊಡುಗೆಗಳು}} {name} ಜಿಲ್ಲೆಯ ಪುಟವನ್ನು {monthly, select, all {ಪ್ರತಿ ತಿಂಗಳು } other {}}ಉಚಿತವಾಗಿ {n, plural, =1 {ಇಡುತ್ತದೆ} other {ಇಡುತ್ತವೆ}}{monthly, select, some {; ಅವುಗಳಲ್ಲಿ {m} ಪ್ರತಿ ತಿಂಗಳು} other {}}.",

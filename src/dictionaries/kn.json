@@ -295,11 +295,10 @@
     "update-log": "ಪ್ರತಿ ಡೇಟಾ ಬದಲಾವಣೆ, ದಿನಾಂಕದೊಂದಿಗೆ"
   },
   "seo": {
-    "districtTitle": "{district} ಜಿಲ್ಲೆ — ಸರ್ಕಾರಿ ಡೇಟಾ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
-    "districtDescription": "{district} ಜಿಲ್ಲೆ, {state}: ಬೆಳೆ ಬೆಲೆ, ಅಣೆಕಟ್ಟು ಮಟ್ಟ, ಯೋಜನೆಗಳು, ಬಜೆಟ್ ಮತ್ತು ಇನ್ನಷ್ಟು ಸರ್ಕಾರಿ ಡೇಟಾ. ಪ್ರತಿ ಅಂಕಿಗೂ ದಿನಾಂಕ ಮತ್ತು ಮೂಲ ಇದೆ (ಸರ್ಕಾರಿ ಪೋರ್ಟಲ್‌ಗಳು ಮತ್ತು ಇತರ ವಿಶ್ವಾಸಾರ್ಹ ಮೂಲಗಳು).",
-    "districtDescriptionTagline": "{district} ಜಿಲ್ಲೆ, {state} ({tagline}): ಬೆಳೆ ಬೆಲೆ, ಅಣೆಕಟ್ಟು ಮಟ್ಟ, ಯೋಜನೆಗಳು, ಬಜೆಟ್ ಮತ್ತು ಇನ್ನಷ್ಟು ಸರ್ಕಾರಿ ಡೇಟಾ. ಪ್ರತಿ ಅಂಕಿಗೂ ದಿನಾಂಕ ಮತ್ತು ಮೂಲ ಇದೆ (ಸರ್ಕಾರಿ ಪೋರ್ಟಲ್‌ಗಳು ಮತ್ತು ಇತರ ವಿಶ್ವಾಸಾರ್ಹ ಮೂಲಗಳು).",
+    "districtTitle": "{district} ಜಿಲ್ಲೆ, {state}: ಮೂಲದೊಂದಿಗೆ ಸರ್ಕಾರಿ ಮಾಹಿತಿ",
+    "districtDescription": "{district} ಜಿಲ್ಲೆ, {state}: ಸುದ್ದಿ, ಹವಾಮಾನ, ಬೆಲೆಗಳು, ನಾಯಕರು, ಯೋಜನೆಗಳು ಮತ್ತು ಸೇವೆಗಳು, ಪ್ರತಿ ಅಂಕಿಗೂ ದಿನಾಂಕ ಮತ್ತು ಮೂಲದೊಂದಿಗೆ.",
     "moduleTitle": "{module} — {district}",
-    "moduleDescription": "{district} ಜಿಲ್ಲೆ, {state}: {description}. ಪ್ರತಿ ಅಂಕಿಗೂ ದಿನಾಂಕ ಮತ್ತು ಮೂಲ ಇದೆ (ಸರ್ಕಾರಿ ಪೋರ್ಟಲ್‌ಗಳು ಮತ್ತು ಇತರ ವಿಶ್ವಾಸಾರ್ಹ ಮೂಲಗಳು).",
+    "moduleDescription": "{district} ಜಿಲ್ಲೆ, {state}: {description}.",
     "talukTitle": "{taluk} {unit} — {district}",
     "talukDescription": "{district} ಜಿಲ್ಲೆ, {state} — {taluk} {unit}: ಗ್ರಾಮಗಳು ಮತ್ತು ಜನಸಂಖ್ಯೆ, ಅಧಿಕೃತ ದಾಖಲೆಗಳಿಂದ."
   },

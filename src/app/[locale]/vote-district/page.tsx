@@ -18,7 +18,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import VoteDistrictPage from "@/components/vote-district/VoteDistrictPage";
 import { getPlatformFacts } from "@/lib/platform-facts";
 import { NUMBER_LOCALE } from "@/i18n/languages";
-import { languageAlternates } from "@/i18n/seo";
+import { sharePreview } from "@/lib/share-preview";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -29,11 +29,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const t = await getTranslations({ locale, namespace: "page_vote" });
   // The "N districts waiting" count comes from the registry, never typed by hand.
   const { comingDistricts } = getPlatformFacts();
-  return {
-    title: t("metaTitle"),
-    description: t("metaDescription", { n: new Intl.NumberFormat(NUMBER_LOCALE).format(comingDistricts) }),
-    alternates: languageAlternates("/vote-district", locale),
-  };
+  const title = t("metaTitle");
+  const description = t("metaDescription", { n: new Intl.NumberFormat(NUMBER_LOCALE).format(comingDistricts) });
+  return { title, description, ...sharePreview({ locale, path: "/vote-district", title, description }) };
 }
 
 export default async function Page({ params }: Props) {

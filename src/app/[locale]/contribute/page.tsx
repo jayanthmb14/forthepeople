@@ -13,18 +13,16 @@ import { ModulePage, Section } from "@/components/district/ui";
 import PlainList from "@/components/site/PlainList";
 import SiteHeader from "@/components/site/SiteHeader";
 import styles from "@/components/site/site.module.css";
-import { languageAlternates } from "@/i18n/seo";
+import { sharePreview } from "@/lib/share-preview";
 
 type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "page_contribute" });
-  return {
-    title: t("metaTitle"),
-    description: t("metaDescription"),
-    alternates: languageAlternates("/contribute", locale),
-  };
+  const title = t("metaTitle");
+  const description = t("metaDescription");
+  return { title, description, ...sharePreview({ locale, path: "/contribute", title, description }) };
 }
 
 /** Each way to help, and where it is done. "share" needs no page. */

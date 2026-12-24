@@ -1,5 +1,5 @@
 {
-  "metaTitle": "Supporters of {name} | ForThePeople.in",
+  "metaTitle": "Supporters of {name}",
   "metaDescription": "The people who help keep {name}'s page on ForThePeople.in free, and how to join them.",
   "title": "Supporters",
   "answer": "{n, plural, one {# contribution keeps} other {# contributions keep}} {name}'s page free{monthly, select, all {, {n, plural, one {made} other {all made}} every month} none {} other {; {m} of them every month}}.",

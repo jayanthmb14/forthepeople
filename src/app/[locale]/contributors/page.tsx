@@ -6,7 +6,7 @@
 
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { languageAlternates } from "@/i18n/seo";
+import { sharePreview } from "@/lib/share-preview";
 import GlobalContributorsClient from "./GlobalContributorsClient";
 
 // Session 14 v8.1 Phase G (Fix #11): the Session 12 ContributorsHero
@@ -22,11 +22,9 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "page_site-contributors" });
-  return {
-    title: t("metaTitle"),
-    description: t("metaDescription"),
-    alternates: languageAlternates("/contributors", locale),
-  };
+  const title = t("metaTitle");
+  const description = t("metaDescription");
+  return { title, description, ...sharePreview({ locale, path: "/contributors", title, description }) };
 }
 
 export default async function GlobalContributorsPage({ params }: Props) {

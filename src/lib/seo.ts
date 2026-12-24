@@ -29,8 +29,8 @@ import { getTranslations } from "next-intl/server";
 import { getDistrict, getState } from "@/lib/constants/districts";
 import { getStateConfig } from "@/lib/constants/state-config";
 import { getModule } from "@/lib/constants/sidebar-modules";
-import { DEFAULT_LOCALE, getLanguage } from "@/i18n/languages";
-import { languageAlternates } from "@/i18n/seo";
+import { DEFAULT_LOCALE } from "@/i18n/languages";
+import { sharePreview } from "@/lib/share-preview";
 import { placeName, type NamedPlace } from "@/i18n/place-name";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://forthepeople.in";
@@ -178,8 +178,8 @@ const MODULE_META: Record<string, (c: MetaContext) => TunedMeta> = {
     keywords: [`${d} population`, `${d} literacy rate`, `${d} census`],
   }),
   map: ({ d, s, units }) => ({
-    description: `Map of ${d} district, ${s}, with its ${units.toLowerCase()} and villages.`,
-    keywords: [`${d} map`, `${d} ${units.toLowerCase()}`, `${d} villages`],
+    description: `Map of ${d} district, ${s}, with its ${units.toLowerCase()}.`,
+    keywords: [`${d} map`, `${d} ${units.toLowerCase()}`],
   }),
   "famous-personalities": ({ d, s }) => ({
     description: `Well-known people born in or linked to ${d} district, ${s}.`,
@@ -203,27 +203,9 @@ export function localName(locale: string, place: NamedPlace): string {
   return placeName(place, locale);
 }
 
-/** Open Graph locale, e.g. "kn_IN". */
-function ogLocale(locale: string): string {
-  return getLanguage(locale).intl.replace("-", "_");
-}
-
-/** The shared tail of every page's metadata: canonical, hreflang, OG, Twitter. */
-function pageMetadata(locale: string, path: string, m: ModuleMeta, twitterCard: "summary" | "summary_large_image"): Metadata {
-  return {
-    title: m.title,
-    description: m.description,
-    ...(m.keywords ? { keywords: m.keywords } : {}),
-    alternates: languageAlternates(path, locale),
-    openGraph: {
-      title: m.title,
-      description: m.description,
-      type: "website",
-      url: `${BASE_URL}/${locale}${path}`,
-      locale: ogLocale(locale),
-    },
-    twitter: { card: twitterCard, title: m.title, description: m.description },
-  };
+/** The shared tail of every page's metadata: canonical, hreflang and the link preview. */
+function pageMetadata(locale: string, path: string, { title, description, keywords }: ModuleMeta): Metadata {
+  return { title, description, ...(keywords ? { keywords } : {}), ...sharePreview({ locale, path, title, description }) };
 }
 
 /** District and state names in the page language, or null for unknown slugs. */
@@ -266,37 +248,25 @@ export async function generateModuleMetadata(
   const tuned = locale === DEFAULT_LOCALE ? MODULE_META[module] : undefined;
   if (tuned) {
     const units = getStateConfig(stateSlug)?.subDistrictUnitPlural ?? "Sub-districts";
-    return pageMetadata(locale, path, { title, ...tuned({ d: names.district, s: names.state, units }) }, "summary");
+    return pageMetadata(locale, path, { title, ...tuned({ d: names.district, s: names.state, units }) });
   }
   const description = tDesc.has(module) ? tDesc(module) : mod.description;
-  return pageMetadata(
-    locale,
-    path,
-    { title, description: tSeo("moduleDescription", { district: names.district, state: names.state, description }) },
-    "summary",
-  );
+  return pageMetadata(locale, path, {
+    title,
+    description: tSeo("moduleDescription", { district: names.district, state: names.state, description }),
+  });
 }
 
 /** Metadata for a district overview (/<locale>/<state>/<district>). */
 export async function generateDistrictMetadata(stateSlug: string, districtSlug: string, locale: string = DEFAULT_LOCALE): Promise<Metadata> {
   const names = await placeNames(locale, stateSlug, districtSlug);
   if (!names) return {};
-  const [tSeo, tLabel] = await Promise.all([
-    getTranslations({ locale, namespace: "seo" }),
-    getTranslations({ locale, namespace: "placeLabels" }),
-  ]);
-  const taglineEn = names.districtData.tagline;
-  const tagline = taglineEn ? (tLabel.has(taglineEn) ? tLabel(taglineEn) : taglineEn) : null;
+  const tSeo = await getTranslations({ locale, namespace: "seo" });
   const values = { district: names.district, state: names.state };
-  return pageMetadata(
-    locale,
-    `/${stateSlug}/${districtSlug}`,
-    {
-      title: tSeo("districtTitle", values),
-      description: tagline ? tSeo("districtDescriptionTagline", { ...values, tagline }) : tSeo("districtDescription", values),
-    },
-    "summary_large_image",
-  );
+  return pageMetadata(locale, `/${stateSlug}/${districtSlug}`, {
+    title: tSeo("districtTitle", values),
+    description: tSeo("districtDescription", values),
+  });
 }
 
 /** Metadata for a taluk / tehsil / mandal page. Unknown taluks → {}. */
@@ -320,12 +290,10 @@ export async function generateTalukMetadata(
     district: names.district,
     state: names.state,
   };
-  return pageMetadata(
-    locale,
-    `/${stateSlug}/${districtSlug}/${talukSlug}`,
-    { title: tSeo("talukTitle", values), description: tSeo("talukDescription", values) },
-    "summary",
-  );
+  return pageMetadata(locale, `/${stateSlug}/${districtSlug}/${talukSlug}`, {
+    title: tSeo("talukTitle", values),
+    description: tSeo("talukDescription", values),
+  });
 }
 
 // ─── JSON-LD Schema generators for module pages ──────────────────────────────

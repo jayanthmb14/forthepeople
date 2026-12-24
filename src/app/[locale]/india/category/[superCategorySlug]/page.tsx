@@ -16,7 +16,7 @@ import s from "@/components/india/india.module.css";
 import { indiaPage } from "@/components/india/page-text";
 import { IndiaSection, NotCollected, RowList } from "@/components/india/parts";
 import { routing } from "@/i18n/routing";
-import { languageAlternates } from "@/i18n/seo";
+import { sharePreview } from "@/lib/share-preview";
 import { INDIA_MODULES } from "@/lib/india/india-modules";
 import { getModulesForSuperCategory, getSuperCategoryBySlug, INDIA_SUPER_CATEGORIES } from "@/lib/india/india-super-categories";
 import { groupBySubGroup, listTopics } from "@/lib/india/topics";
@@ -39,8 +39,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { topics } = listTopics(getModulesForSuperCategory(group.slug, INDIA_MODULES), rows);
   const title = t("meta.title", { category });
   const description = t("meta.description", { category, n: topics.length });
-  const alternates = languageAlternates(`/india/category/${group.slug}`, locale);
-  return { title, description, alternates, openGraph: { title, description, url: alternates.canonical } };
+  return { title, description, ...sharePreview({ locale, path: `/india/category/${group.slug}`, title, description }) };
 }
 
 export default async function IndiaGroupPage({ params }: Params) {

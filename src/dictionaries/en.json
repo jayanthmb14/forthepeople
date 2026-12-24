@@ -295,11 +295,10 @@
     "update-log": "Every data change, with its date"
   },
   "seo": {
-    "districtTitle": "{district} District — Government Data Dashboard",
-    "districtDescription": "Government data for {district} district, {state}: crop prices, dam levels, schemes, budget and more. Every number shows its date and source (government portals and other reputed sources).",
-    "districtDescriptionTagline": "Government data for {district} district, {state} ({tagline}): crop prices, dam levels, schemes, budget and more. Every number shows its date and source (government portals and other reputed sources).",
+    "districtTitle": "{district} district, {state}: government data with its source",
+    "districtDescription": "News, weather, prices, leaders, schemes and services of {district} district, {state}, each figure with its date and source.",
     "moduleTitle": "{module} — {district}",
-    "moduleDescription": "{district} district, {state}: {description}. Every number shows its date and source (government portals and other reputed sources).",
+    "moduleDescription": "{district} district, {state}: {description}.",
     "talukTitle": "{taluk} {unit} — {district}",
     "talukDescription": "{taluk} {unit} in {district} district, {state}: villages and population from official records."
   },

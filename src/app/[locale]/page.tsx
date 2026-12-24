@@ -48,8 +48,7 @@
 import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { languageAlternates } from "@/i18n/seo";
-import { routing } from "@/i18n/routing";
+import { sharePreview } from "@/lib/share-preview";
 
 import PriceTicker from "@/components/home/PriceTicker";
 import HomeIntro, { INTRO_SCRIPT } from "@/components/home/HomeIntro";
@@ -68,8 +67,6 @@ import { placeName } from "@/i18n/place-name";
 import styles from "@/components/home/home.module.css";
 import ScopedMessages from "@/i18n/ScopedMessages";
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://forthepeople.in";
-
 // Rebuilt at most every 15 minutes: the prices (15 min in Next's data cache,
 // home-markets.ts) and the "updated" time; district rows change rarely.
 export const revalidate = 3600;
@@ -80,26 +77,10 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const url = `${BASE_URL}/${locale}`;
-  // English keeps the root layout's title and description (unchanged SEO).
-  // Other languages get them from their messages (docs/I18N.md §5), e.g.
-  // "ForThePeople.in — आपका जिला। आपका डेटा। आपका अधिकार।" on /hi.
-  if (locale !== routing.defaultLocale) {
-    const ts = await getTranslations({ locale, namespace: "site" });
-    const ti = await getTranslations({ locale, namespace: "intro" });
-    const title = `${ts("name")} — ${ts("tagline")}`;
-    const description = ti("sub");
-    return {
-      title: { absolute: title },
-      description,
-      alternates: languageAlternates("", locale),
-      openGraph: { url, title, description },
-    };
-  }
-  return {
-    alternates: languageAlternates("", locale),
-    openGraph: { url },
-  };
+  const [ts, ti] = await Promise.all([getTranslations({ locale, namespace: "site" }), getTranslations({ locale, namespace: "intro" })]);
+  const title = `${ts("name")} — ${ts("tagline")}`;
+  const description = ti("sub");
+  return { title: { absolute: title }, description, ...sharePreview({ locale, path: "", title, description }) };
 }
 
 async function HomePageContent({

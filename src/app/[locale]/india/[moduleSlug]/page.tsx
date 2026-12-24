@@ -13,7 +13,7 @@ import { setRequestLocale } from "next-intl/server";
 import { indiaPage } from "@/components/india/page-text";
 import TopicPage from "@/components/india/TopicPage";
 import { routing } from "@/i18n/routing";
-import { languageAlternates } from "@/i18n/seo";
+import { sharePreview } from "@/lib/share-preview";
 import { INDIA_MODULES, getIndiaModuleBySlug } from "@/lib/india/india-modules";
 import { INDIA_SOURCES } from "@/lib/india/india-sources";
 import { figuresOf, hasContent, headlineOf } from "@/lib/india/topics";
@@ -41,14 +41,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const f = headline && text(headline);
   const answer = f ? tm("answer", { label: f.label, value: f.value }) : hasContent(mod.slug, []) ? tm("constitution.lead") : null;
   const description = answer ? tm("meta.description", { answer }) : tm("meta.descriptionNone", { module: topic });
-  const alternates = languageAlternates(`/india/${mod.slug}`, locale);
-  return {
-    title,
-    description,
-    alternates,
-    openGraph: { title, description, url: alternates.canonical, siteName: "ForThePeople.in", type: "website" },
-    twitter: { card: "summary_large_image", title, description },
-  };
+  return { title, description, ...sharePreview({ locale, path: `/india/${mod.slug}`, title, description }) };
 }
 
 export default async function IndiaTopicRoute({ params }: Params) {
