@@ -13,7 +13,7 @@ const button: React.CSSProperties = {
   alignItems: "center",
   minHeight: 44,
   padding: "0 20px",
-  borderRadius: 8,
+  borderRadius: 12,
   fontSize: 16,
   fontWeight: 600,
   fontFamily: "inherit",
@@ -45,12 +45,14 @@ export default function ErrorScreen({
   return (
     <main
       id="main-content"
-      role={alert ? "alert" : undefined}
-      style={{ maxWidth: 560, margin: "0 auto", minHeight: "60vh", padding: "64px 16px", color: "var(--ftp-text, #15171C)" }}
+      tabIndex={-1}
+      style={{ boxSizing: "border-box", maxWidth: 1120, margin: "0 auto", minHeight: "50vh", padding: "24px 16px 48px", color: "var(--ftp-text, #15171C)" }}
     >
-      <h1 style={{ margin: 0, fontSize: 28, lineHeight: 1.3, fontWeight: 700, textWrap: "balance" }}>{title}</h1>
-      <p style={{ margin: "8px 0 0", fontSize: 16, lineHeight: "26px", color: "var(--ftp-text-2, #5D6270)" }}>{body}</p>
-      {note && <p style={{ margin: "8px 0 0", fontSize: 14, lineHeight: "20px", color: "var(--ftp-text-2, #5D6270)" }}>{note}</p>}
+      <div role={alert ? "alert" : undefined} style={{ maxWidth: 640 }}>
+        <h1 style={{ margin: 0, fontSize: 28, lineHeight: 1.3, fontWeight: 700, textWrap: "balance" }}>{title}</h1>
+        <p style={{ margin: "8px 0 0", fontSize: 16, lineHeight: "26px", color: "var(--ftp-text-2, #5D6270)" }}>{body}</p>
+        {note && <p style={{ margin: "8px 0 0", fontSize: 14, lineHeight: "20px", color: "var(--ftp-text-2, #5D6270)" }}>{note}</p>}
+      </div>
       {(retry || links.length > 0) && (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 24 }}>
           {retry && (
