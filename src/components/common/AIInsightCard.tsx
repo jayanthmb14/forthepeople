@@ -25,7 +25,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { useFreshness } from "@/hooks/useFreshness";
-import { ChevronDown, ChevronRight, Clock, Sparkles } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { Card, Pill } from "@/components/district/ui";
 import type { Tone } from "@/components/district/ui";
 import { MAX_INSIGHT_DAYS } from "@/lib/insight-age";
@@ -127,7 +127,7 @@ export default function AIInsightCard({ module, district }: AIInsightCardProps) 
   if (loading) {
     // Flat skeleton (kit .ftp-skeleton fade, off under reduced motion).
     return (
-      <div aria-busy="true" style={{ marginBottom: 20 }}>
+      <div aria-busy="true" style={{ marginTop: 24 }}>
         <div className="ftp-skeleton" style={{ height: 76, borderRadius: "var(--ftp-radius-card)" }} />
         <span className="sr-only">{t("loading")}</span>
       </div>
@@ -146,11 +146,10 @@ export default function AIInsightCard({ module, district }: AIInsightCardProps) 
   if (pageData?.dataDate && new Date(pageData.dataDate).getTime() > generatedMs) return null;
 
   return (
-    <Card as="section" aria-label={t("title")} style={{ marginBottom: 20 }}>
+    <Card as="section" aria-label={t("title")} style={{ marginTop: 24 }}>
       {/* Header row: label · severity pill · age */}
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 6 }}>
-        <Sparkles size={14} aria-hidden style={{ color: "var(--ftp-features)" }} />
-        <span className="ftp-label">{t("title")}</span>
+        <span className="ftp-title">{t("title")}</span>
         <Pill tone={cfg.tone}>{t(cfg.label)}</Pill>
         <span style={{ fontSize: 13, lineHeight: "18px", color: "var(--ftp-text-2)", marginLeft: "auto" }}>
           {timing ? timing.lastUpdated : f.date(insight.generatedAt, { day: "numeric", month: "short", year: "numeric" })}
@@ -168,7 +167,7 @@ export default function AIInsightCard({ module, district }: AIInsightCardProps) 
         style={{
           marginTop: 4,
           minHeight: 44,
-          fontSize: 13,
+          fontSize: "var(--ftp-fs-14)",
           color: "var(--ftp-brand)",
           background: "transparent",
           border: "none",
@@ -193,11 +192,8 @@ export default function AIInsightCard({ module, district }: AIInsightCardProps) 
 
       {/* Footer: provider credit + honest timing */}
       <div
-        style={{
-          marginTop: 8, paddingTop: 8, borderTop: "1px solid var(--ftp-border)",
-          display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 6,
-          fontSize: 11, lineHeight: "16px", color: "var(--ftp-text-2)",
-        }}
+        className="ftp-label"
+        style={{ marginTop: 4, display: "flex", flexWrap: "wrap", gap: "4px 12px", fontWeight: 400 }}
       >
         <span>
           {t("writtenBy", { who: aiCreditName(insight.aiProvider, insight.aiModel) })}

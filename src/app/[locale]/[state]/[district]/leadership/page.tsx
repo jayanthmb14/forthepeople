@@ -4,29 +4,16 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// ═══════════════════════════════════════════════════════════════════════
-//  Leaders & officers — module page (v4.1, docs/LAYOUT.md recipe)
-// ═══════════════════════════════════════════════════════════════════════
-//  The question: "Who runs my district, and who is above whom?"
-//  The answer, in one sentence: "N people run <district>, from the
-//  President down to your town; M of them are the MP and MLAs you vote for."
+// Leaders & officers (design v6): "Who runs my district?"
 //
-//  ModulePage → PageHeader → Explainer (real counts) → 4 StatTiles →
-//  "Key people" (Collector / DC, SP or Police Commissioner, the minister in
-//  charge, the MP and the MLA for the district headquarters seat) as white
-//  cards → the picture: LeaderLadder ("who is above whom") with tappable
-//  names → the directory: one white list per level (laptop: a table of
-//  name and role · constituency · party; phone: two lines; officers grouped
-//  by department) → tapping any card or row opens LeaderSheet (the job in
-//  plain words, party, area, since when, office contact when stored, how
-//  the record was checked, and the latest news that names the person) →
-//  party ring + notes → next election → AI insight → CSV / Share / Compare
-//  → news. v5.5 (owner, 28 Sep 2026): "a clean ordered directory", mostly
-//  white; no emoji; sources, "not an official website" and the stale note
-//  come from the shell.
+//    PageHeader (the answer: who heads the administration, how many you
+//    vote for) → key people → everyone by level, one closed list per level
+//    → a note on how far to trust the names → next election → news.
+//    A row opens LeaderSheet: the job in plain words, party, since when,
+//    office contact when stored, how the record was checked, and the
+//    latest news that names the person.
 //
 //  Data: /api/data/leaders (rows guessed from news are never served),
-//  the source pill names the outlets the rows cite (recordsSource),
 //  grouped by the Leader.tier column; nothing about who sits where is
 //  hard-coded. Text: "page_leadership" namespace. Names, roles, parties
 //  and constituencies are records and are shown as stored (the local-script
@@ -36,43 +23,32 @@
 import { use, useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, ChevronRight, Info, Users, Vote } from "lucide-react";
-import { KeyPeople, LeaderRows, pickKeyPeople } from "@/components/district/civic/LeaderDirectory";
+import { AlertTriangle } from "lucide-react";
+import { LeaderRow, pickKeyPeople, sortOfficers } from "@/components/district/civic/LeaderDirectory";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import ModuleNews from "@/components/district/ModuleNews";
 import { useLeaders } from "@/hooks/useRealtimeData";
 import type { Leader } from "@/hooks/useRealtimeData";
-import {
-  Card,
-  EmptyState,
-  ErrorBlock,
-  LoadingShell,
-  ModulePage,
-  PageHeader,
-  Section,
-} from "@/components/district/ui";
-import MoneyToolbar, { downloadCsv } from "@/components/money/MoneyToolbar";
-import { ChartCard, Explainer } from "@/components/district/visuals";
-import { HueDonut } from "@/components/district/civic/HueDonut";
-import { LeaderLadder } from "@/components/district/civic/LeaderLadder";
+import { EmptyState, ErrorBlock, LoadingShell, ModulePage, PageHeader, Section } from "@/components/district/ui";
+import { CalmNote } from "@/components/district/calm-parts";
+import { PageActions } from "@/components/district/page-kit";
+import { Row, RowFold, Rows } from "@/components/services-2/rows";
+import { downloadCsv } from "@/components/money/MoneyToolbar";
 import { LeaderSheet } from "@/components/district/civic/LeaderSheet";
-import { orderTiers, tierMeta } from "@/components/district/civic/leader-shared";
-import { isHeadquartersMla } from "@/lib/leader-roles";
+import { orderTiers, roleText, tierMeta } from "@/components/district/civic/leader-shared";
+import { isCollectorRole, isHeadquartersMla } from "@/lib/leader-roles";
 import { onePerPerson } from "@/lib/leader-people";
-import { COURTS_TIER, ladderTier } from "@/lib/civic/leader-level";
+import { ladderTier } from "@/lib/civic/leader-level";
 import { daysUntil, findActiveElection, findNextElection, type ElectionEvent } from "@/components/district/ElectionSection";
-import { getPartyColor } from "@/lib/constants/party-colors";
-import { usePlaceText } from "@/i18n/client";
-import { hueClass } from "@/lib/design/hues";
-import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
+import { useDistrictName, useFormat, useModuleText, usePlaceText } from "@/i18n/client";
 import { leaderSourceSummary } from "@/lib/government-checks";
 import knDict from "@/dictionaries/kn.json";
 import { apiQuery } from "@/lib/api-client";
 import { electionEventsUrl } from "@/lib/page-queries";
 
 /**
- * The source pill for the page header and the party chart: the outlets the
+ * The source for the page header: the outlets the
  * shown records actually cite (Leader.source), most cited first — e.g.
  * "Wikipedia, IndiaVotes +12". Sept 2026 audit: the pill used to say "ECI"
  * although no record cites the Election Commission. No link: the records
@@ -109,53 +85,8 @@ function rank(role: string): number {
 /** A name that is only a role ("Prime Minister") is not a person. */
 const ROLE_WORDS = /^(prime minister|president|governor|chief minister|minister|mla|mp|speaker|collector|commissioner|mayor|judge|officer|secretary|chairman|director)/i;
 
-/**
- * Chart: the elected representatives (MP and MLAs) by party, as last
- * reported. Drawn only with at least two representatives and at least
- * one party recorded; a ring of one person says nothing.
- */
-function PartyRing({ reps, asOf }: { reps: Leader[]; asOf: string | null }) {
-  const t = useTranslations("page_leadership");
-  const f = useFormat();
-  if (reps.length < 2) return null;
-  const counts = new Map<string, number>();
-  for (const l of reps) {
-    const party = l.party?.trim() || "";
-    counts.set(party, (counts.get(party) ?? 0) + 1);
-  }
-  const slices = [...counts.entries()]
-    .map(([party, value]) => ({
-      key: party || "__none",
-      label: party || t("partyNone"),
-      value,
-      marker: party ? <span aria-hidden style={{ width: 8, height: 8, borderRadius: "50%", background: getPartyColor(party).border }} /> : undefined,
-    }))
-    .sort((a, b) => b.value - a.value);
-  const parties = slices.filter((s) => s.key !== "__none").length;
-  if (parties === 0) return null;
-  const summary = slices.map((s) => `${s.label}: ${f.number(s.value)}`).join(", ");
-  return (
-    <ChartCard
-      title={t("partyTitle")}
-      units={t("partyUnits")}
-      simple={t("partySimple", { n: f.number(reps.length), parties })}
-      asOf={asOf}
-      source={recordsSource(reps)}
-      table={slices.map((s) => ({ label: s.label, value: f.number(s.value) }))}
-    >
-      <HueDonut
-        slices={slices}
-        centerValue={f.number(reps.length)}
-        centerLabel={t("partyCenter")}
-        ariaLabel={t("partyAria", { summary })}
-        otherLabel={t("partyOther")}
-      />
-    </ChartCard>
-  );
-}
-
 /** "Next election: … in 42 days", a link to the Elections page (dates + how to vote live there). */
-function NextElectionCard({ event, href }: { event: ElectionEvent; href: string }) {
+function NextElectionRow({ event, href }: { event: ElectionEvent; href: string }) {
   const t = useTranslations("page_leadership");
   const f = useFormat();
   const place = usePlaceText();
@@ -176,23 +107,11 @@ function NextElectionCard({ event, href }: { event: ElectionEvent; href: string 
     ? t("next.inDays", { n: Math.max(0, days) })
     : t("next.about", { date: f.date(target, { month: "long", year: "numeric" }) });
   return (
-    <div className={hueClass("elections")} style={{ marginTop: 24 }}>
-      <Card href={href} padding={16}>
-        <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <span className="ftp-icon-chip" aria-hidden style={{ width: 36, height: 36, borderRadius: 11 }}>
-            <Vote size={18} />
-          </span>
-          <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: "block", fontSize: 12, lineHeight: "16px", fontWeight: 700, color: "var(--hue-deep)" }}>{t("next.title")}</span>
-            <span style={{ display: "block", fontSize: 15, lineHeight: "22px", fontWeight: 600, color: "var(--ftp-text)" }}>
-              {body} · <span className="ftp-num">{when}</span>
-            </span>
-            <span style={{ display: "block", fontSize: 13, lineHeight: "20px", color: "var(--ftp-text-2)" }}>{t("next.link")}</span>
-          </span>
-          <ChevronRight size={18} aria-hidden style={{ color: "var(--hue)" }} />
-        </span>
-      </Card>
-    </div>
+    <Section title={t("next.title")}>
+      <Rows>
+        <Row title={body} sub={when} aside={<span style={{ color: "var(--ftp-brand)" }}>{t("next.link")}</span>} href={href} />
+      </Rows>
+    </Section>
   );
 }
 
@@ -224,13 +143,10 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
     return acc;
   }, {});
   const tiers = orderTiers(Object.keys(byTier).map(Number));
-  // The courts are listed, but they are not a level of government: the
-  // picture and the "levels" counts leave them out.
-  const govTiers = tiers.filter((x) => x !== COURTS_TIER);
-  const govPeople = people.length - (byTier[COURTS_TIER]?.length ?? 0);
   // The MLA for the district headquarters seat comes first among the MLAs.
   const hqFirst = (l: Leader) => (isHeadquartersMla(l, district) ? 0 : 1);
   for (const tier of tiers) byTier[tier].sort((a, b) => rank(a.role) - rank(b.role) || hqFirst(a) - hqFirst(b) || a.name.localeCompare(b.name));
+  for (const tier of [3, 5]) if (byTier[tier]) byTier[tier] = sortOfficers(byTier[tier]);
 
   // Freshness = the most recent "last verified" date across everyone listed.
   const asOf = leaders.reduce<string | null>(
@@ -238,23 +154,26 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
     null,
   );
   const titleLocal = state === "karnataka" ? knDict.modules.leadership : undefined;
-  // The MP and MLAs, wherever their card stands (a chief minister's is with the state).
+  // The MP and MLAs, wherever they are listed (a chief minister's row is with the state).
   const elected = people.filter((l) => l.tier === 4 || l.also?.tier === 4);
-  const electedCount = elected.length;
-  // The party ring needs two or more MPs/MLAs and at least one party on record.
-  const hasPartyRing = electedCount >= 2 && elected.some((l) => l.party?.trim());
-  const officerCount = byTier[3]?.length ?? 0;
-  const b = (c: React.ReactNode) => <strong className="ftp-num">{c}</strong>;
+  const keyPeople = pickKeyPeople(people, district);
+  const head = keyPeople.find((l) => isCollectorRole(l.role));
+  const answer =
+    [
+      head ? t("answerHead", { person: head.name, role: roleText(head, f.locale).text }) : null,
+      elected.length > 0 ? t("answerVote", { m: elected.length, n: f.number(people.length) }) : null,
+    ].filter(Boolean).join(" ") || undefined;
+  // "INC 5, JD(S) 2, BJP 1": the elected representatives by party, as last reported.
+  const parties = new Map<string, number>();
+  for (const l of elected) if (l.party?.trim()) parties.set(l.party.trim(), (parties.get(l.party.trim()) ?? 0) + 1);
+  const partyLine =
+    parties.size > 0 && elected.length > 1
+      ? t("partyLine", { list: [...parties.entries()].sort((a, b) => b[1] - a[1]).map(([p, n]) => `${p} ${f.number(n)}`).join(", ") })
+      : null;
   const resultDate =
     liveElection?.resultDate && !Number.isNaN(new Date(liveElection.resultDate).getTime())
       ? f.date(liveElection.resultDate, { day: "numeric", month: "long", year: "numeric" })
       : null;
-
-  const keyPeople = pickKeyPeople(people, district);
-
-  const jumpTo = (tier: number) =>
-    document.getElementById(`level-${tier}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
-
 
   const onCsv = () =>
     downloadCsv(
@@ -270,121 +189,74 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
       })),
     );
 
+  const row = (l: Leader) => <LeaderRow key={l.id} l={l} district={district} onOpen={setSelected} />;
+
   return (
     <ModulePage>
       <PageHeader
-        icon={Users}
         title={mt.label("leadership")}
         titleLocal={titleLocal}
-        description={t("description")}
+        description={answer}
         freshness={asOf ? { asOf } : undefined}
         source={recordsSource(people)}
       />
 
-      {people.length > 0 && (
-        <Explainer>
-          {t.rich("simple", { n: govPeople, name: districtName, b })}
-          {electedCount > 0 && <> {t.rich("simpleElected", { n: electedCount, b })}</>}
-          {officerCount > 0 && <> {t.rich("simpleOfficers", { n: officerCount, b })}</>}
-        </Explainer>
-      )}
-
       {liveElection && (
-        <div role="alert" style={{ marginBottom: 16 }}>
-          <Card padding={14}>
-            <p className="ftp-body" style={{ display: "flex", alignItems: "flex-start", gap: 10, color: "var(--ftp-text)", fontSize: 14, lineHeight: "21px" }}>
-              <AlertTriangle size={16} aria-hidden style={{ color: "var(--ftp-warn)", flexShrink: 0, marginTop: 2 }} />
-              <span>
-                {t.rich(resultDate ? "electionAlertDate" : "electionAlert", {
-                  label: liveElection.label,
-                  date: resultDate ?? "",
-                  b: (c) => <span style={{ fontWeight: 600, color: "var(--ftp-text)" }}>{c}</span>,
-                })}
-              </span>
-            </p>
-          </Card>
-        </div>
+        <CalmNote icon={AlertTriangle} tone="warn" style={{ marginBottom: 16 }}>
+          {t.rich(resultDate ? "electionAlertDate" : "electionAlert", {
+            label: liveElection.label,
+            date: resultDate ?? "",
+            b: (c) => <strong>{c}</strong>,
+          })}
+        </CalmNote>
       )}
 
       {isLoading && <LoadingShell rows={4} />}
       {error && <ErrorBlock />}
       {!isLoading && !error && people.length === 0 && <EmptyState title={t("emptyTitle")} body={t("emptyBody")} />}
 
-      {/* Key people: whom most citizens need first. */}
+      {/* Whom most citizens need first. */}
       {keyPeople.length > 0 && (
         <Section title={t("key.title", { name: districtName })}>
-          <p className="ftp-body" style={{ color: "var(--ftp-text-2)", margin: "-6px 0 12px", fontSize: 14, lineHeight: "21px" }}>
-            {t("key.lead")}
-          </p>
-          <KeyPeople people={keyPeople} district={district} onOpen={setSelected} />
+          <Rows label={t("key.title", { name: districtName })}>{keyPeople.map(row)}</Rows>
         </Section>
       )}
 
-      {/* The picture: who is above whom. Names in it open the same sheet as the rows. */}
-      {people.length > 0 && govTiers.length > 1 && (
-        <div style={{ marginTop: 28 }}>
-          <Card padding={18}>
-            <LeaderLadder tiers={govTiers} byTier={byTier} onPick={setSelected} onJump={jumpTo} />
-          </Card>
-        </div>
-      )}
-
-      {/* The directory: one list per level, in the same order as the picture. */}
-      {tiers.map((tier) => {
-        const meta = tierMeta(tier, t);
-        const officers = tier === 3 || tier === 5;
-        return (
-          <section key={tier} id={`level-${tier}`} style={{ scrollMarginTop: 80 }}>
-            <Section title={meta.label}>
-              {meta.hint && (
-                <p className="ftp-body" style={{ color: "var(--ftp-text-2)", margin: "-6px 0 12px", fontSize: 14, lineHeight: "21px" }}>
-                  {meta.hint}
-                </p>
-              )}
-              <LeaderRows
-                leaders={byTier[tier]}
-                district={district}
-                onOpen={setSelected}
-                groupByDept={officers}
-              />
-            </Section>
-          </section>
-        );
-      })}
-
-      {/* Chart + the notes that explain it, side by side on wide screens. */}
+      {/* Everyone, one list per level of government. */}
       {people.length > 0 && (
-        <div className={hasPartyRing ? "ftp-picture-row" : undefined} style={{ marginTop: 28 }}>
-          {hasPartyRing && <PartyRing reps={elected} asOf={asOf} />}
-          <Card>
-            <p className="ftp-body" style={{ display: "flex", gap: 8, alignItems: "flex-start", color: "var(--ftp-text-2)", fontSize: 14, lineHeight: "21px" }}>
-              <Info size={16} aria-hidden style={{ color: "var(--hue-deep)", flexShrink: 0, marginTop: 2 }} />
-              <span>{t("topNote")}</span>
-            </p>
-            <p className="ftp-body" style={{ color: "var(--ftp-text-2)", marginTop: 12 }}>
-              {t.rich("noteParties", { b: (c) => <span style={{ fontWeight: 600, color: "var(--hue-deep)" }}>{c}</span> })}
-            </p>
-            <p className="ftp-body" style={{ color: "var(--ftp-text-2)", marginTop: 12 }}>
-              {t.rich("noteOfficers", { b: (c) => <span style={{ fontWeight: 600, color: "var(--hue-deep)" }}>{c}</span> })}
-            </p>
-          </Card>
-        </div>
+        <Section title={t("everyoneTitle")}>
+          <div style={{ display: "grid", gap: 8 }}>
+            {tiers.map((tier, i) => {
+              const meta = tierMeta(tier, t);
+              return (
+                <RowFold
+                  key={tier}
+                  title={t("levelCount", { level: meta.label, n: f.number(byTier[tier].length) })}
+                  note={[meta.hint, tier === 4 ? partyLine : null].filter(Boolean).join(" ") || undefined}
+                  open={keyPeople.length === 0 && i === 0}
+                >
+                  {byTier[tier].map(row)}
+                </RowFold>
+              );
+            })}
+          </div>
+          <p className="ftp-body ftp-prose" style={{ marginTop: 12, color: "var(--ftp-text-2)" }}>{t("trustNote")}</p>
+        </Section>
       )}
 
-      {nextElection && <NextElectionCard event={nextElection} href={`${base}/elections`} />}
-
-      <div style={{ marginTop: 24 }}>
-        <AIInsightCard module="leaders" district={district} />
-      </div>
-
-      <MoneyToolbar
-        shareTitle={mt.label("leadership")}
-        onCsv={onCsv}
-        csvDisabled={people.length === 0}
-        compareHref={`/${locale}/compare?module=leadership&a=${district}`}
-      />
+      {nextElection && <NextElectionRow event={nextElection} href={`${base}/elections`} />}
 
       <ModuleNews district={district} state={state} locale={locale} module="leaders" />
+
+      <AIInsightCard module="leaders" district={district} />
+
+      <PageActions
+        locale={locale}
+        district={district}
+        moduleSlug="leadership"
+        shareText={answer}
+        onCsv={people.length > 0 ? onCsv : undefined}
+      />
 
       <LeaderSheet leader={selected} onClose={closeSheet} district={district} state={state} />
     </ModulePage>

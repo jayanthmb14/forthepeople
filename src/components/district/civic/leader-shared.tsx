@@ -3,16 +3,14 @@
  * © 2026 Jayanth M B. MIT License.
  */
 
-// Small shared pieces of the Leadership page: the level (tier) names and
-// small line icons (v5: no emoji), the "how we checked" line, the plain-words role description, and
-// the avatar. Text comes from the "page_leadership" namespace.
+// Small shared pieces of the Leadership page: the level (tier) names, the
+// "how we checked" line, the plain-words role description and the photo.
+// Text comes from the "page_leadership" namespace.
 "use client";
 
 import { useState } from "react";
 import Image from "next/image";
 import type { useTranslations } from "next-intl";
-import { Building, Building2, Landmark, Map as MapIcon, Scale, Users, Vote } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 import type { Leader } from "@/hooks/useRealtimeData";
 import type { Person } from "@/lib/leader-people";
 import { getRoleDescriptionId, getRoleDescriptionIdForText } from "@/lib/constants/role-descriptions";
@@ -21,14 +19,10 @@ import { localRoleFits } from "@/lib/government-checks";
 
 export type T = ReturnType<typeof useTranslations>;
 
-/** One small line icon per level of government (drawn in the page hue); 6 = the courts (src/lib/civic/leader-level.ts). */
-export const TIER_ICON: Record<number, LucideIcon> = { 1: Landmark, 2: MapIcon, 3: Building2, 4: Vote, 5: Building, 6: Scale };
-
 /**
- * Top-to-bottom order for the "who is above whom" picture and the lists:
- * country → state → the MP and MLAs you vote for → district officers →
- * city and departments, then the courts (listed apart). Unknown levels
- * follow in number order.
+ * Top-to-bottom order of the lists: country → state → the MP and MLAs you
+ * vote for → district officers → city and departments, then the courts
+ * (src/lib/civic/leader-level.ts). Unknown levels follow in number order.
  */
 export const LEVEL_ORDER = [1, 2, 4, 3, 5, 6];
 export function orderTiers(tiers: number[]): number[] {
@@ -37,23 +31,14 @@ export function orderTiers(tiers: number[]): number[] {
   return [...known, ...rest];
 }
 
-export interface TierMeta {
-  label: string;
-  /** Short name for the picture ("Country", "State", …). */
-  short: string;
-  icon: LucideIcon;
-  hint: string;
+export function tierMeta(tier: number, t: T): { label: string; hint: string } {
+  const known = LEVEL_ORDER.includes(tier) ? tier : 5;
+  return { label: t(`tiers.${known}.label`), hint: t(`tiers.${known}.hint`) };
 }
-export function tierMeta(tier: number, t: T): TierMeta {
-  if (TIER_ICON[tier]) {
-    return {
-      label: t(`tiers.${tier}.label`),
-      short: t(`tiers.${tier}.short`),
-      icon: TIER_ICON[tier],
-      hint: t(`tiers.${tier}.hint`),
-    };
-  }
-  return { label: t("tiers.other.label", { n: tier }), short: t("tiers.other.short", { n: tier }), icon: Users, hint: "" };
+
+/** "Srirangapatna — 190" (the seat's number) as "Srirangapatna (190)". */
+export function seatText(constituency: string | null | undefined): string | null {
+  return constituency?.trim().replace(/\s*—\s*(\d+)$/, " ($1)") || null;
 }
 
 /** Where a leader's record came from, and when it was last checked. */
@@ -101,58 +86,19 @@ export function isPlaceholderName(name: string): boolean {
   return name.trim().startsWith("[");
 }
 
-/** Photo when we have one; otherwise the person's initials on a disc in the page hue. */
-export function LeaderAvatar({ name, photoUrl, size = 56 }: { name: string; photoUrl?: string | null; size?: number }) {
-  const [imgError, setImgError] = useState(false);
-  const initials = isPlaceholderName(name)
-    ? "?"
-    : name
-        .replace(/[^\p{L}\s]/gu, " ")
-        .split(/\s+/)
-        .filter(Boolean)
-        .map((w) => w[0])
-        .join("")
-        .slice(0, 2)
-        .toUpperCase();
-  const ring: React.CSSProperties = {
-    width: size,
-    height: size,
-    borderRadius: "50%",
-    flexShrink: 0,
-    overflow: "hidden",
-    border: "2px solid color-mix(in srgb, var(--hue) 28%, #fff)",
-  };
-  if (photoUrl && !imgError) {
-    return (
-      <span style={{ ...ring, display: "block" }}>
-        <Image
-          src={photoUrl}
-          alt=""
-          width={size}
-          height={size}
-          onError={() => setImgError(true)}
-          style={{ width: "100%", height: "100%", objectFit: "cover" }}
-          unoptimized
-        />
-      </span>
-    );
-  }
+/** The person's photo, when we have one. */
+export function LeaderPhoto({ photoUrl, size = 56 }: { photoUrl?: string | null; size?: number }) {
+  const [failed, setFailed] = useState(false);
+  if (!photoUrl || failed) return null;
   return (
-    <span
-      aria-hidden
-      style={{
-        ...ring,
-        background: "var(--hue-tint)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        fontFamily: "var(--ftp-font-display)",
-        fontSize: Math.round(size * 0.34),
-        fontWeight: 650,
-        color: "var(--hue-deep)",
-      }}
-    >
-      {initials}
-    </span>
+    <Image
+      src={photoUrl}
+      alt=""
+      width={size}
+      height={size}
+      onError={() => setFailed(true)}
+      style={{ width: size, height: size, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }}
+      unoptimized
+    />
   );
 }

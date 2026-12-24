@@ -22,6 +22,11 @@ describe("ladderTier", () => {
     expect(ladderTier({ tier: 5, role: "Mayor, Mysuru City Corporation" })).toBe(5);
   });
 
+  it("lists the heads of other departments under 'City and departments'", () => {
+    expect(ladderTier({ tier: 7, role: "Vice President & CEO, MHADA (IAS)" })).toBe(5);
+    expect(ladderTier({ tier: 9, role: "Regional Transport Officer, Mysuru" })).toBe(5);
+  });
+
   it("reads judicial roles only", () => {
     expect(isJudicialRole("Chief Justice, Madras High Court")).toBe(true);
     expect(isJudicialRole("Principal Judge, City Civil Court")).toBe(true);

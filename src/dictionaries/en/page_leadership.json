@@ -1,39 +1,28 @@
 {
-  "description": "Who runs your district, from the President down to your town, and who is above whom",
   "tiers": {
     "1": {
       "label": "The whole country",
-      "short": "Country",
       "hint": "The President and the Prime Minister lead India."
     },
     "2": {
       "label": "Your state",
-      "short": "State",
       "hint": "The Governor, the Chief Minister and state ministers run the state."
     },
     "3": {
       "label": "District officers",
-      "short": "District officers",
       "hint": "IAS and IPS officers who run the district every day. Nobody votes for them."
     },
     "4": {
       "label": "People you vote for",
-      "short": "MP and MLAs",
       "hint": "Your MP speaks for you in Parliament; your MLAs speak for you in the State Assembly."
     },
     "5": {
       "label": "City and departments",
-      "short": "City and departments",
       "hint": "The Mayor, the city commissioner and the heads of local departments."
     },
     "6": {
       "label": "Courts",
-      "short": "Courts",
-      "hint": "Judges of the High Court and the district courts. Courts are independent of the government, so they are listed apart from the levels above."
-    },
-    "other": {
-      "label": "Level {n}",
-      "short": "Level {n}"
+      "hint": "Judges of the High Court and the district courts. Courts are independent of the government."
     }
   },
   "provenance": {
@@ -47,31 +36,12 @@
     "pending": "Not verified yet"
   },
   "attribution": "As last reported in the news. Positions and party links change often, so check the official district website.",
-  "topNote": "We put these names together by hand from public sources, such as Wikipedia, IndiaVotes election results, news reports and district websites. They can lag behind. Positions and party links change often, so check the official district website before you rely on them.",
   "electionAlert": "<b>Election period:</b> {label} is under way. Leadership positions and party links may change after the results. ForThePeople.in is not linked to any political party and does not support any candidate.",
   "electionAlertDate": "<b>Election period:</b> {label} is under way. Leadership positions and party links may change after the results on {date}. ForThePeople.in is not linked to any political party and does not support any candidate.",
   "emptyTitle": "No leadership data yet",
   "emptyBody": "We have not added elected representatives and officers for this district yet. We add them only after checking official records.",
-  "simple": "This page lists {n, plural, one {<b>#</b> person} other {<b>#</b> people}} in government for {name}, from the President of India down to your town.",
-  "simpleElected": "{n, plural, one {<b>#</b> of them is the MP or MLA that you vote for.} other {<b>#</b> of them are the MP and MLAs that you vote for.}}",
-  "simpleOfficers": "{n, plural, one {<b>#</b> is an officer who runs the district every day.} other {<b>#</b> are officers who run the district every day.}}",
-  "ladder": {
-    "title": "Who is above whom",
-    "lead": "The whole country at the top, your town at the bottom. Tap a name to see who they are and what they do.",
-    "aria": "Levels of government, from top to bottom. {summary}",
-    "people": "{n, plural, one {# person} other {# people}}",
-    "yourVote": "You vote for them",
-    "openPerson": "{name}, {role}. Open details",
-    "more": "+{n} more"
-  },
-  "card": {
-    "details": "Details",
-    "openAria": "{name}, {role}. Open details"
-  },
   "sheet": {
-    "whatTheyDo": "What this person does",
     "level": "Level",
-    "role": "Job",
     "localName": "Name in the local language",
     "party": "Party",
     "noParty": "No party. Government officers do not belong to any party.",
@@ -89,22 +59,13 @@
     "newsLead": "Up to 5 news stories from the last 6 months that name {name}.",
     "newsEmpty": "No news story from the last 6 months names {name}.",
     "newsError": "We could not load the news right now. Please try again later.",
-    "openStory": "{source}, {date}. Opens the story in a new tab."
+    "newTab": "(opens the original story in a new tab)"
   },
-  "partyTitle": "Elected representatives by party",
-  "partyUnits": "MP and MLAs on this page, by party as last reported",
-  "partySimple": "The {n} elected representatives listed here come from {parties, plural, one {# party} other {# parties}}.",
-  "partyCenter": "elected",
-  "partyAria": "Ring chart of elected representatives by party. {summary}",
-  "partyOther": "Other parties",
-  "partyNone": "No party listed",
-  "noteParties": "<b>Note on political parties:</b> party links are shown as last reported and may have changed through defections, cabinet reshuffles or elections. Government officers (IAS, IPS) have no party. ForThePeople.in does not support or oppose any political party or person.",
-  "noteOfficers": "<b>On officer names:</b> IAS and IPS officers are transferred often, so a name here may not be the latest posting.",
   "next": {
     "title": "Next election",
     "inDays": "{n, plural, =0 {voting today} one {voting in # day} other {voting in # days}}",
     "about": "expected about {date}",
-    "link": "See the dates, and how to vote",
+    "link": "Dates and how to vote",
     "assembly": "{state} Legislative Assembly",
     "lokSabha": "Lok Sabha"
   },
@@ -140,21 +101,12 @@
   },
   "hqBadge": "District headquarters seat",
   "key": {
-    "title": "Key people for {name}",
-    "lead": "The officers and representatives you are most likely to need. Tap a name for what they do and how to reach their office."
+    "title": "Key people for {name}"
   },
-  "table": {
-    "name": "Name and role",
-    "seat": "Constituency",
-    "party": "Party"
-  },
-  "dept": {
-    "admin": "Administration and revenue",
-    "police": "Police",
-    "development": "Zilla panchayat and development",
-    "health": "Health",
-    "education": "Education",
-    "city": "City and town",
-    "other": "Other offices"
-  }
+  "answerHead": "{person} ({role}) heads the district administration.",
+  "answerVote": "{m, plural, one {You vote for # of the {n} people listed here.} other {You vote for # of the {n} people listed here: the MP and MLAs.}}",
+  "partyLine": "By party, as last reported: {list}.",
+  "everyoneTitle": "Everyone, by level",
+  "levelCount": "{level} ({n})",
+  "trustNote": "We collect these names by hand from public sources, so they can lag behind. Officers are transferred often and party links change: check the official district website before you rely on a name. ForThePeople.in does not support or oppose any party or person."
 }
