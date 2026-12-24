@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { PLANNED_LOCALES } from "@/i18n/languages";
 import { routing } from "@/i18n/routing";
 import { answer, dataFile, needsAnswer, pageFile, pageScript } from "../scripts/static-site/data-files.mjs";
+import { districtPages, sitePages } from "../scripts/static-site/routes.mjs";
 import { PLANNED, createWorker, redirectFor } from "../scripts/static-site/worker.mjs";
 
 describe("dataFile", () => {
@@ -117,5 +118,19 @@ describe("worker", () => {
     expect((await get("/en/bihar/patna/crops")).headers.get("location")).toBe("/en/bihar/patna");
     expect((await get("/en/no/where/crops")).status).toBe(404);
     expect((await get("/en/zzz")).status).toBe(404);
+  });
+});
+
+describe("pages saved for every district", () => {
+  it("covers every page folder, linked or not, and never the admin panel", () => {
+    expect(sitePages()).toEqual(expect.arrayContaining(["about", "offline", "india/updates", "prices"]));
+    expect(sitePages().some((p) => p.includes("admin") || p.includes("["))).toBe(false);
+    expect(districtPages()).toEqual(expect.arrayContaining(["crops", "tenders", "tenders/apply-guide"]));
+    expect(districtPages().some((p) => p.includes("["))).toBe(false);
+  });
+  it("includes every page the service worker keeps for offline use", () => {
+    const kept = [...readFileSync("public/sw.js", "utf8").matchAll(/"\/en\/([a-z-]+)"/g)].map((m) => m[1]);
+    expect(kept).toContain("offline");
+    expect(sitePages()).toEqual(expect.arrayContaining(kept));
   });
 });

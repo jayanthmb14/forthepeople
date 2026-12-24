@@ -19,6 +19,7 @@ import { cp, mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { INDIA_STATES } from "../../src/lib/constants/districts.ts";
 import { dataFile, pageFile, pageScript } from "./data-files.mjs";
+import { districtPages, sitePages } from "./routes.mjs";
 
 const OUT = path.resolve(process.env.STATIC_OUT ?? "static-site");
 const SERVERS = Number(process.env.STATIC_SERVERS ?? 4);
@@ -302,6 +303,11 @@ async function main() {
 
     LOCALES.forEach((l) => page(`/${l}`));
     urls.forEach((u) => page(u));
+    // Every page with a fixed name, also the ones no page links to today.
+    for (const l of LOCALES) {
+      sitePages().forEach((p) => page(`/${l}/${p}`));
+      districts.forEach((d) => districtPages().forEach((p) => page(`/${l}/${d}/${p}`)));
+    }
     // Every state and district in the registry has a page, live or "coming soon".
     for (const l of LOCALES) {
       for (const state of INDIA_STATES) {

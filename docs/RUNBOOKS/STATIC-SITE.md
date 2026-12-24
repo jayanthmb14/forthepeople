@@ -21,7 +21,9 @@ The admin panel is not on the public site. Run the app locally to use it.
    `copy-tables.mjs` names every table as public or private; a new table stops the copy
    until it is in one of the two lists.
 3. `npm run build`, then `scripts/static-site/export.mjs`, writes `static-site/`.
-   It stops with an error, and nothing is published, if any page is missing.
+   It stops with an error, and nothing is published, if any page is missing. Every page
+   folder is saved for every live district, also the ones no page links to. Beside each page
+   it saves the same content for changing pages without a reload (`/_rsc/`).
 4. `wrangler deploy` publishes it (the version in `package-lock.json`). Visitors see the old version until the new one is complete.
 
 A failed job does not stop the update. The run turns red and GitHub e-mails the owner.
