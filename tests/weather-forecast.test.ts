@@ -12,6 +12,7 @@ import { KIND_SEVERITY, WEATHER_KINDS, hasNightPicture, kindFromOwm, kindFromTex
 import {
   addDays,
   STORED_FRESH_HOURS,
+  aboutSameTime,
   chooseCurrent,
   compareForecasts,
   compass,
@@ -453,3 +454,9 @@ describe("dayKind (Sept 2026 audit: 'Light drizzle' next to 'Rain unlikely')", (
   });
 });
 
+describe("aboutSameTime", () => {
+  it("never compares a 4:34 pm reading with a 1 am value (Mandya, 25 Dec 2026)", () => {
+    expect(aboutSameTime("2026-12-24T11:04:00Z", "2026-12-24T19:30:00Z")).toBe(false);
+    expect(aboutSameTime("2026-12-24T11:04:00Z", "2026-12-24T12:00:00Z")).toBe(true);
+  });
+});

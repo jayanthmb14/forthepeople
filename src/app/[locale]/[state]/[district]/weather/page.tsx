@@ -68,7 +68,7 @@ import { SheetNote, SheetSmall, useNow } from "@/components/services-2/kit";
 import { PageActions, isOlderThan } from "@/components/district/page-kit";
 import { downloadCSV, todayISO } from "@/lib/csv";
 import { kindFromText } from "@/lib/weather/codes";
-import { AGREE_TOLERANCE_C, FORECAST_SOURCES, STORED_FRESH_HOURS, chooseCurrent, todayOf, tomorrowOf, upcomingDays, wholeDays } from "@/lib/weather/forecast";
+import { AGREE_TOLERANCE_C, FORECAST_SOURCES, STORED_FRESH_HOURS, aboutSameTime, chooseCurrent, todayOf, tomorrowOf, upcomingDays, wholeDays } from "@/lib/weather/forecast";
 import { useForecast } from "@/lib/weather/use-forecast";
 import { WeatherArt } from "@/components/weather/WeatherArt";
 import { NowCard, SourceLine, TomorrowCard, type NowView } from "@/components/weather/ForecastCards";
@@ -181,7 +181,7 @@ function WeatherPageInner({ params }: { params: Promise<{ locale: string; state:
   const signedMm = (v: number) => t("mm", { v: f.number(v, { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "exceptZero" }) });
   const pct = (share: number) => f.number(share, { style: "percent", maximumFractionDigits: 0 });
   /** "12 Sep, 02:30 pm" in IST. */
-  const when = (iso: string) => f.date(iso, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const when = (iso: string) => f.date(iso, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   /** A month of a year, e.g. { month: "short", year: "2-digit" } → "Jan 25". */
   const monthOf = (year: number, month: number, opts: Intl.DateTimeFormatOptions) => f.date(Date.UTC(year, month - 1, 15), opts);
   /** The feed's condition words, or the plain word in the reader's language. */
@@ -326,8 +326,10 @@ function WeatherPageInner({ params }: { params: Promise<{ locale: string; state:
   // compares) differ by more than the tolerance: the simple-words line gives
   // the range, not one of the two as fact (Sept 2026 audit: "26.3°C" in the
   // headline while the panel said the sources disagree, 22.7°C).
+  // An afternoon reading and a night value are not compared at all.
+  const comparable = Boolean(latest && live && aboutSameTime(latest.recordedAt, live.time));
   const nowRange =
-    nowView?.origin === "stored" && latest && hasTemp && live && primary && Math.abs((latest.temperature as number) - live.temperature) > AGREE_TOLERANCE_C
+    nowView?.origin === "stored" && latest && hasTemp && live && primary && comparable && Math.abs((latest.temperature as number) - live.temperature) > AGREE_TOLERANCE_C
       ? { low: Math.min(latest.temperature as number, live.temperature), high: Math.max(latest.temperature as number, live.temperature) }
       : null;
 
@@ -472,7 +474,7 @@ function WeatherPageInner({ params }: { params: Promise<{ locale: string; state:
               today={today}
               oldStoredAt={showingLive && isOld && latest ? latest.recordedAt : null}
               // Our fresh reading, checked against the forecast service's value for about the same time.
-              second={nowView.origin === "stored" && live && primary ? { temp: live.temperature, time: live.time, source: FORECAST_SOURCES[primary.source].label } : null}
+              second={nowView.origin === "stored" && live && primary && comparable ? { temp: live.temperature, time: live.time, source: FORECAST_SOURCES[primary.source].label } : null}
               now={now}
               maxAgeHours={STORED_FRESH_HOURS}
             />

@@ -41,6 +41,14 @@ export const FORECAST_SOURCES: Record<ForecastSourceKey, { label: string; url: s
 export const FORECAST_CACHE_SECONDS = 60 * 60;
 /** A failed fetch is remembered this long, so a dead source is not hammered. */
 export const FORECAST_FAIL_CACHE_SECONDS = 5 * 60;
+/** Two current readings can be compared only when they were taken about the same time. */
+const SAME_TIME_MS = 90 * 60_000;
+
+/** True when two readings are close enough in time to compare (an afternoon and a night value are not). */
+export function aboutSameTime(a: string, b: string): boolean {
+  return Math.abs(Date.parse(a) - Date.parse(b)) <= SAME_TIME_MS;
+}
+
 /** Two sources "agree" on a day when max and min differ by at most this (°C). */
 export const AGREE_TOLERANCE_C = 3;
 /**

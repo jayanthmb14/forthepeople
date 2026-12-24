@@ -1,5 +1,5 @@
 {
-  "description": "Weather now, tomorrow and the next 7 days, and whether rain is above or below normal",
+  "description": "Today, tomorrow and the next 7 days, and whether rain is above or below normal",
   "mm": "{v} mm",
   "kmh": "km/h",
   "mmUnit": "mm",
@@ -225,7 +225,7 @@
   },
   "tile": {
     "aria": "Weather in {district}: open the full forecast",
-    "reading": "{temp} at {time} IST, {sky}",
+    "reading": "Last measured {time} IST: {temp}, {sky}",
     "old": "Our last weather reading is from {when} IST.",
     "source": "Forecast: {source}, {time} IST"
   }
