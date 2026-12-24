@@ -19,6 +19,7 @@ import SiteHeader from "@/components/site/SiteHeader";
 import styles from "@/components/site/site.module.css";
 import { INDIA_STATES } from "@/lib/constants/districts";
 import { ABOUT_DATA_SOURCES } from "@/lib/constants/about-sources";
+import { placeName } from "@/i18n/place-name";
 import { getPlatformFacts } from "@/lib/platform-facts";
 import { languageAlternates } from "@/i18n/seo";
 
@@ -84,7 +85,7 @@ export default async function AboutPage({ params }: Props) {
                 <span className={styles.links}>
                   {st.districts.map((x) => (
                     <Link key={x.slug} href={`/${locale}/${st.slug}/${x.slug}`} className={styles.link}>
-                      {x.name}
+                      {placeName(x, locale)}
                     </Link>
                   ))}
                 </span>
