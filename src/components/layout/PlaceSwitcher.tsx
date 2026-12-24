@@ -32,7 +32,9 @@ import { topicHasContent } from "@/lib/freshness";
 import { topicHref } from "@/lib/topics";
 import { useModuleText, usePlaceText } from "@/i18n/client";
 import { placeName, placeNamePair, type NamedPlace } from "@/i18n/place-name";
-import { searchTaluks, searchTopics } from "./place-search";
+import { holds, searchTaluks, searchTopics } from "./place-search";
+import { NamedTopics, TopicWhere, useTopicMatches } from "./topic-matches";
+import { INDIA_WORDS } from "./topic-words";
 import s from "@/components/home/finder.module.css";
 
 /** A place's name in the page language, then in its own script. */
@@ -94,7 +96,8 @@ export default function PlaceSwitcher({ current, focusSearch, onNavigate }: Plac
   const { datasets } = useFreshness(live && current.state ? current.state : "", live ? live.slug : "");
 
   const q = normaliseSearch(query);
-  const districts = searchDistricts(buildDistrictIndex((slug, name) => place.state(slug, name)), query, { live: 10, notLive: 20 });
+  const index = buildDistrictIndex((slug, name) => place.state(slug, name));
+  const districts = searchDistricts(index, query, { live: 10, notLive: 20 });
   const talukHits = searchTaluks(query);
   const stateHits = q
     ? INDIA_STATES.filter((x) => x.districts.some((d) => d.active) && [x.name, x.nameLocal, place.state(x.slug, x.name)].some((n) => normaliseSearch(n).startsWith(q)))
@@ -104,8 +107,9 @@ export default function PlaceSwitcher({ current, focusSearch, onNavigate }: Plac
   const hasData = (m: { slug: string }) => topicHasContent(m.slug, datasets);
   const topics = base ? [...topicHits.filter(hasData), ...topicHits.filter((m) => !hasData(m))].slice(0, 6) : [];
   // Elsewhere a topic needs a district first: the live ones, for the best two.
+  const { named } = useTopicMatches(query, index);
   const topicsToPlace = !base && q.length > 2 ? topicHits.filter((m) => m.slug !== "overview").slice(0, 2) : [];
-  const indiaHit = q.length > 1 && [t("indiaDashboard"), "india", "bharat", "भारत", "ಭಾರತ"].some((x) => normaliseSearch(x).includes(q));
+  const indiaHit = q.length > 1 && [t("indiaDashboard"), "india", ...INDIA_WORDS].some((x) => holds(x, q));
 
   const states = useMemo(
     () =>
@@ -117,7 +121,7 @@ export default function PlaceSwitcher({ current, focusSearch, onNavigate }: Plac
   const liveDistricts = states
     .flatMap((x) => x.districts.filter((d) => d.active).map((d) => ({ d, state: x })))
     .sort((a, b) => a.d.name.localeCompare(b.d.name));
-  const total = topics.length + topicsToPlace.length * liveDistricts.length + talukHits.length + stateHits.length + districts.live.length + districts.notLive.length + (indiaHit ? 1 : 0);
+  const total = topics.length + (named?.topics.length ?? 0) + topicsToPlace.length * liveDistricts.length + talukHits.length + stateHits.length + districts.live.length + districts.notLive.length + (indiaHit ? 1 : 0);
 
   const row = (key: string, href: string, label: ReactNode, opts: { meta?: string; here?: boolean; vote?: boolean } = {}) => (
     <li key={key}>
@@ -208,6 +212,7 @@ export default function PlaceSwitcher({ current, focusSearch, onNavigate }: Plac
                 {topics.map((m) => row(m.slug, topicHref(base, m.slug), mt.label(m.slug), { meta: hasData(m) ? mt.description(m.slug) : tt("missing") }))}
               </Group>
             )}
+            {named && <NamedTopics named={named} onNavigate={onNavigate} />}
             {stateHits.length > 0 && (
               <Group title={t("statesFound")}>
                 {stateHits.map((x) => row(x.slug, `/${locale}/${x.slug}`, place.state(x.slug, x.name)))}
@@ -225,13 +230,7 @@ export default function PlaceSwitcher({ current, focusSearch, onNavigate }: Plac
               </Group>
             )}
             <DistrictResultList live={[]} notLive={districts.notLive} onNavigate={onNavigate} />
-            {topicsToPlace.map((m) => (
-              <Group key={m.slug} two title={t("topicWhere", { topic: mt.label(m.slug) })}>
-                {liveDistricts.map(({ d, state }) =>
-                  row(`${state.slug}/${d.slug}`, topicHref(`/${locale}/${state.slug}/${d.slug}`, m.slug), <PlaceLabel place={d} />, { meta: place.state(state.slug, state.name) }),
-                )}
-              </Group>
-            ))}
+            {topicsToPlace.map((m) => <TopicWhere key={m.slug} topic={m} districts={index.filter((d) => d.active)} onNavigate={onNavigate} />)}
             {indiaHit && <ul className={s.list}>{india}</ul>}
             {total === 0 && (
               <>

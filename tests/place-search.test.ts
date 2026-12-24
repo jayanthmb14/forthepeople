@@ -5,7 +5,10 @@
  * Taluk search in the header's place switcher, and what an address names.
  */
 import { describe, expect, it } from "vitest";
-import { searchTaluks, searchTopics } from "@/components/layout/place-search";
+import { placeAndTopic, searchTaluks, searchTopics } from "@/components/layout/place-search";
+import { TOPIC_WORDS } from "@/components/layout/topic-words";
+import { buildDistrictIndex } from "@/components/home/district-search";
+import { SIDEBAR_MODULES } from "@/lib/constants/sidebar-modules";
 import { districtRoute } from "@/components/district/shell/path";
 
 describe("searchTaluks", () => {
@@ -40,6 +43,45 @@ describe("searchTopics", () => {
   it("finds nothing for an empty or unknown word", () => {
     expect(find(" ")).toEqual([]);
     expect(find("zzzz")).toEqual([]);
+  });
+});
+
+describe("the words people type", () => {
+  const find = (q: string) => searchTopics(q, SIDEBAR_MODULES, (m) => [[m.label], [m.description]]).map((m) => m.slug);
+  it("lead to the topic that answers them", () => {
+    const first: Record<string, string> = {
+      "ration card": "services", "birth certificate": "services", "राशन कार्ड": "services", collector: "leadership",
+      ragi: "crops", KRS: "water", tender: "tenders", admission: "schools", "ಆಸ್ಪತ್ರೆ": "health",
+    };
+    for (const [q, slug] of Object.entries(first)) {
+      const hits = find(q);
+      if (q === "admission") expect(find("school admission")[0]).toBe(slug);
+      else expect(hits[0], q).toBe(slug);
+    }
+    expect(find("ambulance")).toEqual(["citizen-corner"]);
+  });
+  it("match English words from their start: RTI is not in certificates", () => {
+    expect(find("rti")).toEqual(["file-rti", "rti"]);
+  });
+  it("are listed only for topics that exist", () => {
+    const slugs = SIDEBAR_MODULES.map((m) => m.slug);
+    expect(Object.keys(TOPIC_WORDS).filter((x) => !slugs.includes(x))).toEqual([]);
+  });
+});
+
+describe("placeAndTopic", () => {
+  const index = buildDistrictIndex((_slug, name) => name);
+  const read = (q: string) => {
+    const x = placeAndTopic(q, index);
+    return x && [x.district.slug, x.topic];
+  };
+  it("reads a live district and a topic from one line", () => {
+    expect(read("mandya crop price")).toEqual(["mandya", "crop price"]);
+    expect(read("schools in Bombay")).toEqual(["mumbai", "schools"]);
+  });
+  it("needs both", () => {
+    expect(read("mandya")).toBeNull();
+    expect(read("crop price")).toBeNull();
   });
 });
 

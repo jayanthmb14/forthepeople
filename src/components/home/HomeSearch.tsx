@@ -17,6 +17,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { PrimaryButton } from "@/components/district/ui";
 import { usePlaceText } from "@/i18n/client";
 import { buildDistrictIndex, earlyQuery, searchDistricts } from "./district-search";
+import { NamedTopics, TopicWhere, useTopicMatches } from "@/components/layout/topic-matches";
 import { DistrictResultList, districtHref, onListKeyDown } from "./DistrictFinder";
 import styles from "./home.module.css";
 
@@ -35,12 +36,17 @@ export default function HomeSearch() {
   const input = useRef<HTMLInputElement>(null);
 
   const index = buildDistrictIndex((slug, name) => place.state(slug, name));
+  const live = index.filter((d) => d.active);
   const typed = query.trim().length > 0;
   // Nothing typed yet: every live district, as quick picks.
   const results = typed
     ? searchDistricts(index, query, { live: 6, notLive: 6 })
-    : { live: index.filter((d) => d.active).map((district) => ({ district, score: 1 })), notLive: [] };
-  const count = results.live.length + results.notLive.length;
+    : { live: live.map((district) => ({ district, score: 1 })), notLive: [] };
+  // "mandya crop" or "ration card" is not a place, but we know the page.
+  const { named, topics } = useTopicMatches(query, index);
+  const places = results.live.length + results.notLive.length;
+  const topic = places === 0 && !named ? topics.find((m) => m.slug !== "overview") : undefined;
+  const count = places + (named?.topics.length ?? 0) + (topic ? live.length : 0);
   const showList = open;
 
   // On a slow phone people type before the scripts arrive, and React would
@@ -82,7 +88,10 @@ export default function HomeSearch() {
     const first = typed ? (results.live[0] ?? results.notLive[0]) : null;
     if (!first) {
       setOpen(true);
-      input.current?.focus();
+      // A page in the district they named opens; a topic alone does not say which district.
+      const link = named ? wrap.current?.querySelector<HTMLAnchorElement>("[data-results] a[href]") : null;
+      if (link) link.click();
+      else input.current?.focus();
       return;
     }
     setOpen(false);
@@ -128,7 +137,11 @@ export default function HomeSearch() {
           {count === 0 ? (
             <p className="ftp-body">{t("searchNoMatch")}</p>
           ) : (
-            <DistrictResultList live={results.live} notLive={results.notLive} onNavigate={() => setOpen(false)} />
+            <>
+              {named && <NamedTopics named={named} onNavigate={() => setOpen(false)} />}
+              {places > 0 && <DistrictResultList live={results.live} notLive={results.notLive} onNavigate={() => setOpen(false)} />}
+              {topic && <TopicWhere topic={topic} districts={live} onNavigate={() => setOpen(false)} />}
+            </>
           )}
         </div>
       )}
