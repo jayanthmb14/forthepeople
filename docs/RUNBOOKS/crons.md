@@ -1,35 +1,34 @@
-# Runbook: Vercel crons
+# Runbook: scheduled jobs
 
-Owner: Jayanth M B. Last verified: 2026-09-28 (against `vercel.json` at
-`f2d7d9c`).
+Owner: Jayanth M B. Last changed: 2026-12-24.
 
-Every scheduled job on ForThePeople.in is a Vercel Cron hitting a route
-under `src/app/api/cron/`. The schedule lives in `vercel.json` (`crons`
-array) and is the single source of truth — if it is not in `vercel.json`,
-it does not run. The old Railway node-cron container expired in April 2026;
-its scheduler (`src/scraper/scheduler.ts`), the 13 job modules only it ran
-and the `npm run scraper` script were deleted on 2026-09-28, so a redeploy
-from `main` cannot start it again. (Railway itself was still running an old
-copy on 27 Sep; the owner's steps to stop it are in `docs/OWNER-TODO.md` §2.)
+Every scheduled job is a route under `src/app/api/cron/`. `vercel.json`
+(`crons` array) is the single source of truth for the schedule, although
+nothing runs on Vercel any more: every 4 hours GitHub Actions
+(`.github/workflows/refresh.yml`) starts `scripts/run-jobs.mjs due`, which
+loads each route whose turn has come in plain Node and calls it. No web server
+is involved. Then the site is rebuilt and published (`STATIC-SITE.md`).
 
-## 1. The crons
+## 1. The jobs
 
-21 crons. Schedules are UTC, as Vercel reads them; IST = UTC + 5:30.
+22 jobs. Schedules are UTC; IST = UTC + 5:30. A job runs in the first update
+after its scheduled time, so nothing runs more often than every 4 hours.
 **Budget** = the route's own time budget (after it, no new district or item
-is started) / Vercel's `maxDuration` for the route.
+is started) / its `maxDuration`.
 
-Every run also writes its run state to Redis `ftp:cron:<name>` (section 4)
-and one `ScraperLog` row (via `cronStarted()` / `cronFinished()` in
-`src/lib/cron-auth.ts`). The "Writes" column lists only what else it writes.
+Every run writes one `ScraperLog` row (via `cronStarted()` / `cronFinished()`
+in `src/lib/cron-auth.ts`; section 4). The "Writes" column lists only what
+else it writes. Where it says Redis, read "Redis or, with
+`STATE_STORE=postgres`, the `AdminSetting` row `kv:<key>`" (`src/lib/pg-store.ts`).
 
 | Route | Schedule (UTC) | When in IST | Budget / max | What it does · what it writes |
 |---|---|---|---|---|
 | `/api/cron/scrape-news` | `10 */4 * * *` | every 4 h at :40 (01:40, 05:40, 09:40 …) | 240 s / 300 s | News per district from RSS. Districts fetched longest ago go first; each gets an equal share of the AI time (max 20 AI calls each, then keyword sorting only). Writes `NewsItem` rows, module rows or `NewsActionQueue` items from the news action engine, deletes duplicate stories, switches off non-official `LocalAlert` rows older than 14 days (never NDMA SACHET alerts — those expire by their CAP date in `scrape-alerts`), then translates new text (`ContentTranslation`) with the time left. |
-| `/api/cron/translate-content` | `20 */3 * * *` | every 3 h at :50 (02:50, 05:50 …) | 270 s / 300 s | Catch-up translation of live text into every switched-on language. Writes `ContentTranslation`. Does nothing (and says why) until the table exists and a provider key is set. |
+| `/api/cron/translate-content` | `20 */4 * * *` | every 4 h | 270 s / 300 s | Catch-up translation of live text into every switched-on language. Writes `ContentTranslation`. Does nothing (and says why) until the table exists and a provider key is set. |
 | `/api/cron/scrape-crops` | `30 3 * * *` | daily 09:00 | 250 s / 300 s | Mandi prices from AGMARKNET via data.gov.in. District order rotates daily; stops early if data.gov.in is down. Writes `CropPrice` + `UpdateLog`; `partial: true` when the budget ran out. |
-| `/api/cron/scrape-weather` | `*/30 * * * *` | every 30 min | 45 s / 60 s | One reading per district, 5 at a time: OpenWeather, Open-Meteo as the fallback. Writes `WeatherReading` + one `UpdateLog` summary row per run. |
-| `/api/cron/scrape-dams` | `0 */6 * * *` | 05:30, 11:30, 17:30, 23:30 | 100 s / 120 s | Reservoir levels from the Karnataka water portal (only districts with a live feed; the rest are listed as "not covered"). Writes `DamReading`. |
-| `/api/cron/scrape-alerts` | `*/30 * * * *` | every 30 min | 40 s / 60 s | Official disaster alerts from NDMA SACHET (CAP feed), matched by district name or alert area; expires alerts at their CAP expiry. Writes `LocalAlert`. |
+| `/api/cron/scrape-weather` | `0 */4 * * *` | every 4 h | 45 s / 60 s | One reading per district, 5 at a time: OpenWeather, Open-Meteo as the fallback. Writes `WeatherReading` + one `UpdateLog` summary row per run. |
+| `/api/cron/scrape-dams` | `0 */4 * * *` | every 4 h | 100 s / 120 s | Reservoir levels from the Karnataka water portal (only districts with a live feed; the rest are listed as "not covered"). Writes `DamReading`. |
+| `/api/cron/scrape-alerts` | `5 */4 * * *` | every 4 h | 240 s / 300 s | Official disaster alerts from NDMA SACHET, matched by district name or alert area; expires alerts at their CAP expiry. The feed is read as RSS or as the web page NDMA switched to in November 2026. A feed with nothing in 48 h is an error, and only a run that read every message counts as "checked". Writes `LocalAlert`. |
 | `/api/cron/generate-insights` | `0 0,12 * * *` | 05:30 and 17:30 | 230 s (insights), 255 s (infra) / 300 s | AI module insights that are missing or expired and whose data changed (oldest first; leaders regardless of data at 7 days old, daily during an election in the state — `src/lib/insight-refresh.ts`), then up to 10 infra analyses, then translation with the time left. Writes `AIModuleInsight`, infra analyses in Redis, `ContentTranslation`, `AIUsageLog`. |
 | `/api/cron/news-intelligence` | `0 */4 * * *` | every 4 h at :30 (01:30, 05:30 …) | 240 s / 300 s | AI reading of fresh news, one call per district, new news only. Writes `AIInsight` (low-confidence ones to `ReviewQueue`) and `AIUsageLog`. A run where every AI call failed is recorded as an error and emails the admin. |
 | `/api/cron/scrape-budget` | `0 6 * * 1` | Monday 11:30 | — / 300 s | Deliberate no-op: returns `skipped` until a data.gov.in budget resource id exists (section 7). |
@@ -43,8 +42,9 @@ and one `ScraperLog` row (via `cronStarted()` / `cronFinished()` in
 | `/api/cron/scrape-jjm` | `15 4 * * *` | daily 09:45 | 90 s / 120 s | Tap-water coverage from the public JJM dashboard (rural districts; urban ones are "not covered"). Two dashboard endpoints must agree. Writes one district-total `JJMStatus` row per district + `UpdateLog`. Lock `lock:cron:scrape-jjm`. |
 | `/api/cron/scrape-schools` | `40 4 * * 2` | Tuesday 10:10 | 150 s / 180 s | UDISE+ district school statistics (schools, teachers, students, facilities) after totals-add-up checks. Writes Redis `ftp:data:udise:<slug>` (no expiry) + `UpdateLog`. Lock `lock:cron:scrape-schools`. |
 | `/api/cron/scrape-mgnrega` | `50 4 * * *` | daily 10:20 | 250 s / 300 s | MGNREGA "At a glance" page per rural district (about 20 s each). Writes Redis `ftp:data:mgnrega:<slug>` (no expiry) + `UpdateLog`. Lock `lock:cron:scrape-mgnrega`. |
-| `/api/cron/scrape-tenders` | `15 */2 * * *` | every 2 h at :45 (01:45, 03:45 …) | 240 s / 300 s | Active tenders of followed district bodies on the Maharashtra, Tamil Nadu, West Bengal, Delhi and Uttar Pradesh e-procurement (GePNIC) portals, of followed units of central bodies on etenders.gov.in, eprocure.gov.in, defproc.gov.in and eprocurebel.co.in (a tender is kept only when its own page agrees on the district: PIN code), and of CSIR-CFTRI's and BRBNMPL's own notice pages (Mysuru). Each tender saved only from its own page. Writes `Tender`, `TenderAuthority`, one `TenderScraperRun` row per portal and one `UpdateLog` row per district with new tenders; Redis `ftp:tenders:notours:<host>` remembers tenders found to be in another district (14 days). Lock `lock:cron:scrape-tenders`. Dry run (reads, writes nothing): `node --no-warnings --import ./scripts/register-alias.mjs --experimental-transform-types scripts/tenders-dry-run.ts`. |
+| `/api/cron/scrape-tenders` | `15 */4 * * *` | every 4 h | 240 s / 300 s | Active tenders of followed district bodies on the Maharashtra, Tamil Nadu, West Bengal, Delhi and Uttar Pradesh e-procurement (GePNIC) portals, of followed units of central bodies on etenders.gov.in, eprocure.gov.in, defproc.gov.in and eprocurebel.co.in (a tender is kept only when its own page agrees on the district: PIN code), and of CSIR-CFTRI's and BRBNMPL's own notice pages (Mysuru). Each tender saved only from its own page. Writes `Tender`, `TenderAuthority`, one `TenderScraperRun` row per portal and one `UpdateLog` row per district with new tenders; Redis `ftp:tenders:notours:<host>` remembers tenders found to be in another district (14 days). Lock `lock:cron:scrape-tenders`. Dry run (reads, writes nothing): `node --no-warnings --import ./scripts/register-alias.mjs --experimental-transform-types scripts/tenders-dry-run.ts`. |
 | `/api/cron/scrape-fuel` | `0 7,14 * * *` | 12:30 and 19:30 | 50 s / 60 s | Petrol and diesel in Delhi, Mumbai, Chennai and Kolkata (₹ per litre at IOCL outlets) from PPAC: its home-page "as on" lines and the day's metro table (PDF). Delhi must also equal BPCL's Delhi price build-up (in effect on or before that day); anything that disagrees or cannot be read → nothing written, reasons in `ScraperLog.error`. 5 requests, ≥ 2.5 s apart per site. Writes Redis `ftp:data:fuel` (no expiry). Lock `lock:cron:scrape-fuel`. |
+| `/api/cron/reconcile-payments` | `25 */4 * * *` | every 4 h | 300 s | Compares supporters with Razorpay (last 35 days): adds paid donations the browser and webhook missed (hidden until the donor's wish is known), and follows each subscription's status and paid-until date. Any donation it could not save makes the run an error. Runs in its own workflow step, the only one with the payment key. `?dry=1` writes nothing. Writes `Supporter`. |
 
 Notes:
 
@@ -72,34 +72,24 @@ Notes:
 Every route calls `verifyCron(req)` from `src/lib/cron-auth.ts`. It accepts
 **either** header:
 
-- `Authorization: Bearer <CRON_SECRET>` — this is what Vercel Cron sends.
+- `Authorization: Bearer <CRON_SECRET>` — what `scripts/run-jobs.mjs` sends.
 - `x-cron-secret: <CRON_SECRET>` — convenient for manual triggers.
 
 It fails closed (401 for everything) when the env var `CRON_SECRET` is not
 set, and compares with `crypto.timingSafeEqual`.
 
-Env var name: `CRON_SECRET` (Vercel -> Settings -> Environment Variables,
-Production). Vercel reads the same variable to build the Bearer header, so
-changing it needs no code change — just a redeploy.
+`scripts/run-jobs.mjs` makes up a random `CRON_SECRET` for each run when none is
+set, so there is nothing to store or rotate. The routes are not on the public site.
 
-## 3. Trigger a cron by hand
+## 3. Run a job by hand
 
-Never paste the secret into a command, a file, a chat or a screenshot, and
-never `echo` it. Read it into the shell without showing it:
+On GitHub: Actions → "Refresh data and publish" → Run workflow, and type job names
+(for example `scrape-weather scrape-alerts`) or leave `due`. On a computer with the
+environment set: `node scripts/run-jobs.mjs scrape-weather`. It prints each job's
+outcome and exits 1 if one failed.
 
-```bash
-read -rs CRON_SECRET && export CRON_SECRET   # paste the value from Vercel env, press Enter
-
-# Vercel-style header (what the scheduler sends):
-curl -sS -H "Authorization: Bearer $CRON_SECRET" https://forthepeople.in/api/cron/scrape-weather | jq .
-
-unset CRON_SECRET   # when you are done
-```
-
-Every route answers GET. `generate-insights`, `generate-citizen-tips` and
-`translate-content` also answer POST (same handler). Expect a JSON body with
-counts; a 401 means the secret is wrong or unset; a 504 means the route hit
-`maxDuration`.
+The options below need the app running locally (`npm run dev`) and a request
+with the `CRON_SECRET` header; never paste a secret into a chat or a file.
 
 Useful options and what to expect:
 
@@ -127,22 +117,11 @@ After the first deploy of the v5.1 collectors:
 3. `verify-data?only=freshness` (after `npm run db:push` created `DataVerification`), then `/api/data/verification?district=mandya`.
 4. `scrape-jjm`, `scrape-schools`, `scrape-mgnrega`, `scrape-tenders` once each; check `/api/health`.
 
-## 4. Where run state lives (Redis)
+## 4. Where run state lives
 
-Each cron writes a hash `ftp:cron:<name>` (name = folder under `/api/cron`):
-
-| Field | Meaning |
-|---|---|
-| `startedAt` | ISO time the last run began |
-| `finishedAt` | ISO time the last run ended |
-| `status` | `running`, `ok` or `error` |
-| `count` | records touched in the last run |
-| `error` | last error message (empty on success) |
-| `durationMs` | last run duration |
-| `lastSuccessAt` | ISO time of the last **successful** run — this is what health uses |
-
-Records never expire. To inspect: Upstash console -> Data Browser ->
-`ftp:cron:*`, or `HGETALL ftp:cron:scrape-crops`.
+One `ScraperLog` row per run: start, end, `status` (`success`, `partial`,
+`skipped`, `error`), counts and the reason. `getCronRun()` reads the newest
+one. A run still open after 30 minutes is closed as "stopped before finishing".
 
 Data some crons keep in Redis instead of a table (no table holds these
 district totals yet):
@@ -161,7 +140,7 @@ district totals yet):
 `GET https://forthepeople.in/api/health` reads every cron in `vercel.json`,
 works out its interval from the schedule, and marks it:
 
-- `ok` — `lastSuccessAt` is within **2 × interval** (weather: 60 min, news: 8 h, tenders: 4 h, courts: 24 h, daily: 48 h, weekly: 14 d)
+- `ok` — `lastSuccessAt` is within **2 × interval** (4-hourly jobs: 8 h, courts: 24 h, daily: 48 h, weekly: 14 d)
 - `stale` — no success inside that window (a cron that keeps erroring becomes stale)
 - `unknown` — never recorded (right after the first deploy)
 
@@ -186,8 +165,7 @@ monitor (UptimeRobot / Better Stack) at that URL and `/en`.
 
 ## 7. Known limits and gotchas
 
-- Vercel Pro allows up to 300 s per cron (we use `maxDuration` per route).
-  Every cron keeps its own time budget and returns `partial: true` rather
+- A whole update may spend 30 minutes on jobs (`JOBS_BUDGET_MINUTES`). Every job keeps its own time budget and returns `partial: true` rather
   than being killed mid-write.
 - `scrape-budget` is a deliberate no-op: `STATE_BUDGET_RESOURCES` in
   `src/scraper/jobs/budget.ts` has no live dataset ids. It stays scheduled so

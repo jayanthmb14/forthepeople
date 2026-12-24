@@ -4,6 +4,21 @@ All notable changes to ForThePeople.in are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). One dated entry per push to `main`.
 This file replaces the scattered "current state" blocks in `CLAUDE.md`, `docs/LIVE-STATE.md` and the vault.
 
+## [Unreleased] — 2026-12-24 the site no longer needs a server (branch `host/cloudflare-static`)
+
+The site was down from 21 to 24 December: Render's free plan suspends a service after 5 GB of traffic a month.
+
+- **Hosting.** Every public page and its data are now files on Cloudflare (`scripts/static-site/`), with no traffic limit. A small Worker answers forms, votes, donations, redirects and missing pages. Runbook: `docs/RUNBOOKS/STATIC-SITE.md`.
+- **Data updates** run in GitHub Actions every 4 hours (`.github/workflows/refresh.yml`, `scripts/run-jobs.mjs`): collect, copy the public tables, build, check, publish. Schedules in `vercel.json` and the wording on the pages (en/hi/kn) now say 4 hours for weather, warnings, dams, tenders and market prices.
+- **No Redis.** `STATE_STORE=postgres` keeps snapshots, locks and sessions in `AdminSetting` rows (`src/lib/pg-store.ts`). Job history is read from `ScraperLog` only.
+- **Disaster warnings.** NDMA's feed changed from RSS to a web page in November and the job reported success with nothing read. Both shapes are read now. A stopped, empty or partly read feed no longer counts as checked, so a page cannot say "no active warnings" on the strength of it. The browser judges the age of the data itself, because a file can be older than its reader.
+- **Jobs tell the truth.** Crops, news, tenders, translation, insights and courts record error, partial or skipped, not success, when that is what happened.
+- **Donations.** New job `reconcile-payments` compares supporters with Razorpay and adds what the browser and webhook missed; monthly supporters' status and expiry follow Razorpay's. Orders are created over plain HTTPS.
+- **India relay** (`scripts/india-fetch/`, now in the repo) also reaches MGNREGA, UDISE+ and exam sites, from a closed list. Own secret: `INDIA_FETCH_SECRET`.
+- **Security.** Next.js 16.4.6 and other libraries with known holes updated. Wrong `x-admin-secret` headers now count towards the admin lock. Visitor addresses come from Cloudflare's own header.
+- **CI.** The client-namespace list no longer depends on the generated Prisma client, which kept `main` red.
+- Privacy page: Render and Upstash removed, GitHub added, Cloudflare described as host.
+
 ## [Unreleased] — 2026-11-04 cost cuts (branch `cost/cut-vercel-spend`)
 
 - Vercel spend tripled after the 28 Sep release (ISR writes + Fast Origin Transfer). Page ISR windows raised: district and state pages 5 min → 1 h, home / India / module / category pages 15 min → 1 h, India updates 5 → 30 min, /support 60 s → 1 day (prices unchanged at 15 min).

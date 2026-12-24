@@ -466,6 +466,7 @@ export function ThenNowPicture({
 const FREQ_KEY: Record<string, string> = {
   "Every 30 minutes": "every30min",
   "Every hour": "hourly",
+  "Every 4 hours": "every4h",
   "Every 6 hours": "every6h",
   Daily: "daily",
   "Daily (market days)": "dailyMarket",

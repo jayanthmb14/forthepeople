@@ -462,12 +462,12 @@ export function getModuleSources(moduleName: string, stateSlug: string, district
     // (and its cross-check) from Open-Meteo (src/scraper/jobs/weather.ts,
     // src/lib/weather/forecast.ts); nothing is read from IMD, so IMD is
     // not named as a source.
-    weather:           { sources: ["OpenWeatherMap", "Open-Meteo"], frequency: "Every hour", isLive: true },
+    weather:           { sources: ["OpenWeatherMap", "Open-Meteo"], frequency: "Every 4 hours", isLive: true },
     crops:             { sources: ["AGMARKNET (Agricultural Marketing Information Network)"], frequency: "Daily" },
     // Dam levels come only from the state water resources portal
     // (src/scraper/jobs/dams.ts: India-WRIS has no usable public API), so
     // India-WRIS is not named as a source (Sept 2026 audit).
-    water:             { sources: [config?.waterPortalName ?? "State Water Resources Department"], frequency: "Every 6 hours", isLive: true },
+    water:             { sources: [config?.waterPortalName ?? "State Water Resources Department"], frequency: "Every 4 hours", isLive: true },
     power:             { sources: [config?.discomFullName ?? "State Power Distribution Company"], frequency: "When the source publishes" },
     budget:            { sources: ["PFMS (Public Financial Management System)", "State Treasury / eGramSwaraj"], frequency: "When the source publishes" },
     // The police page lists stations typed in by hand from state police
