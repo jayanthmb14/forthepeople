@@ -6,7 +6,7 @@
 // Dam readings on the water page (src/components/land-water/dam-data.ts),
 // Sept 2026 audit: one name per dam, and no decimal the portal never gave.
 import { describe, expect, it } from "vitest";
-import { fillPct, sameDam, shownDamName } from "@/components/land-water/dam-data";
+import { damTrend, fillPct, flowState, sameDam, shownDamName, together } from "@/components/land-water/dam-data";
 
 describe("dam names", () => {
   it("shows KRS under one canonical name in every district", () => {
@@ -32,5 +32,24 @@ describe("fillPct", () => {
 
   it("keeps the portal's whole number when capacity is unknown", () => {
     expect(fillPct({ storage: 0, maxStorage: 0, storagePct: 40 })).toBe(40);
+  });
+});
+
+describe("the page's figures", () => {
+  it("adds water and capacity, not percentages", () => {
+    expect(Math.round(together([{ storage: 14.978, maxStorage: 49.452 }, { storage: 16.946, maxStorage: 37.103 }])!)).toBe(37);
+    expect(together([{ storage: 3, maxStorage: 0 }])).toBeNull();
+  });
+
+  it("reads the flow from inflow and outflow", () => {
+    expect(flowState({ inflow: 446, outflow: 647 })).toBe("emptying");
+    expect(flowState({ inflow: 5, outflow: 5 })).toBe("steady");
+  });
+
+  it("gives one point per day, oldest first, the day's last reading winning", () => {
+    const r = (damName: string, recordedAt: string, storagePct: number) => ({ damName, recordedAt, storagePct });
+    expect(
+      damTrend([r("KRS", "2026-12-21T06:00:00Z", 30), r("KRS", "2026-12-20T00:00:00Z", 32), r("KRS", "2026-12-21T00:00:00Z", 31), r("Hemavathi", "2026-12-21T00:00:00Z", 46), r("Other", "2026-12-21T00:00:00Z", 9)], ["Hemavathi", "KRS"]),
+    ).toEqual([{ day: "2026-12-20", d1: 32 }, { day: "2026-12-21", d0: 46, d1: 30 }]);
   });
 });

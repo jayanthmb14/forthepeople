@@ -42,3 +42,30 @@ export function sameDam(a: string, b: string): boolean {
 export function fillPct(d: Pick<DamReading, "storage" | "maxStorage" | "storagePct">): number {
   return Math.round(d.maxStorage > 0 && d.storage >= 0 ? (d.storage / d.maxStorage) * 100 : d.storagePct);
 }
+
+/** Filling / emptying / steady, from the latest inflow and outflow. */
+export function flowState(d: Pick<DamReading, "inflow" | "outflow">): "filling" | "emptying" | "steady" {
+  return d.inflow > d.outflow ? "filling" : d.inflow < d.outflow ? "emptying" : "steady";
+}
+
+/** How full the dams are together: all stored water ÷ all capacity, in per cent; null without a capacity. */
+export function together(dams: readonly Pick<DamReading, "storage" | "maxStorage">[]): number | null {
+  const known = dams.filter((d) => d.maxStorage > 0);
+  const capacity = known.reduce((s, d) => s + d.maxStorage, 0);
+  return capacity > 0 ? (known.reduce((s, d) => s + d.storage, 0) / capacity) * 100 : null;
+}
+
+/** One point per day with each dam's per cent full: { day, d0, d1 … } in the order of `names`, oldest first. */
+export type TrendPoint = { day: string } & { [dam: `d${number}`]: number };
+export function damTrend(readings: readonly Pick<DamReading, "damName" | "storagePct" | "recordedAt">[], names: readonly string[]): TrendPoint[] {
+  const days = new Map<string, TrendPoint>();
+  for (const r of [...readings].sort((a, b) => a.recordedAt.localeCompare(b.recordedAt))) {
+    const i = names.indexOf(r.damName);
+    if (i < 0) continue;
+    const day = r.recordedAt.slice(0, 10);
+    const point: TrendPoint = days.get(day) ?? { day };
+    point[`d${i}`] = r.storagePct; // the day's last reading wins
+    days.set(day, point);
+  }
+  return [...days.values()];
+}
