@@ -30,21 +30,23 @@ export type Hue =
  *   pop   pastel (second series, light fills)
  *   tint  very light background
  */
+// v6 "Organised" (Dec 2026): every hue is the one brand blue. The names stay so
+// that pages and hueClass() keep working; colour no longer tells topics apart.
 export const HUE_HEX: Record<Hue, { hue: string; deep: string; pop: string; tint: string }> = {
-  blue:   { hue: "#3B68D9", deep: "#1E40AF", pop: "#BFD3FB", tint: "#EEF4FF" },
-  sky:    { hue: "#2F77AE", deep: "#0B5A85", pop: "#B5DDF2", tint: "#EAF6FC" },
-  cyan:   { hue: "#237A8C", deep: "#155E6E", pop: "#AEE0E8", tint: "#E8F7F9" },
-  teal:   { hue: "#277A70", deep: "#115E55", pop: "#A9DDD3", tint: "#E7F6F3" },
-  green:  { hue: "#2F7D4C", deep: "#1B6437", pop: "#B5DEC2", tint: "#EAF6EE" },
-  lime:   { hue: "#56752A", deep: "#3F5A12", pop: "#CFE3A8", tint: "#F1F7E6" },
-  yellow: { hue: "#8A6A16", deep: "#6B4F08", pop: "#F3DE9A", tint: "#FDF8E4" },
-  amber:  { hue: "#A2621F", deep: "#7F430C", pop: "#F3D3A2", tint: "#FDF4E7" },
-  orange: { hue: "#B45530", deep: "#8F3712", pop: "#F5C6AA", tint: "#FDF0E9" },
-  rose:   { hue: "#BA3F63", deep: "#9B1D43", pop: "#F4BFCD", tint: "#FDEEF2" },
-  pink:   { hue: "#AE4679", deep: "#8C2257", pop: "#F1C0DA", tint: "#FCEFF6" },
-  violet: { hue: "#7152C9", deep: "#5328A8", pop: "#D3C4F6", tint: "#F4F0FD" },
-  indigo: { hue: "#5256C9", deep: "#3730A3", pop: "#C7C9F6", tint: "#EFF0FD" },
-  slate:  { hue: "#5A6A80", deep: "#334155", pop: "#C9D2DE", tint: "#F1F4F8" },
+  blue:   { hue: "#2563EB", deep: "#1E40AF", pop: "#BFD3FB", tint: "#EEF4FF" },
+  sky:    { hue: "#2563EB", deep: "#1E40AF", pop: "#BFD3FB", tint: "#EEF4FF" },
+  cyan:   { hue: "#2563EB", deep: "#1E40AF", pop: "#BFD3FB", tint: "#EEF4FF" },
+  teal:   { hue: "#2563EB", deep: "#1E40AF", pop: "#BFD3FB", tint: "#EEF4FF" },
+  green:  { hue: "#2563EB", deep: "#1E40AF", pop: "#BFD3FB", tint: "#EEF4FF" },
+  lime:   { hue: "#2563EB", deep: "#1E40AF", pop: "#BFD3FB", tint: "#EEF4FF" },
+  yellow: { hue: "#2563EB", deep: "#1E40AF", pop: "#BFD3FB", tint: "#EEF4FF" },
+  amber:  { hue: "#2563EB", deep: "#1E40AF", pop: "#BFD3FB", tint: "#EEF4FF" },
+  orange: { hue: "#2563EB", deep: "#1E40AF", pop: "#BFD3FB", tint: "#EEF4FF" },
+  rose:   { hue: "#2563EB", deep: "#1E40AF", pop: "#BFD3FB", tint: "#EEF4FF" },
+  pink:   { hue: "#2563EB", deep: "#1E40AF", pop: "#BFD3FB", tint: "#EEF4FF" },
+  violet: { hue: "#2563EB", deep: "#1E40AF", pop: "#BFD3FB", tint: "#EEF4FF" },
+  indigo: { hue: "#2563EB", deep: "#1E40AF", pop: "#BFD3FB", tint: "#EEF4FF" },
+  slate:  { hue: "#2563EB", deep: "#1E40AF", pop: "#BFD3FB", tint: "#EEF4FF" },
 };
 
 /** Module slug → hue. Anything not listed (overview, unknown) is brand blue. */

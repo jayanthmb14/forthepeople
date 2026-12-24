@@ -887,20 +887,21 @@ body {
      hue-tint  very light: chip and card backgrounds, table headers.
    Big areas use tint/pop, never a saturated gradient band.
    The same values live in src/lib/design/hues.ts (HUE_HEX) for SVG/canvas. */
-.ftp-hue-blue   { --hue: #3B68D9; --hue-deep: #1E40AF; --hue-pop: #BFD3FB; --hue-tint: #EEF4FF; }
-.ftp-hue-sky    { --hue: #2F77AE; --hue-deep: #0B5A85; --hue-pop: #B5DDF2; --hue-tint: #EAF6FC; }
-.ftp-hue-cyan   { --hue: #237A8C; --hue-deep: #155E6E; --hue-pop: #AEE0E8; --hue-tint: #E8F7F9; }
-.ftp-hue-teal   { --hue: #277A70; --hue-deep: #115E55; --hue-pop: #A9DDD3; --hue-tint: #E7F6F3; }
-.ftp-hue-green  { --hue: #2F7D4C; --hue-deep: #1B6437; --hue-pop: #B5DEC2; --hue-tint: #EAF6EE; }
-.ftp-hue-lime   { --hue: #56752A; --hue-deep: #3F5A12; --hue-pop: #CFE3A8; --hue-tint: #F1F7E6; }
-.ftp-hue-yellow { --hue: #8A6A16; --hue-deep: #6B4F08; --hue-pop: #F3DE9A; --hue-tint: #FDF8E4; }
-.ftp-hue-amber  { --hue: #A2621F; --hue-deep: #7F430C; --hue-pop: #F3D3A2; --hue-tint: #FDF4E7; }
-.ftp-hue-orange { --hue: #B45530; --hue-deep: #8F3712; --hue-pop: #F5C6AA; --hue-tint: #FDF0E9; }
-.ftp-hue-rose   { --hue: #BA3F63; --hue-deep: #9B1D43; --hue-pop: #F4BFCD; --hue-tint: #FDEEF2; }
-.ftp-hue-pink   { --hue: #AE4679; --hue-deep: #8C2257; --hue-pop: #F1C0DA; --hue-tint: #FCEFF6; }
-.ftp-hue-violet { --hue: #7152C9; --hue-deep: #5328A8; --hue-pop: #D3C4F6; --hue-tint: #F4F0FD; }
-.ftp-hue-indigo { --hue: #5256C9; --hue-deep: #3730A3; --hue-pop: #C7C9F6; --hue-tint: #EFF0FD; }
-.ftp-hue-slate  { --hue: #5A6A80; --hue-deep: #334155; --hue-pop: #C9D2DE; --hue-tint: #F1F4F8; }
+/* v6 "Organised": one accent for every topic. The classes stay so pages keep working. */
+.ftp-hue-blue,
+.ftp-hue-sky,
+.ftp-hue-cyan,
+.ftp-hue-teal,
+.ftp-hue-green,
+.ftp-hue-lime,
+.ftp-hue-yellow,
+.ftp-hue-amber,
+.ftp-hue-orange,
+.ftp-hue-rose,
+.ftp-hue-pink,
+.ftp-hue-violet,
+.ftp-hue-indigo,
+.ftp-hue-slate { --hue: #2563EB; --hue-deep: #1E40AF; --hue-pop: #BFD3FB; --hue-tint: #EEF4FF; }
 
 /* Page background: the soft blue-white, nothing else. (v4 painted saffron
    and green washes here; v5 keeps the page quiet.) */
@@ -1258,3 +1259,8 @@ header a[href]:not([class]):hover { color: var(--ftp-text) !important; text-deco
 @media (min-width: 640px) and (max-width: 1023px) {
   .ftp-stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* v6: a jump link never lands under the two sticky bars. */
+[data-section] { scroll-margin-top: 120px; }
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }

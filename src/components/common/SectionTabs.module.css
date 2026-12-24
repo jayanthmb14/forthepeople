@@ -1,0 +1,39 @@
+/* The one sticky bar under the header (docs/DESIGN-SYSTEM.md v6). */
+.bar {
+  position: sticky;
+  top: var(--ftp-header-h, 56px);
+  z-index: 40;
+  background: var(--ftp-surface);
+  border-bottom: 1px solid var(--ftp-border);
+}
+.list {
+  display: flex;
+  gap: 4px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 12px;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.list::-webkit-scrollbar { display: none; }
+.item { flex: 0 0 auto; }
+.link {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--ftp-text-2);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+.link:hover { color: var(--ftp-text); }
+.link:focus-visible { outline: 2px solid var(--ftp-brand); outline-offset: -4px; border-radius: 8px; }
+.link[aria-current] { color: var(--ftp-text); font-weight: 600; border-bottom-color: var(--ftp-brand); }
