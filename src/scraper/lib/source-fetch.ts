@@ -16,9 +16,13 @@
 //     (delay, 2 × delay, 4 × delay, …), never past its `deadlineMs`;
 //   • at most one request every `minGapMs` (default 2.5 s) per host,
 //     as CLAUDE.md asks ("one request every 2–3 s per source domain");
+//   • sources that need an Indian address go through the Mumbai relay
+//     when one is configured (india-fetch.ts);
 //   • never throws: the caller gets { ok:false, error } and writes
 //     nothing (CLAUDE.md: never fabricate when a source fails).
 // ═══════════════════════════════════════════════════════════
+
+import { fetchFromIndia, needsIndia } from "./india-fetch";
 
 export const COLLECTOR_UA = "ForThePeople.in civic data collector (+https://forthepeople.in)";
 
@@ -42,6 +46,11 @@ export interface SourceFetchOptions {
    * a redirect to its home page, which must not be read as the exam page).
    */
   redirect?: "follow" | "manual";
+  /**
+   * Send through the India relay when INDIA_FETCH_URL is set (direct
+   * otherwise). Defaults to true for the hosts listed in india-fetch.ts.
+   */
+  india?: boolean;
 }
 
 export interface SourceFetchResult {
@@ -89,7 +98,8 @@ function describeFetchError(err: unknown, timeoutMs: number): string {
 
 /** Fetch a URL politely. Never throws. */
 export async function fetchSource(url: string, opts: SourceFetchOptions = {}): Promise<SourceFetchResult> {
-  const { method = "GET", headers = {}, body, timeoutMs = 20_000, retries = 1, retryDelayMs = 2_000, minGapMs = 2_500, deadlineMs, redirect = "follow" } = opts;
+  const { method = "GET", headers = {}, body, timeoutMs = 20_000, retries = 1, retryDelayMs = 2_000, minGapMs = 2_500, deadlineMs, redirect = "follow", india = needsIndia(url) } = opts;
+  const send = india ? fetchFromIndia : fetch;
   const host = new URL(url).host;
   const started = Date.now();
   let lastError = "";
@@ -107,7 +117,7 @@ export async function fetchSource(url: string, opts: SourceFetchOptions = {}): P
     }
     await waitForHost(host, minGapMs);
     try {
-      const res = await fetch(url, {
+      const res = await send(url, {
         method,
         // Node's fetch sends "Accept-Language: *", which makes the GePNIC
         // (Java/Tapestry) portals answer 500; send what a browser sends.
@@ -121,6 +131,14 @@ export async function fetchSource(url: string, opts: SourceFetchOptions = {}): P
         redirect,
         signal: AbortSignal.timeout(timeoutMs),
       });
+      // The relay turned us away: a set-up fault, not the publisher blocking
+      // us, so no status that a caller could read as the latter.
+      const refused = res.headers.get("x-relay-refused");
+      if (refused) {
+        lastStatus = 0;
+        lastError = `India relay: ${refused}`;
+        break;
+      }
       const text = await res.text();
       lastStatus = res.status;
       const cookies = (res.headers.getSetCookie?.() ?? []).map((c) => c.split(";")[0]).filter(Boolean);
@@ -153,7 +171,8 @@ export async function fetchSourceBytes(
   url: string,
   opts: Omit<SourceFetchOptions, "method" | "body"> & { maxBytes?: number } = {},
 ): Promise<SourceBytesResult> {
-  const { headers = {}, timeoutMs = 30_000, retries = 1, retryDelayMs = 2_000, minGapMs = 2_500, deadlineMs, maxBytes = 8 * 1024 * 1024 } = opts;
+  const { headers = {}, timeoutMs = 30_000, retries = 1, retryDelayMs = 2_000, minGapMs = 2_500, deadlineMs, maxBytes = 8 * 1024 * 1024, india = needsIndia(url) } = opts;
+  const send = india ? fetchFromIndia : fetch;
   const host = new URL(url).host;
   const started = Date.now();
   let lastError = "";
@@ -171,11 +190,17 @@ export async function fetchSourceBytes(
     }
     await waitForHost(host, minGapMs);
     try {
-      const res = await fetch(url, {
+      const res = await send(url, {
         headers: { "User-Agent": COLLECTOR_UA, Accept: "application/pdf,*/*;q=0.8", "Accept-Language": "en-IN,en;q=0.9", ...headers },
         redirect: "follow",
         signal: AbortSignal.timeout(timeoutMs),
       });
+      const refused = res.headers.get("x-relay-refused");
+      if (refused) {
+        lastStatus = 0;
+        lastError = `India relay: ${refused}`;
+        break;
+      }
       lastStatus = res.status;
       const declared = Number(res.headers.get("content-length") ?? "0");
       if (declared > maxBytes) {

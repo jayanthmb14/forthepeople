@@ -92,6 +92,7 @@ import { pdfLines, pdfTextRuns } from "../lib/pdf-text";
 import { fetchSource, fetchSourceBytes, waitForHost } from "../lib/source-fetch";
 import { EXTRA_INTERMEDIATES } from "../lib/tls-intermediates";
 import { getWithExtraCa } from "../lib/https-with-ca";
+import { indiaRelayConfigured } from "../lib/india-fetch";
 
 // Names ForThePeople.in honestly; kept as it was.
 const BROWSER_UA =
@@ -147,6 +148,27 @@ interface Ctx {
   pdf(url: string): Promise<string[]>;
 }
 
+/**
+ * A host that omits an intermediate certificate (tls-intermediates.ts). Direct,
+ * we add the certificate; verification stays on. With the India relay set, ask
+ * it first, and go direct only if it fails: we cannot hand the relay a
+ * certificate, so it may not be able to check this server's chain.
+ */
+async function getIncompleteChain(
+  url: string,
+  extraCa: string[],
+  headers: Record<string, string>,
+  timeoutMs: number,
+  viaRelay: () => Promise<{ ok: boolean; status: number; text: string; error?: string }>,
+) {
+  const relayed = indiaRelayConfigured() ? await viaRelay() : null;
+  if (relayed?.ok) return relayed;
+  await waitForHost(new URL(url).host.toLowerCase(), 2_500);
+  const direct = await getWithExtraCa(url, extraCa, headers, timeoutMs);
+  // Both failed: the relay's answer says more than a time-out from abroad.
+  return direct.ok || !relayed ? direct : relayed;
+}
+
 function makeCtx(log: (m: string) => void, deadlineMs: number): Ctx {
   const robots = new Map<string, Promise<RobotsRules | null>>();
   const rulesFor = (url: string): Promise<RobotsRules | null> => {
@@ -154,9 +176,11 @@ function makeCtx(log: (m: string) => void, deadlineMs: number): Ctx {
     let p = robots.get(u.host);
     if (!p) {
       const extraCa = EXTRA_INTERMEDIATES[u.host.toLowerCase()];
+      const robotsUrl = `${u.origin}/robots.txt`;
+      const viaFetch = () => fetchSource(robotsUrl, { headers: { "User-Agent": BROWSER_UA }, timeoutMs: 8_000, retries: 0, deadlineMs });
       const get = extraCa
-        ? waitForHost(u.host.toLowerCase(), 2_500).then(() => getWithExtraCa(`${u.origin}/robots.txt`, extraCa, { "User-Agent": BROWSER_UA }, 8_000))
-        : fetchSource(`${u.origin}/robots.txt`, { headers: { "User-Agent": BROWSER_UA }, timeoutMs: 8_000, retries: 0, deadlineMs });
+        ? getIncompleteChain(robotsUrl, extraCa, { "User-Agent": BROWSER_UA }, 8_000, viaFetch)
+        : viaFetch();
       // A missing or unreadable robots.txt allows everything (RFC 9309).
       p = get.then((r) => (r.ok ? parseRobots(r.text) : null));
       robots.set(u.host, p);
@@ -178,9 +202,10 @@ function makeCtx(log: (m: string) => void, deadlineMs: number): Ctx {
       const extraCa = EXTRA_INTERMEDIATES[host];
       let res: { ok: boolean; status: number; text: string; error?: string };
       if (extraCa) {
-        // The server omits an intermediate certificate; verification stays on (tls-intermediates.ts).
-        await waitForHost(host, 2_500);
-        res = await getWithExtraCa(url, extraCa, { "User-Agent": BROWSER_UA, "Accept-Language": "en-IN,en;q=0.9", ...headers }, FETCH_TIMEOUT_MS);
+        const h = { "User-Agent": BROWSER_UA, "Accept-Language": "en-IN,en;q=0.9", ...headers };
+        res = await getIncompleteChain(url, extraCa, h, FETCH_TIMEOUT_MS, () =>
+          fetchSource(url, { headers: h, redirect, timeoutMs: FETCH_TIMEOUT_MS, retries: 0, deadlineMs }),
+        );
       } else {
         res = await fetchSource(url, { headers: { "User-Agent": BROWSER_UA, ...headers }, redirect, timeoutMs: FETCH_TIMEOUT_MS, retries: 0, deadlineMs });
       }
