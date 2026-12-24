@@ -23,10 +23,13 @@ import type { LeaderNewsPayload } from "@/app/api/data/leader-news/route";
 import { PartyName } from "./LeaderDirectory";
 import { LeaderPhoto, leaderProvenance, roleDescription, roleText, seatText, tierMeta } from "./leader-shared";
 import { ladderTier } from "@/lib/civic/leader-level";
+import { isMpRole } from "@/lib/leader-roles";
 import { apiQuery, apiUrl } from "@/lib/api-client";
 
 /** Affidavits of every candidate who stood for election (ECI). */
 const AFFIDAVIT_URL = "https://affidavit.eci.gov.in/";
+/** Attendance, questions, debates and bills of every MP (PRS Legislative Research). */
+const MP_TRACK_URL = "https://prsindia.org/mptrack";
 
 export function LeaderSheet({
   leader,
@@ -73,11 +76,12 @@ export function LeaderSheet({
       subtitle={<span lang={role.lang}>{role.text}</span>}
       media={l.photoUrl ? <LeaderPhoto photoUrl={l.photoUrl} /> : undefined}
       footer={
-        tel || email || l.tier === 4 ? (
+        tel || email || l.tier === 4 || isMpRole(l.role) ? (
           <>
             {tel && <PrimaryButton icon={Phone} href={tel}>{t("sheet.call")}</PrimaryButton>}
             {email && <ToolbarButton icon={Mail} href={`mailto:${email}`}>{t("sheet.email")}</ToolbarButton>}
             {l.tier === 4 && <ToolbarButton icon={ExternalLink} href={AFFIDAVIT_URL} external>{t("sheet.affidavit")}</ToolbarButton>}
+            {isMpRole(l.role) && <ToolbarButton icon={ExternalLink} href={MP_TRACK_URL} external>{t("sheet.parliament")}</ToolbarButton>}
           </>
         ) : undefined
       }

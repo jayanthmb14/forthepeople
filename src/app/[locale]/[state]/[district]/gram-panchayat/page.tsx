@@ -32,7 +32,7 @@ import { PageActions } from "@/components/district/page-kit";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import { namePair, useDistrictName } from "@/components/land-water/visuals";
-import { EGRAMSWARAJ, NREGA, PanchayatSheet, type PanchayatRow } from "@/components/land-water/PanchayatSheet";
+import { EGRAMSWARAJ, MERI_PANCHAYAT, NREGA, PanchayatSheet, type PanchayatRow } from "@/components/land-water/PanchayatSheet";
 import MgnregaSnapshot, { useMgnregaAnswer, type MgnregaData } from "@/components/land-water/MgnregaSnapshot";
 import { Row, Rows } from "@/components/services-2/rows";
 import { getStateConfig } from "@/lib/constants/state-config";
@@ -190,6 +190,7 @@ function GramPanchayatInner({ params }: { params: Promise<{ locale: string; stat
       {ready && !isUrban && (
         <Section title={t("ownTitle")}>
           <Rows label={t("ownTitle")}>
+            <Row title="Meri Panchayat" titleLang="en" sub={t("ownMeri")} href={MERI_PANCHAYAT} />
             <Row title="eGramSwaraj" titleLang="en" sub={t("ownEgs")} href={EGRAMSWARAJ} />
             <Row title="nrega.dord.gov.in" titleLang="en" sub={t("ownNrega")} href={NREGA} />
           </Rows>

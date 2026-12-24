@@ -56,6 +56,7 @@
   },
   "fundsUsed": "{spent} used of {given}",
   "ownTitle": "Look up your own village council",
+  "ownMeri": "Your village: its budget, money received and paid, works and members",
   "ownEgs": "What each panchayat plans and spends",
   "ownNrega": "MGNREGA works, job cards and wages, village by village"
 }

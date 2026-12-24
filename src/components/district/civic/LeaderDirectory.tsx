@@ -25,12 +25,11 @@ import {
   isCollectorRole,
   isHeadquartersMla,
   isInChargeMinisterRole,
+  isMpRole,
   isPoliceCommissionerRole,
   isSPRole,
 } from "@/lib/leader-roles";
 import { isPlaceholderName, roleText, seatText } from "./leader-shared";
-
-const isMP = (l: Leader) => /\bmp\b|member of parliament/i.test(l.role);
 
 /** The key people, in the order citizens look for them. */
 export function pickKeyPeople(people: Person<Leader>[], district: string): Leader[] {
@@ -39,7 +38,7 @@ export function pickKeyPeople(people: Person<Leader>[], district: string): Leade
     ...people.filter((l) => isSPRole(l.role)),
     ...people.filter((l) => isPoliceCommissionerRole(l.role)),
     ...people.filter((l) => isInChargeMinisterRole(l.role) || isInChargeMinisterRole(l.also?.role ?? "")),
-    ...people.filter(isMP),
+    ...people.filter((l) => isMpRole(l.role)),
     ...people.filter((l) => isHeadquartersMla(l, district)),
   ];
   return picks.filter((l, i) => picks.findIndex((x) => x.id === l.id) === i && !isPlaceholderName(l.name));

@@ -21,6 +21,7 @@ import { namePair } from "./visuals";
 
 export const EGRAMSWARAJ = "https://egramswaraj.gov.in";
 export const NREGA = "https://nrega.dord.gov.in";
+export const MERI_PANCHAYAT = "https://meripanchayat.gov.in/";
 
 /** The API row carries a few more columns than the shared type lists. */
 export type PanchayatRow = GramPanchayat & { talukId?: string | null; source?: string | null; updatedAt?: string | null };

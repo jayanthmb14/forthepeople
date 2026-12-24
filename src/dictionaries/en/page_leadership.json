@@ -54,6 +54,7 @@
     "call": "Call",
     "email": "Email",
     "affidavit": "Election affidavit",
+    "parliament": "Work in Parliament (PRS)",
     "affidavitHint": "The election affidavit (on the Election Commission's website) shows the assets, education and court cases this person declared when they stood for election.",
     "newsTitle": "In the news",
     "newsLead": "Up to 5 news stories from the last 6 months that name {name}.",

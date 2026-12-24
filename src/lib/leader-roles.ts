@@ -59,3 +59,8 @@ export function isHeadquartersMla(l: { role: string; constituency?: string | nul
 export function isInChargeMinisterRole(role: string): boolean {
   return /^minister in charge of\b|^district in-charge minister\b/i.test(role.trim());
 }
+
+/** A member of Parliament: "Member of Parliament (Lok Sabha)", "Union Minister …; MP, Mandya". */
+export function isMpRole(role: string): boolean {
+  return /\bmp\b|member of parliament/i.test(role);
+}
