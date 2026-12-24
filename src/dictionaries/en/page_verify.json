@@ -15,7 +15,7 @@
   },
   "status": {
     "current": "On time",
-    "late": "Late by {n, plural, one {# day} other {# days}}",
+    "late": "Late by {n, plural, =0 {less than a day} one {# day} other {# days}}",
     "unknown": "Date not published",
     "not_collected": "Not collected here",
     "reference": "Reference"

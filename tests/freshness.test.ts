@@ -34,6 +34,10 @@ describe("judgeDataset", () => {
     expect(j.lateByDays).toBe(159);
   });
 
+  it("does not call a reading a day late when it is only hours late", () => {
+    expect(judgeDataset({ rows: 5, dataDate: hoursAgo(11), rule: weather, now: NOW })).toMatchObject({ status: "late", lateByDays: 0 });
+  });
+
   it("is not collected when there are no rows, whatever the date", () => {
     expect(judgeDataset({ rows: 0, dataDate: hoursAgo(1), rule: weather, now: NOW }).status).toBe("not_collected");
   });

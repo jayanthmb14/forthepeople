@@ -1,28 +1,24 @@
 {
   "verify": {
-    "chip": {
-      "verified": "Double-checked",
-      "single-source": "One source only",
-      "disagreement": "Sources disagree",
-      "unchecked": "Not double-checked yet"
-    },
     "text": {
       "verified": "{n, plural, one {# source agrees} other {# sources agree}} on this data.",
       "verifiedGeneric": "We compared this with a second source and they agree.",
-      "single-source": "Only one source publishes this, so there is nothing to compare it with yet.",
+      "single-source": "We have not been able to compare this with a second, independent source yet.",
+      "partly": "A second source confirms part of this. The rest differs or could not be compared.",
       "disagreement": "Our sources do not agree on this data. Please check the official source before you use it.",
       "unchecked": "We have not compared this with a second source yet."
     },
     "agrees": "{source} agrees",
     "disagrees": "{source} does not agree",
+    "partly": "{source} differs on part of it",
     "noData": "{source}: no data to compare with yet",
     "sameSource": "{source}: the same data read again, so not an independent check",
-    "shownOnly": "{source}: the source of the figures on this page",
+    "shownOnly": "{source}: where our stored figures come from",
     "checkedOn": "checked {date}",
     "summaryTitle": "Compared with a second source:",
     "summary": {
       "verified": "{n} double-checked",
-      "single-source": "{n} with one source only",
+      "single-source": "{n} not fully confirmed by a second source",
       "disagreement": "{n} where sources disagree",
       "unchecked": "{n} not checked yet"
     }

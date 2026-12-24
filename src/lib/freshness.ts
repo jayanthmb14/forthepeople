@@ -61,7 +61,7 @@ export interface DatasetFreshness {
   status: DatasetStatus;
   ageDays: number | null;
   ageHours: number | null;
-  /** Days past the expected maximum age (late only). */
+  /** Whole days past the expected maximum age (late only); 0 = late by less than a day. */
   lateByDays: number | null;
 }
 
@@ -215,7 +215,7 @@ export function judgeDataset({
   if (rule.maxAgeHours === null) return { status: "reference", ageDays, ageHours, lateByDays: null };
   if (ageHours === null) return { status: "unknown", ageDays: null, ageHours: null, lateByDays: null };
   if (ageHours > rule.maxAgeHours) {
-    return { status: "late", ageDays, ageHours, lateByDays: Math.max(1, Math.floor((ageHours - rule.maxAgeHours) / 24)) };
+    return { status: "late", ageDays, ageHours, lateByDays: Math.floor((ageHours - rule.maxAgeHours) / 24) };
   }
   return { status: "current", ageDays, ageHours, lateByDays: null };
 }

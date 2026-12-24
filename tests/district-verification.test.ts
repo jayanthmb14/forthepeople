@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import {
   checkKind,
+  comparisonText,
   normaliseVerification,
   summariseVerification,
   verificationFor,
@@ -115,5 +116,24 @@ describe("verificationFor / summariseVerification", () => {
       disagreement: 1,
       unchecked: 0,
     });
+  });
+});
+
+describe("comparisonText", () => {
+  const leaders = (checks: unknown[]) => normaliseVerification([{ dataset: "leaders", status: "single-source", checks }])!.leaders;
+
+  it("does not claim there is one source when a second one was compared", () => {
+    // Mandya, Dec 2026: Wikidata agrees on all, Wikipedia differs on one of five.
+    const v = leaders([
+      { source: "Wikipedia", role: "check", agreed: false, independent: true },
+      { source: "Wikidata", role: "check", agreed: true, independent: true },
+    ]);
+    expect(comparisonText(v)).toBe("partly");
+    expect(v.checks.map((c) => checkKind(c, v.status))).toEqual(["partly", "agrees"]);
+  });
+
+  it("keeps the plain status when nothing independent was compared", () => {
+    expect(comparisonText(leaders([{ source: "WRD", role: "shown", agreed: true, independent: true }, { source: "WRD (read again)", role: "check", agreed: true, independent: false }]))).toBe("single-source");
+    expect(comparisonText(leaders([{ source: "A", role: "check", agreed: null, independent: true }]))).toBe("single-source");
   });
 });
