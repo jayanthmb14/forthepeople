@@ -53,6 +53,7 @@ export const PAGE_NAMESPACES: readonly string[] = [
   "page_rti",
   "page_schemes",
   "page_schools",
+  "page_service-names",
   "page_services",
   "page_shell",
   "page_site",

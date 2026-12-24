@@ -24,6 +24,7 @@
 "use client";
 
 import { use, useState } from "react";
+import { useServiceName } from "@/hooks/useServiceName";
 import { useTranslations } from "next-intl";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import NoDataCard from "@/components/common/NoDataCard";
@@ -168,6 +169,7 @@ function OfficesPageInner({ params }: { params: Promise<{ locale: string; state:
   const f = useFormat();
   const mt = useModuleText();
   const localName = usePlaceName();
+  const serviceName = useServiceName();
   const districtName = useDistrictName(state, district);
   const askedFor = useUrlQuery().get("q") ?? "";
   const { data, isLoading, error } = useOffices(district, state);
@@ -381,11 +383,14 @@ function OfficesPageInner({ params }: { params: Promise<{ locale: string; state:
             {openGuides.length > 0 && (
               <SheetBlock title={t("sheet.guides")}>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  {openGuides.slice(0, 6).map((g) => (
-                    <ActionLink key={g.id} href={`${base}/services?open=${encodeURIComponent(g.id)}`}>
-                      <span lang={dataLang(g.serviceName, locale)}>{g.serviceName}</span>
-                    </ActionLink>
-                  ))}
+                  {openGuides.slice(0, 6).map((g) => {
+                    const name = localName(g.serviceName, serviceName(g.serviceName, g.serviceNameLocal));
+                    return (
+                      <ActionLink key={g.id} href={`${base}/services?open=${encodeURIComponent(g.id)}`}>
+                        <span lang={name.lang ?? dataLang(name.text, locale)}>{name.text}</span>
+                      </ActionLink>
+                    );
+                  })}
                 </div>
               </SheetBlock>
             )}

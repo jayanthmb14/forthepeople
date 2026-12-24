@@ -39,6 +39,7 @@ import {
   hostOf,
   searchRows,
 } from "@/components/services-2/kit";
+import { useServiceName } from "@/hooks/useServiceName";
 import { useUrlQuery } from "@/hooks/useUrlQuery";
 import { plainFact } from "@/lib/service-facts";
 
@@ -58,6 +59,7 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
   const t = useTranslations("page_services");
   const mt = useModuleText();
   const localName = usePlaceName();
+  const serviceName = useServiceName();
   const districtName = useDistrictName(state, district);
   const pathname = usePathname();
   const asked = useUrlQuery().get("open");
@@ -71,7 +73,7 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
   // not the day the fees and steps were checked (Sept 2026 audit).
   const guides: Guide[] = ((data?.data ?? []) as Guide[]).filter((s) => s.active);
   const online = guides.filter((s) => extUrl(s.onlineUrl)).length;
-  const found = searchRows(guides, search, (s) => [s.serviceName, s.serviceNameLocal, s.category, s.office, s.officeLocal]);
+  const found = searchRows(guides, search, (s) => [s.serviceName, s.serviceNameLocal, serviceName(s.serviceName, s.serviceNameLocal), s.category, s.office, s.officeLocal]);
   const list = useShowAll(found, SEARCH_FROM);
 
   const open = guides.find((g) => g.id === openId) ?? null;
@@ -82,7 +84,7 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
   };
   const openUrl = open ? extUrl(open.onlineUrl) : null;
   // The sheet's title is the name in the page language, the other name under it.
-  const openName = open ? localName(open.serviceName, open.serviceNameLocal) : null;
+  const openName = open ? localName(open.serviceName, serviceName(open.serviceName, open.serviceNameLocal)) : null;
   const otherName = open && openName ? (openName.text === open.serviceName ? open.serviceNameLocal : open.serviceName) : null;
   /** A time or fee: the plain ones in the page language, the rest as stored. */
   const fact = (text: string | null | undefined): { text: string | null; lang?: string } => {
@@ -118,7 +120,7 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
           ) : (
             <Rows label={t("list.title")}>
               {list.rows.map((s) => {
-                const name = localName(s.serviceName, s.serviceNameLocal);
+                const name = localName(s.serviceName, serviceName(s.serviceName, s.serviceNameLocal));
                 const office = localName(s.office, s.officeLocal);
                 const facts = [s.timeline, s.fees && s.fees.length <= SHORT_FEE ? s.fees : null].map(fact).filter((x) => x.text);
                 return (
