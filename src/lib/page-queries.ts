@@ -175,7 +175,7 @@ const TOPICS: Record<string, TopicData> = {
   elections: { modules: ["elections"], insight: "elections", news: "elections", more: (p) => [electionEventsUrl(p.state)] },
   exams: { modules: ["exams", "exam-news"], news: "exams" },
   "famous-personalities": { modules: ["famous-personalities"], insight: "famous-personalities", news: "famous-personalities" },
-  farm: { modules: ["soil"], insight: "farm", news: "farm" },
+  farm: { modules: ["soil"], news: "farm" },
   "file-rti": { modules: ["rti"] },
   finance: { modules: ["budget", "revenue"], insight: "budget", news: "budget" },
   "gram-panchayat": { modules: ["panchayats", "overview"], insight: "gram-panchayat" },
