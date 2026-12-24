@@ -1416,7 +1416,7 @@ export const INDIA_STATES: State[] = [
   {
     slug: "dadra-nagar-haveli", name: "Dadra & Nagar Haveli and Daman & Diu", nameLocal: "Dadra & Nagar Haveli and Daman & Diu",
     active: false, capital: "Daman", type: "ut",
-    districts: [lockedDistrict("daman", "Daman", "दमन", "ದಮನ್"), lockedDistrict("dadra", "Dadra & NH", "दादरा और नगर हवेली", "ದಾದ್ರಾ ಮತ್ತು ನಗರ್ ಹವೇಲಿ")],
+    districts: [lockedDistrict("daman", "Daman", "दमण", "ದಮನ್"), lockedDistrict("dadra", "Dadra & NH", "दादरा और नगर हवेली", "ದಾದ್ರಾ ಮತ್ತು ನಗರ್ ಹವೇಲಿ")],
   },
 ];
 
