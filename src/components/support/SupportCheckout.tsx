@@ -79,7 +79,8 @@ export interface TierConfig {
   requiresState?: boolean;
 }
 
-type Step = "form" | "processing" | "success" | "error";
+/** "unopened": Razorpay never opened, so nothing can have been paid. */
+type Step = "form" | "processing" | "success" | "error" | "unopened";
 
 const RAZORPAY_SRC = "https://checkout.razorpay.com/v1/checkout.js";
 const MESSAGE_MAX = 280;
@@ -101,7 +102,11 @@ function loadRazorpayScript(): Promise<boolean> {
     script.src = RAZORPAY_SRC;
     script.async = true;
     script.onload = () => resolve(true);
-    script.onerror = () => resolve(false);
+    script.onerror = () => {
+      // Taken away, so that the next try loads it again.
+      script.remove();
+      resolve(false);
+    };
     document.body.appendChild(script);
   });
 }
@@ -177,7 +182,7 @@ export default function SupportCheckout({ tier }: Props) {
   const [amountStr, setAmountStr] = useState(String(tier.defaultAmount));
   const [open, setOpen] = useState(autoOpen);
   const [step, setStep] = useState<Step>("form");
-  const [scriptReady, setScriptReady] = useState(false);
+  const [script, setScript] = useState<"loading" | "ready" | "failed">("loading");
   const [fields, setFields] = useState<CheckoutFields>(() => ({
     name: "",
     email: "",
@@ -209,8 +214,9 @@ export default function SupportCheckout({ tier }: Props) {
     if (step === "success") markSupporterPaid();
   }, [step]);
 
+  const loadScript = () => loadRazorpayScript().then((ok) => setScript(ok ? "ready" : "failed"));
   useEffect(() => {
-    loadRazorpayScript().then(setScriptReady);
+    loadScript();
   }, []);
 
   const selectedState = fields.state;
@@ -299,8 +305,16 @@ export default function SupportCheckout({ tier }: Props) {
   }
 
   function openCheckout() {
-    setStep("form");
+    showForm();
     setOpen(true);
+  }
+
+  function showForm() {
+    setStep("form");
+    if (script === "failed") {
+      setScript("loading");
+      loadScript();
+    }
   }
 
   const closeSheet = useCallback(() => {
@@ -486,8 +500,9 @@ export default function SupportCheckout({ tier }: Props) {
         setStep("form");
       }
     } catch {
+      // Everything up to the moment Razorpay opens.
       done();
-      setStep("error");
+      setStep("unopened");
     }
   }
 
@@ -501,8 +516,9 @@ export default function SupportCheckout({ tier }: Props) {
       window.setTimeout(() => document.getElementById(fieldId(first))?.focus(), 0);
       return;
     }
-    if (!scriptReady) return;
-    handlePay();
+    if (script === "loading") return;
+    if (script === "failed") setStep("unopened");
+    else handlePay();
   }
 
   const buttonText = tier.isMonthly ? t("co_subscribeMo", { amount: inr(tier.defaultAmount) }) : t("co_contribute", { amount: inr(tier.defaultAmount) });
@@ -647,19 +663,19 @@ export default function SupportCheckout({ tier }: Props) {
         </button>
       </div>
     );
-  } else if (step === "error") {
+  } else if (step === "error" || step === "unopened") {
     body = (
       <div role="alert" className={css.result}>
         <XCircle size={40} aria-hidden className={css.failIcon} />
-        <p className={css.resultTitle}>{t("co_failed")}</p>
+        <p className={css.resultTitle}>{t(step === "error" ? "co_failed" : "co_unopened")}</p>
         <p className={css.resultBody}>
-          {t.rich("co_failedHelp", { link: (c) => <a href="mailto:support@forthepeople.in">{c}</a> })}
+          {t.rich(step === "error" ? "co_failedHelp" : "co_unopenedHelp", { link: (c) => <a href="mailto:support@forthepeople.in">{c}</a> })}
         </p>
       </div>
     );
     footer = (
       <div className={css.foot}>
-        <button type="button" onClick={() => setStep("form")} className={css.mainBtn}>
+        <button type="button" onClick={showForm} className={css.mainBtn}>
           {t("co_tryAgain")}
         </button>
       </div>
@@ -936,11 +952,11 @@ export default function SupportCheckout({ tier }: Props) {
     );
     footer = (
       <div className={css.foot}>
-        <button type="submit" form={fieldId("form")} disabled={isLoading || !scriptReady} className={css.mainBtn}>
+        <button type="submit" form={fieldId("form")} disabled={isLoading || script === "loading"} className={css.mainBtn}>
           <Lock size={16} aria-hidden />
           {isLoading
             ? t("co_opening")
-            : !scriptReady
+            : script === "loading"
               ? t("co_loadingPay")
               : tier.isMonthly
                 ? t("co_continueMonthly", { amount: inr(amount) })

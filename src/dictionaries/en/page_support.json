@@ -66,6 +66,8 @@
   "co_subscribeMo": "Subscribe {amount}/mo",
   "co_contribute": "Contribute {amount}",
   "co_failed": "Payment failed or was cancelled.",
+  "co_unopened": "The payment page did not open.",
+  "co_unopenedHelp": "Nothing was paid. Try again in a few minutes. If it still does not open, write to <link>support@forthepeople.in</link>.",
   "co_tryAgain": "Try again",
   "co_decrease": "Decrease amount by {amount}",
   "co_increase": "Increase amount by {amount}",

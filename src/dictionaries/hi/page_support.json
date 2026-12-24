@@ -66,6 +66,8 @@
   "co_subscribeMo": "हर महीने {amount} दें",
   "co_contribute": "{amount} दें",
   "co_failed": "भुगतान नहीं हो सका या रद्द कर दिया गया।",
+  "co_unopened": "भुगतान का पेज नहीं खुला।",
+  "co_unopenedHelp": "कोई पैसा नहीं कटा। कुछ मिनट बाद फिर से कोशिश करें। फिर भी न खुले तो <link>support@forthepeople.in</link> पर लिखें।",
   "co_tryAgain": "फिर से कोशिश करें",
   "co_decrease": "राशि {amount} घटाएँ",
   "co_increase": "राशि {amount} बढ़ाएँ",

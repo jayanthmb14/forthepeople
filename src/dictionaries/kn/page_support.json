@@ -66,6 +66,8 @@
   "co_subscribeMo": "ತಿಂಗಳಿಗೆ {amount} ನೀಡಿ",
   "co_contribute": "{amount} ಕೊಡುಗೆ ನೀಡಿ",
   "co_failed": "ಪಾವತಿ ವಿಫಲವಾಯಿತು ಅಥವಾ ರದ್ದಾಯಿತು.",
+  "co_unopened": "ಪಾವತಿ ಪುಟ ತೆರೆಯಲಿಲ್ಲ.",
+  "co_unopenedHelp": "ಯಾವುದೇ ಹಣ ಪಾವತಿಯಾಗಿಲ್ಲ. ಕೆಲವು ನಿಮಿಷಗಳ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. ಆಗಲೂ ತೆರೆಯದಿದ್ದರೆ <link>support@forthepeople.in</link> ಗೆ ಬರೆಯಿರಿ.",
   "co_tryAgain": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
   "co_decrease": "ಮೊತ್ತವನ್ನು {amount} ಕಡಿಮೆ ಮಾಡಿ",
   "co_increase": "ಮೊತ್ತವನ್ನು {amount} ಹೆಚ್ಚಿಸಿ",
