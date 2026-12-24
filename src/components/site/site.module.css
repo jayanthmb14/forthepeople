@@ -24,3 +24,7 @@
 .hint { margin: 0; font-size: var(--ftp-fs-14); line-height: 21px; font-weight: 400; color: var(--ftp-text-2); }
 .error { margin: 0; font-size: var(--ftp-fs-14); line-height: 21px; color: var(--ftp-danger); }
 .form textarea { min-height: 132px; padding: 10px 12px; line-height: 24px; resize: vertical; }
+
+/* A search box and a menu above a list. */
+.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; max-width: 640px; margin-bottom: 12px; }
+.filters > label { margin: 0 !important; max-width: none !important; }
