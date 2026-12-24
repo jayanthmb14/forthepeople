@@ -96,7 +96,7 @@ function UpdateLogInner({ params }: { params: Promise<{ locale: string; state: s
     t(action === "create" && moduleName && OWN_WORDS.has(moduleName) ? `line.${moduleName}` : `line.${ACTIONS.has(action) ? action : "update"}`, { n });
   const how = (source: string) => (BY[source] ? t(`how.${BY[source]}`) : source);
   const records = (r: ChangeRow) => (r.recordCount && r.recordCount > 0 ? r.recordCount : 1);
-  const hhmm = (ts: string) => f.time(ts, { hour: "2-digit", minute: "2-digit", hour12: false });
+  const hhmm = (ts: string) => f.time(ts, { hour: "numeric", minute: "2-digit" });
 
   const open = openKey ? lines.find((l) => l.key === openKey) ?? null : null;
   const openSlug = open?.moduleName && getModuleMeta(open.moduleName) ? open.moduleName : null;

@@ -40,10 +40,10 @@
   "readings": {
     "title": "ಹಿಂದಿನ ಅಳತೆಗಳು",
     "show": "ಕೊನೆಯ {n} ಅಳತೆಗಳನ್ನು ನೋಡಿ",
-    "note": "ಅತಿ ತಂಪು: {minAt} ಕ್ಕೆ {min}. ಅತಿ ಬಿಸಿ: {maxAt} ಕ್ಕೆ {max}. ಸಮಯ ಭಾರತೀಯ ಸಮಯ (IST)."
+    "note": "ಅತಿ ತಂಪು: {min}, {minAt}. ಅತಿ ಬಿಸಿ: {max}, {maxAt}."
   },
   "sheet": {
-    "readingTitle": "{when} ರ ದಾಖಲೆ",
+    "readingTitle": "ಅಳತೆ: {when}",
     "temp": "ತಾಪಮಾನ",
     "pressure": "ವಾಯು ಒತ್ತಡ",
     "visibility": "ಎಷ್ಟು ದೂರ ಕಾಣುತ್ತದೆ",
@@ -93,8 +93,8 @@
       "mostlyClear": "ಹೆಚ್ಚಾಗಿ ಶುಭ್ರ ರಾತ್ರಿ",
       "partly": "ಅಲ್ಲಲ್ಲಿ ಮೋಡ"
     },
-    "source": "ಮುನ್ಸೂಚನೆಯ ಮೂಲ: <a>{source}</a> ({license}). {time} IST ಕ್ಕೆ ಪಡೆಯಲಾಗಿದೆ.",
-    "sourcePlain": "ಮುನ್ಸೂಚನೆಯ ಮೂಲ: <a>{source}</a>. {time} IST ಕ್ಕೆ ಪಡೆಯಲಾಗಿದೆ.",
+    "source": "ಮುನ್ಸೂಚನೆಯ ಮೂಲ: <a>{source}</a> ({license}). {time}ಕ್ಕೆ ಪಡೆಯಲಾಗಿದೆ.",
+    "sourcePlain": "ಮುನ್ಸೂಚನೆಯ ಮೂಲ: <a>{source}</a>. {time}ಕ್ಕೆ ಪಡೆಯಲಾಗಿದೆ.",
     "checkAgree": "ಎರಡನೇ ಮೂಲ {source} ಜೊತೆ ಹೋಲಿಸಲಾಗಿದೆ. ಎರಡರ ನಡುವಿನ ವ್ಯತ್ಯಾಸ 3° ಒಳಗಿದೆ.",
     "checkDiffer": "ಎರಡನೇ ಮೂಲ {source} ಜೊತೆ 3° ಗಿಂತ ಹೆಚ್ಚು ವ್ಯತ್ಯಾಸವಿದೆ, ಆದ್ದರಿಂದ ಇದನ್ನು ಅಂದಾಜು ಎಂದು ತಿಳಿಯಿರಿ.",
     "checkOne": "ಈ ದಿನಕ್ಕೆ ಒಂದೇ ಮುನ್ಸೂಚನೆ ಮೂಲದಿಂದ ಉತ್ತರ ಸಿಕ್ಕಿದೆ.",
@@ -126,9 +126,9 @@
   },
   "now": {
     "title": "ಇತ್ತೀಚಿನ ಅಳತೆ",
-    "stored": "{time} IST ಕ್ಕೆ {source} ಅಳೆದದ್ದು.",
-    "checkAgree": "ಎರಡನೇ ಮೂಲ {source} ಜೊತೆ ಹೋಲಿಸಲಾಗಿದೆ: {time} IST ಕ್ಕೆ {temp}. ಎರಡರ ನಡುವಿನ ವ್ಯತ್ಯಾಸ 3° ಒಳಗಿದೆ.",
-    "checkDiffer": "ಎರಡನೇ ಮೂಲ {source} ಪ್ರಕಾರ {time} IST ಕ್ಕೆ {temp}. ಎರಡರ ನಡುವೆ 3° ಗಿಂತ ಹೆಚ್ಚು ವ್ಯತ್ಯಾಸವಿದೆ, ಆದ್ದರಿಂದ ಇದನ್ನು ಅಂದಾಜು ಎಂದು ತಿಳಿಯಿರಿ.",
+    "stored": "{time}ಕ್ಕೆ {source} ಅಳೆದದ್ದು.",
+    "checkAgree": "ಎರಡನೇ ಮೂಲ {source} ಜೊತೆ ಹೋಲಿಸಲಾಗಿದೆ: {time}ಕ್ಕೆ {temp}. ಎರಡರ ನಡುವಿನ ವ್ಯತ್ಯಾಸ 3° ಒಳಗಿದೆ.",
+    "checkDiffer": "ಎರಡನೇ ಮೂಲ {source} ಪ್ರಕಾರ {time}ಕ್ಕೆ {temp}. ಎರಡರ ನಡುವೆ 3° ಗಿಂತ ಹೆಚ್ಚು ವ್ಯತ್ಯಾಸವಿದೆ, ಆದ್ದರಿಂದ ಇದನ್ನು ಅಂದಾಜು ಎಂದು ತಿಳಿಯಿರಿ.",
     "old": "ನಮ್ಮಲ್ಲಿರುವ ಕೊನೆಯ ಅಳತೆ",
     "from": "{dir} ದಿಕ್ಕಿನಿಂದ"
   },
@@ -151,16 +151,16 @@
     "NNW": "ಉತ್ತರ-ವಾಯುವ್ಯ"
   },
   "tile": {
-    "reading": "ಕೊನೆಯ ಅಳತೆ {time} IST: {temp}, {sky}",
-    "old": "ನಮ್ಮ ಕೊನೆಯ ಹವಾಮಾನ ಅಳತೆ {when} IST ಸಮಯದ್ದು.",
-    "source": "ಮುನ್ಸೂಚನೆ: {source}, {time} IST"
+    "reading": "ಕೊನೆಯ ಅಳತೆ {time}: {temp}, {sky}",
+    "old": "ನಮ್ಮ ಕೊನೆಯ ಹವಾಮಾನ ಅಳತೆ: {when}.",
+    "source": "ಮುನ್ಸೂಚನೆ: {source}, {time}"
   },
   "answer": {
     "today": "ಇಂದು {district} ಜಿಲ್ಲೆಯಲ್ಲಿ: ಗರಿಷ್ಠ {max}, ಕನಿಷ್ಠ {min}, ಮಳೆಯ ಸಾಧ್ಯತೆ {chance}.",
     "todayNoChance": "ಇಂದು {district} ಜಿಲ್ಲೆಯಲ್ಲಿ: ಗರಿಷ್ಠ {max}, ಕನಿಷ್ಠ {min}.",
     "tomorrow": "ನಾಳೆ: ಗರಿಷ್ಠ {max}, ಕನಿಷ್ಠ {min}, ಮಳೆಯ ಸಾಧ್ಯತೆ {chance}.",
     "tomorrowNoChance": "ನಾಳೆ: ಗರಿಷ್ಠ {max}, ಕನಿಷ್ಠ {min}.",
-    "reading": "{when} IST ಕ್ಕೆ {district} ಜಿಲ್ಲೆಯಲ್ಲಿ {temp} ಇತ್ತು, {sky}.",
-    "readingNoSky": "{when} IST ಕ್ಕೆ {district} ಜಿಲ್ಲೆಯಲ್ಲಿ {temp} ಇತ್ತು."
+    "reading": "{when}ಕ್ಕೆ {district} ಜಿಲ್ಲೆಯಲ್ಲಿ {temp} ಇತ್ತು, {sky}.",
+    "readingNoSky": "{when}ಕ್ಕೆ {district} ಜಿಲ್ಲೆಯಲ್ಲಿ {temp} ಇತ್ತು."
   }
 }

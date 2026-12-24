@@ -14,7 +14,7 @@
     "chai": "ಚಹಾ ಬೆಂಬಲಿಗ",
     "supporter": "ಬೆಂಬಲಿಗ"
   },
-  "monthlySince": "{month} ರಿಂದ ಪ್ರತಿ ತಿಂಗಳು",
+  "monthlySince": "{month}ರಿಂದ ಪ್ರತಿ ತಿಂಗಳು",
   "onceAmount": "ಒಮ್ಮೆ {amount}, {month}",
   "once": "ಒಮ್ಮೆ, {month}",
   "profileAria": "{name} ಅವರ ಪ್ರೊಫೈಲ್",
@@ -23,10 +23,10 @@
     "linkedin": "LinkedIn",
     "github": "GitHub",
     "twitter": "X (Twitter)",
-    "website": "ಜಾಲತಾಣ"
+    "website": "ವೆಬ್‌ಸೈಟ್"
   },
   "waysTitle": "ಬೆಂಬಲ ನೀಡುವ ಬಗೆಗಳು",
-  "perMonth": "ತಿಂಗಳಿಗೆ {price} ರಿಂದ",
+  "perMonth": "ತಿಂಗಳಿಗೆ {price}ರಿಂದ",
   "ways": {
     "district": "{name} ಜಿಲ್ಲೆಗೆ ಬೆಂಬಲ ನೀಡಿ",
     "districtSub": "ಈ ಪುಟದಲ್ಲಿ ನಿಮ್ಮ ಹೆಸರು",

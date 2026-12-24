@@ -10,10 +10,10 @@
     "estimate": "Estimate, not an official count",
     "lakh": "{n} lakh",
     "crore": "{n} crore",
-    "budget": "Budget given",
+    "budget": "Budget given to the district",
     "fy": "FY {fy}",
     "fyOld": "FY {fy}, an old year",
-    "projects": "Public projects we track",
+    "projects": "Public projects on our list",
     "projectsBuilding": "{n, plural, =0 {None being built} other {# being built}}",
     "vote": {
       "lokSabha": "Next Lok Sabha election",
@@ -46,7 +46,7 @@
     "oldPrice": "No new prices since {date}",
     "exam": "Next exam",
     "apply": "Last day to apply",
-    "tenders": "{n, plural, one {# open for bids} other {# open for bids}}",
+    "tenders": "{n, plural, one {# tender} other {# tenders}} open for bids",
     "closing": "{n, plural, one {# closes in 48 hours.} other {# close in 48 hours.}}",
     "checked": "Checked on {date}."
   },

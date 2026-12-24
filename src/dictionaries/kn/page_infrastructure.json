@@ -94,7 +94,7 @@
       "due": "ಮುಗಿಯಬೇಕಾದದ್ದು: {date}",
       "finished": "ಮುಗಿದದ್ದು: {date}",
       "cancelled": "ರದ್ದಾದದ್ದು: {date}",
-      "wasDue": "{date} ಕ್ಕೆ ಮುಗಿಯಬೇಕಿತ್ತು"
+      "wasDue": "{date}ಕ್ಕೆ ಮುಗಿಯಬೇಕಿತ್ತು"
     },
     "explainer": "{district} ಜಿಲ್ಲೆಯ <num>{total}</num> ಯೋಜನೆಗಳನ್ನು ನಾವು ಗಮನಿಸುತ್ತೇವೆ: {stages}.",
     "explainerLate": "<num>{late}</num> {late, plural, =1 {ವಿಳಂಬವಾಗಿದೆ ಅಥವಾ ಸ್ಥಗಿತಗೊಂಡಿದೆ.} other {ವಿಳಂಬವಾಗಿವೆ ಅಥವಾ ಸ್ಥಗಿತಗೊಂಡಿವೆ.}}",

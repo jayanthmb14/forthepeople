@@ -1,7 +1,7 @@
 {
   "metaTitle": "योगदानकर्ता",
   "metaDescription": "वे लोग जो ForThePeople.in को मुफ़्त रखते हैं: हर मासिक समर्थक और एक बार दिया गया हर योगदान।",
-  "title": "वे लोग जो इस साइट को मुफ़्त रखते हैं",
+  "title": "वे लोग जो इस वेबसाइट को मुफ़्त रखते हैं",
   "answer": "{n} योगदानों ने ForThePeople.in को सबके लिए मुफ़्त रखा है; इनमें से {m} हर महीने आते हैं।",
   "description": "ForThePeople.in पर न विज्ञापन हैं, न कोई शुल्क। इसका साथ देने वाले लोग इसे मुफ़्त रखते हैं।",
   "srcRecords": "हमारे समर्थक रिकॉर्ड से; भुगतान Razorpay से होते हैं",
@@ -14,5 +14,5 @@
   "districtPlace": "{district}, {state}",
   "contributors": "{n, plural, =1 {# मासिक समर्थक} other {# मासिक समर्थक}}",
   "perMonth": "{amount} प्रति माह",
-  "awaitingRow": "{supporters}; यह जिला अभी साइट पर नहीं है"
+  "awaitingRow": "{supporters}; यह जिला अभी वेबसाइट पर नहीं है"
 }

@@ -17,10 +17,10 @@
     "checkedOn": "checked {date}",
     "summaryTitle": "Compared with a second source:",
     "summary": {
-      "verified": "{n} double-checked",
-      "single-source": "{n} not fully confirmed by a second source",
-      "disagreement": "{n} where sources disagree",
-      "unchecked": "{n} not checked yet"
+      "verified": "{n, plural, one {# topic} other {# topics}} double-checked",
+      "single-source": "{n, plural, one {# topic} other {# topics}} not fully confirmed by a second source",
+      "disagreement": "{n, plural, one {# topic} other {# topics}} where sources disagree",
+      "unchecked": "{n, plural, one {# topic} other {# topics}} not checked yet"
     }
   }
 }

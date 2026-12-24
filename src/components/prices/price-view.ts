@@ -18,7 +18,7 @@ import {
 } from "@/lib/markets/compute";
 import type { PriceItem, PriceSeries } from "@/lib/markets/prices";
 import { NUMBER_LOCALE, intlLocale } from "@/i18n/languages";
-import { dateFormatter } from "@/i18n/format-date";
+import { dateFormatter, formatTime } from "@/i18n/format-date";
 import type { PriceView } from "./PriceRow";
 
 type Values = Record<string, string | number>;
@@ -35,7 +35,6 @@ export function makePriceViewBuilder(t: PricesT, locale: string, nowMs: number =
   // Kannada is written day first ("27 ಸೆಪ್ಟೆಂಬರ್ 2026"), src/i18n/format-date.ts.
   const dayShort = dateFormatter(intl, { day: "numeric", month: "short", timeZone: "UTC" });
   const dayLong = dateFormatter(intl, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-  const timeIST = new Intl.DateTimeFormat(intl, { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
   const asDate = (d: string) => new Date(`${d}T00:00:00Z`);
 
   const money = (item: PriceItem, v: number) => {
@@ -96,7 +95,7 @@ export function makePriceViewBuilder(t: PricesT, locale: string, nowMs: number =
       const when = new Date(series.asOf);
       asOf = t("asOfDateTime", {
         date: dateFormatter(intl, { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(when),
-        time: timeIST.format(when),
+        time: formatTime(when, intl, { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }),
       });
     } else {
       asOf = t("asOfDate", { date: dayLong.format(asDate(latest.d)) });

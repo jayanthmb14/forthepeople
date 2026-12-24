@@ -3,9 +3,9 @@
   "filterLabel": "Show changes made by",
   "tabs": {
     "all": "All",
-    "scrapers": "Automatic updates",
-    "admin": "Admin edits",
-    "seeds": "Data imports"
+    "scrapers": "Automatic",
+    "admin": "By our team",
+    "seeds": "From a file"
   },
   "onlyPage": "Showing changes to {page} only.",
   "showAllPages": "Show all pages",

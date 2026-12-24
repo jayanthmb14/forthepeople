@@ -27,7 +27,7 @@
     "buses": "{district} ಜಿಲ್ಲೆಗೆ ನಮ್ಮ ಪಟ್ಟಿಯಲ್ಲಿ <num>{busesN}</num> {buses, plural, =1 {ಬಸ್ ಮಾರ್ಗ ಇದೆ} other {ಬಸ್ ಮಾರ್ಗಗಳು ಇವೆ}}.",
     "trains": "{district} ಜಿಲ್ಲೆಗೆ ನಮ್ಮ ಪಟ್ಟಿಯಲ್ಲಿ <num>{trainsN}</num> {trains, plural, =1 {ರೈಲು ಇದೆ} other {ರೈಲುಗಳು ಇವೆ}}; ಇದು ಪೂರ್ಣ ವೇಳಾಪಟ್ಟಿ ಅಲ್ಲ."
   },
-  "route": "{from} ರಿಂದ {to}",
+  "route": "{from}ರಿಂದ {to}",
   "via": "{via} ಮೂಲಕ",
   "every": {
     "min": "ಪ್ರತಿ {n} ನಿಮಿಷಕ್ಕೆ",
@@ -38,8 +38,8 @@
     "hours": "{n} ಗಂಟೆ"
   },
   "everyDay": "ಪ್ರತಿ ದಿನ",
-  "leaves": "{time} ಕ್ಕೆ ಹೊರಡುತ್ತದೆ",
-  "arrives": "{time} ಕ್ಕೆ ಬರುತ್ತದೆ",
+  "leaves": "{time}ಕ್ಕೆ ಹೊರಡುತ್ತದೆ",
+  "arrives": "{time}ಕ್ಕೆ ಬರುತ್ತದೆ",
   "checkNote": "ಸಮಯ ಬದಲಾಗಬಹುದು. ಪ್ರಯಾಣಕ್ಕೆ ಮೊದಲು ಪರಿಶೀಲಿಸಿ.",
   "ntes": "ರೈಲಿನ ಚಾಲನಾ ಸ್ಥಿತಿ (NTES)",
   "share": "{district} ಜಿಲ್ಲೆಯ ಬಸ್ ಮತ್ತು ರೈಲು"

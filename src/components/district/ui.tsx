@@ -84,21 +84,21 @@ function shortDate(d: Date, intl = "en-IN"): string {
   });
 }
 
-/** Exact IST timestamp for tooltips: "12 Sep 2026, 14:05 IST". */
+/** Exact India time for tooltips: "12 Sep 2026, 14:05 IST"; in Kannada and
+ *  Hindi "12 ಸೆಪ್ಟೆಂಬರ್ 2026, ಮಧ್ಯಾಹ್ನ 2:05", without the English zone name. */
 export function formatIST(value: string | Date | null | undefined, intl = "en-IN"): string | null {
   const d = toDate(value);
   if (!d) return null;
-  return (
-    d.toLocaleString(intl, {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-      timeZone: "Asia/Kolkata",
-    }) + " IST"
-  );
+  const text = formatDate(d, intl, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "Asia/Kolkata",
+  });
+  return intl.startsWith("en") ? `${text} IST` : text;
 }
 
 /** How old a timestamp is. Returned by `describeFreshness()`. */

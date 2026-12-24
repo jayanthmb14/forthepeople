@@ -30,6 +30,7 @@ import NoDataCard from "@/components/common/NoDataCard";
 import { useOffices, useServices } from "@/hooks/useRealtimeData";
 import type { GovOffice, ServiceGuide } from "@/hooks/useRealtimeData";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
+import { clockText } from "@/i18n/format-date";
 import { ErrorBlock, LoadingShell, ModulePage, PageHeader, Pill, Section, useShowAll } from "@/components/district/ui";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { getStateConfig } from "@/lib/constants/state-config";
@@ -97,9 +98,7 @@ function weekdayName(day: number, intl: string, style: "short" | "long" = "short
 
 /** Minutes since midnight → "5:30 pm" / "ಸಂಜೆ 5:30", in the reader's language. */
 function clockOf(mins: number, intl: string): string {
-  return new Intl.DateTimeFormat(intl, { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(
-    new Date(Date.UTC(2023, 0, 1, Math.floor(mins / 60), mins % 60)),
-  );
+  return clockText(Math.floor(mins / 60) % 24, mins % 60, intl);
 }
 
 /** Weekday and minute of the day in India time. IST is UTC+05:30 all year. */

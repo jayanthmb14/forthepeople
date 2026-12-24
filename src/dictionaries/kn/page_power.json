@@ -2,7 +2,7 @@
   "answer": {
     "now": "ಈಗ {district} ಜಿಲ್ಲೆಯಲ್ಲಿ {count, plural, =1 {<num>1</num> ವಿದ್ಯುತ್ ಕಡಿತ ನಡೆಯುತ್ತಿದೆ} other {<num>{n}</num> ವಿದ್ಯುತ್ ಕಡಿತಗಳು ನಡೆಯುತ್ತಿವೆ}}.",
     "noneNow": "ನಮ್ಮಲ್ಲಿರುವ ಯಾವುದೇ ಸೂಚನೆಯ ಪ್ರಕಾರ ಈಗ {district} ಜಿಲ್ಲೆಯಲ್ಲಿ ವಿದ್ಯುತ್ ಕಡಿತ ಇಲ್ಲ.",
-    "next": "{count, plural, =1 {ಇನ್ನೊಂದು ಕಡಿತ ಯೋಜಿತವಾಗಿದೆ} other {ಇನ್ನೂ {n} ಕಡಿತಗಳು ಯೋಜಿತವಾಗಿವೆ}}; ಮುಂದಿನದು {area} ಪ್ರದೇಶದಲ್ಲಿ {day} ರಂದು."
+    "next": "{count, plural, =1 {ಇನ್ನೊಂದು ಕಡಿತ ಯೋಜಿತವಾಗಿದೆ} other {ಇನ್ನೂ {n} ಕಡಿತಗಳು ಯೋಜಿತವಾಗಿವೆ}}; ಮುಂದಿನದು: {area}, {day}."
   },
   "list": {
     "title": "ವಿದ್ಯುತ್ ಕಡಿತದ ಸೂಚನೆಗಳು",
@@ -21,9 +21,9 @@
     "unplanned": "ಅಯೋಜಿತ ಕಡಿತ"
   },
   "span": {
-    "from": "{day}, {start} ರಿಂದ",
-    "sameDay": "{day}, {start} ರಿಂದ {end} ರವರೆಗೆ",
-    "twoDays": "{day}, {start} ರಿಂದ {endDay}, {end} ರವರೆಗೆ"
+    "from": "{day}, {start}ರಿಂದ",
+    "sameDay": "{day}, {start}ರಿಂದ {end}ರವರೆಗೆ",
+    "twoDays": "{day}, {start}ರಿಂದ {endDay}, {end}ರವರೆಗೆ"
   },
   "sheet": {
     "from": "ಇಂದ",

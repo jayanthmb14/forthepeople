@@ -1,18 +1,18 @@
 {
-  "metaTitle": "{name} के सहयोगी",
+  "metaTitle": "{name} के समर्थक",
   "metaDescription": "वे लोग जो ForThePeople.in पर {name} का पेज मुफ़्त रखने में मदद करते हैं, और आप कैसे जुड़ सकते हैं।",
-  "title": "सहयोगी",
+  "title": "समर्थक",
   "answer": "{n, plural, =1 {# योगदान} other {# योगदान}} {name} का पेज मुफ़्त {n, plural, =1 {रखता है} other {रखते हैं}}{monthly, select, all {, हर महीने} none {} other {; इनमें से {m} हर महीने}}।",
   "answerNone": "अभी तक किसी ने {name} के पेज का साथ नहीं दिया है; आप पहले बन सकते हैं।",
   "processingTitle": "आपका योगदान दर्ज हो रहा है।",
   "processingBody": "यह एक मिनट के भीतर यहाँ दिखेगा। अगले 3 मिनट तक यह पेज हर 15 सेकंड में अपने-आप ताज़ा होगा।",
   "label": {
-    "founder": "शाही सहयोगी",
+    "founder": "शाही समर्थक",
     "patron": "भारत संरक्षक",
     "state": "{name} चैंपियन",
     "district": "{name} चैंपियन",
-    "chai": "चाय सहयोगी",
-    "supporter": "सहयोगी"
+    "chai": "चाय समर्थक",
+    "supporter": "समर्थक"
   },
   "monthlySince": "{month} से हर महीने",
   "onceAmount": "एक बार {amount}, {month}",

@@ -11,7 +11,7 @@
   "soilTitle": "मिट्टी जाँच रिपोर्ट ({n, plural, =1 {# गाँव} other {# गाँव}})",
   "villageUnnamed": "गाँव का नाम नहीं दिया गया",
   "testedOn": "{date} को जाँच हुई",
-  "soilSubNoDate": "जाँच की तारीख नहीं दी गई",
+  "soilSubNoDate": "जाँच की तारीख़ नहीं दी गई",
   "soilSentence": "{village} की मिट्टी <b>{band, select, acidic {अम्लीय} alkaline {क्षारीय} other {उदासीन}}</b> है (pH {ph})।",
   "organicCarbon": "जैविक कार्बन",
   "recommendation": "सिफ़ारिश",
