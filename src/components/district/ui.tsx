@@ -34,6 +34,8 @@ import { AlertCircle, ArrowDownRight, ArrowLeft, ArrowUpRight, CircleHelp, Clock
 import type { LucideIcon } from "lucide-react";
 import { FIRST_ROWS, firstRows, hasFigure, headerAge } from "./kit-logic";
 import StaleDataNotice from "./shell/StaleDataNotice";
+import { useHydrated } from "@/hooks/useHydrated";
+import { useClientNow } from "@/hooks/useClientNow";
 
 // ─── Types and small helpers ─────────────────────────────────────────
 
@@ -244,9 +246,12 @@ export function FreshnessPill({
 }) {
   const info = describeFreshness(asOf, status, thresholdHours);
   const text = useFreshnessLabel(info, asOf);
+  // "2 hours ago" needs the reader's clock; the page as published says the date.
+  const hydrated = useHydrated();
   if (!info || !text) return null;
+  if (!hydrated) return <AsOfText asOf={asOf} />;
   return (
-    <span title={text.exact} suppressHydrationWarning style={{ fontSize: "inherit", color: "var(--ftp-text-2)" }}>
+    <span title={text.exact} style={{ fontSize: "inherit", color: "var(--ftp-text-2)" }}>
       {text.label}
     </span>
   );
@@ -332,6 +337,7 @@ export function StaleNotice({
 }) {
   const tp = useTranslations("page_kit");
   const f = useFormat();
+  const now = useClientNow();
   const cls = ["ftp-stale", className].filter(Boolean).join(" ");
   if (unknown) {
     return (
@@ -342,13 +348,13 @@ export function StaleNotice({
     );
   }
   const d = toDate(asOf);
-  if (!d) return null;
+  if (!d || !now) return null;
   const date = formatDate(d, f.intl, { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
   return (
     <p className={cls} data-kind="stale" style={{ margin: 0 }}>
       <Clock size={16} aria-hidden />
-      <span suppressHydrationWarning>
-        <strong>{tp("staleTitle", { days: calendarDaysAgoIST(d) ?? 0 })}</strong> {tp("staleBody", { date })}
+      <span>
+        <strong>{tp("staleTitle", { days: calendarDaysAgoIST(d, now) ?? 0 })}</strong> {tp("staleBody", { date })}
         {source?.href && (
           <>
             {" "}
@@ -419,8 +425,9 @@ export function PageHeader({
   const shownDesc = meta && description === meta.description ? mt.description(slug) : description;
   const shownLocal = titleLocal && titleLocal !== shownTitle ? titleLocal : undefined;
 
+  const now = useClientNow();
   const asOf = toDate(freshness?.asOf);
-  const age = headerAge({ given: freshness?.asOf, daysOld: asOf && calendarDaysAgoIST(asOf), maxAgeDays: freshness?.maxAgeDays });
+  const age = headerAge({ given: freshness?.asOf, daysOld: asOf && (now ? calendarDaysAgoIST(asOf, now) : 0), maxAgeDays: freshness?.maxAgeDays });
   const old = age === "old";
   const unknownDate = age === "unknown";
   const stale = old || unknownDate;

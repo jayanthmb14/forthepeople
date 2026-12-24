@@ -25,6 +25,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, PageHeader, Section } from "@/components/district/ui";
 import { usePlaceText } from "@/i18n/client";
 import { tenderCoverageFor } from "@/lib/constants/tender-portals";
+import { apiQuery } from "@/lib/api-client";
 
 interface Props {
   locale: string;
@@ -55,9 +56,7 @@ export default function TenderLockedState({
   // Fetch other districts that DO have tenders active — this page is the
   // best discovery surface for "what's covered today".
   const { data: liveList } = useQuery<{ districts: LiveDistrict[] }>({
-    queryKey: ["tenders-live-districts"],
-    queryFn: () => fetch("/api/tenders/live-districts").then((r) => r.json()),
-    staleTime: 5 * 60_000,
+    ...apiQuery<{ districts: LiveDistrict[] }>("/api/tenders/live-districts"),
   });
 
   const liveElsewhere = (liveList?.districts ?? []).filter(

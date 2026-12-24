@@ -16,12 +16,14 @@ import { SIDEBAR_MODULES, MODULE_GROUPS, getModuleGroup } from "@/lib/constants/
 import { INDIA_STATES, getDistrict } from "@/lib/constants/districts";
 import { placeName } from "./place-name";
 import { formatDate } from "./format-date";
+import { useHydrated } from "@/hooks/useHydrated";
 
 
 /** Locale-aware number and date formatting (IST for dates). */
 export function useFormat() {
   const locale = useLocale();
   const intl = intlLocale(locale);
+  const hydrated = useHydrated();
   return {
     locale,
     intl,
@@ -31,8 +33,10 @@ export function useFormat() {
       formatDate(d, intl, { timeZone: "Asia/Kolkata", ...opts }),
     time: (d: Date | string | number, opts?: Intl.DateTimeFormatOptions) =>
       new Date(d).toLocaleTimeString(intl, { timeZone: "Asia/Kolkata", ...opts }),
-    /** "5 hours ago" / "5 ಗಂಟೆಗಳ ಹಿಂದೆ" (Intl.RelativeTimeFormat); older than a week → "12 Sep". */
+    /** "5 hours ago" / "5 ಗಂಟೆಗಳ ಹಿಂದೆ" (Intl.RelativeTimeFormat); older than a week → "12 Sep".
+     *  The page as published says the date: a file can be hours old. */
     ago: (d: Date | string | number) => {
+      if (!hydrated) return formatDate(d, intl, { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
       const diffMin = Math.round((new Date(d).getTime() - Date.now()) / 60000);
       const rtf = new Intl.RelativeTimeFormat(intl, { numeric: "auto" });
       if (Math.abs(diffMin) < 60) return rtf.format(diffMin, "minute");

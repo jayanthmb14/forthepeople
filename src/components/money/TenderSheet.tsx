@@ -37,6 +37,8 @@ import EligibilityWizard from "@/components/tenders/EligibilityWizard";
 import { useMoney } from "./useMoney";
 import { CardHead, HueTag, SheetHighlight, SheetLink, SheetSection, TagRow, TapCard, safeUrl } from "./TapCard";
 import type { TenderDetail, TenderListRow } from "./tender-types";
+import { apiQuery } from "@/lib/api-client";
+import { tendersUrl } from "@/lib/page-queries";
 
 /** Whole days since a date (0 = today). */
 function daysSince(iso: string): number {
@@ -119,14 +121,8 @@ export function TenderSheet({
   // The rest of the story (summary, documents, corrigenda, award) is fetched
   // only when a tender is open, and cached per tender.
   const detail = useQuery<TenderDetail>({
-    queryKey: ["tender-detail", districtSlug, tender?.id],
-    queryFn: async () => {
-      const res = await fetch(`/api/tenders/${districtSlug}/${tender!.id}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    },
+    ...apiQuery<TenderDetail>(tendersUrl(districtSlug, tender?.id ?? "")),
     enabled: !!tender,
-    staleTime: 10 * 60_000,
   });
   if (!tender) return null;
 

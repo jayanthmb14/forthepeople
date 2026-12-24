@@ -44,6 +44,8 @@ import { Card } from "@/components/district/ui";
 import { useDistrictName, useFormat, usePlaceText } from "@/i18n/client";
 import SupporterChip from "@/components/support/SupporterChip";
 import { isFoundingBuilder, placeSupporters, type PlacedRow } from "@/components/support/placement";
+import { apiQuery } from "@/lib/api-client";
+import { supportersUrl } from "@/lib/page-queries";
 
 interface Sponsor {
   id: string;
@@ -124,11 +126,7 @@ export default function DistrictSponsorBanner({
   const { number } = useFormat();
   const inr = (n: number) => `₹${number(n)}`;
   const { data } = useQuery<{ contributors: Sponsor[] }>({
-    queryKey: ["district-sponsors", district, state],
-    queryFn: () =>
-      fetch(`/api/data/contributors?district=${district}&state=${state}&limit=120`).then((r) => r.json()),
-    staleTime: 30_000,
-    refetchInterval: 120_000,
+    ...apiQuery<{ contributors: Sponsor[] }>(supportersUrl(state, district, 120)),
   });
 
   const place = usePlaceText();

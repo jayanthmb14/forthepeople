@@ -68,6 +68,8 @@ import { hueClass } from "@/lib/design/hues";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 import { leaderSourceSummary } from "@/lib/government-checks";
 import knDict from "@/dictionaries/kn.json";
+import { apiQuery } from "@/lib/api-client";
+import { electionEventsUrl } from "@/lib/page-queries";
 
 /**
  * The source pill for the page header and the party chart: the outlets the
@@ -207,9 +209,7 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
   const closeSheet = useCallback(() => setSelected(null), []);
 
   const { data: electionsData } = useQuery<{ data: ElectionEvent[] }>({
-    queryKey: ["elections", state],
-    queryFn: () => fetch(`/api/data/election-events?state=${state}`).then((r) => r.json()),
-    staleTime: 5 * 60_000,
+    ...apiQuery<{ data: ElectionEvent[] }>(electionEventsUrl(state)),
   });
   const liveElection = findActiveElection(electionsData?.data);
   const nextElection = findNextElection(electionsData?.data, state);

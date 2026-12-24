@@ -8,6 +8,7 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import { generateModuleMetadata, generateModuleJsonLd } from "@/lib/seo";
 import ScopedMessages from "@/i18n/ScopedMessages";
+import { TopicPageData } from "@/components/providers/PageData";
 
 type Params = Promise<{ locale: string; state: string; district: string }>;
 
@@ -39,11 +40,13 @@ async function WeatherLayoutContent({ children, params }: { children: React.Reac
   );
 }
 
-export default async function WeatherLayout(props: Parameters<typeof WeatherLayoutContent>[0] & { params: Promise<{ locale: string }> }) {
+export default async function WeatherLayout(props: Parameters<typeof WeatherLayoutContent>[0] & { params: Params }) {
   const { locale } = await props.params;
   return (
     <ScopedMessages scope="state/district/weather" locale={locale}>
-      <WeatherLayoutContent {...props} />
+      <TopicPageData topic="weather" params={props.params}>
+        <WeatherLayoutContent {...props} />
+      </TopicPageData>
     </ScopedMessages>
   );
 }

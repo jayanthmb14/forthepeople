@@ -29,6 +29,8 @@ import { TopBarList } from "@/components/money/visuals";
 import { useMoney } from "@/components/money/useMoney";
 import { useDistrictName, useModuleText } from "@/i18n/client";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
+import { apiQuery } from "@/lib/api-client";
+import { tendersUrl } from "@/lib/page-queries";
 
 type TransparencyResp = {
   districtName: string;
@@ -48,12 +50,7 @@ export default function TransparencyPage({ params }: { params: Promise<{ locale:
   const districtName = useDistrictName(stateSlug, districtSlug);
 
   const { data, isLoading, error } = useQuery<TransparencyResp>({
-    queryKey: ["tenders-transparency", districtSlug],
-    queryFn: async () => {
-      const res = await fetch(`/api/tenders/${districtSlug}/transparency`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    },
+    ...apiQuery<TransparencyResp>(tendersUrl(districtSlug, "transparency")),
   });
 
   const tendersBase = `/${locale}/${stateSlug}/${districtSlug}/tenders`;

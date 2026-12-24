@@ -60,6 +60,8 @@ import { TenderSheet, TenderTapCard } from "@/components/money/TenderSheet";
 import type { TenderListRow } from "@/components/money/tender-types";
 import { useDistrictName, useModuleText, usePlaceText } from "@/i18n/client";
 import { tenderCoverageFor } from "@/lib/constants/tender-portals";
+import { apiQuery } from "@/lib/api-client";
+import { TENDERS_PAGE, tendersUrl } from "@/lib/page-queries";
 
 interface AccessResponse {
   tendersActive: boolean;
@@ -130,39 +132,32 @@ export default function TendersPage({
   const [openId, setOpenId] = useState<string | null>(null);
   // Stable, so the open sheet does not re-run its focus effect on every render.
   const closeSheet = useCallback(() => setOpenId(null), []);
-  const pageSize = 20;
 
   // Per-district lock check — DB.tendersActive AND a collector reading the
   // district (tendersCollectedFor, applied by the access route). When false we
   // render TenderLockedState instead of the dashboard. Cached 2 minutes.
   const access = useQuery<AccessResponse>({
-    queryKey: ["tenders-access", districtSlug],
-    queryFn: () => fetch(`/api/tenders/${districtSlug}/access`).then((r) => r.json()),
-    staleTime: 2 * 60_000,
+    ...apiQuery<AccessResponse>(tendersUrl(districtSlug, "access")),
   });
 
+  const preset = VALUE_PRESETS[valuePreset];
   const listQuery = useQuery<ListResponse>({
-    queryKey: ["tenders-list", districtSlug, tab, valuePreset, category, onlyFlagged, onlyMse, search, page],
-    queryFn: async () => {
-      const qs = new URLSearchParams({ status: tab, page: String(page), pageSize: String(pageSize) });
-      const preset = VALUE_PRESETS[valuePreset];
-      if (preset.min) qs.set("valueMin", String(preset.min));
-      if (preset.max) qs.set("valueMax", String(preset.max));
-      if (category) qs.set("category", category);
-      if (onlyMse) qs.set("mseReserved", "true");
-      if (search) qs.set("search", search);
-      const res = await fetch(`/api/tenders/${districtSlug}?${qs.toString()}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    },
+    ...apiQuery<ListResponse>(
+      tendersUrl(districtSlug, "", {
+        status: tab,
+        page,
+        pageSize: TENDERS_PAGE,
+        valueMin: preset.min || "",
+        valueMax: preset.max || "",
+        category,
+        mseReserved: onlyMse ? "true" : "",
+        search,
+      }),
+    ),
+    staleTime: 0, // which bids are open changes by the minute
   });
   const stats = useQuery<StatsResponse>({
-    queryKey: ["tenders-stats", districtSlug],
-    queryFn: async () => {
-      const res = await fetch(`/api/tenders/${districtSlug}/stats`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    },
+    ...apiQuery<StatsResponse>(tendersUrl(districtSlug, "stats")),
   });
 
   const tenders = (listQuery.data?.tenders ?? []).filter((x) => (onlyFlagged ? x.redFlags.length > 0 : true));
@@ -173,7 +168,7 @@ export default function TendersPage({
     (latest, x) => (!latest || new Date(x.publishedAt) > new Date(latest) ? x.publishedAt : latest),
     null,
   );
-  const totalPages = listQuery.data ? Math.ceil(listQuery.data.total / pageSize) : 1;
+  const totalPages = listQuery.data ? Math.ceil(listQuery.data.total / TENDERS_PAGE) : 1;
 
   // Render the locked state whenever the flag resolves false.
   if (access.data && access.data.tendersActive === false) {
@@ -375,7 +370,7 @@ export default function TendersPage({
           </div>
 
           {/* Pagination */}
-          {listQuery.data && listQuery.data.total > pageSize && (
+          {listQuery.data && listQuery.data.total > TENDERS_PAGE && (
             <nav aria-label={t("pages.aria")} style={{ display: "flex", gap: 8, justifyContent: "center", alignItems: "center", marginTop: 24, flexWrap: "wrap" }}>
               <ToolbarButton icon={ChevronLeft} disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>{t("pages.prev")}</ToolbarButton>
               <span style={{ fontSize: 13, color: "var(--ftp-text-2)" }}>

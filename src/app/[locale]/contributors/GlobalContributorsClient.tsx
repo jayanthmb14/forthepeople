@@ -70,6 +70,7 @@ import { publicName } from "@/components/support/public-name";
 import look from "@/components/support/look.module.css";
 import { tierLabel } from "@/components/site/tier-label";
 import { useFormat } from "@/i18n/client";
+import { apiQuery, apiUrl } from "@/lib/api-client";
 
 interface Contributor {
   id: string;
@@ -254,9 +255,7 @@ export default function GlobalContributorsClient({ locale }: { locale: string })
   const [openedAt] = useState(() => Date.now());
 
   const { data: leaderboard, isLoading: loadingLb } = useQuery<{ contributors: Contributor[] }>({
-    queryKey: ["contributors-leaderboard"],
-    queryFn: () => fetch("/api/data/contributors?type=leaderboard&limit=10").then((r) => r.json()),
-    staleTime: 120_000,
+    ...apiQuery<{ contributors: Contributor[] }>("/api/data/contributors?type=leaderboard&limit=10"),
   });
 
   const limit = PAGE_SIZE * page;
@@ -266,15 +265,16 @@ export default function GlobalContributorsClient({ locale }: { locale: string })
     subscribersTotal?: number;
     oneTimeTotal?: number;
   }>({
-    queryKey: ["contributors-all-global", limit],
-    queryFn: () => fetch(`/api/data/contributors?limit=${limit}`).then((r) => r.json()),
-    staleTime: 120_000,
+    ...apiQuery<{
+      subscribers: Contributor[];
+      oneTime: Contributor[];
+      subscribersTotal?: number;
+      oneTimeTotal?: number;
+    }>(apiUrl("/api/data/contributors", { limit })),
   });
 
   const { data: rankingsData } = useQuery<{ rankings: DistrictRanking[]; awaitingLaunch: DistrictRanking[] }>({
-    queryKey: ["district-rankings"],
-    queryFn: () => fetch("/api/data/contributors?type=district-rankings").then((r) => r.json()),
-    staleTime: 120_000,
+    ...apiQuery<{ rankings: DistrictRanking[]; awaitingLaunch: DistrictRanking[] }>("/api/data/contributors?type=district-rankings"),
   });
 
   const leaders = useMemo(() => maskNames(leaderboard?.contributors ?? [], tsup), [leaderboard, tsup]);

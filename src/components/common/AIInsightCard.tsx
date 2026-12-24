@@ -21,8 +21,8 @@
 //  /api/data/freshness (useFreshness), shared with the rest of the page.
 // ═══════════════════════════════════════════════════════════
 
-import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { useFreshness } from "@/hooks/useFreshness";
 import { ChevronDown, ChevronRight, Clock, Sparkles } from "lucide-react";
@@ -30,6 +30,12 @@ import { Card, Pill } from "@/components/district/ui";
 import type { Tone } from "@/components/district/ui";
 import { MAX_INSIGHT_DAYS } from "@/lib/insight-age";
 import { aiCreditModel, aiCreditName } from "@/lib/ai-credit";
+import { useQuery } from "@tanstack/react-query";
+import { apiQuery } from "@/lib/api-client";
+import { insightUrl } from "@/lib/page-queries";
+import { useFormat } from "@/i18n/client";
+import { useClientNow } from "@/hooks/useClientNow";
+import { useHydrated } from "@/hooks/useHydrated";
 
 type Severity = "good" | "watch" | "alert" | "critical";
 
@@ -49,8 +55,7 @@ interface ModuleInsight {
 type Tr = (key: string, values?: Record<string, string | number>) => string;
 
 /** Timing lines for the card, in the reader's language (messages "ai"). */
-function formatInsightTiming(generatedAt: string, expiresAt: string | null | undefined, t: Tr) {
-  const now = Date.now();
+function formatInsightTiming(generatedAt: string, expiresAt: string | null | undefined, now: number, t: Tr) {
   const generated = new Date(generatedAt).getTime();
   const minutesAgo = Math.floor((now - generated) / 60000);
   const hoursAgo = Math.floor(minutesAgo / 60);
@@ -106,34 +111,18 @@ const SEVERITY_CONFIG: Record<Severity, { label: string; tone: Tone }> = {
 
 export default function AIInsightCard({ module, district }: AIInsightCardProps) {
   const t = useTranslations("ai");
-  // The answer is stored together with the module/district it belongs to,
-  // so switching page shows the skeleton again without a synchronous
-  // setState inside the effect (React Compiler rule).
-  const locale = useLocale();
-  const requestKey = `${module}|${district}|${locale}`;
-  const [result, setResult] = useState<{ key: string; insight: ModuleInsight | null } | null>(null);
+  const f = useFormat();
+  const now = useClientNow();
+  const opened = useHydrated();
+  const { data, isPending: loading } = useQuery(
+    apiQuery<{ insight?: ModuleInsight | null }>(insightUrl(module, district, f.locale)),
+  );
   const [expanded, setExpanded] = useState(false);
   // /<locale>/<state>/<district>/… — the state slug keys the shared freshness cache.
   const stateSlug = (usePathname() ?? "").split("/").filter(Boolean)[1] ?? "";
   const pageData = useFreshness(stateSlug, district).primary(PAGE_SLUG[module] ?? module);
 
-  useEffect(() => {
-    let cancelled = false;
-    // Stored translation for this language (translated once in the backend).
-    fetch(`/api/data/insight?module=${module}&district=${district}&locale=${locale}`)
-      .then((r) => r.json())
-      .then((json) => {
-        if (!cancelled) setResult({ key: requestKey, insight: json.insight ?? null });
-      })
-      .catch(() => {
-        if (!cancelled) setResult({ key: requestKey, insight: null });
-      });
-
-    return () => { cancelled = true; };
-  }, [module, district, locale, requestKey]);
-
-  const loading = result?.key !== requestKey;
-  const insight = loading ? null : result.insight;
+  const insight = data?.insight ?? null;
 
   if (loading) {
     // Flat skeleton (kit .ftp-skeleton fade, off under reduced motion).
@@ -149,11 +138,10 @@ export default function AIInsightCard({ module, district }: AIInsightCardProps) 
   if (!insight || !insight.opinion?.trim()) return null;
 
   const cfg = SEVERITY_CONFIG[insight.severity] ?? SEVERITY_CONFIG.watch;
-  const timing = insight.generatedAt ? formatInsightTiming(insight.generatedAt, insight.expiresAt, t) : null;
+  // The page as published gives the date; how long ago that is needs the reader's clock.
+  const timing = opened ? formatInsightTiming(insight.generatedAt, insight.expiresAt, now, t) : null;
   const generatedMs = insight.generatedAt ? new Date(insight.generatedAt).getTime() : NaN;
-  // eslint-disable-next-line react-hooks/purity -- age is a render-time read, like the "N days ago" label above
-  const ageDays = Number.isFinite(generatedMs) ? (Date.now() - generatedMs) / 86_400_000 : Infinity;
-  if (ageDays > MAX_INSIGHT_DAYS) return null;
+  if (!Number.isFinite(generatedMs) || (now && (now - generatedMs) / 86_400_000 > MAX_INSIGHT_DAYS)) return null;
   // The page's data is newer than the analysis: it no longer describes it.
   if (pageData?.dataDate && new Date(pageData.dataDate).getTime() > generatedMs) return null;
 
@@ -164,11 +152,9 @@ export default function AIInsightCard({ module, district }: AIInsightCardProps) 
         <Sparkles size={14} aria-hidden style={{ color: "var(--ftp-features)" }} />
         <span className="ftp-label">{t("title")}</span>
         <Pill tone={cfg.tone}>{t(cfg.label)}</Pill>
-        {timing && (
-          <span style={{ fontSize: 11, lineHeight: "16px", color: "var(--ftp-text-2)", marginLeft: "auto" }} suppressHydrationWarning>
-            {timing.lastUpdated}
-          </span>
-        )}
+        <span style={{ fontSize: 13, lineHeight: "18px", color: "var(--ftp-text-2)", marginLeft: "auto" }}>
+          {timing ? timing.lastUpdated : f.date(insight.generatedAt, { day: "numeric", month: "short", year: "numeric" })}
+        </span>
       </div>
 
       {/* Opinion text */}
@@ -218,7 +204,7 @@ export default function AIInsightCard({ module, district }: AIInsightCardProps) 
           {aiCreditModel(insight.aiModel)} · ForThePeople.in
         </span>
         {timing && (
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }} suppressHydrationWarning>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
             <Clock size={11} aria-hidden />
             {timing.isStale ? timing.nextRefresh : t("analysisFrom", { when: timing.lastUpdated, next: timing.nextRefresh })}
           </span>

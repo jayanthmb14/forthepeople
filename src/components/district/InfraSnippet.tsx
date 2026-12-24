@@ -18,13 +18,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useFormat } from "@/i18n/client";
-import type { InfraProject } from "@/hooks/useRealtimeData";
 import { AsOfText } from "@/components/district/ui";
 import OverviewCard from "@/components/district/shell/OverviewCard";
 import { ProjectsMark } from "@/components/district/shell/overview-art";
-import { STAGE_ORDER, projectStage, realProjects, shownProgress, stageCounts } from "@/lib/civic/project-facts";
-
-interface ApiResponse { data: InfraProject[]; meta?: unknown }
+import { STAGE_ORDER, projectStage, shownProgress, stageCounts } from "@/lib/civic/project-facts";
+import { apiQuery } from "@/lib/api-client";
+import { projectNames } from "@/lib/page-queries";
 
 const STAGES = ["building", "stalled", "planned", "completed", "cancelled"] as const;
 
@@ -33,16 +32,14 @@ export default function InfraSnippet({
 }: {
   district: string; state: string; base: string;
 }) {
-  const { data } = useQuery<ApiResponse>({
-    queryKey: ["district", district, "infrastructure", "snippet"],
-    queryFn: () => fetch(`/api/data/infrastructure?district=${district}&state=${state}`).then((r) => r.json()),
-    staleTime: 5 * 60_000,
+  const { data } = useQuery({
+    ...apiQuery(projectNames(state, district)),
   });
 
   const t = useTranslations("page_snippets.infra");
   const ts = useTranslations("page_infrastructure.v5");
   const f = useFormat();
-  const projects = realProjects(data?.data ?? []);
+  const projects = data ?? [];
   if (projects.length === 0) return null; // no shell when no data
 
   const counts = stageCounts(projects);

@@ -26,6 +26,7 @@ import { TIER_CONFIG } from "@/lib/constants/razorpay-plans";
 import { Card } from "@/components/district/ui";
 import { useFormat, usePlaceText } from "@/i18n/client";
 import { tierLabel } from "@/components/site/tier-label";
+import { apiQuery, apiUrl } from "@/lib/api-client";
 
 interface StateSponsor {
   id: string;
@@ -160,10 +161,9 @@ export default function StateSponsorSection({ locale, stateSlug, stateName }: Pr
   const shownState = place.state(stateSlug, stateName);
   const inr = (n: number) => `₹${number(n)}`;
   const { data } = useQuery<{ contributors: StateSponsor[]; total: number }>({
-    queryKey: ["state-sponsors", stateSlug],
-    queryFn: () => fetch(`/api/data/contributors?type=state-page&state=${stateSlug}&limit=60`).then((r) => r.json()),
-    staleTime: 60_000,
-    refetchInterval: 180_000,
+    ...apiQuery<{ contributors: StateSponsor[]; total: number }>(
+      apiUrl("/api/data/contributors", { type: "state-page", state: stateSlug, limit: 60 }),
+    ),
   });
 
   const all = data?.contributors ?? [];

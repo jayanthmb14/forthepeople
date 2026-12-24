@@ -11,25 +11,16 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
 import { normaliseVerification, type VerificationMap } from "./verification";
+import { apiQuery } from "@/lib/api-client";
+import { moduleUrl } from "@/lib/page-queries";
 
 export function useVerification(stateSlug: string, districtSlug: string): VerificationMap | null {
-  const { data } = useQuery<VerificationMap | null>({
-    queryKey: ["verification", stateSlug, districtSlug],
-    queryFn: async () => {
-      try {
-        const res = await fetch(
-          `/api/data/verification?district=${encodeURIComponent(districtSlug)}&state=${encodeURIComponent(stateSlug)}`,
-        );
-        if (!res.ok) return null;
-        return normaliseVerification(await res.json());
-      } catch {
-        return null;
-      }
-    },
-    staleTime: 10 * 60_000,
+  const { data } = useQuery({
+    ...apiQuery<unknown>(moduleUrl("verification", stateSlug, districtSlug)),
     retry: false,
     enabled: Boolean(districtSlug),
   });
-  return data ?? null;
+  return useMemo(() => (data === undefined ? null : normaliseVerification(data)), [data]);
 }

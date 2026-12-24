@@ -24,6 +24,8 @@ import { useTranslations } from "next-intl";
 import { Clock } from "lucide-react";
 import { Card, FreshnessPill, Pill } from "@/components/district/ui";
 import { useFormat, useModuleText } from "@/i18n/client";
+import { apiQuery } from "@/lib/api-client";
+import { tendersUrl } from "@/lib/page-queries";
 
 type Status = "LIVE" | "STALE" | "LOCKED" | "NO_DATA";
 
@@ -48,9 +50,7 @@ export default function TenderSnippet({
   const mt = useModuleText();
   const f = useFormat();
   const { data } = useQuery<StatsResponse>({
-    queryKey: ["district", district, "tenders", "snippet"],
-    queryFn: () => fetch(`/api/tenders/${district}/stats`).then((r) => r.json()),
-    staleTime: 5 * 60_000,
+    ...apiQuery<StatsResponse>(tendersUrl(district, "stats")),
   });
 
   if (!data) return null;

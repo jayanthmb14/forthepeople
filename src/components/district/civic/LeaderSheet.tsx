@@ -30,6 +30,7 @@ import { scriptLang } from "@/lib/utils/script-lang";
 import type { LeaderNewsPayload } from "@/app/api/data/leader-news/route";
 import { LeaderAvatar, isPlaceholderName, leaderProvenance, roleDescription, roleText, tierMeta } from "./leader-shared";
 import { ladderTier } from "@/lib/civic/leader-level";
+import { apiQuery, apiUrl } from "@/lib/api-client";
 
 /** Affidavits of every candidate who stood for election (ECI). */
 const AFFIDAVIT_URL = "https://affidavit.eci.gov.in/";
@@ -92,13 +93,10 @@ export function LeaderSheet({
   const open = leader !== null;
   const id = leader?.id ?? "";
   const { data, isLoading, isError } = useQuery<{ data: LeaderNewsPayload | null }>({
-    queryKey: ["leader-news", district, id, f.locale],
-    queryFn: () =>
-      fetch(
-        `/api/data/leader-news?district=${encodeURIComponent(district)}&state=${encodeURIComponent(state)}&id=${encodeURIComponent(id)}&locale=${f.locale}`,
-      ).then((r) => r.json()),
+    ...apiQuery<{ data: LeaderNewsPayload | null }>(
+      apiUrl("/api/data/leader-news", { district, state, id, locale: f.locale }),
+    ),
     enabled: open && id.length > 0,
-    staleTime: 10 * 60_000,
   });
 
   if (!leader) return null;

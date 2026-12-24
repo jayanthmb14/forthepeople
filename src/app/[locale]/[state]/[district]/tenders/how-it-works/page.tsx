@@ -25,6 +25,7 @@ import HowTenderWorks from "@/components/tenders/HowTenderWorks";
 import MoneyToolbar from "@/components/money/MoneyToolbar";
 import { useModuleText } from "@/i18n/client";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
+import { apiQuery } from "@/lib/api-client";
 
 type Resp = { sections: Array<{ slug: string; section: string; orderIndex: number; title: string; bodyMd: string; bodyKn: string | null; translationPending: boolean }> };
 
@@ -43,12 +44,7 @@ export default function HowItWorksPage({ params }: { params: Promise<{ locale: s
   const mt = useModuleText();
 
   const { data, isLoading, error } = useQuery<Resp>({
-    queryKey: ["tenders-education"],
-    queryFn: async () => {
-      const res = await fetch(`/api/tenders/how-it-works`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    },
+    ...apiQuery<Resp>("/api/tenders/how-it-works"),
   });
 
   return (

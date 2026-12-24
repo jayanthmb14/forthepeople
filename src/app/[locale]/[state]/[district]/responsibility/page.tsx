@@ -69,6 +69,8 @@ import { getResponsibilityContent } from "@/lib/constants/responsibility-content
 import { topicRule } from "@/lib/civic/news-topics";
 import type { NewsTopicCount, ResponsibilityNewsPayload } from "@/app/api/data/responsibility-news/route";
 import knDict from "@/dictionaries/kn.json";
+import { apiQuery } from "@/lib/api-client";
+import { moduleUrl } from "@/lib/page-queries";
 
 type DistrictSpecificSection = {
   section: string;
@@ -159,14 +161,10 @@ export default function ResponsibilityPage({ params }: { params: Promise<{ local
   const closeAction = useCallback(() => setActionOpen(null), []);
 
   const { data: apiData, isLoading } = useQuery<ResponsibilityApiResponse>({
-    queryKey: ["responsibility", state, district],
-    queryFn: () => fetch(`/api/data/responsibility?state=${state}&district=${district}`).then((r) => r.json()),
-    staleTime: 5 * 60 * 1000,
+    ...apiQuery<ResponsibilityApiResponse>(moduleUrl("responsibility", state, district)),
   });
   const { data: newsResp, isLoading: newsLoading, isError: newsError } = useQuery<{ data: ResponsibilityNewsPayload | null }>({
-    queryKey: ["responsibility-news", state, district, locale],
-    queryFn: () => fetch(`/api/data/responsibility-news?state=${state}&district=${district}&locale=${locale}`).then((r) => r.json()),
-    staleTime: 10 * 60 * 1000,
+    ...apiQuery<{ data: ResponsibilityNewsPayload | null }>(moduleUrl("responsibility-news", state, district, locale)),
   });
 
   const districtSpecific = apiData?.data && apiData.data.sections.length > 0 ? apiData.data : null;

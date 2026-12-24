@@ -43,6 +43,7 @@ import { publicName } from "./public-name";
 import { tierHueClass, tierKeyFromWallLabel, tierKeyOf, type TierKey } from "./tier-look";
 import look from "./look.module.css";
 import wall from "./wall.module.css";
+import { apiQuery } from "@/lib/api-client";
 
 const SOCIAL_ICONS: Record<string, typeof Instagram> = {
   instagram: Instagram,
@@ -249,17 +250,12 @@ export default function ContributorWall() {
 
   // Existing one-time contributors (from Contribution model)
   const { data, isLoading } = useQuery<ContributorsResponse>({
-    queryKey: ["contributors"],
-    queryFn: () => fetch("/api/payment/contributors").then((r) => r.json()),
-    refetchInterval: 60_000,
-    staleTime: 50_000,
+    ...apiQuery<ContributorsResponse>("/api/payment/contributors"),
   });
 
   // Active subscribers (from Supporter model) — capped at 30 for the wall
   const { data: subData } = useQuery<{ subscribers: SubscriberItem[]; subscribersTotal?: number }>({
-    queryKey: ["contributors-wall-subs"],
-    queryFn: () => fetch("/api/data/contributors?limit=30").then((r) => r.json()),
-    staleTime: 120_000,
+    ...apiQuery<{ subscribers: SubscriberItem[]; subscribersTotal?: number }>("/api/data/contributors?limit=30"),
   });
 
   const allContributors = data?.contributors ?? [];

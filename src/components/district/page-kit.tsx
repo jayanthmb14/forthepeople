@@ -12,32 +12,17 @@
 // a page does not repeat its sources. Words: page_pagekit.json (en, hi, kn).
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check, Clock, Download, GitCompare, Share2, type LucideIcon } from "lucide-react";
 import { Toolbar, ToolbarButton } from "@/components/district/ui";
 import { CalmNote } from "@/components/district/calm-parts";
+import { useClientNow } from "@/hooks/useClientNow";
 import { useFormat } from "@/i18n/client";
 import { calendarDaysAgoIST } from "@/lib/utils/timeAgo";
 
 export { IconPictogram } from "@/components/district/calm-parts";
-
-/**
- * Milliseconds since 1970 as seen by the reader's browser: 0 on the server
- * and while hydrating (so nothing time-based renders twice), then the
- * time the page first read the clock. Day-sized ages need no ticking.
- */
-let clientNow = 0;
-const noSubscribe = () => () => {};
-const clientSnapshot = () => {
-  if (!clientNow) clientNow = Date.now();
-  return clientNow;
-};
-const serverSnapshot = () => 0;
-
-export function useClientNow(): number {
-  return useSyncExternalStore(noSubscribe, clientSnapshot, serverSnapshot);
-}
+export { useClientNow };
 
 /** Calendar days (India) between a timestamp and `now` (0 when either is unknown). */
 export function ageInDays(at: string | Date | null | undefined, now: number): number {
@@ -99,7 +84,7 @@ export function ReadingAge({
   // Until the page knows the time (first client render), show only the date.
   if (!now || !isOlderThan(at, maxAgeHours, now)) {
     return (
-      <p suppressHydrationWarning className="ftp-label" style={{ fontWeight: 400 }}>
+      <p className="ftp-label" style={{ fontWeight: 400 }}>
         {t("age.recorded", { date: when })}
       </p>
     );
@@ -108,7 +93,7 @@ export function ReadingAge({
   const days = ageInDays(at, now);
   return (
     <CalmNote icon={Clock} tone="warn">
-      <span suppressHydrationWarning>
+      <span>
         <strong>{t(`age.${what}Stale`, { date: when })}</strong>
         {" · "}
         {days > 0 ? t("age.staleDays", { n: days }) : t("age.staleHours")}

@@ -30,6 +30,8 @@ import { TenderSheet, TenderTapCard } from "@/components/money/TenderSheet";
 import type { TenderListRow } from "@/components/money/tender-types";
 import { useDistrictName, useModuleText } from "@/i18n/client";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
+import { apiQuery } from "@/lib/api-client";
+import { tendersUrl } from "@/lib/page-queries";
 
 type ListResp = { tenders: TenderListRow[]; total: number; districtName: string };
 
@@ -47,12 +49,8 @@ export default function ApplyGuidePage({ params }: { params: Promise<{ locale: s
   const closeSheet = useCallback(() => setOpenId(null), []);
 
   const { data, isLoading, error } = useQuery<ListResp>({
-    queryKey: ["tenders-live", districtSlug],
-    queryFn: async () => {
-      const res = await fetch(`/api/tenders/${districtSlug}?status=LIVE&pageSize=100`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    },
+    ...apiQuery<ListResp>(tendersUrl(districtSlug, "", { status: "LIVE", pageSize: 100 })),
+    staleTime: 0, // which bids are open changes by the minute
   });
 
   const all = data?.tenders ?? [];

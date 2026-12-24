@@ -39,6 +39,8 @@ import { ElectionMark, MoneyMark, PeopleMark, ProjectsMark } from "./overview-ar
 import type { GlanceData } from "./glance-types";
 import { useVerification } from "./useVerification";
 import { isPastFiscalYear } from "./fiscal";
+import { apiQuery } from "@/lib/api-client";
+import { moduleUrl } from "@/lib/page-queries";
 
 interface Tile {
   key: string;
@@ -76,15 +78,7 @@ export default function GlanceRow({ stateSlug, districtSlug }: { stateSlug: stri
   const districtName = useDistrictName(stateSlug, districtSlug);
   const verification = useVerification(stateSlug, districtSlug);
   const { data, isLoading, dataUpdatedAt } = useQuery<GlanceData>({
-    queryKey: ["glance", stateSlug, districtSlug],
-    queryFn: async () => {
-      const res = await fetch(
-        `/api/data/glance?district=${encodeURIComponent(districtSlug)}&state=${encodeURIComponent(stateSlug)}`,
-      );
-      if (!res.ok) throw new Error(`glance ${res.status}`);
-      return res.json();
-    },
-    staleTime: 10 * 60_000,
+    ...apiQuery<GlanceData>(moduleUrl("glance", stateSlug, districtSlug)),
   });
 
   const base = `/${locale}/${stateSlug}/${districtSlug}`;

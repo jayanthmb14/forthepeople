@@ -32,10 +32,11 @@ const SRC = path.join(ROOT, "src");
 const APP = path.join(SRC, "app");
 const OUT = path.join(SRC, "i18n", "client-namespaces.ts");
 
-// Files that list every namespace by design; scanning them would pull every
-// namespace into every scope.
+// Files that list every namespace by design, and the page data loader, which
+// reaches every API route and never runs in the browser; scanning them would
+// pull every namespace into every scope.
 const SKIP = new Set(
-  ["i18n/client-namespaces.ts", "i18n/namespaces.ts", "i18n/request.ts", "i18n/ScopedMessages.tsx"].map((p) =>
+  ["i18n/client-namespaces.ts", "i18n/namespaces.ts", "i18n/request.ts", "i18n/ScopedMessages.tsx", "lib/page-data.ts"].map((p) =>
     path.join(SRC, p),
   ),
 );

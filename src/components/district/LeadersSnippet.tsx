@@ -31,13 +31,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { Vote } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { Leader } from "@/hooks/useRealtimeData";
 import { getPartyColor } from "@/lib/constants/party-colors";
 import OverviewCard from "@/components/district/shell/OverviewCard";
 import { LeadersMark } from "@/components/district/shell/overview-art";
 import { isCollectorRole, isHeadquartersMla, isInChargeMinisterRole, isPoliceCommissionerRole, isSPRole } from "@/lib/leader-roles";
-
-interface ApiResponse { data: Leader[]; meta?: unknown }
+import { apiQuery } from "@/lib/api-client";
+import { leaderNames, type LeaderName as Leader } from "@/lib/page-queries";
 
 const isCollector = (l: Leader) => isCollectorRole(l.role);
 const isSP = (l: Leader) => isSPRole(l.role);
@@ -86,14 +85,12 @@ export default function LeadersSnippet({
 }: {
   district: string; state: string; base: string;
 }) {
-  const { data } = useQuery<ApiResponse>({
-    queryKey: ["district", district, "leaders", "snippet"],
-    queryFn: () => fetch(`/api/data/leaders?district=${district}&state=${state}`).then((r) => r.json()),
-    staleTime: 5 * 60_000,
+  const { data } = useQuery({
+    ...apiQuery(leaderNames(state, district)),
   });
 
   const t = useTranslations("page_snippets.leaders");
-  const leaders = data?.data ?? [];
+  const leaders = data ?? [];
   if (leaders.length === 0) return null;
 
   // Mumbai has two Collectors (City, Suburban); Pune two Commissioners of Police.

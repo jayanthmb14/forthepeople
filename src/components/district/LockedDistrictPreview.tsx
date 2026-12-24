@@ -36,6 +36,8 @@ import { getPlatformFacts } from "@/lib/platform-facts";
 import { getStateConfig } from "@/lib/constants/state-config";
 import { Card, ModulePage, Pill, Section } from "@/components/district/ui";
 import DistrictIdentityCard from "@/components/district/DistrictIdentityCard";
+import { apiQuery } from "@/lib/api-client";
+import { supportersUrl } from "@/lib/page-queries";
 
 interface Props {
   locale: string;
@@ -78,18 +80,13 @@ export default function LockedDistrictPreview({
 }: Props) {
   // Supporters already waiting for this district (unchanged request).
   const { data } = useQuery<{ contributors: Sponsor[] }>({
-    queryKey: ["district-sponsors", districtSlug, stateSlug],
-    queryFn: () =>
-      fetch(`/api/data/contributors?district=${districtSlug}&state=${stateSlug}`).then((r) => r.json()),
-    staleTime: 120_000,
+    ...apiQuery<{ contributors: Sponsor[] }>(supportersUrl(stateSlug, districtSlug)),
   });
   const sponsors = data?.contributors ?? [];
 
   // How many people have asked for this district.
   const { data: requests, isLoading: requestsLoading } = useQuery<{ all: DistrictRequestRow[] }>({
-    queryKey: ["district-requests", "all"],
-    queryFn: () => fetch(`/api/district-request?all=1`).then((r) => r.json()),
-    staleTime: 60_000,
+    ...apiQuery<{ all: DistrictRequestRow[] }>("/api/district-request?all=1"),
   });
   const serverCount =
     requests?.all?.find(

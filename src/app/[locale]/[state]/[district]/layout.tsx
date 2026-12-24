@@ -14,8 +14,14 @@ import "./district-shell.css";
 import { getDistrict, getState } from "@/lib/constants/districts";
 import { generateDistrictMetadata, localName } from "@/lib/seo";
 import ScopedMessages from "@/i18n/ScopedMessages";
+import PageData from "@/components/providers/PageData";
+import { districtQueries } from "@/lib/page-queries";
 
 type Params = Promise<{ locale: string; state: string; district: string }>;
+
+// Pages hold data, so a running server draws them again every hour. The
+// public site is built afresh from the database (docs/RUNBOOKS/STATIC-SITE.md).
+export const revalidate = 3600;
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://forthepeople.in";
 
@@ -71,7 +77,7 @@ async function DistrictLayoutContent({
     ],
   };
 
-  return (
+  const shell = (
     <div className="ftp-dshell ftp-hue-blue">
       <Script
         id="district-jsonld"
@@ -101,6 +107,9 @@ async function DistrictLayoutContent({
       </main>
     </div>
   );
+  // The tabs, the age line and "How we know this" have their facts in the page.
+  if (!districtData.active) return shell;
+  return <PageData queries={districtQueries({ locale, state: stateSlug, district: districtSlug })}>{shell}</PageData>;
 }
 
 export default async function DistrictLayout(props: Parameters<typeof DistrictLayoutContent>[0] & { params: Promise<{ locale: string }> }) {

@@ -20,6 +20,7 @@ import { Clock, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { calendarDaysAgoIST } from "@/lib/utils/timeAgo";
 import { Pictogram } from "./visuals";
+import { useClientNow } from "@/hooks/useClientNow";
 
 /** Calendar days since `value` (0 for today), or null when there is no valid date. */
 export function daysSince(value: string | Date | null | undefined, now: Date = new Date()): number | null {
@@ -67,11 +68,12 @@ export function StaleNote({
   style?: React.CSSProperties;
 }) {
   const t = useTranslations("page_modules-a");
-  const days = daysSince(asOf);
+  const now = useClientNow();
+  const days = daysSince(asOf, new Date(now));
   if (days === null) {
     return showUnknown ? <CalmNote tone="quiet" icon={Clock} style={style}>{t("stale.noDate")}</CalmNote> : null;
   }
-  if (days <= maxAgeDays) return null;
+  if (!now || days <= maxAgeDays) return null;
   return (
     <CalmNote tone="warn" icon={Clock} style={style}>
       <strong>{t("stale.old", { n: days })}</strong> {t("stale.noNewer")}

@@ -28,7 +28,7 @@
 "use client";
 
 import { SHARE_MIN_ITEMS, topShare } from "@/lib/top-share";
-import { use, useCallback, useEffect, useState } from "react";
+import { use, useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Handshake, PhoneCall, Sparkles } from "lucide-react";
 import {
@@ -60,6 +60,9 @@ import {
 import ModuleNews from "@/components/district/ModuleNews";
 import { useFormat, useModuleText } from "@/i18n/client";
 import { IconChip, PageActions } from "@/components/district/page-kit";
+import { useQuery } from "@tanstack/react-query";
+import { apiQuery } from "@/lib/api-client";
+import { citizenTipsUrl } from "@/lib/page-queries";
 
 // Urgency → Pill tone (colour appears only as the pill's text/dot).
 const URGENCY_TONE: Record<string, Tone> = { now: "danger", soon: "warn", general: "neutral" };
@@ -213,31 +216,20 @@ export default function CitizenCornerPage({ params }: { params: Promise<{ locale
   const mt = useModuleText();
   const f = useFormat();
   const base = `/${locale}/${state}/${district}`;
-  const [tips, setTips] = useState<CitizenTip[]>([]);
-  const [loadedFor, setLoadedFor] = useState<string | null>(null);
-  const [tipsMonth, setTipsMonth] = useState<number | null>(null);
-  const [tipsYear, setTipsYear] = useState<number | null>(null);
+  const { data: tipsData, isPending: tipsLoading } = useQuery(
+    apiQuery<{ tips?: CitizenTip[]; month?: number | null; year?: number | null }>(citizenTipsUrl(state, district)),
+  );
+  const tips = tipsData?.tips ?? [];
+  const tipsMonth = tipsData?.month ?? null;
+  const tipsYear = tipsData?.year ?? null;
   const [helpline, setHelpline] = useState<Helpline | null>(null);
   const [right, setRight] = useState<Right | null>(null);
   const closeHelpline = useCallback(() => setHelpline(null), []);
   const closeRight = useCallback(() => setRight(null), []);
 
-  const tipsLoading = loadedFor !== district;
   const rights = getRights(state, district);
   const helplines = getHelplines(state);
   const emergencyCount = helplines.filter((h) => h.kind === "emergency").length;
-
-  useEffect(() => {
-    fetch(`/api/ai/citizen-tips?district=${district}&state=${state}`)
-      .then((r) => r.json())
-      .then((json) => {
-        setTips(json.tips ?? []);
-        setTipsMonth(json.month ?? null);
-        setTipsYear(json.year ?? null);
-        setLoadedFor(district);
-      })
-      .catch(() => setLoadedFor(district));
-  }, [district, state]);
 
   // Mid-month date so the IST month is right in every time zone.
   const tipsPeriod =

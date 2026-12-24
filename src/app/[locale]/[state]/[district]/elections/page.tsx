@@ -62,6 +62,8 @@ import NextElections from "@/components/district/NextElections";
 import { hueClass } from "@/lib/design/hues";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 import knDict from "@/dictionaries/kn.json";
+import { apiQuery } from "@/lib/api-client";
+import { electionEventsUrl } from "@/lib/page-queries";
 
 const ECI = { label: "ECI", href: "https://eci.gov.in" };
 /** Official ECI services named in "How voting works". */
@@ -215,9 +217,7 @@ function ElectionsPageInner({ params }: { params: Promise<{ locale: string; stat
   const districtName = useDistrictName(state, district);
   const { data, isLoading, error } = useElections(district, state);
   const { data: calendar, isLoading: calendarLoading } = useQuery<{ data: ElectionEvent[] }>({
-    queryKey: ["elections", state],
-    queryFn: () => fetch(`/api/data/election-events?state=${state}`).then((r) => r.json()),
-    staleTime: 5 * 60_000,
+    ...apiQuery<{ data: ElectionEvent[] }>(electionEventsUrl(state)),
   });
   const [shareNote, setShareNote] = useState<string | null>(null);
   const [booth, setBooth] = useState<Booth | null>(null);

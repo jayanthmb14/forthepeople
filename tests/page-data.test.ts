@@ -1,0 +1,93 @@
+/**
+ * ForThePeople.in — Your District. Your Data. Your Right.
+ * © 2026 Jayanth M B. MIT License.
+ */
+
+// Every topic page carries its own data (src/lib/page-queries.ts →
+// page-data.ts → the hooks). These checks keep the three in step.
+import { describe, expect, it, vi } from "vitest";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { apiKey, apiQuery, apiUrl, fetchJson } from "@/lib/api-client";
+import { routeFor } from "@/lib/page-data";
+import { districtQueries, examDates, headlines, relatedNews, topicQueries, TOPIC_PAGES } from "@/lib/page-queries";
+import { dataFile } from "../scripts/static-site/data-files.mjs";
+
+const PLACE = { state: "karnataka", district: "mandya", locale: "kn" };
+const DISTRICT = join(process.cwd(), "src/app/[locale]/[state]/[district]");
+
+describe("apiUrl and apiQuery", () => {
+  it("gives one address whatever the order, without empty parameters", () => {
+    expect(apiUrl("/api/x", { b: 2, a: "1", c: "", d: null })).toBe("/api/x?a=1&b=2");
+    expect(apiUrl("/api/x")).toBe("/api/x");
+  });
+  it("uses the address as the key, and the named part when only a part is kept", () => {
+    expect(apiQuery("/api/x").queryKey).toEqual(["api", "/api/x"]);
+    expect(apiKey({ url: "/api/x", part: "names" })).toEqual(["api", "/api/x", "names"]);
+  });
+  it("fails on a missing file and on a page of HTML, so a page never says 'no data' for them", async () => {
+    const answer = (body: string, status: number, type: string) =>
+      vi.stubGlobal("fetch", async () => new Response(body, { status, headers: { "Content-Type": type } }));
+    answer("{}", 404, "application/json");
+    await expect(fetchJson("/api/x")).rejects.toThrow("HTTP 404");
+    answer("<html>", 200, "text/html");
+    await expect(fetchJson("/api/x")).rejects.toThrow("not JSON");
+    answer('{"a":1}', 200, "application/json");
+    await expect(fetchJson("/api/x")).resolves.toEqual({ a: 1 });
+    vi.unstubAllGlobals();
+  });
+});
+
+describe("page data lists", () => {
+  const all = [...districtQueries(PLACE), ...TOPIC_PAGES.flatMap((t) => topicQueries(t, PLACE))];
+
+  it("names only addresses that a route answers and the static site has a file for", () => {
+    for (const q of all) {
+      expect(routeFor(q.url), q.url).not.toBeNull();
+      const u = new URL(q.url, "http://x");
+      expect(dataFile(u.pathname, u.search), q.url).toMatch(/^\/_data\/.+\.json$/);
+    }
+  });
+
+  it("sends the language only where the answer depends on it", () => {
+    expect(topicQueries("crops", PLACE)[0].url).not.toContain("locale");
+    expect(topicQueries("news", PLACE)[0].url).toContain("locale=kn");
+  });
+
+  it("is used by the layout of every topic page, under the topic's own name", () => {
+    const missing: string[] = [];
+    for (const dir of readdirSync(DISTRICT)) {
+      const file = join(DISTRICT, dir, "layout.tsx");
+      if (!existsSync(file)) continue;
+      const topic = /<TopicPageData topic="([^"]+)"/.exec(readFileSync(file, "utf8"))?.[1];
+      if (!topic || !TOPIC_PAGES.includes(topic) || topic !== dir.replace(/^\[(.*)\]$/, "$1")) missing.push(dir);
+    }
+    expect(missing).toEqual([]);
+  });
+});
+
+describe("parts kept for a page", () => {
+  const story = (id: string, more = {}) => ({ id, headline: id, source: "s", summary: "long", publishedAt: "2026-12-01", targetModule: "crops", related: true, ...more });
+
+  it("keeps related stories of the topic only, without their summaries", () => {
+    const rows = relatedNews("crops", "karnataka", "mandya", "en", 2).pick!({
+      data: [story("a"), story("b", { related: false }), story("c", { targetModule: "water" }), story("d"), story("e")],
+    } as never);
+    expect(rows.map((r) => r.id)).toEqual(["a", "d"]);
+    expect(rows[0]).not.toHaveProperty("summary");
+  });
+
+  it("keeps six headlines", () => {
+    const rows = headlines("karnataka", "mandya", "en").pick!({ data: Array.from({ length: 9 }, (_, i) => story(String(i))) } as never);
+    expect(rows).toHaveLength(6);
+  });
+
+  it("drops exam dates that may not be shown as fact", () => {
+    const exam = { title: "KPSC", level: "state", examDate: "2027-01-10", sourceUrls: ["https://kpsc.kar.nic.in"], needsVerification: false };
+    const dates = examDates("karnataka", "mandya").pick!({
+      data: { stateExams: [exam, { ...exam, title: "Unchecked", needsVerification: true }, { ...exam, title: "All India", level: "national" }], districtExams: null },
+    } as never);
+    expect(dates.stateExams.map((e) => e.title)).toEqual(["KPSC"]);
+    expect(dates.districtExams).toEqual([]);
+  });
+});

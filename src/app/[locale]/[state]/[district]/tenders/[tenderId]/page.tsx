@@ -52,6 +52,8 @@ import { HueTag, TagRow, safeUrl } from "@/components/money/TapCard";
 import type { TenderDetail } from "@/components/money/tender-types";
 import { useFormat, useModuleText } from "@/i18n/client";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
+import { apiQuery } from "@/lib/api-client";
+import { tendersUrl } from "@/lib/page-queries";
 
 /** Emphasis inside body text (weight 500, never bold 700). */
 const STRONG: React.CSSProperties = { fontWeight: 500, color: "var(--ftp-text)" };
@@ -68,12 +70,7 @@ export default function TenderDetailPage({ params }: { params: Promise<{ locale:
   const statusOf = useTenderStatus();
 
   const { data, isLoading, error } = useQuery<TenderDetail>({
-    queryKey: ["tender-detail", districtSlug, tenderId],
-    queryFn: async () => {
-      const res = await fetch(`/api/tenders/${districtSlug}/${tenderId}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    },
+    ...apiQuery<TenderDetail>(tendersUrl(districtSlug, tenderId)),
   });
 
   const backHref = `/${locale}/${stateSlug}/${districtSlug}/tenders`;

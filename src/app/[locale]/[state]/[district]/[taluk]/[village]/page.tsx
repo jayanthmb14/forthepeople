@@ -40,6 +40,7 @@ import { StatStrip, StatTile, Section, Card, EmptyState, ModulePage, Pill, Loadi
 import { ChartCard, Explainer, Pictogram } from "@/components/district/visuals";
 import SiteHeader from "@/components/site/SiteHeader";
 import { BarList, RingStat } from "@/components/site/SiteVisuals";
+import { apiQuery, apiUrl } from "@/lib/api-client";
 
 interface VillageData {
   id: string;
@@ -62,10 +63,8 @@ interface VillageData {
 
 function useVillage(id: string) {
   return useQuery<{ data: VillageData }>({
-    queryKey: ["village", id],
-    queryFn: () => fetch(`/api/data/village?id=${id}`).then((r) => r.json()),
+    ...apiQuery<{ data: VillageData }>(apiUrl("/api/data/village", { id })),
     enabled: !!id,
-    staleTime: 3600_000, // villages don't change often
   });
 }
 

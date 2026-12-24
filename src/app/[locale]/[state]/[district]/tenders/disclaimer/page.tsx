@@ -24,6 +24,7 @@ import { ShieldCheck, Mail } from "lucide-react";
 import { ModulePage, PageHeader, Section, Card, LoadingShell, EmptyState } from "@/components/district/ui";
 import { useModuleText, usePlaceText } from "@/i18n/client";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
+import { apiQuery } from "@/lib/api-client";
 
 interface DisclaimerClause {
   slug: string;
@@ -94,9 +95,7 @@ export default function TenderDisclaimerPage({
   const place = usePlaceText();
 
   const { data, isLoading, error } = useQuery<DisclaimerResponse>({
-    queryKey: ["tenders-disclaimer", stateSlug],
-    queryFn: () => fetch(`/api/tenders/disclaimer/${stateSlug}`).then((r) => r.json()),
-    staleTime: 60 * 60_000, // legal copy barely changes
+    ...apiQuery<DisclaimerResponse>(`/api/tenders/disclaimer/${stateSlug}`),
   });
 
   const hasContent =

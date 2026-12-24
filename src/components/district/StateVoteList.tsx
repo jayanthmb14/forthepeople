@@ -27,6 +27,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
 import { Card, EmptyState, LoadingShell, ProgressBar } from "@/components/district/ui";
 import { usePlaceText } from "@/i18n/client";
+import { apiQuery } from "@/lib/api-client";
 
 interface DistrictRequestRow {
   stateName: string;
@@ -58,9 +59,7 @@ export default function StateVoteList({ locale, stateSlug, stateName, lockedDist
   const t = useTranslations("page_state");
   const place = usePlaceText();
   const { data, isLoading } = useQuery<{ all: DistrictRequestRow[] }>({
-    queryKey: ["district-requests", "all"],
-    queryFn: () => fetch(`/api/district-request?all=1`).then((r) => r.json()),
-    staleTime: 60_000,
+    ...apiQuery<{ all: DistrictRequestRow[] }>("/api/district-request?all=1"),
   });
 
   if (isLoading) return <LoadingShell rows={3} />;

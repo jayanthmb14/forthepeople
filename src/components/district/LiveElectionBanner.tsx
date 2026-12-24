@@ -24,6 +24,8 @@ import type { ElectionEvent } from "@/components/district/ElectionSection";
 import { Card, Pill } from "@/components/district/ui";
 import { useFormat } from "@/i18n/client";
 import { hueClass } from "@/lib/design/hues";
+import { apiQuery } from "@/lib/api-client";
+import { electionEventsUrl } from "@/lib/page-queries";
 
 function daysFromToday(iso: string | null | undefined): number | null {
   if (!iso) return null;
@@ -43,9 +45,7 @@ export default function LiveElectionBanner({
   const t = useTranslations("page_elections");
   const f = useFormat();
   const { data } = useQuery<{ data: ElectionEvent[] }>({
-    queryKey: ["elections", stateSlug],
-    queryFn: () => fetch(`/api/data/election-events?state=${stateSlug}`).then((r) => r.json()),
-    staleTime: 5 * 60_000,
+    ...apiQuery<{ data: ElectionEvent[] }>(electionEventsUrl(stateSlug)),
   });
 
   const events = data?.data ?? [];

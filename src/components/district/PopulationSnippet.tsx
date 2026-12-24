@@ -23,6 +23,8 @@ import { CountUp } from "@/components/district/ui";
 import { useFormat } from "@/i18n/client";
 import OverviewCard from "@/components/district/shell/OverviewCard";
 import { PeopleMark } from "@/components/district/shell/overview-art";
+import { apiQuery } from "@/lib/api-client";
+import { moduleUrl } from "@/lib/page-queries";
 
 interface Props {
   district: string;
@@ -83,12 +85,7 @@ function Ring({ pct, size = 64 }: { pct: number; size?: number }) {
 
 export default function PopulationSnippet({ district, state, base }: Props) {
   const { data } = useQuery<PopulationProfileResponse>({
-    queryKey: ["district", district, "population-profile", "snippet"],
-    queryFn: () =>
-      fetch(
-        `/api/data/population/profile?district=${encodeURIComponent(district)}&state=${encodeURIComponent(state)}`,
-      ).then((r) => r.json()),
-    staleTime: 10 * 60_000,
+    ...apiQuery<PopulationProfileResponse>(moduleUrl("population/profile", state, district)),
   });
 
   const t = useTranslations("popSnippet");

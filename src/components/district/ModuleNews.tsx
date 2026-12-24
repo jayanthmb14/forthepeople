@@ -8,8 +8,8 @@
 //  ModuleNews — "Related news" block at the bottom of every module page
 // ═══════════════════════════════════════════════════════════════════════
 //
-//  Design v3 "Civic Ledger" (CONCEPT-v3 §5, Module page). Fetches the
-//  district's news once and keeps only the articles the AI news pipeline
+//  Design v3 "Civic Ledger" (CONCEPT-v3 §5, Module page). Reads the
+//  district's news and keeps only the articles the AI news pipeline
 //  tagged for THIS module (targetModule === module) whose own words back
 //  that tag (related, from src/lib/related-news.ts). Renders nothing when
 //  there are none — an empty "Related news" heading helps no one.
@@ -24,32 +24,12 @@
 
 import { useTranslations } from "next-intl";
 import { useFormat } from "@/i18n/client";
-import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Section } from "@/components/district/ui";
 import NewsList from "@/components/news/NewsList";
-
-interface NewsItem {
-  id: string;
-  headline: string;
-  summary?: string | null;
-  source: string;
-  /** The paper or site, when the feed names it (else `source`). */
-  publisher?: string | null;
-  url?: string | null;
-  category: string;
-  publishedAt: string;
-  targetModule?: string | null;
-  /** True when the story's own words back its district and module tags. */
-  related?: boolean;
-  /** Language of headline/summary: the page language once translated, else "en". */
-  lang?: string;
-}
-
-/**
- * How old an article is, in words. Under a week we say "5h ago" / "3d ago";
- * older articles get their date ("12 Sep") because "41d ago" is hard to read.
- */
+import { useQuery } from "@tanstack/react-query";
+import { apiQuery } from "@/lib/api-client";
+import { relatedNews } from "@/lib/page-queries";
 
 /** News feeds sometimes leave HTML entities in headlines — tidy them up. */
 function cleanHtml(text: string): string {
@@ -75,29 +55,10 @@ interface ModuleNewsProps {
 export default function ModuleNews({ district, state, locale, module, limit = 5 }: ModuleNewsProps) {
   const t = useTranslations("moduleNews");
   const f = useFormat();
-  const [news, setNews] = useState<NewsItem[]>([]);
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    // Stored translations for this language (translated once in the backend).
-    fetch(`/api/data/news?district=${district}&state=${state}&locale=${locale}`)
-      .then((r) => r.json())
-      .then((json) => {
-        const items: NewsItem[] = json.data ?? [];
-        // `related` (set by the news API from the English text): the story
-        // names this district, no other state, and fits the module
-        // (src/lib/related-news.ts; Sept 2026 audit).
-        const filtered = items
-          .filter((n) => n.targetModule === module && n.related === true)
-          .slice(0, limit);
-        setNews(filtered);
-        setLoaded(true);
-      })
-      .catch(() => setLoaded(true));
-  }, [district, state, locale, module, limit]);
+  const { data: news } = useQuery(apiQuery(relatedNews(module, state, district, locale, limit)));
 
   // Nothing tagged for this module (or still loading) → render nothing.
-  if (!loaded || news.length === 0) return null;
+  if (!news || news.length === 0) return null;
 
   const base = `/${locale}/${state}/${district}`;
 
