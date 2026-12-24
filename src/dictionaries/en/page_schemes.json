@@ -154,7 +154,6 @@
     "applyOffice": "Ask at your gram panchayat, ward office or taluk office",
     "source": "Source",
     "sourceNone": "Source not recorded",
-    "updated": "Updated",
     "apply": "Apply online",
     "openSource": "Open source",
     "check": "Check the official site before you apply. ForThePeople.in only shows what the source published."
@@ -210,7 +209,7 @@
   "byKind": {
     "title": "Kinds of help",
     "units": "Number of schemes of each kind",
-    "simple": "Most schemes here help with <b>{name}</b>: {n} of {total}.",
+    "simple": "{share, select, most {Most schemes here help with <b>{name}</b>} other {The largest group helps with <b>{name}</b>}}: {n} of {total}.",
     "legend": "Schemes"
   },
   "reach": {

@@ -50,6 +50,7 @@ import { hueClass } from "@/lib/design/hues";
 import ModuleNews from "@/components/district/ModuleNews";
 import { useDistrictName, useFormat, useModuleText, usePlaceText } from "@/i18n/client";
 import { TopBarList } from "@/components/money/visuals";
+import { topShare } from "@/lib/top-share";
 import { useMoney } from "@/components/money/useMoney";
 import MoneyToolbar, { downloadCsv } from "@/components/money/MoneyToolbar";
 import { CardHead, HueTag, SheetHighlight, SheetLink, SheetSection, TagRow, TapCard, hostOf, safeUrl, sourceParts } from "@/components/money/TapCard";
@@ -75,24 +76,16 @@ const SOURCE_URLS: Record<string, string> = {
 };
 
 /** A scheme row as the API sends it (the hook type plus the timestamp). */
-type SchemeRow = Scheme & { updatedAt?: string | null };
 
 /** Other live districts that list the same scheme (/api/data/scheme-coverage). */
 type Coverage = Record<string, { districts: Array<{ slug: string; name: string; stateSlug: string; stateName: string }> }>;
-
-/** The newest `updatedAt` among the rows. */
-function latestUpdatedAt(rows: SchemeRow[]): string | null {
-  let best: string | null = null;
-  for (const r of rows) if (r.updatedAt && (!best || r.updatedAt > best)) best = r.updatedAt;
-  return best;
-}
 
 const num = (c: React.ReactNode) => <strong className="ftp-num">{c}</strong>;
 const b = (c: React.ReactNode) => <strong>{c}</strong>;
 
 /** Everything the page and the sheet need about one scheme, worked out once. */
 type SchemeView = {
-  s: SchemeRow;
+  s: Scheme;
   kind: SchemeKind;
   level: LevelKey | null;
   who: string | null;
@@ -101,7 +94,7 @@ type SchemeView = {
   apply: string | null;
 };
 
-function describe(s: SchemeRow): SchemeView {
+function describe(s: Scheme): SchemeView {
   const kind = schemeKind(s.category, s.name);
   const { who, what } = splitEligibility(s.eligibility);
   return {
@@ -118,7 +111,6 @@ function describe(s: SchemeRow): SchemeView {
 function SchemesPageInner({ params }: { params: Promise<{ locale: string; state: string; district: string }> }) {
   const { locale, state, district } = use(params);
   const t = useTranslations("page_schemes");
-  const f = useFormat();
   const m = useMoney();
   const mt = useModuleText();
   const place = usePlaceText();
@@ -134,9 +126,8 @@ function SchemesPageInner({ params }: { params: Promise<{ locale: string; state:
   // Stable, so the open sheet does not re-run its focus effect on every render.
   const closeSheet = useCallback(() => setOpenId(null), []);
 
-  const schemes = useMemo(() => (data?.data ?? []) as SchemeRow[], [data]);
+  const schemes = useMemo(() => (data?.data ?? []) as Scheme[], [data]);
   const views = useMemo(() => schemes.map(describe), [schemes]);
-  const asOf = latestUpdatedAt(schemes);
 
   // Counts for the tiles, the explainer and the filters.
   const withLink = views.filter((v) => v.apply).length;
@@ -160,6 +151,7 @@ function SchemesPageInner({ params }: { params: Promise<{ locale: string; state:
     const name = t(`kind.${k}`);
     return { name, label: name.length > 22 ? name.slice(0, 21) + "…" : name, count: n };
   });
+  const top = topShare(kindChart, (r) => r.count);
   // Schemes that reach the most people (only rows with a beneficiary count).
   const reach = schemes
     .filter((s) => typeof s.beneficiaryCount === "number" && s.beneficiaryCount > 0)
@@ -195,7 +187,6 @@ function SchemesPageInner({ params }: { params: Promise<{ locale: string; state:
         title={title}
         titleLocal={titleLocal}
         description={t("description")}
-        freshness={asOf ? { asOf } : undefined}
         source={{ label: "MyScheme", href: SOURCE_URLS["MyScheme.gov.in"] }}
       />
 
@@ -212,7 +203,7 @@ function SchemesPageInner({ params }: { params: Promise<{ locale: string; state:
 
           {/* 2. Four big numbers. */}
           <StatStrip cols={4}>
-            <StatTile icon={ClipboardList} label={t("tiles.listed")} value={m.num(schemes.length)} asOf={asOf} />
+            <StatTile icon={ClipboardList} label={t("tiles.listed")} value={m.num(schemes.length)} />
             <StatTile icon={Link2} label={t("tiles.withLink")} value={m.num(withLink)} sub={t("tiles.ofTotal", { n: m.num(schemes.length) })} />
             {knownLevels.length > 0 ? (
               <>
@@ -291,15 +282,14 @@ function SchemesPageInner({ params }: { params: Promise<{ locale: string; state:
           </Section>
 
           {/* 5. Charts, each with a one-line takeaway. */}
-          {(kindChart.length >= 2 || reach.length >= 2) && (
+          {((top && kindChart.length >= 2) || reach.length >= 2) && (
             <div className="ftp-grid" style={{ marginTop: 28, ["--ftp-grid-min" as string]: "340px" } as React.CSSProperties}>
-              {kindChart.length >= 2 && (
+              {top && kindChart.length >= 2 && (
                 <ChartCard
                   title={t("byKind.title")}
                   units={t("byKind.units")}
-                  simple={t.rich("byKind.simple", { name: kindChart[0].name, n: kindChart[0].count, total: schemes.length, b })}
+                  simple={t.rich("byKind.simple", { share: top.share, name: top.row.name, n: top.count, total: top.total, b })}
                   source={{ label: "MyScheme", href: SOURCE_URLS["MyScheme.gov.in"] }}
-                  asOf={asOf}
                   table={kindChart.map((r) => ({ label: r.name, value: m.num(r.count) }))}
                 >
                   <ResponsiveContainer width="100%" height={Math.max(160, kindChart.length * 36 + 40)}>
@@ -325,7 +315,6 @@ function SchemesPageInner({ params }: { params: Promise<{ locale: string; state:
                   units={t("reach.units")}
                   simple={t.rich("reach.simple", { name: reach[0].name, n: m.num(reach[0].beneficiaryCount ?? 0), b })}
                   source={{ label: "MyScheme", href: SOURCE_URLS["MyScheme.gov.in"] }}
-                  asOf={asOf}
                   table={reach.slice(0, 5).map((s) => ({ label: s.name, value: m.num(s.beneficiaryCount ?? 0) }))}
                 >
                   <TopBarList
@@ -386,7 +375,6 @@ function SchemesPageInner({ params }: { params: Promise<{ locale: string; state:
             locale={locale}
             districtName={districtName}
             stateName={stateName}
-            updated={open.s.updatedAt ? f.date(open.s.updatedAt, { day: "numeric", month: "short", year: "numeric" }) : null}
           />
         )}
       </DetailSheet>
@@ -470,14 +458,12 @@ function SchemeSheet({
   locale,
   districtName,
   stateName,
-  updated,
 }: {
   v: SchemeView;
   coverage: Coverage[string]["districts"];
   locale: string;
   districtName: string;
   stateName: string;
-  updated: string | null;
 }) {
   const t = useTranslations("page_schemes");
   const f = useFormat();
@@ -595,7 +581,6 @@ function SchemeSheet({
                 t("sheet.sourceNone")
               ),
             },
-            { label: t("sheet.updated"), value: updated },
           ]}
         />
       </SheetSection>

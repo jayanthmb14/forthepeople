@@ -321,8 +321,7 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
         title={t("title")}
         description={t("description")}
         backHref={base}
-        freshness={{ asOf: profileQ.data?.meta.lastUpdated ?? null }}
-        source={{ label: tOv("censusOfIndia"), href: "https://censusindia.gov.in" }}
+        source={{ label: censusSub, href: "https://censusindia.gov.in" }}
       />
 
       {isLoading && <LoadingShell rows={8} />}

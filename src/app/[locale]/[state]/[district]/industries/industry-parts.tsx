@@ -31,6 +31,7 @@ import { hueClass } from "@/lib/design/hues";
 import { useFormat } from "@/i18n/client";
 import { useMoney } from "@/components/money/useMoney";
 import { CardHead, HueTag, SheetHighlight, SheetLink, SheetSection, TagRow, TapCard, sourceParts } from "@/components/money/TapCard";
+import { placeLine } from "@/lib/place-line";
 import type { SugarFactory } from "@/hooks/useRealtimeData";
 
 export interface LocalIndustry {
@@ -45,14 +46,12 @@ export interface LocalIndustry {
   longitude?: number | null;
   source?: string | null;
   details?: Record<string, unknown> | null;
-  updatedAt?: string | null;
 }
 
 /** A factory row as the API sends it (seasons carry a few more fields than the hook type). */
 export type FactoryRow = Omit<SugarFactory, "seasonData"> & {
   latitude?: number | null;
   longitude?: number | null;
-  updatedAt?: string | null;
   seasonData: Array<
     SugarFactory["seasonData"][number] & { crushingStarted?: string | null; crushingEnded?: string | null; source?: string | null }
   >;
@@ -69,15 +68,6 @@ export function numeric(v: unknown): number | null {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-/**
- * People working there: the reported count only. The seeded
- * "employmentEstimate" figures (round numbers, no link — the Calcutta Stock
- * Exchange "5,000 jobs" though it has not traded since 2013) are neither
- * shown nor added to the district total (Sept 2026 audit).
- */
-export function jobsOf(p: LocalIndustry): number | null {
-  return numeric(p.details?.employees);
-}
 export function visitorsOf(p: LocalIndustry): number | null {
   return numeric(p.details?.visitorsPerYear) ?? numeric(p.details?.visitors_annual);
 }
@@ -124,13 +114,15 @@ function mapsUrl(lat?: number | null, lng?: number | null): string | null {
 const SKIP_KEYS = new Set([
   "description", "phone", "filledFields", "missingPhones", "createdVia", "patchedFields", "fromTier", "toTier",
   "hasData", "dupeRemoved", "removed", "reason", "missing", "results", "message",
-  // Unsourced seeded estimates (see jobsOf).
-  "employmentEstimate",
+  // How many people work there: every stored count is a round typed estimate
+  // without a link (Bollywood 5,00,000; the Calcutta Stock Exchange 5,000,
+  // though it has not traded since 2013).
+  "employees", "employmentEstimate",
 ]);
 
 /** Keys with a translated label (page_industries.dk.<key>). */
 const KNOWN_KEYS = new Set([
-  "employees", "employmentEstimate", "established", "founded", "built", "area", "area_acres", "area_sqft", "companies",
+  "established", "founded", "built", "area", "area_acres", "area_sqft", "companies",
   "developer", "anchor_tenants", "keyTenants", "annual_revenue_cr", "revenue_cr", "revenue", "visitors_annual",
   "visitorsPerYear", "entry_fee", "entry_fee_adult", "entry_adult", "entryfee", "builtUpArea", "products", "sectors",
   "major_sectors", "exports_usd_mn", "exports_usd_bn", "export_countries", "style", "height_ft", "illumination_days", "tier",
@@ -172,18 +164,15 @@ export function IndustryCard({ p, onOpen }: { p: LocalIndustry; onOpen: () => vo
   const t = useTranslations("page_industries");
   const m = useMoney();
   const gloss = useGloss();
-  const jobs = jobsOf(p);
   const visitors = visitorsOf(p);
   const companies = companiesOf(p);
-  // One headline number: jobs, else visitors, else companies.
+  // One headline number: visitors, else companies.
   const fact =
-    jobs !== null
-      ? { label: t("facts.employees"), value: m.num(jobs) }
-      : visitors !== null
-        ? { label: t("facts.visitors"), value: m.num(visitors) }
-        : companies !== null
-          ? { label: t("facts.companies"), value: m.num(companies) }
-          : null;
+    visitors !== null
+      ? { label: t("facts.visitors"), value: m.num(visitors) }
+      : companies !== null
+        ? { label: t("facts.companies"), value: m.num(companies) }
+        : null;
   const kind = gloss("cat", p.type || p.category);
   return (
     <TapCard onOpen={onOpen} ariaLabel={t("local.cardAria", { name: p.name })} more={t("local.more")}>
@@ -209,7 +198,6 @@ export function IndustryCard({ p, onOpen }: { p: LocalIndustry; onOpen: () => vo
 
 export function IndustrySheet({ p, onClose }: { p: LocalIndustry | null; onClose: () => void }) {
   const t = useTranslations("page_industries");
-  const f = useFormat();
   const gloss = useGloss();
   const detailRows = useDetailRows();
   if (!p) return null;
@@ -276,7 +264,6 @@ export function IndustrySheet({ p, onClose }: { p: LocalIndustry | null; onClose
               )
             ) : null,
           },
-          { label: t("sheet.updated"), value: p.updatedAt ? f.date(p.updatedAt, { day: "numeric", month: "short", year: "numeric" }) : null },
         ]}
       />
     </DetailSheet>
@@ -313,11 +300,10 @@ export function FactoryCard({ f: fac, onOpen }: { f: FactoryRow; onOpen: () => v
         <HueTag>{gloss("factoryType", fac.type)}</HueTag>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, lineHeight: "16px", color: "var(--ftp-text-2)" }}>
           <MapPin size={12} aria-hidden style={{ color: "var(--hue)" }} />
-          {fac.location}
-          {fac.taluk ? `, ${fac.taluk}` : ""}
+          {placeLine(fac.location, fac.taluk)}
         </span>
       </TagRow>
-      {latest && (
+      {latest && (latest.totalArrears != null || latest.farmersCount) && (
         <span style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
           <span>
             <span className="ftp-label" style={{ display: "block" }}>{t("sugar.sheet.arrears")}</span>
@@ -353,7 +339,7 @@ export function FactorySheet({ f: fac, onClose }: { f: FactoryRow | null; onClos
       open
       onClose={onClose}
       title={fac.name}
-      subtitle={[gloss("factoryType", fac.type), fac.taluk ? `${fac.location}, ${fac.taluk}` : fac.location].filter(Boolean).join(" · ")}
+      subtitle={[gloss("factoryType", fac.type), placeLine(fac.location, fac.taluk)].filter(Boolean).join(" · ")}
       hueClassName={hueClass("industries")}
       footer={
         fac.phone || map ? (
@@ -382,7 +368,7 @@ export function FactorySheet({ f: fac, onClose }: { f: FactoryRow | null; onClos
         rows={[
           { label: t("sheet.type"), value: gloss("factoryType", fac.type) || null },
           { label: t("sheet.location"), value: fac.location },
-          { label: t("sheet.taluk"), value: fac.taluk || null },
+          { label: t("sheet.taluk"), value: fac.taluk && fac.taluk !== fac.location ? fac.taluk : null },
           { label: t("sugar.sheet.capacity"), value: fac.capacity ? t("sugar.sheet.capacityValue", { n: m.num(fac.capacity) }) : null },
           { label: t("sheet.phone"), value: fac.phone || null },
         ]}
@@ -429,11 +415,6 @@ export function FactorySheet({ f: fac, onClose }: { f: FactoryRow | null; onClos
             ))}
           </div>
         </SheetSection>
-      )}
-      {fac.updatedAt && (
-        <p className="ftp-body" style={{ color: "var(--ftp-text-2)" }}>
-          {t("sheet.updatedLine", { date: date(fac.updatedAt) ?? "" })}
-        </p>
       )}
     </DetailSheet>
   );
