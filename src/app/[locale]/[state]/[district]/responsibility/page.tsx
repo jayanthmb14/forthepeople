@@ -99,7 +99,7 @@ export default function ResponsibilityPage({ params }: { params: Promise<{ local
 
       <PageEnd module="responsibility" locale={locale} state={state} district={district} />
 
-      <TopicSheet topic={topicOpen} news={topicOpen ? inNews(topicOpen) : undefined} onClose={closeTopic} base={`/${locale}/${state}/${district}`} />
+      <TopicSheet topic={topicOpen} news={topicOpen ? inNews(topicOpen) : undefined} onClose={closeTopic} base={`/${locale}/${state}/${district}`} state={state} />
       <ActionSheet item={actionOpen} onClose={closeAction} />
     </ModulePage>
   );

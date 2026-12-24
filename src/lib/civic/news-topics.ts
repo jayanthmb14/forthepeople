@@ -50,7 +50,7 @@ export interface NewsTopicRule {
   categories?: string[];
   /** The module page with more on this (slug), if any. */
   module?: string;
-  /** A national helpline for this topic, when there is a real one. */
+  /** A national helpline for this topic, when there is a real one; "ambulance" = the state's own number (civic/ambulance.ts). */
   helpline?: string;
   /** An official website for this topic, when there is one. */
   site?: string;
@@ -62,7 +62,7 @@ export const NEWS_TOPICS: NewsTopicRule[] = [
     id: "dengue",
     keywords: ["dengue", "malaria", "chikungunya", "mosquito*", "zika", "ಡೆಂಗ್ಯೂ", "ಡೆಂಗಿ", "डेंगू", "मलेरिया"],
     module: "health",
-    helpline: "108",
+    helpline: "ambulance",
   },
   {
     id: "flood",
@@ -75,7 +75,7 @@ export const NEWS_TOPICS: NewsTopicRule[] = [
     id: "heat",
     keywords: ["heatwave*", "heat wave*", "heatstroke", "heat stroke", "sunstroke", "scorching", "hottest", "ಬಿಸಿಗಾಳಿ"],
     module: "weather",
-    helpline: "108",
+    helpline: "ambulance",
   },
   {
     id: "cyber",
@@ -134,7 +134,7 @@ export const NEWS_TOPICS: NewsTopicRule[] = [
     modules: ["health"],
     categories: ["health"],
     module: "health",
-    helpline: "108",
+    helpline: "ambulance",
   },
   {
     id: "elections",

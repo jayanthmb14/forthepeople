@@ -20,9 +20,10 @@
 import { use, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useDistrictData } from "@/hooks/useDistrictData";
-import { ModulePage, PageHeader, Section, Card, EmptyState, LoadingShell, useShowAll } from "@/components/district/ui";
+import { ModulePage, PageHeader, Section, EmptyState, LoadingShell, useShowAll } from "@/components/district/ui";
 import { HowItWorks } from "@/components/district/visuals";
 import { DetailSheet, DetailList } from "@/components/district/DetailSheet";
+import { ambulanceNumber } from "@/lib/civic/ambulance";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import StaffingSection from "@/components/district/daily-services/StaffingSection";
 import { SearchBox, ActionLink, SheetNote, SheetHeading, TagList, matches, mapsUrl, telHref, useNow, usePlaceName } from "@/components/services-1/kit";
@@ -78,9 +79,8 @@ const dayDate = (i: number) => new Date(Date.UTC(2024, 0, 1 + i, 6, 30));
 const WEEKDAY_IST = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kolkata", weekday: "short" });
 const WEEKDAY_INDEX: Record<string, number> = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
 
-/** National health lines, the two for an emergency first. Verified or hidden (docs/DATA-FIXES-2026-09.md). */
+/** National health lines after the state's ambulance, the emergency one first. Verified or hidden (docs/DATA-FIXES-2026-09.md). */
 const HELPLINES = [
-  { id: "ambulance", number: "108" },
   { id: "emergency", number: "112" },
   { id: "icall", number: "9152987821" },
   { id: "poison", number: "1800-116-117" },
@@ -165,6 +165,7 @@ function HealthPageInner({ params }: { params: Promise<{ locale: string; state: 
   const subKey = SUB_HOSPITAL_KEY[subLabelEn];
   const unitEn = config?.subDistrictUnit ?? "Taluk";
   const unit = tUnit.has(unitEn) ? tUnit(unitEn) : unitEn;
+  const ambulance = ambulanceNumber(state);
   const steps = [
     { title: t("care.subCentre"), body: t("care.subCentreDesc") },
     { title: t("care.phc"), body: t("care.phcDesc") },
@@ -174,11 +175,11 @@ function HealthPageInner({ params }: { params: Promise<{ locale: string; state: 
 
   return (
     <ModulePage>
-      <PageHeader title={mt.label("health")} description={t.rich("answer", { b: bNum })} />
+      <PageHeader title={mt.label("health")} description={t.rich("answer", { b: bNum, ambulance })} />
 
       <Section title={t("helplines.title")}>
         <Rows label={t("helplines.title")}>
-          {HELPLINES.map((h) => {
+          {[{ id: "ambulance", number: ambulance }, ...HELPLINES].map((h) => {
             const name = t(`helplines.${h.id}`);
             return <PhoneRow key={h.id} name={name} number={h.number} ariaLabel={t("helplines.call", { name, number: h.number })} />;
           })}
@@ -189,7 +190,7 @@ function HealthPageInner({ params }: { params: Promise<{ locale: string; state: 
         {officesLoading ? (
           <LoadingShell rows={3} />
         ) : places.length === 0 ? (
-          <EmptyState title={t("list.empty", { district: districtName })} body={t("list.emptyBody")} />
+          <EmptyState title={t("list.empty", { district: districtName })} body={t("list.emptyBody", { ambulance })} />
         ) : (
           <>
             {places.length > SEARCH_FROM && (
@@ -224,9 +225,7 @@ function HealthPageInner({ params }: { params: Promise<{ locale: string; state: 
       <StaffingSection module="health" district={district} state={state} />
 
       <Section title={t("care.title")}>
-        <Card>
-          <HowItWorks steps={steps} />
-        </Card>
+        <HowItWorks steps={steps} />
       </Section>
 
       <Section title={t("schemes.title")}>
@@ -237,7 +236,7 @@ function HealthPageInner({ params }: { params: Promise<{ locale: string; state: 
         </Rows>
       </Section>
 
-      <PageEnd module="health" locale={locale} state={state} district={district} shareText={t("end.share", { district: districtName })} />
+      <PageEnd module="health" locale={locale} state={state} district={district} shareText={t("end.share", { district: districtName, ambulance })} />
 
       {/* The sheet: everything about one hospital or health centre. */}
       <DetailSheet

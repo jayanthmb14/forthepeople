@@ -15,6 +15,7 @@ import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { HowItWorks } from "@/components/district/visuals";
 import { ActionLink, SheetBlock, SheetSmall } from "@/components/services-2/kit";
 import { useModuleText } from "@/i18n/client";
+import { ambulanceNumber } from "@/lib/civic/ambulance";
 import { getStateConfig } from "@/lib/constants/state-config";
 
 /** What people need when they call, the most urgent first. */
@@ -27,8 +28,6 @@ export interface Helpline {
   kind: HelplineKind;
   /** Only in these states (state slugs). Absent = a national number. */
   states?: string[];
-  /** A state's own number for the same service (e.g. Delhi's CATS ambulance is 102). */
-  numberByState?: Record<string, string>;
 }
 
 /**
@@ -48,7 +47,7 @@ export interface Helpline {
  */
 const ALL_HELPLINES: Helpline[] = [
   { key: "national", number: "112", kind: "emergency" },
-  { key: "ambulance", number: "108", kind: "emergency", numberByState: { delhi: "102" } },
+  { key: "ambulance", number: "108", kind: "emergency" },
   { key: "fire", number: "101", kind: "emergency" },
   { key: "road", number: "1033", kind: "emergency" },
   { key: "women", number: "181", kind: "care" },
@@ -63,7 +62,7 @@ const ALL_HELPLINES: Helpline[] = [
 /** The helplines for one state: national ones, that state's own lines, and its own number where it differs. */
 export function getHelplines(stateSlug: string): Helpline[] {
   return ALL_HELPLINES.filter((h) => !h.states || h.states.includes(stateSlug)).map((h) =>
-    h.numberByState?.[stateSlug] ? { ...h, number: h.numberByState[stateSlug] } : h,
+    h.key === "ambulance" ? { ...h, number: ambulanceNumber(stateSlug) } : h,
   );
 }
 

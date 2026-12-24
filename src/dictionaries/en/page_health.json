@@ -29,7 +29,7 @@
   "list": {
     "title": "Hospitals and health centres",
     "empty": "No hospitals are listed here for {district}",
-    "emptyBody": "In an emergency, call 108.",
+    "emptyBody": "In an emergency, call {ambulance}.",
     "searchLabel": "Find a hospital",
     "searchPlaceholder": "Name, place or service",
     "noMatch": "Nothing matches “{query}”. Try the name of the town, or a service such as maternity.",
@@ -74,7 +74,7 @@
     "note": "Details are as the government office list gives them. Call before you go: timings can change on holidays."
   },
   "end": {
-    "share": "Hospitals and health help for {district}: ambulance 108, emergency 112"
+    "share": "Hospitals and health help for {district}: ambulance {ambulance}, emergency 112"
   },
-  "answer": "In an emergency, call <b>108</b> for a free ambulance or <b>112</b> for any emergency. For anything else, start at the health centre nearest you."
+  "answer": "In an emergency, call <b>{ambulance}</b> for a free ambulance or <b>112</b> for any emergency. For anything else, start at the health centre nearest you."
 }

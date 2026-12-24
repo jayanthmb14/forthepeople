@@ -17,6 +17,7 @@ import { ActionLink, SheetBlock, SheetNote, SheetSmall, hostOf, telHref } from "
 import { Row, Rows } from "@/components/services-2/rows";
 import { useFormat, useModuleText } from "@/i18n/client";
 import { topicRule, type NewsTopicId } from "@/lib/civic/news-topics";
+import { ambulanceNumber } from "@/lib/civic/ambulance";
 import type { NewsTopicCount } from "@/app/api/data/responsibility-news/route";
 
 export interface ResearchItem {
@@ -26,28 +27,30 @@ export interface ResearchItem {
   sourceNotes: string | null;
 }
 
-export function TopicSheet({ topic, news, onClose, base }: { topic: NewsTopicId | null; news?: NewsTopicCount; onClose: () => void; base: string }) {
+export function TopicSheet({ topic, news, onClose, base, state }: { topic: NewsTopicId | null; news?: NewsTopicCount; onClose: () => void; base: string; state: string }) {
   const t = useTranslations("page_responsibility");
   const f = useFormat();
   const mt = useModuleText();
   if (!topic) return null;
   const rule = topicRule(topic);
+  const ambulance = ambulanceNumber(state);
+  const helpline = rule?.helpline === "ambulance" ? ambulance : rule?.helpline;
   return (
     <DetailSheet
       open
       onClose={onClose}
       title={t(`topics.${topic}.action`)}
       footer={
-        rule?.helpline || rule?.site || rule?.module ? (
+        helpline || rule?.site || rule?.module ? (
           <>
-            {rule.helpline && <ActionLink href={telHref(rule.helpline)} primary>{t("sheet.call", { number: rule.helpline })}</ActionLink>}
-            {rule.site && <ActionLink href={rule.site} primary={!rule.helpline} newTab>{t("sheet.site")}</ActionLink>}
-            {rule.module && <ActionLink href={`${base}/${rule.module}`} primary={!rule.helpline && !rule.site}>{t("sheet.moreOn", { module: mt.label(rule.module) })}</ActionLink>}
+            {helpline && <ActionLink href={telHref(helpline)} primary>{t("sheet.call", { number: helpline })}</ActionLink>}
+            {rule?.site && <ActionLink href={rule.site} primary={!helpline} newTab>{t("sheet.site")}</ActionLink>}
+            {rule?.module && <ActionLink href={`${base}/${rule.module}`} primary={!helpline && !rule?.site}>{t("sheet.moreOn", { module: mt.label(rule.module) })}</ActionLink>}
           </>
         ) : undefined
       }
     >
-      <HowItWorks steps={(["step1", "step2", "step3"] as const).map((k) => ({ title: t(`topics.${topic}.${k}`) }))} />
+      <HowItWorks steps={(["step1", "step2", "step3"] as const).map((k) => ({ title: t(`topics.${topic}.${k}`, { ambulance }) }))} />
       {news && news.headlines.length > 0 && (
         <SheetBlock title={t("whyNow", { n: news.count, topic: t(`topics.${topic}.label`) })}>
           <Rows>
