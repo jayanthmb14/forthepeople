@@ -1,12 +1,7 @@
 {
   "title": "जिले का नक्शा",
-  "zonesWord": "{n, plural, =1 {क्षेत्र} other {क्षेत्र}}",
   "simple": "{place} में {n} {units} हैं।",
   "simpleArea": "{place} में {n} {units} हैं और यह {area} वर्ग किमी में फैला है।",
-  "mapSectionUrban": "शहरी क्षेत्र",
-  "people": "{n} लोग",
-  "areaKm": "{n} वर्ग किमी",
-  "noTaluks": "{place} के हिस्सों की जानकारी अभी हमारे पास नहीं है।",
-  "noTaluksBody": "जिले की सूची जुड़ने पर वे यहाँ दिखेंगे।",
+  "areaOnly": "{place} {area} वर्ग किमी में फैला है।",
   "where": "{state} में {place}"
 }

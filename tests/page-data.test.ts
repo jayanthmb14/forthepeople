@@ -12,7 +12,8 @@ import { apiKey, apiQuery, apiUrl, fetchJson } from "@/lib/api-client";
 import { routeFor } from "@/lib/page-data";
 import { overviewQueries } from "@/lib/overview";
 import {
-  allSupportersUrl, districtQueries, districtRequestsUrl, featuresUrl, relatedNews, staffing, stateRequests, stateSupportersUrl, supportersByDistrictUrl,
+  allSupportersUrl, districtQueries, districtRequestsUrl, featuresUrl, howTendersWorkUrl, relatedNews, staffing, stateRequests, stateSupportersUrl, supportersByDistrictUrl,
+  tenderRulesUrl, tendersUrl,
   supportersUrl, topicQueries, TOPIC_PAGES, topSupportersUrl,
 } from "@/lib/page-queries";
 import { dataFile } from "../scripts/static-site/data-files.mjs";
@@ -48,6 +49,7 @@ describe("page data lists", () => {
     ...Object.values(overviewQueries({ ...PLACE, name: "Mandya" })),
     ...TOPIC_PAGES.flatMap((t) => topicQueries(t, PLACE)),
     stateRequests("Karnataka"),
+    ...[howTendersWorkUrl, tenderRulesUrl("karnataka"), tendersUrl("mysuru", "cmx1"), tendersUrl("mysuru", "transparency")].map((url) => ({ url })),
     ...[allSupportersUrl, districtRequestsUrl, featuresUrl, stateSupportersUrl("karnataka"), supportersByDistrictUrl, supportersUrl("kerala", "kochi"), topSupportersUrl].map((url) => ({ url })),
   ];
 
@@ -69,7 +71,7 @@ describe("page data lists", () => {
     for (const dir of readdirSync(DISTRICT)) {
       const file = join(DISTRICT, dir, "layout.tsx");
       if (!existsSync(file)) continue;
-      const topic = /<TopicPageData topic="([^"]+)"/.exec(readFileSync(file, "utf8"))?.[1];
+      const topic = /<TopicPageData topic="([^"]+)"|topicQueries\("([^"]+)"/.exec(readFileSync(file, "utf8") + readFileSync(join(DISTRICT, dir, "page.tsx"), "utf8"))?.slice(1).find(Boolean);
       if (!topic || !TOPIC_PAGES.includes(topic) || topic !== dir.replace(/^\[(.*)\]$/, "$1")) missing.push(dir);
     }
     expect(missing).toEqual([]);

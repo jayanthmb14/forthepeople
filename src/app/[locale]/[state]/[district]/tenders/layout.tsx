@@ -10,7 +10,6 @@
 import type { Metadata } from "next";
 import { generateModuleMetadata } from "@/lib/seo";
 import ScopedMessages from "@/i18n/ScopedMessages";
-import { TopicPageData } from "@/components/providers/PageData";
 
 type Params = Promise<{ locale: string; state: string; district: string }>;
 
@@ -27,9 +26,7 @@ export default async function Layout(props: Parameters<typeof LayoutContent>[0] 
   const { locale } = await props.params;
   return (
     <ScopedMessages scope="state/district/tenders" locale={locale}>
-      <TopicPageData topic="tenders" params={props.params}>
-        <LayoutContent {...props} />
-      </TopicPageData>
+      <LayoutContent {...props} />
     </ScopedMessages>
   );
 }

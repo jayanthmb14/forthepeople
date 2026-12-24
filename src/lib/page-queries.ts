@@ -118,6 +118,10 @@ export function updateLogStart(district: string): PageQuery {
   return { url: updateLogUrl(district), part: "pages", pick: (body: unknown) => ({ pages: [body], pageParams: [null] }) };
 }
 
+/** The pages under /tenders. */
+export const tenderRulesUrl = (state: string) => `/api/tenders/disclaimer/${state}`;
+export const howTendersWorkUrl = "/api/tenders/how-it-works";
+
 /** One tender of the list, with only the fields a row shows. */
 export interface TenderRowData {
   id: string;
@@ -185,7 +189,7 @@ const TOPICS: Record<string, TopicData> = {
   infrastructure: { modules: ["infrastructure", "overview"], insight: "infrastructure", news: "infrastructure" },
   jjm: { modules: ["jjm", "taluks"], insight: "jjm", news: "jjm" },
   leadership: { modules: ["leaders"], insight: "leaders", news: "leaders", more: (p) => [electionEventsUrl(p.state)] },
-  map: { modules: ["taluks", "overview"] },
+  map: { modules: ["overview"] },
   news: { modules: ["news"], insight: "news" },
   offices: { modules: ["offices", "services"], news: "offices" },
   police: { modules: ["police"], insight: "police", news: "police", more: (p) => [staffing("police", p.state, p.district)] },
@@ -197,7 +201,7 @@ const TOPICS: Record<string, TopicData> = {
   schools: { modules: ["schools"], news: "schools", more: (p) => [staffing("schools", p.state, p.district)] },
   services: { modules: ["services"], news: "services" },
   taluk: { modules: ["taluks", "police"] },
-  tenders: { more: (p) => [tendersUrl(p.district, "access"), tenderList(p.district)] },
+  tenders: { more: (p) => [tendersUrl(p.district, "access"), tenderList(p.district), tenderList(p.district, "ARCHIVE")] },
   transport: { modules: ["transport"], insight: "transport", news: "transport" },
   "update-log": { more: (p) => [updateLogStart(p.district)] },
   water: { modules: ["water", "dam-history"], insight: "water", news: "water" },

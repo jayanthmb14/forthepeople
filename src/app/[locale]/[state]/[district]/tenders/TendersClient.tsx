@@ -1,0 +1,155 @@
+/**
+ * ForThePeople.in — Your District. Your Data. Your Right.
+ * © 2026 Jayanth M B. MIT License.
+ * https://github.com/jayanthmb14/forthepeople
+ */
+
+// Tenders — what a district's government bodies are buying.
+//
+//   header   the answer: how many tenders are open, when the next one closes
+//   list     one row per tender, first to close first; a row opens its page
+//   portals  where the list comes from and what it leaves out
+//   guides   how to bid, how tenders work
+//
+// A district without tenders in our list shows no list, search or filter:
+// only the line under the title, the official portals and the guides.
+// Data: /api/tenders/<district> (tenderList in src/lib/page-queries.ts).
+"use client";
+
+import { use, useState } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
+import { ModulePage, PageHeader, Section, Chips, LoadingShell, ErrorBlock, EmptyState, ToolbarButton } from "@/components/district/ui";
+import { PageActions } from "@/components/district/page-kit";
+import { SearchBox } from "@/components/services-2/kit";
+import { Row, Rows } from "@/components/services-2/rows";
+import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
+import TenderDisclaimer from "@/components/tenders/TenderDisclaimer";
+import TenderPortals from "@/components/tenders/TenderPortals";
+import TenderRows from "@/components/tenders/TenderRows";
+import { useMoney } from "@/components/money/useMoney";
+import { useDistrictName, useFormat, useModuleText, usePlaceText } from "@/i18n/client";
+import { apiQuery } from "@/lib/api-client";
+import { tenderList, tendersUrl } from "@/lib/page-queries";
+import { statedValue } from "@/lib/tenders/view";
+
+interface AccessResponse {
+  tendersActive: boolean;
+  stateName?: string;
+}
+
+/** A longer list than this also gets a search box. */
+const SEARCH_FROM = 10;
+/** The collector runs daily; older than this the page says how old the list is. */
+const MAX_AGE_DAYS = 7;
+
+const num = (c: React.ReactNode) => <strong className="ftp-num">{c}</strong>;
+
+export default function TendersPage({ params }: { params: Promise<{ locale: string; state: string; district: string }> }) {
+  const { locale, state: stateSlug, district: districtSlug } = use(params);
+  const districtName = useDistrictName(stateSlug, districtSlug);
+  const t = useTranslations("page_tenders");
+  const mt = useModuleText();
+  const place = usePlaceText();
+  const f = useFormat();
+  const m = useMoney();
+  const [tab, setTab] = useState<"open" | "closed">("open");
+  const [search, setSearch] = useState("");
+
+  // Open only where the collector reads the district (tender-portals.ts).
+  const access = useQuery(apiQuery<AccessResponse>(tendersUrl(districtSlug, "access")));
+  const collected = access.data?.tendersActive === true;
+  const live = useQuery({ ...apiQuery(tenderList(districtSlug)), staleTime: 0 }); // which bids are open changes by the minute
+  const closed = useQuery({ ...apiQuery(tenderList(districtSlug, "ARCHIVE")), enabled: collected });
+  const q = search.trim();
+  const found = useQuery({
+    ...apiQuery(tenderList(districtSlug, tab === "open" ? "LIVE" : "ARCHIVE", q)),
+    enabled: collected && q !== "",
+    placeholderData: keepPreviousData,
+  });
+
+  const openRows = live.data?.tenders ?? [];
+  const openCount = live.data?.total ?? 0;
+  const closedCount = closed.data?.total ?? 0;
+  const shown = q ? found.data : tab === "open" ? live.data : closed.data;
+  const hasList = collected && (openCount > 0 || closedCount > 0);
+  const base = `/${locale}/${stateSlug}/${districtSlug}/tenders`;
+  const stateName = place.state(stateSlug, access.data?.stateName ?? "");
+  const value = openCount === openRows.length ? statedValue(openRows) : null;
+  const checked = openRows.reduce<string | null>((max, x) => (x.lastCheckedAt && (!max || x.lastCheckedAt > max) ? x.lastCheckedAt : max), null);
+  const marked = openRows.some((x) => x.redFlags.length > 0);
+
+  const answer = !hasList ? undefined : openCount === 0 ? (
+    t("answer.none", { district: districtName })
+  ) : (
+    <>
+      {t.rich("answer.open", {
+        n: openCount,
+        district: districtName,
+        date: f.date(openRows[0].bidSubmissionEnd, { day: "numeric", month: "short", year: "numeric" }),
+        num,
+      })}
+      {value && <> {t("answer.value", { n: value.n, value: m.short(value.sum) })}</>}
+    </>
+  );
+
+  return (
+    <ModuleErrorBoundary moduleName={mt.label("tenders")}>
+      <ModulePage>
+        <PageHeader
+          title={mt.label("tenders")}
+          description={answer}
+          freshness={hasList && checked ? { asOf: checked, maxAgeDays: MAX_AGE_DAYS } : undefined}
+          source={hasList ? { label: t("sourceLabel") } : undefined}
+        />
+
+        {(access.isLoading || (collected && live.isLoading)) && <LoadingShell rows={3} />}
+        {collected && live.error && <ErrorBlock message={t("list.error")} />}
+
+        {hasList && (
+          <section aria-label={t("list.title")}>
+            <div style={{ display: "grid", gap: 12, marginBottom: 12 }}>
+              {openCount > 0 && closedCount > 0 && (
+                <Chips
+                  label={t("list.statusAria")}
+                  value={tab}
+                  onChange={(v) => setTab(v as "open" | "closed")}
+                  items={[
+                    { value: "open", label: t("list.open"), count: openCount },
+                    { value: "closed", label: t("list.closed"), count: closedCount },
+                  ]}
+                />
+              )}
+              {(tab === "open" ? openCount : closedCount) > SEARCH_FROM && (
+                <SearchBox id="tender-search" label={t("list.search")} value={search} onChange={setSearch} />
+              )}
+            </div>
+            {shown && shown.tenders.length === 0 && (
+              <EmptyState title={t("list.empty")} action={<ToolbarButton onClick={() => setSearch("")}>{t("list.clear")}</ToolbarButton>} />
+            )}
+            {shown && shown.tenders.length > 0 && <TenderRows key={`${tab}${q}`} tenders={shown.tenders} base={base} label={t("list.title")} closed={tab === "closed" || openCount === 0} />}
+            {shown && shown.total > shown.tenders.length && (
+              <p className="ftp-body" style={{ marginTop: 12, color: "var(--ftp-text-2)" }}>{t("list.first", { shown: shown.tenders.length, total: shown.total })}</p>
+            )}
+          </section>
+        )}
+
+        {access.data && <TenderPortals stateSlug={stateSlug} stateName={stateName} districtSlug={districtSlug} districtName={districtName} covered={hasList} />}
+
+        <Section title={t("guides.title")}>
+          <Rows label={t("guides.title")}>
+            <Row href={`${base}/how-it-works`} title={t("guides.how")} />
+            <Row href={`${base}/apply-guide`} title={t("guides.apply")} />
+            {marked && <Row href={`${base}/transparency`} title={t("guides.transparency")} />}
+          </Rows>
+        </Section>
+
+        {hasList && <TenderDisclaimer href={`${base}/disclaimer`} />}
+
+        <div style={{ marginTop: 24 }}>
+          <PageActions locale={locale} district={districtSlug} moduleSlug="tenders" shareText={t("share", { district: districtName })} compare={hasList} />
+        </div>
+      </ModulePage>
+    </ModuleErrorBoundary>
+  );
+}

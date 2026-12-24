@@ -13,9 +13,9 @@ import { getDistrict, getState, shownSubUnits } from "@/lib/constants/districts"
 import { stateRequests, supportersUrl } from "@/lib/page-queries";
 import OverviewClient from "./OverviewClient";
 import LockedDistrictPreview from "@/components/district/LockedDistrictPreview";
-import type { ListedPlace } from "@/components/district/overview/PlaceList";
+import { listedSubUnits } from "@/components/district/overview/sub-units";
 import PageData from "@/components/providers/PageData";
-import { placeNamePair, type NamedPlace } from "@/i18n/place-name";
+import { placeNamePair } from "@/i18n/place-name";
 import ScopedMessages from "@/i18n/ScopedMessages";
 import { overviewQueries } from "@/lib/overview";
 
@@ -51,12 +51,6 @@ async function DistrictPageContent({
     );
   }
 
-  const listed = (u: NamedPlace, slug?: string): ListedPlace => {
-    const pair = placeNamePair(u, locale);
-    return { slug, name: pair.primary, lang: pair.primaryLang, note: pair.secondary, noteLang: pair.secondaryLang };
-  };
-  // Units the district website names but that have no page here are plain text.
-  const units = [...subUnits.taluks.map((u) => listed(u, u.slug)), ...subUnits.missing.map((u) => listed(u))];
   const place = { locale, state: stateSlug, district: districtSlug };
   return (
     <PageData queries={Object.values(overviewQueries({ ...place, name: districtData.name }))}>
@@ -65,7 +59,7 @@ async function DistrictPageContent({
         district={districtSlug}
         nameLocal={names.secondary}
         unitCount={subUnits.count}
-        units={units}
+        units={listedSubUnits(stateSlug, districtData, locale)}
       />
     </PageData>
   );

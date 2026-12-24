@@ -4,74 +4,15 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// Tenders: legal notice in full — the clauses for all of India, then those
-// for this state (from the database, English only: the official version).
-// Data: /api/tenders/disclaimer/<state>.
-"use client";
+import PageData from "@/components/providers/PageData";
+import { tenderRulesUrl } from "@/lib/page-queries";
+import RulesClient from "./RulesClient";
 
-import { use } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { useLocale, useTranslations } from "next-intl";
-import { ModulePage, PageHeader, Section, LoadingShell, EmptyState } from "@/components/district/ui";
-import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
-import Markdown from "@/components/tenders/markdown";
-import { useModuleText, usePlaceText } from "@/i18n/client";
-import { apiQuery } from "@/lib/api-client";
-
-interface Clause {
-  slug: string;
-  title: string;
-  bodyMd: string;
-}
-
-const SUPPORT = "support@forthepeople.in";
-
-export default function TenderDisclaimerPage({ params }: { params: Promise<{ locale: string; state: string; district: string }> }) {
-  const { locale, state: stateSlug, district: districtSlug } = use(params);
-  const t = useTranslations("page_tenders");
-  const uiLocale = useLocale();
-  const mt = useModuleText();
-  const place = usePlaceText();
-  const { data, isLoading, error } = useQuery(apiQuery<{ universal: Clause[]; stateSpecific: Clause[] }>(`/api/tenders/disclaimer/${stateSlug}`));
-
-  const mail = (subject: string) =>
-    function MailLink(c: React.ReactNode) {
-      return <a href={`mailto:${SUPPORT}?subject=${encodeURIComponent(subject)}`} style={{ color: "var(--ftp-brand)", textDecoration: "underline" }}>{c}</a>;
-    };
-  const stateName = place.state(stateSlug, stateSlug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()));
-  const groups = [
-    { title: t("legalPage.general"), clauses: data?.universal ?? [] },
-    { title: t("legalPage.stateSpecific", { state: stateName }), clauses: data?.stateSpecific ?? [] },
-  ].filter((g) => g.clauses.length > 0);
-
+export default async function Page({ params }: { params: Promise<{ locale: string; state: string; district: string }> }) {
+  const p = await params;
   return (
-    <ModuleErrorBoundary moduleName={mt.label("tenders")}>
-      <ModulePage>
-        <PageHeader
-          title={t("legalPage.title")}
-          description={uiLocale !== "en" ? t("disclaimer.englishOnly") : undefined}
-          backHref={`/${locale}/${stateSlug}/${districtSlug}/tenders`}
-          backLabel={t("backToTenders")}
-        />
-        {isLoading && <LoadingShell rows={4} />}
-        {error && !isLoading && <p className="ftp-body" role="alert">{t.rich("legalPage.loadError", { mail: mail("Tenders disclaimer load failure"), email: SUPPORT })}</p>}
-        {data && groups.length === 0 && <EmptyState title={t("legalPage.empty")} />}
-        {groups.map((g) => (
-          <Section key={g.title} title={g.title}>
-            <div lang="en" style={{ display: "grid", gap: 16 }}>
-              {g.clauses.map((c) => (
-                <article key={c.slug}>
-                  <h3 className="ftp-title">{c.title}</h3>
-                  <Markdown text={c.bodyMd} />
-                </article>
-              ))}
-            </div>
-          </Section>
-        ))}
-        <p className="ftp-body" style={{ marginTop: 24, maxWidth: "72ch" }}>
-          {t.rich("legalPage.grievance", { s: (c) => <strong>{c}</strong>, mail: mail("Takedown Request: Tenders disclaimer"), email: SUPPORT })}
-        </p>
-      </ModulePage>
-    </ModuleErrorBoundary>
+    <PageData queries={[{ url: tenderRulesUrl(p.state) }]}>
+      <RulesClient params={params} />
+    </PageData>
   );
 }

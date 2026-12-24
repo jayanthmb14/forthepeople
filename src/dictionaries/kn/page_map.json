@@ -1,12 +1,7 @@
 {
   "title": "ಜಿಲ್ಲಾ ನಕ್ಷೆ",
-  "zonesWord": "ವಲಯಗಳು",
   "simple": "{place} ಜಿಲ್ಲೆಯಲ್ಲಿ {n} {units} ಇವೆ.",
   "simpleArea": "{place} ಜಿಲ್ಲೆಯಲ್ಲಿ {n} {units} ಇವೆ, ಒಟ್ಟು ವಿಸ್ತೀರ್ಣ {area} ಚ.ಕಿ.ಮೀ.",
-  "mapSectionUrban": "ನಗರ ವಲಯಗಳು",
-  "people": "{n} ಜನರು",
-  "areaKm": "{n} ಚ.ಕಿ.ಮೀ",
-  "noTaluks": "{place} ಜಿಲ್ಲೆಯ ಭಾಗಗಳ ಮಾಹಿತಿ ಇನ್ನೂ ನಮ್ಮಲ್ಲಿಲ್ಲ.",
-  "noTaluksBody": "ಜಿಲ್ಲೆಯ ಪಟ್ಟಿ ಸೇರಿಸಿದ ನಂತರ ಅವು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.",
+  "areaOnly": "{place} ಜಿಲ್ಲೆಯ ವಿಸ್ತೀರ್ಣ {area} ಚ.ಕಿ.ಮೀ.",
   "where": "{state} ರಾಜ್ಯದಲ್ಲಿ {place}"
 }

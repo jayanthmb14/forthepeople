@@ -1,12 +1,7 @@
 {
   "title": "District map",
-  "zonesWord": "{n, plural, one {zone} other {zones}}",
   "simple": "{place} has {n} {units}.",
   "simpleArea": "{place} has {n} {units} and covers {area} km².",
-  "mapSectionUrban": "Urban zones",
-  "people": "{n} people",
-  "areaKm": "{n} km²",
-  "noTaluks": "We do not have the parts of {place} on record yet.",
-  "noTaluksBody": "They appear here once the district list is added.",
+  "areaOnly": "{place} covers {area} km².",
   "where": "{place} in {state}"
 }
