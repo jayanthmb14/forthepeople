@@ -154,7 +154,7 @@ function districtData(state, district) {
     if (LOCALIZED.has(m)) byLocale(`/api/data/${m}?${q}`);
     else data(`/api/data/${m}?${q}`, { after });
   }
-  for (const m of ["freshness", "dataset-dates", "health-score"]) data(`/api/data/${m}?district=${district}`);
+  for (const m of ["freshness", "dataset-dates"]) data(`/api/data/${m}?district=${district}`);
   data(`/api/data/glance?${q}`);
   data(`/api/data/forecast?${q}`, { required: false });
   data(`/api/data/responsibility?${q}`);

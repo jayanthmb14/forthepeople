@@ -780,22 +780,6 @@
   font-weight: 500;
   color: var(--ftp-text-2);
 }
-.cardGrade {
-  padding: 0 7px;
-  border-radius: 6px;
-  background: var(--hue-tint);
-  color: var(--hue-deep);
-  font-weight: 800;
-}
-.cardOld {
-  padding: 0 6px;
-  border: 1px solid var(--ftp-warn-border);
-  border-radius: 999px;
-  background: var(--ftp-warn-tint);
-  color: var(--ftp-warn-text);
-  font-size: 11.5px;
-  font-weight: 700;
-}
 .cardEmpty {
   margin: 0;
   font-size: 13px;
@@ -978,18 +962,6 @@
 }
 .rowAgo {
   white-space: nowrap;
-}
-.rowGrade {
-  flex-shrink: 0;
-  min-width: 32px;
-  padding: 1px 6px;
-  border: 1px solid var(--ftp-border-strong);
-  border-radius: 8px;
-  color: var(--ftp-text);
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 800;
-  text-align: center;
 }
 .newTag {
   flex-shrink: 0;
@@ -1790,7 +1762,7 @@
     padding: 48px 0 52px;
   }
   .ydGrid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
   }
   .india {

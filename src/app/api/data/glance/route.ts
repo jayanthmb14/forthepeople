@@ -20,7 +20,6 @@
 //                                        approved work
 //   budget     { allocated, fiscalYear, estimate }  newest financial year
 //   election   { type, label, date, approximate }   next ElectionEvent
-//   grade      { grade, score, generatedAt }        only while not expired
 //   alerts     { active, topSeverity, topTitle }
 // Every field is null when there is nothing honest to show. Read-only.
 // ═══════════════════════════════════════════════════════════════════════
@@ -66,7 +65,7 @@ export async function GET(req: NextRequest) {
   const stateSlug = req.nextUrl.searchParams.get("state") ?? "";
   if (!districtSlug) return NextResponse.json({ error: "district required" }, { status: 400 });
 
-  const key = cacheKey(districtSlug, "glance:v4");
+  const key = cacheKey(districtSlug, "glance:v5");
   const cached = await cacheGet<GlanceData>(key);
   if (cached) {
     return NextResponse.json(cached, {
@@ -81,7 +80,7 @@ export async function GET(req: NextRequest) {
   if (!district) return NextResponse.json({ error: "District not found" }, { status: 404 });
   const did = district.id;
 
-  const [leaders, profile, projects, history, newestBudget, events, score, alertRows] = await Promise.all([
+  const [leaders, profile, projects, history, newestBudget, events, alertRows] = await Promise.all([
     prisma.leader.findMany({
       where: { districtId: did, active: true, ...NOT_FROM_NEWS_OPTIONAL },
       select: { name: true, role: true, party: true, lastVerifiedAt: true },
@@ -113,10 +112,6 @@ export async function GET(req: NextRequest) {
     prisma.electionEvent.findMany({
       where: { isActive: true, OR: [{ state: null }, { state: district.state.slug }] },
       select: { type: true, label: true, district: true, pollingDate: true, nextExpected: true, lastHeld: true, termYears: true },
-    }),
-    prisma.districtHealthScore.findUnique({
-      where: { districtId: did },
-      select: { grade: true, overallScore: true, generatedAt: true, expiresAt: true },
     }),
     // Official warnings only (OFFICIAL_ALERTS — NDMA SACHET rows): news stories are not warnings.
     prisma.localAlert.findMany({
@@ -186,10 +181,6 @@ export async function GET(req: NextRequest) {
     projects: realProjects.length > 0 ? { active: beingBuilt.length, total: realProjects.length } : null,
     budget,
     election,
-    grade:
-      score && score.expiresAt.getTime() > now
-        ? { grade: score.grade, score: score.overallScore, generatedAt: score.generatedAt.toISOString() }
-        : null,
     alerts: {
       active: alertRows.length,
       topSeverity: sortedAlerts[0]?.severity?.toLowerCase() ?? null,

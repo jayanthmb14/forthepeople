@@ -60,21 +60,21 @@ describe("fuelFigures", () => {
 });
 
 describe("buildMapStat", () => {
-  const base = { profile: null, census: null, districtPopulation: null, projects: null, score: null, newest: null };
+  const base = { profile: null, census: null, districtPopulation: null, projects: null, newest: null };
 
   it("population: census profile, then the Census row, then the district row as an estimate", () => {
-    expect(buildMapStat({ ...base, profile: { totalPopulation: 1805769, dataset: "Census 2011" }, census: { year: 2011, population: 1 }, districtPopulation: 2 }, NOW).population).toEqual({
+    expect(buildMapStat({ ...base, profile: { totalPopulation: 1805769, dataset: "Census 2011" }, census: { year: 2011, population: 1 }, districtPopulation: 2 }).population).toEqual({
       value: 1805769,
       dataset: "Census 2011",
       estimate: false,
     });
-    expect(buildMapStat({ ...base, census: { year: 2011, population: 1805769 }, districtPopulation: 1940428 }, NOW).population).toEqual({
+    expect(buildMapStat({ ...base, census: { year: 2011, population: 1805769 }, districtPopulation: 1940428 }).population).toEqual({
       value: 1805769,
       dataset: "Census 2011",
       estimate: false,
     });
-    expect(buildMapStat({ ...base, districtPopulation: 1940428 }, NOW).population).toEqual({ value: 1940428, dataset: null, estimate: true });
-    expect(buildMapStat(base, NOW).population).toBeNull();
+    expect(buildMapStat({ ...base, districtPopulation: 1940428 }).population).toEqual({ value: 1940428, dataset: null, estimate: true });
+    expect(buildMapStat(base).population).toBeNull();
   });
 
   it("being built = the building stage only, renamings left out; null when there are no projects", () => {
@@ -85,16 +85,9 @@ describe("buildMapStat", () => {
       { status: "COMPLETED", name: "Flyover" },
       { status: "Ongoing", name: "Station renamed to X" },
     ];
-    expect(buildMapStat({ ...base, projects }, NOW).building).toBe(2);
-    expect(buildMapStat({ ...base, projects: [] }, NOW).building).toBeNull();
-    expect(buildMapStat({ ...base, projects: [{ status: "PROPOSED", name: "Metro" }] }, NOW).building).toBe(0);
-  });
-
-  it("the grade keeps its date and says when it has expired", () => {
-    const old = buildMapStat({ ...base, score: { grade: "C+", generatedAt: new Date("2026-04-10T00:00:00Z"), expiresAt: new Date("2026-04-17T00:00:00Z") } }, NOW);
-    expect(old.grade).toEqual({ grade: "C+", date: "2026-04-10T00:00:00.000Z", expired: true });
-    const fresh = buildMapStat({ ...base, score: { grade: "B", generatedAt: new Date("2026-09-27T00:00:00Z"), expiresAt: new Date("2026-10-04T00:00:00Z") } }, NOW);
-    expect(fresh.grade?.expired).toBe(false);
+    expect(buildMapStat({ ...base, projects }).building).toBe(2);
+    expect(buildMapStat({ ...base, projects: [] }).building).toBeNull();
+    expect(buildMapStat({ ...base, projects: [{ status: "PROPOSED", name: "Metro" }] }).building).toBe(0);
   });
 });
 

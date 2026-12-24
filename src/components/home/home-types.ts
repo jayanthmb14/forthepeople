@@ -60,8 +60,6 @@ export interface MapDistrictStat {
   population: { value: number; dataset: string | null; estimate: boolean } | null;
   /** Projects being built (the Projects page's "being built" count); null = no projects listed. */
   building: number | null;
-  /** Report card grade; `expired` = older than its own validity. */
-  grade: { grade: string; date: string; expired: boolean } | null;
   /** Newest reading or story we hold for the district (ISO), or null. */
   newest: string | null;
 }

@@ -13,11 +13,11 @@
 //   (Bengaluru Urban) (Chennai) (Hyderabad) (Mandya) …        ← tabs
 //   ┌ panel ───────────────────────────────────────────────────────────┐
 //   │ Mandya · Karnataka                    [Open Mandya dashboard →]  │
-//   │ ┌ Weather now ┐ ┌ Latest news ──┐ ┌ District head ┐ ┌ Report card ┐ │
-//   │ │ (pic) 27°   │ │ Headline …    │ │ Dr Kumar      │ │ B+          │ │
-//   │ │ Partly…     │ │               │ │ Deputy Comm…  │ │ 71 out of 100│ │
-//   │ │ Open-Meteo ·│ │ The Hindu · 2h│ │ Checked 12 Sep│ │ Sep 2026    │ │
-//   │ └─────────────┘ └───────────────┘ └───────────────┘ └─────────────┘ │
+//   │ ┌ Weather now ──────┐ ┌ Latest news ──────┐ ┌ District head ────┐ │
+//   │ │ (pic) 27°         │ │ Headline …        │ │ Dr Kumar          │ │
+//   │ │ Partly…           │ │                   │ │ Deputy Comm…      │ │
+//   │ │ Open-Meteo ·      │ │ The Hindu · 2h    │ │ Checked 12 Sep    │ │
+//   │ └───────────────────┘ └───────────────────┘ └───────────────────┘ │
 //   └──────────────────────────────────────────────────────────────────┘
 //
 //  The June site's "Live data right now" chip tabs, in the new look. The
@@ -29,7 +29,6 @@
 //    Latest news    /api/data/news (the stored translation on /hi, /kn)
 //    District head  /api/data/leaders (src/lib/leader-roles.ts), with the
 //                   date the name was last checked
-//    Report card    /api/data/glance — only while the grade is current
 //  Every card shows its source or date. A call that fails or comes back
 //  empty shows "Not available right now" — never a guessed number. Nothing
 //  is fetched until the section is near the screen. Tabs: arrow keys,
@@ -39,13 +38,11 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { ArrowRight, ClipboardCheck, Newspaper, Thermometer, UserRound } from "lucide-react";
+import { ArrowRight, Newspaper, Thermometer, UserRound } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useDistrictData } from "@/hooks/useDistrictData";
 import type { Leader, NewsItem, WeatherReading } from "@/hooks/useRealtimeData";
-import type { GlanceData } from "@/components/district/shell/glance-types";
 import { useForecast } from "@/lib/weather/use-forecast";
 import { FORECAST_SOURCES } from "@/lib/weather/forecast";
 import { WeatherArt } from "@/components/weather/WeatherArt";
@@ -155,7 +152,7 @@ export default function YourDistrict({ locale, districts }: { locale: string; di
   );
 }
 
-/** The four cards for one district. `stateSlug` is empty until the section is near the screen (no fetch yet). */
+/** The three cards for one district. `stateSlug` is empty until the section is near the screen (no fetch yet). */
 function DistrictCards({ locale, stateSlug, districtSlug, realState }: { locale: string; stateSlug: string; districtSlug: string; realState: string }) {
   const t = useTranslations("page_home");
   const f = useFormat();
@@ -167,17 +164,6 @@ function DistrictCards({ locale, stateSlug, districtSlug, realState }: { locale:
   const forecast = useForecast(stateSlug, stateSlug ? districtSlug : "");
   const news = useDistrictData<NewsItem[]>("news", districtSlug, stateSlug);
   const leaders = useDistrictData<Leader[]>("leaders", districtSlug, stateSlug);
-  const glance = useQuery<GlanceData>({
-    queryKey: ["glance", stateSlug, districtSlug],
-    queryFn: async () => {
-      const res = await fetch(`/api/data/glance?district=${encodeURIComponent(districtSlug)}&state=${encodeURIComponent(stateSlug)}`);
-      if (!res.ok) throw new Error(`glance ${res.status}`);
-      return res.json();
-    },
-    enabled: Boolean(stateSlug),
-    staleTime: 10 * 60_000,
-  });
-
   const waiting = !stateSlug;
   const state = (q: { isPending: boolean; isError: boolean }, ready: boolean): CardState =>
     ready ? "ready" : waiting || (q.isPending && !q.isError) ? "loading" : "empty";
@@ -196,7 +182,6 @@ function DistrictCards({ locale, stateSlug, districtSlug, realState }: { locale:
 
   const story = pickHeadline(news.data?.data);
   const head = pickDistrictHead(leaders.data?.data);
-  const grade = glance.data?.grade ?? null;
 
   return (
     <ul className={styles.ydGrid}>
@@ -244,15 +229,6 @@ function DistrictCards({ locale, stateSlug, districtSlug, realState }: { locale:
         )}
       </Card>
 
-      <Card href={`${base}#health-score`} icon={ClipboardCheck} title={t("yours.grade")} state={state(glance, Boolean(grade))} loading={t("yours.loading")} empty={t("yours.empty")}>
-        {grade && (
-          <>
-            <span className={styles.ydValue}>{grade.grade}</span>
-            <span className={styles.ydSub}>{t("yours.gradeScore", { score: f.number(grade.score, { maximumFractionDigits: 1 }) })}</span>
-            <span className={styles.ydFoot}>{f.date(grade.generatedAt, { month: "short", year: "numeric" })}</span>
-          </>
-        )}
-      </Card>
     </ul>
   );
 }

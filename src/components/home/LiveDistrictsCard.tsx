@@ -12,7 +12,7 @@
 //   │ (art) Pune पुणे                                     New     │
 //   │       Maharashtra · ● 2 h ago                              │
 //   │ ─────────────────────────────────────────────────────────── │
-//   │ (art) Mandya ಮಂಡ್ಯ                                  C+      │
+//   │ (art) Mandya ಮಂಡ್ಯ                                          │
 //   │       Karnataka · ● 10 h ago                               │
 //   │ …                                                          │
 //   │ ┌ - - - - - - - - - - - - - - - - - - - - - - - - - - - ┐  │
@@ -29,8 +29,6 @@
 //  local-script name, the state, and one status detail:
 //    - a dot: green when we collected something for it in the last day,
 //      amber when the newest data is older (with how long ago);
-//    - the report-card grade, only while that grade is current (an old
-//      grade is shown, with its date, on the map card — never as a badge);
 //    - "New" for 30 days after the district goes live.
 //  Newest launch first. The vote row carries no vote counts (they are not
 //  de-duplicated).
@@ -103,7 +101,6 @@ export default function LiveDistrictsCard({
           const stat = stats[`${d.stateSlug}/${d.slug}`];
           const age = ageInDays(d.goLiveDate);
           const isNew = age !== null && age <= NEW_BADGE_DAYS;
-          const grade = stat?.grade && !stat.grade.expired ? stat.grade.grade : null;
           const newest = stat?.newest ? new Date(stat.newest) : null;
           const fresh = newest && minute !== null ? minute - newest.getTime() < FRESH_MS : null;
           const stateName = place.state(d.stateSlug, d.stateName);
@@ -134,13 +131,7 @@ export default function LiveDistrictsCard({
                     )}
                   </span>
                 </span>
-                {isNew ? (
-                  <span className={styles.newTag}>{t("new")}</span>
-                ) : grade ? (
-                  <span className={styles.rowGrade} title={tp("map.grade")}>
-                    {grade}
-                  </span>
-                ) : null}
+                {isNew && <span className={styles.newTag}>{t("new")}</span>}
                 <ChevronRight size={16} aria-hidden className={styles.rowChevron} />
               </Link>
             </li>

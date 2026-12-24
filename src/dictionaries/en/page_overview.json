@@ -90,13 +90,6 @@
       "old": "This is FY {fy}. We could not find a newer budget.",
       "estimate": "The spending figure is an estimate, not an official count."
     },
-    "report": {
-      "summary": "District report card: grade {grade} ({score} out of 100)",
-      "computed": "Computed on {date}.",
-      "expired": "Computed on {date} and not recomputed since, so it may not match the data on this page.",
-      "prev": "Previous score: {prev}.",
-      "open": "Show the 10 areas"
-    },
     "topics": {
       "title": "All topics",
       "open": "Show all {n} topics for {name}",

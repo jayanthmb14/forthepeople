@@ -31,8 +31,6 @@
     "localBody": "स्थानीय निकाय",
     "voteDate": "{type}, {date}",
     "voteAbout": "{type}, लगभग {date}",
-    "grade": "रिपोर्ट कार्ड",
-    "gradeValue": "{grade} ({date})",
     "alerts": "{n, plural, =1 {अभी # चेतावनी} other {अभी # चेतावनियाँ}}",
     "lakh": "{n} लाख",
     "crore": "{n} करोड़",

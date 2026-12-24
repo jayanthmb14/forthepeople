@@ -59,7 +59,6 @@ export interface MapStatInput {
   districtPopulation: number | null;
   /** The district's local projects (LOCAL_INFRA), or null when the query failed. */
   projects: ReadonlyArray<{ status: string | null; name: string | null }> | null;
-  score: { grade: string; generatedAt: Date; expiresAt: Date } | null;
   newest: string | null;
 }
 
@@ -67,11 +66,10 @@ export interface MapStatInput {
  * Same rules as the district pages, so the map card agrees with the page one
  * tap away: population from the census profile, then the Census row, then
  * the District row as an estimate (= /api/data/glance); "being built" =
- * projects at the "building" stage, renamings left out (= the Projects
- * page); the grade with its date and whether it has expired.
+ * projects at the "building" stage, renamings left out (= the Projects page).
  */
-export function buildMapStat(input: MapStatInput, nowMs: number = Date.now()): MapDistrictStat {
-  const { profile, census, districtPopulation, projects, score, newest } = input;
+export function buildMapStat(input: MapStatInput): MapDistrictStat {
+  const { profile, census, districtPopulation, projects, newest } = input;
   const population: MapDistrictStat["population"] = profile?.totalPopulation
     ? { value: profile.totalPopulation, dataset: profile.dataset, estimate: false }
     : census?.population
@@ -84,7 +82,6 @@ export function buildMapStat(input: MapStatInput, nowMs: number = Date.now()): M
   return {
     population,
     building,
-    grade: score ? { grade: score.grade, date: score.generatedAt.toISOString(), expired: score.expiresAt.getTime() < nowMs } : null,
     newest,
   };
 }

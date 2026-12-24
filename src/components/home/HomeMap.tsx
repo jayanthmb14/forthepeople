@@ -16,7 +16,6 @@
 //   │                │ (art) Mandya ಮಂಡ್ಯ · Karnataka │  │
 //   │   ◉◉◉          │ People        19.4 lakh (…)   │  │
 //   │                │ Being built   17 projects     │  │
-//   │                │ Report card   C+ · Apr 2026   │  │
 //   │                │ Newest data   today, 4:30 pm  │  │
 //   │                │ [Open Mandya →]               │  │
 //   │                └──────────────────────────────┘  │
@@ -26,7 +25,7 @@
 //  the words and the district card. The card's facts come from the server
 //  (home-data.ts → loadMapStats) and follow the district pages' own rules,
 //  so the number here is the number one tap away. A fact we do not have is
-//  left out; an old report card says it is old.
+//  left out.
 //
 //  Loaded in the browser only (react-simple-maps needs `window`).
 "use client";
@@ -34,7 +33,7 @@
 import Link from "next/link";
 import { useCallback } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowRight, Award, Clock3, HardHat, Users } from "lucide-react";
+import { ArrowRight, Clock3, HardHat, Users } from "lucide-react";
 import DrillDownMap, { type DrillDownLabels, type MapPin } from "@/components/map/DrillDownMap";
 import { INDIA_LAND_FILL } from "@/components/map/mapTheme";
 import { getDistrict } from "@/lib/constants/districts";
@@ -76,20 +75,6 @@ function DistrictCard({ pin, locale, stat, district }: { pin: MapPin; locale: st
   }
   if (stat?.building !== null && stat?.building !== undefined) {
     rows.push({ icon: <HardHat size={15} aria-hidden />, label: t("map.building"), value: t("map.projects", { n: stat.building }) });
-  }
-  if (stat?.grade) {
-    const g = stat.grade;
-    rows.push({
-      icon: <Award size={15} aria-hidden />,
-      label: t("map.grade"),
-      value: (
-        <>
-          <span className={styles.cardGrade}>{g.grade}</span>
-          <span className={styles.cardNote}>{f.date(g.date, { month: "short", year: "numeric" })}</span>
-          {g.expired && <span className={styles.cardOld}>{t("map.old")}</span>}
-        </>
-      ),
-    });
   }
   if (stat?.newest) {
     rows.push({ icon: <Clock3 size={15} aria-hidden />, label: t("map.newest"), value: f.ago(stat.newest) });

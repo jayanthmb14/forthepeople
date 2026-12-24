@@ -20,8 +20,6 @@
 //                 the District row (labelled an estimate)   (= /api/data/glance)
 //    building     InfraProject in the district (LOCAL_INFRA), renamings left
 //                 out, stage "building"                     (= Projects page)
-//    grade        DistrictHealthScore, with its date; `expired` when past
-//                 its own expiry                             (= overview card)
 //    newest       newest weather reading / news story / dam or mandi row we
 //                 collected for the district
 //
@@ -54,7 +52,7 @@ export async function loadMapStats(districts: LiveDistrictRow[]): Promise<Record
   const year = new Date().getFullYear();
   const safe = <T,>(p: Promise<T>, fallback: T) => p.catch(() => fallback);
 
-  const [profiles, censusRows, projects, scores, newest] = await Promise.all([
+  const [profiles, censusRows, projects, newest] = await Promise.all([
     safe(
       prisma.demographicProfile.findMany({
         where: { districtId: { in: ids }, totalPopulation: { not: null } },
@@ -84,26 +82,17 @@ export async function loadMapStats(districts: LiveDistrictRow[]): Promise<Record
       }),
       null,
     ),
-    safe(
-      prisma.districtHealthScore.findMany({
-        where: { districtId: { in: ids } },
-        select: { districtId: true, grade: true, generatedAt: true, expiresAt: true },
-      }),
-      [],
-    ),
     loadNewestPerDistrict(ids),
   ]);
 
   for (const d of districts) {
     const profile = profiles.find((p) => p.districtId === d.id) ?? null;
     const census = censusRows.find((p) => p.districtId === d.id) ?? null;
-    const score = scores.find((s) => s.districtId === d.id) ?? null;
     out[statKey(d.stateSlug, d.slug)] = buildMapStat({
       profile,
       census,
       districtPopulation: d.population,
       projects: projects ? projects.filter((p) => p.districtId === d.id) : null,
-      score,
       newest: newest.get(d.id) ?? null,
     });
   }

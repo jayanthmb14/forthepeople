@@ -12,7 +12,6 @@ export interface GlanceData {
   projects: { active: number; total: number } | null;
   budget: { allocated: number; fiscalYear: string; estimate: boolean } | null;
   election: { type: string; label: string; date: string; approximate: boolean } | null;
-  grade: { grade: string; score: number; generatedAt: string } | null;
   alerts: { active: number; topSeverity: string | null; topTitle: string | null };
   checkedAt: string;
 }

@@ -23,8 +23,7 @@
     "about": "ಸುಮಾರು {date}",
     "inDays": "{n, plural, =0 {ಇಂದು} =1 {# ದಿನದಲ್ಲಿ} other {# ದಿನಗಳಲ್ಲಿ}}",
     "inMonths": "{n, plural, =1 {# ತಿಂಗಳಲ್ಲಿ} other {# ತಿಂಗಳುಗಳಲ್ಲಿ}}",
-    "inYears": "{n, plural, =1 {ಸುಮಾರು # ವರ್ಷದಲ್ಲಿ} other {ಸುಮಾರು # ವರ್ಷಗಳಲ್ಲಿ}}",
-    "gradeSub": "100 ರಲ್ಲಿ {score} · {date}"
+    "inYears": "{n, plural, =1 {ಸುಮಾರು # ವರ್ಷದಲ್ಲಿ} other {ಸುಮಾರು # ವರ್ಷಗಳಲ್ಲಿ}}"
   },
   "cards": {
     "people": {

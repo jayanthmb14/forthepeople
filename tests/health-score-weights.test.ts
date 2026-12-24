@@ -32,32 +32,69 @@ describe("getDistrictType (which report-card weights a district gets)", () => {
   });
 });
 
-describe("report-card measures with nothing behind them are placeholders, not findings", () => {
+describe("report-card measures with nothing behind them are left out, not given a stand-in number", () => {
   it("health alerts: never collected (no official source publishes district health advisories)", async () => {
     const { healthAlertsMetric } = await import("@/lib/health-score");
-    expect(healthAlertsMetric()).toMatchObject({ noData: true, score: 50 });
+    expect(healthAlertsMetric()).toMatchObject({ noData: true, score: null });
   });
 
-  it("power outages: a placeholder until a checked outage row exists; then outages in 30 days count", async () => {
+  it("power outages: not measured until a checked outage row exists; then outages in 30 days count", async () => {
     const { powerReliabilityMetric } = await import("@/lib/health-score");
-    expect(powerReliabilityMetric(0, 0)).toMatchObject({ noData: true, score: 50 });
+    expect(powerReliabilityMetric(0, 0)).toMatchObject({ noData: true, score: null });
     expect(powerReliabilityMetric(12, 0)).toMatchObject({ value: 0, score: 100 });
     expect(powerReliabilityMetric(12, 4)).toMatchObject({ value: 4, score: 80 });
     expect(powerReliabilityMetric(12, 4).noData).toBeUndefined();
   });
 
-  it("soil records and agri advisories: none on file is a placeholder, not a score of 0", async () => {
-    const { soilHealthMetric, agriAdvisoriesMetric } = await import("@/lib/health-score");
-    expect(soilHealthMetric(0)).toMatchObject({ noData: true, score: 50 });
-    expect(soilHealthMetric(10)).toMatchObject({ value: 10, score: 50 });
-    expect(soilHealthMetric(10).noData).toBeUndefined();
-    expect(agriAdvisoriesMetric(0)).toMatchObject({ noData: true, score: 50 });
+  it("agri advisories: none on file is not measured, not a score of 0", async () => {
+    const { agriAdvisoriesMetric } = await import("@/lib/health-score");
+    expect(agriAdvisoriesMetric(0)).toMatchObject({ noData: true, score: null });
     expect(agriAdvisoriesMetric(3)).toMatchObject({ value: 3, score: 60 });
   });
 
-  it("dataCoverage counts only measures backed by data", async () => {
-    const { dataCoverage, healthAlertsMetric, powerReliabilityMetric, soilHealthMetric } = await import("@/lib/health-score");
-    expect(dataCoverage([healthAlertsMetric(), powerReliabilityMetric(0, 0), soilHealthMetric(4)])).toEqual({ measured: 1, total: 3 });
+  it("project progress: only projects being built whose progress is known", async () => {
+    const { projectProgressMetric } = await import("@/lib/health-score");
+    expect(
+      projectProgressMetric([
+        { status: "Under Construction", progressPct: 60 },
+        { status: "Under Construction", progressPct: null },
+        { status: "Announced", progressPct: 0 },
+        { status: "Completed", progressPct: 100 },
+      ]),
+    ).toMatchObject({ value: 60, score: 60 });
+    expect(projectProgressMetric([{ status: "Under Construction", progressPct: null }])).toMatchObject({ noData: true, score: null });
+  });
+
+  it("an area averages its measured items only, and an area with none has no score", async () => {
+    const { categoryResult, healthAlertsMetric } = await import("@/lib/health-score");
+    const real = { value: 80, max: 100, score: 80, label: "x" };
+    expect(categoryResult({ a: real, b: healthAlertsMetric() }).score).toBe(80);
+    expect(categoryResult({ b: healthAlertsMetric() }).score).toBeNull();
+  });
+
+  it("the overall score leaves out areas without a score instead of counting them as 50", async () => {
+    const { overallOf } = await import("@/lib/health-score");
+    const weights = { education: 12, health: 12, safety: 10 };
+    expect(overallOf({ education: { score: 90 }, health: { score: null }, safety: { score: 68 } }, weights)).toBe(80);
+    expect(overallOf({ health: { score: null } }, weights)).toBeNull();
+  });
+
+  it("dataCoverage counts only real measures, and is ready from 70 %", async () => {
+    const { dataCoverage, healthAlertsMetric, powerReliabilityMetric } = await import("@/lib/health-score");
+    const real = powerReliabilityMetric(12, 0);
+    expect(dataCoverage([healthAlertsMetric(), powerReliabilityMetric(0, 0), real])).toEqual({ measured: 1, total: 3, ready: false });
+    expect(dataCoverage([...Array(7).fill(real), ...Array(3).fill(healthAlertsMetric())])).toEqual({ measured: 7, total: 10, ready: true });
+  });
+
+  it("no trend when the measures changed: a new dataset is not a better district", async () => {
+    const { measuredKeys, scoreTrend } = await import("@/lib/health-score");
+    const m = (noData?: true) => ({ value: 1, max: 1, score: noData ? null : 50, label: "x", ...(noData ? { noData } : {}) });
+    const measured = measuredKeys({ education: { subMetrics: { literacy: m(), passRate: m(true) } }, districtType: "rural", dataCoverage: { measured: 1 } });
+    expect(measured).toEqual(["education.literacy"]);
+    expect(scoreTrend({ score: 50, measured }, { score: 60, measured })).toBe("improving");
+    expect(scoreTrend({ score: 50, measured }, { score: 51, measured })).toBe("stable");
+    expect(scoreTrend({ score: 50, measured }, { score: 60, measured: [...measured, "education.passRate"] })).toBeNull();
+    expect(scoreTrend(null, { score: 60, measured })).toBeNull();
   });
 });
 
@@ -86,27 +123,10 @@ describe("cropPriceStability (report card: how steady mandi prices were over 30 
     expect(m.score).toBe(51);
   });
 
-  it("is a placeholder without at least three dated prices for one crop in one market", async () => {
+  it("is not measured without at least three dated prices for one crop in one market", async () => {
     const { cropPriceStability } = await import("@/lib/health-score");
     const oneEach = [row("Onion", 1, 1500), row("Wheat", 1, 2400), row("Tomato", 2, 900), row("Tomato", 3, 950, "Other APMC")];
     expect(cropPriceStability(oneEach)).toMatchObject({ noData: true });
     expect(cropPriceStability([])).toMatchObject({ noData: true });
-  });
-});
-
-describe("storedWeights (the health-score API's category weights)", () => {
-  it("returns the weights the grade was computed with (metro: infrastructure 13, agriculture 5, digital 7)", async () => {
-    const { storedWeights } = await import("@/lib/health-score");
-    const metro = { governance: 15, education: 12, health: 12, infrastructure: 13, waterSanitation: 10, economy: 10, safety: 10, agriculture: 5, digitalAccess: 7, citizenWelfare: 6 };
-    expect(storedWeights(metro)).toEqual(metro);
-  });
-
-  it("falls back to the base weight for a missing or broken entry", async () => {
-    const { storedWeights } = await import("@/lib/health-score");
-    const w = storedWeights({ agriculture: 11, digitalAccess: "x" });
-    expect(w.agriculture).toBe(11);
-    expect(w.digitalAccess).toBe(5);
-    expect(w.governance).toBe(15);
-    expect(storedWeights(null).infrastructure).toBe(12);
   });
 });

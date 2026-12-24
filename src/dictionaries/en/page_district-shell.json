@@ -23,8 +23,7 @@
     "about": "about {date}",
     "inDays": "{n, plural, =0 {today} one {in # day} other {in # days}}",
     "inMonths": "{n, plural, one {in # month} other {in # months}}",
-    "inYears": "{n, plural, one {in about # year} other {in about # years}}",
-    "gradeSub": "{score} out of 100 · {date}"
+    "inYears": "{n, plural, one {in about # year} other {in about # years}}"
   },
   "cards": {
     "people": {

@@ -23,8 +23,7 @@
     "about": "लगभग {date}",
     "inDays": "{n, plural, =0 {आज} =1 {# दिन में} other {# दिन में}}",
     "inMonths": "{n, plural, =1 {# महीने में} other {# महीनों में}}",
-    "inYears": "{n, plural, =1 {लगभग # साल में} other {लगभग # साल में}}",
-    "gradeSub": "100 में से {score} · {date}"
+    "inYears": "{n, plural, =1 {लगभग # साल में} other {लगभग # साल में}}"
   },
   "cards": {
     "people": {

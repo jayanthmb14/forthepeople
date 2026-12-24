@@ -7,20 +7,17 @@
 // ═══════════════════════════════════════════════════════════
 // Vercel Cron: District health scores — daily
 // GET /api/cron/health-score        schedule "30 1 * * *" (vercel.json)
-//   (01:30 UTC = 07:00 IST; daily because a stored grade expires after 7 days)
+//   (01:30 UTC = 07:00 IST)
 // Auth: verifyCron() — Bearer (Vercel) or x-cron-secret (manual)
 // Run state: Redis "ftp:cron:health-score" + one ScraperLog row
 //
-// WHY (Sept 2026): the score shown on each district overview is stored
-// with a 7-day expiry, but only scripts/calculate-health-scores.ts ever
-// wrote it, so every score had expired (last computed 24 Apr). This cron
-// recomputes every active district with calculateDistrictHealthScore()
-// (src/lib/health-score.ts), which now also records how many of the
-// sub-measures were backed by data (breakdown.dataCoverage).
+// Recomputes every active district with calculateDistrictHealthScore()
+// (src/lib/health-score.ts). No page shows the grade today (Dec 2026
+// audit): the run reports `measured` of `total` measures and `ready`, so we
+// can see when enough of them are real to bring it back.
 // ═══════════════════════════════════════════════════════════
 import { NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
-import { redis } from "@/lib/redis";
 import { calculateDistrictHealthScore } from "@/lib/health-score";
 import { verifyCron, cronStarted, cronFinished } from "@/lib/cron-auth";
 import { runOutcome } from "@/scraper/lib/run-log";
@@ -48,10 +45,11 @@ async function scoreAll(runStart: number): Promise<Response> {
   const results: Array<{
     district: string;
     success: boolean;
-    score?: number;
-    grade?: string;
+    score?: number | null;
+    grade?: string | null;
     measured?: number;
     total?: number;
+    ready?: boolean;
     error?: string;
   }> = [];
   let partial = false;
@@ -64,8 +62,7 @@ async function scoreAll(runStart: number): Promise<Response> {
     }
     try {
       const s = await calculateDistrictHealthScore(d.id);
-      results.push({ district: d.slug, success: true, score: s.overallScore, grade: s.grade, measured: s.measured, total: s.total });
-      if (redis) await redis.del(`ftp:health-score:${d.slug}`).catch(() => {});
+      results.push({ district: d.slug, success: true, score: s.overallScore, grade: s.grade, measured: s.measured, total: s.total, ready: s.ready });
     } catch (err) {
       Sentry.captureException(err);
       const msg = err instanceof Error ? err.message : String(err);

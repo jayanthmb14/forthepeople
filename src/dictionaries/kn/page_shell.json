@@ -31,8 +31,6 @@
     "localBody": "ಸ್ಥಳೀಯ ಸಂಸ್ಥೆ",
     "voteDate": "{type}, {date}",
     "voteAbout": "{type}, ಸುಮಾರು {date}",
-    "grade": "ವರದಿ ಪತ್ರ",
-    "gradeValue": "{grade} ({date})",
     "alerts": "{n, plural, =1 {ಈಗ # ಎಚ್ಚರಿಕೆ} other {ಈಗ # ಎಚ್ಚರಿಕೆಗಳು}}",
     "lakh": "{n} ಲಕ್ಷ",
     "crore": "{n} ಕೋಟಿ",

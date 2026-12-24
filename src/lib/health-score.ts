@@ -5,8 +5,19 @@
  */
 
 // ═══════════════════════════════════════════════════════════
-// District Health Score Algorithm
-// Computes a 0-100 composite score from 10 governance categories
+// District report card: a 0-100 score over 10 areas
+//
+// NOT SHOWN ANYWHERE (Dec 2026 audit, code-01). About half of the measures
+// had no data and were filled with neutral 40-70 point placeholders, and
+// some scored the length of lists we typed ourselves, so every district
+// came out between 47 and 57: the grade described our gaps, not the
+// district. The job still computes and stores it, with these rules:
+//   - only measured items are scored; an item with no data has score null;
+//   - counts of rows we typed (leaders, stations, offices, services,
+//     schemes, projects) are never a score;
+//   - breakdown.dataCoverage says how many items were measured, and
+//     `ready` whether that is enough (REPORT_CARD_MIN_MEASURED) for a page
+//     to show the grade again, beside "based on N of M measures".
 // ═══════════════════════════════════════════════════════════
 import { prisma } from "./db";
 import { Prisma } from "@/generated/prisma";
@@ -76,22 +87,6 @@ export function getDistrictType(
   return "rural";
 }
 
-/**
- * The category weights a stored report card was computed with
- * (DistrictHealthScore.weights, which depend on the district type), with
- * the base weight for any missing entry. The health-score API used to
- * send the base weights for every district.
- */
-export function storedWeights(stored: unknown): WeightMap {
-  const s = stored && typeof stored === "object" ? (stored as Record<string, unknown>) : {};
-  const out = { ...WEIGHTS } as WeightMap;
-  for (const key of Object.keys(WEIGHTS) as Array<keyof WeightMap>) {
-    const v = s[key];
-    if (typeof v === "number" && Number.isFinite(v)) out[key] = v;
-  }
-  return out;
-}
-
 // Adjust category weights slightly based on district type (always sums to 100)
 function getAdjustedWeights(districtType: string): WeightMap {
   if (districtType === "metro") {
@@ -111,24 +106,69 @@ function getAdjustedWeights(districtType: string): WeightMap {
 interface SubMetric {
   value: number;
   max: number;
-  score: number;
+  /** 0-100, or null when nothing was measured (never a stand-in number). */
+  score: number | null;
   label: string;
-  /**
-   * True when no data backed this measure and the score is the neutral
-   * placeholder. Stored in the breakdown so the page can say "based on
-   * N of M measures" instead of presenting a placeholder as a finding.
-   */
+  /** True when no data backs this measure; it is then left out of every score. */
   noData?: true;
 }
 
 interface CategoryResult {
-  score: number;
+  /** Average of the measured items, or null when none was measured. */
+  score: number | null;
   subMetrics: Record<string, SubMetric>;
 }
 
-/** Spread into a SubMetric when its score is a placeholder. */
-function noDataIf(missing: boolean): { noData?: true } {
-  return missing ? { noData: true } : {};
+/** Share of the measures that must be real before a page may show the grade. */
+export const REPORT_CARD_MIN_MEASURED = 0.7;
+
+/** A measure with no data behind it. */
+function notMeasured(label: string): SubMetric {
+  return { value: 0, max: 0, score: null, label, noData: true };
+}
+
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
+/** One area: the average of its measured items only (null when there are none). */
+export function categoryResult(subMetrics: Record<string, SubMetric>): CategoryResult {
+  const scores = Object.values(subMetrics).flatMap((m) => (m.noData || m.score === null ? [] : [m.score]));
+  return { score: scores.length > 0 ? round1(scores.reduce((a, b) => a + b, 0) / scores.length) : null, subMetrics };
+}
+
+/** The weighted average of the areas that have a score; an area without one gives up its weight. */
+export function overallOf(categories: Record<string, { score: number | null }>, weights: Record<string, number>): number | null {
+  let points = 0;
+  let weight = 0;
+  for (const [key, c] of Object.entries(categories)) {
+    if (c.score === null) continue;
+    points += c.score * (weights[key] ?? 0);
+    weight += weights[key] ?? 0;
+  }
+  return weight > 0 ? Math.round((points / weight) * 100) / 100 : null;
+}
+
+/** Names of the measures that were really measured ("education.literacy"), sorted. */
+export function measuredKeys(breakdown: unknown): string[] {
+  if (!breakdown || typeof breakdown !== "object") return [];
+  const out: string[] = [];
+  for (const [area, value] of Object.entries(breakdown as Record<string, unknown>)) {
+    const subs = value && typeof value === "object" ? (value as { subMetrics?: Record<string, SubMetric> }).subMetrics : undefined;
+    for (const [key, m] of Object.entries(subs ?? {})) if (!m.noData) out.push(`${area}.${key}`);
+  }
+  return out.sort();
+}
+
+/**
+ * How the score moved since the last run. Only when both runs measured the
+ * same things: a new dataset on our side is not a better or worse district.
+ */
+export function scoreTrend(
+  previous: { score: number; measured: readonly string[] } | null,
+  current: { score: number; measured: readonly string[] },
+): "improving" | "stable" | "declining" | null {
+  if (!previous || previous.measured.join("|") !== current.measured.join("|")) return null;
+  const change = current.score - previous.score;
+  return change > 2 ? "improving" : change < -2 ? "declining" : "stable";
 }
 
 /**
@@ -163,42 +203,32 @@ export function udiseSchoolInfraPct(udise: UdiseSnapshotData | null): number | n
   return schools > 0 ? weighted / schools : null;
 }
 
-/** Neutral score for a measure with no data behind it (flagged noData). */
-const NO_DATA_SCORE = 50;
-
 /**
  * Active health alerts. No official source publishes district health
  * advisories: the only LocalAlert writer (NDMA SACHET) never writes one,
  * and the old "health_advisory" rows came from news stories. Counting
- * them scored "0 alerts = 100" for every district, so this is always a
- * neutral placeholder until a collector exists (Sept 2026 audit).
+ * them scored "0 alerts = 100" for every district, so this is not
+ * measured until a collector exists (Sept 2026 audit).
  */
 export function healthAlertsMetric(): SubMetric {
-  return { value: 0, max: 0, score: NO_DATA_SCORE, label: "Active Health Alerts (lower is better)", noData: true };
+  return notMeasured("Active Health Alerts (lower is better)");
 }
 
 /**
- * Power outages in the last 30 days (lower is better). A placeholder while
+ * Power outages in the last 30 days (lower is better). Not measured while
  * the district has no outage row from a checked source at all — an empty
  * table is "not collected", not "no outages".
  */
 export function powerReliabilityMetric(everRecorded: number, last30Days: number): SubMetric {
   const label = "Power Outages (last 30 days, lower is better)";
-  if (everRecorded === 0) return { value: 0, max: 0, score: NO_DATA_SCORE, label, noData: true };
+  if (everRecorded === 0) return notMeasured(label);
   return { value: last30Days, max: 0, score: Math.max(0, 100 - last30Days * 5), label };
 }
 
-/** Soil health records on file (20 or more scores 100); none = a placeholder. */
-export function soilHealthMetric(records: number): SubMetric {
-  const label = "Soil Health Records";
-  if (records === 0) return { value: 0, max: 20, score: NO_DATA_SCORE, label, noData: true };
-  return { value: records, max: 20, score: Math.round(Math.min(100, (records / 20) * 100)), label };
-}
-
-/** Agri advisories issued in the last 14 days (5 or more scores 100); none = a placeholder. */
+/** Agri advisories issued in the last 14 days (5 or more scores 100); none = not measured. */
 export function agriAdvisoriesMetric(active: number): SubMetric {
   const label = "Active Agri Advisories";
-  if (active === 0) return { value: 0, max: 5, score: NO_DATA_SCORE, label, noData: true };
+  if (active === 0) return notMeasured(label);
   return { value: active, max: 5, score: Math.min(100, active * 20), label };
 }
 
@@ -220,7 +250,7 @@ const MIN_PRICE_DAYS = 3;
  * variation, %); the average across them is the value, lower is better.
  * The old measure took the spread of 30 rows of DIFFERENT crops (onion
  * against wheat against areca), which says nothing about stability and
- * scored 0 for Pune (Sept 2026 audit). Too few dated prices → placeholder.
+ * scored 0 for Pune (Sept 2026 audit). Too few dated prices → not measured.
  */
 export function cropPriceStability(prices: readonly PricePoint[]): SubMetric {
   const series = new Map<string, { days: Set<number>; values: number[] }>();
@@ -239,19 +269,24 @@ export function cropPriceStability(prices: readonly PricePoint[]): SubMetric {
     const sd = Math.sqrt(values.reduce((acc, v) => acc + (v - mean) ** 2, 0) / values.length);
     cvs.push((sd / mean) * 100);
   }
-  if (cvs.length === 0) return { value: 0, max: 0, score: 60, label: "Crop Price Stability", noData: true };
+  if (cvs.length === 0) return notMeasured("Crop Price Stability");
   const cv = cvs.reduce((a, b) => a + b, 0) / cvs.length;
   return { value: Math.round(cv), max: 0, score: Math.round(Math.max(0, 100 - cv * 3)), label: "Crop Price Stability (CV % — lower is better)" };
 }
 
-/** How many measures rest on real data (the rest are placeholders). */
-export function dataCoverage(subs: readonly SubMetric[]): { measured: number; total: number } {
-  return { measured: subs.filter((m) => !m.noData).length, total: subs.length };
+/** Average progress of the projects being built whose progress is known. */
+export function projectProgressMetric(projects: ReadonlyArray<{ status: string | null; progressPct: number | null }>): SubMetric {
+  const label = "Average Project Progress (%)";
+  const known = projects.flatMap((p) => (projectStage(p.status) === "building" && p.progressPct !== null ? [p.progressPct] : []));
+  if (known.length === 0) return notMeasured(label);
+  const value = Math.round(known.reduce((a, b) => a + b, 0) / known.length);
+  return { value, max: 100, score: value, label };
 }
 
-function avg(scores: number[]): number {
-  if (scores.length === 0) return 50;
-  return scores.reduce((a, b) => a + b, 0) / scores.length;
+/** How many measures rest on real data, and whether that is enough to show the grade. */
+export function dataCoverage(subs: readonly SubMetric[]): { measured: number; total: number; ready: boolean } {
+  const measured = subs.filter((m) => !m.noData).length;
+  return { measured, total: subs.length, ready: subs.length > 0 && measured / subs.length >= REPORT_CARD_MIN_MEASURED };
 }
 
 // ── 1. Governance ────────────────────────────────────────────
@@ -264,44 +299,39 @@ async function calcGovernance(districtId: string): Promise<CategoryResult> {
   const budget = (await prisma.budgetAllocation.findMany({ where: { districtId, ...SHOWN_BUDGET_ALLOCATION } }))
     .map(withPublishedSpend)
     .filter((b) => b.spent > 0);
-  if (budget.length > 0) {
-    const totalAllocated = budget.reduce((s, b) => s + b.allocated, 0);
+  const totalAllocated = budget.reduce((s, b) => s + b.allocated, 0);
+  if (totalAllocated > 0) {
     const totalSpent = budget.reduce((s, b) => s + b.spent, 0);
-    const util = totalAllocated > 0 ? (totalSpent / totalAllocated) * 100 : 50;
+    const util = (totalSpent / totalAllocated) * 100;
     const score = util >= 80 && util <= 95 ? 100
       : util >= 60 ? ((util - 60) / 20) * 80
       : (util / 60) * 50;
     sub.budgetUtilization = { value: Math.round(util), max: 100, score: Math.round(score), label: "Budget Utilization (%)" };
 
     const lapsed = budget.reduce((s, b) => s + (b.lapsed || 0), 0);
-    const lapsedPct = totalAllocated > 0 ? (lapsed / totalAllocated) * 100 : 0;
+    const lapsedPct = (lapsed / totalAllocated) * 100;
     sub.lapsedFunds = { value: Math.round(lapsedPct), max: 0, score: Math.round(Math.max(0, 100 - lapsedPct * 5)), label: "Lapsed Funds (% — lower is better)" };
   } else {
-    sub.budgetUtilization = { value: 0, max: 100, score: 40, label: "Budget Utilization (%)", noData: true };
-    sub.lapsedFunds = { value: 0, max: 0, score: 60, label: "Lapsed Funds (%)", noData: true };
+    sub.budgetUtilization = notMeasured("Budget Utilization (%)");
+    sub.lapsedFunds = notMeasured("Lapsed Funds (%)");
   }
 
-  // Leadership completeness
-  const leaders = await prisma.leader.findMany({ where: { districtId, active: true, ...NOT_FROM_NEWS_OPTIONAL } });
-  const expectedMin = 30;
-  sub.leadershipCompleteness = {
-    value: leaders.length, max: expectedMin,
-    score: Math.round(Math.min(100, (leaders.length / expectedMin) * 100)),
-    label: "Leadership Positions Filled",
-  };
+  // Posts filled: we hold a list of leaders, not a list of posts, so its
+  // length says how much we typed, not how many posts are filled.
+  sub.leadershipCompleteness = notMeasured("Leadership Positions Filled");
 
   // RTI response rate
   const rti = await prisma.rtiStat.findMany({ where: { districtId }, orderBy: { year: "desc" }, take: 12 });
-  if (rti.length > 0) {
-    const filed = rti.reduce((s, r) => s + r.filed, 0);
+  const filed = rti.reduce((s, r) => s + r.filed, 0);
+  if (filed > 0) {
     const disposed = rti.reduce((s, r) => s + r.disposed, 0);
-    const rate = filed > 0 ? (disposed / filed) * 100 : 50;
+    const rate = (disposed / filed) * 100;
     sub.rtiResponseRate = { value: Math.round(rate), max: 100, score: Math.round(rate), label: "RTI Response Rate (%)" };
   } else {
-    sub.rtiResponseRate = { value: 0, max: 100, score: 50, label: "RTI Response Rate (%)", noData: true };
+    sub.rtiResponseRate = notMeasured("RTI Response Rate (%)");
   }
 
-  return { score: Math.round(avg(Object.values(sub).map((m) => m.score)) * 10) / 10, subMetrics: sub };
+  return categoryResult(sub);
 }
 
 // ── 2. Education ─────────────────────────────────────────────
@@ -311,7 +341,7 @@ async function calcEducation(districtId: string, districtSlug: string, { census 
   const literacy = census?.literacy ?? null;
   sub.literacy = literacy !== null
     ? { value: Math.round(literacy), max: 95, score: Math.round(Math.min(100, (literacy / 95) * 100)), label: "Literacy Rate (%, Census 2011)" }
-    : { value: 0, max: 95, score: 50, label: "Literacy Rate (%, Census 2011)", noData: true };
+    : notMeasured("Literacy Rate (%, Census 2011)");
 
   const results = await prisma.schoolResult.findMany({
     where: { school: { districtId } },
@@ -322,7 +352,7 @@ async function calcEducation(districtId: string, districtSlug: string, { census 
     const avgPass = results.reduce((s, r) => s + r.passPercentage, 0) / results.length;
     sub.passRate = { value: Math.round(avgPass), max: 100, score: Math.round(avgPass), label: "Avg Board Exam Pass Rate (%)" };
   } else {
-    sub.passRate = { value: 0, max: 100, score: 50, label: "Avg Board Exam Pass Rate (%)", noData: true };
+    sub.passRate = notMeasured("Avg Board Exam Pass Rate (%)");
   }
 
   // Students per teacher and school facilities: the UDISE+ district totals
@@ -337,15 +367,15 @@ async function calcEducation(districtId: string, districtSlug: string, { census 
     const ratioScore = ratio <= 25 ? 100 : ratio <= 35 ? 70 : ratio <= 45 ? 40 : 20;
     sub.studentTeacherRatio = { value: Math.round(ratio), max: 25, score: ratioScore, label: "Student-Teacher Ratio (UDISE+, lower is better)" };
   } else {
-    sub.studentTeacherRatio = { value: 0, max: 25, score: 50, label: "Student-Teacher Ratio (lower is better)", noData: true };
+    sub.studentTeacherRatio = notMeasured("Student-Teacher Ratio (lower is better)");
   }
 
   const infraPct = udiseSchoolInfraPct(udise?.data ?? null);
   sub.schoolInfra = infraPct !== null
     ? { value: Math.round(infraPct), max: 100, score: Math.round(infraPct), label: "Schools with working toilets and a library (%, UDISE+)" }
-    : { value: 0, max: 100, score: 50, label: "School Infrastructure (%)", noData: true };
+    : notMeasured("School Infrastructure (%)");
 
-  return { score: Math.round(avg(Object.values(sub).map((m) => m.score)) * 10) / 10, subMetrics: sub };
+  return categoryResult(sub);
 }
 
 // ── 3. Health ────────────────────────────────────────────────
@@ -356,8 +386,8 @@ async function calcHealth({ census }: Shared): Promise<CategoryResult> {
   // GovOffice rows we typed in whose department mentions "health" (Mandya:
   // one district hospital) and scored them as PHC coverage (Sept 2026
   // audit). Until a collector reads the PHC / CHC count (NHM / HMIS), this
-  // is a neutral placeholder flagged noData.
-  sub.healthFacilities = { value: 0, max: 0, score: 50, label: "Health centres (not collected yet)", noData: true };
+  // is not measured.
+  sub.healthFacilities = notMeasured("Health centres (not collected yet)");
 
   // Health alerts: not collected (healthAlertsMetric).
   sub.activeHealthAlerts = healthAlertsMetric();
@@ -366,28 +396,22 @@ async function calcHealth({ census }: Shared): Promise<CategoryResult> {
   const literacy = census?.literacy ?? null;
   sub.healthLiteracyProxy = literacy !== null
     ? { value: Math.round(literacy), max: 90, score: Math.round(Math.min(100, (literacy / 90) * 100)), label: "Literacy (Health Literacy Proxy, %, Census 2011)" }
-    : { value: 0, max: 90, score: 50, label: "Literacy (Health Literacy Proxy, %)", noData: true };
+    : notMeasured("Literacy (Health Literacy Proxy, %)");
 
-  return { score: Math.round(avg(Object.values(sub).map((m) => m.score)) * 10) / 10, subMetrics: sub };
+  return categoryResult(sub);
 }
 
 // ── 4. Infrastructure ─────────────────────────────────────────
 async function calcInfrastructure(districtId: string, { gps }: Shared): Promise<CategoryResult> {
   const sub: Record<string, SubMetric> = {};
 
-  const projects = await prisma.infraProject.findMany({ where: { districtId, ...LOCAL_INFRA } });
-  if (projects.length > 0) {
-    // Any spelling of "completed" (the rows say COMPLETED / Completed / Inaugurated).
-    const completed = projects.filter((p) => projectStage(p.status) === "completed").length;
-    const compRate = (completed / projects.length) * 100;
-    sub.projectCompletionRate = { value: Math.round(compRate), max: 100, score: Math.round(compRate), label: "Infrastructure Project Completion Rate (%)" };
-
-    const avgProgress = projects.reduce((s, p) => s + (p.progressPct ?? 0), 0) / projects.length;
-    sub.avgProgress = { value: Math.round(avgProgress), max: 100, score: Math.round(avgProgress), label: "Average Project Progress (%)" };
-  } else {
-    sub.projectCompletionRate = { value: 0, max: 100, score: 40, label: "Project Completion Rate (%)", noData: true };
-    sub.avgProgress = { value: 0, max: 100, score: 40, label: "Average Project Progress (%)", noData: true };
-  }
+  // How far the projects being built have come, from the ones whose progress
+  // is known. (A project with no known progress is not one at 0 %.)
+  const projects = await prisma.infraProject.findMany({ where: { districtId, ...LOCAL_INFRA }, select: { status: true, progressPct: true } });
+  sub.avgProgress = projectProgressMetric(projects);
+  // Share of projects completed: the list is a selection we typed, so the
+  // share says nothing about all the district's projects.
+  sub.projectCompletionRate = notMeasured("Infrastructure Project Completion Rate (%)");
 
   // Road connectivity via gram panchayats (checked rows only; none yet)
   if (gps.length > 0) {
@@ -395,7 +419,7 @@ async function calcInfrastructure(districtId: string, { gps }: Shared): Promise<
     const roadPct = (connected / gps.length) * 100;
     sub.roadConnectivity = { value: Math.round(roadPct), max: 100, score: Math.round(roadPct), label: "Village Road Connectivity (%)" };
   } else {
-    sub.roadConnectivity = { value: 0, max: 100, score: 50, label: "Village Road Connectivity (%)", noData: true };
+    sub.roadConnectivity = notMeasured("Village Road Connectivity (%)");
   }
 
   // Power outage frequency (lower is better), from checked rows only.
@@ -407,7 +431,7 @@ async function calcInfrastructure(districtId: string, { gps }: Shared): Promise<
   ]);
   sub.powerReliability = powerReliabilityMetric(outagesEver, outages);
 
-  return { score: Math.round(avg(Object.values(sub).map((m) => m.score)) * 10) / 10, subMetrics: sub };
+  return categoryResult(sub);
 }
 
 // ── 5. Water & Sanitation ────────────────────────────────────
@@ -421,7 +445,7 @@ async function calcWaterSanitation(districtId: string, { dams: latestDams }: Sha
     const storageScore = avgStorage >= 70 ? 100 : avgStorage >= 40 ? ((avgStorage - 40) / 30) * 70 + 30 : (avgStorage / 40) * 30;
     sub.damStorage = { value: Math.round(avgStorage), max: 100, score: Math.round(storageScore), label: "Dam Storage (%)" };
   } else {
-    sub.damStorage = { value: 0, max: 100, score: 50, label: "Dam Storage (%)", noData: true };
+    sub.damStorage = notMeasured("Dam Storage (%)");
   }
 
   // JJM coverage
@@ -430,10 +454,10 @@ async function calcWaterSanitation(districtId: string, { dams: latestDams }: Sha
     const avgCoverage = jjm.reduce((s, j) => s + j.coveragePct, 0) / jjm.length;
     sub.jjmCoverage = { value: Math.round(avgCoverage), max: 100, score: Math.round(avgCoverage), label: "JJM Tap Water Coverage (%)" };
   } else {
-    sub.jjmCoverage = { value: 0, max: 100, score: 40, label: "JJM Tap Water Coverage (%)", noData: true };
+    sub.jjmCoverage = notMeasured("JJM Tap Water Coverage (%)");
   }
 
-  return { score: Math.round(avg(Object.values(sub).map((m) => m.score)) * 10) / 10, subMetrics: sub };
+  return categoryResult(sub);
 }
 
 // ── 6. Economy ───────────────────────────────────────────────
@@ -454,24 +478,19 @@ async function calcEconomy(districtId: string, districtSlug: string): Promise<Ca
   const revenue = await prisma.revenueCollection.findMany({
     where: { districtId, fiscalYear: new Date().getFullYear().toString() },
   });
-  if (revenue.length > 0) {
+  const totalTarget = revenue.reduce((s, r) => s + (r.target ?? 0), 0);
+  if (totalTarget > 0) {
     const totalAmount = revenue.reduce((s, r) => s + r.amount, 0);
-    const totalTarget = revenue.reduce((s, r) => s + (r.target ?? 0), 0);
-    const collectionRate = totalTarget > 0 ? (totalAmount / totalTarget) * 100 : 70;
+    const collectionRate = (totalAmount / totalTarget) * 100;
     sub.revenueCollection = { value: Math.round(collectionRate), max: 100, score: Math.round(Math.min(100, collectionRate)), label: "Revenue Collection Rate (%)" };
   } else {
-    sub.revenueCollection = { value: 0, max: 100, score: 55, label: "Revenue Collection Rate (%)", noData: true };
+    sub.revenueCollection = notMeasured("Revenue Collection Rate (%)");
   }
 
-  // Sugar factory health (low arrears = good)
-  const factories = await prisma.sugarFactory.findMany({ where: { districtId, active: true } });
-  if (factories.length > 0) {
-    sub.industryHealth = { value: factories.length, max: 0, score: 70, label: "Active Industries" };
-  } else {
-    sub.industryHealth = { value: 0, max: 0, score: 40, label: "Active Industries", noData: true };
-  }
+  // How well industry is doing: we only hold a list of factories.
+  sub.industryHealth = notMeasured("Active Industries");
 
-  return { score: Math.round(avg(Object.values(sub).map((m) => m.score)) * 10) / 10, subMetrics: sub };
+  return categoryResult(sub);
 }
 
 // ── 7. Safety ────────────────────────────────────────────────
@@ -479,44 +498,37 @@ async function calcSafety(districtId: string, { census }: Shared): Promise<Categ
   const sub: Record<string, SubMetric> = {};
 
   // Crime rate per 100k population (Census 2011 population)
-  const pop = census?.population ?? 1000000;
+  const pop = census?.population ?? 0;
   const crimes = await prisma.crimeStat.findMany({
     where: { districtId, ...SHOWN_CRIME, year: new Date().getFullYear() - 1 },
   });
-  if (crimes.length > 0) {
+  if (crimes.length > 0 && pop > 0) {
     const totalCrimes = crimes.reduce((s, c) => s + c.count, 0);
     const crimePer100k = (totalCrimes / pop) * 100000;
     // National avg ~400/100k; low = good
     const crimeScore = Math.max(0, 100 - (crimePer100k / 400) * 50);
     sub.crimeRate = { value: Math.round(crimePer100k), max: 0, score: Math.round(crimeScore), label: "Crime Rate (per 100k — lower is better)" };
   } else {
-    sub.crimeRate = { value: 0, max: 0, score: 60, label: "Crime Rate (per 100k)", noData: true };
+    sub.crimeRate = notMeasured("Crime Rate (per 100k)");
   }
 
-  // Police station coverage
-  const stations = await prisma.policeStation.count({ where: { districtId } });
-  if (stations > 0 && census) {
-    const stationsPer100k = (stations / pop) * 100000;
-    const stationScore = Math.min(100, (stationsPer100k / 5) * 100); // target: 5/100k
-    sub.policeCoverage = { value: stations, max: Math.round((pop / 20000)), score: Math.round(stationScore), label: "Police Stations" };
-  } else {
-    // No stations on file means "not collected" (Pune), not zero stations.
-    sub.policeCoverage = { value: 0, max: 0, score: 50, label: "Police Stations", noData: true };
-  }
+  // Police stations: the list is ours and not complete (New Delhi 7 rows
+  // scored 99, Bengaluru 43 rows scored 9), so it is never scored.
+  sub.policeCoverage = notMeasured("Police Stations");
 
   // Court disposal rate
   const courts = await prisma.courtStat.findMany({ where: { districtId, ...NJDG_COURTSTAT }, orderBy: { year: "desc" }, take: 5 });
-  if (courts.length > 0) {
-    const filed = courts.reduce((s, c) => s + c.filed, 0);
+  const filed = courts.reduce((s, c) => s + c.filed, 0);
+  if (filed > 0) {
     const disposed = courts.reduce((s, c) => s + c.disposed, 0);
-    const disposalRate = filed > 0 ? (disposed / filed) * 100 : 50;
+    const disposalRate = (disposed / filed) * 100;
     // A rate above 100 % is real (the backlog shrank); the score still tops out at 100.
     sub.courtDisposal = { value: Math.round(disposalRate), max: 100, score: Math.round(Math.min(100, disposalRate)), label: "Court Case Disposal Rate (%)" };
   } else {
-    sub.courtDisposal = { value: 0, max: 100, score: 50, label: "Court Case Disposal Rate (%)", noData: true };
+    sub.courtDisposal = notMeasured("Court Case Disposal Rate (%)");
   }
 
-  return { score: Math.round(avg(Object.values(sub).map((m) => m.score)) * 10) / 10, subMetrics: sub };
+  return categoryResult(sub);
 }
 
 // ── 8. Agriculture ───────────────────────────────────────────
@@ -524,71 +536,62 @@ async function calcAgriculture(districtId: string, { dams }: Shared): Promise<Ca
   const sub: Record<string, SubMetric> = {};
 
   // Irrigation coverage (the five newest dam readings)
-  const avgStorage = dams.length > 0 ? dams.reduce((s, d) => s + d.storagePct, 0) / dams.length : 50;
-  const irrigationScore = Math.min(100, (avgStorage / 80) * 80);
-  sub.irrigationProxy = { value: Math.round(avgStorage), max: 80, score: Math.round(irrigationScore), label: "Reservoir Storage (Irrigation Proxy, %)", ...noDataIf(dams.length === 0) };
+  const label = "Reservoir Storage (Irrigation Proxy, %)";
+  if (dams.length > 0) {
+    const avgStorage = dams.reduce((s, d) => s + d.storagePct, 0) / dams.length;
+    sub.irrigationProxy = { value: Math.round(avgStorage), max: 80, score: Math.round(Math.min(100, avgStorage)), label };
+  } else {
+    sub.irrigationProxy = notMeasured(label);
+  }
 
-  // Soil health records and recent agri advisories (none on file = placeholder).
-  const [soilRecords, advisories] = await Promise.all([
-    prisma.soilHealth.count({ where: { districtId } }),
-    prisma.agriAdvisory.count({
+  // Soil records on file count our rows, not the soil.
+  sub.soilHealthData = notMeasured("Soil Health Records");
+  sub.agriAdvisories = agriAdvisoriesMetric(
+    await prisma.agriAdvisory.count({
       where: { districtId, active: true, weekOf: { gte: new Date(Date.now() - 14 * 86400000) } },
     }),
-  ]);
-  sub.soilHealthData = soilHealthMetric(soilRecords);
-  sub.agriAdvisories = agriAdvisoriesMetric(advisories);
+  );
 
-  return { score: Math.round(avg(Object.values(sub).map((m) => m.score)) * 10) / 10, subMetrics: sub };
+  return categoryResult(sub);
 }
 
 // ── 9. Digital Access ────────────────────────────────────────
-async function calcDigitalAccess(districtId: string): Promise<CategoryResult> {
-  const sub: Record<string, SubMetric> = {};
-
-  // Online services available
-  const onlineServices = await prisma.serviceGuide.count({
-    where: { districtId, onlineUrl: { not: null }, active: true },
+function calcDigitalAccess(): CategoryResult {
+  // Both would count rows we typed (service guides with a link, offices with
+  // a website), so neither is measured until an official list is read.
+  return categoryResult({
+    onlineServices: notMeasured("Online Services Available"),
+    govWebsites: notMeasured("Govt Offices with Website"),
   });
-  const onlineScore = Math.min(100, (onlineServices / 15) * 100);
-  sub.onlineServices = { value: onlineServices, max: 15, score: Math.round(onlineScore), label: "Online Services Available" };
-
-  // Gov offices with website
-  const officesWithWeb = await prisma.govOffice.count({
-    where: { districtId, website: { not: null }, active: true },
-  });
-  const webScore = Math.min(100, (officesWithWeb / 10) * 100);
-  sub.govWebsites = { value: officesWithWeb, max: 10, score: Math.round(webScore), label: "Govt Offices with Website" };
-
-  return { score: Math.round(avg(Object.values(sub).map((m) => m.score)) * 10) / 10, subMetrics: sub };
 }
 
 // ── 10. Citizen Welfare ──────────────────────────────────────
 async function calcCitizenWelfare(districtId: string, { gps }: Shared): Promise<CategoryResult> {
   const sub: Record<string, SubMetric> = {};
 
-  // Scheme coverage
-  const schemes = await prisma.scheme.findMany({ where: { districtId, active: true } });
-  const withBeneficiaries = schemes.filter((s) => (s.beneficiaryCount ?? 0) > 0).length;
-  const schemeScore = schemes.length > 0 ? Math.min(100, (withBeneficiaries / schemes.length) * 100) : 40;
-  sub.schemeCoverage = { value: schemes.length, max: 0, score: Math.round(schemeScore), label: "Active Schemes with Beneficiary Data", ...noDataIf(schemes.length === 0) };
+  // Schemes: the list and its beneficiary figures are ours to complete.
+  sub.schemeCoverage = notMeasured("Active Schemes with Beneficiary Data");
 
   // Housing completion
   const housing = await prisma.housingScheme.findMany({ where: { districtId } });
-  if (housing.length > 0) {
-    const target = housing.reduce((s, h) => s + h.targetHouses, 0);
+  const target = housing.reduce((s, h) => s + h.targetHouses, 0);
+  if (target > 0) {
     const completed = housing.reduce((s, h) => s + h.completed, 0);
-    const compRate = target > 0 ? (completed / target) * 100 : 40;
+    const compRate = (completed / target) * 100;
     sub.housingCompletion = { value: Math.round(compRate), max: 100, score: Math.round(compRate), label: "Housing Scheme Completion (%)" };
   } else {
-    sub.housingCompletion = { value: 0, max: 100, score: 40, label: "Housing Scheme Completion (%)", noData: true };
+    sub.housingCompletion = notMeasured("Housing Scheme Completion (%)");
   }
 
   // MGNREGA utilization via gram panchayats (checked rows only; none yet)
   const withMgnrega = gps.filter((g) => (g.fundsUtilized ?? 0) > 0).length;
-  const mgnregaScore = gps.length > 0 ? (withMgnrega / gps.length) * 100 : 40;
-  sub.mgnregaUtilization = { value: withMgnrega, max: gps.length, score: Math.round(mgnregaScore), label: "GPs with MGNREGA Funds Utilized", ...noDataIf(gps.length === 0) };
+  const mgnregaLabel = "GPs with MGNREGA Funds Utilized";
+  sub.mgnregaUtilization =
+    gps.length > 0
+      ? { value: withMgnrega, max: gps.length, score: Math.round((withMgnrega / gps.length) * 100), label: mgnregaLabel }
+      : notMeasured(mgnregaLabel);
 
-  return { score: Math.round(avg(Object.values(sub).map((m) => m.score)) * 10) / 10, subMetrics: sub };
+  return categoryResult(sub);
 }
 
 // ── Grade calculation ────────────────────────────────────────
@@ -612,11 +615,14 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 // ── Main: Calculate and store health score ───────────────────
 export interface HealthScoreSummary {
-  overallScore: number;
-  grade: string;
+  /** Null when nothing at all was measured (nothing is stored then). */
+  overallScore: number | null;
+  grade: string | null;
   /** Sub-measures backed by data / all sub-measures. */
   measured: number;
   total: number;
+  /** Enough measures are real for a page to show the grade. */
+  ready: boolean;
 }
 
 export async function calculateDistrictHealthScore(districtId: string): Promise<HealthScoreSummary> {
@@ -643,7 +649,7 @@ export async function calculateDistrictHealthScore(districtId: string): Promise<
     calcEconomy(districtId, district.slug),
     calcSafety(districtId, shared),
     calcAgriculture(districtId, shared),
-    calcDigitalAccess(districtId),
+    calcDigitalAccess(),
     calcCitizenWelfare(districtId, shared),
   ]);
 
@@ -653,39 +659,31 @@ export async function calculateDistrictHealthScore(districtId: string): Promise<
     digitalAccess: dig, citizenWelfare: wel,
   };
 
-  let overallScore = 0;
   const breakdown: Record<string, unknown> = {};
   for (const [key, result] of Object.entries(categories)) {
-    const weight = weights[key as keyof WeightMap];
-    overallScore += (result.score * weight) / 100;
-    breakdown[key] = {
-      score: result.score,
-      weight,
-      weightedScore: Math.round((result.score * weight) / 100 * 10) / 10,
-      subMetrics: result.subMetrics,
-    };
+    breakdown[key] = { score: result.score, weight: weights[key as keyof WeightMap], subMetrics: result.subMetrics };
   }
-  overallScore = Math.round(overallScore * 100) / 100;  // 2 decimal precision
+  // How much of the score rests on real data.
+  const coverage = dataCoverage(Object.values(categories).flatMap((c) => Object.values(c.subMetrics)));
+  const overallScore = overallOf(categories, weights);
+  if (overallScore === null) return { overallScore: null, grade: null, ...coverage };
   const grade = getGrade(overallScore);
 
-  // How much of the score rests on real data (the rest are placeholders).
-  const coverage = dataCoverage(Object.values(categories).flatMap((c) => Object.values(c.subMetrics)));
-
+  // A score made of other measures is not a "previous score" of this one.
   const existing = await prisma.districtHealthScore.findUnique({ where: { districtId } });
-  const previousScore = existing?.overallScore ?? null;
-  const change = previousScore !== null ? overallScore - (previousScore as number) : null;
-  const trend = change !== null
-    ? change > 2 ? "improving"
-      : change < -2 ? "declining"
-      : "stable"
-    : null;
+  const measured = measuredKeys(breakdown);
+  const before = existing ? { score: existing.overallScore, measured: measuredKeys(existing.breakdown) } : null;
+  const trend = scoreTrend(before, { score: overallScore, measured });
+  const previousScore = trend ? before!.score : null;
+  const change = previousScore !== null ? round1(overallScore - previousScore) : null;
 
   // Trend details: which categories moved significantly
-  const previousBreakdown = existing?.breakdown as Record<string, { score: number }> | null;
+  const previousBreakdown = trend ? (existing?.breakdown as Record<string, { score: number | null }> | null) : null;
   const trendDetails: string[] = [];
   if (previousBreakdown) {
     for (const [key, result] of Object.entries(categories)) {
-      const prevCatScore = previousBreakdown[key]?.score ?? 0;
+      const prevCatScore = previousBreakdown[key]?.score;
+      if (result.score === null || typeof prevCatScore !== "number") continue;
       const catChange = result.score - prevCatScore;
       if (Math.abs(catChange) > 0.5) {
         trendDetails.push(
@@ -696,19 +694,20 @@ export async function calculateDistrictHealthScore(districtId: string): Promise<
   }
 
   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  // The area columns cannot hold null; breakdown keeps "not measured" (score null).
   const scoreData = {
     overallScore,
     grade,
-    governance: gov.score,
-    education: edu.score,
-    health: hlt.score,
-    infrastructure: inf.score,
-    waterSanitation: wat.score,
-    economy: eco.score,
-    safety: saf.score,
-    agriculture: agr.score,
-    digitalAccess: dig.score,
-    citizenWelfare: wel.score,
+    governance: gov.score ?? 0,
+    education: edu.score ?? 0,
+    health: hlt.score ?? 0,
+    infrastructure: inf.score ?? 0,
+    waterSanitation: wat.score ?? 0,
+    economy: eco.score ?? 0,
+    safety: saf.score ?? 0,
+    agriculture: agr.score ?? 0,
+    digitalAccess: dig.score ?? 0,
+    citizenWelfare: wel.score ?? 0,
     weights: weights as unknown as Prisma.InputJsonValue,
     breakdown: {
       ...breakdown,

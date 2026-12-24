@@ -23,7 +23,7 @@
 //         that district's own colour (only when two or more live districts
 //         have a population on record).
 //  5. District grid (.ftp-grid): live districts as colourful link cards,
-//     each in its own district hue (name, script, tagline, health grade,
+//     each in its own district hue (name, script, tagline,
 //     2 numbers, a New pill for the first 30 days), then the not-live
 //     districts as compact slate cards with a "Coming soon" pill. Cards
 //     link straight to the district (no detail sheet: the district page
@@ -56,7 +56,6 @@ import { scriptLang } from "@/lib/utils/script-lang";
 import StateMapSection from "@/components/map/StateMapSection";
 import StateSponsorSection from "@/components/common/StateSponsorSection";
 import StateVoteList from "@/components/district/StateVoteList";
-import { HealthScoreRing } from "@/components/district/DistrictHealthScoreCard";
 import { getDistrictIcon } from "@/components/district/icons";
 import { Card, EmptyState, ModulePage, Pill, Section, SourcesFooter, StatStrip, StatTile } from "@/components/district/ui";
 import { ChartCard, Explainer, Pictogram } from "@/components/district/visuals";
@@ -365,7 +364,6 @@ async function StatePageContent({ params }: Props) {
                             {isNew(d.slug) ? <Pill tone="brand">{t("pillNew")}</Pill> : <Pill tone="live" dot>{t("pillLive1")}</Pill>}
                           </div>
                         </div>
-                        <HealthScoreRing districtSlug={d.slug} size={44} compact />
                       </div>
                       <dl style={{ display: "flex", gap: 24, margin: "14px 0 0", flexWrap: "wrap" }}>
                         <MiniStat label={t("miniPopulation")} value={popOf(d) > 0 ? fmt(popOf(d)) : "—"} />

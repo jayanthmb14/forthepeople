@@ -31,8 +31,6 @@
     "localBody": "Local body",
     "voteDate": "{type}, {date}",
     "voteAbout": "{type}, about {date}",
-    "grade": "Report card",
-    "gradeValue": "{grade} ({date})",
     "alerts": "{n, plural, one {# warning now} other {# warnings now}}",
     "lakh": "{n} lakh",
     "crore": "{n} crore",

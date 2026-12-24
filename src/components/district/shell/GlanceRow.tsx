@@ -29,7 +29,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import type { LucideIcon } from "lucide-react";
-import { AlertTriangle, BadgeCheck, ClipboardCheck, ShieldCheck } from "lucide-react";
+import { AlertTriangle, BadgeCheck, ShieldCheck } from "lucide-react";
 import { hueClass } from "@/lib/design/hues";
 import { useDistrictName, useFormat } from "@/i18n/client";
 import { useMoney } from "@/components/money/useMoney";
@@ -189,17 +189,6 @@ export default function GlanceRow({ stateSlug, districtSlug }: { stateSlug: stri
         value: type,
         sub: `${data.election.approximate ? td("tiles.about", { date }) : date} · ${countdown(data.election.date)}`,
         href: `${base}/elections`,
-      });
-    }
-    if (data.grade) {
-      tiles.push({
-        key: "grade",
-        module: "overview",
-        art: <IconArt icon={ClipboardCheck} />,
-        label: t("glance.grade"),
-        value: data.grade.grade,
-        sub: td("tiles.gradeSub", { score: f.number(data.grade.score, { maximumFractionDigits: 1 }), date: monthYear(data.grade.generatedAt) }),
-        href: `${base}#health-score`,
       });
     }
     if (data.mp) {

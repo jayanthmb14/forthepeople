@@ -25,9 +25,8 @@
 //  This file holds the ONLY <h1> of the page it is used on.
 //
 //  v5 (calm): the overview shows only the name block — no census tiles
-//  (the glance tiles and the People card carry them) and no health ring
-//  (the report card sits lower down). The locked-district preview keeps
-//  the tiles. Stat tiles carry no emoji.
+//  (the glance tiles and the People card carry them). The locked-district
+//  preview keeps the tiles. Stat tiles carry no emoji.
 //
 //  v5.1 "Warm Calm" hero: a pastel sky in the district's own colours with a
 //  soft sun glow, a band of hills along the bottom and the district's
@@ -47,7 +46,6 @@ import { getDistrictHue, hueClass } from "@/lib/design/hues";
 import { useFormat, usePlaceText } from "@/i18n/client";
 import { placeNamePair } from "@/i18n/place-name";
 import DistrictBadges from "@/components/district/DistrictBadges";
-import { HealthScoreRing } from "@/components/district/DistrictHealthScoreCard";
 import type { DistrictBadge, PlaceNames } from "@/lib/constants/districts";
 
 export interface DistrictIdentityCardProps {
@@ -71,11 +69,9 @@ export interface DistrictIdentityCardProps {
   subUnitCount?: number | null;
   /** Plural label for the sub-district unit ("Taluks", "Tehsils", …). */
   subUnitLabel?: string;
-  /** When set, shows the KpiRing health grade for this district. */
-  healthSlug?: string;
-  /** District slug for the v4 hue + landmark illustration (defaults to healthSlug). */
+  /** District slug for the v4 hue + landmark illustration. */
   districtSlug?: string;
-  /** Right-hand slot used instead of the health ring (e.g. a status Pill). */
+  /** Right-hand slot (e.g. a status Pill). */
   aside?: React.ReactNode;
   /** Extra rows at the bottom of the card (freshness row, vote block…). */
   children?: React.ReactNode;
@@ -99,7 +95,6 @@ export default function DistrictIdentityCard({
   statsSource,
   subUnitCount,
   subUnitLabel = "Taluks",
-  healthSlug,
   districtSlug,
   aside,
   children,
@@ -113,7 +108,7 @@ export default function DistrictIdentityCard({
   const place = usePlaceText();
   const locale = useLocale();
   const f = useFormat();
-  const slug = districtSlug ?? healthSlug ?? "";
+  const slug = districtSlug ?? "";
   // The name in the page language leads (names[locale], or the local-script
   // name on a matching page); English or the local script sits beside it.
   const pair = placeNamePair({ name, nameLocal, names }, locale);
@@ -167,7 +162,7 @@ export default function DistrictIdentityCard({
               </div>
             )}
           </div>
-          {aside ?? (healthSlug ? <HealthScoreRing districtSlug={healthSlug} /> : null)}
+          {aside}
         </div>
 
         {/* Headline numbers. The caption names where they come from: the

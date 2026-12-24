@@ -899,35 +899,6 @@
 .ftp-ov-taluk-pin { flex-shrink: 0; color: var(--hue); align-self: center; }
 .ftp-ov-taluk-local { font-size: 12px; font-weight: 400; color: var(--ftp-text-2); }
 
-/* Report card (folded) */
-.ftp-report-card-v5 {
-  scroll-margin-top: calc(var(--ftp-header-h, 56px) + 64px);
-  padding: 14px 16px;
-  border-radius: var(--ftp-radius-card);
-  background: var(--ftp-surface);
-  border: 1px solid var(--ftp-border);
-  box-shadow: inset 3px 0 0 var(--ftp-brand), var(--ftp-shadow-1);
-}
-.ftp-rc-mini { display: inline-flex; align-items: flex-end; gap: 3px; height: 34px; padding: 0 4px; }
-.ftp-rc-mini > span { display: flex; align-items: flex-end; width: 7px; height: 100%; border-radius: 3px; background: var(--ftp-surface-2); overflow: hidden; }
-.ftp-rc-mini > span > span { display: block; width: 100%; border-radius: 3px; background: var(--hue); }
-@media (max-width: 479px) { .ftp-rc-mini { display: none; } }
-.ftp-rc-summary {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  cursor: pointer;
-  list-style: none;
-}
-.ftp-rc-summary::-webkit-details-marker { display: none; }
-.ftp-rc-text { display: flex; flex-direction: column; flex: 1 1 220px; min-width: 0; }
-.ftp-rc-title { font-size: 15px; line-height: 22px; font-weight: 600; color: var(--ftp-text); }
-.ftp-rc-sub { font-size: 13px; line-height: 19px; color: var(--ftp-text-2); }
-.ftp-rc-sub[data-expired="true"] { color: var(--ftp-warn); }
-.ftp-rc-open { font-size: 14px; font-weight: 600; color: var(--ftp-brand); min-height: 44px; display: inline-flex; align-items: center; }
-details[open] > .ftp-rc-summary .ftp-rc-open { display: none; }
-
 /* All topics (folded index) */
 .ftp-ov-topics {
   margin-top: 16px;

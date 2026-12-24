@@ -28,7 +28,6 @@
 //      district exam, and weather / mandi in one honest line each
 //      ("the last reading is from 20 Apr, 160 days ago").
 //   6. Taluks as compact chips.
-//   7. Report card, folded.
 //   8. All topics, folded (the sidebar and drawer already list them).
 //   9. Check this data (VerifyPanel, with the double-check status of each
 //      dataset when the verification API is live), then supporters last.
@@ -59,7 +58,6 @@ import { Card, ModulePage, Section } from "@/components/district/ui";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import DistrictSponsorBanner from "@/components/common/DistrictSponsorBanner";
 import { useModuleGroupName } from "@/components/layout/useModuleGroups";
-import { DistrictHealthScoreCard } from "@/components/district/DistrictHealthScoreCard";
 import DistrictIdentityCard from "@/components/district/DistrictIdentityCard";
 import InfraSnippet from "@/components/district/InfraSnippet";
 import LeadersSnippet from "@/components/district/LeadersSnippet";
@@ -321,11 +319,6 @@ export default function OverviewClient({ locale, stateSlug, districtSlug, stateN
           </ul>
         </Section>
       )}
-
-      {/* ═══ 7. Report card (folded) ═══ */}
-      <div style={{ marginTop: 28 }}>
-        <DistrictHealthScoreCard districtSlug={districtSlug} />
-      </div>
 
       {/* ═══ 8. All topics (folded; the sidebar and drawer list them too) ═══ */}
       <details className="ftp-ov-topics">
