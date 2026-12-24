@@ -2,6 +2,7 @@
  * ForThePeople.in — Your District. Your Data. Your Right.
  * © 2026 Jayanth M B. MIT License.
  */
+import { topicApplies } from "@/lib/constants/state-config";
 import { describe, expect, it } from "vitest";
 import { districtTopics, topicHref } from "@/lib/topics";
 import { SIDEBAR_MODULES } from "@/lib/constants/sidebar-modules";
@@ -35,5 +36,16 @@ describe("topicHref", () => {
   it("points the overview at the district page", () => {
     expect(topicHref("/en/karnataka/mandya", "overview")).toBe("/en/karnataka/mandya");
     expect(topicHref("/en/karnataka/mandya", "water")).toBe("/en/karnataka/mandya/water");
+  });
+});
+
+describe("topicApplies", () => {
+  it("leaves village councils and rural tap water out of fully urban districts only", () => {
+    for (const topic of ["gram-panchayat", "jjm"]) {
+      expect(topicApplies(topic, "maharashtra", "mumbai")).toBe(false);
+      expect(topicApplies(topic, "delhi", "new-delhi")).toBe(false);
+      expect(topicApplies(topic, "karnataka", "mandya")).toBe(true);
+    }
+    expect(topicApplies("water", "maharashtra", "mumbai")).toBe(true);
   });
 });

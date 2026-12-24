@@ -550,3 +550,15 @@ export function getStateConfig(stateSlug: string, districtSlug?: string): StateC
   return override ? { ...base, ...override } : base;
 }
 
+/**
+ * False when a topic is about something a fully urban district does not have:
+ * village councils, or the rural tap-water mission. The page says so itself,
+ * so "no figures yet" would be wrong there.
+ */
+export function topicApplies(topic: string, stateSlug: string, districtSlug: string): boolean {
+  const c = getStateConfig(stateSlug, districtSlug);
+  if (topic === "gram-panchayat") return c?.gramPanchayatApplicable !== false;
+  if (topic === "jjm") return c?.jjmApplicable !== false;
+  return true;
+}
+
