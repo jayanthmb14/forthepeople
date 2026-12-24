@@ -37,6 +37,7 @@ export interface FreshnessRow {
   rti_year: number | null; rti_rows: number;
   leaders_date: Date | null; leaders_rows: number;
   elections_year: number | null; elections_rows: number; elections_held: Date | null;
+  election_dates_rows: number;
   courts_source: string | null; courts_rows: number;
   crime_year: number | null; crime_rows: number;
   traffic_date: Date | null; traffic_checked: Date | null; traffic_rows: number;
@@ -155,6 +156,8 @@ export function rawFacts(r: FreshnessRow, x: FreshnessExtra): Record<string, Raw
           // Results of a newer Lok Sabha / Assembly election are not in yet.
           behindDays: electionResultsBehind(r.elections_year, r.elections_held),
         },
+    // Typed in from notifications; the row's edit time is not a data date.
+    electionDates: { rows: r.election_dates_rows },
     panchayats: x.nrega
       ? { rows: x.gp.rows + 1, date: x.nrega.date, checked: x.nrega.checked }
       : { rows: x.gp.rows, date: x.gp.date, checked: x.gp.date },

@@ -560,23 +560,7 @@
     "nothingNew": "पिछले {days} दिनों में {name} के लिए कुछ नया प्रकाशित नहीं हुआ। पुराने रिकॉर्ड अब भी <link>जिले के पूरे पन्ने</link> पर हैं।"
   },
   "sidebar": {
-    "navigation": "जिले के पन्ने",
-    "expand": "साइडबार खोलें",
-    "collapse": "साइडबार बंद करें",
-    "modules": "जिले के मॉड्यूल",
-    "compare": "जिलों की तुलना करें",
-    "support": "इस परियोजना को सहयोग दें",
-    "voteFeatures": "सुविधाओं पर वोट करें",
-    "spotWrong": "कुछ ग़लत दिखा? हमें बताएं।",
-    "closeList": "मॉड्यूल सूची बंद करें",
-    "currentModule": "मौजूदा मॉड्यूल",
-    "allModules": "सभी मॉड्यूल",
-    "allModulesFor": "{district}: सभी विभाग",
-    "dataAge": "डेटा अपडेट: {age}",
-    "checkingAge": "डेटा कितना पुराना है, जाँच रहे हैं",
-    "ageUnknown": "डेटा कितना पुराना है, पता नहीं",
     "seeAlso": "यह भी देखें",
-    "compareDistrict": "दूसरे जिले से तुलना करें",
     "mainAria": "{district} जिले का डेटा"
   },
   "disclaimer": {
@@ -728,19 +712,6 @@
     "Tehsils": "तहसीलें",
     "Mandals": "मंडल",
     "Blocks": "ब्लॉक"
-  },
-  "breadcrumb": {
-    "nav": "जिले के पन्ने",
-    "india": "भारत",
-    "noStates": "कोई राज्य सूची में नहीं",
-    "switchState": "राज्य बदलें, अभी {name}",
-    "switchDistrict": "जिला बदलें, अभी {name}",
-    "chooseSub": "{name} में एक {unit} चुनें",
-    "selectSub": "{unit} चुनें",
-    "noSubs": "कोई {unit} सूची में नहीं",
-    "comingSoon": "जल्द आ रहा है",
-    "current": "मौजूदा",
-    "noDistricts": "कोई जिला सूची में नहीं है"
   },
   "subUnitOne": {
     "Taluk": "तालुक",

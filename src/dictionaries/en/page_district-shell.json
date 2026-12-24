@@ -1,13 +1,4 @@
 {
-  "bar": {
-    "time": "{time} IST",
-    "clockAria": "In India now: {date}, {time}",
-    "checking": "Checking how fresh the data is…",
-    "feedsTitle": "Live feeds for {district}",
-    "feedCurrent": "Up to date",
-    "feedNoDate": "Date not published",
-    "feedsMore": "How we check every topic"
-  },
   "hero": {
     "kicker": "{state} · {n} {units}"
   },
@@ -55,14 +46,12 @@
       "disagreement": "Our sources do not agree on this data. Please check the official source before you use it.",
       "unchecked": "We have not compared this with a second source yet."
     },
-    "lastCompared": "Compared on {date}",
     "agrees": "{source} agrees",
     "disagrees": "{source} does not agree",
     "noData": "{source}: no data to compare with yet",
     "sameSource": "{source}: the same data read again, so not an independent check",
     "shownOnly": "{source}: the source of the figures on this page",
     "checkedOn": "checked {date}",
-    "col": "Double-checked?",
     "summaryTitle": "Compared with a second source:",
     "summary": {
       "verified": "{n} double-checked",

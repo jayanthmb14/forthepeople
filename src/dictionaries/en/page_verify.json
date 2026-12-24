@@ -1,8 +1,13 @@
 {
-  "title": "Check this data",
-  "intro": "Where the numbers on this page come from, how old they are, and how to check them yourself.",
-  "introOverview": "How fresh each topic's data is for {district}. The sources are listed on the page linked below.",
-  "introNone": "This page has no dataset of its own. You can still tell us if something is wrong.",
+  "title": "How we know this",
+  "part": {
+    "source": "Source",
+    "checks": "Checks",
+    "limits": "Limits"
+  },
+  "absent": "Not collected here: {names}",
+  "estimate": "Some figures here are estimates, not official counts.",
+  "limits": "We copy this from published sources and can make mistakes. Please check the official source before you act on a number.",
   "summary": {
     "current": "{n} up to date",
     "reference": "{n} reference",
@@ -10,15 +15,9 @@
     "unknown": "{n} without a date",
     "missing": "{n} not collected yet"
   },
-  "showAll": "See every topic",
   "col": {
-    "topic": "Topic",
-    "source": "Source",
-    "date": "Data date",
     "checked": "We last checked",
-    "every": "Should update",
-    "status": "On time?",
-    "how": "How we get it"
+    "every": "Should update"
   },
   "status": {
     "current": "On time",
@@ -32,8 +31,7 @@
     "manual": "Entered by hand from the source's documents",
     "news": "Picked from news reports",
     "reference": "Written by our team",
-    "estimate": "Partly an estimate, not an official count",
-    "none": "Not collected for {district}"
+    "estimate": "Partly an estimate, not an official count"
   },
   "every": {
     "hourly": "Every hour",
@@ -47,14 +45,10 @@
   },
   "periodFy": "FY {period}",
   "periodCensus": "Census {year}",
-  "noDate": "Not published",
-  "none": "—",
-  "checkYourself": "Check it yourself",
   "portal": "Official portal",
   "portalAria": "Official portal (opens in a new tab)",
   "allSources": "All sources for {district}",
   "changes": "What changed and when",
-  "independent": "ForThePeople.in is an independent citizen project, not a government website. Our data comes from government portals and other reputed sources. Before you act on a number, please check the official source.",
   "loading": "Checking how old the data is…",
   "failed": "We could not load the dates just now.",
   "dataset": {
@@ -66,6 +60,7 @@
     "rti": "RTI replies",
     "leaders": "Leaders and officers",
     "elections": "Election results",
+    "electionDates": "Election dates",
     "panchayats": "Village councils",
     "courts": "Court cases",
     "crime": "Crime numbers",

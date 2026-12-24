@@ -565,23 +565,7 @@
     "nothingNew": "Nothing new was published for {name} in the last {days} days. Older records are still on the <link>full district page</link>."
   },
   "sidebar": {
-    "navigation": "District navigation",
-    "expand": "Expand sidebar",
-    "collapse": "Collapse sidebar",
-    "modules": "District modules",
-    "compare": "Compare districts",
-    "support": "Support this project",
-    "voteFeatures": "Vote on features",
-    "spotWrong": "Spot something wrong? Tell us.",
-    "closeList": "Close module list",
-    "currentModule": "Current module",
-    "allModules": "All modules",
-    "allModulesFor": "{district}: all modules",
-    "dataAge": "Data updated {age}",
-    "checkingAge": "Checking how old the data is",
-    "ageUnknown": "Data age not known",
     "seeAlso": "See also",
-    "compareDistrict": "Compare with another district",
     "mainAria": "{district} district data"
   },
   "disclaimer": {
@@ -733,19 +717,6 @@
     "Tehsils": "Tehsils",
     "Mandals": "Mandals",
     "Blocks": "Blocks"
-  },
-  "breadcrumb": {
-    "nav": "District navigation",
-    "india": "India",
-    "noStates": "No states listed",
-    "switchState": "Switch state, currently {name}",
-    "switchDistrict": "Switch district, currently {name}",
-    "chooseSub": "Choose a {unit} in {name}",
-    "selectSub": "Select {unit}",
-    "noSubs": "No {unit} listed",
-    "comingSoon": "Coming soon",
-    "current": "Current",
-    "noDistricts": "No districts listed"
   },
   "subUnitOne": {
     "Taluk": "Taluk",

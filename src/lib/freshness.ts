@@ -21,7 +21,7 @@
 //    current        newer than the rule's maxAgeHours
 //    late           older — the page says "This data is N days old …"
 //    unknown        rows exist but no date ("date not published by the source")
-//    not_collected  nothing for this district (menus show "coming soon")
+//    not_collected  nothing for this district
 //    reference      guides and templates written by our team; never stale
 
 import {
@@ -86,6 +86,8 @@ export const DATASETS: ReadonlyArray<{ key: string; module: string; rule?: Fresh
   { key: "rti", module: "rti" },
   { key: "leaders", module: "leadership" },
   { key: "elections", module: "elections" },
+  // The dates of the next Lok Sabha, Assembly and local elections.
+  { key: "electionDates", module: "elections", rule: { maxAgeHours: null, every: "election", method: "manual" } },
   { key: "panchayats", module: "gram-panchayat" },
   { key: "courts", module: "courts" },
   { key: "crime", module: "police" },
@@ -136,6 +138,19 @@ export function isPrimary(key: string): boolean {
   const d = DATASETS.find((x) => x.key === key);
   if (!d) return false;
   return DATASETS.find((x) => x.module === d.module)?.key === key;
+}
+
+/**
+ * Does a topic have something to show for this district? The ONE answer
+ * for the tabs, "All topics", the overview, search and the page's own
+ * notice. It looks at every dataset of the topic, not only the main one
+ * (Bengaluru's police page has stations but no crime figures). Topics with
+ * no dataset (maps, guides, our own pages) always do; so does everything
+ * while the facts are still loading.
+ */
+export function topicHasContent(slug: string, datasets: readonly Pick<DatasetFreshness, "module" | "status">[]): boolean {
+  const own = datasets.filter((d) => d.module === slug);
+  return own.length === 0 || own.some((d) => d.status !== "not_collected");
 }
 
 /**

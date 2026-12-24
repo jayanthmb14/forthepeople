@@ -122,3 +122,11 @@ describe("freshness facts — live feeds", () => {
     expect(d.dataDate).toBe(date.toISOString());
   });
 });
+
+describe("freshness facts — elections", () => {
+  it("counts the election dates as their own dataset, with no made-up data date", () => {
+    const d = dataset(emptyRow({ election_dates_rows: 3 }), "electionDates");
+    expect(d).toMatchObject({ module: "elections", primary: false, rows: 3, status: "reference", dataDate: null });
+    expect(dataset(emptyRow(), "electionDates").status).toBe("not_collected");
+  });
+});

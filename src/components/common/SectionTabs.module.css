@@ -6,22 +6,36 @@
   background: var(--ftp-surface);
   border-bottom: 1px solid var(--ftp-border);
 }
-.list {
+.inner {
   display: flex;
-  gap: 4px;
+  align-items: stretch;
   max-width: 1120px;
   margin: 0 auto;
-  padding: 0 12px;
+}
+.list {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 4px;
+  margin: 0;
+  padding: 0 4px;
   list-style: none;
   overflow-x: auto;
   scrollbar-width: none;
 }
 .list::-webkit-scrollbar { display: none; }
 .item { flex: 0 0 auto; }
+/* Stays in view while the tabs scroll sideways under it. */
+.end {
+  flex: 0 0 auto;
+  display: flex;
+  padding: 0 4px;
+  border-left: 1px solid var(--ftp-border);
+}
 .link {
   display: flex;
   align-items: center;
-  min-height: 48px;
+  min-height: 47px; /* 48 with the bar's border */
   padding: 0 12px;
   border: 0;
   border-bottom: 2px solid transparent;
@@ -35,5 +49,8 @@
   cursor: pointer;
 }
 .link:hover { color: var(--ftp-text); }
+/* With the links' 12 px the text lines up with the page: 16, 20 and 28 px. */
+@media (min-width: 640px) { .list, .end { padding: 0 8px; } }
+@media (min-width: 1024px) { .list, .end { padding: 0 16px; } }
 .link:focus-visible { outline: 2px solid var(--ftp-brand); outline-offset: -4px; border-radius: 8px; }
 .link[aria-current] { color: var(--ftp-text); font-weight: 600; border-bottom-color: var(--ftp-brand); }

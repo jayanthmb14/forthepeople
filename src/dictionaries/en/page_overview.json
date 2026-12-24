@@ -89,11 +89,6 @@
       "fy": "For FY {fy}",
       "old": "This is FY {fy}. We could not find a newer budget.",
       "estimate": "The spending figure is an estimate, not an official count."
-    },
-    "topics": {
-      "title": "All topics",
-      "open": "Show all {n} topics for {name}",
-      "soonNote": "Topics marked “coming soon” are not collected for {name} yet."
     }
   },
   "tenders": {

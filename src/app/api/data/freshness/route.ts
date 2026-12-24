@@ -17,8 +17,7 @@
 //   datasets  one row per dataset (src/lib/freshness.ts DATASETS): rows,
 //             data date or period, last checked, the rule, and a status —
 //             current | late | unknown | not_collected | reference.
-//             StaleDataNotice, VerifyPanel, the sidebar "coming soon" state
-//             and the district bar's live-feed link all read this.
+//             The topic tabs, StaleDataNotice and VerifyPanel read this.
 //   live      { current, total } for the five fast feeds.
 //   modules   the older traffic-light shape (weather, crops, dam, news,
 //             alerts, aiInsights) kept for the data-sources and news pages.
@@ -126,6 +125,10 @@ async function queryRow(districtId: string): Promise<FreshnessRow | null> {
           AND (e.state IS NULL OR e.state = (SELECT s.slug FROM "State" s WHERE s.id = d."stateId"))
           AND (e.district IS NULL OR e.district = d.slug)
           AND COALESCE(e."resultDate", e."pollingDate", e."lastHeld") <= now()) AS elections_held,
+      (SELECT count(*) FROM "ElectionEvent" e
+        WHERE e."isActive"
+          AND (e.state IS NULL OR e.state = (SELECT s.slug FROM "State" s WHERE s.id = d."stateId"))
+          AND (e.district IS NULL OR e.district = d.slug))::int AS election_dates_rows,
       (SELECT max(x.source) FROM "CourtStat" x WHERE x."districtId" = d.id AND x.source LIKE ${NJDG_COURTSTAT_LIKE}) AS courts_source,
       (SELECT count(*) FROM "CourtStat" x WHERE x."districtId" = d.id AND x.source LIKE ${NJDG_COURTSTAT_LIKE})::int AS courts_rows,
       (SELECT max(x.year) FROM "CrimeStat" x WHERE x."districtId" = d.id AND x.source NOT LIKE ${NEWS_SOURCE_LIKE} AND x.source NOT ILIKE '%estimat%') AS crime_year,
@@ -225,7 +228,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "district required" }, { status: 400 });
   }
 
-  const key = cacheKey(districtSlug, "freshness:v8");
+  const key = cacheKey(districtSlug, "freshness:v9");
   const cached = await cacheGet<Record<string, unknown>>(key);
   if (cached) {
     return NextResponse.json(cached, {

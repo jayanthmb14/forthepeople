@@ -1,13 +1,11 @@
 {
-  "bar": {
-    "aria": "आप कहाँ हैं",
-    "topics": "विषय",
-    "openTopics": "विषय। आप {page} पर हैं। विषयों की सूची खोलें।",
-    "allSub": "सभी {units}",
-    "liveFeeds": "{total} में से {current} लाइव फ़ीड ताज़ा हैं",
-    "liveFeedsAll": "सभी {total} लाइव फ़ीड ताज़ा हैं",
-    "howFresh": "यह डेटा कितना नया है?",
-    "cancel": "रद्द करें"
+  "topics": {
+    "groups": "विषय",
+    "inGroup": "{group}: विषय",
+    "all": "सभी विषय",
+    "allFor": "{district} के सभी विषय",
+    "missing": "अभी इकट्ठा नहीं किया",
+    "missingNote": "इन विषयों पर {district} का डेटा हमारे पास अभी नहीं है।"
   },
   "glance": {
     "aria": "{district} एक नज़र में",
@@ -40,21 +38,10 @@
   "notice": {
     "lateDays": "यह डेटा {n, plural, =1 {# दिन} other {# दिन}} पुराना है।",
     "lateHours": "यह डेटा {n, plural, =1 {# घंटा} other {# घंटे}} पुराना है।",
-    "latePeriod": "यह डेटा {period} का है।",
-    "newestDate": "हमारे पास सबसे नया डेटा {date} का है। स्रोत: {source}।",
-    "newestPeriod": "यह हमारे पास सबसे नया है। स्रोत: {source}।",
-    "notFound": "हमें इससे नया डेटा नहीं मिला।",
-    "unknownTitle": "स्रोत ने तारीख़ प्रकाशित नहीं की है।",
-    "unknownBody": "हम नहीं बता सकते कि यह डेटा कितना पुराना है।",
+    "latePeriod": "यह डेटा {period} का है, हमारे पास सबसे नया यही है।",
     "notCollected": "हम अभी {district} के लिए यह डेटा नहीं जुटाते।",
     "howWeCheck": "हम कैसे जाँचते हैं",
-    "estimate": "यहाँ कुछ आँकड़े अनुमान हैं, आधिकारिक गिनती नहीं।"
-  },
-  "nav": {
-    "comingSoon": "जल्द आ रहा है",
-    "comingSoonAria": "{name}: इस जिले के लिए जल्द आ रहा है",
-    "late": "डेटा पुराना है",
-    "allTopics": "सभी विषय",
-    "allTopicsFor": "{district} के सभी विषय"
+    "lastChecked": "हमने आख़िरी बार {date} को जाँचा।",
+    "unknown": "स्रोत नहीं बताता कि यह डेटा कितना पुराना है।"
   }
 }

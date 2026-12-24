@@ -42,22 +42,19 @@ import { useTranslations } from "next-intl";
 import { AlertTriangle, BookOpen, MapPin, Wheat } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import NewsList from "@/components/news/NewsList";
-import { useFormat, useModuleText } from "@/i18n/client";
+import { useFormat } from "@/i18n/client";
 import { placeName, placeNamePair } from "@/i18n/place-name";
 import { getDistrict } from "@/lib/constants/districts";
 import { getStateConfig } from "@/lib/constants/state-config";
-import { getGroupedModules } from "@/lib/constants/sidebar-modules";
 import { getDistrictHue, hueClass } from "@/lib/design/hues";
 import { ageInDays, calendarDaysAgoIST } from "@/lib/utils/timeAgo";
 import { useAlerts, useCropPrices, useExams, useNews } from "@/hooks/useRealtimeData";
 import TodayWeatherTile from "@/components/district/TodayWeatherTile";
 import type { LocalAlert } from "@/hooks/useRealtimeData";
 import { pickNextExam } from "@/lib/next-exam";
-import { useFreshness } from "@/hooks/useFreshness";
 import { Card, ModulePage, Section } from "@/components/district/ui";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import DistrictSponsorBanner from "@/components/common/DistrictSponsorBanner";
-import { useModuleGroupName } from "@/components/layout/useModuleGroups";
 import DistrictIdentityCard from "@/components/district/DistrictIdentityCard";
 import InfraSnippet from "@/components/district/InfraSnippet";
 import LeadersSnippet from "@/components/district/LeadersSnippet";
@@ -66,6 +63,7 @@ import PopulationSnippet from "@/components/district/PopulationSnippet";
 import TenderSnippet from "@/components/district/TenderSnippet";
 import GlanceRow from "@/components/district/shell/GlanceRow";
 import MoneySnippet from "@/components/district/shell/MoneySnippet";
+import TopicList from "@/components/district/shell/TopicList";
 import VerifyPanel from "@/components/district/shell/VerifyPanel";
 import type { DistrictBadge } from "@/lib/constants/districts";
 
@@ -133,8 +131,6 @@ export default function OverviewClient({ locale, stateSlug, districtSlug, stateN
   const to = useTranslations("page_overview");
   const tsh = useTranslations("page_shell");
   const tu = useTranslations("subUnits");
-  const mt = useModuleText();
-  const groupName = useModuleGroupName();
   const f = useFormat();
   const base = `/${locale}/${stateSlug}/${districtSlug}`;
   const stateConfig = getStateConfig(stateSlug, districtSlug);
@@ -148,7 +144,6 @@ export default function OverviewClient({ locale, stateSlug, districtSlug, stateN
   const { data: alerts, dataUpdatedAt: alertsReadAt } = useAlerts(districtSlug, stateSlug);
   const { data: newsData, isLoading: newsLoading } = useNews(districtSlug, stateSlug);
   const { data: examsData } = useExams(districtSlug, stateSlug);
-  const fresh = useFreshness(stateSlug, districtSlug);
 
   // ── Warning banner ──
   const serious = pickSeriousAlert(alerts?.data ?? [], alertsReadAt);
@@ -164,10 +159,6 @@ export default function OverviewClient({ locale, stateSlug, districtSlug, stateN
   const cropAge = latestCrop ? ageInDays(latestCrop.date) : null;
   const cropFresh = cropAge !== null && cropAge <= MANDI_MAX_DAYS;
   const day = (iso: string) => f.date(iso, { day: "numeric", month: "short", year: "numeric" });
-
-  // ── All topics (folded index) ──
-  const groups = getGroupedModules().map((g) => ({ ...g, modules: g.modules.filter((m) => m.slug !== "overview") })).filter((g) => g.modules.length > 0);
-  const topicCount = groups.reduce((n, g) => n + g.modules.length, 0);
 
   return (
     <ModulePage className="ftp-overview">
@@ -320,30 +311,10 @@ export default function OverviewClient({ locale, stateSlug, districtSlug, stateN
         </Section>
       )}
 
-      {/* ═══ 8. All topics (folded; the sidebar and drawer list them too) ═══ */}
-      <details className="ftp-ov-topics">
-        <summary>{to("v5.topics.open", { n: topicCount, name: displayName })}</summary>
-        <p className="ftp-ov-topics-note">{to("v5.topics.soonNote", { name: displayName })}</p>
-        {groups.map((g) => (
-          <section key={g.key} aria-labelledby={`ftp-ov-topics-${g.key}`}>
-            <h3 id={`ftp-ov-topics-${g.key}`} className="ftp-ov-topics-group">{groupName(g.key)}</h3>
-            <ul className="ftp-ov-topics-list">
-              {g.modules.map((m) => {
-                const soon = fresh.primary(m.slug)?.status === "not_collected";
-                return (
-                  <li key={m.slug} className={hueClass(m.slug)}>
-                    <Link href={`${base}/${m.slug}`} className="ftp-ov-topic" data-soon={soon ? "true" : undefined}>
-                      <span className="ftp-ov-topic-emoji ftp-emoji" aria-hidden>{m.emoji}</span>
-                      <span>{mt.label(m.slug)}</span>
-                      {soon && <span className="ftp-ov-soon">{tsh("nav.comingSoon")}</span>}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))}
-      </details>
+      {/* ═══ 8. All topics, by group ═══ */}
+      <Section title={tsh("topics.all")}>
+        <TopicList id="overview-topics" base={base} stateSlug={stateSlug} districtSlug={districtSlug} />
+      </Section>
 
       {/* ═══ 9. Check this data, then supporters last ═══ */}
       <div style={{ marginTop: 28 }}>

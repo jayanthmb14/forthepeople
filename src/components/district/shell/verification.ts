@@ -124,15 +124,6 @@ export function verificationFor(
   return map[d.key.toLowerCase()] ?? (d.primary ? (map[d.module.toLowerCase()] ?? null) : null);
 }
 
-/** Newest check date among a dataset's checks (ISO), or null. */
-export function newestCheck(v: DatasetVerification): string | null {
-  let best: string | null = null;
-  for (const c of v.checks) {
-    if (c.checkedAt && (!best || new Date(c.checkedAt).getTime() > new Date(best).getTime())) best = c.checkedAt;
-  }
-  return best;
-}
-
 /** How many datasets are in each status. */
 export function summariseVerification(list: ReadonlyArray<DatasetVerification | null>): Record<VerificationStatus, number> {
   const out: Record<VerificationStatus, number> = { verified: 0, "single-source": 0, disagreement: 0, unchecked: 0 };

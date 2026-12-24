@@ -569,23 +569,7 @@
     "nothingNew": "ಕಳೆದ {days} ದಿನಗಳಲ್ಲಿ {name} ಜಿಲ್ಲೆಗೆ ಹೊಸದೇನೂ ಪ್ರಕಟವಾಗಿಲ್ಲ. ಹಳೆಯ ದಾಖಲೆಗಳು <link>ಪೂರ್ಣ ಜಿಲ್ಲಾ ಪುಟದಲ್ಲಿ</link> ಇವೆ."
   },
   "sidebar": {
-    "navigation": "ಜಿಲ್ಲಾ ಸಂಚರಣೆ",
-    "expand": "ಪಕ್ಕದ ಪಟ್ಟಿ ವಿಸ್ತರಿಸಿ",
-    "collapse": "ಪಕ್ಕದ ಪಟ್ಟಿ ಮಡಚಿ",
-    "modules": "ಜಿಲ್ಲೆಯ ವಿಭಾಗಗಳು",
-    "compare": "ಜಿಲ್ಲೆಗಳನ್ನು ಹೋಲಿಸಿ",
-    "support": "ಈ ಯೋಜನೆಗೆ ಬೆಂಬಲ ನೀಡಿ",
-    "voteFeatures": "ವೈಶಿಷ್ಟ್ಯಗಳಿಗೆ ಮತ ನೀಡಿ",
-    "spotWrong": "ಏನಾದರೂ ತಪ್ಪಿದೆಯೇ? ತಿಳಿಸಿ.",
-    "closeList": "ವಿಭಾಗಗಳ ಪಟ್ಟಿ ಮುಚ್ಚಿ",
-    "currentModule": "ಪ್ರಸ್ತುತ ವಿಭಾಗ",
-    "allModules": "ಎಲ್ಲಾ ವಿಭಾಗಗಳು",
-    "allModulesFor": "{district}: ಎಲ್ಲಾ ವಿಭಾಗಗಳು",
-    "dataAge": "ಡೇಟಾ ನವೀಕರಣ: {age}",
-    "checkingAge": "ಡೇಟಾ ಎಷ್ಟು ಹಳೆಯದು ಎಂದು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ",
-    "ageUnknown": "ಡೇಟಾ ಎಷ್ಟು ಹಳೆಯದು ಎಂದು ತಿಳಿದಿಲ್ಲ",
     "seeAlso": "ಇವನ್ನೂ ನೋಡಿ",
-    "compareDistrict": "ಇನ್ನೊಂದು ಜಿಲ್ಲೆಯೊಂದಿಗೆ ಹೋಲಿಸಿ",
     "mainAria": "{district} ಜಿಲ್ಲೆಯ ಡೇಟಾ"
   },
   "disclaimer": {
@@ -737,19 +721,6 @@
     "Tehsils": "ತಹಸೀಲ್‌ಗಳು",
     "Mandals": "ಮಂಡಲಗಳು",
     "Blocks": "ಬ್ಲಾಕ್‌ಗಳು"
-  },
-  "breadcrumb": {
-    "nav": "ಜಿಲ್ಲಾ ಸಂಚರಣೆ",
-    "india": "ಭಾರತ",
-    "noStates": "ಯಾವುದೇ ರಾಜ್ಯ ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲ",
-    "switchState": "ರಾಜ್ಯ ಬದಲಿಸಿ, ಪ್ರಸ್ತುತ {name}",
-    "switchDistrict": "ಜಿಲ್ಲೆ ಬದಲಿಸಿ, ಪ್ರಸ್ತುತ {name}",
-    "chooseSub": "{name} ಜಿಲ್ಲೆಯಲ್ಲಿ {unit} ಆಯ್ಕೆಮಾಡಿ",
-    "selectSub": "{unit} ಆಯ್ಕೆಮಾಡಿ",
-    "noSubs": "ಯಾವುದೇ {unit} ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲ",
-    "comingSoon": "ಶೀಘ್ರದಲ್ಲೇ",
-    "current": "ಪ್ರಸ್ತುತ",
-    "noDistricts": "ಯಾವುದೇ ಜಿಲ್ಲೆ ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲ"
   },
   "subUnitOne": {
     "Taluk": "ತಾಲೂಕು",

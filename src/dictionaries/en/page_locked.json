@@ -7,7 +7,7 @@
   "sending": "Sending…",
   "thanks": "Thanks, your vote is counted",
   "seeAll": "See all requests",
-  "limited": "Too many votes from this network in the last minute. Please try again shortly.",
+  "limited": "Too many votes from this network. Try again later.",
   "voteError": "Could not record the vote. Please try again.",
   "helpTitle": "Help bring {name} online",
   "helpBody": "Be the first to sponsor this district and your name will appear here when it launches.",
@@ -15,6 +15,5 @@
   "sponsorState": "or sponsor all of {state}",
   "sponsorIndia": "or all of India",
   "sponsorsWaiting": "{n, plural, one {# sponsor is waiting for {name}:} other {# sponsors are waiting for {name}:}}",
-  "whatYouGet": "What you will get",
-  "locked": "Locked"
+  "whatYouGet": "What you will get"
 }

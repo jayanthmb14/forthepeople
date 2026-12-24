@@ -13,8 +13,10 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { centreCurrent } from "./centre-current";
 import styles from "./SectionTabs.module.css";
 
 export interface SectionTab {
@@ -29,12 +31,13 @@ interface Props {
   mode: "pages" | "sections";
   /** mode "pages": the key of the current item. */
   current?: string;
-  /** One extra control at the end, such as "All topics". */
+  /** One extra control that stays at the end of the bar, such as "All topics". */
   end?: ReactNode;
 }
 
 export default function SectionTabs({ label, items, mode, current, end }: Props) {
   const listRef = useRef<HTMLUListElement>(null);
+  const pathname = usePathname();
   const [seen, setSeen] = useState<string | undefined>(undefined);
   const active = mode === "pages" ? current : (seen ?? items[0]?.key);
 
@@ -66,27 +69,27 @@ export default function SectionTabs({ label, items, mode, current, end }: Props)
   }, [items, mode]);
 
   // Keep the current item visible in the bar without moving the page.
-  useEffect(() => {
-    const list = listRef.current;
-    const el = list?.querySelector<HTMLElement>("[aria-current]");
-    if (!list || !el) return;
-    list.scrollLeft = el.offsetLeft - list.offsetLeft - (list.clientWidth - el.clientWidth) / 2;
-  }, [active]);
+  useEffect(() => centreCurrent(listRef.current), [active]);
 
   return (
     <nav aria-label={label} className={styles.bar} data-section-tabs="">
-      <ul ref={listRef} className={styles.list}>
-        {items.map((item) => {
-          const on = item.key === active;
-          const shared = { className: styles.link, "aria-current": on ? (mode === "pages" ? ("page" as const) : ("location" as const)) : undefined };
-          return (
-            <li key={item.key} className={styles.item}>
-              {mode === "sections" ? <a href={item.href} {...shared}>{item.label}</a> : <Link href={item.href} {...shared}>{item.label}</Link>}
-            </li>
-          );
-        })}
-        {end && <li className={styles.item}>{end}</li>}
-      </ul>
+      <div className={styles.inner}>
+        <ul ref={listRef} className={styles.list}>
+          {items.map((item) => {
+            const on = item.key === active;
+            // A group's tab opens its first topic, so on its other topics the
+            // tab is "current" but not the page itself.
+            const mark = !on ? undefined : mode === "sections" ? ("location" as const) : item.href === pathname ? ("page" as const) : ("true" as const);
+            const shared = { className: styles.link, "aria-current": mark };
+            return (
+              <li key={item.key} className={styles.item}>
+                {mode === "sections" ? <a href={item.href} {...shared}>{item.label}</a> : <Link href={item.href} {...shared}>{item.label}</Link>}
+              </li>
+            );
+          })}
+        </ul>
+        {end && <div className={styles.end}>{end}</div>}
+      </div>
     </nav>
   );
 }

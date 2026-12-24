@@ -19,7 +19,7 @@
 //     POST /api/district-request and shows the new total.
 //  3. Sponsor links (unchanged flows) and, when present, the names of
 //     supporters already waiting for this district.
-//  4. The module list, shown quietly so people can see what they will get.
+//  4. The topics it will have, as one short list in words.
 //
 //  The module count is read from the sidebar registry (getPlatformFacts),
 //  never typed by hand.
@@ -30,7 +30,7 @@ import { useDistrictName, useFormat, useModuleText, usePlaceText } from "@/i18n/
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { HandHeart, Lock, ThumbsUp } from "lucide-react";
-import { getTieredModules } from "@/lib/constants/sidebar-modules";
+import { getGroupedModules } from "@/lib/constants/sidebar-modules";
 import { TIER_CONFIG } from "@/lib/constants/razorpay-plans";
 import { getPlatformFacts } from "@/lib/platform-facts";
 import { getStateConfig } from "@/lib/constants/state-config";
@@ -132,7 +132,7 @@ export default function LockedDistrictPreview({
   const monthly = `₹${f.number(TIER_CONFIG.district.amount)}`;
   const { modulesPerDistrict } = getPlatformFacts();
   const subUnitLabel = getStateConfig(stateSlug, districtSlug)?.subDistrictUnitPlural ?? "Taluks";
-  const groups = getTieredModules();
+  const groups = getGroupedModules();
 
   return (
     <ModulePage>
@@ -236,37 +236,23 @@ export default function LockedDistrictPreview({
         </Card>
       </Section>
 
-      {/* ═══ 4. What will be here ═══ */}
-      <Section title={t("whatYouGet")} emoji="🎁">
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(min(280px, 100%), 1fr))",
-            gap: 12,
-            alignItems: "start",
-          }}
-        >
-          {groups.map((group) => {
-            const mods = group.modules.filter((m) => m.slug !== "overview" && m.slug !== "contributors");
-            if (mods.length === 0) return null;
-            return (
-              <Card key={group.label} as="section" padding={0} aria-label={mt.group(group.label)}>
-                <h3 className="ftp-label" style={{ padding: "12px 16px 4px" }}>{mt.group(group.label)}</h3>
-                <ul style={{ listStyle: "none", margin: 0, padding: "0 0 8px" }}>
-                  {mods.map((mod) => {
-                    return (
-                      <li key={mod.slug} style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 16px", fontSize: 13, lineHeight: "20px", color: "var(--ftp-text-2)" }}>
-                        <span className="ftp-emoji" aria-hidden style={{ flexShrink: 0 }}>{mod.emoji}</span>
-                        <span style={{ flex: 1, minWidth: 0 }}>{mt.label(mod.slug)}</span>
-                        <Lock size={12} aria-label={t("locked")} style={{ flexShrink: 0 }} />
-                      </li>
-                    );
-                  })}
-                </ul>
-              </Card>
-            );
-          })}
-        </div>
+      {/* ═══ 4. What will be here: words only, nothing to press ═══ */}
+      <Section title={t("whatYouGet")}>
+        <Card>
+          <dl style={{ margin: 0, display: "grid", gap: 12 }}>
+            {groups.map((group) => (
+              <div key={group.key}>
+                <dt style={{ fontSize: 14, lineHeight: "20px", fontWeight: 600 }}>{mt.group(group.key)}</dt>
+                <dd style={{ margin: "2px 0 0", fontSize: 14, lineHeight: "22px", color: "var(--ftp-text-2)" }}>
+                  {group.modules
+                    .filter((m) => m.slug !== "overview" && m.slug !== "contributors")
+                    .map((m) => mt.label(m.slug))
+                    .join(", ")}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
       </Section>
     </ModulePage>
   );

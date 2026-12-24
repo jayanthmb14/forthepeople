@@ -1,19 +1,13 @@
 /* ============================================================
- * ForThePeople.in — district shell (v5 "calm")
+ * ForThePeople.in — district pages (design v6)
  * © 2026 Jayanth M B. MIT License.
  *
- * Styles for the pieces the district layout puts around every district
- * page: the district bar, the glance row, the stale-data notice and the
- * verification panel. Tokens only (var(--ftp-*)); no hex.
- *
- * Sticky stack: site header (56 px, z 50) → district bar (48 px, z 40)
- * → sidebar (from 1024 px). `--ftp-header-h` may be set by the header;
- * 56 px is the fallback.
+ * What the district layout puts around every page (its width, "See also",
+ * "How we know this", the notice under a title) and the overview's cards.
+ * The two bars are in chrome.module.css (header) and SectionTabs.module.css.
  * ============================================================ */
 
 .ftp-dshell {
-  --ftp-dbar-h: 48px;
-  --ftp-shell-top: calc(var(--ftp-header-h, 56px) + var(--ftp-dbar-h));
   /* v5.1 "Warm Calm" metal accents for money pictures (gold) — the site
      tokens win once globals.css defines them; these are the fallbacks. */
   --ov-gold: var(--ftp-gold, #D4A017);
@@ -23,214 +17,34 @@
   --ov-silver: var(--ftp-silver, #9CA3AF);
 }
 
-/* ---------- District bar ---------- */
-.ftp-dbar {
-  position: sticky;
-  top: var(--ftp-header-h, 56px);
-  z-index: 40;
-  height: 48px;
-  background: var(--ftp-surface);
-  border-bottom: 1px solid var(--ftp-border);
-}
-/* Side padding follows the site header and status strip (12 / 20 / 24 /
-   28 px), so the three rows line up: the first crumb's text starts where
-   the logo and the date do (its link has 6 px of its own padding), and the
-   last item on the right ends where the header's last button ends. */
-.ftp-dbar-inner {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 100%;
-  padding: 0 12px 0 6px;
-}
-.ftp-dbar-crumbs {
-  flex: 1 1 auto;
-  min-width: 0;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-.ftp-dbar-crumbs::-webkit-scrollbar { display: none; }
+/* ---------- The page: content centred, at most 1120 px ---------- */
+.ftp-dshell-main { min-height: 60vh; outline: none; }
+.ftp-dshell .ftp-module-page { max-width: 1120px; padding-top: 16px; }
 
-.ftp-dbar-topics {
-  flex: 0 0 auto;
+/* ---------- End of a topic page: "See also", then "How we know this".
+   Same frame as .ftp-module-page. ---------- */
+.ftp-dshell-end {
+  max-width: 1120px;
+  margin-inline: auto;
+  padding: 0 28px;
+  box-sizing: border-box;
+}
+@media (max-width: 1023px) { .ftp-dshell-end { padding: 0 20px; } }
+@media (max-width: 639px) { .ftp-dshell-end { padding: 0 16px; } }
+.ftp-see-also { margin-bottom: 20px; }
+.ftp-see-also h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--ftp-text); }
+.ftp-see-also ul { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; padding: 0; list-style: none; }
+.ftp-see-also a, .ftp-how-links a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  max-width: 46%;
   min-height: 44px;
-  padding: 0 8px 0 12px;
-  border: 1px solid var(--ftp-border);
-  border-radius: var(--ftp-radius-tile);
-  background: var(--ftp-surface-2);
-  color: var(--ftp-text);
-  font-family: var(--ftp-font-sans);
-  cursor: pointer;
-  text-align: start;
-}
-.ftp-dbar-topics { transition: border-color var(--ftp-dur-fast) ease, background-color var(--ftp-dur-fast) ease; }
-.ftp-dbar-topics:hover { border-color: var(--ftp-border-strong); }
-.ftp-dbar-topics-text { display: flex; flex-direction: column; min-width: 0; }
-.ftp-dbar-topics-label { font-size: 11px; line-height: 14px; color: var(--ftp-text-2); }
-.ftp-dbar-topics-page {
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Right side on laptops and PCs: the live-feed summary. (v5.6: the clock
-   moved out — the site-wide status strip shows the date and time.) */
-.ftp-dbar-status { display: none; flex: 0 0 auto; align-items: center; gap: 6px; }
-
-.ftp-dbar-freshwrap { position: relative; display: inline-flex; min-width: 0; }
-.ftp-dbar-fresh {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  min-width: 0;
-  padding: 0 12px;
-  border-radius: var(--ftp-radius-pill);
-  border: 1px solid var(--ftp-border);
-  background: var(--ftp-surface-2);
-  color: var(--ftp-text);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ftp-brand);
   text-decoration: none;
-  white-space: nowrap;
-  transition: border-color var(--ftp-dur-fast) ease, background-color var(--ftp-dur-fast) ease;
 }
-.ftp-dbar-fresh-text { overflow: hidden; text-overflow: ellipsis; }
-.ftp-dbar-fresh:hover { border-color: var(--ftp-border-strong); background: var(--ftp-brand-tint); }
-.ftp-dbar-fresh[data-state="all"] { background: var(--ftp-live-tint); border-color: color-mix(in srgb, var(--ftp-live) 25%, var(--ftp-border)); color: var(--ftp-live-text); }
-.ftp-dbar-fresh[data-state="some"] { background: var(--ftp-warn-tint); border-color: var(--ftp-warn-border); color: var(--ftp-warn-text); }
-
-/* The traffic-light dot (fresh summary and each feed row). */
-.ftp-dbar-light {
-  width: 8px;
-  height: 8px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--ftp-border-strong);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ftp-border-strong) 25%, transparent);
-}
-[data-state="all"] > .ftp-dbar-light, .ftp-dbar-feed[data-status="current"] > .ftp-dbar-light {
-  background: var(--ftp-live);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ftp-live) 22%, transparent);
-}
-[data-state="some"] > .ftp-dbar-light, .ftp-dbar-feed[data-status="late"] > .ftp-dbar-light {
-  background: var(--ftp-warn);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ftp-warn) 22%, transparent);
-}
-
-/* Hover / keyboard focus: each live feed with its age. */
-.ftp-dbar-feeds {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  z-index: 45;
-  display: none;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 280px;
-  padding: 10px 12px;
-  border-radius: var(--ftp-radius-tile);
-  background: var(--ftp-surface);
-  border: 1px solid var(--ftp-border);
-  box-shadow: var(--ftp-shadow-2);
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--ftp-text);
-  white-space: nowrap;
-}
-.ftp-dbar-freshwrap:hover .ftp-dbar-feeds,
-.ftp-dbar-freshwrap:focus-within .ftp-dbar-feeds { display: flex; }
-.ftp-dbar-feeds-title { font-size: 12px; font-weight: 600; color: var(--ftp-text-2); margin-bottom: 4px; }
-.ftp-dbar-feed { display: flex; align-items: center; gap: 8px; min-height: 26px; }
-.ftp-dbar-feed-name { flex: 1; }
-.ftp-dbar-feed-age { color: var(--ftp-text-2); font-variant-numeric: tabular-nums; }
-.ftp-dbar-feed[data-status="late"] .ftp-dbar-feed-age { color: var(--ftp-warn-text); font-weight: 600; }
-.ftp-dbar-feeds-more { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--ftp-border); font-size: 12px; color: var(--ftp-brand); }
-
-/* Phones and tablets: the live-feed summary in one thin white line under
-   the bar, centred. Nothing to say (no live feeds) → no line at all. */
-.ftp-dbar-sub {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 34px;
-  padding: 3px 12px;
-  box-sizing: border-box;
-  background: var(--ftp-surface);
-  border-bottom: 1px solid var(--ftp-border);
-}
-.ftp-dbar-sub:empty { display: none; }
-.ftp-dbar-sub .ftp-dbar-freshwrap { max-width: 100%; }
-.ftp-dbar-sub .ftp-dbar-fresh { min-height: 28px; padding: 0 10px; font-size: 12px; }
-@media (min-width: 640px) {
-  .ftp-dbar-inner { padding: 0 20px 0 14px; }
-  .ftp-dbar-sub { padding: 3px 20px; }
-}
-
-@media (min-width: 1024px) {
-  .ftp-dbar-inner { padding: 0 24px 0 18px; }
-  /* The dropdown menus must not be clipped by a scroll box on PCs. */
-  .ftp-dbar-crumbs { overflow: visible; }
-  .ftp-dbar-topics { display: none; }
-  .ftp-dbar-status { display: inline-flex; }
-  .ftp-dbar-sub { display: none; }
-}
-@media (min-width: 1440px) {
-  .ftp-dbar-inner { padding: 0 28px 0 22px; }
-}
-
-/* ---------- Module pages: the bar and the sidebar replace the
-   "← Back to overview" link above each page header. ---------- */
-.ftp-dshell-main header > a:first-child:has(> svg.lucide-arrow-left) {
-  display: none !important; /* the link sets display inline */
-}
-
-
-/* ---------- The strip above a module page (stale notice)
-   and the strip below it (verification panel). Same frame as
-   .ftp-module-page: up to 1320 px, 16 / 20 / 28 px sides. ---------- */
-.ftp-dshell-strip {
-  width: 100%;
-  max-width: 1320px;
-  margin-inline: auto;
-  padding: 16px 28px 0;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.ftp-dshell-strip:empty { display: none; }
-.ftp-dshell-strip[data-pos="bottom"] { padding: 8px 28px 40px; }
-@media (max-width: 1023px) {
-  .ftp-dshell-strip { padding: 14px 20px 0; }
-  .ftp-dshell-strip[data-pos="bottom"] { padding: 8px 20px 32px; }
-}
-@media (max-width: 639px) {
-  .ftp-dshell-strip { padding: 12px 16px 0; }
-  .ftp-dshell-strip[data-pos="bottom"] { padding: 8px 16px 28px; }
-}
-/* The page below a non-empty top strip needs less top padding. (The strip
-   is empty — display: none — when the module's data is current.) */
-.ftp-dshell-strip:not(:empty) + .ftp-module-page,
-.ftp-dshell-strip:not(:empty) + * > .ftp-module-page:first-child { padding-top: 16px; }
-/* "See also" right above "Check this data": the normal 28 px section gap
-   (as above every other H2 on the page), not the page's bottom padding +
-   the strip's padding + the panel's own top margin (96 px on a laptop). */
-.ftp-dshell-main > nav.ftp-module-page:has(+ .ftp-dshell-strip[data-pos="bottom"]) { padding-bottom: 0; }
-.ftp-dshell-main > nav.ftp-module-page + .ftp-dshell-strip[data-pos="bottom"] { padding-top: 28px; }
-.ftp-dshell-main > nav.ftp-module-page + .ftp-dshell-strip[data-pos="bottom"] > .ftp-verify { margin-top: 0; }
+.ftp-see-also a:hover, .ftp-how-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- Glance tiles (overview only, v5.2 "White Calm") ----------
    Each tile: a white card, a small drawn picture on its module tint (the
@@ -359,206 +173,56 @@
   .ftp-tile-value[data-kind="text"] { font-size: 16px; line-height: 21px; }
 }
 
-/* ---------- Stale-data notice ---------- */
+/* ---------- Under a topic's title: old, undated or not collected ---------- */
 .ftp-stale {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin: 0;
-  padding: 12px 14px;
-  border-radius: var(--ftp-radius-tile);
+  max-width: 72ch;
+  margin: 8px 0 0;
   font-size: 14px;
   line-height: 21px;
   color: var(--ftp-text-2);
-  background: var(--ftp-surface);
-  border: 1px solid var(--ftp-border);
 }
 .ftp-stale strong { color: var(--ftp-text); font-weight: 600; }
-.ftp-stale[data-tone="late"] {
-  background: var(--ftp-warn-tint);
-  border-color: color-mix(in srgb, var(--ftp-warn) 28%, var(--ftp-border));
-}
-.ftp-stale-icon { flex-shrink: 0; margin-top: 2px; color: var(--ftp-text-2); }
-.ftp-stale[data-tone="late"] .ftp-stale-icon { color: var(--ftp-warn); }
+.ftp-stale[data-tone="late"] strong { color: var(--ftp-warn-text); }
 .ftp-stale-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: var(--ftp-brand);
-  font-weight: 500;
   text-decoration: underline;
-  text-underline-offset: 2px;
-  white-space: nowrap;
+  text-underline-offset: 3px;
 }
 
-/* ---------- Verification panel ---------- */
-.ftp-verify {
-  scroll-margin-top: calc(var(--ftp-header-h, 56px) + 48px + 16px);
-  padding: 20px;
-  border-radius: var(--ftp-radius-card);
-  background: var(--ftp-surface);
+/* ---------- "How we know this" (closed until opened) ---------- */
+.ftp-how {
+  scroll-margin-top: calc(var(--ftp-header-h) + 48px + 16px);
   border: 1px solid var(--ftp-border);
-  box-shadow: var(--ftp-shadow-1);
+  border-radius: 12px;
+  background: var(--ftp-surface);
 }
-.ftp-verify-title {
+.ftp-how-summary {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 0;
-  font-size: 18px;
-  line-height: 26px;
-  font-weight: 650;
-  color: var(--ftp-text);
-}
-.ftp-verify-title svg { color: var(--ftp-brand); }
-.ftp-verify-intro, .ftp-verify-summary {
-  margin: 4px 0 0;
-  font-size: 14px;
-  line-height: 21px;
-  color: var(--ftp-text-2);
-  max-width: 72ch;
-}
-.ftp-verify-summary { color: var(--ftp-text); font-variant-numeric: tabular-nums; margin-top: 12px; }
-.ftp-verify-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
-.ftp-verify-card {
-  /* A card inside the panel: a quiet surface-2 block, no second border. */
-  padding: 12px 14px;
-  border-radius: var(--ftp-radius-tile);
-  background: var(--ftp-surface-2);
-}
-.ftp-verify-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.ftp-verify-card-title { margin: 0; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--ftp-text); }
-.ftp-verify-dl {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr));
-  gap: 8px 16px;
-  margin: 10px 0 0;
-}
-.ftp-verify-dl dt { font-size: 12px; line-height: 16px; color: var(--ftp-text-2); }
-.ftp-verify-dl dd { margin: 2px 0 0; font-size: 13px; line-height: 19px; color: var(--ftp-text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-
-.ftp-verify-pill {
-  display: inline-flex;
-  align-items: center;
-  min-height: 24px;
-  padding: 0 10px;
-  border-radius: var(--ftp-radius-pill);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-  background: var(--ftp-surface);
-  color: var(--ftp-text-2);
-  border: 1px solid var(--ftp-border);
-}
-.ftp-verify-pill[data-status="current"] { background: var(--ftp-live-tint); color: var(--ftp-live-text); border-color: transparent; }
-.ftp-verify-pill[data-status="late"] { background: var(--ftp-warn-tint); color: var(--ftp-warn); border-color: transparent; }
-
-.ftp-verify-details { margin-top: 10px; }
-.ftp-verify-details > summary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 16px;
   cursor: pointer;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ftp-brand);
+  list-style: none;
 }
-.ftp-verify-table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 13px; }
-.ftp-verify-table th, .ftp-verify-table td {
-  text-align: start;
-  padding: 8px 10px;
-  border-top: 1px solid var(--ftp-border);
-  font-variant-numeric: tabular-nums;
-  vertical-align: middle;
-}
-.ftp-verify-table thead th { border-top: none; font-size: 12px; font-weight: 600; color: var(--ftp-text-2); }
-.ftp-verify-table tbody th { font-weight: 500; }
-.ftp-verify-table a { color: var(--ftp-text); text-decoration: none; }
-.ftp-verify-table a:hover { color: var(--ftp-brand); text-decoration: underline; }
-@media (max-width: 639px) {
-  /* Phones: each topic is a small block, never a sideways-scrolling table. */
-  .ftp-verify-table thead { display: none; }
-  .ftp-verify-table, .ftp-verify-table tbody, .ftp-verify-table tr, .ftp-verify-table th, .ftp-verify-table td { display: block; width: 100%; }
-  .ftp-verify-table tr { padding: 8px 0; border-top: 1px solid var(--ftp-border); }
-  .ftp-verify-table th, .ftp-verify-table td { border: none; padding: 2px 0; }
-  .ftp-verify-table td::before { content: attr(data-label) ": "; color: var(--ftp-text-2); }
-  .ftp-verify-table td[data-plain="true"]::before { content: none; }
-}
-
-/* Double-verification (v5.1, when /api/data/verification answers). */
-.ftp-vchip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 24px;
-  padding: 0 10px;
-  border-radius: var(--ftp-radius-pill);
-  font-size: 12px;
-  font-weight: 650;
-  white-space: nowrap;
-  background: var(--ftp-surface-2);
-  color: var(--ftp-text-2);
-  border: 1px solid var(--ftp-border);
-}
-.ftp-vchip[data-status="verified"] { background: var(--ftp-live-tint); color: var(--ftp-live-text); border-color: color-mix(in srgb, var(--ftp-live) 25%, var(--ftp-border)); }
-.ftp-vchip[data-status="disagreement"] { background: var(--ftp-warn-tint); color: var(--ftp-warn-text); border-color: var(--ftp-warn-border); }
-.ftp-vchip[data-status="single-source"] { background: var(--ftp-brand-tint); color: var(--ftp-brand-deep); border-color: color-mix(in srgb, var(--ftp-brand) 18%, var(--ftp-border)); }
-.ftp-vblock {
-  margin-top: 10px;
-  padding: 10px 12px;
-  border-radius: var(--ftp-radius-sm);
-  background: var(--ftp-surface);
-  border: 1px solid transparent;
-}
-.ftp-vblock[data-status="verified"] { border-color: color-mix(in srgb, var(--ftp-live) 22%, var(--ftp-border)); }
-.ftp-vblock[data-status="disagreement"] { border-color: var(--ftp-warn-border); background: color-mix(in srgb, var(--ftp-warn-tint) 50%, var(--ftp-surface)); }
-.ftp-vblock-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
-.ftp-vblock-when { font-size: 12px; color: var(--ftp-text-2); font-variant-numeric: tabular-nums; }
-.ftp-vblock-text { margin: 6px 0 0; font-size: 13px; line-height: 19px; color: var(--ftp-text); }
-.ftp-vchecks { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 19px; }
-.ftp-vchecks li { display: flex; align-items: flex-start; gap: 6px; color: var(--ftp-text); }
-.ftp-vchecks li svg { flex-shrink: 0; margin-top: 2px; }
-.ftp-vchecks li[data-agreed="true"] svg { color: var(--ftp-live); }
-.ftp-vchecks li[data-agreed="false"] svg { color: var(--ftp-warn); }
-.ftp-vchecks li[data-agreed="none"] svg { color: var(--ftp-text-2); }
-.ftp-vchecks-when { color: var(--ftp-text-2); font-variant-numeric: tabular-nums; }
-.ftp-vsummary { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-top: 10px; }
-.ftp-vsummary-title { font-size: 13px; color: var(--ftp-text-2); }
-.ftp-verify-none { color: var(--ftp-text-2); }
-
-.ftp-verify-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-top: 16px; }
-.ftp-verify-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: var(--ftp-radius-tile);
-  border: 1px solid var(--ftp-border-strong);
-  background: var(--ftp-surface);
-  color: var(--ftp-text);
-  font-family: var(--ftp-font-sans);
-  font-size: 14px;
-  font-weight: 500;
-  text-decoration: none;
-  cursor: pointer;
-}
-.ftp-verify-btn { transition: background-color var(--ftp-dur-fast) ease, border-color var(--ftp-dur-fast) ease; }
-.ftp-verify-btn:hover { background: var(--ftp-surface-2); }
-.ftp-verify-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: 14px;
-  color: var(--ftp-brand);
-  text-decoration: none;
-}
-.ftp-verify-link:hover { text-decoration: underline; }
-.ftp-verify-note {
-  margin: 14px 0 0;
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--ftp-text-2);
-  max-width: 90ch;
-}
-
+.ftp-how-summary::-webkit-details-marker { display: none; }
+.ftp-how-summary:focus-visible { outline: 2px solid var(--ftp-brand); outline-offset: 2px; border-radius: 12px; }
+.ftp-how-title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--ftp-text); }
+.ftp-how-chevron { flex-shrink: 0; color: var(--ftp-text-2); transition: transform 120ms ease; }
+.ftp-how[open] .ftp-how-chevron { transform: rotate(180deg); }
+.ftp-how-body { max-width: 72ch; padding: 0 16px 16px; font-size: 14px; line-height: 21px; color: var(--ftp-text-2); }
+.ftp-how-body h3 { margin: 12px 0 0; font-size: 14px; line-height: 21px; font-weight: 600; color: var(--ftp-text); }
+.ftp-how-body h3:first-child { margin-top: 0; }
+.ftp-how-body p { margin: 2px 0 0; }
+.ftp-how-links { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; padding: 0; list-style: none; }
+.ftp-how-list { display: grid; gap: 10px; margin: 4px 0 0; padding: 0; list-style: none; }
+.ftp-how-item > * { display: block; }
+.ftp-how-item strong { font-weight: 600; color: var(--ftp-text); }
+@media (prefers-reduced-motion: reduce) { .ftp-how-chevron { transition: none; } }
 
 /* ============================================================
  * District hero (DistrictIdentityCard, v5.2 "White Calm")
@@ -899,66 +563,7 @@
 .ftp-ov-taluk-pin { flex-shrink: 0; color: var(--hue); align-self: center; }
 .ftp-ov-taluk-local { font-size: 12px; font-weight: 400; color: var(--ftp-text-2); }
 
-/* All topics (folded index) */
-.ftp-ov-topics {
-  margin-top: 16px;
-  padding: 4px 16px 12px;
-  border-radius: var(--ftp-radius-card);
-  background: var(--ftp-surface);
-  border: 1px solid var(--ftp-border);
-  box-shadow: var(--ftp-shadow-1);
-}
-.ftp-ov-topics > summary {
-  display: flex;
-  align-items: center;
-  min-height: 48px;
-  cursor: pointer;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--ftp-text);
-}
-.ftp-ov-topics-note { margin: 0 0 4px; font-size: 13px; color: var(--ftp-text-2); }
-.ftp-ov-topics-group { margin: 14px 0 6px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ftp-text-2); }
-.ftp-ov-topics-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
-  gap: 2px 12px;
-}
-.ftp-ov-topic {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 4px 6px;
-  border-radius: var(--ftp-radius-sm);
-  color: var(--ftp-text);
-  text-decoration: none;
-  font-size: 14px;
-  transition: background-color var(--ftp-dur-fast) ease;
-}
-.ftp-ov-topic:hover { background: var(--ftp-surface-2); }
-.ftp-ov-topic-emoji {
-  width: 26px; height: 26px; flex-shrink: 0;
-  display: inline-flex; align-items: center; justify-content: center;
-  border-radius: 8px; background: var(--hue-tint); font-size: 14px;
-}
-.ftp-ov-topic[data-soon="true"] { color: var(--ftp-text-2); }
-.ftp-ov-topic[data-soon="true"] .ftp-ov-topic-emoji { filter: grayscale(1); opacity: 0.6; background: var(--ftp-surface-2); }
-.ftp-ov-soon {
-  margin-inline-start: auto;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--ftp-surface-2);
-  font-size: 11px;
-  line-height: 18px;
-  color: var(--ftp-text-2);
-  white-space: nowrap;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .ftp-dbar-topics, .ftp-dbar-fresh, .ftp-tile, .ftp-ov-taluk, .ftp-ov-topic, .ftp-verify-btn { transition: none; }
+  .ftp-tile, .ftp-ov-taluk { transition: none; }
   .ftp-tile:hover, .ftp-tile:active { transform: none; }
 }

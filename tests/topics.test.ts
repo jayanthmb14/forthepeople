@@ -1,0 +1,39 @@
+/**
+ * ForThePeople.in — Your District. Your Data. Your Right.
+ * © 2026 Jayanth M B. MIT License.
+ */
+import { describe, expect, it } from "vitest";
+import { districtTopics, topicHref } from "@/lib/topics";
+import { SIDEBAR_MODULES } from "@/lib/constants/sidebar-modules";
+import { DATASETS } from "@/lib/freshness";
+
+const all = (status: "current" | "not_collected") => DATASETS.map((d) => ({ module: d.module, status }));
+
+describe("districtTopics", () => {
+  it("lists every topic once: either in its group or under 'Not collected yet'", () => {
+    const data = all("current").map((d) => (d.module === "tenders" || d.module === "power" ? { ...d, status: "not_collected" as const } : d));
+    const { groups, missing } = districtTopics(data);
+    expect(missing.map((m) => m.slug)).toEqual(["tenders", "power"]);
+    const shown = groups.flatMap((g) => g.topics.map((m) => m.slug));
+    expect(shown).not.toContain("tenders");
+    expect([...shown, ...missing.map((m) => m.slug)].sort()).toEqual(SIDEBAR_MODULES.map((m) => m.slug).sort());
+  });
+
+  it("drops a group with nothing to show, and never a guide or a map", () => {
+    const { groups } = districtTopics(all("not_collected"));
+    const shown = groups.flatMap((g) => g.topics.map((m) => m.slug));
+    expect(groups.map((g) => g.key)).not.toContain("money");
+    expect(shown).toEqual(expect.arrayContaining(["overview", "citizen-corner", "responsibility", "map", "data-sources"]));
+  });
+
+  it("shows everything until the facts have loaded", () => {
+    expect(districtTopics([]).missing).toEqual([]);
+  });
+});
+
+describe("topicHref", () => {
+  it("points the overview at the district page", () => {
+    expect(topicHref("/en/karnataka/mandya", "overview")).toBe("/en/karnataka/mandya");
+    expect(topicHref("/en/karnataka/mandya", "water")).toBe("/en/karnataka/mandya/water");
+  });
+});

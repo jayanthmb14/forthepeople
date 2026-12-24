@@ -5,7 +5,6 @@
 import { describe, expect, it } from "vitest";
 import {
   checkKind,
-  newestCheck,
   normaliseVerification,
   summariseVerification,
   verificationFor,
@@ -95,7 +94,7 @@ describe("checkKind (Sept 2026 audit)", () => {
   });
 });
 
-describe("verificationFor / newestCheck / summariseVerification", () => {
+describe("verificationFor / summariseVerification", () => {
   const map = normaliseVerification([
     ROW,
     { dataset: "finance", status: "single-source", checks: [] },
@@ -110,8 +109,6 @@ describe("verificationFor / newestCheck / summariseVerification", () => {
   });
 
   it("finds the newest check and counts statuses", () => {
-    expect(newestCheck(map!.mandi)).toBe("2026-09-26T10:00:00Z");
-    expect(newestCheck(map!.finance)).toBeNull();
     expect(summariseVerification([map!.mandi, map!.finance, map!.weather, null])).toEqual({
       verified: 1,
       "single-source": 1,

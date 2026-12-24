@@ -1,0 +1,76 @@
+/*
+ * ForThePeople.in — Your District. Your Data. Your Right.
+ * © 2026 Jayanth M B. MIT License.
+ *
+ * topics.module.css — the quiet row of topics under the tabs, and the lists
+ * inside "All topics" (DistrictBar). Tokens only. Targets are 44 px tall.
+ */
+
+.row {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.rowList {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 4px 6px 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.rowList::-webkit-scrollbar { display: none; }
+.rowList > li { flex: 0 0 auto; }
+
+.topic {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--ftp-text-2);
+  font-size: 14px;
+  line-height: 20px;
+  text-decoration: none;
+}
+.rowList .topic { white-space: nowrap; }
+.topic:hover { color: var(--ftp-brand); text-decoration: underline; text-underline-offset: 3px; }
+.topic:focus-visible { outline: 2px solid var(--ftp-brand); outline-offset: -2px; }
+.topic[aria-current] { color: var(--ftp-text); font-weight: 600; }
+
+/* Text lines up with the page's own 16 / 20 / 28 px sides. */
+@media (min-width: 640px) { .rowList { padding-inline: 10px; } }
+@media (min-width: 1024px) { .rowList { padding-inline: 18px; } }
+
+/* TopicList: one column in the dialog and on a phone, more on a wide page. */
+.groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 20px 32px;
+}
+.groupName {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--ftp-text);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 8px;
+  margin: 4px -10px 0;
+  padding: 0;
+  list-style: none;
+}
+.grid .topic { color: var(--ftp-text); overflow-wrap: anywhere; }
+.grid .topic[aria-current] { background: var(--ftp-brand-tint); }
+.missing { grid-column: 1 / -1; padding-top: 16px; border-top: 1px solid var(--ftp-border); }
+.missing .topic { color: var(--ftp-text-2); }
+.note {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ftp-text-2);
+}
+@media (max-width: 359px) { .grid { grid-template-columns: minmax(0, 1fr); } }

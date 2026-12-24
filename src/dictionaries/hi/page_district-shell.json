@@ -1,13 +1,4 @@
 {
-  "bar": {
-    "time": "{time} IST",
-    "clockAria": "भारत में अभी: {date}, {time}",
-    "checking": "जाँच रहे हैं कि डेटा कितना ताज़ा है…",
-    "feedsTitle": "{district} के लाइव फ़ीड",
-    "feedCurrent": "ताज़ा",
-    "feedNoDate": "तारीख़ प्रकाशित नहीं",
-    "feedsMore": "हम हर विषय को कैसे जाँचते हैं"
-  },
   "hero": {
     "kicker": "{state} · {n} {units}"
   },
@@ -55,14 +46,12 @@
       "disagreement": "हमारे स्रोत इस डेटा पर सहमत नहीं हैं। इस्तेमाल से पहले कृपया आधिकारिक स्रोत देखें।",
       "unchecked": "हमने अभी इसे किसी दूसरे स्रोत से नहीं मिलाया है।"
     },
-    "lastCompared": "{date} को मिलाया",
     "agrees": "{source} सहमत है",
     "disagrees": "{source} सहमत नहीं है",
     "noData": "{source}: अभी मिलाने के लिए कोई डेटा नहीं",
     "sameSource": "{source}: वही डेटा दोबारा पढ़ा गया, इसलिए यह अलग जाँच नहीं है",
     "shownOnly": "{source}: इस पेज के आँकड़ों का स्रोत",
     "checkedOn": "{date} को जाँचा",
-    "col": "दोबारा जाँचा?",
     "summaryTitle": "दूसरे स्रोत से मिलान:",
     "summary": {
       "verified": "{n} दोबारा जाँचे गए",

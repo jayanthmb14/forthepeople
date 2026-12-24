@@ -3,42 +3,21 @@
  * © 2026 Jayanth M B. MIT License.
  */
 
-// The two slots the district layout wraps around every page (v5):
-//   ShellTop     above the page — the stale-data notice for the open module
-//   ShellBottom  below the page — the verification panel (#verify)
-// The overview renders its own versions in its own order (name first,
-// sponsors last), so both slots stay empty there.
-//
-// v5.1: the glance tiles (MP, people, projects, budget, next election) live
-// on the overview only. On a module page they read as that page's numbers —
-// "Budget ₹2,239 crore" above the Budget page's own figures confused people.
+// ShellBottom — what the district layout puts under every topic and taluk
+// page: "See also", then "How we know this" (#verify). The overview draws
+// its own in its own order, so nothing is added there.
 "use client";
 
 import { usePathname } from "next/navigation";
+import RelatedModules from "@/components/layout/RelatedModules";
 import { districtRoute } from "./path";
-import StaleDataNotice from "./StaleDataNotice";
 import VerifyPanel from "./VerifyPanel";
 
-interface Props {
-  stateSlug: string;
-  districtSlug: string;
-}
-
-export function ShellTop({ stateSlug, districtSlug }: Props) {
-  const route = districtRoute(usePathname());
-  if (route.kind === "overview") return null;
+export function ShellBottom({ base, stateSlug, districtSlug }: { base: string; stateSlug: string; districtSlug: string }) {
+  if (districtRoute(usePathname()).kind === "overview") return null;
   return (
-    <div className="ftp-dshell-strip" data-pos="top">
-      <StaleDataNotice stateSlug={stateSlug} districtSlug={districtSlug} />
-    </div>
-  );
-}
-
-export function ShellBottom({ stateSlug, districtSlug }: Props) {
-  const route = districtRoute(usePathname());
-  if (route.kind === "overview") return null;
-  return (
-    <div className="ftp-dshell-strip" data-pos="bottom">
+    <div className="ftp-dshell-end">
+      <RelatedModules base={base} stateSlug={stateSlug} districtSlug={districtSlug} />
       <VerifyPanel stateSlug={stateSlug} districtSlug={districtSlug} />
     </div>
   );
