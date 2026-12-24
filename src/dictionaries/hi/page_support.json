@@ -29,8 +29,6 @@
   "bioTitle": "यह क्यों बना",
   "helpTitle": "मदद के और तरीके",
   "reportLink": "डेटा की गलती बताएँ",
-  "anonymous": "गुमनाम",
-  "supporter": "समर्थक",
   "badge_bronze": "कांस्य",
   "badge_silver": "रजत",
   "badge_gold": "स्वर्ण",
@@ -111,12 +109,10 @@
   "co_done": "हो गया",
   "co_anonSoon": "आपका नाम \"गुमनाम\" के रूप में दिखेगा।",
   "co_failedHelp": "अगर फिर भी आपके खाते से पैसे कट गए हैं, तो भुगतान के समय के साथ <link>support@forthepeople.in</link> पर लिखें।",
-  "banner_india": "पूरा भारत",
   "banner_founder": "संस्थापक निर्माता",
   "banner_patron": "अखिल भारत संरक्षक",
-  "banner_none": "{district} को अभी तक किसी का सहयोग नहीं मिला है।",
-  "banner_cta": "{district} का साथ दें: {amount} महीना",
   "national_title": "पूरे भारत में इनके सहयोग से",
   "noteOnce": "{min} से कोई भी रक़म।",
-  "contributeLink": "बिना पैसे मदद करने के छह तरीके"
+  "contributeLink": "बिना पैसे मदद करने के छह तरीके",
+  "unnamed": "{n, plural, =1 {# गुमनाम समर्थक} other {# गुमनाम समर्थक}}"
 }

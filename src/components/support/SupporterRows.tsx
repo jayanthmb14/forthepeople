@@ -9,7 +9,8 @@
 // SupporterRows — supporters as one plain list (/support and /contributors):
 // the name, what they support and since when, their message, their link.
 // Names, messages and links are shown as each supporter gave them; a phone
-// number or an e-mail stored as a name never is (public-name.ts).
+// number or an e-mail stored as a name never is (public-name.ts). People
+// without a name are counted in one line under the list.
 import { useTranslations } from "next-intl";
 import PlainList from "@/components/site/PlainList";
 import siteStyles from "@/components/site/site.module.css";
@@ -57,42 +58,49 @@ export default function SupporterRows({ list, first = 8, label }: { list: Suppor
     return null;
   }
 
+  const named = list.filter((c) => publicName(c.name));
+  const unnamed = list.length - named.length;
+
   return (
-    <PlainList
-      label={label}
-      first={first}
-      rows={list.map((c) => {
-        const shown = publicName(c.name);
-        const month = date(c.createdAt, { month: "long", year: "numeric" });
-        const when = c.isRecurring
-          ? t("monthlySince", { month })
-          : c.amount
-            ? t("onceAmount", { amount: `₹${number(c.amount)}`, month })
-            : t("once", { month });
-        const badge = c.badgeLevel && ts.has(`badge_${c.badgeLevel}`) ? ts(`badge_${c.badgeLevel}`) : null;
-        const link = shown ? normalizeSocialLink(c.socialLink) : null;
-        return {
-          key: c.id,
-          title: shown ?? (c.name === "Anonymous" ? ts("anonymous") : ts("supporter")),
-          text: (
-            <>
-              {[kind(c), when, badge].filter(Boolean).join(" · ")}
-              {shown && c.message && <p style={{ margin: 0, maxWidth: "72ch" }}>{c.message}</p>}
-            </>
-          ),
-          aside: link ? (
-            <a
-              href={link}
-              target="_blank"
-              rel="nofollow sponsored ugc noopener noreferrer"
-              aria-label={t("profileAria", { name: shown! })}
-              className={siteStyles.link}
-            >
-              {c.socialPlatform && t.has(`social.${c.socialPlatform}`) ? t(`social.${c.socialPlatform}`) : t("social.website")}
-            </a>
-          ) : undefined,
-        };
-      })}
-    />
+    <>
+      {named.length > 0 && (
+        <PlainList
+          label={label}
+          first={first}
+          rows={named.map((c) => {
+            const month = date(c.createdAt, { month: "long", year: "numeric" });
+            const when = c.isRecurring
+              ? t("monthlySince", { month })
+              : c.amount
+                ? t("onceAmount", { amount: `₹${number(c.amount)}`, month })
+                : t("once", { month });
+            const badge = c.badgeLevel && ts.has(`badge_${c.badgeLevel}`) ? ts(`badge_${c.badgeLevel}`) : null;
+            const link = normalizeSocialLink(c.socialLink);
+            return {
+              key: c.id,
+              title: publicName(c.name),
+              text: (
+                <>
+                  {[kind(c), when, badge].filter(Boolean).join(" · ")}
+                  {c.message && <p style={{ margin: 0, maxWidth: "72ch" }}>{c.message}</p>}
+                </>
+              ),
+              aside: link ? (
+                <a
+                  href={link}
+                  target="_blank"
+                  rel="nofollow sponsored ugc noopener noreferrer"
+                  aria-label={t("profileAria", { name: publicName(c.name) ?? "" })}
+                  className={siteStyles.link}
+                >
+                  {c.socialPlatform && t.has(`social.${c.socialPlatform}`) ? t(`social.${c.socialPlatform}`) : t("social.website")}
+                </a>
+              ) : undefined,
+            };
+          })}
+        />
+      )}
+      {unnamed > 0 && <p className="ftp-source">{ts("unnamed", { n: unnamed })}</p>}
+    </>
   );
 }

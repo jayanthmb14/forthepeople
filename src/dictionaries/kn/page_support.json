@@ -29,8 +29,6 @@
   "bioTitle": "ಇದು ಏಕೆ ಇದೆ",
   "helpTitle": "ನೆರವಾಗಲು ಇತರ ದಾರಿಗಳು",
   "reportLink": "ಮಾಹಿತಿಯ ತಪ್ಪನ್ನು ತಿಳಿಸಿ",
-  "anonymous": "ಅನಾಮಧೇಯ",
-  "supporter": "ಬೆಂಬಲಿಗ",
   "badge_bronze": "ಕಂಚು",
   "badge_silver": "ಬೆಳ್ಳಿ",
   "badge_gold": "ಚಿನ್ನ",
@@ -111,12 +109,10 @@
   "co_done": "ಆಯಿತು",
   "co_anonSoon": "ನಿಮ್ಮನ್ನು \"ಅನಾಮಧೇಯ\" ಎಂದು ತೋರಿಸಲಾಗುತ್ತದೆ.",
   "co_failedHelp": "ಆದರೂ ನಿಮ್ಮ ಖಾತೆಯಿಂದ ಹಣ ಕಡಿತವಾಗಿದ್ದರೆ, ಪಾವತಿಸಿದ ಸಮಯದೊಂದಿಗೆ <link>support@forthepeople.in</link> ಗೆ ಬರೆಯಿರಿ.",
-  "banner_india": "ಅಖಿಲ ಭಾರತ",
   "banner_founder": "ಸ್ಥಾಪಕ ನಿರ್ಮಾತೃ",
   "banner_patron": "ಅಖಿಲ ಭಾರತ ಪೋಷಕ",
-  "banner_none": "{district} ಜಿಲ್ಲೆಗೆ ಇನ್ನೂ ಯಾರ ಬೆಂಬಲವೂ ಇಲ್ಲ.",
-  "banner_cta": "{district} ಜಿಲ್ಲೆಗೆ ಬೆಂಬಲ ನೀಡಿ: ತಿಂಗಳಿಗೆ {amount}",
   "national_title": "ಭಾರತದಾದ್ಯಂತ ಇವರ ಬೆಂಬಲದಿಂದ",
   "noteOnce": "{min} ರಿಂದ ಯಾವುದೇ ಮೊತ್ತ.",
-  "contributeLink": "ಹಣವಿಲ್ಲದೆ ನೆರವಾಗಲು ಆರು ದಾರಿಗಳು"
+  "contributeLink": "ಹಣವಿಲ್ಲದೆ ನೆರವಾಗಲು ಆರು ದಾರಿಗಳು",
+  "unnamed": "{n, plural, =1 {# ಅನಾಮಧೇಯ ಬೆಂಬಲಿಗ} other {# ಅನಾಮಧೇಯ ಬೆಂಬಲಿಗರು}}"
 }

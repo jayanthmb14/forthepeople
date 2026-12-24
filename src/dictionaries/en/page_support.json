@@ -29,8 +29,6 @@
   "bioTitle": "Why this exists",
   "helpTitle": "Other ways to help",
   "reportLink": "Report a data error",
-  "anonymous": "Anonymous",
-  "supporter": "Supporter",
   "badge_bronze": "Bronze",
   "badge_silver": "Silver",
   "badge_gold": "Gold",
@@ -111,12 +109,10 @@
   "co_done": "Done",
   "co_anonSoon": "You will be listed as \"Anonymous\".",
   "co_failedHelp": "If money left your account anyway, write to <link>support@forthepeople.in</link> with the time you paid.",
-  "banner_india": "All India",
   "banner_founder": "Founding Builder",
   "banner_patron": "All-India Patron",
-  "banner_none": "No one supports {district} yet.",
-  "banner_cta": "Support {district}: {amount} a month",
   "national_title": "Supported across India by",
   "noteOnce": "Any amount from {min}.",
-  "contributeLink": "Six ways to help without money"
+  "contributeLink": "Six ways to help without money",
+  "unnamed": "{n, plural, one {# anonymous supporter} other {# anonymous supporters}}"
 }
