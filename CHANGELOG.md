@@ -4,6 +4,21 @@ All notable changes to ForThePeople.in are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). One dated entry per push to `main`.
 This file replaces the scattered "current state" blocks in `CLAUDE.md`, `docs/LIVE-STATE.md` and the vault.
 
+## [Unreleased] — 2026-12-25 one calm design, correct data, stronger security (branch `design/calm-organised`)
+
+Not published yet. Rules: `docs/DESIGN-SYSTEM.md`, `docs/LAYOUT.md`.
+
+- **Two bars.** One header with one place switcher, and one sticky tab bar (`SectionTabs`). Six topic groups replace the 36-item side menu; topics without data are listed once as "Not collected yet".
+- **Calm pages.** Every page has the same order: title, answer in a sentence, date and source, key figures, list, "How we know this". White cards, one blue, five text sizes, nothing under 13 px, no emoji, drawings, gradients or count-up numbers.
+- **Explore India** is plain lists under the same tab bar: about 4,900 px on a phone, was 16,000.
+- **Wrong or misleading content removed.** Report-card grades (they scored our own missing data), village counts, "real-time" promises, price and advert pages in news, old readings shown as today's.
+- **Election results** of the last general elections for all ten districts, from the Election Commission's statistical reports. Seats that changed since are named.
+- **Data corrections** as a reviewed list with sources (`scripts/fix-records-2026-12.ts`: trial run by default, backup, `--undo`). Not yet run on the live database.
+- **Security.** Hourly limits work on the Worker, and forms refuse when a limit cannot be set up. Anonymous donors' exact amount and time are hidden. Stricter admin login and one-time codes. Only payments made on this site are recorded. Size limits on every public write.
+- **Pages carry their content** in the file, so they read without JavaScript. Moving between pages no longer reloads. Average page 131 KB, was 282 KB (measured before the last font and chart savings).
+- **New, inside existing parts:** share button and link preview, CSV beside the table view, literacy and sex ratio compared with the state and India, search by everyday words, Hindi and Kannada word list (`docs/I18N.md`).
+- About 78,000 fewer lines of code.
+
 ## [Unreleased] — 2026-12-24 the site no longer needs a server (branch `host/cloudflare-static`)
 
 The site was down from 21 to 24 December: Render's free plan suspends a service after 5 GB of traffic a month.

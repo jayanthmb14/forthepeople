@@ -19,6 +19,7 @@ const eslintConfig = defineConfig([
     "coverage/**",
     // The exported site (scripts/static-site/export.mjs)
     "static-site/**",
+    "**/.wrangler/**",
     // Agent worktrees and local tool state live inside the repo dir — never lint them
     ".claude/**",
   ]),
