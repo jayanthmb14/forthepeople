@@ -1,105 +1,46 @@
 {
-  "description": "Which bus or train you can take, when it leaves, and what it costs",
-  "refresh": "Source updates {freq}",
-  "freq": {
-    "monthly": "monthly",
-    "weekly": "weekly",
-    "daily": "daily",
-    "annual": "once a year",
-    "quarterly": "every three months",
-    "onPublish": "when the source publishes"
-  },
-  "answer": {
-    "main": "<b>{busesN}</b> {buses, plural, one {bus route} other {bus routes}} and <b>{trainsN}</b> {trains, plural, one {train} other {trains}} are listed for {district}.",
-    "fare": "The lowest bus fare listed is <b>{fare}</b>."
-  },
-  "tiles": {
-    "buses": "Bus routes",
-    "trains": "Trains",
-    "operators": "Bus operators",
-    "fare": "Bus fares from",
-    "fareSub": "up to {max}"
-  },
-  "picture": {
-    "title": "Who runs the buses",
-    "busesOne": "Every bus route listed here is run by {op}.",
-    "busesEach": "Each bus is one route. The {n} coloured {count, plural, one {one is} other {ones are}} run by {op}.",
-    "busesScaled": "About {n} of every 10 bus routes listed here are run by {op}."
-  },
   "list": {
-    "title": "Find a bus or train",
-    "searchLabel": "Where do you want to go?",
-    "searchPlaceholder": "Place, route number or train name",
-    "modeAria": "Bus or train",
+    "searchLabel": "Search a place, route number or train",
     "buses": "Buses",
     "trains": "Trains",
-    "operatorAria": "Bus operator",
-    "all": "All",
     "noMatch": "Nothing matches “{query}”",
-    "noMatchBody": "Try the name of a town or bus stand, or a route number.",
-    "emptyBuses": "No active bus routes listed for this district yet.",
-    "emptyTrains": "No trains listed for this district yet.",
-    "open": "See stops and times",
-    "showAll": "Show all {n}"
-  },
-  "route": "{from} → {to}",
-  "bus": {
-    "via": "via {via}",
-    "every": "Every {freq}",
-    "everyMin": "Every {n} min",
-    "hours": "{n} h",
-    "minutes": "{n} min",
-    "leaves": "Leaves {time}"
-  },
-  "train": {
-    "station": "At {name}",
-    "arr": "arrives {time}",
-    "dep": "leaves {time}",
-    "runsOn": "Runs on {days}",
-    "everyDay": "every day"
-  },
-  "types": {
-    "title": "Kinds of buses",
-    "units": "Bus routes listed, by type of bus",
-    "simple": "<b>{type}</b> buses run {count} of the {total} routes listed.",
-    "center": "{count, plural, one {route} other {routes}}",
-    "aria": "Bus routes by type of bus: {list}.",
-    "other": "Other types"
-  },
-  "days": {
-    "title": "Trains on each day of the week",
-    "units": "Listed trains that run on each day",
-    "simpleSame": "{n} {count, plural, one {train runs} other {trains run}} on each day of the week.",
-    "simple": "<b>{most}</b> has the most trains ({max}) and <b>{least}</b> the fewest ({min}).",
-    "aria": "Trains on each day: {list}."
+    "noMatchBody": "Try the name of a town or bus stand, or a route number."
   },
   "sheet": {
-    "busNumber": "Route {n} · {op}",
     "map": "{place} on the map",
     "operatorSite": "{op} website",
-    "busLeaves": "This bus goes from <b>{from}</b> to <b>{to}</b>. It leaves at <b>{time}</b>.",
-    "busEvery": "This bus goes from <b>{from}</b> to <b>{to}</b>. It runs <b>{every}</b>.",
-    "busGoes": "This bus goes from <b>{from}</b> to <b>{to}</b>.",
-    "stops": "Stops on the way (as listed)",
-    "ends": "Where it goes",
+    "stops": "Stops on the way",
     "number": "Number",
     "operator": "Run by",
     "busType": "Kind of bus",
-    "leavesAt": "Leaves at",
     "howOften": "How often",
     "journey": "Journey time",
     "fare": "Fare",
     "checkNote": "Times and fares are as listed by the operator. Check with them before you travel.",
-    "trainNumber": "Train {n}",
-    "ntes": "Train running status (NTES)",
-    "trainStops": "This train stops at <b>{station}</b> {count, plural, =0 {(running days not given)} =7 {and runs <b>every day</b>} other {and runs on <b>{days}</b>}}.",
-    "fromTo": "From and to",
     "station": "Station here",
     "arrives": "Arrives",
     "leaves": "Leaves",
     "days": "Runs on"
   },
-  "end": {
-    "share": "Buses and trains in {district}: {buses, plural, one {# bus route} other {# bus routes}}, {trains, plural, one {# train} other {# trains}}"
-  }
+  "answer": {
+    "both": "We list <num>{busesN}</num> {buses, plural, one {bus route} other {bus routes}} and <num>{trainsN}</num> {trains, plural, one {train} other {trains}} for {district}.",
+    "buses": "We list <num>{busesN}</num> {buses, plural, one {bus route} other {bus routes}} for {district}.",
+    "trains": "We list <num>{trainsN}</num> {trains, plural, one {train} other {trains}} for {district}, not the full timetable."
+  },
+  "route": "{from} to {to}",
+  "via": "via {via}",
+  "every": {
+    "min": "every {n} min",
+    "hours": "every {n} h"
+  },
+  "length": {
+    "min": "{n} min",
+    "hours": "{n} h"
+  },
+  "everyDay": "every day",
+  "leaves": "Leaves {time}",
+  "arrives": "Arrives {time}",
+  "checkNote": "Times can change. Check before you travel.",
+  "ntes": "Train running status (NTES)",
+  "share": "Buses and trains in {district}"
 }
