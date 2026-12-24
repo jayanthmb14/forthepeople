@@ -4,411 +4,149 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// ═══════════════════════════════════════════════════════════════════════
-//  RTI replies tracker — docs/LAYOUT.md page recipe
-// ═══════════════════════════════════════════════════════════════════════
-//  The question: "Do government offices in my district answer RTI letters,
-//  and do they answer on time?"
-//
-//    PageHeader → Explainer (sent, answered, waiting; how many offices were
-//    slower than the 30-day limit) → 4 StatTiles → ONE picture: 10 letters
-//    (Lucide envelopes) lit for the ones still waiting, beside the average
-//    reply time against the 30-day limit → office cards; tapping one opens
-//    a DetailSheet (sent / answered / waiting / reply days, month by month,
-//    source; "Ask this office") → charts (reply time against the limit;
-//    where letters wait) → AI insight → Share / Compare. No emoji; "Ask the
-//    government" is linked by the layout's See also and in the sheet;
-//    sources are in the layout's verification panel.
-//
-//  Data: useRTI(). Rows are stored per department per MONTH, so each
-//  department's months are added together (sent and answered are summed;
-//  "waiting" is a running count, so the newest month's figure is used) and
-//  the months covered are named instead of claiming a whole year. Rows
-//  whose source says "estimated" (old fallback rows) are dropped.
-//  Words: src/dictionaries/<locale>/page_rti.json.
+// RTI replies: do offices here answer RTI letters, and in time?
+//   one sentence (sent, answered, waiting) → one row per office, most letters
+//   waiting first; a row opens the office month by month. Where we hold no
+//   figures: the 30-day rule and the two places to go.
+// Data: useRTI() → stats, added up in src/lib/civic/rti.ts.
 "use client";
 
-import type React from "react";
 import { use, useCallback, useState } from "react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ClipboardList, Mail } from "lucide-react";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
-import AIInsightCard from "@/components/common/AIInsightCard";
-import { useRTI, type RtiStat } from "@/hooks/useRealtimeData";
-import {
-  ModulePage,
-  PageHeader,
-  StatStrip,
-  StatTile,
-  Section,
-  Card,
-  ProgressBar,
-  LoadingShell,
-  ErrorBlock,
-  EmptyState,
-  SourcePill,
-} from "@/components/district/ui";
-import { ChartCard, Explainer } from "@/components/district/visuals";
-import { IconPictogram, PageActions } from "@/components/district/page-kit";
-import { DetailSheet, DetailList } from "@/components/district/DetailSheet";
-import { RankBars } from "@/components/accountability/AccountabilityVisuals";
-import {
-  CardChip,
-  CardList,
-  ChartRow,
-  SheetAction,
-  SheetHeading,
-  SheetNote,
-  ShowAllButton,
-} from "@/components/accountability/AccountabilityKit";
-import { TapCard } from "@/components/services-1/kit";
-import { hueClass } from "@/lib/design/hues";
+import { ErrorBlock, LoadingShell, ModulePage, PageHeader, Section, useShowAll } from "@/components/district/ui";
+import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
+import PageEnd from "@/components/services-1/PageEnd";
+import { ActionLink, SheetBlock, SheetSmall } from "@/components/services-2/kit";
+import { Row, Rows } from "@/components/services-2/rows";
+import { useRTI } from "@/hooks/useRealtimeData";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
+import { REPLY_DAYS, officeTotals, type RtiRow } from "@/lib/civic/rti";
+import { getStateConfig } from "@/lib/constants/state-config";
 
-/** Section 7(1) of the RTI Act, 2005: a reply is due within 30 days. */
-const LEGAL_REPLY_DAYS = 30;
-/** Bars in each chart. */
-const MAX_BARS = 6;
-/** Cards shown before "Show all". */
-const FIRST_CARDS = 12;
-
-/** The row as the API sends it: the month, the source, and a possibly missing average. */
-type RtiRow = Omit<RtiStat, "avgDays"> & { month?: number | null; avgDays: number | null; source?: string | null };
-
-/** One department's figures for the newest year on file. */
-interface DeptTotals {
-  dept: string;
-  filed: number;
-  disposed: number;
-  pending: number;
-  avgDays: number | null;
-}
-
-const bold = (chunks: React.ReactNode) => <strong>{chunks}</strong>;
-
-/** Average days, weighted by the number of answered letters when we can. */
-function weightedDays(rows: Array<{ avgDays: number | null; disposed: number }>): number | null {
-  const withDays = rows.filter((r) => r.avgDays != null);
-  if (withDays.length === 0) return null;
-  const weight = withDays.reduce((s, r) => s + Math.max(0, r.disposed), 0);
-  return weight > 0
-    ? withDays.reduce((s, r) => s + (r.avgDays ?? 0) * Math.max(0, r.disposed), 0) / weight
-    : withDays.reduce((s, r) => s + (r.avgDays ?? 0), 0) / withDays.length;
-}
-
-/** Adds one department's month rows together (see the header comment). */
-function totalsByDepartment(rows: RtiRow[]): DeptTotals[] {
-  const byDept = new Map<string, RtiRow[]>();
-  for (const r of rows) byDept.set(r.department, [...(byDept.get(r.department) ?? []), r]);
-  return [...byDept.entries()].map(([dept, list]) => {
-    const newest = [...list].sort((a, b) => (b.month ?? 0) - (a.month ?? 0))[0];
-    return {
-      dept,
-      filed: list.reduce((s, r) => s + r.filed, 0),
-      disposed: list.reduce((s, r) => s + r.disposed, 0),
-      pending: newest.pending,
-      avgDays: weightedDays(list),
-    };
-  });
-}
+const FIRST_SHOWN = 8;
 
 function RTIPageInner({ params }: { params: Promise<{ locale: string; state: string; district: string }> }) {
   const { locale, state, district } = use(params);
   const t = useTranslations("page_rti");
-  const ta = useTranslations("page_accountability");
   const f = useFormat();
   const mt = useModuleText();
   const districtName = useDistrictName(state, district);
-  const base = `/${locale}/${state}/${district}`;
+  const askHref = `/${locale}/${state}/${district}/file-rti`;
+  const config = getStateConfig(state, district);
   const { data, isLoading, error } = useRTI(district, state);
-  const [open, setOpen] = useState<string | null>(null);
-  // Stable, so the sheet's focus handling does not re-run on every render.
-  const closeSheet = useCallback(() => setOpen(null), []);
-  const [showAll, setShowAll] = useState(false);
-  const num = (n: number) => f.number(n);
-  const days = (n: number) => f.number(n, { maximumFractionDigits: 0 });
-  const monthName = (year: number, month: number, style: "long" | "short" = "long") =>
-    f.date(Date.UTC(year, month - 1, 15), { month: style, timeZone: "UTC" });
+  const [openName, setOpenName] = useState<string | null>(null);
+  const closeSheet = useCallback(() => setOpenName(null), []);
 
-  const stats = ((data?.data?.stats ?? []) as RtiRow[]).filter((r) => !/estimated/i.test(r.source ?? ""));
-  const lastUpdated = data?.meta?.lastUpdated ?? null;
-  const recentYear = stats.length > 0 ? Math.max(...stats.map((s) => s.year)) : 0;
-  const latestRows = stats.filter((s) => s.year === recentYear);
-  const depts = totalsByDepartment(latestRows);
+  const { year, months, rows, offices } = officeTotals((data?.data?.stats ?? []) as RtiRow[]);
+  const list = useShowAll(offices, FIRST_SHOWN);
+  const open = offices.find((o) => o.office === openName) ?? null;
+  const openRows = rows.filter((r) => r.department === openName).sort((a, b) => (b.month ?? 0) - (a.month ?? 0));
 
-  // The months the newest year covers: "2024", "January 2024" or "January to March 2024".
-  const months = [...new Set(latestRows.map((r) => r.month).filter((m): m is number => typeof m === "number" && m >= 1 && m <= 12))].sort(
-    (a, b) => a - b,
-  );
+  const days = (n: number) => t("daysValue", { days: f.number(n, { maximumFractionDigits: 0 }) });
+  const month = (m: number) => f.date(Date.UTC(year ?? 2000, m - 1, 15), { month: "long", timeZone: "UTC" });
+  // "2024", "January 2024" or "January to March 2024".
   const period =
     months.length === 0 || months.length === 12
-      ? String(recentYear)
+      ? String(year)
       : months.length === 1
-        ? t("oneMonth", { month: monthName(recentYear, months[0]), year: String(recentYear) })
-        : t("monthRange", { from: monthName(recentYear, months[0]), to: monthName(recentYear, months[months.length - 1]), year: String(recentYear) });
+        ? t("oneMonth", { month: month(months[0]), year: String(year) })
+        : t("monthRange", { from: month(months[0]), to: month(months[months.length - 1]), year: String(year) });
 
-  const filed = depts.reduce((s, r) => s + r.filed, 0);
-  const disposed = depts.reduce((s, r) => s + r.disposed, 0);
-  const pending = depts.reduce((s, r) => s + r.pending, 0);
-  const waitingShare = filed + pending > 0 ? pending / (filed + pending) : null;
-  const overallDays = weightedDays(depts);
-  const withDays = depts.filter((d): d is DeptTotals & { avgDays: number } => d.avgDays != null && d.avgDays > 0);
-  const overLimit = withDays.filter((d) => d.avgDays > LEGAL_REPLY_DAYS).length;
-
-  const cards = [...depts].sort((a, b) => b.pending - a.pending || b.filed - a.filed);
-  const shownCards = showAll ? cards : cards.slice(0, FIRST_CARDS);
-  const slowest = [...withDays].sort((a, b) => b.avgDays - a.avgDays).slice(0, MAX_BARS);
-  const waitingBars = depts.filter((d) => d.pending > 0).sort((a, b) => b.pending - a.pending).slice(0, MAX_BARS);
-
-  const openDept = open ? depts.find((d) => d.dept === open) ?? null : null;
-  const openMonths = open
-    ? stats.filter((r) => r.department === open).sort((a, b) => b.year - a.year || (b.month ?? 0) - (a.month ?? 0))
-    : [];
-  const openSource = openMonths.find((r) => r.source)?.source ?? null;
-
-  const askLink = (
-    <Link
-      href={`${base}/file-rti`}
-      className="ftp-btn-primary"
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 8,
-        minHeight: 44,
-        padding: "0 16px",
-        borderRadius: 12,
-        border: "1px solid var(--hue)",
-        color: "#fff",
-        fontSize: 14,
-        fontWeight: 700,
-        textDecoration: "none",
-      }}
-    >
-      {t("fileRti")}
-    </Link>
-  );
+  const sum = (k: "filed" | "answered" | "waiting") => f.number(offices.reduce((s, o) => s + o[k], 0));
+  const timed = offices.filter((o) => o.avgDays !== null);
+  const late = timed.filter((o) => (o.avgDays ?? 0) > REPLY_DAYS).length;
+  const bold = (c: React.ReactNode) => <strong>{c}</strong>;
 
   return (
     <ModulePage>
       <PageHeader
-        icon={ClipboardList}
         title={mt.label("rti")}
-        description={mt.description("rti")}
-        backHref={base}
-        freshness={lastUpdated ? { asOf: lastUpdated } : undefined}
+        description={
+          isLoading ? undefined : offices.length === 0 ? (
+            t("answerNone")
+          ) : (
+            <>
+              {t.rich("explain", { period, district: districtName, filed: sum("filed"), disposed: sum("answered"), pending: sum("waiting"), b: bold })}{" "}
+              {timed.length > 0 &&
+                (late > 0 ? t.rich("explainSlow", { over: late, n: timed.length, b: bold }) : t("explainOnTime", { n: timed.length }))}
+            </>
+          )
+        }
+        freshness={offices.length > 0 && data?.meta?.lastUpdated ? { asOf: data.meta.lastUpdated } : undefined}
       />
 
       {isLoading && <LoadingShell rows={4} />}
       {error && <ErrorBlock />}
 
-      {!isLoading && !error && stats.length === 0 && (
-        <EmptyState title={t("emptyTitle", { district: districtName })} body={t("emptyBody")} action={askLink} />
+      {offices.length > 0 && (
+        <Section title={t("officesTitle", { period })}>
+          <Rows label={t("officesTitle", { period })}>
+            {list.rows.map((o) => (
+              <Row
+                key={o.office}
+                title={o.office}
+                titleLang="en"
+                sub={`${t("cardAnswered", { answered: f.number(o.answered), sent: f.number(o.filed) })} · ${t("cardWaiting", { n: o.waiting, count: f.number(o.waiting) })}`}
+                aside={
+                  o.avgDays === null ? undefined : (
+                    <span style={{ color: o.avgDays > REPLY_DAYS ? "var(--ftp-danger)" : undefined }}>{days(o.avgDays)}</span>
+                  )
+                }
+                onOpen={() => setOpenName(o.office)}
+              />
+            ))}
+          </Rows>
+          {list.button}
+        </Section>
       )}
 
-      {!isLoading && stats.length > 0 && (
-        <>
-          <Explainer>
-            {t.rich("explain", { period, district: districtName, filed: num(filed), disposed: num(disposed), pending: num(pending), b: bold })}
-            {withDays.length > 0 && (
-              <>
-                {" "}
-                {overLimit > 0
-                  ? t.rich("explainSlow", { over: overLimit, n: withDays.length, b: bold })
-                  : t("explainOnTime", { n: withDays.length })}
-              </>
-            )}
-          </Explainer>
-
-          <StatStrip>
-            <StatTile label={t("tileFiled")} value={num(filed)} sub={period} />
-            <StatTile label={t("tileDisposed")} value={num(disposed)} sub={period} />
-            <StatTile label={t("tilePending")} value={num(pending)} sub={period} />
-            {overallDays !== null && (
-              <StatTile label={t("tileDays")} value={days(overallDays)} unit={t("daysUnit")} sub={t("tileDaysSub")} />
-            )}
-          </StatStrip>
-
-          {/* ONE picture: letters still waiting, and the reply time racing the 30-day limit. */}
-          {waitingShare !== null && (
-            <div className={overallDays !== null ? "ftp-picture-row" : undefined} style={{ marginTop: 16 }}>
-              <Card tinted padding={18}>
-                <h2 className="ftp-display" style={{ margin: "0 0 12px", fontSize: 18, lineHeight: 1.35, fontWeight: 650 }}>
-                  {t("pictureTitle")}
-                </h2>
-                <IconPictogram icon={Mail} filled={waitingShare * 10} label={t("picto", { n: num(Math.round(waitingShare * 10)), period })} />
-              </Card>
-              {overallDays !== null && (
-                <Card padding={18} style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 10 }}>
-                  <p className="ftp-label">{t("raceLabel")}</p>
-                  <div
-                    className="ftp-bignum"
-                    style={{ fontSize: 36, lineHeight: 1.05, color: overallDays > LEGAL_REPLY_DAYS ? "var(--ftp-danger)" : "var(--hue-deep)" }}
-                  >
-                    {t("daysValue", { days: days(overallDays) })}
-                  </div>
-                  <ProgressBar pct={(overallDays / LEGAL_REPLY_DAYS) * 100} tone={overallDays > LEGAL_REPLY_DAYS ? "danger" : "brand"} height={10} />
-                  <p className="ftp-body" style={{ fontSize: 14, lineHeight: 1.5 }}>
-                    {overallDays > LEGAL_REPLY_DAYS ? t("raceSlow") : t("raceOk")}
-                  </p>
-                </Card>
-              )}
-            </div>
+      <Section title={t("askTitle")}>
+        <Rows label={t("askTitle")}>
+          <Row title={t("fileRti")} sub={t("fileRtiSub")} href={askHref} />
+          {config?.rtiPortalUrl && (
+            <Row title={config.stateInformationCommission} titleLang="en" sub={t("commissionSub")} href={config.rtiPortalUrl} />
           )}
+        </Rows>
+      </Section>
 
+      <PageEnd module="rti" locale={locale} state={state} district={district} />
 
-          {/* Every office as a card; tap for everything about it. */}
-          <Section title={t("officesTitle", { period })}>
-            <p className="ftp-body" style={{ margin: "-6px 0 12px", color: "var(--ftp-text-2)" }}>
-              {t("officesHint")}
-            </p>
-            <CardList label={t("officesTitle", { period })}>
-              {shownCards.map((d) => (
-                <li key={d.dept} style={{ listStyle: "none", minWidth: 0, display: "flex" }}>
-                  <TapCard
-                    title={d.dept}
-                    titleLang="en"
-                    subtitle={t("cardWaiting", { n: d.pending, count: num(d.pending) })}
-                    hint={ta("seeDetails")}
-                    onOpen={() => setOpen(d.dept)}
-                  >
-                    <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                      <CardChip>{t("cardAnswered", { answered: num(d.disposed), sent: num(d.filed) })}</CardChip>
-                      {d.avgDays != null && (
-                        <CardChip tone={d.avgDays > LEGAL_REPLY_DAYS ? "danger" : "live"}>
-                          {t("daysValue", { days: days(d.avgDays) })}
-                        </CardChip>
-                      )}
-                    </span>
-                  </TapCard>
-                </li>
-              ))}
-            </CardList>
-            {cards.length > FIRST_CARDS && <ShowAllButton expanded={showAll} total={cards.length} onToggle={() => setShowAll((x) => !x)} />}
-          </Section>
-
-          {(slowest.length > 1 || waitingBars.length > 1) && (
-            <ChartRow>
-              {slowest.length > 1 && (
-                <ChartCard
-                  title={t("daysTitle", { period })}
-                  units={withDays.length > MAX_BARS ? t("daysUnitsTop", { n: MAX_BARS }) : t("daysUnits")}
-                  simple={
-                    overLimit > 0
-                      ? t.rich("daysSimpleOver", { over: overLimit, n: withDays.length, b: bold })
-                      : t.rich("daysSimpleAll", { n: withDays.length, b: bold })
-                  }
-                  asOf={lastUpdated}
-                  asOfPeriod={period}
-                  table={slowest.map((d) => ({ label: d.dept, value: t("daysValue", { days: days(d.avgDays) }) }))}
-                >
-                  <RankBars
-                    ariaLabel={t("daysAria")}
-                    marker={{ value: LEGAL_REPLY_DAYS, label: t("daysMarker") }}
-                    items={slowest.map((d) => ({
-                      key: d.dept,
-                      label: d.dept,
-                      value: d.avgDays,
-                      display: t("daysValue", { days: days(d.avgDays) }),
-                      alert: d.avgDays > LEGAL_REPLY_DAYS,
-                    }))}
+      {open && (
+        <DetailSheet
+          open
+          onClose={closeSheet}
+          title={open.office}
+          titleLang="en"
+          subtitle={period}
+          footer={<ActionLink href={askHref} primary>{t("askOffice")}</ActionLink>}
+        >
+          <DetailList
+            rows={[
+              { label: t("tileFiled"), value: f.number(open.filed) },
+              { label: t("tileDisposed"), value: f.number(open.answered) },
+              { label: t("tilePending"), value: f.number(open.waiting) },
+              { label: t("tileDays"), value: open.avgDays === null ? null : days(open.avgDays) },
+              { label: t("source"), value: openRows.find((r) => r.source)?.source ?? null },
+            ]}
+          />
+          {openRows.length > 1 && (
+            <SheetBlock title={t("sheetMonths")}>
+              <Rows>
+                {openRows.map((r) => (
+                  <Row
+                    key={r.id}
+                    title={r.month ? month(r.month) : String(r.year)}
+                    sub={t("monthRow", { filed: f.number(r.filed), disposed: f.number(r.disposed), pending: f.number(r.pending) })}
+                    aside={r.avgDays === null ? undefined : days(r.avgDays)}
                   />
-                </ChartCard>
-              )}
-              {waitingBars.length > 1 && (
-                <ChartCard
-                  title={t("waitingTitle", { period })}
-                  units={t("waitingUnits")}
-                  simple={t.rich("waitingSimple", { dept: waitingBars[0].dept, count: num(waitingBars[0].pending), b: bold })}
-                  asOf={lastUpdated}
-                  asOfPeriod={period}
-                  table={waitingBars.map((d) => ({ label: d.dept, value: num(d.pending) }))}
-                >
-                  <RankBars
-                    ariaLabel={t("waitingAria")}
-                    items={waitingBars.map((d) => ({
-                      key: d.dept,
-                      label: d.dept,
-                      value: d.pending,
-                      display: num(d.pending),
-                    }))}
-                  />
-                </ChartCard>
-              )}
-            </ChartRow>
+                ))}
+              </Rows>
+            </SheetBlock>
           )}
-        </>
+          <SheetSmall>{t("sheetLimit")}</SheetSmall>
+        </DetailSheet>
       )}
-
-      {!isLoading && stats.length > 0 && (
-        <div style={{ marginTop: 24 }}>
-          <AIInsightCard module="rti" district={district} />
-        </div>
-      )}
-
-      <div style={{ marginTop: 28 }}>
-        <PageActions locale={locale} district={district} moduleSlug="rti" />
-      </div>
-
-      {/* Everything about one office. */}
-      <DetailSheet
-        open={openDept !== null}
-        onClose={closeSheet}
-        title={openDept?.dept ?? ""}
-        titleLang="en"
-        subtitle={period}
-        hueClassName={hueClass("rti")}
-        footer={
-          <SheetAction href={`${base}/file-rti`}>
-            {t("askOffice")}
-          </SheetAction>
-        }
-      >
-        {openDept && (
-          <>
-            <DetailList
-              rows={[
-                { label: t("tileFiled"), value: num(openDept.filed) },
-                { label: t("tileDisposed"), value: num(openDept.disposed) },
-                { label: t("tilePending"), value: num(openDept.pending) },
-                {
-                  label: t("tileDays"),
-                  value:
-                    openDept.avgDays != null ? (
-                      <span style={{ color: openDept.avgDays > LEGAL_REPLY_DAYS ? "var(--ftp-danger)" : undefined, fontWeight: 600 }}>
-                        {t("daysValue", { days: days(openDept.avgDays) })}
-                      </span>
-                    ) : null,
-                },
-              ]}
-            />
-            <SheetNote>{t("sheetLimit")}</SheetNote>
-            {openMonths.length > 1 && (
-              <>
-                <SheetHeading>{t("sheetMonths")}</SheetHeading>
-                <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 8 }}>
-                  {openMonths.map((r) => (
-                    <li key={r.id} style={{ display: "flex", gap: 10, fontSize: 14, lineHeight: "20px", flexWrap: "wrap" }}>
-                      <strong style={{ color: "var(--hue-deep)", minWidth: 84 }}>
-                        {r.month ? `${monthName(r.year, r.month, "short")} ${r.year}` : r.year}
-                      </strong>
-                      <span>
-                        {t("monthRow", { filed: num(r.filed), disposed: num(r.disposed), pending: num(r.pending) })}
-                        {r.avgDays != null && ` · ${t("daysValue", { days: days(r.avgDays) })}`}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-            {openSource && (
-              <div>
-                <SourcePill label={openSource} />
-              </div>
-            )}
-          </>
-        )}
-      </DetailSheet>
     </ModulePage>
   );
 }
