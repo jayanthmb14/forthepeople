@@ -66,7 +66,7 @@ export default function ResponsibilityPage({ params }: { params: Promise<{ local
       {isLoading ? (
         <LoadingShell rows={3} />
       ) : (
-        <Section>
+        <div style={{ marginTop: 24 }}>
           <Rows label={mt.label("responsibility")}>
             {actions.map((id) => {
               const x = inNews(id);
@@ -80,7 +80,7 @@ export default function ResponsibilityPage({ params }: { params: Promise<{ local
               );
             })}
           </Rows>
-        </Section>
+        </div>
       )}
 
       {areas.length > 0 && (
