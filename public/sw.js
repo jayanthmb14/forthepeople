@@ -7,12 +7,17 @@
 // page never worked. Bumping CACHE_NAME evicts the old broken cache.
 // v4 (2026-12): pages marked private or no-store (the admin panel) are never
 // kept; the new name removes any that v3 kept.
-const CACHE_NAME = "ftp-v4";
-const OFFLINE_URL = "/en/offline";
+// v5 (2026-12): the offline page comes in the language of the page asked for.
+const CACHE_NAME = "ftp-v5";
+const OFFLINE_LOCALES = ["en", "hi", "kn"];
+const offlineUrl = (pathname) => {
+  const locale = pathname.split("/")[1];
+  return `/${OFFLINE_LOCALES.includes(locale) ? locale : "en"}/offline`;
+};
 const STATIC_ASSETS = [
   "/en",
   "/en/about",
-  OFFLINE_URL,
+  ...OFFLINE_LOCALES.map((l) => `/${l}/offline`),
   "/android-chrome-192x192.png",
   "/android-chrome-512x512.png",
 ];
@@ -57,7 +62,7 @@ self.addEventListener("fetch", (event) => {
         })
         .catch(() =>
           caches.match(request).then(
-            (cached) => cached ?? caches.match(OFFLINE_URL).then((off) => off ?? caches.match("/en"))
+            (cached) => cached ?? caches.match(offlineUrl(url.pathname)).then((off) => off ?? caches.match("/en"))
           )
         )
     );

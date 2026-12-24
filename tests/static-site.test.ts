@@ -129,8 +129,10 @@ describe("pages saved for every district", () => {
     expect(districtPages().some((p) => p.includes("["))).toBe(false);
   });
   it("includes every page the service worker keeps for offline use", () => {
-    const kept = [...readFileSync("public/sw.js", "utf8").matchAll(/"\/en\/([a-z-]+)"/g)].map((m) => m[1]);
-    expect(kept).toContain("offline");
+    const worker = readFileSync("public/sw.js", "utf8");
+    const kept = [...worker.matchAll(/"\/en\/([a-z-]+)"/g)].map((m) => m[1]);
+    expect(worker).toContain("OFFLINE_LOCALES.map((l) => `/${l}/offline`)");
+    kept.push("offline");
     expect(sitePages()).toEqual(expect.arrayContaining(kept));
   });
 });
