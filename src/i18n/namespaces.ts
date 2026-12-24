@@ -9,6 +9,7 @@ export const PAGE_NAMESPACES: readonly string[] = [
   "page_contribute",
   "page_contributors",
   "page_courts",
+  "page_crop-names",
   "page_crops",
   "page_data-sources",
   "page_disclaimer",

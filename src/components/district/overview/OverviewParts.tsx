@@ -24,6 +24,7 @@ import { useCensusCompare } from "@/components/demographics/useCensusCompare";
 import NewsList from "@/components/news/NewsList";
 import { useMoney } from "@/components/money/useMoney";
 import { useWeatherText } from "@/components/weather/useWeatherText";
+import { useCropName } from "@/hooks/useCropName";
 import { useFormat, useModuleText } from "@/i18n/client";
 import { apiQuery } from "@/lib/api-client";
 import { getDistrict } from "@/lib/constants/districts";
@@ -199,6 +200,7 @@ function FactRow({ href, label, value, note, lang }: { href: string; label: stri
 export function DailyFacts({ base, ...place }: Place & { base: string }) {
   const t = useTranslations("page_overview.daily");
   const f = useFormat();
+  const crop = useCropName();
   const mt = useModuleText();
   const w = useWeatherText();
   const now = useClientNow();
@@ -245,7 +247,7 @@ export function DailyFacts({ base, ...place }: Place & { base: string }) {
         label={t("prices")}
         value={
           priced
-            ? t("perKg", { list: prices.crops.map((c) => `${c.name} ₹${f.number(c.perKg)}`).join(", ") })
+            ? t("perKg", { list: prices.crops.map((c) => `${crop(c.name)} ₹${f.number(c.perKg)}`).join(", ") })
             : t("oldPrice", { date: f.date(prices.date, DAY) })
         }
         note={priced ? `${prices.markets.join(", ")}, ${f.date(prices.date, DAY)}. ${prices.source}` : null}

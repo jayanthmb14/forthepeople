@@ -25,9 +25,11 @@ import { MOVES_MAX_AGE_DAYS, byMarketDay, commodityKey, dayOf, latestPerCrop, pr
 import PageEnd from "@/components/services-1/PageEnd";
 import { SearchBox } from "@/components/services-2/kit";
 import { Row, Rows } from "@/components/services-2/rows";
+import { useCropName } from "@/hooks/useCropName";
 import { useFreshness } from "@/hooks/useFreshness";
 import { useCropPrices, type CropPrice } from "@/hooks/useRealtimeData";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
+import { cropMatches } from "@/lib/crop-names";
 import { downloadCSV, todayISO } from "@/lib/csv";
 import { agmarknetMarketsInDistrict } from "@/scraper/lib/district-aliases";
 
@@ -43,6 +45,7 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
   const { locale, state, district } = use(params);
   const t = useTranslations("page_crops");
   const f = useFormat();
+  const crop = useCropName();
   const mt = useModuleText();
   const districtName = useDistrictName(state, district);
   const { data, isLoading, error } = useCropPrices(district, state);
@@ -92,8 +95,7 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
     return min === max ? p.market : `${p.market} · ${t("cardRange", { min, max })}`;
   };
 
-  const q = search.trim().toLowerCase();
-  const list = useShowAll(q ? onDay.filter((p) => p.commodity.toLowerCase().includes(q)) : onDay, FIRST_SHOWN);
+  const list = useShowAll(onDay.filter((p) => cropMatches(search, crop(p.commodity), p.commodity)), FIRST_SHOWN);
   const older = useShowAll(earlier, EARLIER_FIRST);
 
   const onCsv = () =>
@@ -114,7 +116,7 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
         date: fullDay(day),
         district: districtName,
         list: new Intl.ListFormat(f.intl, { style: "short", type: "unit" }).format(
-          onDay.slice(0, 3).map((p) => t("shareItem", { crop: p.commodity, price: perUnit(p.modalPrice) })),
+          onDay.slice(0, 3).map((p) => t("shareItem", { crop: crop(p.commodity), price: perUnit(p.modalPrice) })),
         ),
       })
     : undefined;
@@ -180,7 +182,7 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
                 {list.rows.map((p) => (
                   <Row
                     key={p.id}
-                    title={p.commodity}
+                    title={crop(p.commodity)}
                     sub={line(p)}
                     aside={<strong className="ftp-num">{perUnit(p.modalPrice)}</strong>}
                     onOpen={() => setOpenKey(commodityKey(p.commodity))}
@@ -203,7 +205,7 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
                 {older.rows.map((p) => (
                   <Row
                     key={p.id}
-                    title={p.commodity}
+                    title={crop(p.commodity)}
                     sub={`${p.market} · ${fullDay(p.date)}`}
                     aside={<span className="ftp-num">{perUnit(p.modalPrice)}</span>}
                     onOpen={() => setOpenKey(commodityKey(p.commodity))}

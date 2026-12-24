@@ -36,3 +36,14 @@ export function cropName(raw: string): string {
     .replace(/,(?=\S)/g, ", ")
     .trim();
 }
+
+/** "Gur (Jaggery)" → "gur-jaggery": the key of a crop under page_crop-names "name.*" (Hindi and Kannada names). */
+export function cropKey(name: string): string {
+  return (cropName(name).toLowerCase().match(/[a-z0-9]+/g) ?? []).join("-");
+}
+
+/** Does the search text match a crop, by the name on the page or by its English name? */
+export function cropMatches(query: string, ...names: string[]): boolean {
+  const q = query.trim().toLowerCase();
+  return q === "" || names.some((n) => n.toLowerCase().includes(q));
+}

@@ -13,6 +13,7 @@
 import React from "react";
 import { useTranslations } from "next-intl";
 import type { CropPrice } from "@/hooks/useRealtimeData";
+import { useCropName } from "@/hooks/useCropName";
 import { useFormat } from "@/i18n/client";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { ChartCard } from "@/components/district/visuals";
@@ -41,6 +42,7 @@ export function CropSheet({
 }) {
   const t = useTranslations("page_crops");
   const f = useFormat();
+  const name = useCropName()(crop.commodity);
 
   const dp = (q: number) => Math.round(unit === "kg" ? q / 100 : q);
   const rupees = (n: number) => f.number(n, { style: "currency", currency: "INR", maximumFractionDigits: 0 });
@@ -55,7 +57,7 @@ export function CropSheet({
   const prev = week ? undefined : previousDay(prices, crop);
   const compare = (() => {
     const base = week ?? prev;
-    if (!base || base.modalPrice <= 0) return t("noCompare", { crop: crop.commodity, market: crop.market });
+    if (!base || base.modalPrice <= 0) return t("noCompare", { crop: name, market: crop.market });
     const diff = dp(Math.abs(crop.modalPrice - base.modalPrice));
     if (diff === 0) {
       return t.rich(week ? "weekSame" : "prevSame", { b: bold, date: shortDay(base.date), price: perUnit(crop.modalPrice) });
@@ -98,7 +100,7 @@ export function CropSheet({
     <DetailSheet
       open
       onClose={onClose}
-      title={crop.commodity}
+      title={name}
       subtitle={t("sheetSub", { market: crop.market, date: fullDay(crop.date) })}
       footer={<ActionLink href={AGMARKNET} primary newTab>{t("openAgmarknet")}</ActionLink>}
     >
@@ -113,7 +115,7 @@ export function CropSheet({
 
       {series.length >= TREND_MIN && (
         <ChartCard
-          title={t("trendTitle", { crop: crop.commodity })}
+          title={t("trendTitle", { crop: name })}
           onCsv={() =>
             downloadCSV(
               series.map((p) => ({ date: dayOf(p.date), crop: p.commodity, market: p.market, min_per_quintal: p.minPrice, usual_per_quintal: p.modalPrice, max_per_quintal: p.maxPrice, source: p.source })),
