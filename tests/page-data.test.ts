@@ -12,7 +12,7 @@ import { apiKey, apiQuery, apiUrl, fetchJson } from "@/lib/api-client";
 import { routeFor } from "@/lib/page-data";
 import { overviewQueries } from "@/lib/overview";
 import {
-  allSupportersUrl, districtQueries, districtRequestsUrl, featuresUrl, relatedNews, stateRequests, stateSupportersUrl, supportersByDistrictUrl,
+  allSupportersUrl, districtQueries, districtRequestsUrl, featuresUrl, relatedNews, staffing, stateRequests, stateSupportersUrl, supportersByDistrictUrl,
   supportersUrl, topicQueries, TOPIC_PAGES, topSupportersUrl,
 } from "@/lib/page-queries";
 import { dataFile } from "../scripts/static-site/data-files.mjs";
@@ -76,6 +76,22 @@ describe("page data lists", () => {
   });
 });
 
+// The page says which analysis and which related news it shows; the list must say the same.
+describe("analysis and related news", () => {
+  const shown = (dir: string, tags: string) => {
+    const file = join(DISTRICT, dir, "page.tsx");
+    const source = existsSync(file) ? readFileSync(file, "utf8") : "";
+    return new RegExp(`<(?:${tags})\\s[^>]*?module="([^"]+)"`).exec(source)?.[1] ?? null;
+  };
+  const listed = (topic: string, find: (q: { url: string; part?: string }) => string | undefined) =>
+    topicQueries(topic, PLACE).map(find).find(Boolean) ?? null;
+
+  it.each(TOPIC_PAGES.filter((t) => t !== "taluk"))("%s", (topic) => {
+    expect(listed(topic, (q) => /\/insight\?.*module=([^&]+)/.exec(q.url)?.[1])).toBe(shown(topic, "AIInsightCard"));
+    expect(listed(topic, (q) => /^related:([^:]+)/.exec(q.part ?? "")?.[1])).toBe(shown(topic, "ModuleNews|PageEnd"));
+  });
+});
+
 describe("parts kept for a page", () => {
   const story = (id: string, more = {}) => ({ id, headline: id, source: "s", summary: "long", publishedAt: "2026-12-01", targetModule: "crops", related: true, ...more });
 
@@ -85,6 +101,12 @@ describe("parts kept for a page", () => {
     } as never);
     expect(rows.map((r) => r.id)).toEqual(["a", "d"]);
     expect(rows[0]).not.toHaveProperty("summary");
+  });
+
+  it("keeps the staffing rows of one kind of office", () => {
+    const row = (module: string, sanctionedPosts: number) => ({ id: "x", module, sanctionedPosts, workingStrength: 1, note: "n" });
+    const rows = staffing("police", "karnataka", "mandya").pick!({ data: { staffing: [row("police", 10), row("health", 5), row("police", 0)] } } as never);
+    expect(rows).toEqual([{ id: "x", module: "police", sanctionedPosts: 10, workingStrength: 1 }]);
   });
 
   it("keeps the votes of one state, without ids and dates", () => {

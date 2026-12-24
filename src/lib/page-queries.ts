@@ -82,6 +82,31 @@ function rowsWith<T extends object, K extends keyof T>(rows: readonly T[] | null
   return (rows ?? []).map((r) => Object.fromEntries(keys.filter((k) => k in r).map((k) => [k, r[k]])) as Pick<T, K>);
 }
 
+/** Posts in one kind of office: how many exist and how many are filled. */
+export interface StaffingRecord {
+  id: string;
+  module: string;
+  department: string;
+  roleName: string;
+  sanctionedPosts: number;
+  workingStrength: number;
+  vacantPosts: number;
+  asOfDate: string;
+  sourceUrl: string | null;
+}
+
+/** The staffing rows that come with the exams answer, for the health, schools and police pages. */
+export function staffing(module: string, state: string, district: string): PageQuery<StaffingRecord[]> {
+  return {
+    url: moduleUrl("exams", state, district),
+    part: `staffing:${module}`,
+    pick: (body: { data?: { staffing?: StaffingRecord[] | null } | null }) =>
+      rowsWith(body.data?.staffing?.filter((r) => r.module === module && r.sanctionedPosts > 0), [
+        "id", "module", "department", "roleName", "sanctionedPosts", "workingStrength", "vacantPosts", "asOfDate", "sourceUrl",
+      ]),
+  };
+}
+
 // ── Lists that are read a page at a time ──
 
 export const UPDATE_LOG_PAGE = 100;
@@ -145,35 +170,35 @@ const TOPICS: Record<string, TopicData> = {
   "citizen-corner": { news: "citizen-corner", more: (p) => [citizenTipsUrl(p.state, p.district)] },
   contributors: { more: (p) => [supportersUrl(p.state, p.district)] },
   courts: { modules: ["court-pendency"], insight: "courts" },
-  crops: { modules: ["crops"], insight: "crops", news: "crops" },
+  crops: { modules: ["crops"], news: "crops" },
   "data-sources": { more: (p) => [datasetDatesUrl(p.district)] },
   elections: { modules: ["elections"], insight: "elections", news: "elections", more: (p) => [electionEventsUrl(p.state)] },
-  exams: { modules: ["exams", "exam-news"], insight: "exams", news: "exams" },
+  exams: { modules: ["exams", "exam-news"], news: "exams" },
   "famous-personalities": { modules: ["famous-personalities"], insight: "famous-personalities", news: "famous-personalities" },
   farm: { modules: ["soil"], insight: "farm", news: "farm" },
   "file-rti": { modules: ["rti"] },
   finance: { modules: ["budget", "revenue"], insight: "budget", news: "budget" },
   "gram-panchayat": { modules: ["panchayats", "overview"], insight: "gram-panchayat" },
-  health: { modules: ["offices"], insight: "health", news: "health" },
-  housing: { modules: ["housing", "schemes"], insight: "housing", news: "housing" },
+  health: { modules: ["offices"], news: "health", more: (p) => [staffing("health", p.state, p.district)] },
+  housing: { modules: ["housing", "schemes"], news: "housing" },
   industries: { modules: ["factories", "local-industries"], insight: "industries" },
   infrastructure: { modules: ["infrastructure", "overview"], insight: "infrastructure", news: "infrastructure" },
-  jjm: { modules: ["jjm", "taluks"], insight: "jjm" },
+  jjm: { modules: ["jjm", "taluks"], insight: "jjm", news: "jjm" },
   leadership: { modules: ["leaders"], insight: "leaders", news: "leaders", more: (p) => [electionEventsUrl(p.state)] },
   map: { modules: ["taluks", "overview"] },
   news: { modules: ["news"], insight: "news" },
-  offices: { modules: ["offices", "services"], insight: "offices", news: "offices" },
-  police: { modules: ["police"], insight: "police", news: "police" },
+  offices: { modules: ["offices", "services"], news: "offices" },
+  police: { modules: ["police"], insight: "police", news: "police", more: (p) => [staffing("police", p.state, p.district)] },
   population: { modules: ["population/profile", "population"], insight: "population", news: "population" },
-  power: { modules: ["power"], insight: "power" },
-  responsibility: { modules: ["responsibility", "responsibility-news"] },
+  power: { modules: ["power"], insight: "power", news: "power" },
+  responsibility: { modules: ["responsibility", "responsibility-news"], news: "responsibility" },
   rti: { modules: ["rti"], insight: "rti" },
-  schemes: { modules: ["schemes"], insight: "schemes", news: "schemes" },
-  schools: { modules: ["schools"], insight: "schools" },
+  schemes: { modules: ["schemes"], news: "schemes" },
+  schools: { modules: ["schools"], news: "schools", more: (p) => [staffing("schools", p.state, p.district)] },
   services: { modules: ["services"], news: "services" },
   taluk: { modules: ["taluks", "police"] },
   tenders: { more: (p) => [tendersUrl(p.district, "access"), tenderList(p.district)] },
-  transport: { modules: ["transport"], insight: "transport" },
+  transport: { modules: ["transport"], insight: "transport", news: "transport" },
   "update-log": { more: (p) => [updateLogStart(p.district)] },
   water: { modules: ["water", "dam-history"], insight: "water", news: "water" },
   weather: { modules: ["weather", "rainfall", "forecast"], insight: "weather", news: "weather" },

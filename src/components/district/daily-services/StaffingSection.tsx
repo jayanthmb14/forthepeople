@@ -13,29 +13,19 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useDistrictData } from "@/hooks/useDistrictData";
+import { useQuery } from "@tanstack/react-query";
 import { useFormat } from "@/i18n/client";
 import { AsOfText, Section, SourcePill, useShowAll } from "@/components/district/ui";
 import { Row, Rows } from "@/components/services-2/rows";
-
-interface StaffingRecord {
-  id: string;
-  module: string;
-  department: string;
-  roleName: string;
-  sanctionedPosts: number;
-  workingStrength: number;
-  vacantPosts: number;
-  asOfDate: string;
-  sourceUrl: string | null;
-}
+import { apiQuery } from "@/lib/api-client";
+import { staffing, type StaffingRecord } from "@/lib/page-queries";
 
 export default function StaffingSection({ module, district, state }: { module: "health" | "schools"; district: string; state: string }) {
   const t = useTranslations("page_staffing");
   const f = useFormat();
-  const { data } = useDistrictData<{ staffing: StaffingRecord[] }>("exams", district, state);
+  const { data } = useQuery(apiQuery(staffing(module, state, district)));
   const filled = (r: StaffingRecord) => r.workingStrength / r.sanctionedPosts;
-  const rows = (data?.data?.staffing ?? []).filter((r) => r.module === module && r.sanctionedPosts > 0).sort((a, b) => filled(a) - filled(b));
+  const rows = [...(data ?? [])].sort((a, b) => filled(a) - filled(b));
   const list = useShowAll(rows, 8);
   if (rows.length === 0) return null;
 

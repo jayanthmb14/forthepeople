@@ -11,30 +11,18 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useDistrictData } from "@/hooks/useDistrictData";
+import { useQuery } from "@tanstack/react-query";
 import { useFormat } from "@/i18n/client";
 import { AsOfText, Section, useShowAll } from "@/components/district/ui";
 import { Row, Rows } from "@/components/services-2/rows";
-
-interface StaffingRecord {
-  id: string;
-  module: string;
-  department: string;
-  roleName: string;
-  sanctionedPosts: number;
-  workingStrength: number;
-  vacantPosts: number;
-  asOfDate: string;
-  sourceUrl: string | null;
-}
+import { apiQuery } from "@/lib/api-client";
+import { staffing } from "@/lib/page-queries";
 
 export default function PoliceStaffing({ district, state }: { district: string; state: string }) {
   const t = useTranslations("page_police");
   const f = useFormat();
-  const { data } = useDistrictData<{ staffing?: StaffingRecord[] }>("exams", district, state);
-  const rows = (data?.data?.staffing ?? [])
-    .filter((s) => s.module === "police" && s.sanctionedPosts > 0)
-    .sort((a, b) => b.sanctionedPosts - a.sanctionedPosts);
+  const { data } = useQuery(apiQuery(staffing("police", state, district)));
+  const rows = [...(data ?? [])].sort((a, b) => b.sanctionedPosts - a.sanctionedPosts);
   const list = useShowAll(rows);
   if (rows.length === 0) return null;
 
