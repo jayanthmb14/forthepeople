@@ -15,6 +15,7 @@ import { useOverview } from "@/hooks/useRealtimeData";
 import { ModulePage, PageHeader, Section } from "@/components/district/ui";
 import { PageActions } from "@/components/district/page-kit";
 import PlaceList, { type ListedPlace } from "@/components/district/overview/PlaceList";
+import s from "@/components/district/overview/overview.module.css";
 import DistrictLocator from "@/components/map/DistrictLocator";
 import { getStateConfig } from "@/lib/constants/state-config";
 import { useDistrictName, useFormat } from "@/i18n/client";
@@ -52,6 +53,8 @@ export default function MapClient({ locale, state, district, count, units }: Pro
         description={words ? (area ? t("simpleArea", { ...words, area }) : t("simple", words)) : area ? t("areaOnly", { place, area }) : undefined}
         backHref={base}
       />
+      {/* The list beside the map; the names alone where there is no list. */}
+      <div className={units.length > 0 ? s.pair : undefined} style={{ marginTop: units.length > 0 ? -24 : 0 }}>
       {units.length > 0 && (
         <Section title={unitMany}>
           <PlaceList places={units} base={base} />
@@ -59,6 +62,7 @@ export default function MapClient({ locale, state, district, count, units }: Pro
       )}
       <div style={{ marginTop: 24, maxWidth: 560 }}>
         <DistrictLocator stateSlug={state} districtSlug={district} label={t("where", { place, state: tStates.has(state) ? tStates(state) : state })} />
+      </div>
       </div>
       <div style={{ marginTop: 24 }}>
         <PageActions locale={locale} district={district} moduleSlug="map" compare={false} />

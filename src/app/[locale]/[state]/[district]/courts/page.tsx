@@ -268,7 +268,7 @@ function CourtsPageInner({ params }: { params: Promise<{ locale: string; state: 
                   <BarChart data={trend} margin={{ top: 5, right: 8, bottom: 5, left: 0 }} barGap={3}>
                     <CartesianGrid stroke="var(--ftp-border)" vertical={false} />
                     <XAxis dataKey="label" tick={CHART_AXIS} interval="preserveStartEnd" tickLine={false} />
-                    <YAxis tick={CHART_AXIS} tickFormatter={(v) => f.number(Number(v), { notation: "compact" })} width={52} tickLine={false} axisLine={false} />
+                    <YAxis tick={CHART_AXIS} tickFormatter={(v) => f.number(Number(v), { notation: "compact" })} tickCount={4} width={52} tickLine={false} axisLine={false} />
                     <Tooltip formatter={(v, name) => [num(Number(v)), name]} contentStyle={chartTooltipStyle} cursor={{ fill: "var(--ftp-surface-2)" }} />
                     <Bar dataKey="filed" name={t("legendFiled")} fill={CHART_MUTED} radius={[2, 2, 0, 0]} isAnimationActive={false} />
                     <Bar dataKey="disposed" name={t("legendDisposed")} fill="var(--ftp-brand)" radius={[2, 2, 0, 0]} isAnimationActive={false} />

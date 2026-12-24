@@ -126,7 +126,6 @@
   },
   "now": {
     "title": "ಇತ್ತೀಚಿನ ಅಳತೆ",
-    "live": "{time} IST ರ ಮೌಲ್ಯ, ಮೂಲ: {source}.",
     "stored": "{time} IST ಕ್ಕೆ {source} ಅಳೆದದ್ದು.",
     "checkAgree": "ಎರಡನೇ ಮೂಲ {source} ಜೊತೆ ಹೋಲಿಸಲಾಗಿದೆ: {time} IST ಕ್ಕೆ {temp}. ಎರಡರ ನಡುವಿನ ವ್ಯತ್ಯಾಸ 3° ಒಳಗಿದೆ.",
     "checkDiffer": "ಎರಡನೇ ಮೂಲ {source} ಪ್ರಕಾರ {time} IST ಕ್ಕೆ {temp}. ಎರಡರ ನಡುವೆ 3° ಗಿಂತ ಹೆಚ್ಚು ವ್ಯತ್ಯಾಸವಿದೆ, ಆದ್ದರಿಂದ ಇದನ್ನು ಅಂದಾಜು ಎಂದು ತಿಳಿಯಿರಿ.",
@@ -153,7 +152,7 @@
   },
   "tile": {
     "reading": "ಕೊನೆಯ ಅಳತೆ {time} IST: {temp}, {sky}",
-    "old": "ನಮ್ಮ ಕೊನೆಯ ಹವಾಮಾನ ಅಳತೆ {when} IST ರದ್ದು.",
+    "old": "ನಮ್ಮ ಕೊನೆಯ ಹವಾಮಾನ ಅಳತೆ {when} IST ಸಮಯದ್ದು.",
     "source": "ಮುನ್ಸೂಚನೆ: {source}, {time} IST"
   },
   "answer": {

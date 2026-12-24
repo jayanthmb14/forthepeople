@@ -126,7 +126,6 @@
   },
   "now": {
     "title": "Latest reading",
-    "live": "Value for {time} IST from {source}.",
     "stored": "Measured {time} IST by {source}.",
     "checkAgree": "Checked with a second source, {source}: {temp} at {time} IST. The two agree within 3°.",
     "checkDiffer": "A second source, {source}, says {temp} at {time} IST. They differ by more than 3°, so take this as a rough guide.",

@@ -18,7 +18,6 @@ import {
   categoryGlyph,
   crimeGlyph,
   moduleGlyph,
-  newsStoryGlyph,
   newsTopicGlyph,
   projectKindGlyph,
 } from "@/components/graphics/category-map";
@@ -94,15 +93,6 @@ describe("news", () => {
     const topics = ["politics", "development", "agriculture", "crime", "health", "education", "infrastructure", "weather", "general"];
     const hues = topics.map((c) => newsTopicGlyph(c).hue);
     expect(new Set(hues).size).toBe(topics.length);
-  });
-
-  it("lets a module tag speak for a vague topic, never for a specific one", () => {
-    expect(newsStoryGlyph({ category: "general", targetModule: "courts" }).glyph).toBe("justice");
-    expect(newsStoryGlyph({ category: "development", targetModule: "housing" }).glyph).toBe("housing");
-    expect(newsStoryGlyph({ category: "general", targetModule: "news" }).glyph).toBe("general");
-    expect(newsStoryGlyph({ category: "general", targetModule: null }).glyph).toBe("general");
-    expect(newsStoryGlyph({ category: "crime", targetModule: "courts" }).glyph).toBe("crime");
-    expect(newsStoryGlyph({ category: "weather", targetModule: "transport" }).glyph).toBe("weather");
   });
 });
 

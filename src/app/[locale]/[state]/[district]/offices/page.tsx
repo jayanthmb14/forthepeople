@@ -251,15 +251,12 @@ function OfficesPageInner({ params }: { params: Promise<{ locale: string; state:
                     titleLang={name.lang ?? dataLang(name.text, locale)}
                     sub={
                       <>
+                        {status && <Pill tone={status.state === "open" ? "live" : status.state === "lunch" ? "warn" : "neutral"}>{t(`status.${status.state}`)}</Pill>}
+                        {status && " · "}
                         <span lang={dataLang(o.address, locale)}>{o.address}</span>
-                        {phones.length > 0 && <span className="ftp-num"> · {phones[0]}</span>}
                       </>
                     }
-                    aside={
-                      status && (
-                        <Pill tone={status.state === "open" ? "live" : status.state === "lunch" ? "warn" : "neutral"}>{t(`status.${status.state}`)}</Pill>
-                      )
-                    }
+                    aside={phones[0]}
                     onOpen={() => setOpenId(o.id)}
                   />
                 );

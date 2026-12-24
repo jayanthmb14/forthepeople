@@ -2,7 +2,7 @@
   "description": "जिले के स्कूल, कॉलेज और विश्वविद्यालय",
   "answer": {
     "noRatio": "{district} के लिए <b>{n}</b> {count, plural, =1 {स्कूल सूची में है} other {स्कूल सूची में हैं}}।",
-    "udise": "{district} में <b>{n}</b> स्कूल हैं (UDISE+, शैक्षणिक वर्ष {year})।"
+    "udise": "{district} में <b>{n}</b> स्कूल हैं (शैक्षणिक वर्ष {year})।"
   },
   "tiles": {
     "students": "छात्र",

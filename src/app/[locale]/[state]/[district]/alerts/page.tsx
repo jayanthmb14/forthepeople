@@ -31,6 +31,7 @@ import AIInsightCard from "@/components/common/AIInsightCard";
 import ModuleNews from "@/components/district/ModuleNews";
 import { useAlerts, type LocalAlert } from "@/hooks/useRealtimeData";
 import { EmptyState, ErrorBlock, LoadingShell, ModulePage, PageHeader, Pill, PrimaryButton, Section, ToolbarButton, useShowAll, type Tone } from "@/components/district/ui";
+import { HowItWorks } from "@/components/district/visuals";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { SheetBlock, dataLang, extUrl, hostOf, useNow } from "@/components/services-2/kit";
 import { PhoneRow, Row, Rows } from "@/components/services-2/rows";
@@ -219,9 +220,7 @@ function AlertsPageInner({ params }: { params: Promise<{ locale: string; state: 
             <p lang={dataLang(open.description, locale)} className="ftp-body">{open.description}</p>
             {open.descriptionLocal && <p lang={dataLang(open.descriptionLocal, locale)} className="ftp-body">{open.descriptionLocal}</p>}
             <SheetBlock title={t("sheet.whatToDo")}>
-              <ol className="ftp-body" style={{ margin: 0, paddingInlineStart: 24, listStyle: "decimal" }}>
-                {["a", "b", "c", "d"].filter((k) => t.has(`todo.${openGroup}.${k}`)).map((k) => <li key={k}>{t(`todo.${openGroup}.${k}`)}</li>)}
-              </ol>
+              <HowItWorks steps={["a", "b", "c", "d"].filter((k) => t.has(`todo.${openGroup}.${k}`)).map((k) => ({ title: t(`todo.${openGroup}.${k}`) }))} />
             </SheetBlock>
             <DetailList
               rows={[

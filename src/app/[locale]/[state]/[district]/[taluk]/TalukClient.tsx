@@ -11,6 +11,7 @@ import { ModulePage, PageHeader, Section } from "@/components/district/ui";
 import PlaceList, { type ListedPlace } from "@/components/district/overview/PlaceList";
 import { useIntro } from "@/components/district/overview/useIntro";
 import s from "@/components/district/overview/overview.module.css";
+import { PhoneRow, Row, Rows } from "@/components/services-2/rows";
 import DisclaimerLine from "@/components/home/DisclaimerLine";
 import { usePolice, useTaluks } from "@/hooks/useRealtimeData";
 import { useFormat } from "@/i18n/client";
@@ -50,14 +51,11 @@ export default function TalukClient({ state, district, taluk, name, nameLocal, c
       </PageHeader>
       {stations.length > 0 && (
         <Section title={t("police")}>
-          <ul className={s.rows}>
-            {stations.map((p) => (
-              <li key={p.id} className={s.row}>
-                <span className={s.value}>{p.name}</span>
-                {p.phone && <a href={`tel:${p.phone.replace(/[^\d+]/g, "")}`} className="ftp-link">{p.phone}</a>}
-              </li>
-            ))}
-          </ul>
+          <Rows label={t("police")}>
+            {stations.map((p) =>
+              p.phone ? <PhoneRow key={p.id} name={p.name} number={p.phone} ariaLabel={`${p.name}: ${p.phone}`} /> : <Row key={p.id} title={p.name} />,
+            )}
+          </Rows>
           <p className={s.after}>
             <Link href={`${base}/police`} className="ftp-link">{t("allPolice", { district: districtName })}</Link>
           </p>

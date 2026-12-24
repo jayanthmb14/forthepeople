@@ -2,7 +2,7 @@
   "description": "Schools, colleges and universities in the district",
   "answer": {
     "noRatio": "<b>{n}</b> {count, plural, one {school is} other {schools are}} listed for {district}.",
-    "udise": "{district} has <b>{n}</b> schools (UDISE+, school year {year})."
+    "udise": "{district} has <b>{n}</b> schools (school year {year})."
   },
   "tiles": {
     "students": "Students",

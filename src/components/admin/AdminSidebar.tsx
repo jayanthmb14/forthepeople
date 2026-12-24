@@ -390,7 +390,7 @@ export default function AdminSidebar({ locale }: { locale: string }) {
         <div className="admin-sidebar-inner">
           <div className="admin-sidebar-header">
             <span style={{ fontSize: 13, fontWeight: 700, color: "#1A1A1A" }}>
-              🛡️ ForThePeople Admin
+              ForThePeople Admin
             </span>
             <button
               type="button"

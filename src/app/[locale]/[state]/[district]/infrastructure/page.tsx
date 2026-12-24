@@ -186,10 +186,10 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
             {shown.map((p) => {
               const budget = budgetNow(p);
               const facts = [
+                stage(stageOf(p)),
                 kind(kindOf(p)),
                 placeOf(p),
                 p.scope && p.scope !== "DISTRICT" && p.scope !== "CITY" ? scope(p.scope) : null,
-                budget !== null ? inr(budget) : null,
                 dateOf(p),
                 hasCourtMention(p) ? t("card.court") : null,
               ].filter(Boolean);
@@ -198,13 +198,13 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
                   key={p.id}
                   title={ownName(p) ?? projectName(p.name)}
                   titleLang={locale === "en" || ownName(p) ? undefined : "en"}
-                  sub={facts.join(" · ")}
-                  aside={
+                  sub={
                     <>
-                      <span style={{ display: "block" }}>{stage(stageOf(p))}</span>
-                      {late.has(p.id) && stageOf(p) !== "stalled" && <span style={{ display: "block", color: "var(--ftp-warn)" }}>{t("list.isLate")}</span>}
+                      {facts.join(" · ")}
+                      {late.has(p.id) && stageOf(p) !== "stalled" && <span style={{ color: "var(--ftp-warn)" }}> · {t("list.isLate")}</span>}
                     </>
                   }
+                  aside={budget !== null ? inr(budget) : undefined}
                   onOpen={() => setOpenId(p.id)}
                 />
               );

@@ -34,6 +34,9 @@ import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 /** A history row counts as a Census figure only when its source says so. */
 const CENSUS_SOURCE = /^census of india/i;
 
+/** Lists of a few shares, read as plain rows; the others are bars. */
+const PLAIN = new Set<CensusList["key"]>(["literacy", "religion", "caste"]);
+
 type PoorIndex = { mpiHeadcount?: number; mpiIntensity?: number; mpi?: number; districtRankInState?: number; totalDistrictsInState?: number; source?: string };
 
 function PopulationPageInner({ params }: { params: Promise<{ locale: string; state: string; district: string }> }) {
@@ -82,9 +85,12 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
     { label: t("areaLabel"), value: profile?.areaSqKm ? t("areaValue", { v: f.number(profile.areaSqKm) }) : null },
   ].filter((r) => r.value);
 
+  // An area alone is not worth a card: it goes with the density.
+  const areaAlone = facts.length === 1 && Boolean(profile?.areaSqKm && profile.density);
+
   const lists = censusLists(profile);
   const missing = profile ? missingLists(lists).map((k) => t(`short.${k}`)) : [];
-  const allCards: ("facts" | CensusList)[] = facts.length > 0 ? ["facts", ...lists] : lists;
+  const allCards: ("facts" | CensusList)[] = facts.length > 0 && !areaAlone ? ["facts", ...lists] : lists;
   const cards = useShowAll(allCards, 6, t("showAllLists", { n: f.number(allCards.length) }));
 
   const rowName: Partial<Record<CensusList["key"], (key: string) => string>> = {
@@ -125,7 +131,7 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
               <StatTile label={t("statLiteracy")} value={profile.literacyTotal ? f.number(profile.literacyTotal, oneDigit) : ""} unit="%" sub={t("statLiteracySub")} />
               <StatTile label={t("statSexRatio")} value={count(profile.sexRatio) ?? ""} sub={t("statSexRatioSub")} />
               <StatTile label={t("statUrban")} value={profile.urbanPct ? f.number(profile.urbanPct, { maximumFractionDigits: 1 }) : ""} unit="%" sub={t("statUrbanSub")} />
-              <StatTile label={t("statDensity")} value={count(profile.density) ?? ""} sub={t("statDensitySub")} />
+              <StatTile label={t("statDensity")} value={count(profile.density) ?? ""} sub={[t("statDensitySub"), areaAlone && profile.areaSqKm ? t("areaValue", { v: f.number(profile.areaSqKm) }) : null].filter(Boolean).join(" · ")} />
             </StatStrip>
           )}
 
@@ -146,6 +152,8 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
                     <div style={{ marginTop: 12 }}>
                       {card === "facts" ? (
                         <DetailList rows={facts} />
+                      ) : PLAIN.has(card.key) ? (
+                        <DetailList rows={card.rows.map((r) => ({ label: r.key ? nameOf(card, r.key) : r.name, value: pct(r.value) }))} />
                       ) : (
                         <GlyphBarList
                           dense
@@ -174,7 +182,7 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
 
           {poorRows.length > 0 && (
             <Section title={t("mpiTitle")}>
-              <Card style={{ maxWidth: 554 }}>
+              <Card>
                 <DetailList rows={poorRows} />
                 {poor?.source && <p className="ftp-label" style={{ marginTop: 12, fontWeight: 400 }}>{t("mpiSource", { source: poor.source })}</p>}
               </Card>

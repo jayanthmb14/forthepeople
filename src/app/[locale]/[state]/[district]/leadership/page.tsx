@@ -110,7 +110,7 @@ function NextElectionRow({ event, href }: { event: ElectionEvent; href: string }
   return (
     <Section title={t("next.title")}>
       <Rows>
-        <Row title={body} sub={when} aside={<span style={{ color: "var(--ftp-brand)" }}>{t("next.link")}</span>} href={href} />
+        <Row title={body} sub={`${when} · ${t("next.link")}`} href={href} />
       </Rows>
     </Section>
   );

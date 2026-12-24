@@ -330,10 +330,11 @@ function WeatherPageInner({ params }: { params: Promise<{ locale: string; state:
             <div style={{ marginTop: 8 }}>
               <ReadingAge at={nowView.time} maxAgeHours={STORED_FRESH_HOURS} withTime now={now} />
             </div>
-          ) : (
+          ) : (nowView.origin === "stored" || second) && (
             <p className="ftp-label ftp-prose" style={{ marginTop: 8, fontWeight: 400 }} suppressHydrationWarning>
               {[
-                t(nowView.origin === "live" ? "now.live" : "now.stored", { source: nowView.source.label, time: when(nowView.time) }),
+                // A live value's time and source are in the line under the title.
+                nowView.origin === "stored" ? t("now.stored", { source: nowView.source.label, time: when(nowView.time) }) : null,
                 second ? t(second.agree ? "now.checkAgree" : "now.checkDiffer", { source: second.source, temp: deg(second.temp), time: w.time(second.time) }) : null,
               ].filter(Boolean).join(" ")}
             </p>

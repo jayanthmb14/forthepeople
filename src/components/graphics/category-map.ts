@@ -14,7 +14,6 @@
 //  the tint and pastel behind the glyph, the deep tone for its outline.
 //
 //    newsTopicGlyph("agriculture")          → farming · green
-//    newsStoryGlyph({ category, targetModule })
 //    crimeGlyph("Crimes Against Women")      → women · pink
 //    projectKindGlyph("metro")               → metro · violet
 //    moduleGlyph("courts")                   → justice · slate
@@ -134,24 +133,9 @@ export const NEWS_TOPIC_GLYPH: Record<string, GlyphName> = {
   civic: "civic",
 };
 
-/** Topics that say little on their own, so a story's module tag may say more. */
-const VAGUE_TOPICS = new Set(["general", "development", ""]);
-
 export function newsTopicGlyph(category: string | null | undefined): GlyphPick {
   const key = (category ?? "").trim().toLowerCase();
   return glyphPick(NEWS_TOPIC_GLYPH[key] ?? "general");
-}
-
-/**
- * One story. Its topic decides, unless the topic is vague ("general",
- * "development") and the pipeline tagged the story with a module page
- * (courts, housing, water …) — then that page's glyph says more.
- */
-export function newsStoryGlyph(story: { category?: string | null; targetModule?: string | null }): GlyphPick {
-  const topic = (story.category ?? "").trim().toLowerCase();
-  const mod = (story.targetModule ?? "").trim();
-  if (VAGUE_TOPICS.has(topic) && mod && mod !== "news" && MODULE_GLYPH[mod]) return moduleGlyph(mod);
-  return newsTopicGlyph(topic);
 }
 
 // ─────────────────────────────────────────────────────────────────────

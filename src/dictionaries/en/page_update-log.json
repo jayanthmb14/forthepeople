@@ -19,8 +19,7 @@
     "delete": "{n, plural, one {# entry removed} other {# entries removed}}"
   },
   "how": {
-    "byAuto": "came in automatically",
-    "byScheduled": "came in on schedule",
+    "byAuto": "automatic",
     "byAdmin": "edited by our team",
     "byImport": "imported from a data file",
     "byAi": "added by our AI assistant"

@@ -6,7 +6,7 @@
 // One line icon per category: news topics, crime types, kinds of project,
 // India topics. Design v6: icons take the colour of the text around them.
 //
-//    <CategoryGlyph pick={newsStoryGlyph(story)} size={20} />
+//    <CategoryGlyph pick={newsTopicGlyph(topic)} size={20} />
 //    <GlyphBarList rows={…} />   "how many of each kind"
 //    <GlyphChips items={…} />    filter chips
 //
@@ -24,7 +24,6 @@ export {
   glyphPick,
   isGlyphName,
   moduleGlyph,
-  newsStoryGlyph,
   newsTopicGlyph,
   projectKindGlyph,
   type GlyphDomain,
@@ -33,4 +32,3 @@ export {
 export { CategoryGlyph, Glyph, glyphStroke } from "./CategoryGlyph";
 export { GlyphChips, type GlyphChipItem } from "./GlyphChips";
 export { GlyphBarList, type GlyphBarRow } from "./GlyphBarList";
-export { GlyphEmptyState } from "./GlyphEmptyState";

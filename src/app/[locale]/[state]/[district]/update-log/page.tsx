@@ -41,7 +41,7 @@ const FILTERS = ["all", "scrapers", "admin", "seeds"] as const;
 type Filter = (typeof FILTERS)[number];
 
 /** Who made the change → message key. */
-const BY: Record<string, string> = { scraper: "byAuto", cron: "byScheduled", admin_edit: "byAdmin", api: "byImport", ai_bot: "byAi" };
+const BY: Record<string, string> = { scraper: "byAuto", cron: "byAuto", admin_edit: "byAdmin", api: "byImport", ai_bot: "byAi" };
 /** Kinds of change with a sentence of their own (line.<kind>). */
 const ACTIONS = new Set(["create", "update", "delete"]);
 /** Pages with their own wording for "N new …" (line.<slug>). */
