@@ -57,6 +57,10 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* A finger needs 44 px; the text keeps its line (as a.ftp-source in globals.css). */
+@media (pointer: coarse) {
+  .ftp-stale-link { padding-block: 10px; margin-block: -10px; }
+}
 
 /* ---------- "How we know this" (closed until opened) ---------- */
 .ftp-how {
