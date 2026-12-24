@@ -9,7 +9,7 @@
 // ═══════════════════════════════════════════════════════════════════════
 //
 //  NowCard shows ONE "now": our stored reading when it is fresh, otherwise
-//  the live forecast service's current value (labelled with its source and
+//  the forecast service's current value (labelled with its source and
 //  time), otherwise the old stored reading in grey with its age. Which one
 //  is decided by chooseCurrent() (src/lib/weather/forecast.ts).
 //
@@ -20,7 +20,7 @@
 
 import { ChevronRight, CloudLightning, CloudRain, CloudRainWind, Droplets, Info, Scale, ShieldCheck, SunMedium, Sunrise, Sunset, Thermometer, ThermometerSnowflake, ThermometerSun, Umbrella, Wind, type LucideIcon } from "lucide-react";
 import { CountUp } from "@/components/district/ui";
-import { ReadingAge, ageInDays } from "@/components/district/page-kit";
+import { ReadingAge } from "@/components/district/page-kit";
 import type { WeatherKind } from "@/lib/weather/codes";
 import { AGREE_TOLERANCE_C, dayTip, type DayCheck, type DayTip, type ForecastDay, type ForecastSourceKey } from "@/lib/weather/forecast";
 import { WeatherArt } from "./WeatherArt";
@@ -127,7 +127,6 @@ export function NowCard({
   const { t } = w;
   const old = view.origin === "storedOld";
   const sky = w.kindLabel(view.kind, view.night);
-  const dateLine = old ? w.f.date(view.time, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : now > 0 ? w.f.date(now, { weekday: "long", day: "numeric", month: "long" }) : null;
   const a = (c: React.ReactNode) => (view.source.href ? <a {...ext(view.source.href)}>{c}</a> : <>{c}</>);
 
   return (
@@ -136,11 +135,6 @@ export function NowCard({
         <h2 className={s.heroLabel} style={old ? { color: "var(--ftp-text-2)" } : undefined}>
           {old ? t("hero.old") : t("now.title")}
         </h2>
-        {dateLine && (
-          <p className={s.heroDate} suppressHydrationWarning>
-            {dateLine}
-          </p>
-        )}
       </div>
 
       <div className={s.heroBody}>
@@ -240,7 +234,7 @@ export function NowCard({
       )}
       {view.origin === "live" && oldStoredAt && now > 0 && (
         <p className={s.meta} suppressHydrationWarning>
-          {t("now.oldStored", { date: w.f.date(oldStoredAt, { day: "numeric", month: "short", year: "numeric" }), n: ageInDays(oldStoredAt, now) })}
+          {t("now.oldStored", { when: w.when(oldStoredAt) })}
         </p>
       )}
     </section>

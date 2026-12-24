@@ -11,6 +11,7 @@ import { describe, expect, it } from "vitest";
 import { KIND_SEVERITY, WEATHER_KINDS, hasNightPicture, kindFromOwm, kindFromText, kindFromWmo, worstKind } from "@/lib/weather/codes";
 import {
   addDays,
+  STORED_FRESH_HOURS,
   chooseCurrent,
   compareForecasts,
   compass,
@@ -377,7 +378,16 @@ describe("days and choices", () => {
     expect(chooseCurrent("2026-04-20T09:00:00Z", null, NOW)).toBe("storedOld");
     expect(chooseCurrent(null, null, NOW)).toBe("none");
     // A live value older than the stored one never wins.
-    expect(chooseCurrent("2026-09-27T12:00:00Z", { time: "2026-09-27T11:00:00Z" }, NOW)).toBe("storedOld");
+    expect(chooseCurrent("2026-09-27T12:00:00Z", { time: "2026-09-27T11:00:00Z" }, NOW)).toBe("stored");
+  });
+
+  it("covers two publishing runs, and drops a saved forecast value older than that", () => {
+    const at = (h: number) => new Date(NOW - h * 3_600_000).toISOString();
+    expect(chooseCurrent(at(8.5), null, NOW)).toBe("stored");
+    expect(chooseCurrent(at(9.5), null, NOW)).toBe("storedOld");
+    expect(chooseCurrent(at(30), { time: at(8) }, NOW)).toBe("live");
+    expect(chooseCurrent(at(30), { time: at(10) }, NOW)).toBe("storedOld");
+    expect(chooseCurrent(null, { time: at(10) }, NOW)).toBe("none");
   });
 
   it("puts rain chance into words", () => {

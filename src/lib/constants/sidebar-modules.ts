@@ -180,7 +180,8 @@ const YEAR = 365 * DAY;
 export const MODULE_FRESHNESS: Readonly<Record<string, FreshnessRule>> = {
   news:                   { maxAgeHours: 24 * HOUR, every: "daily",    method: "auto" },
   alerts:                 { maxAgeHours: 24 * HOUR, every: "onChange", method: "auto",      portal: "https://sachet.ndma.gov.in" },
-  weather:                { maxAgeHours: 6 * HOUR,  every: "hourly",   method: "auto",      portal: "https://mausam.imd.gov.in" },
+  // Same as STORED_FRESH_HOURS (src/lib/weather/forecast.ts): two publishing runs.
+  weather:                { maxAgeHours: 9 * HOUR,  every: "hourly",   method: "auto",      portal: "https://mausam.imd.gov.in" },
   // Written guidance; the news part of the page carries its own dates.
   responsibility:         { maxAgeHours: null,      every: "onChange", method: "reference" },
   "citizen-corner":       { maxAgeHours: null,      every: "onChange", method: "reference" },

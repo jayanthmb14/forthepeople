@@ -65,11 +65,10 @@ import { ChartCard, ChartGradients, Explainer, CHART_AXIS, chartTooltipStyle } f
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { ProgressRing } from "@/components/district/daily-services/HueCharts";
 import { SheetNote, SheetSmall, useNow } from "@/components/services-2/kit";
-import { PageActions, ageInDays, isOlderThan } from "@/components/district/page-kit";
-import { maxAgeHoursOf } from "@/lib/constants/dataset-collection";
+import { PageActions, isOlderThan } from "@/components/district/page-kit";
 import { downloadCSV, todayISO } from "@/lib/csv";
 import { kindFromText } from "@/lib/weather/codes";
-import { AGREE_TOLERANCE_C, FORECAST_SOURCES, chooseCurrent, todayOf, tomorrowOf, upcomingDays, wholeDays } from "@/lib/weather/forecast";
+import { AGREE_TOLERANCE_C, FORECAST_SOURCES, STORED_FRESH_HOURS, chooseCurrent, todayOf, tomorrowOf, upcomingDays, wholeDays } from "@/lib/weather/forecast";
 import { useForecast } from "@/lib/weather/use-forecast";
 import { WeatherArt } from "@/components/weather/WeatherArt";
 import { NowCard, SourceLine, TomorrowCard, type NowView } from "@/components/weather/ForecastCards";
@@ -77,14 +76,6 @@ import { ForecastLoading, ForecastStrip } from "@/components/weather/ForecastStr
 import { ForecastDaySheet } from "@/components/weather/ForecastDaySheet";
 import { useWeatherText } from "@/components/weather/useWeatherText";
 
-/** A reading counts as "now" only when it is at most this old. */
-const FRESH_HOURS = 6;
-/**
- * Older than this, the reading is not current for weather at all: the big
- * number turns grey and carries its date and age ("160 days old; we could
- * not find newer data"). Same value as the data-sources page uses.
- */
-const MAX_AGE_HOURS = maxAgeHoursOf("weather") ?? 24;
 /** Rows in the readings list older than this are greyed. */
 const STALE_ROW_MINUTES = 24 * 60;
 /** How many distinct readings the temperature line draws (newest). */
@@ -203,11 +194,8 @@ function WeatherPageInner({ params }: { params: Promise<{ locale: string; state:
 
   const readings = useMemo(() => weatherData?.data ?? [], [weatherData]);
   const latest = readings[0];
-  const ageMin = latest && now > 0 ? (now - new Date(latest.recordedAt).getTime()) / 60_000 : null;
-  const isRecent = ageMin !== null && ageMin <= FRESH_HOURS * 60;
-  // Too old to be today's weather: grey the number and say how old it is.
-  const isOld = latest ? isOlderThan(latest.recordedAt, MAX_AGE_HOURS, now) : false;
-  const oldDays = latest && isOld ? ageInDays(latest.recordedAt, now) : 0;
+  // Too old to be today's weather: the number turns grey and says its date.
+  const isOld = latest ? isOlderThan(latest.recordedAt, STORED_FRESH_HOURS, now) : false;
 
   // ── Forecast (Open-Meteo, checked against OpenWeather when configured) ──
   const primary = forecast?.primary ?? null;
@@ -220,7 +208,7 @@ function WeatherPageInner({ params }: { params: Promise<{ locale: string; state:
   const checkDayFor = (date: string) => (forecast?.check ? wholeDays(forecast.check.days) : []).find((d) => d.date === date) ?? null;
   const checkSource = forecast?.check?.source ?? null;
 
-  // ── Which "right now": our stored reading when fresh (≤ 3 h), else the
+  // ── Which "right now": our stored reading when fresh, else the
   //    live value from the forecast service, else our old reading (grey). ──
   const choice = now > 0 ? chooseCurrent(latest?.recordedAt, live, now) : "none";
   // While the forecast is still loading, don't flash our old reading (and
@@ -329,18 +317,17 @@ function WeatherPageInner({ params }: { params: Promise<{ locale: string; state:
   }
 
   const hasTemp = latest?.temperature !== null && latest?.temperature !== undefined;
-  const hasFeels = latest?.feelsLike !== null && latest?.feelsLike !== undefined;
   const latestCond = condText(latest?.conditions);
   const rainLabel = (r: WeatherReading) => (isOWM(r.source) ? t("tiles.rainHour") : t("tiles.rain"));
 
   // "In simple words": the newest reading, then rain this year.
-  const explainKey = latest ? `${isRecent ? "now" : "then"}${hasTemp && latestCond ? "TempCond" : hasTemp ? "Temp" : "Cond"}` : null;
+  const explainKey = latest ? hasTemp && latestCond ? "tempCond" : hasTemp ? "temp" : "cond" : null;
   // Our reading and the second source (the same pair the "Right now" card
   // compares) differ by more than the tolerance: the simple-words line gives
   // the range, not one of the two as fact (Sept 2026 audit: "26.3°C" in the
   // headline while the panel said the sources disagree, 22.7°C).
   const nowRange =
-    nowView?.origin === "stored" && latest && isRecent && hasTemp && live && primary && Math.abs((latest.temperature as number) - live.temperature) > AGREE_TOLERANCE_C
+    nowView?.origin === "stored" && latest && hasTemp && live && primary && Math.abs((latest.temperature as number) - live.temperature) > AGREE_TOLERANCE_C
       ? { low: Math.min(latest.temperature as number, live.temperature), high: Math.max(latest.temperature as number, live.temperature) }
       : null;
 
@@ -427,29 +414,37 @@ function WeatherPageInner({ params }: { params: Promise<{ locale: string; state:
         backHref={base}
         // The source of the reading shown; none until it loads (never IMD, which we do not read — Sept 2026 audit).
         source={nowView ? nowView.source : undefined}
-        freshness={nowView ? { asOf: nowView.time, thresholdHours: FRESH_HOURS, maxAgeDays: 1 } : undefined}
+        freshness={nowView ? { asOf: nowView.time, thresholdHours: STORED_FRESH_HOURS, maxAgeDays: 1 } : undefined}
       />
 
       {fLoading && !primary && !nowView && <ForecastLoading />}
       {!fLoading && (wLoading || rLoading) && !latest && !primary && rainfallRows.length === 0 && <LoadingShell rows={4} />}
       {!wLoading && !rLoading && !fLoading && !latest && !primary && rainfallRows.length === 0 && <NoDataCard module="weather" district={district} state={state} />}
 
-      {/* 2. The answer in one sentence: now, tomorrow, rain this year. */}
-      {(nowView || tomorrow || showYear) && (
+      {/* 2. The answer: today, the latest reading with its time, tomorrow, rain this year. */}
+      {(nowView || today || tomorrow || showYear) && (
         <Explainer>
           <span suppressHydrationWarning>
-            {showingLive && nowView && nowView.temp !== null && (
+            {today && today.tMax !== null && today.tMin !== null && (
               <>
-                {t.rich("now.explain", { temp: deg(nowView.temp), sky: t(`now.sky.${nowView.kind}`), b: bold })}
-                {nowView.feels !== null ? <> {t.rich("explain.feelsNow", { feels: deg(nowView.feels), b: bold })}</> : null}{" "}
+                {t.rich(today.rainChance !== null ? "forecast.explainToday" : "forecast.explainTodayNoChance", {
+                  district: districtName,
+                  max: w.deg(today.tMax),
+                  min: w.deg(today.tMin),
+                  chance: w.pct(today.rainChance),
+                  b: bold,
+                })}{" "}
               </>
             )}
-            {!showingLive && !waitingForLive && latest && nowRange && <>{t.rich("explain.nowRange", { low: deg(nowRange.low), high: deg(nowRange.high), b: bold })} </>}
+            {showingLive && nowView && nowView.temp !== null && (
+              <>
+                {t.rich("now.explain", { when: when(nowView.time), temp: deg(nowView.temp), sky: w.kindLabel(nowView.kind, nowView.night), b: bold })}{" "}
+              </>
+            )}
+            {!showingLive && !waitingForLive && latest && nowRange && <>{t.rich("explain.range", { when: when(latest.recordedAt), low: deg(nowRange.low), high: deg(nowRange.high), b: bold })} </>}
             {!showingLive && !waitingForLive && latest && explainKey && !nowRange && (
               <>
-                {t.rich(`explain.${explainKey}`, { temp: hasTemp ? deg(latest.temperature as number) : "", cond: latestCond ?? "", when: when(latest.recordedAt), b: bold })}
-                {hasFeels ? <> {t.rich(isRecent ? "explain.feelsNow" : "explain.feelsThen", { feels: deg(latest.feelsLike as number), b: bold })}</> : null}
-                {isOld ? <> {t.rich("explain.oldNote", { n: oldDays, b: bold })}</> : null}{" "}
+                {t.rich(`explain.${explainKey}`, { temp: hasTemp ? deg(latest.temperature as number) : "", cond: latestCond ?? "", when: when(latest.recordedAt), b: bold })}{" "}
               </>
             )}
             {tomorrow && tomorrow.tMax !== null && tomorrow.tMin !== null && (
@@ -479,7 +474,7 @@ function WeatherPageInner({ params }: { params: Promise<{ locale: string; state:
               // Our fresh reading, checked against the forecast service's value for about the same time.
               second={nowView.origin === "stored" && live && primary ? { temp: live.temperature, time: live.time, source: FORECAST_SOURCES[primary.source].label } : null}
               now={now}
-              maxAgeHours={MAX_AGE_HOURS}
+              maxAgeHours={STORED_FRESH_HOURS}
             />
           )}
           {tomorrow && primary && forecast && (

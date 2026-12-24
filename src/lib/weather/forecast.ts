@@ -43,8 +43,14 @@ export const FORECAST_CACHE_SECONDS = 60 * 60;
 export const FORECAST_FAIL_CACHE_SECONDS = 5 * 60;
 /** Two sources "agree" on a day when max and min differ by at most this (°C). */
 export const AGREE_TOLERANCE_C = 3;
-/** A stored reading newer than this counts as "now"; older → prefer the live value. */
-export const STORED_FRESH_HOURS = 3;
+/**
+ * A reading or forecast value at most this old still describes today. The
+ * site is published every 4 hours at best and a run can be missed, so the
+ * limit covers two runs. It is the one limit: the overview, the home page,
+ * the weather page and the data-sources page (MODULE_FRESHNESS) share it.
+ * Every place prints the time of the value, never "now".
+ */
+export const STORED_FRESH_HOURS = 9;
 /** OpenWeather slots per day (every 3 h); fewer = a part day (today, or the last day). */
 export const FULL_DAY_SLOTS = 6;
 
@@ -476,7 +482,8 @@ export type CurrentChoice = "stored" | "live" | "storedOld" | "none";
 /**
  * Which "right now" to show:
  *  - our stored reading when it is at most STORED_FRESH_HOURS old;
- *  - otherwise the live forecast service's current value, when it is newer;
+ *  - otherwise the forecast service's current value, when it is newer and
+ *    itself at most that old (on a published page it is a saved value);
  *  - otherwise the old stored reading (shown grey, with its age);
  *  - otherwise nothing.
  */
@@ -491,7 +498,7 @@ export function chooseCurrent(
   const hasStored = Number.isFinite(s);
   const hasLive = Number.isFinite(l);
   if (hasStored && nowMs - s <= freshHours * 3_600_000) return "stored";
-  if (hasLive && (!hasStored || l > s)) return "live";
+  if (hasLive && nowMs - l <= freshHours * 3_600_000 && (!hasStored || l > s)) return "live";
   if (hasStored) return "storedOld";
   return "none";
 }

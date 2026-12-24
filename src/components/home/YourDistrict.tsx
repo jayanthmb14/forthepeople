@@ -13,7 +13,7 @@
 //   (Bengaluru Urban) (Chennai) (Hyderabad) (Mandya) …        ← tabs
 //   ┌ panel ───────────────────────────────────────────────────────────┐
 //   │ Mandya · Karnataka                    [Open Mandya dashboard →]  │
-//   │ ┌ Weather now ──────┐ ┌ Latest news ──────┐ ┌ District head ────┐ │
+//   │ ┌ Weather ──────┐ ┌ Latest news ──────┐ ┌ District head ────┐ │
 //   │ │ (pic) 27°         │ │ Headline …        │ │ Dr Kumar          │ │
 //   │ │ Partly…           │ │                   │ │ Deputy Comm…      │ │
 //   │ │ Open-Meteo ·      │ │ The Hindu · 2h    │ │ Checked 12 Sep    │ │
@@ -24,13 +24,13 @@
 //  tabs are every live district the page loaded from the database (never a
 //  typed list). Each card links to its dashboard page and reads the same
 //  public APIs those pages use:
-//    Weather now    /api/data/weather + /api/data/forecast, the overview
+//    Weather    /api/data/weather + /api/data/forecast, the overview
 //                   tile's rule (your-district.ts → pickWeatherNow)
 //    Latest news    /api/data/news (the stored translation on /hi, /kn)
 //    District head  /api/data/leaders (src/lib/leader-roles.ts), with the
 //                   date the name was last checked
 //  Every card shows its source or date. A call that fails or comes back
-//  empty shows "Not available right now" — never a guessed number. Nothing
+//  empty shows "Not available" — never a guessed number. Nothing
 //  is fetched until the section is near the screen. Tabs: arrow keys,
 //  Home and End move between districts (role=tablist); the panel
 //  cross-fades in 140 ms (none under "reduce motion").
@@ -168,7 +168,7 @@ function DistrictCards({ locale, stateSlug, districtSlug, realState }: { locale:
   const state = (q: { isPending: boolean; isError: boolean }, ready: boolean): CardState =>
     ready ? "ready" : waiting || (q.isPending && !q.isError) ? "loading" : "empty";
 
-  // Weather now
+  // Weather
   const primary = forecast.data?.primary ?? null;
   const now =
     minute === null
@@ -193,7 +193,7 @@ function DistrictCards({ locale, stateSlug, districtSlug, realState }: { locale:
               <span className={styles.ydValue}>{w.deg(now.temp)}</span>
             </span>
             <span className={styles.ydSub}>{w.kindLabel(now.kind, now.night)}</span>
-            <span className={styles.ydFoot}>{t("yours.sourceTime", { source: now.source, time: w.time(now.time) })}</span>
+            <span className={styles.ydFoot}>{t("yours.sourceTime", { source: now.source, time: w.when(now.time) })}</span>
           </>
         )}
       </Card>

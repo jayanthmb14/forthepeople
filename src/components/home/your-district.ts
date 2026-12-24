@@ -52,7 +52,7 @@ const hourIST = (iso: string) => new Date(new Date(iso).getTime() + 330 * 60_000
 
 /**
  * The same rule as the district overview's weather tile (TodayWeatherTile →
- * chooseCurrent): our stored reading while it is at most 3 hours old, else
+ * chooseCurrent): our stored reading while it is at most STORED_FRESH_HOURS old, else
  * the forecast service's current value, else nothing — an old reading is
  * never shown as today's weather.
  */

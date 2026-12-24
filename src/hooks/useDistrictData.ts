@@ -62,19 +62,11 @@ export function useDistrictData<T>(
     queryKey: ["district", district, module, taluk, locale],
     queryFn: () => fetchDistrictData<T>(module, district, state, taluk, locale),
     enabled: Boolean(district && state),
-    staleTime: getStaleTime(module),
-    refetchInterval: getRefetchInterval(module),
+    staleTime: STALE_MS,
     ...options,
   });
 }
 
-// Keep in sync with getModuleTTL in src/lib/cache.ts
-const LIVE_MODULES = ["crops", "weather", "water", "dam", "alerts", "news", "power"];
-
-function getStaleTime(module: string): number {
-  return LIVE_MODULES.includes(module) ? 30_000 : 120_000;
-}
-
-function getRefetchInterval(module: string): number | false {
-  return LIVE_MODULES.includes(module) ? 60_000 : false;
-}
+// The data files are published every few hours, so a page reads each one
+// once per visit: asking again every minute only used the reader's data.
+const STALE_MS = 10 * 60_000;

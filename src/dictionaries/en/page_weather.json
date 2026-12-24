@@ -6,8 +6,6 @@
   "hpa": "{v} hPa",
   "km": "{v} km",
   "hero": {
-    "now": "Right now",
-    "last": "Last recorded",
     "old": "Last reading we have"
   },
   "tiles": {
@@ -29,18 +27,6 @@
     "partlyCloudy": "some clouds",
     "cloudy": "clouds",
     "clear": "clear sky"
-  },
-  "explain": {
-    "nowTempCond": "Right now it is <b>{temp}</b> with {cond}.",
-    "nowTemp": "Right now it is <b>{temp}</b>.",
-    "nowCond": "Right now the weather shows {cond}.",
-    "nowRange": "Right now it is somewhere between <b>{low}</b> and <b>{high}</b>: our two sources differ by more than 3°.",
-    "thenTempCond": "When last recorded, on {when} IST, it was <b>{temp}</b> with {cond}.",
-    "thenTemp": "When last recorded, on {when} IST, it was <b>{temp}</b>.",
-    "thenCond": "When last recorded, on {when} IST, the weather showed {cond}.",
-    "feelsNow": "It feels like <b>{feels}</b>.",
-    "feelsThen": "It felt like <b>{feels}</b>.",
-    "oldNote": "That reading is <b>{n, plural, one {# day} other {# days}} old</b>; we could not find a newer one."
   },
   "rainShort": "Rain this year so far: <b>{pct}</b> of normal ({period}).",
   "rain": {
@@ -191,32 +177,19 @@
     "dayAriaNoChance": "{day}: {sky}. High {max}, low {min}.",
     "dash": "—",
     "details": "See all details for tomorrow",
-    "dayDetails": "Details"
+    "dayDetails": "Details",
+    "explainToday": "Today in {district}: <b>{max} / {min}</b>, {chance} chance of rain.",
+    "explainTodayNoChance": "Today in {district}: <b>{max} / {min}</b>."
   },
   "now": {
-    "title": "Right now",
-    "live": "Current value from <a>{source}</a> for {time} IST.",
+    "title": "Latest reading",
+    "live": "Value for {time} IST from <a>{source}</a>.",
     "stored": "Measured {time} IST by {source}.",
-    "oldStored": "Our last stored reading is from {date} ({n, plural, one {# day} other {# days}} old), so the current value from the forecast service is shown instead.",
+    "oldStored": "Our own last reading is from {when} IST, so the forecast service's value is shown.",
     "todayRange": "Today",
     "rainToday": "Rain today",
     "rainTodayValue": "{mm} ({pct})",
-    "sky": {
-      "clear": "the sky is clear",
-      "mostlyClear": "the sky is mostly clear",
-      "partly": "there are some clouds",
-      "cloudy": "it is cloudy",
-      "fog": "it is foggy",
-      "haze": "it is hazy",
-      "drizzle": "there is light drizzle",
-      "rain": "it is raining",
-      "showers": "there are rain showers",
-      "heavyRain": "it is raining heavily",
-      "thunder": "there is a thunderstorm",
-      "snow": "it is snowing",
-      "unknown": "the sky is not known"
-    },
-    "explain": "Right now it is <b>{temp}</b> and {sky}.",
+    "explain": "At {when} IST it was <b>{temp}</b>, {sky}.",
     "checkAgree": "Checked with a second source, {source}: {temp} at {time} IST. The two agree within 3°.",
     "checkDiffer": "A second source, {source}, says {temp} at {time} IST. They differ by more than 3°, so take this as a rough guide."
   },
@@ -226,13 +199,6 @@
     "hintHistory": "Readings more than two days old, kept for reference. They are not today's weather."
   },
   "shareTomorrow": "{district} tomorrow: {max} / {min}, {chance} chance of rain",
-  "tile": {
-    "aria": "Weather in {district}: open the full forecast",
-    "nowAt": "Now · {time} IST",
-    "old": "Our last weather reading is from {date} ({n, plural, one {# day} other {# days}} old).",
-    "source": "{source} · fetched {time} IST",
-    "link": "Full forecast"
-  },
   "compass": {
     "N": "N",
     "NNE": "NNE",
@@ -250,5 +216,17 @@
     "WNW": "WNW",
     "NW": "NW",
     "NNW": "NNW"
+  },
+  "explain": {
+    "tempCond": "At {when} IST it was <b>{temp}</b> with {cond}.",
+    "temp": "At {when} IST it was <b>{temp}</b>.",
+    "cond": "The weather at {when} IST: {cond}.",
+    "range": "At {when} IST it was between <b>{low}</b> and <b>{high}</b>: our two sources differ by more than 3°."
+  },
+  "tile": {
+    "aria": "Weather in {district}: open the full forecast",
+    "reading": "{temp} at {time} IST, {sky}",
+    "old": "Our last weather reading is from {when} IST.",
+    "source": "Forecast: {source}, {time} IST"
   }
 }
