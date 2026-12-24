@@ -9,6 +9,7 @@
 // Query params: ?district=mandya&state=karnataka&taluk=...
 // Response: { data: T, meta: { district, module, updatedAt, fromCache } }
 // ═══════════════════════════════════════════════════════════
+import { cropName } from "@/lib/crop-names";
 import { NextRequest, NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/db";
@@ -37,6 +38,7 @@ import {
   VERIFIED_SUGAR_SEASON,
   bySeverity,
   shownCropPrices,
+  shownIndustries,
   taluksForDisplay,
   villagesForDisplay,
 } from "@/lib/data-filters";
@@ -284,7 +286,8 @@ async function fetchModule(module: string, districtSlug: string, stateSlug: stri
         orderBy: [{ date: "desc" }, { commodity: "asc" }],
         take: 100,
       });
-      return { data, meta: { ...meta, lastUpdated: newestDate(data, "date") } };
+      const named = data.map((r) => ({ ...r, commodity: cropName(r.commodity) }));
+      return { data: named, meta: { ...meta, lastUpdated: newestDate(data, "date") } };
     }
 
     // ══════════════════════════════════════════════════
@@ -641,7 +644,7 @@ async function fetchModule(module: string, districtSlug: string, stateSlug: stri
     // ══════════════════════════════════════════════════
     case "local-industries": {
       const data = await prisma.localIndustry.findMany({
-        where: { districtId: did, active: true },
+        where: { districtId: did, ...shownIndustries(districtSlug) },
         orderBy: [{ category: "asc" }, { name: "asc" }],
       });
       return { data, meta };

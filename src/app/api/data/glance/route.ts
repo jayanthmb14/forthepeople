@@ -178,7 +178,7 @@ export async function GET(req: NextRequest) {
         : district.population
           ? { value: district.population, dataset: null, year: null, estimate: true }
           : null,
-    projects: realProjects.length > 0 ? { active: beingBuilt.length, total: realProjects.length } : null,
+    projects: listed.length > 0 ? { active: beingBuilt.length, total: listed.length } : null,
     budget,
     election,
     alerts: {

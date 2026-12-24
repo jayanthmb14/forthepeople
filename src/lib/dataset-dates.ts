@@ -28,6 +28,7 @@ import {
   VERIFIED_PANCHAYAT,
   electionResultsWithheld,
   shownCropPrices,
+  shownIndustries,
 } from "@/lib/data-filters";
 import { readDistrictSnapshot } from "@/scraper/lib/district-snapshot";
 import type { DatasetDate } from "@/lib/constants/dataset-collection";
@@ -97,7 +98,7 @@ export async function collectDatasetDates(
     prisma.infraProject.aggregate({ where: { ...d, ...LOCAL_INFRA }, _count: { _all: true }, _max: { lastVerifiedAt: true, updatedAt: true } }),
     // The industries page lists both (active rows only).
     Promise.all([
-      prisma.localIndustry.count({ where: { ...d, active: true } }),
+      prisma.localIndustry.count({ where: { ...d, ...shownIndustries(districtSlug) } }),
       prisma.sugarFactory.count({ where: { ...d, active: true } }),
     ]).then(([local, sugar]) => local + sugar),
     prisma.scheme.count({ where: { ...d, active: true } }),

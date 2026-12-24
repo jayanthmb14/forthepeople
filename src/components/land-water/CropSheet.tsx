@@ -78,6 +78,7 @@ export function CropSheet({
     return t.rich(week ? "weekChange" : "prevChange", {
       b: bold,
       date: shortDay(base.date),
+      day: shortDay(crop.date),
       old: perUnit(base.modalPrice),
       diff: t("pricePer", { price: rupees(diff), unit }),
       dir: crop.modalPrice > base.modalPrice ? "up" : "down",

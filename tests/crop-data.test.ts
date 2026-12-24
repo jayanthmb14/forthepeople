@@ -7,7 +7,7 @@
 // "since the last market day" change compares the same crop, variety and
 // mandi, a few days apart at most (Sept 2026 audit).
 import { describe, expect, it } from "vitest";
-import { MAX_PREVIOUS_DAY_GAP, previousDay, weekBefore } from "@/components/land-water/crop-data";
+import { MAX_PREVIOUS_DAY_GAP, byMarketDay, previousDay, weekBefore } from "@/components/land-water/crop-data";
 import type { CropPrice } from "@/hooks/useRealtimeData";
 
 let n = 0;
@@ -58,5 +58,15 @@ describe("weekBefore", () => {
     const sameVariety = row("Rice", "Other", "2026-06-16", 6600);
     expect(weekBefore([latest, otherVariety], latest)).toBeUndefined();
     expect(weekBefore([latest, otherVariety, sameVariety], latest)).toBe(sameVariety);
+  });
+});
+
+describe("byMarketDay", () => {
+  it("keeps October prices apart from April ones (Mandya, Dec 2026)", () => {
+    const oct = row("Coconut", null, "2026-10-24", 3500, "Maddur APMC");
+    const apr1 = row("Paddy", null, "2026-04-01", 2300, "Mandya APMC");
+    const apr16 = row("Gur (Jaggery)", null, "2026-04-16", 4400, "Mandya APMC");
+    expect(byMarketDay([oct, apr1, apr16])).toEqual({ day: "2026-10-24", onDay: [oct], earlier: [apr16, apr1] });
+    expect(byMarketDay([])).toEqual({ day: null, onDay: [], earlier: [] });
   });
 });

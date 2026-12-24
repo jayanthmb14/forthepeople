@@ -38,6 +38,23 @@ export function latestPerCrop(prices: CropPrice[]): CropPrice[] {
   return Array.from(seen.values());
 }
 
+/** Prices older than this many days say nothing about which way prices are moving now. */
+export const MOVES_MAX_AGE_DAYS = 7;
+
+/**
+ * The newest market day on its own, and every crop whose last price is
+ * from an earlier day. Mandya's list once put 24 Oct and 1 Apr prices under
+ * one "latest" heading (Dec 2026 audit).
+ */
+export function byMarketDay(latest: CropPrice[]): { day: string | null; onDay: CropPrice[]; earlier: CropPrice[] } {
+  const day = latest.reduce<string | null>((best, p) => (!best || dayOf(p.date) > best ? dayOf(p.date) : best), null);
+  return {
+    day,
+    onDay: latest.filter((p) => dayOf(p.date) === day),
+    earlier: latest.filter((p) => dayOf(p.date) !== day).sort((a, b) => b.date.localeCompare(a.date)),
+  };
+}
+
 /** Rows for one commodity (newest first). */
 export function rowsOf(prices: CropPrice[], key: string): CropPrice[] {
   return prices.filter((p) => commodityKey(p.commodity) === key);

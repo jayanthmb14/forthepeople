@@ -367,3 +367,22 @@ export const GOVERNMENT_URL_PATTERN = "^(https?://)?([a-z0-9-]+\\.)*(gov\\.in|ni
 export function isOfficialStaffingRow(row: { sourceUrl: string | null }): boolean {
   return isGovernmentUrl(row.sourceUrl);
 }
+
+/**
+ * LocalIndustry rows that stand in another district: Nhava Sheva port is in
+ * Raigad, Siruseri and Thalambur are in Chengalpattu, Howrah is its own
+ * district and Brindavan Gardens is in Mandya (Dec 2026 audit). Kept in the
+ * table, never shown or counted for the wrong district.
+ */
+const OUTSIDE_DISTRICT_INDUSTRIES: Readonly<Record<string, readonly string[]>> = {
+  mumbai: ["Nhava Sheva / JNPT Port"],
+  chennai: ["SIPCOT IT Park (Siruseri)", "Zoho Corporation"],
+  kolkata: ["Howrah Small-Scale Engineering"],
+  mysuru: ["Brindavan Gardens (KRS Dam)"],
+};
+
+/** LocalIndustry rows a district page may show: active, and inside the district. */
+export function shownIndustries(districtSlug: string): { active: true; name?: { notIn: string[] } } {
+  const outside = OUTSIDE_DISTRICT_INDUSTRIES[districtSlug];
+  return outside ? { active: true, name: { notIn: [...outside] } } : { active: true };
+}
