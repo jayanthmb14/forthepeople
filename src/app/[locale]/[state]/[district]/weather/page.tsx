@@ -61,7 +61,7 @@ import { useWeather, useRainfall } from "@/hooks/useRealtimeData";
 import type { RainfallHistory, WeatherReading } from "@/hooks/useRealtimeData";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 import { Card, LoadingShell, ModulePage, PageHeader, Section } from "@/components/district/ui";
-import { ChartCard, ChartGradients, Explainer, CHART_AXIS, chartTooltipStyle } from "@/components/district/visuals";
+import { ChartCard, ChartGradients, Explainer, CHART_AXIS, CHART_MUTED, chartTooltipStyle } from "@/components/district/visuals";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { ProgressRing } from "@/components/district/daily-services/HueCharts";
 import { SheetNote, SheetSmall, useNow } from "@/components/services-2/kit";
@@ -602,7 +602,7 @@ function WeatherPageInner({ params }: { params: Promise<{ locale: string; state:
                 }
                 legend={[
                   { label: t("monthly.actual"), swatch: "var(--hue)" },
-                  { label: t("monthly.normal"), swatch: "var(--ftp-border-strong)" },
+                  { label: t("monthly.normal"), swatch: CHART_MUTED },
                 ]}
                 source={sourceOf(latestRain?.source) ?? IMD}
                 asOfPeriod={latestMonthLabel}

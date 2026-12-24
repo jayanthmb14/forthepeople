@@ -26,6 +26,19 @@ export function hasFigure(value: string | number | null | undefined): boolean {
   return !/^[\s\u2010-\u2015-]*$/.test(value);
 }
 
+/**
+ * Who says how old the data is, so the header never gives two ages.
+ * `old` / `unknown`: the page's own notice. `fresh`: the page checked its date
+ * against its own limit, so nothing more is said. `record`: the page set no
+ * limit; the topic's freshness record speaks (StaleDataNotice).
+ */
+export function headerAge(date: { given: unknown; daysOld: number | null; maxAgeDays?: number }): "old" | "unknown" | "fresh" | "record" {
+  if (date.maxAgeDays === undefined) return "record";
+  if (date.given === null) return "unknown";
+  if (date.daysOld === null) return "record";
+  return date.daysOld > date.maxAgeDays ? "old" : "fresh";
+}
+
 /** A chart's table is read out in full up to this many rows; longer ones are
  *  opened with the "Table view" button instead. */
 export const TEXT_ROWS_MAX = 40;

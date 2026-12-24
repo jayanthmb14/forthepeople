@@ -64,7 +64,7 @@ export default function ReligionDonut({ religion }: Props) {
             {...TOOLTIP_PROPS}
             formatter={(v) => (typeof v === "number" ? f.number(v / 100, { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—")}
           />
-          <Legend verticalAlign="bottom" height={36} wrapperStyle={LEGEND_STYLE} />
+          <Legend verticalAlign="bottom" wrapperStyle={LEGEND_STYLE} />
         </PieChart>
       </ResponsiveContainer>
     </div>

@@ -57,9 +57,8 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGri
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import { ModulePage, PageHeader, StatStrip, StatTile, Section, Card, LoadingShell, ErrorBlock, EmptyState } from "@/components/district/ui";
-import { ChartCard, ChartGradients, Explainer, HowItWorks, CHART_AXIS, chartTooltipStyle } from "@/components/district/visuals";
+import { ChartCard, ChartGradients, Explainer, HowItWorks, CHART_AXIS, CHART_MUTED, chartTooltipStyle } from "@/components/district/visuals";
 import { CalmNote, ListCard } from "@/components/district/calm-parts";
-import { OTHER_SHADE } from "@/components/money/visuals";
 import MoneyToolbar from "@/components/money/MoneyToolbar";
 import { DetailSheet, DetailList } from "@/components/district/DetailSheet";
 import { CardChip, CardList, ChartRow, SheetAction, SheetHeading, SheetNote } from "@/components/accountability/AccountabilityKit";
@@ -356,7 +355,7 @@ function CourtsPageInner({ params }: { params: Promise<{ locale: string; state: 
                         : undefined
                     }
                     legend={[
-                      { label: t("legendFiled"), swatch: OTHER_SHADE },
+                      { label: t("legendFiled"), swatch: CHART_MUTED },
                       { label: t("legendDisposed"), swatch: "var(--hue)" },
                     ]}
                     source={source}

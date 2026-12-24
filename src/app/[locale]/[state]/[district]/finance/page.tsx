@@ -43,13 +43,13 @@ import {
   EmptyState,
 } from "@/components/district/ui";
 import AIInsightCard from "@/components/common/AIInsightCard";
-import { ChartCard, ChartGradients, Explainer, Gauge, CHART_AXIS, chartTooltipStyle } from "@/components/district/visuals";
+import { ChartCard, ChartGradients, Explainer, Gauge, CHART_AXIS, CHART_MUTED, chartTooltipStyle } from "@/components/district/visuals";
 import { DetailSheet, DetailList } from "@/components/district/DetailSheet";
 import { IconPictogram } from "@/components/district/calm-parts";
 import { hueClass } from "@/lib/design/hues";
 import ModuleNews from "@/components/district/ModuleNews";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
-import { OTHER_SHADE, ShareDonut, type DonutSlice } from "@/components/money/visuals";
+import { ShareDonut, type DonutSlice } from "@/components/money/visuals";
 import { useMoney } from "@/components/money/useMoney";
 import MoneyToolbar, { downloadCsv } from "@/components/money/MoneyToolbar";
 import { CardHead, SheetHighlight, SheetLink, TapCard, safeUrl } from "@/components/money/TapCard";
@@ -337,7 +337,7 @@ function FinancePageInner({ params }: { params: Promise<{ locale: string; state:
                 return top ? t.rich("sectors.simple", { sector: top.sectorFull, given: m.crore(top.allocated), spent: m.crore(top.spent), b }) : null;
               })()}
               legend={[
-                { label: t("sectors.legendGiven"), swatch: OTHER_SHADE },
+                { label: t("sectors.legendGiven"), swatch: CHART_MUTED },
                 { label: t("sectors.legendSpent"), swatch: "var(--hue)" },
               ]}
               source={sectorSource}
@@ -371,7 +371,7 @@ function FinancePageInner({ params }: { params: Promise<{ locale: string; state:
               units={t("revenue.units")}
               legend={[
                 { label: t("revenue.collected"), swatch: "var(--hue)" },
-                { label: t("revenue.target"), swatch: OTHER_SHADE },
+                { label: t("revenue.target"), swatch: CHART_MUTED },
               ]}
               asOf={revenueAsOf}
               table={revChart.map((r) => ({

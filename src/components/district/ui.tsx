@@ -32,7 +32,7 @@ import { useFormat, useModuleText } from "@/i18n/client";
 import { formatDate } from "@/i18n/format-date";
 import { AlertCircle, ArrowDownRight, ArrowLeft, ArrowUpRight, CircleHelp, Clock, Minus, RefreshCw } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { FIRST_ROWS, firstRows, hasFigure } from "./kit-logic";
+import { FIRST_ROWS, firstRows, hasFigure, headerAge } from "./kit-logic";
 import StaleDataNotice from "./shell/StaleDataNotice";
 
 // ─── Types and small helpers ─────────────────────────────────────────
@@ -420,9 +420,9 @@ export function PageHeader({
   const shownLocal = titleLocal && titleLocal !== shownTitle ? titleLocal : undefined;
 
   const asOf = toDate(freshness?.asOf);
-  const maxAge = freshness?.maxAgeDays;
-  const unknownDate = maxAge !== undefined && freshness?.asOf === null;
-  const old = maxAge !== undefined && asOf !== null && (calendarDaysAgoIST(asOf) ?? 0) > maxAge;
+  const age = headerAge({ given: freshness?.asOf, daysOld: asOf && calendarDaysAgoIST(asOf), maxAgeDays: freshness?.maxAgeDays });
+  const old = age === "old";
+  const unknownDate = age === "unknown";
   const stale = old || unknownDate;
 
   return (
@@ -450,7 +450,7 @@ export function PageHeader({
         {asOf && !old && <FreshnessPill asOf={asOf} status={freshness?.status} thresholdHours={freshness?.thresholdHours} />}
         {asOf && !old && source && <span aria-hidden> · </span>}
         {source && <SourcePill label={source.label} href={source.href} />}
-        {ownPage && !stale && <StaleDataNotice />}
+        {ownPage && age === "record" && <StaleDataNotice />}
       </div>
       {(actions || children) && (
         <div className="ftp-page-actions">

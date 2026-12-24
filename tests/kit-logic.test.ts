@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import React from "react";
 import { Bar, BarChart, Line, LineChart, Pie, PieChart } from "recharts";
-import { FIRST_ROWS, TEXT_ROWS_MAX, calmChart, firstRows, hasFigure, readsAsText } from "@/components/district/kit-logic";
+import { FIRST_ROWS, TEXT_ROWS_MAX, calmChart, firstRows, hasFigure, headerAge, readsAsText } from "@/components/district/kit-logic";
 import { ageInDays } from "@/components/district/page-kit";
 import { daysSince } from "@/components/district/calm-parts";
 
@@ -28,6 +28,18 @@ describe("hasFigure", () => {
   it("treats blanks and dashes as no figure, and keeps a real zero", () => {
     for (const v of ["", " ", "—", "-", null, undefined]) expect(hasFigure(v), String(v)).toBe(false);
     for (const v of [0, "0", "12%", "₹3 Cr"]) expect(hasFigure(v), String(v)).toBe(true);
+  });
+});
+
+describe("headerAge (one age in the header)", () => {
+  it("lets the page speak when it set a limit", () => {
+    expect(headerAge({ given: "2026-12-24", daysOld: 1, maxAgeDays: 1 })).toBe("fresh");
+    expect(headerAge({ given: "2026-12-20", daysOld: 5, maxAgeDays: 1 })).toBe("old");
+    expect(headerAge({ given: null, daysOld: null, maxAgeDays: 1 })).toBe("unknown");
+  });
+  it("leaves it to the freshness record otherwise", () => {
+    expect(headerAge({ given: "2026-12-21", daysOld: 4 })).toBe("record");
+    expect(headerAge({ given: undefined, daysOld: null, maxAgeDays: 1 })).toBe("record");
   });
 });
 
