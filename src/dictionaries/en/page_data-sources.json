@@ -5,7 +5,7 @@
     "published": "Fixed publications"
   },
   "groupHint": {
-    "auto": "These should always be fresh. When one is late, it says how many days old it is.",
+    "auto": "When one is late, its age is shown instead of its date.",
     "hand": "These change slowly. The date is when we last entered or checked them.",
     "published": "These change only when the publisher brings out a new edition."
   },
@@ -26,37 +26,24 @@
     "weekly": "once a week"
   },
   "date": {
-    "reading": "Newest data: {date}",
-    "checked": "Last entered or checked: {date}",
-    "period": "Covers {period}",
-    "none": "Date not published by the source"
+    "checked": "Checked {date}",
+    "none": "No date given"
   },
-  "status": {
-    "current": "Current",
-    "old": "{n, plural, =0 {Late today} one {# day old} other {# days old}}"
-  },
+  "old": "{n, plural, =0 {Late today} one {# day old} other {# days old}}",
   "fiscalYear": "FY {fy}",
   "missingTitle": "Not available for {district} yet",
-  "missingHint": "We have no data of these kinds for this district yet. Their pages say so instead of showing empty numbers.",
   "emptyTitle": "No data yet",
   "emptyBody": "We have not collected any data for {district} yet.",
-  "pledgeTitle": "Our promise",
-  "pledge1": "Every figure comes from a government portal, an official report or another reputed source, and names it.",
-  "pledge2": "We never make up numbers. When a source fails or we find nothing, the page says so.",
-  "pledge3": "Every number shows its date. When data is old, we say how old.",
-  "pledge4": "Every change to the data is listed, with its date, on the “What changed and when” page.",
+  "rule": "We never make up numbers. When a source stops, the page keeps the last data and says how old it is.",
   "updateLogLink": "See what changed and when",
   "openSource": "Open the source",
   "openPage": "Open {page}",
   "rowSource": "Source",
   "rowHow": "How it reaches us",
   "rowNewest": "Newest data",
-  "rowAge": "Age",
   "rowExpect": "Counts as current for",
   "rowRows": "Records we hold",
-  "rowLink": "Website",
   "rowActive": "Active right now",
-  "daysAgo": "{n, plural, =0 {Today} one {# day} other {# days}}",
   "expectWithin": "{n, plural, one {# day} other {# days}}",
   "expectEvent": "Until the source publishes something new",
   "aiSource": "Written by our AI helper from the figures on each page",
@@ -67,7 +54,7 @@
     "hand": "This was typed in from the source's pages and reports. The date shows when we last entered or checked it.",
     "published": "This comes from a fixed publication and changes only when a new edition comes out."
   },
-  "seeChanges": "See the changes to this data",
+  "seeChanges": "See its changes",
   "datasets": {
     "news": "News",
     "alerts": "Alerts and warnings",
@@ -97,6 +84,5 @@
     "population": "Population (Census and surveys)",
     "famous": "Famous people",
     "aiSummaries": "AI summaries"
-  },
-  "explain": "Below is each kind of data we use, where it comes from and its newest date."
+  }
 }
