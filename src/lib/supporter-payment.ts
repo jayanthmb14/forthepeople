@@ -111,6 +111,24 @@ export function capturedPaymentFromRazorpay(e: Record<string, unknown>): Capture
   };
 }
 
+export const PLATFORM = "forthepeople.in";
+
+/**
+ * Whether a Razorpay payment can be a one-time gift: paid, kept and in rupees.
+ * Monthly debits carry an invoice id (the subscription's row covers them), and
+ * a card mandate's first charge carries the subscription's notes.
+ */
+export function isOneTimeGift(e: Record<string, unknown>): boolean {
+  return (
+    e.status === "captured" &&
+    Boolean(e.id) &&
+    !e.invoice_id &&
+    !(Number(e.amount_refunded ?? 0) > 0) &&
+    (e.currency ?? "INR") === "INR" &&
+    !isMonthlyTier((e.notes as Record<string, unknown> | null | undefined)?.tier)
+  );
+}
+
 /** The Supporter row a one-time payment creates (Prisma create data, minus razorpayData). */
 export interface OneTimeSupporterData {
   name: string;
@@ -197,7 +215,7 @@ export function subscriptionNotes(input: {
     stateId: input.stateId || "",
     socialLink: input.socialLink?.trim() || "",
     message: input.message ?? "",
-    platform: "forthepeople.in",
+    platform: PLATFORM,
   };
   for (const key of Object.keys(notes)) notes[key] = notes[key].slice(0, RAZORPAY_NOTE_MAX);
   return notes;
@@ -320,7 +338,7 @@ export function subscriptionState(
 export function subscriptionSupporterData(sub: Record<string, unknown>, now: Date = new Date()) {
   const id = typeof sub.id === "string" ? sub.id : "";
   const notes = (sub.notes ?? {}) as Record<string, unknown>;
-  if (!id || notes.platform !== "forthepeople.in" || !(Number(sub.paid_count) > 0)) return null;
+  if (!id || notes.platform !== PLATFORM || !(Number(sub.paid_count) > 0)) return null;
   const plan = subscriptionFieldsFromNotes(notes);
   const state = subscriptionState(sub, null, now);
   if (!plan.ok || !state) return null;

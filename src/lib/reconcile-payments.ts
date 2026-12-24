@@ -20,7 +20,8 @@ import { prisma } from "@/lib/db";
 import { calculateBadgeLevel } from "@/lib/badge-level";
 import {
   capturedPaymentFromRazorpay,
-  isMonthlyTier,
+  isOneTimeGift,
+  PLATFORM,
   subscriptionState,
   subscriptionSupporterData,
 } from "@/lib/supporter-payment";
@@ -29,7 +30,6 @@ import { addedByHand, checkoutFor, createSubscriptionSupporter, recordOneTimePay
 const API = "https://api.razorpay.com/v1";
 const PAGE = 100; // Razorpay's largest page
 const MAX_PAGES = 100;
-const PLATFORM = "forthepeople.in";
 /**
  * How far back payments are read: the longest a one-time gift is listed
  * (contribution-expiry.ts), so a refund at any time in it is noticed.
@@ -97,17 +97,7 @@ async function reconcilePayment(item: Entity, dryRun: boolean, report: Reconcile
     }
     return;
   }
-  // Monthly debits carry an invoice id (the subscription's row covers them).
-  // Refunded money and other currencies are not shown as rupees received.
-  if (
-    item.status !== "captured" ||
-    !payment.paymentId ||
-    payment.invoiceId ||
-    Number(item.amount_refunded ?? 0) > 0 ||
-    (payment.currency ?? "INR") !== "INR" ||
-    // A card mandate's first charge carries the subscription's notes.
-    isMonthlyTier((item.notes as Entity | undefined)?.tier)
-  ) {
+  if (!isOneTimeGift(item)) {
     tally.skipped++;
     return;
   }

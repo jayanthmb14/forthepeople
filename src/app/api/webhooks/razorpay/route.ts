@@ -10,8 +10,8 @@ import { prisma } from "@/lib/db";
 import { calculateBadgeLevel } from "@/lib/badge-level";
 import { errorSummary } from "@/lib/error-summary";
 import { alertPaymentReceived } from "@/lib/admin-alerts";
-import { capturedPaymentFromRazorpay, expiryOnCancel, paidPeriodEnd, subscriptionExpiry, validRazorpaySignature } from "@/lib/supporter-payment";
-import { createSubscriptionSupporter, recordOneTimePayment } from "@/lib/record-supporter-payment";
+import { capturedPaymentFromRazorpay, expiryOnCancel, isOneTimeGift, paidPeriodEnd, PLATFORM, subscriptionExpiry, validRazorpaySignature } from "@/lib/supporter-payment";
+import { checkoutFor, createSubscriptionSupporter, recordOneTimePayment } from "@/lib/record-supporter-payment";
 import { bustSupporterCaches } from "@/lib/supporter-cache";
 
 export async function POST(req: NextRequest) {
@@ -51,6 +51,7 @@ export async function POST(req: NextRequest) {
   const subscriptionEntity = payload.payload?.subscription?.entity;
 
   try {
+    let gift = false;
     // ── Payment events (one-time) ─────────────────────────────
     if (event === "payment.captured" && paymentEntity) {
       const paymentId = String(paymentEntity.id ?? "");
@@ -69,12 +70,17 @@ export async function POST(req: NextRequest) {
           where: { paymentId },
           data: { status: "success" },
         });
-      } else {
+      } else if (isOneTimeGift(paymentEntity)) {
+        // The Razorpay account also takes payments made elsewhere: a gift is one
+        // this site's checkout started. The reconcile job looks further, at the order.
+        const payment = capturedPaymentFromRazorpay(paymentEntity);
+        const checkout = await checkoutFor(payment.orderId);
+        const ours = checkout !== null || (paymentEntity.notes as Record<string, unknown> | null | undefined)?.platform === PLATFORM;
         // Same row as /api/payment/verify writes (whichever runs first
         // creates it): the name, visibility, message and tier typed at
         // checkout, never the payer's phone or e-mail as a name, and the
         // expiry the amount earns (src/lib/supporter-payment.ts).
-        await recordOneTimePayment(capturedPaymentFromRazorpay(paymentEntity));
+        if (ours) gift = await recordOneTimePayment(payment, checkout);
       }
     } else if (event === "payment.failed" && paymentEntity) {
       // Policy (2026-04-25): no successful payment = no DB row.
@@ -165,8 +171,8 @@ export async function POST(req: NextRequest) {
     }
 
     // Alert on successful payment
-    if (event === "payment.captured" && paymentEntity) {
-      inBackground(alertPaymentReceived(Number(paymentEntity.amount ?? 0), "One-time"));
+    if (gift) {
+      inBackground(alertPaymentReceived(Number(paymentEntity?.amount ?? 0), "One-time"));
     }
 
     // Clear every supporter list so the walls show the change at once

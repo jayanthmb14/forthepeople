@@ -286,6 +286,31 @@ describe("webhook and verify-subscription", () => {
     expect(rows[0]).toMatchObject({ paymentId: "pay_s1", expiresAt: END_WITH_GRACE, isPublic: false });
   });
 
+  const captured = async (extra: Row, signedWith = "test_hook") => {
+    const body = JSON.stringify({ event: "payment.captured", payload: { payment: { entity: payment("pay_1", extra) } } });
+    const signature = createHmac("sha256", signedWith).update(body).digest("hex");
+    return (await webhook(new Request("http://test", { method: "POST", body, headers: { "x-razorpay-signature": signature } }) as never)).status;
+  };
+
+  it("records a gift from our checkout once, however often the event is sent", async () => {
+    checkouts = [{ razorpayOrderId: "order_pay_1", name: "Asha Rao", isPublic: true, message: null, tier: "chai", email: null }];
+    expect(await captured({}, "guess")).toBe(401);
+    expect(rows).toHaveLength(0);
+    for (let i = 0; i < 3; i++) expect(await captured({})).toBe(200);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ name: "Asha Rao", amount: 500, isPublic: true });
+  });
+
+  it("leaves out payments made elsewhere, other currencies, refunds and mandates", async () => {
+    const ours = { platform: "forthepeople.in" };
+    for (const extra of [{}, { notes: ours, currency: "USD" }, { notes: ours, amount_refunded: 100 }, { notes: { ...ours, tier: "district" } }, { notes: ours, status: "failed" }]) {
+      expect(await captured(extra)).toBe(200);
+    }
+    expect(rows).toHaveLength(0);
+    expect(await captured({ notes: ours })).toBe(200);
+    expect(rows).toHaveLength(1);
+  });
+
   it("verify sets an expiry at creation", async () => {
     subscriptions = [subscription()];
     await verify("pay_v");
