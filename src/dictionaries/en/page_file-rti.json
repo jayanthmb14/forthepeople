@@ -9,6 +9,7 @@
   "inLanguage": "The same letter in {language}",
   "copyText": "Copy the letter",
   "copied": "Copied",
+  "copyFailed": "Your browser did not allow copying. Press and hold the letter to select it, then copy it.",
   "copiedLive": "The letter is copied.",
   "sendTitle": "How to send it",
   "post1": "Print or write the letter, and sign it.",

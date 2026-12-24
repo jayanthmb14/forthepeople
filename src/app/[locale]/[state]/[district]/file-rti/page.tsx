@@ -15,6 +15,7 @@
 "use client";
 
 import { use, useCallback, useState } from "react";
+import { copyText } from "@/lib/copy-text";
 import { useTranslations } from "next-intl";
 import { Check, Copy } from "lucide-react";
 import { ErrorBlock, LoadingShell, ModulePage, PageHeader, PrimaryButton, Section, useShowAll } from "@/components/district/ui";
@@ -57,10 +58,12 @@ export default function FileRTIPage({ params }: { params: Promise<{ locale: stri
   const { data, isLoading, error } = useRTI(district, state);
   const [openId, setOpenId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
   const [sentOn, setSentOn] = useState("");
   const closeSheet = useCallback(() => {
     setOpenId(null);
     setCopied(false);
+    setCopyFailed(false);
   }, []);
 
   const letters = (data?.data?.templates ?? []).filter((x) => x.active);
@@ -68,11 +71,10 @@ export default function FileRTIPage({ params }: { params: Promise<{ locale: stri
   const open = letters.find((x) => x.id === openId) ?? null;
   const text = open ? open.templateText : t("ownLetter");
 
-  const copy = () => {
-    navigator.clipboard
-      .writeText(text)
-      .then(() => setCopied(true))
-      .catch(() => setCopied(false));
+  const copy = async () => {
+    const ok = await copyText(text);
+    setCopied(ok);
+    setCopyFailed(!ok);
   };
 
   const due = rtiDeadlines(sentOn);
@@ -172,9 +174,12 @@ export default function FileRTIPage({ params }: { params: Promise<{ locale: stri
           title={open ? open.topic : t("ownTitle")}
           titleLang={open ? "en" : undefined}
           footer={
-            <PrimaryButton icon={copied ? Check : Copy} onClick={copy}>
-              {copied ? t("copied") : t("copyText")}
-            </PrimaryButton>
+            <>
+              {copyFailed && <p role="alert" className="ftp-body" style={{ marginBottom: 8 }}>{t("copyFailed")}</p>}
+              <PrimaryButton icon={copied ? Check : Copy} onClick={copy}>
+                {copied ? t("copied") : t("copyText")}
+              </PrimaryButton>
+            </>
           }
         >
           {open ? (

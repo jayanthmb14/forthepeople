@@ -4,6 +4,8 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
+import { copyText } from "@/lib/copy-text";
+
 /**
  * Share a page: the phone's share sheet when there is one that works, else
  * the clipboard. "none" when the reader closed the sheet or the browser
@@ -18,10 +20,5 @@ export async function shareLink(page: { title: string; text?: string; url: strin
   } catch (err) {
     if ((err as Error | undefined)?.name === "AbortError") return "none";
   }
-  try {
-    await navigator.clipboard.writeText(page.url);
-    return "copied";
-  } catch {
-    return "none";
-  }
+  return (await copyText(page.url)) ? "copied" : "none";
 }

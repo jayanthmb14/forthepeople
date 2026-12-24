@@ -33,8 +33,17 @@ describe("shareLink", () => {
     expect(writeText).not.toHaveBeenCalled();
   });
 
-  it("gives up quietly when the clipboard is blocked", async () => {
+  it("copies the older way when the clipboard is blocked, and gives up quietly when that fails too", async () => {
+    let allowed = true;
+    const box = { value: "", style: {}, select: vi.fn(), setSelectionRange: vi.fn(), remove: vi.fn() };
+    const focus = vi.fn();
     vi.stubGlobal("navigator", {});
+    vi.stubGlobal("document", { activeElement: { focus }, createElement: () => box, body: { appendChild: vi.fn() }, execCommand: () => allowed });
+    expect(await shareLink(page)).toBe("copied");
+    expect(box.value).toBe(page.url);
+    allowed = false;
     expect(await shareLink(page)).toBe("none");
+    expect(box.remove).toHaveBeenCalledTimes(2);
+    expect(focus).toHaveBeenCalledTimes(2);
   });
 });
