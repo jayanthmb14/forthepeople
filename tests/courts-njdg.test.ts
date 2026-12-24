@@ -22,6 +22,7 @@ import {
   closeEnough,
   courtStatReadDate,
   courtStatRows,
+  checkTextKey,
   mergeChecks,
   courtStatSource,
   istYear,
@@ -314,5 +315,16 @@ describe("mergeChecks", () => {
       { id: "decidedMatches", ok: true, expected: 4, found: 4 },
       { id: "ageMatches", ok: false, expected: 100, found: 7 },
     ]);
+  });
+});
+
+describe("checkTextKey", () => {
+  it("says 'the same' only for equal counts, a gap when they differ, and 'did not agree' for a failed check", () => {
+    // Mysuru, 24 Dec 2026: 1,30,453 on the page, 1,30,491 in the age count.
+    expect(checkTextKey({ id: "ageMatches", ok: true, expected: 130453, found: 130491 })).toBe("checkAgeMatchesClose");
+    expect(checkTextKey({ id: "ageMatches", ok: true, expected: 10, found: 10 })).toBe("checkAgeMatches");
+    expect(checkTextKey({ id: "ageAddsUp", ok: true, expected: 10, found: 11 })).toBe("checkAgeAddsUpClose");
+    expect(checkTextKey({ id: "decidedMatches", ok: true, expected: 10, found: 11 })).toBe("checkDecidedClose");
+    expect(checkTextKey({ id: "decidedMatches", ok: false, expected: 10, found: 90 })).toBe("checkFailed");
   });
 });

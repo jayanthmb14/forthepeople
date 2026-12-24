@@ -52,6 +52,14 @@ export interface CourtCheck {
   found: number;
 }
 
+const CHECK_TEXT = { ageAddsUp: "checkAgeAddsUp", ageMatches: "checkAgeMatches", decidedMatches: "checkDecided" } as const;
+
+/** The sentence for one check. A check may pass with a small gap; then the words say so, never "the same". */
+export function checkTextKey(c: CourtCheck) {
+  if (!c.ok) return "checkFailed" as const;
+  return c.expected === c.found ? CHECK_TEXT[c.id] : (`${CHECK_TEXT[c.id]}Close` as const);
+}
+
 export interface CourtUnitSnapshot {
   /** NJDG's name for the unit (English proper noun). */
   name: string;

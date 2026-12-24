@@ -17,7 +17,7 @@ import { GlyphBarList } from "@/components/graphics/GlyphBarList";
 import { DetailList } from "@/components/district/DetailSheet";
 import { Row } from "@/components/services-2/rows";
 import { useFormat } from "@/i18n/client";
-import { mergeChecks, type CourtCheck, type CourtUnitSnapshot } from "@/lib/courts/snapshot";
+import { checkTextKey, mergeChecks, type CourtCheck, type CourtUnitSnapshot } from "@/lib/courts/snapshot";
 
 type Bands = NonNullable<CourtUnitSnapshot["age"]>;
 
@@ -131,12 +131,12 @@ export function ChecksList({ checks, decidedYear }: { checks: CourtCheck[]; deci
   const t = useTranslations("page_courts");
   const f = useFormat();
   const text = (c: CourtCheck): string => {
-    const expected = f.number(c.expected);
-    const found = f.number(c.found);
-    if (!c.ok) return t("checkFailed", { expected, found });
-    if (c.id === "decidedMatches") return t("checkDecided", { year: String(decidedYear ?? ""), found });
-    if (c.id === "ageMatches") return t("checkAgeMatches", { found });
-    return c.expected === c.found ? t("checkAgeAddsUp", { found }) : t("checkAgeAddsUpClose", { gap: f.number(Math.abs(c.expected - c.found)) });
+    return t(checkTextKey(c), {
+      expected: f.number(c.expected),
+      found: f.number(c.found),
+      gap: f.number(Math.abs(c.expected - c.found)),
+      year: String(decidedYear ?? ""),
+    });
   };
   return (
     <ul className="ftp-body" style={{ margin: "8px 0", paddingInlineStart: 20, display: "grid", gap: 6 }}>
