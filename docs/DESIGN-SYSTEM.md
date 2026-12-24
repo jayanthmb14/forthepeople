@@ -69,6 +69,7 @@ All in `src/components/district/`. Older props such as `emoji`, `icon`,
 | `DataTable` | `ui.tsx` | a table; on a phone it scrolls sideways in its own box |
 | `Chips`, `ToolbarButton`, `PrimaryButton`, `Toolbar` | `ui.tsx` | filters and buttons; one primary button per view |
 | `Pill`, `SourcePill`, `AsOfText` | `ui.tsx` | a status word; a source link; a date |
+| `Rows`, `Row`, `PhoneRow`, `RowFold` | `../services-2/rows.tsx` | every list of people, places, projects or numbers: name, one grey line, one short value; the whole row is the link |
 | `EmptyState`, `ErrorBlock`, `LoadingShell` | `ui.tsx` | no data, failed, loading |
 | `Explainer` | `visuals.tsx` | the answer in one or two sentences; the general `description` of the page is then hidden |
 | `ChartCard` | `visuals.tsx` | the frame of every chart |
@@ -79,6 +80,15 @@ All in `src/components/district/`. Older props such as `emoji`, `icon`,
 | `DetailSheet`, `DetailList` | `DetailSheet.tsx` | everything about one item, without leaving the page |
 | `NewsList` | `../news/NewsList.tsx` | every list of headlines; 8 first, then "Show all N" |
 | `CategoryGlyph`, `GlyphBarList` | `../graphics/` | a line icon per category; a ranked list |
+
+Shared classes, for plain HTML: `ftp-fold` with `ftp-fold-body` on a
+`<details>` (every "open for more"), `ftp-link` (a link on its own line),
+`ftp-page-header`, `-title`, `-desc`, `-meta` and `-back` where `PageHeader`
+cannot be used (India pages, error screens).
+
+The end of a topic page is always in this order: buttons (CSV, Share,
+Compare) → "See also" → "How we know this" (closed) → "Report a problem". The
+shell draws the last three.
 
 A long list:
 
