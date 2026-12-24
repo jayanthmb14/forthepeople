@@ -63,7 +63,7 @@
   },
   "local": {
     "count": "{district} has <num>{total}</num> {total, plural, one {place} other {places}} listed here.",
-    "top": "Most are {name} ({n}).",
+    "top": "The most common type is {name} ({n}).",
     "listAria": "Places"
   },
   "sheet": {

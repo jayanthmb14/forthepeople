@@ -63,7 +63,7 @@
   },
   "local": {
     "count": "{district} की <num>{total}</num> {total, plural, =1 {जगह} other {जगहें}} यहाँ दी गई हैं।",
-    "top": "ज़्यादातर {name} हैं ({n})।",
+    "top": "सबसे ज़्यादा इस तरह की जगहें हैं: {name} ({n})।",
     "listAria": "स्थान"
   },
   "sheet": {
