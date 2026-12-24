@@ -234,8 +234,8 @@
   "closes": "{date} को बंद",
   "left": "{n, plural, =0 {एक दिन के भीतर बंद} other {# दिन बाकी}}",
   "answer": {
-    "open": "{district} में <num>{n}</num> {n, plural, one {टेंडर} other {टेंडर}} बोली के लिए {n, plural, one {खुला है} other {खुले हैं}}। सबसे पहले {date} को एक बंद होगा।",
-    "value": "{n, plural, one {जिस एक का मूल्य दिया है, वह {value} का है।} other {जिन {n} का मूल्य दिया है, उनका जोड़ {value} है।}}",
+    "open": "{district} में <num>{n}</num> {n, plural, =1 {टेंडर} other {टेंडर}} बोली के लिए {n, plural, =1 {खुला है} other {खुले हैं}}। सबसे पहले {date} को एक बंद होगा।",
+    "value": "{n, plural, =1 {जिस एक का मूल्य दिया है, वह {value} का है।} other {जिन {n} का मूल्य दिया है, उनका जोड़ {value} है।}}",
     "none": "हमारी सूची में {district} का कोई टेंडर अभी बोली के लिए खुला नहीं है।"
   },
   "portals": {
