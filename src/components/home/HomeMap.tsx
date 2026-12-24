@@ -49,7 +49,7 @@ function DistrictCard({ pin, locale, stat, district }: { pin: MapPin; locale: st
       ),
     });
   }
-  if (stat?.building !== null && stat?.building !== undefined) {
+  if (stat?.building) {
     rows.push({ label: t("map.building"), value: t("map.projects", { n: stat.building }) });
   }
   if (stat?.newest) {

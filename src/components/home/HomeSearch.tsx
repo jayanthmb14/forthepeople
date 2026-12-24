@@ -51,6 +51,8 @@ export default function HomeSearch() {
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        // The browser would also clear the box, which opens the list again.
+        e.preventDefault();
         setOpen(false);
         input.current?.focus();
       }
