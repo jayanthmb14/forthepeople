@@ -11,7 +11,10 @@ import path from "node:path";
 
 const HERE = "src/app/[locale]";
 
-/** Paths under `dir` that need no parameter, e.g. "crops", "tenders/apply-guide". */
+/**
+ * Paths under `dir` that need no parameter, e.g. "crops", "tenders/apply-guide".
+ * @returns {string[]}
+ */
 function fixed(dir, prefix = "") {
   return readdirSync(dir, { withFileTypes: true })
     .filter((e) => e.isDirectory() && !e.name.startsWith("[") && !/^admin/.test(e.name))
