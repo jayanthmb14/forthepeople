@@ -131,19 +131,6 @@ export function TapHint({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Emoji in a tinted square, the lead picture of a card or sheet row. */
-export function EmojiTile({ emoji, size = 44 }: { emoji: string; size?: number }) {
-  return (
-    <span
-      className="ftp-icon-chip ftp-emoji"
-      aria-hidden
-      style={{ width: size, height: size, fontSize: Math.round(size * 0.52), borderRadius: Math.round(size * 0.3) }}
-    >
-      {emoji}
-    </span>
-  );
-}
-
 /** Small pill: `tone="hue"` (tinted in the page hue) or `"quiet"` (grey). */
 export function Chip({ children, tone = "hue", title }: { children: React.ReactNode; tone?: "hue" | "quiet" | "strong"; title?: string }) {
   const palette =

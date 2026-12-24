@@ -39,11 +39,6 @@ export interface Taluk {
   villages?: Village[];
 }
 
-export interface DistrictBadge {
-  emoji: string;
-  label: string;
-}
-
 export interface District {
   slug: string;
   name: string;
@@ -63,7 +58,6 @@ export interface District {
   villageCount?: number;
   literacy?: number;
   sexRatio?: number;
-  badges?: DistrictBadge[];
   taluks: Taluk[];
 }
 
@@ -86,11 +80,6 @@ const MANDYA_DISTRICT: District = {
   tagline: "Sugar Capital of Karnataka",
   taglineLocal: "ಕರ್ನಾಟಕದ ಸಕ್ಕರೆ ನಗರ",
   active: true,
-  badges: [
-    { emoji: "🏭", label: "Sugar Capital of Karnataka" },
-    { emoji: "🌊", label: "Home of KRS Dam" },
-    { emoji: "🌾", label: "Kaveri Basin Heartland" },
-  ],
   // Census 2011 (Primary Census Abstract via census2011.co.in; same as the
   // checked PopulationHistory row), checked 28 Sep 2026 — Sept 2026 audit.
   population: 1805769,
@@ -216,12 +205,6 @@ const BENGALURU_URBAN_DISTRICT: District = {
   tagline: "Silicon Valley of India",
   taglineLocal: "ಭಾರತದ ಸಿಲಿಕಾನ್ ಕಣಿವೆ",
   active: true,
-  badges: [
-    { emoji: "💻", label: "Startup Capital of India" },
-    { emoji: "🌳", label: "Garden City" },
-    { emoji: "🔬", label: "ISRO & HAL Headquarters" },
-    { emoji: "🚀", label: "India's Silicon Valley" },
-  ],
   // Census 2011 (Primary Census Abstract via census2011.co.in; same as the
   // checked PopulationHistory row), checked 28 Sep 2026 — Sept 2026 audit.
   population: 9621551,
@@ -315,12 +298,6 @@ const MYSURU_DISTRICT: District = {
   // Swachh Survekshan in 2015 and 2016 only; Indore has ranked first every
   // year since 2017, and in Swachh Survekshan 2024-25 Mysuru is in the
   // 3–10 lakh Super Swachh League after Noida and Chandigarh (PIB, July 2025).
-  badges: [
-    { emoji: "🏛️", label: "City of Palaces" },
-    { emoji: "🎪", label: "Dasara Heritage" },
-    { emoji: "🐘", label: "Wildlife Capital" },
-    { emoji: "🧼", label: "Mysore Sandal Soap" },
-  ],
   // Census 2011 (Primary Census Abstract via census2011.co.in; same as the
   // checked PopulationHistory row), checked 28 Sep 2026 — Sept 2026 audit.
   population: 3001127,
@@ -499,11 +476,6 @@ const NEW_DELHI_DISTRICT: District = {
   tagline: "Capital of India",
   taglineLocal: "भारत की राजधानी",
   active: true,
-  badges: [
-    { emoji: "🇮🇳", label: "National Capital" },
-    { emoji: "🏛️", label: "UNESCO World Heritage" },
-    { emoji: "🏗️", label: "Lutyens Architecture" },
-  ],
   // Census 2011 (Primary Census Abstract via census2011.co.in; same as the
   // checked PopulationHistory row), checked 28 Sep 2026 — Sept 2026 audit.
   population: 142004,
@@ -573,12 +545,6 @@ const MUMBAI_DISTRICT: District = {
   tagline: "Financial Capital of India",
   taglineLocal: "भारत की वित्तीय राजधानी",
   active: true,
-  badges: [
-    { emoji: "💰", label: "Financial Capital of India" },
-    { emoji: "🎬", label: "Bollywood" },
-    { emoji: "🌊", label: "Gateway of India" },
-    { emoji: "🚂", label: "World's Busiest Suburban Rail" },
-  ],
   // Census 2011 (Primary Census Abstract via census2011.co.in; same as the
   // checked PopulationHistory row), checked 28 Sep 2026 — Sept 2026 audit.
   // Mumbai = Mumbai City + Mumbai Suburban; no checked combined literacy
@@ -681,12 +647,6 @@ const CHENNAI_DISTRICT: District = {
   tagline: "Gateway to South India",
   taglineLocal: "தென்னிந்தியாவின் நுழைவாயில்",
   active: true,
-  badges: [
-    { emoji: "🚗", label: "Detroit of India" },
-    { emoji: "🏖️", label: "Marina Beach" },
-    { emoji: "🏥", label: "India's Health Capital" },
-    { emoji: "🎵", label: "Carnatic Music Heritage" },
-  ],
   // Census 2011 (Primary Census Abstract via census2011.co.in; same as the
   // checked PopulationHistory row), checked 28 Sep 2026 — Sept 2026 audit.
   population: 4646732,
@@ -776,11 +736,6 @@ const KOLKATA_DISTRICT: District = {
   tagline: "Cultural Capital of India",
   taglineLocal: "ভারতের সংস্কৃতি রাজধানী",
   active: true,
-  badges: [
-    { emoji: "🎭", label: "Cultural Capital of India" },
-    { emoji: "🏆", label: "Nobel Laureate City" },
-    { emoji: "🎊", label: "Durga Puja UNESCO Heritage" },
-  ],
   // Census 2011 (Primary Census Abstract via census2011.co.in; same as the
   // checked PopulationHistory row), checked 28 Sep 2026 — Sept 2026 audit.
   population: 4496694,
@@ -870,12 +825,6 @@ const LUCKNOW_DISTRICT: District = {
   tagline: "City of Nawabs",
   taglineLocal: "नवाबों का शहर",
   active: true,
-  badges: [
-    { emoji: "🏛️", label: "City of Nawabs" },
-    { emoji: "🧵", label: "Chikankari Heritage" },
-    { emoji: "🍢", label: "Kebab Capital" },
-    { emoji: "🏛️", label: "State Capital of UP" },
-  ],
   // Census 2011 (Primary Census Abstract via census2011.co.in; same as the
   // checked PopulationHistory row), checked 28 Sep 2026 — Sept 2026 audit.
   population: 4589838,
@@ -960,13 +909,6 @@ const HYDERABAD_DISTRICT: District = {
   tagline: "City of Pearls",
   taglineLocal: "ముత్యాల నగరం",
   active: true,
-  badges: [
-    { emoji: "💎", label: "City of Pearls" },
-    { emoji: "🧬", label: "Genome Valley" },
-    { emoji: "🏰", label: "Nizam Heritage" },
-    { emoji: "💻", label: "India's GCC Hub" },
-    { emoji: "🍗", label: "Biryani Capital" },
-  ],
   // Census 2011 (Primary Census Abstract via census2011.co.in; same as the
   // checked PopulationHistory row), checked 28 Sep 2026 — Sept 2026 audit.
   population: 3943323,
@@ -1203,12 +1145,6 @@ export const INDIA_STATES: State[] = [
         slug: "pune", name: "Pune", nameLocal: "पुणे", names: { kn: "ಪುಣೆ" },
         tagline: "Oxford of the East",
         active: true,
-        badges: [
-          { emoji: "🎓", label: "Education Hub of India" },
-          { emoji: "🏍️", label: "Detroit of India" },
-          { emoji: "💻", label: "IT Corridor — Hinjawadi" },
-          { emoji: "🎭", label: "Cultural Capital of Maharashtra" },
-        ],
         population: 9426959,
         area: 15643,
         talukCount: 16,

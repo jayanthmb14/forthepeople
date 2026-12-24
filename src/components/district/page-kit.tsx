@@ -13,7 +13,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Clock, Download, GitCompare, type LucideIcon } from "lucide-react";
+import { Clock, Download, GitCompare } from "lucide-react";
 import { Toolbar, ToolbarButton } from "@/components/district/ui";
 import ShareButton from "@/components/district/ShareButton";
 import { CalmNote } from "@/components/district/calm-parts";
@@ -35,15 +35,6 @@ export function isOlderThan(at: string | Date | null | undefined, maxAgeHours: n
   const t = new Date(at).getTime();
   if (!Number.isFinite(t)) return false;
   return now - t > maxAgeHours * 3_600_000;
-}
-
-/** A grey line icon that marks a card (the size is that of its box). */
-export function IconChip({ icon: Icon, size = 40 }: { icon: LucideIcon; size?: number }) {
-  return (
-    <span className="ftp-icon-chip" aria-hidden>
-      <Icon size={Math.round(size / 2)} strokeWidth={1.75} />
-    </span>
-  );
 }
 
 /**

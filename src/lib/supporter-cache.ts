@@ -19,8 +19,6 @@ export const CONTRIBUTOR_KEYS = {
   topTier: "ftp:contributors:top-tier:v5",
   /** Counts only, no names. */
   districtRankings: "ftp:contributors:district-rankings",
-  /** Counts only, no names. */
-  growthTrend: "ftp:contributors:growth-trend",
   statePage: (stateSlug: string) => `ftp:contributors:state-page:${stateSlug}:v5`,
   district: (districtSlug: string, stateSlug: string) => `ftp:contributors:district:${districtSlug}:${stateSlug}:v5`,
 } as const;
@@ -32,7 +30,6 @@ export const CONTRIBUTOR_CACHE_KEYS: readonly string[] = [
   CONTRIBUTOR_KEYS.leaderboard,
   CONTRIBUTOR_KEYS.topTier,
   CONTRIBUTOR_KEYS.districtRankings,
-  CONTRIBUTOR_KEYS.growthTrend,
 ];
 
 /** Patterns for the per-state and per-district lists (Redis SCAN MATCH). */

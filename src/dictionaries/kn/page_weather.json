@@ -152,7 +152,6 @@
     "NNW": "ಉತ್ತರ-ವಾಯುವ್ಯ"
   },
   "tile": {
-    "aria": "{district} ಹವಾಮಾನ: ಪೂರ್ಣ ಮುನ್ಸೂಚನೆ ತೆರೆಯಿರಿ",
     "reading": "ಕೊನೆಯ ಅಳತೆ {time} IST: {temp}, {sky}",
     "old": "ನಮ್ಮ ಕೊನೆಯ ಹವಾಮಾನ ಅಳತೆ {when} IST ರದ್ದು.",
     "source": "ಮುನ್ಸೂಚನೆ: {source}, {time} IST"

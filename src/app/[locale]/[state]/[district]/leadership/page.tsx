@@ -44,7 +44,6 @@ import { useClientNow } from "@/hooks/useClientNow";
 import { daysUntil, findActiveElection, findNextElection, type ElectionEvent } from "@/components/district/ElectionSection";
 import { useDistrictName, useFormat, useModuleText, usePlaceText } from "@/i18n/client";
 import { leaderSourceSummary } from "@/lib/government-checks";
-import knDict from "@/dictionaries/kn.json";
 import { apiQuery } from "@/lib/api-client";
 import { electionEventsUrl } from "@/lib/page-queries";
 
@@ -156,7 +155,6 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
     (best, l) => (l.lastVerifiedAt && (!best || l.lastVerifiedAt > best) ? l.lastVerifiedAt : best),
     null,
   );
-  const titleLocal = state === "karnataka" ? knDict.modules.leadership : undefined;
   // The MP and MLAs, wherever they are listed (a chief minister's row is with the state).
   const elected = people.filter((l) => l.tier === 4 || l.also?.tier === 4);
   const keyPeople = pickKeyPeople(people, district);
@@ -198,7 +196,6 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
     <ModulePage>
       <PageHeader
         title={mt.label("leadership")}
-        titleLocal={titleLocal}
         description={answer}
         freshness={asOf ? { asOf } : undefined}
         source={recordsSource(people)}

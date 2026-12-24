@@ -53,7 +53,6 @@ import { ShareDonut, type DonutSlice } from "@/components/money/visuals";
 import { useMoney } from "@/components/money/useMoney";
 import MoneyToolbar, { downloadCsv } from "@/components/money/MoneyToolbar";
 import { CardHead, SheetHighlight, SheetLink, TapCard, safeUrl } from "@/components/money/TapCard";
-import knDict from "@/dictionaries/kn.json";
 import { rowsSource, type RowsSource } from "@/lib/money/budget-shown";
 
 /** 1 crore = 10 million rupees. Amounts in the database are in rupees. */
@@ -169,7 +168,6 @@ function FinancePageInner({ params }: { params: Promise<{ locale: string; state:
   // Local-script title: the module name in the state's language (Kannada only
   // for now). PageHeader hides it when it is already the title.
   const title = mt.label("finance");
-  const titleLocal = state === "karnataka" ? knDict.moduleNames.finance : undefined;
   const fyLabel = latestYear ? t("fy", { year: latestYear }) : undefined;
   const pctSpent = totalAllocated > 0 ? Math.round((totalSpent / totalAllocated) * 100) : 0;
   const hasBudget = entries.length > 0 || allocations.length > 0;
@@ -191,7 +189,6 @@ function FinancePageInner({ params }: { params: Promise<{ locale: string; state:
       <PageHeader
         icon={PiggyBank}
         title={title}
-        titleLocal={titleLocal}
         description={t("description")}
         freshness={asOf ? { asOf } : undefined}
         source={pageSource}

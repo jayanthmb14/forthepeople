@@ -19,9 +19,8 @@
 import React from "react";
 import type { LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Pill, PrimaryButton, SourcesFooter, ToolbarButton, type SourceEntry } from "@/components/district/ui";
+import { Pill, PrimaryButton, ToolbarButton } from "@/components/district/ui";
 import { CardButton, SearchBox, ThenNowBars } from "@/components/district/calm-parts";
-import { PageActions } from "@/components/district/page-kit";
 
 export { ShowAllButton } from "@/components/district/ui";
 
@@ -134,72 +133,4 @@ export const ListSearch = SearchBox;
 export function ThenNowPicture({ emoji: _emoji, ...props }: React.ComponentProps<typeof ThenNowBars> & { emoji?: string }) {
   void _emoji;
   return <ThenNowBars {...props} />;
-}
-
-/** Registry cadence text (state-config.ts) → message key under "freq". */
-const FREQ_KEY: Record<string, string> = {
-  "Every 30 minutes": "every30min",
-  "Every hour": "hourly",
-  "Every 4 hours": "every4h",
-  "Every 6 hours": "every6h",
-  Daily: "daily",
-  "Daily (market days)": "dailyMarket",
-  Weekly: "weekly",
-  Monthly: "monthly",
-  Quarterly: "quarterly",
-  Seasonal: "seasonal",
-  Annual: "annual",
-  Periodic: "periodic",
-  "Post-election": "postElection",
-  "On-change": "onChange",
-  "As announced": "asAnnounced",
-  "When the source publishes": "whenPublished",
-  "Updated with each release": "withRelease",
-  Static: "static",
-};
-
-/**
- * Translates a registry cadence ("Monthly", "When the source publishes")
- * into the page language. Census-style mixed cadences get one plain
- * sentence; anything unknown is shown as written.
- */
-export function useCadence() {
-  const t = useTranslations("page_accountability");
-  return (freq: string | null | undefined): string => {
-    if (!freq) return "";
-    const key = FREQ_KEY[freq];
-    if (key) return t(`freq.${key}`);
-    if (/census|decadal/i.test(freq)) return t("freq.censusMix");
-    return freq;
-  };
-}
-
-/**
- * The last row of a page: links the page knows beyond the topic's own
- * sources (those are in "How we know this"), then Share and Compare.
- */
-export function AccountabilityFooter({
-  moduleSlug,
-  locale,
-  district,
-  extraSources = [],
-  showCompare = true,
-  children,
-}: {
-  moduleSlug: string;
-  locale: string;
-  state?: string;
-  district: string;
-  extraSources?: SourceEntry[];
-  sourceUrls?: Record<string, string>;
-  showCompare?: boolean;
-  children?: React.ReactNode;
-}) {
-  return (
-    <>
-      <SourcesFooter sources={extraSources} />
-      {children}
-      <PageActions locale={locale} district={district} moduleSlug={moduleSlug} compare={showCompare} />
-    </>
-  );
 }

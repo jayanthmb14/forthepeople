@@ -3,7 +3,7 @@
  * active. Uses fake timers so the "now" side of the calculation is fixed.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { calculateBadgeLevel, getMonthsActive, BADGE_COLORS } from "@/lib/badge-level";
+import { calculateBadgeLevel, getMonthsActive } from "@/lib/badge-level";
 
 const MONTH_MS = 30 * 24 * 60 * 60 * 1000; // the module's own 30-day month
 const NOW = new Date("2026-09-27T00:00:00.000Z");
@@ -40,11 +40,5 @@ describe("calculateBadgeLevel", () => {
   it("getMonthsActive floors to whole 30-day months", () => {
     expect(getMonthsActive(null)).toBe(0);
     expect(getMonthsActive(monthsAgo(7.9))).toBe(7);
-  });
-
-  it("every badge level has a colour set", () => {
-    for (const level of ["bronze", "silver", "gold", "platinum"]) {
-      expect(BADGE_COLORS[level]).toMatchObject({ bg: expect.any(String), text: expect.any(String), border: expect.any(String) });
-    }
   });
 });

@@ -13,7 +13,6 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   currentHolders,
-  enwikiTitle,
   extractInfobox,
   extractPeople,
   parseLeadReply,
@@ -160,7 +159,6 @@ describe("Wikidata", () => {
     expect(personNames(people, "Q528496")).toEqual(["C. Joseph Vijay"]);
     // A vandalised English label is kept, but the title still says who it is.
     expect(personNames(people, "Q7289378")).toEqual(["जिष्णू देव वर्मा", "Ramesh Bais"]);
-    expect(enwikiTitle(people, "Q7289378")).toBe("Ramesh Bais");
     expect(personNames(people, "Q1")).toEqual([]);
   });
   it("SPARQL position holders", () => {

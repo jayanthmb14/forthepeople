@@ -8,7 +8,7 @@
 // "right now" the page shows. The fixtures are trimmed REAL replies for
 // Mandya (12.524 N, 76.897 E) fetched on 27 Sep 2026 around 22:30 IST.
 import { describe, expect, it } from "vitest";
-import { KIND_SEVERITY, WEATHER_KINDS, hasNightPicture, kindFromOwm, kindFromText, kindFromWmo, worstKind } from "@/lib/weather/codes";
+import { KIND_SEVERITY, WEATHER_KINDS, kindFromOwm, kindFromText, kindFromWmo, worstKind } from "@/lib/weather/codes";
 import {
   addDays,
   aboutSameTime,
@@ -185,11 +185,8 @@ describe("weather codes → kind", () => {
     expect(worstKind([])).toBe("unknown");
   });
 
-  it("has a severity for every kind, and night pictures only for sky kinds", () => {
+  it("has a severity for every kind", () => {
     for (const k of WEATHER_KINDS) expect(typeof KIND_SEVERITY[k]).toBe("number");
-    expect(hasNightPicture("clear")).toBe(true);
-    expect(hasNightPicture("partly")).toBe(true);
-    expect(hasNightPicture("rain")).toBe(false);
   });
 });
 

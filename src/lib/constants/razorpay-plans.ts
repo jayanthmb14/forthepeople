@@ -9,15 +9,6 @@ import { TOTAL_INDIA_DISTRICTS } from "@/lib/constants";
 // The canonical district total, shown in the All-India Patron copy.
 const ALL_INDIA_DISTRICTS = TOTAL_INDIA_DISTRICTS.toLocaleString("en-IN");
 
-// Note: dynamic plan creation is now used — these static plan IDs are no
-// longer required (kept only for legacy compatibility). See create-subscription route.
-export const RAZORPAY_PLANS = {
-  district: process.env.RAZORPAY_PLAN_DISTRICT ?? "",
-  state: process.env.RAZORPAY_PLAN_STATE ?? "",
-  patron: process.env.RAZORPAY_PLAN_PATRON ?? "",
-  founder: process.env.RAZORPAY_PLAN_FOUNDER ?? "",
-} as const;
-
 export interface TierConfigItem {
   name: string;
   amount: number;       // default amount (shown initially)

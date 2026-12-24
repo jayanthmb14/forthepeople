@@ -8,9 +8,7 @@
     "founder": "Founding Builder",
     "patron": "India Patron",
     "state": "{place} Champion",
-    "stateAny": "State Champion",
     "district": "{place} Champion",
-    "districtAny": "District Champion",
     "chai": "Chai Supporter",
     "supporter": "Supporter"
   },

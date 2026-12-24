@@ -6,7 +6,7 @@
 // Dam readings on the water page (src/components/land-water/dam-data.ts),
 // Sept 2026 audit: one name per dam, and no decimal the portal never gave.
 import { describe, expect, it } from "vitest";
-import { damKey, fillPct, sameDam, shownDamName } from "@/components/land-water/dam-data";
+import { fillPct, sameDam, shownDamName } from "@/components/land-water/dam-data";
 
 describe("dam names", () => {
   it("shows KRS under one canonical name in every district", () => {
@@ -14,7 +14,6 @@ describe("dam names", () => {
     const mandya = shownDamName({ damName: "Krishna Raja Sagara (KRS)", damNameLocal: "ಕೃಷ್ಣರಾಜಸಾಗರ" });
     expect(mysuru).toEqual(mandya);
     expect(mandya).toEqual({ damName: "Krishna Raja Sagara (KRS)", damNameLocal: "ಕೃಷ್ಣರಾಜ ಸಾಗರ" });
-    expect(damKey("KRS (Krishna Raja Sagara)")).toBe("Krishna Raja Sagara (KRS)");
   });
 
   it("matches the dam registry's spelling for the river lookup, and leaves unknown dams alone", () => {

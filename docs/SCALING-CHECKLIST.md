@@ -30,7 +30,6 @@ viral spike:
 | `/api/district-request` (votes) | 120 / min |
 | `/api/suggestions` | 3 / hour |
 | `/api/feedback` | 10 / hour |
-| `/api/tenders/alerts/subscribe` | 5 / hour |
 | admin login (`actions.ts`) | 5 / 15 min |
 
 - The old in-memory `Map` limiters (suggestions, admin login) were a no-op on

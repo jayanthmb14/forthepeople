@@ -19,7 +19,6 @@ import {
   mockLeaderboard,
   mockDistrictRankings,
   mockAll,
-  mockGrowthTrend,
 } from "@/lib/mock-contributors";
 
 const CACHE_TTL = 120; // 2 minutes
@@ -110,9 +109,6 @@ export async function GET(req: NextRequest) {
         const full = mockStatePage(stateSlug);
         return NextResponse.json({ contributors: full.slice(offset, offset + limit), total: full.length });
       }
-      if (type === "growth-trend") {
-        return NextResponse.json({ points: mockGrowthTrend() });
-      }
       if (districtSlug || stateSlug) {
         const { limit, offset } = parsePaging(url, 120);
         const full = mockDistrict(districtSlug, stateSlug);
@@ -177,33 +173,6 @@ export async function GET(req: NextRequest) {
         contributors: sortedAll.slice(offset, offset + limit),
         total: sortedAll.length,
       });
-    }
-
-    // ── Growth trend — monthly new supporters + cumulative ──
-    if (type === "growth-trend") {
-      const cacheKey = CONTRIBUTOR_KEYS.growthTrend;
-      const cached = await cacheGet<Array<{ month: string; newCount: number; cumulative: number }>>(cacheKey);
-      if (cached) return NextResponse.json({ points: cached });
-
-      const LAUNCH = new Date("2026-04-01T00:00:00Z");
-      const rows = await prisma.supporter.findMany({
-        where: { status: "success", createdAt: { gte: LAUNCH } },
-        select: { createdAt: true },
-      });
-      const monthly: Record<string, number> = {};
-      for (const r of rows) {
-        const d = r.createdAt;
-        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-        monthly[key] = (monthly[key] ?? 0) + 1;
-      }
-      const sorted = Object.keys(monthly).sort();
-      let cum = 0;
-      const points = sorted.map((month) => {
-        cum += monthly[month];
-        return { month, newCount: monthly[month], cumulative: cum };
-      });
-      await cacheSet(cacheKey, points, CACHE_TTL);
-      return NextResponse.json({ points });
     }
 
     // ── Top-tier (national visibility) — homepage + every district page ──

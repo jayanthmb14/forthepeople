@@ -20,11 +20,6 @@
 import type { DamReading } from "@/hooks/useRealtimeData";
 import { canonicalDam } from "@/scraper/lib/dams";
 
-/** The key readings of one dam are grouped by: its canonical name, else the stored name. */
-export function damKey(name: string): string {
-  return canonicalDam(name)?.name ?? name;
-}
-
 /** The name (and Kannada name) to show for a reading: the canonical dam's, else the stored ones. */
 export function shownDamName(d: Pick<DamReading, "damName" | "damNameLocal">): { damName: string; damNameLocal: string | null } {
   const c = canonicalDam(d.damName);

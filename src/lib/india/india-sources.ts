@@ -418,12 +418,3 @@ export const INDIA_SOURCES: Record<string, IndiaSource> = {
 };
 
 export type IndiaSourceKey = keyof typeof INDIA_SOURCES;
-
-export function getSource(key: string): IndiaSource | undefined {
-  return INDIA_SOURCES[key as IndiaSourceKey];
-}
-
-/** Sorted alphabetically by name — for the Data Sources Index section. */
-export function getAllSources(): IndiaSource[] {
-  return Object.values(INDIA_SOURCES).sort((a, b) => a.name.localeCompare(b.name));
-}

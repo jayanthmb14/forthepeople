@@ -170,7 +170,7 @@ function siteData() {
     "/api/data/prices", "/api/features", "/api/payment/contributors", "/api/site-announcement",
     "/api/tenders/how-it-works", "/api/district-request?all=1", "/api/data/contributors?limit=500",
     "/api/data/contributors?type=district-rankings", "/api/data/contributors?type=leaderboard&limit=100",
-    "/api/data/contributors?type=top-tier&limit=100", "/api/data/contributors?type=growth-trend",
+    "/api/data/contributors?type=top-tier&limit=100",
   ]) data(url);
 }
 

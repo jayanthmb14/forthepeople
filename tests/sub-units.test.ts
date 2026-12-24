@@ -62,9 +62,3 @@ describe("sub-district counts and lists", () => {
     expect(SUB_UNIT_CHECKS["karnataka/mandya"]).toBeUndefined();
   });
 });
-
-describe("badges", () => {
-  it("Mysuru no longer claims to be India's cleanest city", () => {
-    expect(getDistrict("karnataka", "mysuru")!.badges?.map((b) => b.label)).not.toContain("India's Cleanest City");
-  });
-});
