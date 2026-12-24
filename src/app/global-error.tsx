@@ -1,53 +1,26 @@
+/**
+ * ForThePeople.in — Your District. Your Data. Your Right.
+ * © 2026 Jayanth M B. MIT License.
+ */
+
+// The last resort: the root layout failed, so this draws the whole document.
 "use client";
-import * as Sentry from "@sentry/nextjs";
+
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import ErrorScreen from "@/components/common/ErrorScreen";
+import { ERROR_TEXT, errorLang } from "@/i18n/error-text";
+import { reportError } from "@/lib/report-error";
 
-export default function GlobalError({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
-  useEffect(() => {
-    Sentry.captureException(error);
-  }, [error]);
-
+export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  const lang = errorLang(usePathname() ?? "");
+  const t = ERROR_TEXT[lang];
+  useEffect(() => reportError(error), [error]);
   return (
-    <html lang="en">
-      <body style={{
-        fontFamily: "'Plus Jakarta Sans', sans-serif",
-        background: "#FAFAF8",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        minHeight: "100vh",
-        margin: 0,
-      }}>
-        <div style={{ textAlign: "center", maxWidth: 400, padding: 40 }}>
-          <div style={{ fontSize: 48, marginBottom: 16 }}>⚠️</div>
-          <h2 style={{ fontSize: 20, fontWeight: 700, color: "#1A1A1A", marginBottom: 8 }}>
-            Something went wrong
-          </h2>
-          <p style={{ fontSize: 14, color: "#6B6B6B", marginBottom: 24 }}>
-            We&apos;ve been notified and are looking into it.
-          </p>
-          <button
-            onClick={reset}
-            style={{
-              padding: "10px 24px",
-              background: "#2563EB",
-              color: "#fff",
-              border: "none",
-              borderRadius: 8,
-              cursor: "pointer",
-              fontSize: 14,
-              fontWeight: 600,
-            }}
-          >
-            Try again
-          </button>
-        </div>
+    <html lang={lang}>
+      <body style={{ margin: 0, fontFamily: "system-ui, sans-serif" }}>
+        <title>{t.errorTitle}</title>
+        <ErrorScreen alert title={t.errorTitle} body={t.errorBody} retry={{ label: t.tryAgain, onClick: reset }} links={[{ href: `/${lang}`, label: t.home }]} />
       </body>
     </html>
   );

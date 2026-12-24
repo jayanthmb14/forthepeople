@@ -206,14 +206,14 @@ const nextConfig: NextConfig = {
 };
 
 export default withSentryConfig(withNextIntl(nextConfig), {
-  // Match the dashboard project Jayanth uses to view events
-  // (forthepeoplein.sentry.io/issues/?project=javascript-nextjs).
-  // If org/project ever change, update both here AND in Vercel env so
-  // source-map upload at build time still finds the right project.
-  org: "forthepeoplein",
-  project: "javascript-nextjs",
+  // Only for uploading source maps at build time, and only when all three are
+  // set (docs/RUNBOOKS/STATIC-SITE.md). Reports go to NEXT_PUBLIC_SENTRY_DSN.
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
   authToken: process.env.SENTRY_AUTH_TOKEN,
-  silent: !process.env.CI,
+  sourcemaps: { disable: !(process.env.SENTRY_AUTH_TOKEN && process.env.SENTRY_ORG && process.env.SENTRY_PROJECT) },
+  telemetry: false,
+  silent: true,
   widenClientFileUpload: true,
   disableLogger: true,
   // Keep Vercel's per-cron monitoring off — we already have admin dashboards

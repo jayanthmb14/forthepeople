@@ -17,6 +17,8 @@
 //     static and dynamic) and collect each string literal that names a
 //     namespace ("page_finance", "common.more", `page_india.${x}`), plus any
 //     identifier exported as a namespace constant (INDIA_NS).
+//   - Leave out what a scoped layout above already sends (root → state →
+//     district → topic); src/i18n/MoreMessages.tsx joins them in the browser.
 // This over-includes (server-only strings count too) and never under-includes
 // a namespace that is named anywhere a scope can reach.
 //
@@ -159,8 +161,14 @@ export function computeScopes() {
 
   /** @type {Record<string, string[]>} */
   const scopes = {};
-  for (const [k, list] of [...entries].sort(([a], [b]) => a.localeCompare(b))) {
-    scopes[k] = [...graphNamespaces(list)].sort();
+  const reads = new Map([...entries].map(([k, list]) => [k, graphNamespaces(list)]));
+  for (const k of [...entries.keys()].sort((a, b) => a.localeCompare(b))) {
+    const sent = new Set();
+    for (let dir = path.dirname(keys.get(k)); dir.startsWith(APP); dir = path.dirname(dir)) {
+      const above = scopedLayoutDir.get(dir);
+      if (above && above !== k) for (const ns of reads.get(above)) sent.add(ns);
+    }
+    scopes[k] = [...reads.get(k)].filter((ns) => !sent.has(ns)).sort();
   }
   return { scopes, unscoped };
 }

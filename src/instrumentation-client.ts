@@ -1,20 +1,8 @@
 /**
- * Sentry browser-side initialization.
- *
- * Loaded automatically by Next.js 16 in the client bundle via the
- * instrumentation-client hook. Replaces the deprecated
- * `sentry.client.config.ts` file.
+ * Runs in the browser before the app starts (Next.js loads it by its name).
+ * Error reports start after the page has loaded, and only when
+ * NEXT_PUBLIC_SENTRY_DSN is set: see src/lib/report-error.ts.
  */
-import * as Sentry from "@sentry/nextjs";
+import { startErrorReports } from "@/lib/report-error";
 
-Sentry.init({
-  dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
-  tracesSampleRate: 0.05,
-  replaysSessionSampleRate: 0, // Session Replay disabled for now
-  replaysOnErrorSampleRate: 0,
-  environment: process.env.NODE_ENV,
-  enabled: process.env.NODE_ENV === "production",
-  debug: false,
-});
-
-export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
+startErrorReports();
