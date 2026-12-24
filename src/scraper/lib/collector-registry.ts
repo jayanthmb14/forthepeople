@@ -17,7 +17,7 @@
 // Nothing at runtime reads it yet (only tests). tests/cron-schedule.test.ts
 // keeps each schedule equal to vercel.json, the schedule that runs.
 // ═══════════════════════════════════════════════════════════
-import { GEPNIC_ORGS } from "./gepnic";
+import { CENTRAL_RULES, GEPNIC_ORGS, INSTITUTION_SOURCES } from "@/lib/constants/tender-portals";
 import { JJM_PUBLIC_URL, JJM_SOURCE } from "./jjm";
 import { NREGA_PUBLIC_URL, NREGA_SOURCE } from "./nrega";
 import { UDISE_PUBLIC_URL, UDISE_SOURCE } from "./udise";
@@ -82,9 +82,9 @@ export const PORTAL_COLLECTORS: CollectorInfo[] = [
     key: "tenders",
     module: "tenders",
     cronPath: "/api/cron/scrape-tenders",
-    schedule: "15 */6 * * *",
+    schedule: "15 */4 * * *",
     storage: "Tender",
-    sourceName: "State e-procurement portals (NIC GePNIC)",
+    sourceName: "State and central e-procurement portals (NIC GePNIC) and institutions' notice pages",
     sourceUrl: "https://mahatenders.gov.in/nicgep/app?page=FrontEndTendersByOrganisation&service=page",
     sourceDate: "listing",
     expectedMaxAgeMinutes: 8 * 60,
@@ -92,7 +92,11 @@ export const PORTAL_COLLECTORS: CollectorInfo[] = [
   },
 ];
 
-/** Districts whose tenders are collected (a hand-checked list of bodies per district). */
+/**
+ * Districts whose tenders are collected: a state portal's district bodies,
+ * central-portal units (CENTRAL_RULES) or an institution page, all
+ * hand-checked lists.
+ */
 export function tenderDistricts(): string[] {
-  return Object.keys(GEPNIC_ORGS);
+  return [...new Set([...Object.keys(GEPNIC_ORGS), ...CENTRAL_RULES.map((r) => r.district), ...INSTITUTION_SOURCES.map((i) => i.district)])];
 }

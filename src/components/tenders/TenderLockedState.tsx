@@ -24,6 +24,7 @@ import { Lock, ArrowRight } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, PageHeader, Section } from "@/components/district/ui";
 import { usePlaceText } from "@/i18n/client";
+import { tenderCoverageFor } from "@/lib/constants/tender-portals";
 
 interface Props {
   locale: string;
@@ -63,14 +64,16 @@ export default function TenderLockedState({
     (d) => d.districtSlug !== districtSlug,
   );
   const stateLabel = place.state(stateSlug, stateName);
+  const noSource = tenderCoverageFor(stateSlug, districtSlug) === "none";
 
   return (
     <div className="ftp-container" style={{ paddingTop: 24, paddingBottom: 48, maxWidth: "var(--ftp-reading-max)" }}>
       {/* Header: the module's own identity, the lock as its icon. */}
       <PageHeader
         icon={Lock}
-        title={t("locked.title", { district: districtName })}
-        description={t("locked.description", { state: stateLabel })}
+        // No source of any kind (nothing we are allowed to read): say that, instead of "coming soon".
+        title={noSource ? t("locked.none.title", { district: districtName }) : t("locked.title", { district: districtName })}
+        description={noSource ? t("locked.none.description", { district: districtName }) : t("locked.description", { state: stateLabel })}
       />
 
       {/* What's covered elsewhere */}

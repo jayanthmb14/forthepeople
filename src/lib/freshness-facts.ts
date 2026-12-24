@@ -24,7 +24,7 @@ import {
   type PeriodKind,
 } from "@/lib/freshness";
 import { courtStatReadDate } from "@/lib/courts/snapshot";
-import { ELECTION_RESULTS_WITHHELD } from "@/lib/data-filters";
+import { electionResultsWithheld } from "@/lib/data-filters";
 
 /** One row of scalar sub-queries. Dates come back as Date, counts as int. */
 export interface FreshnessRow {
@@ -98,6 +98,8 @@ export interface FreshnessExtra {
   nrega: { date: Date; checked: Date } | null;
   /** UDISE+ snapshot: when we read it. */
   udiseAt: Date | null;
+  /** The district, so per-district switches (election results) apply. */
+  districtSlug?: string;
   /**
    * When the NDMA SACHET feed was last read without an error: the cron's
    * run record (Redis) or the collector's ScraperLog row, the newer one
@@ -130,11 +132,12 @@ export function rawFacts(r: FreshnessRow, x: FreshnessExtra): Record<string, Raw
     // not the newest alert row (Sept 2026 audit: "No active warnings right
     // now" under a feed last read 35 days earlier; a quiet spell is not
     // "late"). A good read is either the cron's run record (Redis) or the
-    // collector's ScraperLog "alerts" row — the newer one counts.
+    // collector's ScraperLog "alerts" row. Not the newest alert row: a run that
+    // could not read every message also writes those.
     alerts: {
       rows: r.alerts_rows > 0 ? r.alerts_rows : x.alertsCheckedAt ? 1 : 0,
-      date: newer(x.alertsCheckedAt, r.alerts_date),
-      checked: newer(x.alertsCheckedAt, r.alerts_date),
+      date: x.alertsCheckedAt ?? r.alerts_date,
+      checked: x.alertsCheckedAt ?? r.alerts_date,
     },
     weather: { rows: r.weather_rows, date: r.weather_date, checked: r.weather_date },
     rainfall: { rows: r.rain_rows, date: year(r.rain_year), period: r.rain_year ? String(r.rain_year) : null, periodKind: "year" },
@@ -142,7 +145,7 @@ export function rawFacts(r: FreshnessRow, x: FreshnessExtra): Record<string, Raw
     rti: { rows: r.rti_rows, date: year(r.rti_year), period: r.rti_year ? String(r.rti_year) : null, periodKind: "year" },
     leaders: { rows: r.leaders_rows, date: r.leaders_date, checked: r.leaders_date },
     // Results withheld (ELECTION_RESULTS_WITHHELD): nothing is shown, so nothing is "on time".
-    elections: ELECTION_RESULTS_WITHHELD
+    elections: electionResultsWithheld(x.districtSlug ?? "")
       ? { rows: 0 }
       : {
           rows: r.elections_rows,

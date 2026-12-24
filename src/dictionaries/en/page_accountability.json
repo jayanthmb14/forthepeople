@@ -11,6 +11,7 @@
   "freq": {
     "every30min": "Every 30 minutes",
     "hourly": "Every hour",
+    "every4h": "Every 4 hours",
     "every6h": "Every 6 hours",
     "daily": "Daily",
     "dailyMarket": "Daily, on market days",

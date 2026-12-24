@@ -11,8 +11,9 @@
 //
 //  ModulePage → PageHeader → Explainer (how many people at the
 //  last Census, then literacy and the sex ratio in words) + a line on how
-//  old the Census is → 4 StatTiles (people, literacy, sex ratio, living in
-//  towns) → ONE picture row: 10 books (Lucide) with the readers lit, 10
+//  old the Census is → PopulationNow (Official Census 2011 count beside our
+//  labelled 2026 estimate, how it is made, the next census) → 3 StatTiles
+//  (literacy, sex ratio, living in towns) → ONE picture row: 10 books (Lucide) with the readers lit, 10
 //  men and the matching women, and a card of the other Census numbers →
 //  the disclosure
 //  panel (legal text, English is official) → the charts, 2 per row on
@@ -53,6 +54,7 @@ import {
 import { ChartCard, ChartGradients, Explainer } from "@/components/district/visuals";
 import { IconPictogram, PageActions } from "@/components/district/page-kit";
 import { DetailList } from "@/components/district/DetailSheet";
+import PopulationNow from "@/components/district/PopulationNow";
 import { ShareDonut } from "@/components/community/CommunityVisuals";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
@@ -353,17 +355,22 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
               })}
           </Explainer>
           )}
-          {/* How old the Census is: Census 2011 is the baseline until 2027. */}
-          <p className="ftp-prose" style={{ color: "var(--ftp-text-2)", margin: "-8px 0 16px", fontSize: 13, lineHeight: "20px" }}>
-            <span style={{ color: "var(--ftp-text)", fontWeight: 600 }}>{t("currencyLead")}</span> {t("currencyBody")}
-          </p>
-
-          <StatStrip cols={4}>
-            <StatTile
-              label={headlinePopulation ? t("statPopulationYear", { year: String(headlinePopulation.year) }) : t("statPopulation")}
-              value={headlinePopulation ? int(headlinePopulation.value) : "—"}
-              asOfPeriod={headlinePopulation ? t("censusYear", { year: String(headlinePopulation.year) }) : undefined}
+          {/* Official (Census 2011) and our projected (2026) estimate, then the next census. */}
+          {headlinePopulation && (
+            <PopulationNow
+              districtName={districtName}
+              stateSlug={state}
+              census2001={censusRows.find((r) => r.year === 2001)?.population ?? null}
+              census={{
+                value: headlinePopulation.value,
+                year: headlinePopulation.year,
+                sourceLabel: tOv("censusOfIndia"),
+                sourceHref: "https://censusindia.gov.in",
+              }}
             />
+          )}
+
+          <StatStrip cols={3}>
             <StatTile
               label={t("statLiteracy")}
               value={literacy ? f.number(literacy, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "—"}

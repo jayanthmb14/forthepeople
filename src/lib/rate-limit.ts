@@ -15,6 +15,7 @@ import { createHash } from "crypto";
  */
 export function getClientIp(req: Request): string {
   return (
+    req.headers.get("cf-connecting-ip") ||
     req.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
     req.headers.get("x-real-ip") ||
     "unknown"
@@ -27,6 +28,7 @@ export function getClientIp(req: Request): string {
  */
 export function getClientIpFromHeaders(h: { get(name: string): string | null }): string {
   return (
+    h.get("cf-connecting-ip") ||
     h.get("x-forwarded-for")?.split(",")[0].trim() ||
     h.get("x-real-ip") ||
     "unknown"

@@ -66,7 +66,7 @@
     "DIRECT_NOMINATION": "Awarded via nomination/single-source rather than open tender. Allowed under Rule 194 in specific cases but always flagged for transparency."
   },
   "disclaimer": {
-    "compact": "<s>Data source:</s> tenders published on the state government's procurement portal — aggregated under RTI §4 proactive-disclosure rules and the GODL-India licence.",
+    "compact": "<s>Data source:</s> tenders published on the official procurement portals listed on this page — aggregated under RTI §4 proactive-disclosure rules and the GODL-India licence.",
     "fullLink": "Full disclaimer",
     "heading": "Legal and usage disclaimer for tenders",
     "englishOnly": "The official version of this legal text is in English.",
@@ -129,7 +129,11 @@
   "locked": {
     "title": "Tender tracking for {district} is coming soon",
     "description": "We are gathering procurement data from {state}’s government eProc portals. Until then, the districts below are tracked.",
-    "tracked": "Currently tracked"
+    "tracked": "Currently tracked",
+    "none": {
+      "title": "No tender source for {district} yet",
+      "description": "We have not found a public source of {district}'s tenders that we are allowed to read automatically, so we show none instead of guessing. The districts below are tracked."
+    }
   },
   "wizard": {
     "title": "Can I apply? (checked in your browser)",
@@ -186,7 +190,7 @@
   "header": {
     "title": "Government Tenders",
     "titleIn": "Government Tenders in {district}",
-    "description": "Open tenders from the state government's procurement portal. Factual red-flag indicators and an apply guide.",
+    "description": "Open government tenders from the official portals listed below. Factual red-flag indicators and an apply guide.",
     "newest": "Newest tender published"
   },
   "tiles": {
@@ -394,5 +398,18 @@
     "awardedOn": "Awarded on",
     "openPage": "Open full tender page",
     "checkPortal": "Before you bid, read the full notice on the source portal. ForThePeople.in only shows what the portal published."
+  },
+  "sources": {
+    "title": "Where these tenders come from",
+    "full": "Tenders of {district}'s city and state bodies from the state portal, plus central-government bodies located in {district}. Each tender names its source portal.",
+    "central": "Only central-government bodies and institutions located in {district} are covered. City, district and state-department tenders in {state} are published on a portal we cannot read yet, so they are not here. Nothing is estimated or filled in.",
+    "via": "Source portal: {portal}",
+    "open": "Open the portal",
+    "kind": {
+      "state": "State portal",
+      "central": "Central portal",
+      "institution": "Institution's own page"
+    },
+    "emptyCentral": "No open tenders from these sources right now. City, district and state-department tenders in {state} are not included."
   }
 }

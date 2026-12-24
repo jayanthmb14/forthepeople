@@ -114,8 +114,12 @@ export function openWeatherCurrentUrl(where: { lat: number; lng: number } | { ci
   return `${base}?${place}&units=metric&appid=${encodeURIComponent(key)}`;
 }
 
-/** The Open-Meteo request for one point (see the file header for units). */
-export function openMeteoUrl(lat: number, lng: number): string {
+/**
+ * The Open-Meteo request for one point (see the file header for units). With
+ * lists it asks for several points in one request; the reply is then an array
+ * in the same order (a single object for a list of one).
+ */
+export function openMeteoUrl(lat: number | number[], lng: number | number[]): string {
   const current = [
     "temperature_2m",
     "relative_humidity_2m",

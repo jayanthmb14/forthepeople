@@ -21,15 +21,22 @@
 //   GET FrontEndViewTender → the tender's own page: tender type and
 //       category, value, EMD and fee in ₹, location, pincode, dates.
 //
-// The portals' search pages (by location, keyword) need a captcha; we do
-// not use them. The CPPP all-India "latest active tenders" list has no
-// location at all, and Karnataka's KPPP and Telangana run other software,
-// so they are not covered here.
+// The portals' search pages (by location, keyword, classification, "latest
+// active tenders") need a captcha; we do not use them. The CPPP all-India
+// "latest active tenders" list (eprocure.gov.in/cppp) has no location and is
+// 10 rows a page, and Karnataka's KPPP and Telangana run other software, so
+// they are not covered here.
 //
 // Which organisations count for a district is a short, hand-checked list
 // (GEPNIC_ORGS in src/lib/constants/tender-portals.ts): the bodies whose
 // whole area is that district. Regional bodies that also cover other
 // districts are left out rather than guessed.
+//
+// Oct 2026: the same four pages also work on the central-government GePNIC
+// portals (etenders.gov.in, eprocure.gov.in, defproc.gov.in, eprocurebel.co.in)
+// and on etender.up.nic.in. There one organisation (CSIR, MES, MoRTH) spans
+// the country, so CENTRAL_RULES names the units that sit in a district and a
+// tender's own PIN code must agree (src/scraper/lib/gepnic-central.ts).
 //
 // A tender is written only from its own page, and only when that page
 // agrees with the listing (same tender id, same closing date, same
@@ -37,14 +44,24 @@
 // ═══════════════════════════════════════════════════════════
 import * as cheerio from "cheerio";
 import { normName } from "./source-districts";
-import { GEPNIC_PORTALS, type GepnicPortal } from "@/lib/constants/tender-portals";
+import { CENTRAL_PORTALS, GEPNIC_PORTALS, type GepnicPortal } from "@/lib/constants/tender-portals";
 
 // The portal list and the followed bodies are plain data shared with the
 // source panels and the tender switch (src/lib/constants/tender-portals.ts).
-export { GEPNIC_ORGS, GEPNIC_PORTALS, type FollowedOrg, type GepnicPortal } from "@/lib/constants/tender-portals";
+export {
+  CENTRAL_PORTALS,
+  CENTRAL_RULES,
+  GEPNIC_ORGS,
+  GEPNIC_PORTALS,
+  type CentralRule,
+  type FollowedOrg,
+  type GepnicPortal,
+} from "@/lib/constants/tender-portals";
 
-/** Every GePNIC portal host (Tender.sourcePortal) we collect from. */
-export const GEPNIC_HOSTS: string[] = [...new Set(Object.values(GEPNIC_PORTALS).map((p) => p.host))];
+/** Every GePNIC portal host (Tender.sourcePortal) we collect from: the state portals and the central ones. */
+export const GEPNIC_HOSTS: string[] = [
+  ...new Set([...Object.values(GEPNIC_PORTALS), ...Object.values(CENTRAL_PORTALS)].map((p) => p.host)),
+];
 
 export const orgListUrl = (p: GepnicPortal) => `${p.app}?page=FrontEndTendersByOrganisation&service=page`;
 

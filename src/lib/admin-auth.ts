@@ -227,6 +227,10 @@ export async function requireAdmin(): Promise<{ ok: boolean }> {
   const xPassword = h.get("x-admin-password");
   if (!xSecret && !xPassword) return { ok: false };
 
+  // The same lock as the sign-in form. This path has no second factor, so
+  // guesses spread over many addresses must run into it too.
+  if (await isAdminLoginLocked()) return { ok: false };
+
   const ip = getClientIpFromHeaders(h);
   const ipHash = hashIp(ip);
 
@@ -247,6 +251,8 @@ export async function requireAdmin(): Promise<{ ok: boolean }> {
     await resetRateLimit(`admin-header-fail:${ipHash}`);
     return { ok: true };
   }
+
+  await recordAdminAuthFailure();
 
   // Structured, secret-free failure log (no header values, no raw IP).
   console.warn(

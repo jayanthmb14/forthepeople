@@ -1,0 +1,137 @@
+# Collects new data and republishes forthepeople.in. Free: public repository.
+# Runbook: docs/RUNBOOKS/STATIC-SITE.md
+#
+# Every 4 hours, because each run reads the whole public data set once and the
+# database's free plan allows 5 GB of reading a month.
+#
+# This repository is public, so:
+#  - it never runs for pull requests, and the secrets belong to the
+#    "production" environment, which only the main branch may use;
+#  - each secret is given only to the step that needs it;
+#  - the jobs print names, outcomes and counts only.
+name: Refresh data and publish
+
+on:
+  schedule:
+    - cron: "17 */4 * * *"
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: "Jobs to run: due, none, or names separated by spaces"
+        default: due
+
+permissions:
+  contents: read
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main' && github.repository_owner == 'jayanthmb14'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: production
+
+    services:
+      # A local copy of the public data: building the pages reads this one.
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ftp
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+
+    env:
+      LOCAL_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ftp
+      STATE_STORE: postgres
+      NEXT_PUBLIC_SITE_URL: https://forthepeople.in
+      NEXT_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+        env:
+          DATABASE_URL: ${{ env.LOCAL_DATABASE_URL }}
+
+      # A failed source must not stop the others from being published. The last
+      # step turns the run red, so the owner still gets GitHub's e-mail.
+      - name: Collect data
+        id: collect
+        if: inputs.jobs != 'none'
+        continue-on-error: true
+        run: node scripts/run-jobs.mjs $JOBS
+        env:
+          JOBS: ${{ inputs.jobs || 'due' }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATA_GOV_API_KEY: ${{ secrets.DATA_GOV_API_KEY }}
+          OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          INDIA_FETCH_URL: https://forthepeople-india-fetch.forthepeople1547.workers.dev
+          INDIA_FETCH_SECRET: ${{ secrets.INDIA_FETCH_SECRET }}
+
+      # On its own, so that only this step ever holds the payment key.
+      - name: Match donations with Razorpay
+        id: donations
+        if: inputs.jobs != 'none'
+        continue-on-error: true
+        run: node scripts/run-jobs.mjs reconcile-payments
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          RAZORPAY_KEY_ID: ${{ secrets.RAZORPAY_KEY_ID }}
+          RAZORPAY_KEY_SECRET: ${{ secrets.RAZORPAY_KEY_SECRET }}
+
+      - name: Copy the public data
+        run: |
+          npx prisma db push
+          node scripts/static-site/copy-db.mjs
+        env:
+          DATABASE_URL: ${{ env.LOCAL_DATABASE_URL }}
+          SOURCE_DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      - name: Build the pages
+        run: |
+          npm run build
+          node scripts/static-site/export.mjs
+        env:
+          DATABASE_URL: ${{ env.LOCAL_DATABASE_URL }}
+          # Only needs to exist: nobody can sign in to this copy.
+          ADMIN_SESSION_SECRET: build-placeholder-not-a-real-secret
+          # Both are public by design: they are in every page.
+          NEXT_PUBLIC_RAZORPAY_KEY_ID: ${{ secrets.RAZORPAY_KEY_ID }}
+          NEXT_PUBLIC_SENTRY_DSN: ${{ secrets.NEXT_PUBLIC_SENTRY_DSN }}
+
+      - name: Publish
+        working-directory: scripts/static-site
+        run: npx -y wrangler@4.177.0 deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Check the live site
+        run: |
+          sleep 20
+          for path in / /en /en/karnataka/bengaluru-urban /hi /kn /_data/build.json; do
+            code=$(curl -sL -o /dev/null -w '%{http_code}' --max-time 30 "https://forthepeople.in$path")
+            echo "$code $path"
+            test "$code" = 200
+          done
+
+      - name: Report failed jobs
+        if: steps.collect.outcome == 'failure' || steps.donations.outcome == 'failure'
+        run: |
+          echo "::error::The site was published, but some data jobs failed. See the Collect data and Match donations steps."
+          exit 1

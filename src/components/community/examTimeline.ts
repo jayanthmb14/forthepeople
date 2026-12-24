@@ -162,6 +162,8 @@ const OFFICIAL_HOSTS = new Set(["ibps.in", "sbi.co.in", "rbi.org.in", "opportuni
 export interface ExamLinks {
   notificationUrl?: string | null;
   applyUrl?: string | null;
+  /** Pages the exam's dates were read from (the exam job records each). */
+  sourceUrls?: unknown;
   lastVerifiedAt?: string | null;
 }
 
@@ -181,10 +183,18 @@ export function isOfficialUrl(raw: string | null | undefined): boolean {
   return !!h && (OFFICIAL_TLD.test(h) || OFFICIAL_HOSTS.has(h));
 }
 
-/** The exam's official link: the notice first, else the apply page. Null when neither is official. */
+/**
+ * The official page the exam's dates can be traced to: the notice, else an
+ * official page recorded as a source. Never the "apply" link on its own: old
+ * seed rows carry the body's home page there (Oct 2026), which proves nothing
+ * about a date. Null when the dates cannot be traced.
+ */
 export function officialLink(e: ExamLinks): string | null {
   if (isOfficialUrl(e.notificationUrl)) return e.notificationUrl as string;
-  if (isOfficialUrl(e.applyUrl)) return e.applyUrl as string;
+  if (Array.isArray(e.sourceUrls)) {
+    const hit = e.sourceUrls.find((u): u is string => typeof u === "string" && isOfficialUrl(u));
+    if (hit) return hit;
+  }
   return null;
 }
 

@@ -10,12 +10,19 @@
 //
 //   • every call has a hard timeout (AbortSignal.timeout);
 //   • one retry, after a short pause, on a network error or a
-//     500 / 502 / 503 / 504 (government portals blip);
+//     500 / 502 / 503 / 504 (government portals blip); a caller that needs
+//     more (NREGA's At_a_glance.aspx answers 502 for minutes at a time) asks
+//     for `retries` and `retryDelayMs` and gets an exponential backoff
+//     (delay, 2 × delay, 4 × delay, …), never past its `deadlineMs`;
 //   • at most one request every `minGapMs` (default 2.5 s) per host,
 //     as CLAUDE.md asks ("one request every 2–3 s per source domain");
+//   • sources that need an Indian address go through the Mumbai relay
+//     when one is configured (india-fetch.ts);
 //   • never throws: the caller gets { ok:false, error } and writes
 //     nothing (CLAUDE.md: never fabricate when a source fails).
 // ═══════════════════════════════════════════════════════════
+
+import { fetchFromIndia, needsIndia } from "./india-fetch";
 
 export const COLLECTOR_UA = "ForThePeople.in civic data collector (+https://forthepeople.in)";
 
@@ -25,8 +32,10 @@ export interface SourceFetchOptions {
   body?: string;
   /** Per-attempt timeout. */
   timeoutMs?: number;
-  /** Retries on network errors and 502/503/504. Default 1. */
+  /** Retries on network errors and 500/502/503/504. Default 1. */
   retries?: number;
+  /** Pause before the first retry; it doubles for each further one. Default 2,000 ms. */
+  retryDelayMs?: number;
   /** Minimum gap between two requests to the same host. Default 2,500 ms. */
   minGapMs?: number;
   /** Stop (without trying) when Date.now() is past this. */
@@ -37,6 +46,11 @@ export interface SourceFetchOptions {
    * a redirect to its home page, which must not be read as the exam page).
    */
   redirect?: "follow" | "manual";
+  /**
+   * Send through the India relay when INDIA_FETCH_URL is set (direct
+   * otherwise). Defaults to true for the hosts listed in india-fetch.ts.
+   */
+  india?: boolean;
 }
 
 export interface SourceFetchResult {
@@ -55,12 +69,17 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // 500 too: the NIC portals (GePNIC, NREGA) return a stray 500 now and then.
 const RETRY_STATUS = new Set([500, 502, 503, 504]);
 
+/** Pause before retry number `attempt` (1 = the first retry): delay, 2×, 4×, … capped at 60 s. */
+export function retryPause(attempt: number, baseMs = 2_000): number {
+  return Math.min(60_000, baseMs * 2 ** Math.max(0, attempt - 1));
+}
+
 /**
  * Wait until `minGapMs` after the previous request to this host. The slot is
  * reserved before sleeping, so callers that start together queue up one gap
  * apart instead of all firing when the first gap ends.
  */
-async function waitForHost(host: string, minGapMs: number): Promise<void> {
+export async function waitForHost(host: string, minGapMs: number): Promise<void> {
   const now = Date.now();
   const prev = lastStart.get(host);
   const at = prev === undefined ? now : Math.max(now, prev + minGapMs);
@@ -68,9 +87,19 @@ async function waitForHost(host: string, minGapMs: number): Promise<void> {
   if (at > now) await sleep(at - now);
 }
 
+/** "fetch failed" says nothing; add the network error code behind it (ECONNRESET, ENOTFOUND, …). */
+function describeFetchError(err: unknown, timeoutMs: number): string {
+  if (!(err instanceof Error)) return String(err);
+  if (err.name === "TimeoutError") return `timeout after ${timeoutMs} ms`;
+  const cause = (err as { cause?: { code?: string; message?: string } }).cause;
+  const detail = cause?.code ?? cause?.message;
+  return detail ? `${err.message} (${detail})` : err.message;
+}
+
 /** Fetch a URL politely. Never throws. */
 export async function fetchSource(url: string, opts: SourceFetchOptions = {}): Promise<SourceFetchResult> {
-  const { method = "GET", headers = {}, body, timeoutMs = 20_000, retries = 1, minGapMs = 2_500, deadlineMs, redirect = "follow" } = opts;
+  const { method = "GET", headers = {}, body, timeoutMs = 20_000, retries = 1, retryDelayMs = 2_000, minGapMs = 2_500, deadlineMs, redirect = "follow", india = needsIndia(url) } = opts;
+  const send = india ? fetchFromIndia : fetch;
   const host = new URL(url).host;
   const started = Date.now();
   let lastError = "";
@@ -80,10 +109,15 @@ export async function fetchSource(url: string, opts: SourceFetchOptions = {}): P
     if (deadlineMs !== undefined && Date.now() > deadlineMs) {
       return { ok: false, status: lastStatus, text: "", ms: Date.now() - started, error: lastError || "time budget used up", cookies: [] };
     }
-    if (attempt > 0) await sleep(2_000);
+    if (attempt > 0) {
+      const pause = retryPause(attempt, retryDelayMs);
+      // Never sleep past the caller's time budget.
+      if (deadlineMs !== undefined && Date.now() + pause > deadlineMs) break;
+      await sleep(pause);
+    }
     await waitForHost(host, minGapMs);
     try {
-      const res = await fetch(url, {
+      const res = await send(url, {
         method,
         // Node's fetch sends "Accept-Language: *", which makes the GePNIC
         // (Java/Tapestry) portals answer 500; send what a browser sends.
@@ -97,6 +131,14 @@ export async function fetchSource(url: string, opts: SourceFetchOptions = {}): P
         redirect,
         signal: AbortSignal.timeout(timeoutMs),
       });
+      // The relay turned us away: a set-up fault, not the publisher blocking
+      // us, so no status that a caller could read as the latter.
+      const refused = res.headers.get("x-relay-refused");
+      if (refused) {
+        lastStatus = 0;
+        lastError = `India relay: ${refused}`;
+        break;
+      }
       const text = await res.text();
       lastStatus = res.status;
       const cookies = (res.headers.getSetCookie?.() ?? []).map((c) => c.split(";")[0]).filter(Boolean);
@@ -104,7 +146,7 @@ export async function fetchSource(url: string, opts: SourceFetchOptions = {}): P
       lastError = `HTTP ${res.status}`;
       if (!RETRY_STATUS.has(res.status)) break;
     } catch (err) {
-      lastError = err instanceof Error ? (err.name === "TimeoutError" ? `timeout after ${timeoutMs} ms` : err.message) : String(err);
+      lastError = describeFetchError(err, timeoutMs);
     }
   }
   return { ok: false, status: lastStatus, text: "", ms: Date.now() - started, error: lastError, cookies: [] };
@@ -129,7 +171,8 @@ export async function fetchSourceBytes(
   url: string,
   opts: Omit<SourceFetchOptions, "method" | "body"> & { maxBytes?: number } = {},
 ): Promise<SourceBytesResult> {
-  const { headers = {}, timeoutMs = 30_000, retries = 1, minGapMs = 2_500, deadlineMs, maxBytes = 8 * 1024 * 1024 } = opts;
+  const { headers = {}, timeoutMs = 30_000, retries = 1, retryDelayMs = 2_000, minGapMs = 2_500, deadlineMs, maxBytes = 8 * 1024 * 1024, india = needsIndia(url) } = opts;
+  const send = india ? fetchFromIndia : fetch;
   const host = new URL(url).host;
   const started = Date.now();
   let lastError = "";
@@ -140,14 +183,24 @@ export async function fetchSourceBytes(
     if (deadlineMs !== undefined && Date.now() > deadlineMs) {
       return { ok: false, status: lastStatus, bytes: empty, contentType: "", ms: Date.now() - started, error: lastError || "time budget used up" };
     }
-    if (attempt > 0) await sleep(2_000);
+    if (attempt > 0) {
+      const pause = retryPause(attempt, retryDelayMs);
+      if (deadlineMs !== undefined && Date.now() + pause > deadlineMs) break;
+      await sleep(pause);
+    }
     await waitForHost(host, minGapMs);
     try {
-      const res = await fetch(url, {
+      const res = await send(url, {
         headers: { "User-Agent": COLLECTOR_UA, Accept: "application/pdf,*/*;q=0.8", "Accept-Language": "en-IN,en;q=0.9", ...headers },
         redirect: "follow",
         signal: AbortSignal.timeout(timeoutMs),
       });
+      const refused = res.headers.get("x-relay-refused");
+      if (refused) {
+        lastStatus = 0;
+        lastError = `India relay: ${refused}`;
+        break;
+      }
       lastStatus = res.status;
       const declared = Number(res.headers.get("content-length") ?? "0");
       if (declared > maxBytes) {
@@ -163,7 +216,7 @@ export async function fetchSourceBytes(
       lastError = `HTTP ${res.status}`;
       if (!RETRY_STATUS.has(res.status)) break;
     } catch (err) {
-      lastError = err instanceof Error ? (err.name === "TimeoutError" ? `timeout after ${timeoutMs} ms` : err.message) : String(err);
+      lastError = describeFetchError(err, timeoutMs);
     }
   }
   return { ok: false, status: lastStatus, bytes: empty, contentType: "", ms: Date.now() - started, error: lastError };

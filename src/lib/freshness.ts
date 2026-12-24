@@ -207,6 +207,19 @@ export function judgeDataset({
 }
 
 /**
+ * The same dataset judged at another moment. The site is served as files, so
+ * the status inside one is as old as the file: without this, "no warnings
+ * right now" would stay on the alerts page for as long as updates are broken.
+ * A dataset that was already late stays late, whatever made it so.
+ */
+export function rejudged(d: DatasetFreshness, now: Date = new Date()): DatasetFreshness {
+  if (d.status === "not_collected" || !d.dataDate) return d;
+  const j = judgeDataset({ rows: d.rows, dataDate: new Date(d.dataDate), rule: d, now });
+  if (d.status === "late" && j.status !== "late") return { ...d, ageDays: j.ageDays, ageHours: j.ageHours };
+  return { ...d, ...j };
+}
+
+/**
  * Election results are behind when a Lok Sabha or Assembly election has
  * declared results AFTER the newest result year we hold (Sept 2026 audit:
  * Kolkata and Chennai said "2024 · On time" although both states voted in

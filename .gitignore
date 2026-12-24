@@ -77,3 +77,9 @@ docker-compose.override.yml
 !.yarn/releases
 !.yarn/versions
 scripts/data-pdfs/
+
+# ═══ Static site export and Cloudflare tools ═══
+/static-site/
+.open-next/
+.wrangler/
+.dev.vars*

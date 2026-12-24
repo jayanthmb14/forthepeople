@@ -16,7 +16,8 @@
 // src/scraper/lib/sachet.ts.
 //
 // Per run:
-//   1. read the all-India RSS (one item per alert thread);
+//   1. read the all-India feed, RSS or HTML list (one entry per alert
+//      thread); an unreadable or empty feed fails the run;
 //   2. fetch the CAP message of each item from the last 48 h that we have
 //      not already checked at the same pubDate (Redis hash
 //      "ftp:sachet:checked", 3-day TTL), within a time budget;
@@ -45,10 +46,11 @@ import {
   matchAlertToDistrict,
   parseCapAlert,
   parsePolygons,
-  parseSachetRss,
+  parseSachetFeed,
   needsPolygon,
   type CapAlert,
   type DistrictForMatch,
+  SachetFeedError,
 } from "../lib/sachet";
 
 const UA = "ForThePeople.in alerts (https://forthepeople.in)";
@@ -56,11 +58,12 @@ const RECENT_MS = 48 * 3600_000;
 const NO_EXPIRY_MAX_AGE_MS = 24 * 3600_000;
 // Polite limits: SACHET sits behind a WAF that answers 403 to bursts. The
 // "checked" cache means only new or changed threads are fetched after the
-// first run, so a small per-run cap clears the backlog within a few runs.
-const MAX_CAP_FETCHES = 40;
+// first run. The feed lists 100 messages and is read every 4 hours, so the cap
+// is above that: a warning must not wait for the next run.
+const MAX_CAP_FETCHES = 120;
 const MAX_POLYGON_FETCHES = 4;
 const CAP_CONCURRENCY = 3;
-const BATCH_PAUSE_MS = 400;
+const BATCH_PAUSE_MS = 2_000;
 const CHECKED_KEY = "ftp:sachet:checked";
 const CHECKED_TTL_S = 3 * 86_400;
 
@@ -72,6 +75,12 @@ export interface AlertsRunResult extends ScraperResult {
   itemsInFeed: number;
   capFetched: number;
   capFailed: number;
+  /** District copies of an alert that could not be written. */
+  writeFailed: number;
+  /** New or changed messages this run did not get to (cap or time budget). */
+  capLeft: number;
+  /** Entries whose date could not be read, so nobody knows if they are recent. */
+  undated: number;
   expired: number;
   /** New or changed alerts per district slug (for cache busting). */
   changedBy: Record<string, number>;
@@ -144,7 +153,7 @@ async function upsertAlert(cap: CapAlert, guid: string, districtId: string): Pro
 
 /**
  * Collect SACHET alerts for the given districts. Never throws for a single
- * bad message; throws only when the RSS feed itself cannot be read.
+ * bad message; throws only when the feed itself cannot be read or understood.
  */
 export async function collectSachetAlerts(
   districts: AlertDistrict[],
@@ -158,8 +167,12 @@ export async function collectSachetAlerts(
   const { deadlineMs, log } = opts;
   const useCache = opts.useCheckedCache !== false && !!redis;
   const now = Date.now();
-  const items = parseSachetRss(await getText(SACHET_RSS_URL, 15_000));
+  const items = parseSachetFeed(await getText(SACHET_RSS_URL, 15_000));
   const recent = items.filter((it) => it.pubDate && now - it.pubDate.getTime() <= RECENT_MS);
+  // The all-India list gets dozens of messages a day. Nothing in 48 hours
+  // means the list has stopped, not that India has no warnings.
+  if (recent.length === 0) throw new SachetFeedError(`no message in the last 48 h among ${items.length}`);
+  const undated = items.filter((it) => !it.pubDate).length;
 
   let checked: Record<string, string> = {};
   if (useCache && redis) {
@@ -175,7 +188,9 @@ export async function collectSachetAlerts(
       checked = {};
     }
   }
-  const todo = recent.filter((it) => checked[it.guid] !== it.pubDate!.toISOString()).slice(0, MAX_CAP_FETCHES);
+  const unchecked = recent.filter((it) => checked[it.guid] !== it.pubDate!.toISOString());
+  const todo = unchecked.slice(0, MAX_CAP_FETCHES);
+  let capLeft = unchecked.length - todo.length;
   log(`feed: ${items.length} items, ${recent.length} from the last 48 h, ${todo.length} to check`);
 
   const changedBy: Record<string, number> = {};
@@ -184,6 +199,7 @@ export async function collectSachetAlerts(
   const cancelled: string[] = [];
   let capFetched = 0;
   let capFailed = 0;
+  let writeFailed = 0;
   let polygonFetches = 0;
   let created = 0;
   let updated = 0;
@@ -191,6 +207,7 @@ export async function collectSachetAlerts(
   for (let i = 0; i < todo.length; i += CAP_CONCURRENCY) {
     if (Date.now() > deadlineMs) {
       log(`time budget reached; ${todo.length - i} message(s) left for the next run`);
+      capLeft += todo.length - i;
       break;
     }
     const batch = todo.slice(i, i + CAP_CONCURRENCY);
@@ -203,11 +220,17 @@ export async function collectSachetAlerts(
         capFailed++;
         continue; // not marked as checked → retried next run
       }
-      capFetched++;
       const cap = parseCapAlert(s.value);
+      // A block page or other junk with HTTP 200 is a failed fetch, not a
+      // message with nothing in it: retried next run, and counted.
+      if (!cap) {
+        capFailed++;
+        continue;
+      }
+      capFetched++;
       const info = cap ? englishInfo(cap) : null;
-      if (!cap || !isLiveAlert(cap, info, Date.now())) {
-        if (cap && /^cancel$/i.test(cap.msgType)) cancelled.push(item.guid);
+      if (!isLiveAlert(cap, info, Date.now())) {
+        if (/^cancel$/i.test(cap.msgType)) cancelled.push(item.guid);
         newlyChecked[item.guid] = item.pubDate!.toISOString();
         continue;
       }
@@ -225,6 +248,7 @@ export async function collectSachetAlerts(
         }
       }
 
+      let itemWriteFailed = false;
       for (const d of districts) {
         const how = matchAlertToDistrict(cap, d, polygons);
         if (!how) continue;
@@ -240,10 +264,13 @@ export async function collectSachetAlerts(
             log(`${d.slug} (${how}): ${info?.event ?? "alert"} — ${(info?.headline ?? "").slice(0, 80)}`);
           }
         } catch (err) {
+          writeFailed++;
+          itemWriteFailed = true;
           log(`${d.slug}: write failed for ${item.guid}: ${err instanceof Error ? err.message : String(err)}`);
         }
       }
-      newlyChecked[item.guid] = item.pubDate!.toISOString();
+      // Not marked as checked after a failed write, so the next run tries again.
+      if (!itemWriteFailed) newlyChecked[item.guid] = item.pubDate!.toISOString();
     }
     if (i + CAP_CONCURRENCY < todo.length) await new Promise((r) => setTimeout(r, BATCH_PAUSE_MS));
   }
@@ -281,6 +308,9 @@ export async function collectSachetAlerts(
     itemsInFeed: items.length,
     capFetched,
     capFailed,
+    writeFailed,
+    capLeft,
+    undated,
     expired: expiredRes.count,
     changedBy,
     createdBy,

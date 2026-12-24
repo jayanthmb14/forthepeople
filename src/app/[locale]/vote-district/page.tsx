@@ -10,7 +10,7 @@
  * /api/district-request POST.
  *
  * The header search autocomplete deep-links here with `?d=<slug>` to
- * pre-select a district. Metadata is translated ("page_vote").
+ * pre-select a district; the browser reads it, so this page is one file. Metadata is translated ("page_vote").
  */
 
 import type { Metadata } from "next";
@@ -22,7 +22,6 @@ import { languageAlternates } from "@/i18n/seo";
 
 interface Props {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ d?: string }>;
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -37,9 +36,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   };
 }
 
-export default async function Page({ params, searchParams }: Props) {
+export default async function Page({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { d } = await searchParams;
-  return <VoteDistrictPage locale={locale} preselected={d ?? null} />;
+  return <VoteDistrictPage locale={locale} />;
 }

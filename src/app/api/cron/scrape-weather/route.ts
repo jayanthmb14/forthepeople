@@ -6,7 +6,7 @@
 
 // ═══════════════════════════════════════════════════════════
 // Vercel Cron: Weather collector — hourly
-// GET /api/cron/scrape-weather      schedule "0 * * * *" (vercel.json)
+// GET /api/cron/scrape-weather      schedule "0 */4 * * *" (vercel.json)
 // Auth: verifyCron() — Bearer (Vercel) or x-cron-secret (manual)
 // Run state: Redis "ftp:cron:scrape-weather"
 //
@@ -133,6 +133,7 @@ async function collectAll(runStart: number): Promise<Response> {
 
   return NextResponse.json({
     ok: !allFailed,
+    outcome,
     partial,
     districts: results.length,
     succeeded,

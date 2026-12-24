@@ -18,6 +18,10 @@ interface AlertPayload {
   district?: string;
 }
 
+/** Titles, messages and details can hold text a visitor typed. */
+const esc = (v: string | number) =>
+  String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
 // In-memory rate limiter
 const alertLog = new Map<string, number[]>();
 const MAX_PER_HOUR = 10;
@@ -45,7 +49,7 @@ export async function sendAdminAlert(payload: AlertPayload): Promise<boolean> {
 
     const detailRows = payload.details
       ? Object.entries(payload.details)
-          .map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#6B6B6B;font-size:13px;">${k}</td><td style="padding:4px 0;font-size:13px;font-weight:600;">${v}</td></tr>`)
+          .map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#6B6B6B;font-size:13px;">${esc(k)}</td><td style="padding:4px 0;font-size:13px;font-weight:600;">${esc(v)}</td></tr>`)
           .join("")
       : "";
 
@@ -58,12 +62,12 @@ export async function sendAdminAlert(payload: AlertPayload): Promise<boolean> {
         html: `
           <div style="font-family:'Plus Jakarta Sans',Arial,sans-serif;max-width:560px;margin:0 auto;">
             <div style="padding:16px 20px;background:${color[payload.level]};border-radius:8px 8px 0 0;">
-              <h2 style="margin:0;color:#fff;font-size:16px;">${emoji[payload.level]} ${payload.title}</h2>
+              <h2 style="margin:0;color:#fff;font-size:16px;">${emoji[payload.level]} ${esc(payload.title)}</h2>
             </div>
             <div style="padding:20px;background:#FAFAF8;border:1px solid #E8E8E4;border-top:none;border-radius:0 0 8px 8px;">
-              <p style="margin:0 0 12px;color:#1A1A1A;font-size:14px;">${payload.message}</p>
-              ${payload.module ? `<p style="margin:0 0 4px;font-size:12px;color:#9B9B9B;">Module: <strong>${payload.module}</strong></p>` : ""}
-              ${payload.district ? `<p style="margin:0 0 12px;font-size:12px;color:#9B9B9B;">District: <strong>${payload.district}</strong></p>` : ""}
+              <p style="margin:0 0 12px;color:#1A1A1A;font-size:14px;">${esc(payload.message)}</p>
+              ${payload.module ? `<p style="margin:0 0 4px;font-size:12px;color:#9B9B9B;">Module: <strong>${esc(payload.module)}</strong></p>` : ""}
+              ${payload.district ? `<p style="margin:0 0 12px;font-size:12px;color:#9B9B9B;">District: <strong>${esc(payload.district)}</strong></p>` : ""}
               ${detailRows ? `<table style="margin-top:12px;border-collapse:collapse;">${detailRows}</table>` : ""}
               <hr style="border:none;border-top:1px solid #E8E8E4;margin:16px 0;" />
               <p style="margin:0;font-size:11px;color:#9B9B9B;">

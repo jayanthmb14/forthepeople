@@ -30,7 +30,7 @@
     },
     {
       "path": "/api/cron/translate-content",
-      "schedule": "20 */3 * * *"
+      "schedule": "20 */4 * * *"
     },
     {
       "path": "/api/cron/scrape-crops",
@@ -38,15 +38,15 @@
     },
     {
       "path": "/api/cron/scrape-weather",
-      "schedule": "0 * * * *"
+      "schedule": "0 */4 * * *"
     },
     {
       "path": "/api/cron/scrape-dams",
-      "schedule": "0 */6 * * *"
+      "schedule": "0 */4 * * *"
     },
     {
       "path": "/api/cron/scrape-alerts",
-      "schedule": "5 * * * *"
+      "schedule": "5 */4 * * *"
     },
     {
       "path": "/api/cron/generate-insights",
@@ -98,7 +98,7 @@
     },
     {
       "path": "/api/cron/scrape-tenders",
-      "schedule": "15 */6 * * *"
+      "schedule": "15 */4 * * *"
     },
     {
       "path": "/api/cron/dedupe-data",
@@ -107,6 +107,10 @@
     {
       "path": "/api/cron/scrape-fuel",
       "schedule": "0 7,14 * * *"
+    },
+    {
+      "path": "/api/cron/reconcile-payments",
+      "schedule": "25 */4 * * *"
     }
   ]
 }

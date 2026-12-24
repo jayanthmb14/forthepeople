@@ -77,6 +77,8 @@ async function collectAll(runStart: number): Promise<Response> {
     (a, b) => (lastFetch.get(a.id) ?? -Infinity) - (lastFetch.get(b.id) ?? -Infinity),
   );
   const notReached: string[] = [];
+  let sourcesTried = 0;
+  let sourcesFailed = 0;
 
   for (const [i, row] of activeDistrictRows.entries()) {
     const slug = row.slug;
@@ -93,9 +95,11 @@ async function collectAll(runStart: number): Promise<Response> {
     const ctx = jobContextFor(row, (msg) => logs.push(msg));
 
     // ── 1. Scrape news ──
-    let result: { success: boolean; recordsNew: number; error?: string };
+    let result: Awaited<ReturnType<typeof scrapeNews>>;
     try {
       result = await scrapeNews(ctx, { deadlineAt, aiDeadlineAt });
+      sourcesTried += result.sourcesTried ?? 0;
+      sourcesFailed += result.sourcesFailed ?? 0;
     } catch (scrapeErr) {
       Sentry.captureException(scrapeErr);
       const errMsg = scrapeErr instanceof Error ? scrapeErr.message : String(scrapeErr);
@@ -170,16 +174,24 @@ async function collectAll(runStart: number): Promise<Response> {
   if (notReached.length > 0) {
     console.warn(`[scrape-news] time budget used; not reached this run: ${notReached.join(", ")}`);
   }
+  const problems = [
+    failedDistricts.length > 0 && !allFailed
+      ? `${failedDistricts.length} of ${results.length} districts failed: ${failedDistricts.map((r) => r.district).join(", ")}`
+      : "",
+    sourcesFailed > 0 ? `${sourcesFailed} of ${sourcesTried} news sources could not be read` : "",
+    notReached.length > 0
+      ? `time budget used; ${notReached.length} district(s) left for the next run: ${notReached.join(", ")}`
+      : "",
+  ].filter(Boolean);
+  const outcome = allFailed ? "error" : problems.length > 0 ? "partial" : "ok";
   await cronFinished(CRON_NAME, runStart, {
     // Districts left for the next run make it "partial" (ScraperLog shows
     // it); it used to say "success" while 8 of 10 districts got nothing.
-    status: allFailed ? "error" : notReached.length > 0 ? "partial" : "ok",
+    status: outcome,
     count: totalNew,
     error: allFailed
       ? `all ${results.length} districts failed: ${failedDistricts[0]?.error ?? "unknown"}`
-      : notReached.length > 0
-        ? `time budget used; ${notReached.length} district(s) left for the next run: ${notReached.join(", ")}`
-        : undefined,
+      : problems.join("; ") || undefined,
   });
 
   // Translate the new articles once, now, into every switched-on language
@@ -194,5 +206,5 @@ async function collectAll(runStart: number): Promise<Response> {
     });
   }
 
-  return NextResponse.json({ ok: true, totalNew, totalDedup, totalAlertsExpired, notReached, results, translation });
+  return NextResponse.json({ ok: !allFailed, outcome, totalNew, totalDedup, totalAlertsExpired, notReached, results, translation });
 }

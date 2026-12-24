@@ -26,7 +26,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { cacheGet, cacheSet } from "@/lib/cache";
-import { callAIJSON } from "@/lib/ai-provider";
+import { AIKeyRejectedError, callAIJSON } from "@/lib/ai-provider";
+import { AI_KEY_REJECTED_MESSAGE } from "@/lib/ai-key";
 import { alertCronFailed } from "@/lib/admin-alerts";
 import { verifyCron, cronStarted, cronFinished } from "@/lib/cron-auth";
 import {
@@ -81,7 +82,7 @@ async function generateTipsForDistrict(
   alerts?: Array<{ title: string; type: string; severity: string }>,
   schemes?: Array<{ name: string }>,
   deadlineAt?: number,
-): Promise<{ tips: CitizenTip[]; error?: string }> {
+): Promise<{ tips: CitizenTip[]; error?: string; keyRejected?: boolean }> {
   const monthName = MONTHS[month - 1];
   const season = getSeason(month);
 
@@ -140,6 +141,8 @@ Guidelines:
     return tips.length > 0 ? { tips } : { tips, error: "answer had no complete tips" };
   } catch (err) {
     const error = err instanceof Error ? err.message : String(err);
+    // A dead AI key (401) fails every district the same way: the run stops after this one.
+    if (err instanceof AIKeyRejectedError) return { tips: [], error, keyRejected: true };
     console.error(`[citizen-tips cron] Failed for ${districtName}:`, error.slice(0, 300));
     return { tips: [], error };
   }
@@ -164,6 +167,7 @@ export async function POST(req: NextRequest) {
   const results: { district: string; ok: boolean; count: number; keptPrevious?: boolean; error?: string }[] = [];
   const deadlineAt = runStart + BUDGET_MS;
   const notReached: string[] = [];
+  let keyRejected = false;
 
   try {
     // Get all active districts
@@ -200,7 +204,7 @@ export async function POST(req: NextRequest) {
         }),
       ]);
 
-      const { tips, error } = await generateTipsForDistrict(
+      const { tips, error, keyRejected: rejected } = await generateTipsForDistrict(
         district.name,
         district.id,
         district.state.name,
@@ -228,6 +232,14 @@ export async function POST(req: NextRequest) {
         error: error?.slice(0, 200),
       });
 
+      // One 401 is enough: the other districts would fail the same way.
+      // Last week's tips were kept above.
+      if (rejected) {
+        keyRejected = true;
+        console.error(`[citizen-tips cron] ${AI_KEY_REJECTED_MESSAGE}`);
+        break;
+      }
+
       // Rate limit: 2s between districts to avoid API limits
       await sleep(2000);
     }
@@ -240,20 +252,23 @@ export async function POST(req: NextRequest) {
     const attempted = results.length;
     const allFailed = attempted > 0 && okCount === 0;
     const firstError = results.find((r) => r.error)?.error;
-    const errorText = allFailed
+    const errorText = keyRejected
+      ? AI_KEY_REJECTED_MESSAGE
+      : allFailed
       ? `0 of ${attempted} districts received tips. ${firstError ?? ""}`.trim()
       : notReached.length > 0
         ? `time budget used; not reached: ${notReached.join(", ")}`
         : undefined;
     await cronFinished(CRON_NAME, runStart, {
-      status: allFailed ? "error" : notReached.length > 0 ? "partial" : "ok",
+      status: allFailed || keyRejected ? "error" : notReached.length > 0 ? "partial" : "ok",
       count: okCount,
       error: errorText,
     });
-    if (allFailed && errorText) alertCronFailed(CRON_NAME, errorText).catch(() => {});
+    // (callAI() already sent the one "AI key rejected" alert.)
+    if (allFailed && errorText && !keyRejected) alertCronFailed(CRON_NAME, errorText).catch(() => {});
 
     return NextResponse.json({
-      success: !allFailed,
+      success: !allFailed && !keyRejected,
       notReached,
       generatedAt,
       nextRefreshInDays: nextRefreshDays,

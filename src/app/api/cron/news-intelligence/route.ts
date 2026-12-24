@@ -21,6 +21,7 @@ import * as Sentry from "@sentry/nextjs";
 import { runAIAnalyzer } from "@/scraper/jobs/ai-analyzer";
 import { alertCronFailed } from "@/lib/admin-alerts";
 import { verifyCron, cronStarted, cronFinished } from "@/lib/cron-auth";
+import { AI_KEY_REJECTED_MESSAGE } from "@/lib/ai-key";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -36,14 +37,20 @@ export async function GET(req: NextRequest) {
   try {
     const stats = await runAIAnalyzer({ budgetMs: BUDGET_MS - (Date.now() - runStart) });
 
-    const allFailed = stats.aiCalls > 0 && stats.aiFailures === stats.aiCalls;
-    const error = allFailed ? `all ${stats.aiCalls} AI call(s) failed. ${stats.errors[0] ?? ""}`.trim() : undefined;
+    const allFailed = (stats.aiCalls > 0 && stats.aiFailures === stats.aiCalls) || stats.keyRejected;
+    // A dead key is its own, clearer error; callAI() already sent the one admin
+    // alert, so no second "cron failed" email.
+    const error = stats.keyRejected
+      ? AI_KEY_REJECTED_MESSAGE
+      : allFailed
+        ? `all ${stats.aiCalls} AI call(s) failed. ${stats.errors[0] ?? ""}`.trim()
+        : undefined;
     await cronFinished(CRON_NAME, runStart, {
       status: allFailed ? "error" : "ok",
       count: stats.insightsSaved,
       error,
     });
-    if (allFailed && error) alertCronFailed(CRON_NAME, error).catch(() => {});
+    if (allFailed && error && !stats.keyRejected) alertCronFailed(CRON_NAME, error).catch(() => {});
 
     return NextResponse.json(
       {

@@ -27,6 +27,10 @@
  *   5. 402 (out of credit) — breaker for that model + one admin email a day.
  *   6. EXPIRY GUARD — discovery records OpenRouter's expiration_date for our
  *      chain models; /api/health reports degraded 30 days before one expires.
+ *   7. KEY REJECTED (Oct 2026) — a 401 means the API key is dead for every
+ *      model: stop at once (no further models), remember it for 30 minutes
+ *      keyed to that key, write one clear error + one admin alert a day, and
+ *      throw AIKeyRejectedError so jobs stop their loops (src/lib/ai-key.ts).
  */
 
 import { prisma } from "@/lib/db";
@@ -49,6 +53,15 @@ import {
   type TokenUsage,
 } from "@/lib/ai-models";
 import { extractJSON, type JSONShape } from "@/lib/ai-json";
+import {
+  AI_KEY_REJECTED_MESSAGE,
+  AI_KEY_REJECTED_TTL_S,
+  isAuthRejectionStatus,
+  keyFingerprint,
+  rejectionAppliesTo,
+} from "@/lib/ai-key";
+
+export { AI_KEY_REJECTED_MESSAGE };
 
 // ── Types ───────────────────────────────────────────────────
 export interface AIRequest {
@@ -102,6 +115,8 @@ const KEY_DEGRADED = "ftp:ai:degraded"; // set on total failure, read by /api/he
 const KEY_ALERTED = "ftp:ai:alerted"; // rate-limits the degraded email to 1/day
 const KEY_ALERTED_402 = "ftp:ai:alerted:402"; // rate-limits the out-of-credit email
 const KEY_ALERTED_EXPIRY = "ftp:ai:alerted:expiry"; // rate-limits the expiry email
+const KEY_ALERTED_401 = "ftp:ai:alerted:401"; // rate-limits the key-rejected email
+const KEY_AUTH_REJECTED = "ftp:ai:auth-rejected"; // fingerprint of the key OpenRouter answered 401 to
 const cbKey = (model: string) => `ftp:ai:cb:${model}`; // circuit breaker per model
 
 const LIVE_MODELS_TTL_S = 6 * 60 * 60; // 6 hours
@@ -272,6 +287,18 @@ export class AIDeadlineError extends Error {
   }
 }
 
+/**
+ * OpenRouter rejected the API key (HTTP 401). Not a model problem: no other
+ * model can work either, so callers stop their loops instead of trying again.
+ * The message is always AI_KEY_REJECTED_MESSAGE.
+ */
+export class AIKeyRejectedError extends Error {
+  constructor() {
+    super(AI_KEY_REJECTED_MESSAGE);
+    this.name = "AIKeyRejectedError";
+  }
+}
+
 /** The model answered, but with nothing usable (empty, reasoning only, or an error finish). */
 class EmptyAnswerError extends Error {
   constructor(message: string) {
@@ -306,6 +333,10 @@ function isParamRejection(err: unknown): boolean {
 
 function isRateLimited(err: unknown): boolean {
   return err instanceof OpenRouterError && err.status === 429;
+}
+
+function isKeyRejected(err: unknown): boolean {
+  return err instanceof OpenRouterError && isAuthRejectionStatus(err.status);
 }
 
 function isOutOfCredit(err: unknown): boolean {
@@ -442,7 +473,7 @@ async function logUsage(
 }
 
 // ── Degraded flag + once-a-day admin alert ──────────────────
-async function markDegraded(summary: string): Promise<void> {
+async function markDegraded(summary: string, opts: { alert?: boolean } = {}): Promise<void> {
   if (redis) {
     try {
       await redis.set(KEY_DEGRADED, { at: new Date().toISOString(), error: summary.slice(0, 300) }, { ex: DEGRADED_TTL_S });
@@ -451,7 +482,7 @@ async function markDegraded(summary: string): Promise<void> {
     }
   }
 
-  if (await claimDailyAlert(KEY_ALERTED)) {
+  if (opts.alert !== false && (await claimDailyAlert(KEY_ALERTED))) {
     sendAdminAlert({
       level: "critical",
       title: "AI provider degraded: every model failed",
@@ -476,6 +507,61 @@ async function alertOutOfCredit(model: string): Promise<void> {
     details: { Model: model, Time: new Date().toISOString() },
     module: "ai-provider",
   }).catch(() => {});
+}
+
+// ── Rejected API key (HTTP 401) ─────────────────────────────
+/** In-process copy so the rest of a warm lambda's run does not even read Redis. */
+let rejectedMem: { fingerprint: string; at: number } | null = null;
+
+/**
+ * True while OpenRouter is known to reject the configured key (set by the
+ * first 401, for 30 minutes, only for that exact key). Jobs may use it to
+ * skip their work; callAI() itself throws AIKeyRejectedError without a call.
+ */
+export async function isAIKeyRejected(): Promise<boolean> {
+  const key = process.env.OPENROUTER_API_KEY;
+  if (!key) return false;
+  if (rejectedMem && Date.now() - rejectedMem.at < AI_KEY_REJECTED_TTL_S * 1000) {
+    return rejectionAppliesTo(rejectedMem.fingerprint, key);
+  }
+  rejectedMem = null;
+  if (!redis) return false;
+  try {
+    return rejectionAppliesTo(await redis.get<string>(KEY_AUTH_REJECTED), key);
+  } catch {
+    return false; // Redis hiccup: try the call rather than block everything
+  }
+}
+
+/** Remember the rejection, say it once (log row, degraded flag, one admin alert a day). */
+async function recordKeyRejected(model: string, purpose: string, district: string | undefined, startTime: number): Promise<void> {
+  const fingerprint = keyFingerprint(process.env.OPENROUTER_API_KEY);
+  rejectedMem = { fingerprint, at: Date.now() };
+  if (redis) {
+    try {
+      await redis.set(KEY_AUTH_REJECTED, fingerprint, { ex: AI_KEY_REJECTED_TTL_S });
+    } catch {
+      /* the in-process copy still covers this run */
+    }
+  }
+  console.error(`[AI] ${AI_KEY_REJECTED_MESSAGE} (first rejected on ${model}; no other model is tried)`);
+  logUsage("openrouter", model, purpose, district, undefined, Date.now() - startTime, false, AI_KEY_REJECTED_MESSAGE);
+  prisma.aIProviderSettings
+    .update({ where: { id: "singleton" }, data: { lastError: AI_KEY_REJECTED_MESSAGE.slice(0, 500), lastErrorAt: new Date() } })
+    .catch(() => {});
+  await markDegraded(AI_KEY_REJECTED_MESSAGE, { alert: false });
+  if (await claimDailyAlert(KEY_ALERTED_401)) {
+    sendAdminAlert({
+      level: "critical",
+      title: "AI key rejected — owner action needed",
+      message:
+        "OpenRouter answered 401 (User not found) to OPENROUTER_API_KEY, so every AI call fails: module insights, " +
+        "news intelligence, tender summaries and translations that use it. Pages hide the AI cards until a new key works. " +
+        "Create a key at openrouter.ai, put it in the Vercel project as OPENROUTER_API_KEY, redeploy.",
+      details: { Model: model, Purpose: purpose, Time: new Date().toISOString() },
+      module: "ai-provider",
+    }).catch(() => {});
+  }
 }
 
 async function clearDegraded(): Promise<void> {
@@ -620,6 +706,9 @@ export async function callAI(request: AIRequest): Promise<AIResponse> {
     }
   }
 
+  // A key OpenRouter already rejected (this run or the last 30 minutes): no call, same clear error.
+  if (await isAIKeyRejected()) throw new AIKeyRejectedError();
+
   const chain = await buildModelChain(purpose, request.model);
   const attempts: string[] = []; // human-readable "model (reason)" list for the log row
 
@@ -700,6 +789,13 @@ export async function callAI(request: AIRequest): Promise<AIResponse> {
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       console.error(`[AI] OpenRouter (${model}) failed:`, msg);
+
+      // 401: the KEY is dead, for every model. Stop here (no other model is
+      // tried), remember it, say it once, and let the caller stop its loop.
+      if (isKeyRejected(err)) {
+        await recordKeyRejected(model, purpose, request.district, startTime);
+        throw new AIKeyRejectedError();
+      }
 
       // Classify the failure and open the breaker so the NEXT call skips it.
       if (isModelGone(err)) {

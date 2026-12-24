@@ -13,6 +13,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { inBackground } from "@/lib/background";
 import { prisma } from "@/lib/db";
 import { validateContributorName } from "@/lib/validators/contributor-name";
 import { sendEmail } from "@/lib/email";
@@ -74,7 +75,7 @@ export async function POST(req: NextRequest) {
   // Fire-and-forget email notification (never block submission on failure).
   const esc = (s: string) =>
     s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  sendEmail({
+  inBackground(sendEmail({
     to: PRODUCT_NOTIFICATION_TO,
     subject: `[FTP Suggestion] ${suggestion.title.slice(0, 60)}`,
     html: `<p>From: <strong>${esc(suggestion.name)}</strong>${
@@ -84,7 +85,7 @@ export async function POST(req: NextRequest) {
            <p style="white-space:pre-wrap">${esc(suggestion.body)}</p>
            <p>Category: ${esc(suggestion.category ?? "Other")}</p>
            <p>Review in admin: <code>/admin/suggestions</code> (id ${suggestion.id})</p>`,
-  }).catch((e) => console.error("[suggestions] Resend notify failed (non-blocking):", e));
+  }));
 
   return NextResponse.json({ ok: true, id: suggestion.id });
 }

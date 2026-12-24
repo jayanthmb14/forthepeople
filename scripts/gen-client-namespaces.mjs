@@ -54,6 +54,9 @@ function namespaces() {
 function walk(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
+    // The Prisma client is generated and not in git, so reading it made this
+    // list differ between a computer and CI.
+    if (p === path.join(SRC, "generated")) continue;
     if (e.isDirectory()) walk(p, out);
     else if (EXTS.includes(path.extname(e.name))) out.push(p);
   }

@@ -9,6 +9,7 @@ import {
   isPrimary,
   judgeDataset,
   liveFeedSummary,
+  rejudged,
   ruleFor,
   yearEndDate,
   type DatasetFreshness,
@@ -118,5 +119,23 @@ describe("liveFeedSummary", () => {
       row("budget", "current"),
     ]);
     expect(s).toEqual({ current: 3, total: 4 });
+  });
+});
+
+describe("rejudged: a dataset read from an older file", () => {
+  const row = {
+    module: "alerts", key: "alerts", primary: true, rows: 3, dataDate: "2026-12-24T06:00:00.000Z", period: null, periodKind: null,
+    lastChecked: "2026-12-24T06:00:00.000Z", maxAgeHours: 24, every: "onChange", method: "auto", estimate: false,
+    status: "current", ageDays: 0, ageHours: 1, lateByDays: null,
+  } as const;
+  it("turns late once the reader's clock passes the limit", () => {
+    expect(rejudged(row, new Date("2026-12-24T20:00:00Z")).status).toBe("current");
+    expect(rejudged(row, new Date("2026-12-27T06:00:00Z"))).toMatchObject({ status: "late", ageDays: 3, lateByDays: 2 });
+  });
+  it("never makes a late dataset current, nor touches one we do not collect", () => {
+    const behind = { ...row, status: "late", lateByDays: 9 } as const;
+    expect(rejudged(behind, new Date("2026-12-24T20:00:00Z"))).toMatchObject({ status: "late", lateByDays: 9 });
+    const none = { ...row, status: "not_collected" } as const;
+    expect(rejudged(none, new Date("2027-12-24T20:00:00Z"))).toBe(none);
   });
 });

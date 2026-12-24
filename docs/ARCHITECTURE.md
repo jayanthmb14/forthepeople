@@ -8,28 +8,34 @@ are copied into prose. Read `CHANGELOG.md` for what changed and when.
 ## 1. The shape of the system
 
 ```
- Citizens ──HTTPS──▶ Vercel (Mumbai region)
+ Citizens ──HTTPS──▶ Cloudflare
+                       ├─ Pages and data as files (static assets)        ← what everybody reads
+                       └─ Small Worker: forms, votes, donations, redirects
+                                 │
+ GitHub Actions, every 4 h       │     (docs/RUNBOOKS/STATIC-SITE.md)
+   collect ─▶ copy public tables ─▶ next build ─▶ export ─▶ publish
                        │
-                       ├─ Next.js App Router (server components + API routes)
+                       ├─ Next.js App Router, run only to build the files
                        │     ├─ /[locale]/…            district, state, India pages
-                       │     ├─ /api/data/[module]    read API behind every dashboard
-                       │     ├─ /api/cron/*           scheduled data collection + AI
-                       │     ├─ /api/admin/*          admin console (signed sessions)
+                       │     ├─ /api/data/[module]    read API behind every dashboard (exported as files)
+                       │     ├─ /api/cron/*           data collection + AI, called by scripts/run-jobs.mjs
+                       │     ├─ /api/admin/*          admin console (local only; signed sessions)
                        │     ├─ /api/payment/*, /api/webhooks/razorpay
                        │     └─ /api/health           liveness + freshness
                        │
-                       ├─ Neon PostgreSQL  (Prisma, `src/lib/db.ts`)      ← the source of truth
-                       ├─ Upstash Redis    (REST, `src/lib/redis.ts`)     ← cache, sessions, rate limits, locks
+                       ├─ Neon PostgreSQL  (Prisma, `src/lib/db.ts`)      ← the source of truth, and with
+                       │                    STATE_STORE=postgres also snapshots, locks, sessions, limits
+                       ├─ Upstash Redis    (optional, `src/lib/redis.ts`)
                        ├─ OpenRouter / Anthropic (`src/lib/ai-provider.ts`)
-                       ├─ Razorpay, Resend, Sentry, Plausible
+                       ├─ Razorpay, Resend, Sentry
                        └─ Government portals and other reputed sources (read only):
                              data.gov.in / AGMARKNET, NJDG, JJM dashboard, UDISE+, NREGA,
                              state e-procurement portals, NDMA SACHET, OpenWeather,
                              Open-Meteo, Wikipedia / Wikidata (leader checks), Google News RSS
 ```
 
-Everything runs inside Vercel serverless functions. There is no long-running
-worker: the old Railway node-cron scheduler (`src/scraper/scheduler.ts`, `npm
+Below, "Redis" means the key store in `src/lib/redis.ts`, which on the live
+site is Postgres (`src/lib/pg-store.ts`). There is no long-running worker or server: the old Railway node-cron scheduler (`src/scraper/scheduler.ts`, `npm
 run scraper`) and the job modules only it ran were deleted on 2026-09-28. The
 old Docker files are archived in `docs/archive/docker/`.
 
@@ -132,9 +138,15 @@ old Docker files are archived in `docs/archive/docker/`.
    failure a job writes **nothing** and returns a failed status; it never
    estimates.
    - The v5.1 portal collectors are `courts-njdg.ts`, `jjm-dashboard.ts`,
-     `udise-schools.ts`, `mgnrega-glance.ts` and `gepnic-tenders.ts`. Their
+     `udise-schools.ts`, `mgnrega-glance.ts`, `gepnic-tenders.ts` and
+     `institution-tenders.ts`. Their
      parsers and checks are in `src/scraper/lib/` (`jjm.ts`, `udise.ts`,
-     `nrega.ts`, `gepnic.ts`) and `src/lib/courts/`. Each one cross-checks the
+     `nrega.ts`, `gepnic.ts`, `gepnic-central.ts`, `institution-tenders.ts`)
+     and `src/lib/courts/`. The tender collectors write through a sink
+     (`tender-sink.ts`: dry run; `jobs/tender-sink-db.ts`: Tender rows, one
+     `TenderScraperRun` row per portal, a Redis "not ours" list); the portals,
+     central-body rules and PIN ranges are data in
+     `src/lib/constants/tender-portals.ts`. Each one cross-checks the
      source against itself (totals add up, two endpoints agree) before it
      writes anything.
    - `src/scraper/lib/collector-registry.ts` (`PORTAL_COLLECTORS`) lists them
@@ -263,6 +275,11 @@ old Docker files are archived in `docs/archive/docker/`.
      every named-row writer does before it creates.
    - `exam-rules.ts`: government organisers only; one row per exam per
      place (national: no state or district; state: no district).
+   - Exam sources (`src/scraper/jobs/exams.ts`): `src/scraper/lib/exam-sources.ts`
+     (UPSC, SSC, status rule), `exam-feeds.ts` (TNPSC, NTA, DSSSB, KPSC, KEA
+     parsers), `exam-write.ts` (what an official record does to a stored row),
+     `robots.ts`, `tls-intermediates.ts` + `https-with-ca.ts`; hand-read dates in
+     `src/lib/exams/verified-exam-dates.ts`. See `docs/RUNBOOKS/exams-sources.md`.
    - `guard.ts` + cron `dedupe-data`: exact duplicates merged
      automatically, conflicts and similar names queued once in
      `NewsActionQueue` (dataType `verify-duplicates`).
@@ -374,7 +391,7 @@ Writers: `scrape-news`, `generate-insights`, and the catch-up cron
 | All civic data, supporters, logs, settings | Neon PostgreSQL | Prisma; schema changes are manual `db:push` before code push |
 | Cache of API responses | Upstash Redis | short TTL, invalidated by admin edits; the forecast is cached per district (`ftp:forecast:v1:<state>/<district>`) |
 | Admin + vault sessions, rate limits, cron locks | Upstash Redis | keys prefixed `admin:`, `rate:`, `lock:` (cron locks: `lock:cron:<name>`) |
-| Cron run state | Upstash Redis | `ftp:cron:<name>` hashes + one `ScraperLog` row per run (`docs/RUNBOOKS/crons.md`) |
+| Cron run state | Postgres | one `ScraperLog` row per run (`docs/RUNBOOKS/crons.md`) |
 | District figures with no table yet | Upstash Redis | `ftp:data:udise:<slug>`, `ftp:data:mgnrega:<slug>` (no expiry), `ftp:courts:njdg:<slug>`, `ftp:courts:njdg-hc:<stateCode>` (120 days) |
 | Double-check results | Neon PostgreSQL | `DataVerification` rows (needs `db:push`); review items in `NewsActionQueue` |
 | Which districts exist / are active | `src/lib/constants/districts.ts` | code, so it ships with a deploy |
@@ -393,11 +410,13 @@ Writers: `scrape-news`, `generate-insights`, and the catch-up cron
 - **Checks**: `npm run lint`, `npx tsc --noEmit`, `npm test` (Vitest over pure
   helpers in `tests/`, no DB). CI runs all three plus `next build` against a
   throwaway Postgres.
-- **Deploy**: `git push origin main` → Vercel builds with `prisma generate &&
-  next build`. The build **never** touches the database schema.
+- **Deploy**: GitHub → Actions → "Refresh data and publish", by schedule or by
+  hand; it always publishes what is on `main`. Details and the way to publish from
+  a computer: `docs/RUNBOOKS/STATIC-SITE.md`. The build **never** touches the schema.
 - **Schema change**: edit `prisma/schema.prisma` → `npm run db:push` against
   prod → then push the code. (Seeds are also run by hand: `npx tsx prisma/seed-*.ts`.)
-- **Rollback**: promote the previous Vercel deployment; nothing in a deploy
+- **Rollback**: Cloudflare → Workers → `forthepeople-site` → Deployments → roll back
+  to the previous version; publishing never
   mutates data, so rollback is safe.
 
 ## 8. Repository map

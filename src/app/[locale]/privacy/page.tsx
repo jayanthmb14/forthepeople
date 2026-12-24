@@ -58,10 +58,10 @@ const ITEM: React.CSSProperties = { marginBottom: 6 };
 
 /** Processors / services named in clauses 8 and 12 (proper nouns), with their privacy pages. */
 const SERVICES: { key: string; name: string; policyUrl: string; policyLabel: string }[] = [
-  { key: "vercel", name: "Vercel", policyUrl: "https://vercel.com/legal/privacy-policy", policyLabel: "vercel.com/legal/privacy-policy" },
+  { key: "cloudflare", name: "Cloudflare", policyUrl: "https://www.cloudflare.com/privacypolicy/", policyLabel: "cloudflare.com/privacypolicy" },
+  { key: "github", name: "GitHub", policyUrl: "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement", policyLabel: "docs.github.com/privacy" },
   { key: "razorpay", name: "Razorpay", policyUrl: "https://razorpay.com/privacy/", policyLabel: "razorpay.com/privacy" },
   { key: "neon", name: "Neon", policyUrl: "https://neon.tech/privacy-policy", policyLabel: "neon.tech/privacy-policy" },
-  { key: "upstash", name: "Upstash", policyUrl: "https://upstash.com/trust/privacy.pdf", policyLabel: "upstash.com/trust/privacy.pdf" },
   { key: "plausible", name: "Plausible", policyUrl: "https://plausible.io/data-policy", policyLabel: "plausible.io/data-policy" },
   { key: "resend", name: "Resend", policyUrl: "https://resend.com/legal/privacy-policy", policyLabel: "resend.com/legal/privacy-policy" },
   { key: "sentry", name: "Sentry", policyUrl: "https://sentry.io/privacy/", policyLabel: "sentry.io/privacy" },
@@ -98,7 +98,7 @@ export default async function PrivacyPage({ params }: Props) {
   return (
     <main className="ftp-hue-slate" style={{ background: "var(--ftp-bg)", minHeight: "100vh" }}>
       <ModulePage>
-          <LegalPageHeader title={t("title")} lastUpdated="2026-09-28" emoji="🔒" />
+          <LegalPageHeader title={t("title")} lastUpdated="2026-12-24" emoji="🔒" />
           <Explainer emoji="🔒">{t("simple")}</Explainer>
           <LegalGlance
             label={t("glanceLabel")}

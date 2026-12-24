@@ -158,6 +158,20 @@ export function taluksForDisplay<T extends { population: number | null; area: nu
 export const ELECTION_RESULTS_WITHHELD = true;
 
 /**
+ * Districts whose every ElectionResult row has been re-checked, seat by seat,
+ * against the published results (Mysuru: 11 Assembly 2023 seats + Mysuru-Kodagu
+ * and Chamarajanagar 2024, from the IndiaVotes tables that reproduce ECI's
+ * results, read 24 Oct 2026). Only these show results; every other district
+ * stays withheld until its rows get the same check.
+ */
+export const ELECTION_RESULTS_VERIFIED = new Set<string>(["mysuru"]);
+
+/** True when this district's results must not be shown. */
+export function electionResultsWithheld(districtSlug: string): boolean {
+  return ELECTION_RESULTS_WITHHELD && !ELECTION_RESULTS_VERIFIED.has(districtSlug);
+}
+
+/**
  * CitizenTip rows are never served: the table has no source column and all
  * 22 rows were typed into the Mar 2026 seeds (BBMP named as Mysuru's city
  * body, a stale sugarcane FRP, an unchecked "free entry on Sundays"). Turn

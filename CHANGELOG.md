@@ -4,6 +4,21 @@ All notable changes to ForThePeople.in are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). One dated entry per push to `main`.
 This file replaces the scattered "current state" blocks in `CLAUDE.md`, `docs/LIVE-STATE.md` and the vault.
 
+## [Unreleased] — 2026-12-24 the site no longer needs a server (branch `host/cloudflare-static`)
+
+The site was down from 21 to 24 December: Render's free plan suspends a service after 5 GB of traffic a month.
+
+- **Hosting.** Every public page and its data are now files on Cloudflare (`scripts/static-site/`), with no traffic limit. A small Worker answers forms, votes, donations, redirects and missing pages. Runbook: `docs/RUNBOOKS/STATIC-SITE.md`.
+- **Data updates** run in GitHub Actions every 4 hours (`.github/workflows/refresh.yml`, `scripts/run-jobs.mjs`): collect, copy the public tables, build, check, publish. Schedules in `vercel.json` and the wording on the pages (en/hi/kn) now say 4 hours for weather, warnings, dams, tenders and market prices.
+- **No Redis.** `STATE_STORE=postgres` keeps snapshots, locks and sessions in `AdminSetting` rows (`src/lib/pg-store.ts`). Job history is read from `ScraperLog` only.
+- **Disaster warnings.** NDMA's feed changed from RSS to a web page in November and the job reported success with nothing read. Both shapes are read now. A stopped, empty or partly read feed no longer counts as checked, so a page cannot say "no active warnings" on the strength of it. The browser judges the age of the data itself, because a file can be older than its reader.
+- **Jobs tell the truth.** Crops, news, tenders, translation, insights and courts record error, partial or skipped, not success, when that is what happened.
+- **Donations.** New job `reconcile-payments` compares supporters with Razorpay and adds what the browser and webhook missed; monthly supporters' status and expiry follow Razorpay's. Orders are created over plain HTTPS.
+- **India relay** (`scripts/india-fetch/`, now in the repo) also reaches MGNREGA, UDISE+ and exam sites, from a closed list. Own secret: `INDIA_FETCH_SECRET`.
+- **Security.** Next.js 16.4.6 and other libraries with known holes updated. Wrong `x-admin-secret` headers now count towards the admin lock. Visitor addresses come from Cloudflare's own header.
+- **CI.** The client-namespace list no longer depends on the generated Prisma client, which kept `main` red.
+- Privacy page: Render and Upstash removed, GitHub added, Cloudflare described as host.
+
 ## [Unreleased] — 2026-11-04 cost cuts (branch `cost/cut-vercel-spend`)
 
 - Vercel spend tripled after the 28 Sep release (ISR writes + Fast Origin Transfer). Page ISR windows raised: district and state pages 5 min → 1 h, home / India / module / category pages 15 min → 1 h, India updates 5 → 30 min, /support 60 s → 1 day (prices unchanged at 15 min).
@@ -18,6 +33,53 @@ This file replaces the scattered "current state" blocks in `CLAUDE.md`, `docs/LI
 Branch `audit-fixes-2026-09`, five parallel work-streams merged from one end-to-end audit of the
 production site (prod = `38df958`, deployed 2026-06-11). Nothing here is deployed until it is
 reviewed and pushed; see "Manual actions" at the bottom of this entry.
+
+### Fixed — server ran out of memory and restarted (2026-12-16)
+
+- The Render server (512 MB) restarted 9 times on 16 Dec. `QueryProvider` set a 5-minute `gcTime`, which on the server kept every rendered page's data in memory for 5 minutes; the line is gone (the browser default is the same 5 minutes). Next's in-memory page cache is off (`cacheMaxMemorySize: 0`; pages are still cached on disk and by Cloudflare), and on Render a page's code now loads on its first visit.
+- Measured over 600 pages on a local production build: memory in use after garbage collection was 655 MB and rising, now flat at about 110-130 MB.
+- Render start command: `--max-old-space-size=256 --max-semi-space-size=8` (was 400).
+
+### Fixed — crop prices and dam levels fetched from India again (2026-12-16)
+
+- `api.data.gov.in` and `water.karnataka.gov.in` stopped answering the Render server in Singapore on 14 Dec. The crop and dam jobs now send those requests through a small Cloudflare Worker placed in Mumbai (`src/scraper/lib/india-fetch.ts`, new optional env var `INDIA_FETCH_URL`; unset = direct, as before). The Worker reaches only those two sites and needs the cron secret.
+- The dam job retries once, because the portal leaves about one request in ten hanging.
+
+### Changed — privacy page names the current hosts (2026-12-14)
+
+- Privacy policy clauses 8 and 12: Vercel replaced by Cloudflare (content delivery, security, cookie-free Web Analytics; global edge) and Render (hosting; Singapore). Server-log retention reason no longer names Vercel. Last updated → 2026-12-14. Policy body is the binding English text, so hi/kn need no new strings.
+
+### Added — tenders for Karnataka and more cities: central portals, institution pages, run log (branch `fix/tenders-2026-10`, 2026-10-24)
+
+- 2026-10-24: Mysuru, Bengaluru Urban and Mandya had no tenders because Karnataka's own portal (KPPP) refuses automated reading (robots.txt) and nothing else was read. The tender collector now also reads the central-government GePNIC portals (etenders.gov.in, eprocure.gov.in, defproc.gov.in, eprocurebel.co.in; public "Tenders by Organisation" pages, no login, no captcha, no robots rules) and etender.up.nic.in (Lucknow). One central body spans the country, so `CENTRAL_RULES` (`src/lib/constants/tender-portals.ts`) names the units that sit in a district (CSIR-CFTRI, BEML and BEL, BMRCL, IISc, AAI, MES, MoRTH, ... for Mysuru, Bengaluru Urban, Pune, Mumbai, Chennai, Kolkata, Lucknow, Hyderabad; MoRTH, NHAI and CWC works for Mandya) and a tender is kept only when its own page agrees on the district: a unit that sits in the district is dropped if its PIN code is elsewhere; a unit that only hints at the place needs a PIN inside the district's range. A tender whose district cannot be told is skipped and remembered in Redis (`ftp:tenders:notours:<host>`, 14 days), never guessed.
+- Institution notice pages: CSIR-CFTRI (`cftri.res.in/tenders`, GeM bids only; its etenders.gov.in rows come from the portal) and BRBNMPL (`brbnmpl.co.in/tender`, Mysuru press only) in `src/scraper/lib/institution-tenders.ts` and `src/scraper/jobs/institution-tenders.ts`. Estimated value is not on these pages and is stored as null.
+- One `TenderScraperRun` row per portal per run (it had 0 rows); the collectors write through a sink (`tender-sink.ts`) so `scripts/tenders-dry-run.ts` can print what a run WOULD write without touching the database or Redis.
+- wbtenders.gov.in timeouts no longer fail the run: per-portal longer timeouts and retries with a growing pause (`PortalTuning`), never a request longer than the run has left, portals fail independently (a dead portal counts as attempted, so the run is "error"/"partial", not "skipped"); the defence portal's 9 MB page gets a long timeout; fetch errors now name their cause.
+- The tender page shows "Where these tenders come from" (state / central / institution portals, linked), each card says "Source portal: ...", Karnataka's districts say that state and city tenders are not included, and a district with no source at all says "No tender source for X yet" (en, hi, kn). "Check this data" names the district's real sources.
+- Needs no database change. Owner: ask KPPP (pdeproc@karnataka.gov.in) for a data feed; see `scratch-audit/tenders-sources-research.md`.
+### Fixed — exams & jobs: seven official sources, no more daily "partial" (branch `fix/exams-2026-10`, 2026-10-24)
+
+- The daily `update-exams` run ended "partial" every day on `upsc.gov.in HTTP 403`: UPSC's Akamai answers every automated client (robots.txt too) with "Access Denied". It is now reported as **blocked** (one request a day, not retried, not worked around, not a failure) and the run stays "ok".
+- Five new official sources, each with its own parser and fixture tests: TNPSC (home announcements + newest notification PDF), NTA (public notices that open applications), DSSSB (vacancy notices + advertisement PDFs), KPSC (English headlines), KEA (dated notice list per recruitment: VAO, police constable, KSRP, land surveyor). UPSC and SSC keep theirs. Sources run side by side; one failing never fails the run; robots.txt is read and obeyed per host.
+- State exams are written into their state (they were national-only); a source that gives an exam matches the stored row by its exam key.
+- An official record now replaces the dates and post count of a row that never had an official source (the April seed rows carried invented ones, e.g. TNPSC Group I "applications Feb-Mar, exam 20 May" next to a notification of 23 June); a row already written from an official source is only filled in, never wiped. Status follows the dates.
+- `update-exams` Pass A only moves the status of rows that have an official source.
+- KPSC's server omits its intermediate certificate (Node: UNABLE_TO_VERIFY_LEAF_SIGNATURE): the right GlobalSign intermediate is supplied for that one host; certificate checking stays on.
+- Exams page: a date is shown only when it traces to an official page (the notice or a recorded source page; a bare "apply" link such as a body's home page no longer counts); an exam known only from news shows none and says so; every dated exam says which site published the dates and when it was last checked.
+- `src/lib/exams/verified-exam-dates.ts`: dates read by hand from official PDFs no collector can read (KEA's calendar now; UPSC/IBPS/RRB when needed): official URL, read-on day, 45-day life.
+- `scripts/dry-run-exams.ts`: runs the job live against a read-only view of the database and prints what it would write. Runbook: `docs/RUNBOOKS/exams-sources.md`.
+- Manual action: the audit of the 58 stored rows is in `scratch-audit/fix-exams.json` (not applied): corrections, inserts and rows to clear or delete. Apply after review.
+### Fixed — failing scheduled jobs (branch `fix/jobs-2026-10`, 2026-10-24)
+
+- Petrol/diesel (`scrape-fuel`): BPCL replaced its Delhi price build-up sheets on 30 Sep 2026 with "Microsoft: Print To PDF" files whose text is glyph numbers (Type0 / Identity-H fonts), so `parseBpclBuildUp` found nothing and the job wrote nothing ("BPCL petrol/diesel price build-up could not be read"). `src/scraper/lib/pdf-text.ts` now reads such fonts through their `/ToUnicode` map (Page → Resources → Font), the BPCL URLs use the lower-case file names the old names redirect to, and the job's error now says why a sheet could not be read. Fixture tests use the real 24 Oct content streams. Dry run against the live sources: PPAC and both BPCL sheets read, double-check passes.
+- MGNREGA (`scrape-mgnrega`): `At_a_glance.aspx` answers 502 for minutes at a time (21 Oct run died at its first request after one 2 s retry). `fetchSource` / `fetchSourceBytes` take `retries` + `retryDelayMs` with an exponential backoff (never past the run's deadline); the NREGA session uses 3 retries at 5 s / 10 s / 20 s, and a portal that stays down ends the run with "last saved figures kept" and writes nothing, so every district keeps its last good snapshot and "As on" date.
+- AI key rejected (`generate-insights`, `news-intelligence`, every `callAI()`): OpenRouter has answered 401 "User not found" to every call since 21–22 Oct (the account behind `OPENROUTER_API_KEY` is gone), and each run tried every model of the chain for every district (24 × 4 and 10 × 4 failing calls, each logged as a separate model failure). `callAI()` now stops at the first 401, remembers it for 30 minutes keyed to that exact key (a replaced key is tried at once), writes one usage-log row, raises one critical admin alert a day and throws `AIKeyRejectedError` (`src/lib/ai-key.ts`); both crons (and the weekly `generate-citizen-tips`, which keeps last week's tips) stop their loops and record the single message "AI key rejected — owner action needed" instead of a wall of model errors. No page changes: `AIInsightCard` hides itself when there is no fresh analysis (and now also when a row has no opinion text). **Owner action: replace `OPENROUTER_API_KEY` in Vercel and redeploy.**
+- AI credit line: the insight card said "Written by Gemini AI" for every non-Claude model (e.g. "Gemini AI (poolside/laguna-s-2.1:free)" on Mysuru offices). The credit is now derived from the stored model id (`src/lib/ai-credit.ts`): a family name only when the id shows it (Gemini, Gemma, OpenAI, Claude, …), otherwise plain "AI", always followed by the exact model id.
+### Added — Population: Official (Census 2011) beside Projected (2026); Elections: Next elections (branch `fix/population-2026-10`, 2026-10-24)
+
+- People page: a card shows the official Census 2011 count and, separately and labelled "Estimate", a projected 2026 figure = the district's Census 2011 count x the official state projection's growth to 1 March 2026 (Technical Group on Population Projections 2011-2036, National Commission on Population; state-level only, no official district figure exists). A "how this estimate is made" panel gives the numbers and the report link. The estimate is withheld (with a line saying why) where the district's own 2001-2011 growth was far below its state's (New Delhi, Kolkata, Mandya, Mumbai, Hyderabad). "Next census" line from official notices only: Census 2027 population count in February 2027 (reference 1 March 2027); Uttar Pradesh 1 Dec 2026 - 4 Jan 2027 (reference 5 Jan 2027). Replaces the old "currency" paragraph. `src/lib/population-projection.ts`, `src/components/district/PopulationNow.tsx`, tests.
+- Elections page: a "Next elections" block per district (Lok Sabha, state assembly, city and village councils), each "due by" a month fixed by the law/an official source, "court order: December 2026", "not yet announced" or "no election", with sources and the date the status was checked (24 Oct 2026). Bodies whose status could not be verified (Mandya City Municipal Council) are left out. `src/lib/next-elections.ts`, `src/components/district/NextElections.tsx`, tests. en/hi/kn strings.
+- Owner to-do (no DB writes were made): the Tamil Nadu and West Bengal `ElectionEvent` rows still show the April 2026 polls as upcoming; proposed fixes in `scratch-audit/population-elections-2026-10/election-events-proposed.json`. Re-check the local-body statuses in `src/lib/next-elections.ts` before each release.
 
 ### Added — support nudge + support page refresh (branch `v57/support`, 2026-09-28)
 

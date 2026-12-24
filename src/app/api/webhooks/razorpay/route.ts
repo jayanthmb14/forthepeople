@@ -5,19 +5,21 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { inBackground } from "@/lib/background";
 import { prisma } from "@/lib/db";
 import { calculateBadgeLevel } from "@/lib/badge-level";
 import { alertPaymentReceived } from "@/lib/admin-alerts";
-import { capturedPaymentFromRazorpay, expiryOnCancel, validRazorpaySignature } from "@/lib/supporter-payment";
-import { recordOneTimePayment } from "@/lib/record-supporter-payment";
+import { capturedPaymentFromRazorpay, expiryOnCancel, paidPeriodEnd, subscriptionExpiry, validRazorpaySignature } from "@/lib/supporter-payment";
+import { createSubscriptionSupporter, recordOneTimePayment } from "@/lib/record-supporter-payment";
 import { bustSupporterCaches } from "@/lib/supporter-cache";
 
 export async function POST(req: NextRequest) {
-  // If Razorpay keys aren't configured yet, return 200 gracefully
+  // Not set up: answer 503 so Razorpay keeps the event and sends it again.
+  // This used to say 200 "skipped", and every event was lost for good.
   const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
   if (!webhookSecret) {
-    console.log("[razorpay-webhook] RAZORPAY_WEBHOOK_SECRET not set — skipping");
-    return NextResponse.json({ ok: true, skipped: true });
+    console.error("[razorpay-webhook] RAZORPAY_WEBHOOK_SECRET is not set");
+    return NextResponse.json({ error: "Webhook not configured" }, { status: 503 });
   }
 
   // Verify signature (timing-safe)
@@ -118,10 +120,19 @@ export async function POST(req: NextRequest) {
           where: { id: supporter.id },
           data: {
             subscriptionStatus: "active",
-            expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+            // Razorpay's own end of the paid period (plus grace); the
+            // 30 days are only for an event without one.
+            expiresAt: subscriptionExpiry(subscriptionEntity.current_end) ?? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
             badgeLevel,
           },
         });
+      } else {
+        // The browser never came back after checkout: build the row from the
+        // subscription's notes. This event means money was taken.
+        await createSubscriptionSupporter(
+          { ...subscriptionEntity, status: "active" },
+          paymentEntity?.id ? String(paymentEntity.id) : null,
+        );
       }
     } else if ((event === "subscription.halted" || event === "subscription.cancelled") && subscriptionEntity) {
       // A stopped subscription stays on the wall until the end of the period
@@ -138,7 +149,7 @@ export async function POST(req: NextRequest) {
           where: { id: row.id },
           data: {
             subscriptionStatus: event === "subscription.halted" ? "expired" : "cancelled",
-            expiresAt: expiryOnCancel(subscriptionEntity.current_end, row.expiresAt),
+            expiresAt: expiryOnCancel(paidPeriodEnd(subscriptionEntity), row.expiresAt),
           },
         });
       }
@@ -152,7 +163,7 @@ export async function POST(req: NextRequest) {
 
     // Alert on successful payment
     if (event === "payment.captured" && paymentEntity) {
-      alertPaymentReceived(Number(paymentEntity.amount ?? 0), "One-time").catch(() => {});
+      inBackground(alertPaymentReceived(Number(paymentEntity.amount ?? 0), "One-time"));
     }
 
     // Clear every supporter list so the walls show the change at once

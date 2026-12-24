@@ -6,18 +6,18 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/db";
-import { subscriptionFieldsFromNotes, validRazorpaySignature } from "@/lib/supporter-payment";
+import { subscriptionExpiry, subscriptionFieldsFromNotes, validRazorpaySignature } from "@/lib/supporter-payment";
 import { detectAndCleanSocialLink } from "@/lib/social-detect";
 import { validateContributorName } from "@/lib/validators/contributor-name";
 import { validateSupporterMessage } from "@/lib/validators/supporter-message";
 import { bustSupporterCaches } from "@/lib/supporter-cache";
 
 /**
- * The subscription's notes as Razorpay holds them (create-subscription wrote
- * them after checking tier, amount and place), or null when Razorpay cannot
- * be reached. One retry; 8 s each.
+ * The subscription as Razorpay holds it (its notes were written by
+ * create-subscription after checking tier, amount and place), or null when
+ * Razorpay cannot be reached. One retry; 8 s each.
  */
-async function subscriptionNotes(subscriptionId: string): Promise<unknown | null> {
+async function fetchSubscription(subscriptionId: string): Promise<{ notes?: unknown; current_end?: unknown } | null> {
   const keyId = process.env.RAZORPAY_KEY_ID;
   const keySecret = process.env.RAZORPAY_KEY_SECRET;
   if (!keyId || !keySecret) return null;
@@ -30,8 +30,8 @@ async function subscriptionNotes(subscriptionId: string): Promise<unknown | null
         cache: "no-store",
       });
       if (res.ok) {
-        const sub = (await res.json()) as { id?: string; notes?: unknown };
-        return sub.id === subscriptionId ? (sub.notes ?? {}) : null;
+        const sub = (await res.json()) as { id?: string; notes?: unknown; current_end?: unknown };
+        return sub.id === subscriptionId ? sub : null;
       }
       if (res.status < 500) return null; // not found / not ours: no point retrying
     } catch {
@@ -107,14 +107,14 @@ export async function POST(req: NextRequest) {
     // them — never from this request body. The signature covers only
     // payment_id|subscription_id, so a ₹99 subscriber used to be able to
     // re-post this call as a ₹99,000 "founder" shown on every page.
-    const notes = await subscriptionNotes(razorpay_subscription_id);
-    if (notes === null) {
+    const sub = await fetchSubscription(razorpay_subscription_id);
+    if (sub === null) {
       // Paid, but the plan cannot be confirmed right now: log the id (no
       // personal data) so the owner can add the supporter by hand.
       console.error(`[verify-subscription] could not read subscription ${razorpay_subscription_id} from Razorpay`);
       return NextResponse.json({ success: false, error: "Could not confirm the subscription" }, { status: 502 });
     }
-    const plan = subscriptionFieldsFromNotes(notes);
+    const plan = subscriptionFieldsFromNotes(sub.notes ?? {});
     if (!plan.ok) {
       return NextResponse.json({ success: false, error: plan.error }, { status: 400 });
     }
@@ -139,7 +139,10 @@ export async function POST(req: NextRequest) {
       isRecurring: true,
       subscriptionStatus: "active",
       activatedAt: new Date(),
-      expiresAt: null,
+      // Until the end of the paid period, so the row does not stay for ever if
+      // no webhook arrives. Null when Razorpay has not set a period yet: the
+      // reconcile job fills it in.
+      expiresAt: subscriptionExpiry(sub.current_end),
       districtId,
       stateId,
       badgeType,
@@ -156,11 +159,24 @@ export async function POST(req: NextRequest) {
       where: { paymentId: razorpay_payment_id },
       select: { razorpaySubscriptionId: true },
     });
-    await prisma.supporter.upsert({
-      where: { paymentId: razorpay_payment_id },
-      update: existing?.razorpaySubscriptionId ? shownAs : { ...shownAs, ...subscriptionRow },
-      create: { ...shownAs, ...subscriptionRow, paymentId: razorpay_payment_id },
-    });
+    // The webhook or the reconcile job may have made this subscription's row
+    // already, under another payment id or none. Keep that one row and only
+    // take the supporter's own choices.
+    const linked = existing?.razorpaySubscriptionId
+      ? null
+      : await prisma.supporter.findFirst({
+          where: { razorpaySubscriptionId: razorpay_subscription_id },
+          select: { id: true },
+        });
+    if (linked) {
+      await prisma.supporter.update({ where: { id: linked.id }, data: shownAs });
+    } else {
+      await prisma.supporter.upsert({
+        where: { paymentId: razorpay_payment_id },
+        update: existing?.razorpaySubscriptionId ? shownAs : { ...shownAs, ...subscriptionRow },
+        create: { ...shownAs, ...subscriptionRow, paymentId: razorpay_payment_id },
+      });
+    }
 
     // Clear every supporter list so the walls show it at once
     await bustSupporterCaches();

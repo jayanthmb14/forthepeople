@@ -24,7 +24,7 @@ import { routing } from "@/i18n/routing";
 const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://forthepeople.in";
 
 const DISTRICT_MODULES = [
-  "overview", "weather", "crops", "water", "population", "finance",
+  "weather", "crops", "water", "population", "finance",
   "leadership", "infrastructure", "police", "industries", "schemes",
   "services", "elections", "transport", "jjm", "housing", "power",
   "schools", "farm", "rti", "gram-panchayat", "courts", "health",

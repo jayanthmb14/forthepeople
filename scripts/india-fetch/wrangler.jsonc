@@ -1,0 +1,9 @@
+{
+  // Passes requests to government sites on from Mumbai. Workers Free plan.
+  "name": "forthepeople-india-fetch",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "placement": { "region": "aws:ap-south-1" }
+}

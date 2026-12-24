@@ -40,6 +40,7 @@ import { prisma } from "@/lib/db";
 import { JobContext, ScraperResult } from "../types";
 import { logUpdate } from "@/lib/update-log";
 import { agmarknetDistrictNames, isMarketInDistrict } from "../lib/district-aliases";
+import { fetchFromIndia } from "../lib/india-fetch";
 import { isRetryableStatus, toCropRow, type AgmarkRecord } from "../lib/agmarknet";
 
 const API_KEY = process.env.DATA_GOV_API_KEY;
@@ -47,6 +48,8 @@ const RESOURCE_ID = "9ef84268-d588-465a-a308-a864a43d0070";
 const FETCH_TIMEOUT_MS = 20_000;
 const RETRY_DELAY_MS = 2_000;
 export const CROPS_SOURCE = "AGMARKNET / data.gov.in";
+/** A district whose newest stored market day is older than this is not "ok". */
+const STALE_AFTER_MS = 3 * 86_400_000;
 
 export interface CropsCollectOptions {
   /** Epoch ms after which no new request is started (the cron's time budget). */
@@ -60,6 +63,29 @@ export interface CropsCollectResult extends ScraperResult {
   rejected?: number;
   /** True when data.gov.in itself failed (timeout / gateway error), not "no data". */
   sourceDown?: boolean;
+  /** Records data.gov.in answered with. */
+  fetched?: number;
+  /** Newest market day we hold for the district after this run (YYYY-MM-DD). */
+  newestDate?: string;
+  /** Set when the run worked but the district's prices are old: the run is "partial". */
+  warning?: string;
+}
+
+/**
+ * Why a district that has had prices before is not up to date, or undefined.
+ * A district AGMARKNET never had anything for is not a problem.
+ */
+export function staleWarning(
+  newest: Date | undefined,
+  fetched: number,
+  rejected: number,
+  now: number,
+): string | undefined {
+  if (!newest || (fetched > 0 && now - newest.getTime() <= STALE_AFTER_MS)) return undefined;
+  const day = newest.toISOString().slice(0, 10);
+  return fetched === 0
+    ? `no records from the source; newest stored is ${day}`
+    : `newest price is ${day} (${fetched} fetched, ${rejected} rejected)`;
 }
 
 class SourceError extends Error {}
@@ -73,7 +99,7 @@ async function fetchRecords(url: string, deadlineMs: number | undefined): Promis
       throw new SourceError("time budget left is too short for another request");
     }
     try {
-      const res = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+      const res = await fetchFromIndia(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
       if (res.ok) {
         const json = (await res.json()) as { records?: AgmarkRecord[] };
         return Array.isArray(json.records) ? json.records : [];
@@ -131,7 +157,21 @@ export async function collectCrops(ctx: JobContext, opts: CropsCollectOptions = 
   if (!matchedName) {
     // The source answered but has no mandi under any of our spellings.
     ctx.log(`no AGMARKNET records under ${names.map((n) => `"${n}"`).join(", ")}`);
-    return { success: true, recordsNew: 0, recordsUpdated: 0, rejected: 0 };
+    const stored = await prisma.cropPrice.findFirst({
+      where: { districtId: ctx.districtId },
+      orderBy: { date: "desc" },
+      select: { date: true },
+    });
+    const warning = staleWarning(stored?.date, 0, 0, Date.now());
+    return {
+      success: true,
+      recordsNew: 0,
+      recordsUpdated: 0,
+      rejected: 0,
+      fetched: 0,
+      newestDate: stored?.date.toISOString().slice(0, 10),
+      warning,
+    };
   }
 
   try {
@@ -211,7 +251,21 @@ export async function collectCrops(ctx: JobContext, opts: CropsCollectOptions = 
       });
     }
 
-    return { success: true, recordsNew: newCount, recordsUpdated: 0, matchedName, rejected };
+    const newestMs = Math.max(existingRows[0]?.date.getTime() ?? 0, ...toInsert.map((r) => r.date.getTime()));
+    const newest = newestMs > 0 ? new Date(newestMs) : undefined;
+    const warning = staleWarning(newest, records.length, rejected, now);
+    if (warning) ctx.log(warning);
+
+    return {
+      success: true,
+      recordsNew: newCount,
+      recordsUpdated: 0,
+      matchedName,
+      rejected,
+      fetched: records.length,
+      newestDate: newest?.toISOString().slice(0, 10),
+      warning,
+    };
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     ctx.log(`Error: ${msg}`);

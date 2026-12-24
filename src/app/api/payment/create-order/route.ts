@@ -5,7 +5,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { getRazorpay } from "@/lib/razorpay";
+import { createRazorpayOrder } from "@/lib/razorpay-orders";
 import prisma from "@/lib/db";
 import { oneTimeOrder } from "@/lib/supporter-payment";
 import { validateContributorName } from "@/lib/validators/contributor-name";
@@ -59,8 +59,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: order.error }, { status: 400 });
     }
 
-    const razorpay = getRazorpay();
-
     // Create Prisma record first to get contributionId for receipt
     const contribution = await prisma.contribution.create({
       data: {
@@ -75,7 +73,7 @@ export async function POST(req: NextRequest) {
     });
 
     // Create Razorpay order
-    const rzpOrder = await razorpay.orders.create({
+    const rzpOrder = await createRazorpayOrder({
       amount: amount * 100,
       currency: "INR",
       receipt: `ftp_${contribution.id}`,

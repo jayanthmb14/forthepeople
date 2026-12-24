@@ -14,7 +14,7 @@
 // nothing (the previous insight stays until it expires).
 // ═══════════════════════════════════════════════════════════
 import { prisma } from "@/lib/db";
-import { callAIJSON } from "@/lib/ai-provider";
+import { AIKeyRejectedError, callAIJSON } from "@/lib/ai-provider";
 import { ModuleInsightConfig, getTtlMs } from "./insight-config";
 import { isEmptyModuleData } from "./insight-data";
 
@@ -89,13 +89,16 @@ Severity meaning:
 export type InsightOutcome =
   | { status: "ok"; model: string }
   | { status: "empty"; reason: string }
-  | { status: "error"; error: string };
+  | { status: "error"; error: string }
+  /** OpenRouter rejected the API key (401): every further call would fail the same way. */
+  | { status: "key-rejected"; error: string };
 
 /**
  * Generate one module insight and store it.
  *   "ok"    written
  *   "empty" skipped: no data for this module (or the data API failed) — no AI call
  *   "error" the AI call failed or gave a half answer — nothing written
+ *   "key-rejected" the AI key is dead (HTTP 401) — nothing written; the caller stops its loop
  */
 export async function generateInsightDetailed(
   config: ModuleInsightConfig,
@@ -174,6 +177,7 @@ export async function generateInsightDetailed(
     return { status: "ok", model: result.aiModel };
   } catch (err) {
     const error = err instanceof Error ? err.message : String(err);
+    if (err instanceof AIKeyRejectedError) return { status: "key-rejected", error };
     console.error(`[insights] ${config.module}/${districtSlug} failed:`, error.slice(0, 300));
     return { status: "error", error };
   }

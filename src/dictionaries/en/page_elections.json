@@ -1,6 +1,6 @@
 {
   "description": "When you vote next, how voting works, and where your polling booth is",
-  "simpleNext": "The next election on our calendar for {name} is the <b>{label}</b>, {when}. Our calendar has Lok Sabha and state assembly elections only, not city corporation or panchayat elections.",
+  "simpleNext": "The next election on our calendar for {name} is the <b>{label}</b>, {when}. Where we have verified them, city and village council elections are listed in the box below.",
   "simpleNone": "No coming election for {name} is on our calendar yet. Exact dates come from the Election Commission of India when it announces them.",
   "simpleWithheld": "Past results are not shown for now, because we are checking every number against the Election Commission first.",
   "when": {
@@ -141,5 +141,109 @@
   "share": "Share",
   "linkCopied": "Link copied",
   "compare": "Compare with another district",
-  "toolbar": "Page actions"
+  "toolbar": "Page actions",
+  "next": {
+    "title": "Next elections for {name} voters",
+    "lead": "When each election is due. A date or month appears only when the law or an official source fixes it. Otherwise it says \"not yet announced\". The Election Commission sets the polling day.",
+    "checked": "Statuses last checked on {date}. Local election news changes quickly, so the Election Commission's own notices have the final word.",
+    "sources": "Sources",
+    "levels": {
+      "lokSabha": "Parliament",
+      "assembly": "State government",
+      "urban": "City or town council",
+      "rural": "Village, block and district councils"
+    },
+    "kinds": {
+      "dueBy": "Due by {when}",
+      "courtOrder": "Court order: {when}",
+      "notAnnounced": "Not yet announced",
+      "none": "No election"
+    },
+    "items": {
+      "lokSabha": {
+        "name": "Lok Sabha",
+        "note": "The 18th Lok Sabha first met on 24 June 2024. Its term is five years from that day, unless it is dissolved earlier."
+      },
+      "assemblyKarnataka": {
+        "name": "Karnataka Legislative Assembly",
+        "note": "The current assembly first met on 22 May 2023. A state assembly's term is five years from its first sitting, unless it is dissolved earlier."
+      },
+      "assemblyMaharashtra": {
+        "name": "Maharashtra Legislative Assembly",
+        "note": "The current assembly first met on 7 December 2024. A state assembly's term is five years from its first sitting, unless it is dissolved earlier."
+      },
+      "assemblyTelangana": {
+        "name": "Telangana Legislative Assembly",
+        "note": "The current assembly first met on 9 December 2023. A state assembly's term is five years from its first sitting, unless it is dissolved earlier."
+      },
+      "assemblyDelhi": {
+        "name": "Delhi Legislative Assembly",
+        "note": "The current assembly first met on 24 February 2025. A state assembly's term is five years from its first sitting, unless it is dissolved earlier."
+      },
+      "assemblyTamilNadu": {
+        "name": "Tamil Nadu Legislative Assembly",
+        "note": "The 2026 election has been held (counting on 4 May 2026) and the new assembly first met in May 2026. The next one is due five years after that sitting, unless the assembly is dissolved earlier."
+      },
+      "assemblyWestBengal": {
+        "name": "West Bengal Legislative Assembly",
+        "note": "The 2026 election has been held (polling on 23 and 29 April, counting on 4 May 2026) and the new assembly first met in May 2026. The next one is due five years after that sitting, unless the assembly is dissolved earlier."
+      },
+      "assemblyUttarPradesh": {
+        "name": "Uttar Pradesh Legislative Assembly",
+        "note": "The current assembly's five-year term ends in May 2027, so the election has to be held before then. The Election Commission has not yet announced the schedule."
+      },
+      "zpTpKarnataka": {
+        "name": "Zilla Panchayat and Taluk Panchayat (district and block councils)",
+        "note": "Seat reservation was notified on 7 October 2026. The state government has said it hopes to hold these polls around the end of 2026 or in January 2027, but the State Election Commission has not announced a schedule."
+      },
+      "mysuruCorporation": {
+        "name": "Mysuru City Corporation",
+        "note": "The council elected in September 2018 had a five-year term, which ended in November 2023. In 2025 the State Election Commissioner said the polls for Mysuru and four other city corporations would be held that year. No election has been announced since."
+      },
+      "bengaluruCorporations": {
+        "name": "The five city corporations of the Greater Bengaluru Authority",
+        "note": "On 17 July 2026 the Supreme Court directed that polls for all five corporations be held in December 2026, because the voter-roll revision runs until November. The State Election Commission has not yet announced the dates."
+      },
+      "puneCorporation": {
+        "name": "Pune Municipal Corporation",
+        "note": "Polls were held on 15 January 2026 (counting on 16 January). The next are due after the five-year term of the new council."
+      },
+      "puneZp": {
+        "name": "Pune Zilla Parishad and Panchayat Samitis (district and block councils)",
+        "note": "Polls were held in February 2026. The next are due after the five-year term of the new councils."
+      },
+      "mumbaiCorporation": {
+        "name": "Brihanmumbai Municipal Corporation",
+        "note": "Polls were held on 15 January 2026 (counting on 16 January). The next are due after the five-year term of the new council."
+      },
+      "hyderabadCorporation": {
+        "name": "Greater Hyderabad Municipal Corporation",
+        "note": "The council's term ended on 10 February 2026. It was left out of the polls held in other Telangana towns on 11 February 2026. A press report says the state government is preparing for polls in November to December, once the voter-roll revision ends. No schedule has been announced."
+      },
+      "chennaiCorporation": {
+        "name": "Greater Chennai Corporation",
+        "note": "The council was elected in February 2022 and its five-year term ends in 2027. Press reports say the civic polls are likely in early 2027. The State Election Commission has not announced a schedule."
+      },
+      "kolkataCorporation": {
+        "name": "Kolkata Municipal Corporation",
+        "note": "The last poll was in December 2021. In October 2026 the Calcutta High Court cleared the voting-machine issue, and the press reports that polls for Kolkata and six other municipalities may be notified for November to December. No schedule has been announced."
+      },
+      "lucknowCorporation": {
+        "name": "Lucknow Municipal Corporation",
+        "note": "The mayor and councillors were elected in May 2023 (counting on 13 May 2023). Their five-year term runs to 2028."
+      },
+      "upPanchayats": {
+        "name": "Gram, Kshetra and Zila Panchayats (village, block and district councils)",
+        "note": "The terms of the village heads and other members ended on 26 May 2026 and the polls were put off. In October 2026 the Allahabad High Court directed that they be held within three months. No schedule has been announced."
+      },
+      "ndmc": {
+        "name": "New Delhi Municipal Council (NDMC)",
+        "note": "The NDMC's council is appointed, not elected, so there are no NDMC ward elections."
+      },
+      "mcd": {
+        "name": "Municipal Corporation of Delhi (MCD)",
+        "note": "The MCD covers most of Delhi outside the NDMC and cantonment areas. Its council was elected on 4 December 2022 (results on 7 December) and first met on 6 January 2023. The five-year term runs to January 2028."
+      }
+    }
+  }
 }
