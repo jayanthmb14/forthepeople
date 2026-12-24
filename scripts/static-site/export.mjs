@@ -295,6 +295,9 @@ async function main() {
     await cp(".next/static", path.join(OUT, "_next/static"), { recursive: true });
 
     const sitemap = await (await get("/sitemap.xml")).text();
+    if (!sitemap.includes(`<loc>${SITE}/`)) {
+      throw new Error(`the build is for another address: build again with NEXT_PUBLIC_SITE_URL=${SITE}`);
+    }
     await save("sitemap.xml", sitemap);
     for (const f of ["robots.txt", "manifest.webmanifest"]) await save(f, await (await get(`/${f}`)).text());
     const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(SITE, ""));
