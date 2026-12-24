@@ -117,6 +117,7 @@ describe("formatIndicatorText", () => {
     expect(text("en", 23.66, "billion_per_month")).toBe("2,366 crore a month");
     expect(text("hi", 968.8, "million")).toBe("96.88 करोड़");
     expect(text("en", 5.5, "millions_people")).toBe("55 lakh");
+    expect(text("en", 39.36, "thousand")).toBe("39,360");
     expect(text("en", 1382, "million_kg")).toBe("138.2 crore kg");
   });
   it("puts the number where the language wants it", () => {

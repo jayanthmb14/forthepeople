@@ -79,7 +79,6 @@
   "units": {
     "crore": "crore",
     "lakh": "lakh",
-    "thousand": "thousand",
     "billion": "billion",
     "trillion": "trillion",
     "lakhCrore": "lakh crore",
@@ -212,6 +211,10 @@
     "ntca": "National Tiger Conservation Authority",
     "mnre": "Ministry of New and Renewable Energy",
     "mospi": "Ministry of Statistics",
-    "meity": "Ministry of Electronics and IT"
+    "meity": "Ministry of Electronics and IT",
+    "world-bank": "World Bank",
+    "nha": "National Health Authority",
+    "da-fw": "Ministry of Agriculture",
+    "dpiit": "DPIIT"
   }
 }

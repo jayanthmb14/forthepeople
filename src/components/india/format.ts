@@ -79,7 +79,7 @@ const UNIT_RULES: Record<string, UnitRule> = {
   lakh_tonnes: { key: "lakhTonnes" },
   lakh_per_year: { key: "lakhPerYear", phrase: true },
   lakh_km2: { key: "lakhKm2" },
-  thousand: { key: "thousand" },
+  thousand: { times: 1000 },
   million: { scale: "people", times: 1e6 },
   millions_people: { scale: "people", times: 1e6 },
   million_tonnes: { key: "lakhTonnes", times: 10 },
