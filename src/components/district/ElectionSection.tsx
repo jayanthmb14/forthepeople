@@ -3,39 +3,31 @@
  * © 2026 Jayanth M B. MIT License.
  */
 
-// ═══════════════════════════════════════════════════════════════════════
-//  ElectionSection — the election calendar (Elections page)
-// ═══════════════════════════════════════════════════════════════════════
-//  Every election that concerns the district's voters (national rows plus
-//  the state's own rows, from /api/data/election-events), as tappable
-//  cards in a grid. Each card carries a status from how far away its date
-//  is:
-//    date < today      → "Completed"
-//    ≤ 14 days         → "Voting in N days"   (danger)
-//    ≤ 6 months        → "Coming soon"        (warn)
-//    ≤ 2 years         → "Upcoming"           (brand)
-//    otherwise / none  → "Scheduled"
-//  Tapping a card opens a DetailSheet with every date we hold (polling,
-//  phases, results, last held, next expected), who runs it, seats, the
-//  note, and a link to the official notice.
+// The elections of the Elections page: one row per election, soonest first,
+// each opening a sheet with every date we hold, why it is due, who runs it
+// and the sources. The rows come from src/lib/election-rows.ts, which pairs
+// the checked "due by" list with the calendar in the database, so an
+// election is named once. A date is shown only when the law or an official
+// source fixes it; otherwise "not yet announced", never a guessed day.
 //
-//  Also exports the helpers the Leadership page and the overview banner
-//  use: findActiveElection (polling within 30 days, either side) and
-//  findNextElection (the nearest one still ahead).
+// Also exports the helpers the Leadership page and the overview banner use:
+// findActiveElection (polling within 30 days, either side) and
+// findNextElection (the nearest one still ahead).
 //
-//  Text: "page_elections" namespace (`calendar.*`). The election's label,
-//  body and note are reference data and are shown as stored.
+// Text: "page_elections" namespace. A calendar row's label, body and note are
+// reference data and are shown as stored.
 "use client";
 
 import { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ChevronRight, ExternalLink, Search } from "lucide-react";
-import { Pill, Section, SourcePill } from "@/components/district/ui";
-import type { Tone } from "@/components/district/ui";
+import { ExternalLink } from "lucide-react";
+import { Section, ToolbarButton } from "@/components/district/ui";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { useClientNow } from "@/hooks/useClientNow";
+import { Row, Rows } from "@/components/services-2/rows";
 import { useFormat } from "@/i18n/client";
-import { hueClass } from "@/lib/design/hues";
+import type { ElectionRow } from "@/lib/election-rows";
+import type { NextElectionItem } from "@/lib/next-elections";
 
 interface PollingPhase {
   phase: number;
@@ -60,18 +52,8 @@ export interface ElectionEvent {
   isActive: boolean;
 }
 
-/** Emoji for the kind of election (one per card). */
-export const ELECTION_TYPE_EMOJI: Record<string, string> = {
-  LOK_SABHA: "🏛️",
-  STATE_ASSEMBLY: "🏢",
-  MUNICIPAL: "🏙️",
-  PANCHAYAT: "🏡",
-};
-
 /** Where a voter checks their name and booth (Election Commission of India). */
 export const ELECTORAL_SEARCH_URL = "https://electoralsearch.eci.gov.in/";
-
-type Translator = ReturnType<typeof useTranslations>;
 
 function validDate(iso: string | null | undefined): iso is string {
   return Boolean(iso) && !Number.isNaN(new Date(iso as string).getTime());
@@ -88,240 +70,102 @@ const IST_MS = 5.5 * 3_600_000;
 /** Midnight in India on the day of `now`: the same on a server and in any browser. */
 const startOfDayIST = (now: number) => Math.floor((now + IST_MS) / DAY_MS) * DAY_MS - IST_MS;
 
-interface Urgency {
-  tone: Tone;
-  label: string;
-}
-function urgency(daysAway: number | null, t: Translator): Urgency {
-  if (daysAway != null && daysAway < 0) return { tone: "neutral", label: t("calendar.completed") };
-  if (daysAway == null) return { tone: "neutral", label: t("calendar.scheduled") };
-  if (daysAway <= 14) return { tone: "danger", label: t("calendar.votingIn", { n: daysAway }) };
-  if (daysAway <= 180) return { tone: "warn", label: t("calendar.approaching") };
-  if (daysAway <= 730) return { tone: "brand", label: t("calendar.upcoming") };
-  return { tone: "neutral", label: t("calendar.scheduled") };
-}
+type EventRow = ElectionRow<ElectionEvent>;
 
-/** The translated kind of election ("Lok Sabha", "State assembly"), or the stored code. */
-export function electionTypeLabel(type: string, t: Translator): string {
-  const k = type.toLowerCase().replace(/[^a-z]/g, "");
-  return t.has(`calendar.types.${k}`) ? t(`calendar.types.${k}`) : type;
-}
-
-function ElectionCard({ e, onOpen }: { e: ElectionEvent; onOpen: (e: ElectionEvent) => void }) {
-  const now = useClientNow();
+/** The words for a row: its name, and when it is due. */
+export function useElectionText() {
   const t = useTranslations("page_elections");
   const f = useFormat();
-  const target = e.pollingDate ?? e.nextExpected;
-  const days = daysUntil(target, now);
-  const u = urgency(days, t);
-  const past = days != null && days < 0;
-  const line = e.pollingDate
-    ? t("calendar.pollingOn", { date: f.date(e.pollingDate, { day: "numeric", month: "short", year: "numeric" }) })
-    : e.nextExpected
-      ? t("calendar.expectedAbout", { date: f.date(e.nextExpected, { month: "long", year: "numeric" }) })
-      : e.lastHeld
-        ? t("calendar.lastHeldOn", { date: f.date(e.lastHeld, { month: "long", year: "numeric" }) })
-        : null;
-  return (
-    <button
-      type="button"
-      onClick={() => onOpen(e)}
-      className="ftp-card-link"
-      aria-haspopup="dialog"
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "stretch",
-        gap: 8,
-        width: "100%",
-        minHeight: 44,
-        padding: 16,
-        textAlign: "left",
-        font: "inherit",
-        color: "var(--ftp-text)",
-        cursor: "pointer",
-        background: "var(--ftp-surface)",
-        border: "1px solid var(--ftp-border)",
-        borderRadius: "var(--ftp-radius-card)",
-        boxShadow: past ? "var(--ftp-shadow-1)" : "inset 3px 0 0 var(--hue), var(--ftp-shadow-1)",
-      }}
-    >
-      <span style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-        <span className="ftp-icon-chip ftp-emoji" aria-hidden style={{ width: 40, height: 40, fontSize: 20, borderRadius: 12 }}>
-          {ELECTION_TYPE_EMOJI[e.type] ?? "🗳️"}
-        </span>
-        <Pill tone={u.tone}>{u.label}</Pill>
-      </span>
-      <span className="ftp-title" style={{ fontWeight: 650, fontSize: 16 }}>
-        {e.label}
-      </span>
-      {line && (
-        <span className="ftp-num" style={{ fontSize: 14, lineHeight: "20px", color: "var(--ftp-text)" }}>
-          <span aria-hidden>📅 </span>
-          {line}
-        </span>
-      )}
-      <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, fontSize: 12, lineHeight: "18px", color: "var(--ftp-text-2)" }}>
-        <span>{e.totalSeats ? t("calendar.seats", { body: e.body, n: e.totalSeats }) : e.body}</span>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 2, fontWeight: 600, color: "var(--hue-deep)", flexShrink: 0 }}>
-          {t("calendar.details")}
-          <ChevronRight size={14} aria-hidden />
-        </span>
-      </span>
-    </button>
-  );
-}
-
-function ElectionSheet({ e, onClose }: { e: ElectionEvent | null; onClose: () => void }) {
-  const now = useClientNow();
-  const t = useTranslations("page_elections");
-  const f = useFormat();
-  if (!e) return null;
-  const full = (iso: string | null) => (validDate(iso) ? f.date(iso, { day: "numeric", month: "long", year: "numeric" }) : null);
-  const monthYear = (iso: string | null) => (validDate(iso) ? f.date(iso, { month: "long", year: "numeric" }) : null);
-  const target = e.pollingDate ?? e.nextExpected;
-  const days = daysUntil(target, now);
-  const u = urgency(days, t);
-  const live = days != null && days >= 0 && days <= 14;
-  const phases = e.pollingPhases && e.pollingPhases.length > 1 ? e.pollingPhases : null;
-  const officialNotice = e.source && /^https?:\/\//.test(e.source) ? e.source : null;
-  const btn: React.CSSProperties = {
-    flex: "1 1 160px",
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    minHeight: 44,
-    padding: "0 16px",
-    borderRadius: 12,
-    fontSize: 15,
-    fontWeight: 600,
-    textDecoration: "none",
+  // "May 2028", or just "2031" when only the year is fixed.
+  const dueWhen = (item: NextElectionItem) =>
+    item.due ? (item.due.month ? f.date(new Date(Date.UTC(item.due.year, item.due.month - 1, 1)), { month: "long", year: "numeric" }) : String(item.due.year)) : "";
+  const name = (r: EventRow) => (r.item ? t(`next.items.${r.item.id}.name`) : r.event?.label ?? "");
+  const when = (r: EventRow, nowMs: number): string => {
+    if (r.event?.pollingDate) {
+      const past = nowMs > 0 && new Date(r.event.pollingDate).getTime() < nowMs - 86_400_000;
+      return t(past ? "calendar.heldOn" : "calendar.pollingOn", { date: f.date(r.event.pollingDate, { day: "numeric", month: "short", year: "numeric" }) });
+    }
+    if (r.item) return t(`next.kinds.${r.item.kind}`, { when: dueWhen(r.item) });
+    if (r.event?.nextExpected) return t("calendar.expectedAbout", { date: f.date(r.event.nextExpected, { month: "long", year: "numeric" }) });
+    return t("next.kinds.notAnnounced");
   };
+  return { t, f, name, when };
+}
+
+function ElectionSheet({ row, onClose }: { row: EventRow | null; onClose: () => void }) {
+  const { t, f, name, when } = useElectionText();
+  const now = useClientNow();
+  if (!row) return null;
+  const e = row.event;
+  const full = (iso: string | null | undefined) => (validDate(iso) ? f.date(iso, { day: "numeric", month: "long", year: "numeric" }) : null);
+  const monthYear = (iso: string | null | undefined) => (validDate(iso) ? f.date(iso, { month: "long", year: "numeric" }) : null);
+  const days = daysUntil(e?.pollingDate, now);
+  const phases = e?.pollingPhases && e.pollingPhases.length > 1 ? e.pollingPhases.filter((p) => full(p.date)) : null;
+  const notice = e?.source && /^https?:\/\//.test(e.source) ? e.source : null;
+  const sources = [...(row.item?.sources ?? []), ...(notice ? [{ label: t("calendar.officialNotice"), href: notice }] : [])];
   return (
     <DetailSheet
       open
       onClose={onClose}
-      title={e.label}
-      subtitle={u.label}
-      emoji={ELECTION_TYPE_EMOJI[e.type] ?? "🗳️"}
-      hueClassName={hueClass("elections")}
-      footer={
-        <>
-          <a
-            href={ELECTORAL_SEARCH_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ ...btn, background: "var(--hue)", color: "#fff", border: "1px solid var(--hue)" }}
-          >
-            <Search size={18} aria-hidden />
-            {t("calendar.checkName")}
-          </a>
-          {officialNotice && (
-            <a
-              href={officialNotice}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ ...btn, background: "var(--ftp-surface)", color: "var(--ftp-text)", border: "1px solid var(--ftp-border)" }}
-            >
-              <ExternalLink size={18} aria-hidden />
-              {t("calendar.officialNotice")}
-            </a>
-          )}
-        </>
-      }
+      title={name(row)}
+      subtitle={[row.item ? t(`next.levels.${row.item.level}`) : null, when(row, now)].filter(Boolean).join(" · ")}
+      footer={<ToolbarButton icon={ExternalLink} href={ELECTORAL_SEARCH_URL} external>{t("calendar.checkName")}</ToolbarButton>}
     >
+      {row.item && <p className="ftp-body">{t(`next.items.${row.item.id}.note`)}</p>}
       <DetailList
         rows={[
-          { emoji: "🗳️", label: t("calendar.type"), value: electionTypeLabel(e.type, t) },
-          { emoji: "🏛️", label: t("calendar.runBy"), value: e.body },
-          { emoji: "🪑", label: t("calendar.seatsLabel"), value: e.totalSeats ? f.number(e.totalSeats) : null },
-          {
-            emoji: "📅",
-            label: t("calendar.polling"),
-            value: e.pollingDate ? (
-              <span className="ftp-num">
-                {full(e.pollingDate)}
-                {days != null && days >= 0 && (
-                  <span style={{ color: "var(--ftp-text-2)" }}> ({days === 0 ? t("calendar.today") : t("calendar.daysAway", { n: days })})</span>
-                )}
-              </span>
-            ) : null,
-          },
-          {
-            emoji: "🔢",
-            label: t("calendar.phases"),
-            value: phases ? (
-              <ol style={{ margin: 0, paddingInlineStart: 18 }}>
-                {phases.map((p) => (
-                  <li key={p.phase} className="ftp-num">
-                    {t("calendar.phaseOn", { n: p.phase, date: full(p.date) ?? "—" })}
-                  </li>
-                ))}
-              </ol>
-            ) : null,
-          },
-          { emoji: "📊", label: t("calendar.results"), value: full(e.resultDate) },
-          { emoji: "⏮️", label: t("calendar.lastHeld"), value: monthYear(e.lastHeld) },
-          {
-            emoji: "⏭️",
-            label: t("calendar.nextExpected"),
-            value: !e.pollingDate && e.nextExpected ? t("calendar.about", { date: monthYear(e.nextExpected) ?? "—" }) : null,
-          },
-          { emoji: "⏳", label: t("calendar.term"), value: e.termYears ? t("calendar.termYears", { n: e.termYears }) : null },
-          { emoji: "📝", label: t("calendar.note"), value: e.note },
+          { label: t("calendar.polling"), value: full(e?.pollingDate) },
+          { label: t("calendar.phases"), value: phases && phases.length > 0 ? phases.map((p) => t("calendar.phaseOn", { n: p.phase, date: full(p.date) ?? "" })).join(", ") : null },
+          { label: t("calendar.results"), value: full(e?.resultDate) },
+          { label: t("calendar.lastHeld"), value: monthYear(e?.lastHeld) },
+          { label: t("calendar.nextExpected"), value: !row.item && !e?.pollingDate && e?.nextExpected ? t("calendar.about", { date: monthYear(e.nextExpected) ?? "" }) : null },
+          { label: t("calendar.seatsLabel"), value: e?.totalSeats ? f.number(e.totalSeats) : null },
+          { label: t("calendar.runBy"), value: e?.body },
+          { label: t("calendar.term"), value: e?.termYears ? t("calendar.termYears", { n: e.termYears }) : null },
+          { label: t("calendar.note"), value: e?.note },
         ]}
       />
-      {!e.pollingDate && e.nextExpected && (
-        <p style={{ margin: 0, fontSize: 13, lineHeight: "20px", color: "var(--ftp-text-2)" }}>{t("calendar.expectedHint")}</p>
-      )}
-      {live && (
-        <p role="note" style={{ margin: 0, fontSize: 13, lineHeight: "20px", color: "var(--ftp-text)" }}>
-          <span aria-hidden>⚠️ </span>
-          {t("calendar.liveNote")}
-        </p>
+      {!row.item && !e?.pollingDate && e?.nextExpected && <p className="ftp-body">{t("calendar.expectedHint")}</p>}
+      {days != null && days >= 0 && days <= 14 && <p className="ftp-body">{t("calendar.liveNote")}</p>}
+      {sources.length > 0 && (
+        <div>
+          <p className="ftp-label">{t("next.sources")}</p>
+          <ul style={{ listStyle: "none", margin: "4px 0 0", padding: 0 }}>
+            {sources.map((s) => (
+              <li key={s.href}>
+                <a href={s.href} target="_blank" rel="noopener noreferrer" className="ftp-source" style={{ display: "inline-flex", alignItems: "center", minHeight: 44 }}>
+                  {s.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </DetailSheet>
   );
 }
 
-/** The calendar: tappable election cards + their detail sheet + the ECI disclaimer. */
-export default function ElectionSection({ events }: { events: ElectionEvent[] }) {
-  const t = useTranslations("page_elections");
-  const [open, setOpen] = useState<ElectionEvent | null>(null);
+/** The list of elections and its sheet. */
+export default function ElectionSection({ rows, title }: { rows: EventRow[]; title: string }) {
+  const { t, name, when } = useElectionText();
+  const now = useClientNow();
+  const [open, setOpen] = useState<EventRow | null>(null);
   const close = useCallback(() => setOpen(null), []);
-  if (events.length === 0) return null;
+  if (rows.length === 0) return null;
   return (
-    <Section title={t("calendar.title")} emoji="🗓️" action={<SourcePill label="ECI" href="https://eci.gov.in" />}>
-      <div className="ftp-grid" style={{ ["--ftp-grid-min" as string]: "260px" } as React.CSSProperties}>
-        {events.map((e) => (
-          <ElectionCard key={e.id} e={e} onOpen={setOpen} />
+    <Section title={title}>
+      <Rows label={title}>
+        {rows.map((r) => (
+          <Row
+            key={r.key}
+            title={name(r)}
+            sub={[r.item ? t(`next.levels.${r.item.level}`) : r.event?.body, when(r, now)].filter(Boolean).join(" · ")}
+            onOpen={() => setOpen(r)}
+          />
         ))}
-      </div>
-      <p
-        role="note"
-        className="ftp-prose"
-        style={{
-          background: "var(--ftp-surface)",
-          border: "1px solid var(--ftp-border)",
-          boxShadow: "inset 3px 0 0 var(--hue)",
-          borderRadius: "var(--ftp-radius-tile)",
-          padding: 14,
-          margin: "16px 0 0",
-          fontSize: 12,
-          lineHeight: "18px",
-          color: "var(--ftp-text-2)",
-        }}
-      >
-        {t.rich("calendar.disclaimer", {
-          link: (c) => (
-            <a href="https://eci.gov.in" target="_blank" rel="noopener noreferrer" style={{ color: "var(--hue-deep)" }}>
-              {c}
-            </a>
-          ),
-        })}
-      </p>
-      <ElectionSheet e={open} onClose={close} />
+      </Rows>
+      <p className="ftp-body ftp-prose" style={{ marginTop: 12, color: "var(--ftp-text-2)" }}>{t("next.trust")}</p>
+      <ElectionSheet row={open} onClose={close} />
     </Section>
   );
 }
