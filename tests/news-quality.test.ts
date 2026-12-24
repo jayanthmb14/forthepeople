@@ -35,6 +35,12 @@ describe("cleanHeadline", () => {
     );
   });
 
+  it("drops two outlet names joined by a dash", () => {
+    expect(cleanHeadline("In White Paper on edu, Delhi govt alleges deficiencies during AAP tenure | Latest News Delhi - Hindustan Times", "Hindustan Times")).toBe(
+      "In White Paper on edu, Delhi govt alleges deficiencies during AAP tenure",
+    );
+  });
+
   it("drops leading section kickers and invisible characters", () => {
     expect(cleanHeadline("India News | Karnataka: Lokayukta Raids in Mandya", "LatestLY")).toBe("Karnataka: Lokayukta Raids in Mandya");
     expect(cleanHeadline("Video | Karnataka News | DK Shivakumar Sparks Row", "NDTV")).toBe("DK Shivakumar Sparks Row");
@@ -115,6 +121,11 @@ describe("isNotNews", () => {
     ["Horoscope today, December 25: Aries, Leo", null],
     ["Railway recruitment 2027: 500 posts in Mysuru, apply online by January 10", null],
     ["Petrol price in Pune on 24 December", null],
+    ["Petrol, Diesel Price Today, December 24: Check rates in Delhi, Mumbai", null],
+    ["Hero Splendor Plus price in Mysuru", null],
+    ["Maruti Dzire Price in Lucknow - Offers, Images", null],
+    ["Apply for 500 posts in Mysuru division", null],
+    ["2 BHK flats for sale in Mandya", null],
   ];
   it.each(drop)("leaves out: %s (%s)", (title, publisher) => {
     expect(isNotNews({ title, publisher, source: publisher ?? "Google News" })).toBe(true);
@@ -136,6 +147,19 @@ describe("isNotNews", () => {
     ["Traffic diversion for construction of Railway Under Bridges in Mysuru", "The Hindu"],
     ["Mysuru Palace Flower Show From December 23 to January 1: Plan Your Christmas and New Year Visit", "The Bengaluru Live"],
     ["Chennai to host Total Chess World Championship Tour opener in March 2027", "The Hindu"],
+    // Events told with the words of a price, product or job page
+    ["Mandya ranked No 1 in SSLC results", null],
+    ["Mysuru ranked #1 cleanest city in Swachh Survekshan", null],
+    ["Petrol prices in Karnataka hiked by Rs 3 after tax increase", null],
+    ["Gold prices on the rise: Mysuru jewellers see fewer buyers", null],
+    ["Over 20,000 apply for 500 peon jobs in Mandya", null],
+    ["Man dies after hair transplant at Pune clinic, doctor booked", null],
+    ["ED raids real estate companies in Bengaluru in money laundering case", null],
+    ["Karnataka offers flat 50% off on pending traffic fines till March 11", null],
+    ["Dealers asked to display on-road price, says Transport Commissioner", null],
+    ["Women's group opens retail store in Mysuru", null],
+    ["Top 10 schools in Delhi get bomb threats", null],
+    ["IPO subscription scam: Pune man loses Rs 40 lakh", null],
     ["70 flights cancelled, 16 delayed as dense fog disrupts aviation operations at Delhi's IGI Airport", "The Economic Times"],
   ];
   it.each(keep)("keeps: %s (%s)", (title, publisher) => {

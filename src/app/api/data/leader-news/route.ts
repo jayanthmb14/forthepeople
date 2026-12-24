@@ -22,6 +22,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { cacheGet, cacheKey, cacheSet } from "@/lib/cache";
 import { NOT_FROM_NEWS_OPTIONAL } from "@/lib/data-filters";
+import { isNotNews } from "@/lib/news-quality";
 import { leaderOfficePhone } from "@/lib/government-checks";
 import { contentLocale } from "@/lib/translation/content";
 import { localizeRows } from "@/lib/translation/overlay";
@@ -127,7 +128,7 @@ export async function GET(req: NextRequest) {
 
     const news = await localizeRows(
       "news",
-      rows.map((r) => ({ ...r, publishedAt: r.publishedAt.toISOString() })),
+      rows.filter((r) => !isNotNews(r)).map((r) => ({ ...r, publishedAt: r.publishedAt.toISOString() })),
       locale,
     );
 
