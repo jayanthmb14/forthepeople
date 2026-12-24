@@ -17,7 +17,7 @@ Not published yet. Rules: `docs/DESIGN-SYSTEM.md`, `docs/LAYOUT.md`.
 - **Security.** Hourly limits work on the Worker, and forms refuse when a limit cannot be set up. Anonymous donors' exact amount and time are hidden. Stricter admin login and one-time codes. Only payments made on this site are recorded. Size limits on every public write.
 - **Pages carry their content** in the file, so they read without JavaScript. Moving between pages no longer reloads. Average page 131 KB, was 282 KB (measured before the last font and chart savings).
 - **New, inside existing parts:** share button and link preview, CSV beside the table view, literacy and sex ratio compared with the state and India, search by everyday words, Hindi and Kannada word list (`docs/I18N.md`).
-- About 78,000 fewer lines of code.
+- About 74,000 fewer lines in the repository.
 
 ## [Unreleased] — 2026-12-24 the site no longer needs a server (branch `host/cloudflare-static`)
 
