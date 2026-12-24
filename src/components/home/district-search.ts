@@ -181,6 +181,14 @@ export function buildDistrictIndex(stateLabel?: (slug: string, name: string) => 
   return out;
 }
 
+/**
+ * What a visitor typed in the home search before the scripts arrived: the text
+ * still in the box, else the `q` the plain form put in the address.
+ */
+export function earlyQuery(typed: string | undefined, queryString: string): string {
+  return (typed?.trim() || new URLSearchParams(queryString).get("q")?.trim() || "").slice(0, 60);
+}
+
 /** How well `key` matches the query: 4 exact, 3 starts with, 2 a word starts with, 1 contains, 0 no. */
 export function keyScore(key: string, q: string, qc: string): number {
   if (!key) return 0;

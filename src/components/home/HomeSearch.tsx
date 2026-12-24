@@ -16,7 +16,7 @@ import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { PrimaryButton } from "@/components/district/ui";
 import { usePlaceText } from "@/i18n/client";
-import { buildDistrictIndex, searchDistricts } from "./district-search";
+import { buildDistrictIndex, earlyQuery, searchDistricts } from "./district-search";
 import { DistrictResultList, districtHref, onListKeyDown } from "./DistrictFinder";
 import styles from "./home.module.css";
 
@@ -42,6 +42,16 @@ export default function HomeSearch() {
     : { live: index.filter((d) => d.active).map((district) => ({ district, score: 1 })), notLive: [] };
   const count = results.live.length + results.notLive.length;
   const showList = open;
+
+  // On a slow phone people type before the scripts arrive, and React would
+  // empty the box at the first redraw. Keep what they typed; when they already
+  // pressed Find (the browser then opens /en?q=…), list the matches.
+  useEffect(() => {
+    const early = earlyQuery(input.current?.value, window.location.search);
+    if (!early) return;
+    setQuery(early);
+    setOpen(true);
+  }, []);
 
   // Close the list on a click or focus outside it, and on Escape.
   useEffect(() => {
@@ -89,6 +99,7 @@ export default function HomeSearch() {
           ref={input}
           id={HOME_SEARCH_ID}
           type="search"
+          name="q"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
