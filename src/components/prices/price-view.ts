@@ -5,7 +5,7 @@
  */
 
 // Builds the translated, formatted view model for one PriceCard on /prices
-// (see PriceCard.tsx). Kept out of page.tsx so it can be reused and checked
+// (see PriceRow.tsx). Kept out of page.tsx so it can be reused and checked
 // outside a page. `t` is a translator for the "page_prices" namespace.
 
 import {
@@ -19,13 +19,13 @@ import {
 import type { PriceItem, PriceSeries } from "@/lib/markets/prices";
 import { NUMBER_LOCALE, intlLocale } from "@/i18n/languages";
 import { dateFormatter } from "@/i18n/format-date";
-import type { PriceCardView } from "./PriceCard";
+import type { PriceView } from "./PriceRow";
 
 type Values = Record<string, string | number>;
 /** The part of a next-intl translator this file uses. */
 export type PricesT = (key: string, values?: Values) => string;
 
-/** Builds every string one card needs (translated and formatted). */
+/** Builds every string one price needs (translated and formatted). */
 export function makePriceViewBuilder(t: PricesT, locale: string, nowMs: number = Date.now()) {
   const intl = intlLocale(locale);
   const numberFmt = (decimals: number) =>
@@ -47,7 +47,7 @@ export function makePriceViewBuilder(t: PricesT, locale: string, nowMs: number =
   const changeText = (c: Change) =>
     c.direction === "up" ? t("changeUp", { pct: pct(c) }) : c.direction === "down" ? t("changeDown", { pct: pct(c) }) : t("changeFlat");
 
-  return function build(item: PriceItem, series: PriceSeries | undefined): PriceCardView {
+  return function build(item: PriceItem, series: PriceSeries | undefined): PriceView {
     const key = item.key;
     const base = { id: key, name: t(`name_${key}`), about: t(`about_${key}`) };
     const points: PricePoint[] = series?.points ?? [];
@@ -56,29 +56,15 @@ export function makePriceViewBuilder(t: PricesT, locale: string, nowMs: number =
 
     const latest = lw.latest;
     const rows = beforeNow(points);
-    const month = rows.find((r) => r.span === "month");
 
     // Change since the previous trading day.
-    let sincePrevious: NonNullable<PriceCardView["data"]>["sincePrevious"] = null;
+    let sincePrevious: string | null = null;
     if (lw.change && lw.previous) {
       const date = dayShort.format(asDate(lw.previous.d));
       const vals = { abs: money(item, Math.abs(lw.change.abs)), pct: pct(lw.change), date };
-      sincePrevious = {
-        direction: lw.change.direction,
-        text: lw.change.direction === "up" ? t("prevUp", vals) : lw.change.direction === "down" ? t("prevDown", vals) : t("prevFlat", { date }),
-      };
+      sincePrevious =
+        lw.change.direction === "up" ? t("prevUp", vals) : lw.change.direction === "down" ? t("prevDown", vals) : t("prevFlat", { date });
     }
-
-    // One plain sentence, using the 1-month change.
-    const line = month
-      ? t("line", {
-          name: t(`lineName_${key}`),
-          amount: t(`amount_${key}`, { value: money(item, latest.v) }),
-          date: dayShort.format(asDate(latest.d)),
-          dir: month.change.direction,
-          pct: pct(month.change),
-        })
-      : null;
 
     // The 3-month line.
     const win = chartWindow(points);
@@ -122,15 +108,12 @@ export function makePriceViewBuilder(t: PricesT, locale: string, nowMs: number =
         value: money(item, latest.v),
         unit: t(`unit_${key}`),
         sincePrevious,
-        line,
         stale: isStale(latest.d, nowMs) ? t("stale", { date: dayLong.format(asDate(latest.d)) }) : null,
         chart,
-        rows: rows.map((r) => ({
+        before: rows.map((r) => ({
           label: t(`ago_${r.span}`, { date: dayShort.format(asDate(r.before.d)) }),
-          before: money(item, r.before.v),
-          now: money(item, latest.v),
+          value: money(item, r.before.v),
           change: changeText(r.change),
-          direction: r.change.direction,
         })),
         source: item.source === "ibja" ? t("sourceIbja") : t("sourceYahoo"),
         asOf,

@@ -211,7 +211,7 @@ describe("the price page never says \"today\" (its file is published once and re
 
   it("prints the date, for a price of the same day too", () => {
     const view = makePriceViewBuilder(t, "en", NOW)(item, { key: "sensex", points: days, asOf: null, sourceUrl: "x" });
-    expect(view.data?.line).toContain('"date":"24 Dec"');
+    expect(view.data?.asOf).toBe('asOfDate {"date":"24 Dec 2026"}');
     expect(JSON.stringify(view)).not.toMatch(/today/i);
   });
 
