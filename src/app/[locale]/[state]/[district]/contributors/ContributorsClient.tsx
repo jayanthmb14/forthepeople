@@ -284,7 +284,7 @@ function SupporterDetails({ c }: { c: Contributor }) {
           { label: t("sheet.how"), value: c.isRecurring ? t("sheet.monthly") : t("sheet.oneTime") },
           { label: t("sheet.givingFor"), value: text.tenure },
           { label: t("sheet.gift"), value: !c.isRecurring && c.amount ? <span className="ftp-num">₹{f.number(c.amount)}</span> : null },
-          { label: t("sheet.joined"), value: <span suppressHydrationWarning>{f.date(c.createdAt, { day: "numeric", month: "long", year: "numeric" })}</span> },
+          { label: t("sheet.joined"), value: <span suppressHydrationWarning>{f.date(c.createdAt, { day: c.createdAt.length > 7 ? "numeric" : undefined, month: "long", year: "numeric" })}</span> },
           { label: t("sheet.onWall"), value: text.expiry ? <span suppressHydrationWarning>{text.expiry}</span> : null },
           {
             label: t("sheet.profile"),
@@ -292,7 +292,7 @@ function SupporterDetails({ c }: { c: Contributor }) {
               <a
                 href={safeLink}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="nofollow sponsored ugc noopener noreferrer"
                 aria-label={t("profileAria", { name: c.name })}
                 style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 32, color: "var(--hue-deep)", fontWeight: 600, textDecoration: "none" }}
               >

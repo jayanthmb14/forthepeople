@@ -39,6 +39,8 @@ export interface ChipSupporter {
   tier?: string | null;
   /** One-time amount (null for monthly), so big one-time gifts get their level's colour. */
   amount?: number | null;
+  /** The level of a gift without a name, sent instead of the sum. */
+  amountFrom?: number;
 }
 
 export default function SupporterChip({
@@ -64,7 +66,7 @@ export default function SupporterChip({
   const tierKey: TierKey | null = founder
     ? "founder"
     : s.tier
-      ? supporterTierKey({ id: s.id, name: s.name, tier: s.tier, amount: s.amount ?? null })
+      ? supporterTierKey({ id: s.id, name: s.name, tier: s.tier, amount: s.amount, amountFrom: s.amountFrom })
       : null;
 
   const avatar = tierKey ? (
@@ -141,7 +143,7 @@ export default function SupporterChip({
       className={tierKey ? `${tierHueClass(tierKey)} ${look.metal}` : undefined}
     >
       {href ? (
-        <a href={href} target="_blank" rel="noopener noreferrer" aria-label={shown ? profileLabel : t("wallProfile", { name })} style={style}>
+        <a href={href} target="_blank" rel="nofollow sponsored ugc noopener noreferrer" aria-label={shown ? profileLabel : t("wallProfile", { name })} style={style}>
           {inner}
         </a>
       ) : (

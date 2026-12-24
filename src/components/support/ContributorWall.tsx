@@ -197,7 +197,7 @@ function SubscriberCard({ item }: { item: SubscriberItem }) {
               <a
                 href={safeLink}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="nofollow sponsored ugc noopener noreferrer"
                 title={safeLink}
                 aria-label={t("wallProfile", { name })}
                 className={wall.social}

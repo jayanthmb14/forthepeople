@@ -75,6 +75,7 @@ interface Contributor {
   id: string;
   name: string;
   amount: number | null;
+  amountFrom?: number;
   tier: string;
   badgeType: string | null;
   badgeLevel: string | null;
@@ -362,7 +363,7 @@ export default function GlobalContributorsClient({ locale }: { locale: string })
       ? t("districtPlace", { district: oc.districtName, state: oc.stateName })
       : oc.stateName ?? oc.districtName ?? null
     : null;
-  const ocJoined = oc && !Number.isNaN(Date.parse(oc.createdAt)) ? date(oc.createdAt, { day: "numeric", month: "long", year: "numeric" }) : null;
+  const ocJoined = oc && !Number.isNaN(Date.parse(oc.createdAt)) ? date(oc.createdAt, { day: oc.createdAt.length > 7 ? "numeric" : undefined, month: "long", year: "numeric" }) : null;
 
   return (
     <main className="ftp-hue-blue" style={{ background: "var(--ftp-bg)", minHeight: "calc(100vh - 56px)", paddingBottom: 48 }}>

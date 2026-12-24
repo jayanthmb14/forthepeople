@@ -106,7 +106,7 @@ function Chip({ s }: { s: StateSponsor }) {
   };
 
   return href ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" title={title} style={style}>{inner}</a>
+    <a href={href} target="_blank" rel="nofollow sponsored ugc noopener noreferrer" title={title} style={style}>{inner}</a>
   ) : (
     <span title={title} style={style}>{inner}</span>
   );

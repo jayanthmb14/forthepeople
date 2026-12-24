@@ -34,6 +34,8 @@ export interface PlacedSupporter {
   tier: string;
   /** Only one-time gifts carry an amount in the public API (null for monthly). */
   amount?: number | null;
+  /** A gift without a name: the level it reaches, instead of the sum. */
+  amountFrom?: number;
   isRecurring?: boolean;
 }
 
@@ -42,7 +44,7 @@ const STATE_FROM = TIER_CONFIG.state.amount; // ₹999
 
 /** Which row a supporter belongs on. */
 export function placementLevel(s: PlacedSupporter): PlacementLevel {
-  const amount = typeof s.amount === "number" ? s.amount : 0;
+  const amount = s.amount ?? s.amountFrom ?? 0;
   if (s.tier === "founder" || s.tier === "patron" || amount >= NATIONAL_FROM) return "india";
   if (s.tier === "state" || amount >= STATE_FROM) return "state";
   return "district";
@@ -50,7 +52,7 @@ export function placementLevel(s: PlacedSupporter): PlacementLevel {
 
 /** A founder gift (tier, or ≥ the founder price) — shown first, with its own label. */
 export function isFoundingBuilder(s: PlacedSupporter): boolean {
-  const amount = typeof s.amount === "number" ? s.amount : 0;
+  const amount = s.amount ?? s.amountFrom ?? 0;
   return s.tier === "founder" || amount >= TIER_CONFIG.founder.amount;
 }
 

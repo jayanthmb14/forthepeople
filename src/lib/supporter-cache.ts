@@ -7,22 +7,22 @@
 // Redis keys of the public supporter lists, in one place, so the routes
 // that change a Supporter row (payment verify, webhook, admin edits) clear
 // the SAME keys the list routes write. Bump a version here when what a
-// list may contain changes (v8 / v4 / v2, Sept 2026: names that look like
-// a phone number or e-mail address are masked as "Supporter").
+// list may contain changes (last: Dec 2026, a gift without a name carries its
+// month and level, not the sum and the minute).
 
 export const CONTRIBUTOR_KEYS = {
   /** /api/payment/contributors */
-  payment: "ftp:contributors:v8",
+  payment: "ftp:contributors:v9",
   /** /api/data/contributors (no type) */
-  all: "ftp:contributors:all:v2",
-  leaderboard: "ftp:contributors:leaderboard:v2",
-  topTier: "ftp:contributors:top-tier:v4",
+  all: "ftp:contributors:all:v3",
+  leaderboard: "ftp:contributors:leaderboard:v3",
+  topTier: "ftp:contributors:top-tier:v5",
   /** Counts only, no names. */
   districtRankings: "ftp:contributors:district-rankings",
   /** Counts only, no names. */
   growthTrend: "ftp:contributors:growth-trend",
-  statePage: (stateSlug: string) => `ftp:contributors:state-page:${stateSlug}:v4`,
-  district: (districtSlug: string, stateSlug: string) => `ftp:contributors:district:${districtSlug}:${stateSlug}:v4`,
+  statePage: (stateSlug: string) => `ftp:contributors:state-page:${stateSlug}:v5`,
+  district: (districtSlug: string, stateSlug: string) => `ftp:contributors:district:${districtSlug}:${stateSlug}:v5`,
 } as const;
 
 /** Every fixed key (the per-state / per-district ones are cleared by pattern, or expire in 2 min). */

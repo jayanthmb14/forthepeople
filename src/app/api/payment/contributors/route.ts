@@ -66,12 +66,13 @@ function tierLabelFor(amountRupees: number): string {
   return "👑 Founding Builder";
 }
 
-function relativeTime(date: Date | null): string {
+/** Someone who asked not to be named gets the month at most, never "Today". */
+function relativeTime(date: Date | null, isPublic: boolean): string {
   const d = date ?? new Date();
   const diff = Date.now() - d.getTime();
   const day = 24 * 60 * 60 * 1000;
-  if (diff < day) return "Today";
-  if (diff < 7 * day) return "This week";
+  if (isPublic && diff < day) return "Today";
+  if (isPublic && diff < 7 * day) return "This week";
   if (diff < 30 * day) return "This month";
   return d.toLocaleString("en-US", { month: "long", year: "numeric" });
 }
@@ -147,7 +148,7 @@ export async function GET() {
         tierLabel: tierLabelFor(rupees),
         tier: r.tier,
         message: r.isPublic ? truncateMessage(r.message ?? null) : null,
-        timeAgo: relativeTime(r.createdAt ?? null),
+        timeAgo: relativeTime(r.createdAt ?? null, r.isPublic),
         // Only surface the social link if the supporter opted into being public.
         socialLink: r.isPublic ? r.socialLink ?? null : null,
         socialPlatform: r.isPublic ? r.socialPlatform ?? null : null,
