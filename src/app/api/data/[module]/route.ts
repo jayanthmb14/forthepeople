@@ -20,6 +20,7 @@ import { localizeRows } from "@/lib/translation/overlay";
 import {
   ACTIVE_TRANSPORT,
   BORN_HERE_PERSONALITY,
+  lastingBio,
   electionResultsWithheld,
   JJM_DISTRICT_TOTAL,
   LOCAL_INFRA,
@@ -774,11 +775,11 @@ async function fetchModule(module: string, districtSlug: string, stateSlug: stri
 
     case "famous-personalities": {
       // Born in the district only (BORN_HERE_PERSONALITY).
-      const data = await prisma.famousPersonality.findMany({
+      const rows = await prisma.famousPersonality.findMany({
         where: { districtId: did, ...BORN_HERE_PERSONALITY },
         orderBy: [{ category: "asc" }, { name: "asc" }],
       });
-      return { data, meta };
+      return { data: rows.map((p) => ({ ...p, bio: lastingBio(p.bio) })), meta };
     }
 
     default:

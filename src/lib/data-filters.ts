@@ -343,6 +343,17 @@ export function bySeverity(a: { severity?: string | null }, b: { severity?: stri
 export const BORN_HERE_PERSONALITY = { active: true, bornInDistrict: true };
 
 /**
+ * A stored life story without the sentences that say an office is still held
+ * ("Chief Minister (2013–18, 2023–present)"): nothing refreshes these texts,
+ * so such a sentence goes wrong the day the office changes hands. Who holds
+ * which office is on the Leadership page, with its date. Null when nothing is left.
+ */
+export function lastingBio(bio: string | null): string | null {
+  if (!bio) return bio;
+  return bio.split(/(?<=[.!?])\s+(?=[A-Z])/).filter((sentence) => !/[–-]\s*present\b|\bincumbent\b/i.test(sentence)).join(" ") || null;
+}
+
+/**
  * BusRoute / TrainSchedule rows a page may show: active ones. Every row
  * was hand- or AI-seeded (no NTES / KSRTC feed) and many were wrong
  * (train numbers of the opposite direction, invented route codes), so
