@@ -9,6 +9,8 @@ describe("industry kinds", () => {
   it("turns stored codes into words and leaves names alone", () => {
     expect(readableKind("CULTURAL_INDUSTRY")).toBe("Cultural industry");
     expect(readableKind("MANUFACTURING")).toBe("Manufacturing");
+    expect(readableKind("IT_PARK")).toBe("IT park");
+    expect(readableKind("DEFENCE_PSU")).toBe("Defence PSU");
     expect(readableKind("SEZ")).toBe("SEZ");
     expect(readableKind("IT Park")).toBe("IT Park");
     expect(glossKey("Heritage & Tourism")).toBe("heritageandtourism");

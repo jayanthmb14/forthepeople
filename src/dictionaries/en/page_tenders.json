@@ -189,27 +189,26 @@
   "apply": {
     "title": "What you need to bid",
     "dsc": {
-      "title": "Get your DSC",
-      "l1": "Class-3 required for KPPP/CPPP/IREPS",
-      "l2": "Cost: <num>₹849 – ₹2,500</num> (1–3 yr validity)",
-      "l3": "Issuance: 2–3 working days",
-      "l4": "Top CAs: eMudhra, Capricorn, Sify, nCode"
+      "title": "Digital signature (DSC)",
+      "l1": "Class 3 is needed for KPPP, CPPP and IREPS",
+      "l2": "Costs ₹849 to ₹2,500, valid for 1 to 3 years",
+      "l3": "Ready in 2 to 3 working days",
+      "l4": "Issued by eMudhra, Capricorn, Sify and nCode, among others"
     },
     "emd": {
-      "title": "EMD pathways",
-      "l1": "DD payable to authority",
-      "l2": "FDR pledged",
-      "l3": "Bank Guarantee",
-      "l4": "NEFT / RTGS / BSD (portal)",
-      "l5": "MSEs & Startups: fully exempt"
+      "title": "Ways to pay the bid security (EMD)",
+      "l1": "Demand draft in the name of the authority",
+      "l2": "Fixed deposit receipt, pledged",
+      "l3": "Bank guarantee",
+      "l4": "NEFT / RTGS / BSD (portal)"
     },
     "checklist": {
-      "title": "Submission checklist",
-      "l1": "PAN + GST + Udyam cert",
-      "l2": "Last 3 years audited turnover",
-      "l3": "Similar-work experience certs",
-      "l4": "ISO / BIS / PSARA (if required)",
-      "l5": "Filled BOQ, DSC signed, before deadline"
+      "title": "Papers to send with the bid",
+      "l1": "PAN, GST and Udyam certificates",
+      "l2": "Audited turnover of the last 3 years",
+      "l3": "Certificates of similar work done",
+      "l4": "ISO, BIS or PSARA papers, if the notice asks for them",
+      "l5": "The filled price list (BOQ), signed with the DSC before the deadline"
     },
     "notLegalAdvice": "This is information, not legal advice (Advocates Act §33). Consult an enrolled advocate for interpretation.",
     "description": "A digital signature, the bid security and a short set of papers. Small businesses and startups do not pay the security.",

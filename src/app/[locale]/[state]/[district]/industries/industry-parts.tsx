@@ -49,9 +49,14 @@ export const CRORE = 10_000_000;
 /** "IT Park" → "itpark" (message key for a glossary word). */
 export const glossKey = (s: string) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]/g, "");
 
-/** "CULTURAL_INDUSTRY" → "Cultural industry"; short codes ("IT", "SEZ") and normal text stay. */
+/** Short forms that keep their capitals inside a stored code. */
+const SHORT_FORMS = /\b(it|psu|sez|bpo|msme)\b/gi;
+
+/** "CULTURAL_INDUSTRY" → "Cultural industry", "IT_PARK" → "IT park"; short codes ("IT", "SEZ") and normal text stay. */
 export function readableKind(s: string): string {
-  return /^[A-Z][A-Z_]{4,}$/.test(s) ? s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, " ") : s;
+  if (!/^[A-Z][A-Z_]{4,}$/.test(s)) return s;
+  const words = s.toLowerCase().replace(/_/g, " ").replace(SHORT_FORMS, (w) => w.toUpperCase());
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 /** A positive number from a details field ("8,00,000", 800000), or null. */

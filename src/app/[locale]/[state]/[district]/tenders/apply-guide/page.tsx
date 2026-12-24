@@ -22,7 +22,7 @@ import { tenderList } from "@/lib/page-queries";
 
 const PARTS = [
   { key: "dsc", lines: ["l1", "l2", "l3", "l4"] },
-  { key: "emd", lines: ["l1", "l2", "l3", "l4", "l5"] },
+  { key: "emd", lines: ["l1", "l2", "l3", "l4"] },
   { key: "checklist", lines: ["l1", "l2", "l3", "l4", "l5"] },
 ] as const;
 
