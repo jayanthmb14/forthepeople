@@ -12,24 +12,24 @@
 // Lock: "lock:cron:reconcile-payments" so two runs never add the same row.
 //
 // Records captured payments and subscriptions that the browser and the
-// webhook missed, and updates monthly supporters' status and expiry
+// webhook missed, updates monthly supporters' status and expiry, and takes
+// refunded gifts off the wall
 // (src/lib/reconcile-payments.ts). Only GETs towards Razorpay.
 //
 // Manual runs:
 //   ?dry=1     report what would change, write nothing
-//   ?days=60   how far back to look for one-time payments (default 35, max 365)
+//   ?days=60   how far back to look for one-time payments (default 90, max 365)
 // ═══════════════════════════════════════════════════════════
 import { NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 import { verifyCron, cronStarted, cronFinished } from "@/lib/cron-auth";
 import { acquireCronLock, releaseCronLock } from "@/scraper/lib/cron-lock";
-import { reconcilePayments } from "@/lib/reconcile-payments";
+import { LOOK_BACK_DAYS, reconcilePayments } from "@/lib/reconcile-payments";
 import { bustSupporterCaches } from "@/lib/supporter-cache";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
 const CRON_NAME = "reconcile-payments";
-const DEFAULT_DAYS = 35;
 
 export async function GET(request: Request) {
   if (!verifyCron(request)) {
@@ -38,7 +38,7 @@ export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   const dryRun = params.get("dry") === "1" || params.get("dry") === "true";
   const asked = Number(params.get("days"));
-  const days = Number.isInteger(asked) && asked > 0 ? Math.min(asked, 365) : DEFAULT_DAYS;
+  const days = Number.isInteger(asked) && asked > 0 ? Math.min(asked, 365) : LOOK_BACK_DAYS;
 
   if (!(await acquireCronLock(CRON_NAME, maxDuration + 30))) {
     return NextResponse.json({ ok: true, skipped: "another run is in progress" });
@@ -47,7 +47,7 @@ export async function GET(request: Request) {
   try {
     const report = await reconcilePayments({ days, dryRun });
     const added = report.payments.recorded + report.subscriptions.created;
-    const updated = report.subscriptions.updated;
+    const updated = report.subscriptions.updated + report.payments.refunded;
     const review = report.payments.review + report.subscriptions.review;
     if (!dryRun && added + updated > 0) await bustSupporterCaches();
     console.log(`[cron/reconcile-payments]${dryRun ? " (dry run)" : ""} added ${added}, updated ${updated}, to review ${review}, failed ${report.failed}`);
@@ -62,7 +62,7 @@ export async function GET(request: Request) {
         [
           report.failed ? `${report.failed} item(s) failed` : "",
           report.truncated ? "list longer than the paging limit" : "",
-          review ? `${review} may already be added by hand: check in admin` : "",
+          review ? `${review} to check in admin: may already be added by hand, or the district is unknown` : "",
           dryRun ? "dry run — nothing written" : "",
         ]
           .filter(Boolean)

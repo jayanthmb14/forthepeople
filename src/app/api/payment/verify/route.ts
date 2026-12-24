@@ -6,6 +6,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/db";
+import { errorSummary } from "@/lib/error-summary";
 import { bustSupporterCaches } from "@/lib/supporter-cache";
 import { validRazorpaySignature } from "@/lib/supporter-payment";
 import { recordOneTimePayment } from "@/lib/record-supporter-payment";
@@ -75,7 +76,7 @@ export async function POST(req: NextRequest) {
         contribution,
       );
     } catch (supporterErr) {
-      console.error("[verify] Supporter upsert failed:", supporterErr);
+      console.error("[verify] Supporter upsert failed:", errorSummary(supporterErr));
     }
 
     // Clear every supporter list so the walls show it at once
@@ -83,7 +84,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, message: "Payment verified" });
   } catch (err) {
-    console.error("[verify]", err);
+    console.error("[verify]", errorSummary(err));
     return NextResponse.json({ success: false, error: "Verification failed" }, { status: 500 });
   }
 }

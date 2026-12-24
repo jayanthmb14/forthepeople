@@ -8,6 +8,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { inBackground } from "@/lib/background";
 import { prisma } from "@/lib/db";
 import { calculateBadgeLevel } from "@/lib/badge-level";
+import { errorSummary } from "@/lib/error-summary";
 import { alertPaymentReceived } from "@/lib/admin-alerts";
 import { capturedPaymentFromRazorpay, expiryOnCancel, paidPeriodEnd, subscriptionExpiry, validRazorpaySignature } from "@/lib/supporter-payment";
 import { createSubscriptionSupporter, recordOneTimePayment } from "@/lib/record-supporter-payment";
@@ -105,7 +106,8 @@ export async function POST(req: NextRequest) {
         where: { razorpaySubscriptionId: subId },
         data: {
           subscriptionStatus: "active",
-          status: "success",
+          // A mandate alone is not a gift: listed once a month has been paid.
+          ...(Number(subscriptionEntity.paid_count) > 0 ? { status: "success" } : {}),
           activatedAt: new Date(),
         },
       });
@@ -120,6 +122,7 @@ export async function POST(req: NextRequest) {
           where: { id: supporter.id },
           data: {
             subscriptionStatus: "active",
+            status: "success",
             // Razorpay's own end of the paid period (plus grace); the
             // 30 days are only for an event without one.
             expiresAt: subscriptionExpiry(subscriptionEntity.current_end) ?? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
@@ -171,7 +174,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ ok: true, event });
   } catch (err) {
-    console.error("[razorpay-webhook]", event, err);
+    console.error("[razorpay-webhook]", errorSummary(err));
     return NextResponse.json({ error: "DB error" }, { status: 500 });
   }
 }
