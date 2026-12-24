@@ -55,7 +55,7 @@ export default async function IndiaGroupPage({ params }: Params) {
   const parts = groupBySubGroup(topics);
 
   return (
-    <main className={s.main}>
+    <main id="main-content" tabIndex={-1} className={s.main}>
       <SectionTabs mode="pages" label={t("groups")} items={groupTabs((slug) => `/${locale}/india/category/${slug}`)} current={group.slug} />
       <div className={s.wrap}>
         <nav className={s.crumbs} aria-label={t("crumbs")}>

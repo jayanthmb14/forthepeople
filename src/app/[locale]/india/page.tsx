@@ -72,7 +72,7 @@ export default async function IndiaPage({ params }: { params: Promise<{ locale: 
   const newest = newestFigures(rows, 1)[0];
 
   return (
-    <main className={s.main}>
+    <main id="main-content" tabIndex={-1} className={s.main}>
       <div className={s.wrap}>
         <header className={s.top}>
           <h1 className={s.h1}>{t("name")}</h1>

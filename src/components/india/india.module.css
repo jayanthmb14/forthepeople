@@ -96,3 +96,4 @@ a.row:hover .rowName { text-decoration: underline; text-underline-offset: 2px; }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .gap { height: 24px; }
 .count { margin-top: 16px; }
+.main:focus { outline: none; }

@@ -52,7 +52,7 @@ export default async function IndiaUpdatesPage({ params }: { params: Promise<{ l
   });
 
   return (
-    <main className={s.main}>
+    <main id="main-content" tabIndex={-1} className={s.main}>
       <div className={s.wrap}>
         <nav className={s.crumbs} aria-label={t("crumbs")}>
           <Link href={`/${locale}/india`}>{t("name")}</Link>

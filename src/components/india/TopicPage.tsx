@@ -60,7 +60,7 @@ export default async function TopicPage({ locale, module: mod }: { locale: strin
   const { topics } = listTopics(getModulesForSuperCategory(mod.superCategory, INDIA_MODULES), page.rows);
 
   const shell = (content: ReactNode) => (
-    <main className={s.main}>
+    <main id="main-content" tabIndex={-1} className={s.main}>
       <SectionTabs
         mode="pages"
         label={tm("topicsIn", { group: group ? names.group(group) : t("name") })}
