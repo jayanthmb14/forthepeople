@@ -7,44 +7,26 @@
 // The end of a module page: the Download CSV / Share / Compare buttons,
 // translated (v5: the "not an official website" line lives once in the
 // district shell's verification panel). Share
-// uses the phone's share sheet when there is one, otherwise it copies the
-// link and says so for two seconds.
+// is the site's one ShareButton.
 "use client";
 
-import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowLeftRight, Check, Download, Share2 } from "lucide-react";
+import { ArrowLeftRight, Download } from "lucide-react";
 import { Toolbar, ToolbarButton } from "@/components/district/ui";
+import ShareButton from "@/components/district/ShareButton";
 
 export default function MoneyToolbar({
-  shareTitle,
   compareHref,
   onCsv,
   csvDisabled,
 }: {
-  /** Title handed to the phone's share sheet (translated). */
-  shareTitle: string;
+  /** No longer used: the page's own title is shared. */
+  shareTitle?: string;
   compareHref?: string;
   onCsv?: () => void;
   csvDisabled?: boolean;
 }) {
   const t = useTranslations("page_money");
-  const [copied, setCopied] = useState(false);
-
-  const onShare = async () => {
-    const url = window.location.href;
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: shareTitle, url });
-      } else {
-        await navigator.clipboard.writeText(url);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-      }
-    } catch {
-      /* The visitor closed the share sheet — nothing to do. */
-    }
-  };
 
   return (
     <Toolbar label={t("actions.label")}>
@@ -53,9 +35,7 @@ export default function MoneyToolbar({
           {t("actions.csv")}
         </ToolbarButton>
       )}
-      <ToolbarButton icon={copied ? Check : Share2} onClick={onShare} ariaLabel={t("actions.shareAria")}>
-        {copied ? t("actions.copied") : t("actions.share")}
-      </ToolbarButton>
+      <ShareButton />
       {compareHref && (
         <ToolbarButton icon={ArrowLeftRight} href={compareHref}>
           {t("actions.compare")}

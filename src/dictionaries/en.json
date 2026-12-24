@@ -498,7 +498,7 @@
     "home": "Go to the home page",
     "vote": "Vote for a district",
     "errorTitle": "Something went wrong on this page",
-    "errorBody": "The error has been logged. Try again, or go back to the home page.",
+    "errorBody": "Try again, or go back to the home page.",
     "errorId": "Error ID: {id}",
     "sectionFailed": "Couldn't show {name}",
     "sectionFailedGeneric": "Couldn't show this section",
@@ -711,11 +711,6 @@
     "relatedNews": "Related news",
     "viewAllNews": "View all news",
     "opensOriginal": "(opens the original article in a new tab)"
-  },
-  "pageFooter": {
-    "shareAria": "Share this page",
-    "copied": "Link copied",
-    "share": "Share"
   },
   "locator": {
     "title": "Where is {name}?",

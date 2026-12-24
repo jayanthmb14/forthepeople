@@ -12,10 +12,10 @@
 // a page does not repeat its sources. Words: page_pagekit.json (en, hi, kn).
 "use client";
 
-import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Check, Clock, Download, GitCompare, Share2, type LucideIcon } from "lucide-react";
+import { Clock, Download, GitCompare, type LucideIcon } from "lucide-react";
 import { Toolbar, ToolbarButton } from "@/components/district/ui";
+import ShareButton from "@/components/district/ShareButton";
 import { CalmNote } from "@/components/district/calm-parts";
 import { useClientNow } from "@/hooks/useClientNow";
 import { useFormat } from "@/i18n/client";
@@ -129,23 +129,6 @@ export function PageActions({
   compare?: boolean;
 }) {
   const t = useTranslations("page_pagekit");
-  const [copied, setCopied] = useState(false);
-
-  async function share() {
-    const url = typeof window !== "undefined" ? window.location.href : "";
-    try {
-      if (typeof navigator !== "undefined" && navigator.share) {
-        await navigator.share({ title: document.title, text: shareText, url });
-        return;
-      }
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // The share sheet was closed or the clipboard is blocked; the address bar still has the link.
-    }
-  }
-
   const compareHref = `/${locale}/compare?module=${encodeURIComponent(moduleSlug)}&a=${encodeURIComponent(district)}`;
   return (
     <Toolbar label={t("actions")}>
@@ -154,9 +137,7 @@ export function PageActions({
           {csvLabel ?? t("csv")}
         </ToolbarButton>
       )}
-      <ToolbarButton icon={copied ? Check : Share2} onClick={share} ariaLabel={t("shareAria")}>
-        <span aria-live="polite">{copied ? t("copied") : t("share")}</span>
-      </ToolbarButton>
+      <ShareButton text={shareText} />
       {compare && (
         <ToolbarButton icon={GitCompare} href={compareHref}>
           {t("compare")}

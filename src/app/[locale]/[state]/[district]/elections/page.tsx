@@ -30,9 +30,10 @@
 import { use, useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeftRight, CalendarDays, Download, ExternalLink, History, Hourglass, MapPin, Phone, School, Search, Share2, Vote } from "lucide-react";
+import { ArrowLeftRight, CalendarDays, Download, ExternalLink, History, Hourglass, MapPin, Phone, School, Search, Vote } from "lucide-react";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import AIInsightCard from "@/components/common/AIInsightCard";
+import ShareButton from "@/components/district/ShareButton";
 import ModuleNews from "@/components/district/ModuleNews";
 import { useElections } from "@/hooks/useRealtimeData";
 import type { PollingBooth } from "@/hooks/useRealtimeData";
@@ -219,7 +220,6 @@ function ElectionsPageInner({ params }: { params: Promise<{ locale: string; stat
   const { data: calendar, isLoading: calendarLoading } = useQuery<{ data: ElectionEvent[] }>({
     ...apiQuery<{ data: ElectionEvent[] }>(electionEventsUrl(state)),
   });
-  const [shareNote, setShareNote] = useState<string | null>(null);
   const [booth, setBooth] = useState<Booth | null>(null);
   const closeBooth = useCallback(() => setBooth(null), []);
   const [showAllBooths, setShowAllBooths] = useState(false);
@@ -254,21 +254,6 @@ function ElectionsPageInner({ params }: { params: Promise<{ locale: string; stat
         : t("when.inDays", { n: nextDays ?? 0 })
       : t("when.about", { date: f.date(next.nextExpected!, { month: "long", year: "numeric" }) })
     : "";
-
-  const onShare = async () => {
-    const url = window.location.href;
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: mt.label("elections"), url });
-      } else {
-        await navigator.clipboard.writeText(url);
-        setShareNote(t("linkCopied"));
-        setTimeout(() => setShareNote(null), 2000);
-      }
-    } catch {
-      /* The visitor closed the share sheet — nothing to do. */
-    }
-  };
 
   // CSV = the calendar on screen (results are withheld; booths have their own sheet).
   const onCsv = () =>
@@ -456,9 +441,7 @@ function ElectionsPageInner({ params }: { params: Promise<{ locale: string; stat
         <ToolbarButton icon={Download} onClick={onCsv} disabled={events.length === 0}>
           {t("downloadCsv")}
         </ToolbarButton>
-        <ToolbarButton icon={Share2} onClick={onShare}>
-          {shareNote ?? t("share")}
-        </ToolbarButton>
+        <ShareButton />
         <ToolbarButton icon={ExternalLink} href={ELECTORAL_SEARCH_URL} external>
           {t("checkNameButton")}
         </ToolbarButton>

@@ -8,9 +8,6 @@
   "actions": {
     "label": "Page actions",
     "csv": "Download CSV",
-    "share": "Share",
-    "shareAria": "Share this page",
-    "copied": "Link copied",
     "compare": "Compare with another district"
   },
   "source": {
