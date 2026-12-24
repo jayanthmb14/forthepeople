@@ -52,7 +52,7 @@ export default function LiveDistricts({ locale, districts, stats }: { locale: st
         </ul>
         <p className={siteStyles.prose} style={{ margin: "12px 0 0" }}>
           <span>
-            {th("voteTitle")} <Link href={`/${locale}/vote-district`} className={siteStyles.link}>{th("voteLink")}</Link>
+            {th("voteTitle")} <Link href={`/${locale}/vote-district`} className="ftp-link">{th("voteLink")}</Link>
           </span>
         </p>
       </div>

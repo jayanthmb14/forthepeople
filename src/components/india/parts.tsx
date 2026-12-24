@@ -18,16 +18,16 @@ export interface KeyFigure {
   note: string;
 }
 
-/** The figures at the top of a page. */
+/** At most four figures at the top of a page, as the tiles of the district pages. */
 export function KeyFigures({ items }: { items: readonly KeyFigure[] }) {
   if (items.length === 0) return null;
   return (
-    <dl className={s.figures}>
+    <dl className="ftp-stat-strip">
       {items.map((f) => (
-        <div key={f.label} className={s.figure}>
-          <dt lang={f.labelLang}>{f.label}</dt>
-          <dd className={s.figureValue}>{f.value}</dd>
-          <dd className={s.figureNote}>{f.note}</dd>
+        <div key={f.label} className={`ftp-card ${s.figure}`}>
+          <dt className="ftp-label" lang={f.labelLang}>{f.label}</dt>
+          <dd className="ftp-stat-value">{f.value}</dd>
+          <dd className="ftp-label">{f.note}</dd>
         </div>
       ))}
     </dl>

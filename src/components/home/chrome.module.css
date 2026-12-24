@@ -192,6 +192,8 @@
   padding: 0 16px;
 }
 .footerLogo {
+  /* Its first line stands level with the headings of the link lists. */
+  margin-top: -12px;
   display: inline-flex;
   align-items: center;
   min-height: 44px;

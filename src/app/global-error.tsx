@@ -8,6 +8,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import "./globals.css";
 import ErrorScreen from "@/components/common/ErrorScreen";
 import { ERROR_TEXT, errorLang } from "@/i18n/error-text";
 import { reportError } from "@/lib/report-error";

@@ -9,6 +9,7 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { fmtDate, formatIndicatorText } from "@/components/india/format";
 import s from "@/components/india/india.module.css";
@@ -55,12 +56,10 @@ export default async function IndiaUpdatesPage({ params }: { params: Promise<{ l
   return (
     <main id="main-content" tabIndex={-1} className={s.main}>
       <div className={s.wrap}>
-        <nav className={s.crumbs} aria-label={t("crumbs")}>
-          <Link href={`/${locale}/india`}>{t("name")}</Link>
-        </nav>
-        <header className={s.top}>
-          <h1 className={s.h1}>{tu("title")}</h1>
-          <p className={s.lead}>{list.length > 0 ? tu("lead") : tu("empty")}</p>
+        <header className="ftp-page-header">
+          <Link href={`/${locale}/india`} className="ftp-page-back"><ArrowLeft size={16} aria-hidden /> {t("name")}</Link>
+          <h1 className="ftp-page-title">{tu("title")}</h1>
+          <p className="ftp-page-desc">{list.length > 0 ? tu("lead") : tu("empty")}</p>
         </header>
         {list.length > 0 && <UpdateList rows={list} />}
       </div>

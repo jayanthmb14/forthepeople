@@ -16,8 +16,12 @@
 import React from "react";
 import Link from "next/link";
 import { ChevronRight, ExternalLink } from "lucide-react";
-import { telHref } from "./kit";
 import s from "./rows.module.css";
+
+/** A phone number as a tel: link target (spaces and dashes removed). */
+export function telHref(phone: string): string {
+  return `tel:${phone.replace(/[^\d+]/g, "")}`;
+}
 
 export function Rows({ children, label }: { children: React.ReactNode; label?: string }) {
   return (

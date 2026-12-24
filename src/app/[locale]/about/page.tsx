@@ -74,7 +74,7 @@ export default async function AboutPage({ params }: Props) {
               text: (
                 <span className={styles.links}>
                   {st.districts.map((x) => (
-                    <Link key={x.slug} href={`/${locale}/${st.slug}/${x.slug}`} className={styles.link}>
+                    <Link key={x.slug} href={`/${locale}/${st.slug}/${x.slug}`} className="ftp-link">
                       {placeName(x, locale)}
                     </Link>
                   ))}

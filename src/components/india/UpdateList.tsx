@@ -11,6 +11,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { ToolbarButton } from "@/components/district/ui";
 import { groupByMonth } from "@/lib/india/topics";
 import { IndiaSection, RowList, type ListRow } from "./parts";
 import s from "./india.module.css";
@@ -36,9 +37,9 @@ export default function UpdateList({ rows }: { rows: readonly UpdateRow[] }) {
       ))}
       <p className={`${s.small} ${s.count}`} aria-live="polite">{t("shown", { shown: shown.length, total: rows.length })}</p>
       {count < rows.length && (
-        <button type="button" className={s.more} onClick={() => setCount((n) => n + STEP)}>
-          {t("showMore")}
-        </button>
+        <div style={{ marginTop: 12 }}>
+          <ToolbarButton onClick={() => setCount((n) => n + STEP)}>{t("showMore")}</ToolbarButton>
+        </div>
       )}
     </div>
   );

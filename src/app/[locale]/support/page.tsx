@@ -141,7 +141,7 @@ export default async function SupportPage({ params }: Props) {
         <Section title={t("supportersTitle")}>
           <OurSupporters />
           <p className={siteStyles.links}>
-            <Link href={`/${locale}/contributors`} className={siteStyles.link}>
+            <Link href={`/${locale}/contributors`} className="ftp-link">
               {t("leaderboardLink")}
             </Link>
           </p>
@@ -176,10 +176,10 @@ export default async function SupportPage({ params }: Props) {
 
         <Section title={t("helpTitle")}>
           <p className={siteStyles.links}>
-            <Link href={`/${locale}/contribute`} className={siteStyles.link}>
+            <Link href={`/${locale}/contribute`} className="ftp-link">
               {t("contributeLink")}
             </Link>
-            <Link href={`/${locale}/feedback?type=wrong_data`} className={siteStyles.link}>
+            <Link href={`/${locale}/feedback?type=wrong_data`} className="ftp-link">
               {t("reportLink")}
             </Link>
           </p>

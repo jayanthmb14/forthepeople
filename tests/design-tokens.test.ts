@@ -100,8 +100,8 @@ describe("surfaces, edges and motion (v5.7)", () => {
     expect(ms("--ftp-dur-slow")).toBeLessThanOrEqual(180);
     expect(ms("--ftp-dur-draw")).toBeLessThanOrEqual(600);
   });
-  it("the radius scale is card 14 · tile 12 · small 10 · pill 999", () => {
-    expect(tokenValue("--ftp-radius-card")).toBe("14px");
+  it("the radius scale is card 12 · tile 12 · small 10 · pill 999", () => {
+    expect(tokenValue("--ftp-radius-card")).toBe("12px");
     expect(tokenValue("--ftp-radius-tile")).toBe("12px");
     expect(tokenValue("--ftp-radius-sm")).toBe("10px");
     expect(tokenValue("--ftp-radius-pill")).toBe("999px");

@@ -9,9 +9,6 @@
 
 /* A few links in a row; easy to press on a phone. */
 .links { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; font-size: var(--ftp-fs-14); line-height: 20px; }
-.link { color: var(--ftp-brand); text-decoration: none; }
-.link:hover { text-decoration: underline; }
-@media (pointer: coarse), (max-width: 767px) { .link { display: inline-flex; align-items: center; min-height: 44px; } }
 
 /* Forms: one column, label above the field. */
 .form { display: grid; gap: 20px; max-width: 640px; }

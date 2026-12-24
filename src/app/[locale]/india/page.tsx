@@ -40,7 +40,7 @@ export default async function IndiaPage({ params }: { params: Promise<{ locale: 
   setRequestLocale(locale);
   const { t, rows, names, text, topicRow, groupTabs } = await indiaPage(locale);
 
-  // The five figures at the top.
+  // The four figures at the top.
   const find = (slug: string, key: string) => figuresOf(rows[slug] ?? []).find((r) => r.metricKey === key);
   const states = find("national-snapshot", "states_count");
   const uts = find("national-snapshot", "uts_count");
@@ -52,15 +52,13 @@ export default async function IndiaPage({ params }: { params: Promise<{ locale: 
   const population = find("demographics-population", "population_total");
   const area = find("know-india-geography-physical", "area_total_million_km2");
   const gdp = find("economy-gdp", "gdp_nominal_usd_trillion");
-  const languages = find("national-snapshot", "scheduled_languages");
   const top: KeyFigure[] = [
     ...single(population),
     ...single(area),
     ...single(gdp),
     ...(states && uts ? [{ ...single(states)[0], label: t("statesAndUts"), labelLang: undefined, value: `${states.value} + ${uts.value}` }] : []),
-    ...single(languages),
   ];
-  const shown = [population, area, gdp, states, uts, languages].filter((r) => r !== undefined);
+  const shown = [population, area, gdp, states, uts].filter((r) => r !== undefined);
 
   // Every topic at once, so a figure is used by one topic only.
   const { topics, empty } = listTopics(INDIA_MODULES, rows, shown);
@@ -74,13 +72,14 @@ export default async function IndiaPage({ params }: { params: Promise<{ locale: 
   return (
     <main id="main-content" tabIndex={-1} className={s.main}>
       <div className={s.wrap}>
-        <header className={s.top}>
-          <h1 className={s.h1}>{t("name")}</h1>
-          <p className={s.small}>{t("independent")}</p>
-          <p className={s.lead}>{t("lead", { n: topics.length })}</p>
-          <p className={s.small}>
+        <header className="ftp-page-header">
+          <h1 className="ftp-page-title">{t("name")}</h1>
+          <p className="ftp-page-desc">{t("lead", { n: topics.length })}</p>
+          <p className="ftp-page-meta">
+            {t("independent")}
+            <br />
             {newest && <>{t("newest", { date: fmtDate(locale, newest.asOf) })} </>}
-            <Link className={`${s.link} ${s.action}`} href={`/${locale}/india/updates`}>{t("log")}</Link>
+            <Link className={s.link} href={`/${locale}/india/updates`}>{t("log")}</Link>
           </p>
         </header>
         <KeyFigures items={top} />
@@ -107,7 +106,7 @@ export default async function IndiaPage({ params }: { params: Promise<{ locale: 
                 <p className={s.small}>
                   {t.rich("symbolsSource", { a: (chunks) => <a className={s.link} href={SYMBOLS_URL} target="_blank" rel="noopener noreferrer">{chunks}</a> })}
                 </p>
-                <a className={`${s.link} ${s.action}`} href={PREAMBLE_URL} target="_blank" rel="noopener noreferrer">{t("preamble")}</a>
+                <a className="ftp-link" href={PREAMBLE_URL} target="_blank" rel="noopener noreferrer">{t("preamble")}</a>
               </>
             )}
           </IndiaSection>

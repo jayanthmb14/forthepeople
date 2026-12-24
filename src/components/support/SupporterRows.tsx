@@ -13,7 +13,6 @@
 // without a name are counted in one line under the list.
 import { useTranslations } from "next-intl";
 import PlainList from "@/components/site/PlainList";
-import siteStyles from "@/components/site/site.module.css";
 import { useFormat, usePlaceText } from "@/i18n/client";
 import { placeName } from "@/i18n/place-name";
 import { getDistrict } from "@/lib/constants/districts";
@@ -92,7 +91,7 @@ export default function SupporterRows({ list, first = 8, label }: { list: Suppor
                   target="_blank"
                   rel="nofollow sponsored ugc noopener noreferrer"
                   aria-label={t("profileAria", { name: publicName(c.name) ?? "" })}
-                  className={siteStyles.link}
+                  className="ftp-link"
                 >
                   {c.socialPlatform && t.has(`social.${c.socialPlatform}`) ? t(`social.${c.socialPlatform}`) : t("social.website")}
                 </a>

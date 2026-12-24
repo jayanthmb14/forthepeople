@@ -8,6 +8,7 @@
  */
 
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import SectionTabs from "@/components/common/SectionTabs";
@@ -69,23 +70,17 @@ export default async function TopicPage({ locale, module: mod }: { locale: strin
         current={mod.slug}
       />
       <div className={s.wrap}>
-        <nav className={s.crumbs} aria-label={t("crumbs")}>
-          <Link href={`/${locale}/india`}>{t("name")}</Link>
-          {group && (
-            <>
-              <span aria-hidden="true">/</span>
-              <Link href={`/${locale}/india/category/${group.slug}`}>{names.group(group)}</Link>
-            </>
-          )}
-        </nav>
         {content}
       </div>
     </main>
   );
   const head = (lead: string, below: ReactNode) => (
-    <header className={s.top}>
-      <h1 className={s.h1}>{title}</h1>
-      <p className={s.lead}>{lead}</p>
+    <header className="ftp-page-header">
+      <Link href={group ? `/${locale}/india/category/${group.slug}` : `/${locale}/india`} className="ftp-page-back">
+        <ArrowLeft size={16} aria-hidden /> {group ? names.group(group) : t("name")}
+      </Link>
+      <h1 className="ftp-page-title">{title}</h1>
+      <p className="ftp-page-desc">{lead}</p>
       {below}
     </header>
   );
@@ -93,7 +88,7 @@ export default async function TopicPage({ locale, module: mod }: { locale: strin
   if (mod.slug === "know-india-constitution") {
     return shell(
       <>
-        {head(tm("constitution.lead"), <p className={s.small}>{tm.rich("constitution.source", { source: CONSTITUTION_SOURCE.name, a: outside(CONSTITUTION_SOURCE.url) })}</p>)}
+        {head(tm("constitution.lead"), <p className="ftp-page-meta">{tm.rich("constitution.source", { source: CONSTITUTION_SOURCE.name, a: outside(CONSTITUTION_SOURCE.url) })}</p>)}
         <IndiaSection title={tm("constitution.timeline")}>
           <RowList rows={CONSTITUTION.steps.map(([key, day]) => ({ key, name: tm(`constitution.steps.${key}`), value: fmtDate(locale, `${day}T00:00:00+05:30`) }))} />
         </IndiaSection>
@@ -108,7 +103,7 @@ export default async function TopicPage({ locale, module: mod }: { locale: strin
   const headline = headlineOf(figures);
   if (!headline) {
     const official = mod.sources.map((x) => INDIA_SOURCES[x.sourceKey]).find(Boolean);
-    return shell(head(tm("none.lead", { module: title }), official && <p className={s.small}>{tm.rich("none.body", { source: official.name, a: outside(official.url) })}</p>));
+    return shell(head(tm("none.lead", { module: title }), official && <p className="ftp-page-meta">{tm.rich("none.body", { source: official.name, a: outside(official.url) })}</p>));
   }
 
   const byKey = new Map(rows.map((r) => [r.metricKey, r]));
@@ -147,7 +142,7 @@ export default async function TopicPage({ locale, module: mod }: { locale: strin
     <>
       {head(
         tm("answer", { label: answer.label, value: answer.value }),
-        <p className={s.small}>
+        <p className="ftp-page-meta">
           {tm.rich(standing ? "dateCap" : "dateLine", { date: standing ? fmtDate(locale, headline.asOf) : whenText(locale, headline, true), source: headline.source, a: outside(headline.sourceUrl) })}
           {oldYear && <> {tm("old", { year: oldYear })}</>}
         </p>,

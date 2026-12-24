@@ -1,39 +1,23 @@
 /* The India pages: one stylesheet for the India page, its groups, its topics
    and the update log (docs/DESIGN-SYSTEM.md v6). Sizes: 28, 20, 16, 14, 13. */
 
-.main { min-height: 40vh; padding-bottom: 32px; color: var(--ftp-text); }
+.main { padding-bottom: 24px; color: var(--ftp-text); }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
 @media (min-width: 640px) { .wrap { padding: 0 20px; } }
 @media (min-width: 1024px) { .wrap { padding: 0 28px; } }
 
-/* ── Top of the page ── */
-.crumbs { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; padding-top: 4px; font-size: 14px; line-height: 20px; color: var(--ftp-text-2); }
-.crumbs a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ftp-brand); }
-.top { padding-top: 24px; }
-.crumbs + .top { padding-top: 4px; }
-.h1 { margin: 0; font-family: var(--ftp-font-h1); font-size: 28px; line-height: 34px; font-weight: 700; }
+/* ── Top of the page: the shared .ftp-page-header; the space above is .wrap's ── */
+.wrap > :global(.ftp-page-header) { margin-bottom: 24px; padding-top: 24px; }
+.main > nav + .wrap > :global(.ftp-page-header), .main > div + .wrap > :global(.ftp-page-header) { padding-top: 12px; }
 .small { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--ftp-text-2); }
-.lead { margin: 12px 0 0; max-width: 72ch; font-size: 16px; line-height: 24px; }
 .text { margin: 0; max-width: 72ch; font-size: 14px; line-height: 21px; color: var(--ftp-text-2); }
 .text + .text { margin-top: 8px; }
 .link { color: var(--ftp-brand); text-decoration: underline; text-underline-offset: 2px; }
 .link:hover { text-decoration-thickness: 2px; }
-.action { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
 
-/* ── Key figures: rows on a phone, columns on a computer ── */
-.figures { margin: 20px 0 0; border: 1px solid var(--ftp-border); border-radius: 12px; background: var(--ftp-surface); }
-.figure { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 10px 16px; }
-.figure + .figure { border-top: 1px solid var(--ftp-border); }
-.figure dt { font-size: 14px; line-height: 24px; }
-.figure dd { margin: 0; }
-.figureValue { grid-row: 1; grid-column: 2; text-align: end; font-size: 16px; line-height: 24px; font-weight: 700; }
-.figureNote { grid-column: 1 / -1; font-size: 13px; line-height: 18px; color: var(--ftp-text-2); }
-@media (min-width: 900px) {
-  .figures { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-  .figure { display: block; padding: 16px; }
-  .figure + .figure { border-top: 0; border-inline-start: 1px solid var(--ftp-border); }
-  .figureValue { text-align: start; font-size: 20px; line-height: 28px; }
-}
+/* ── One key figure (inside .ftp-stat-strip) ── */
+.figure { min-width: 0; padding: 12px 16px; }
+.figure dd { margin: 2px 0 0; }
 
 /* ── A section: a heading and one white card ── */
 .section { margin-top: 32px; }
@@ -60,7 +44,7 @@ a.row:hover .rowName { text-decoration: underline; text-underline-offset: 2px; }
   .rowNote { grid-column: 2; grid-row: 1; }
   .rowValue { grid-column: 3; max-width: none; }
 }
-.main a:focus-visible, .main summary:focus-visible, .more:focus-visible { outline: 2px solid var(--ftp-brand); outline-offset: -2px; border-radius: 8px; }
+.main a:focus-visible, .main summary:focus-visible { outline: 2px solid var(--ftp-brand); outline-offset: -2px; border-radius: 8px; }
 
 /* ── Names with values, two to a line ── */
 .pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px 16px; margin: 0; }
@@ -85,9 +69,6 @@ a.row:hover .rowName { text-decoration: underline; text-underline-offset: 2px; }
 @media (max-width: 639px) { .chart td:last-child { white-space: normal; } }
 .bar { display: block; min-width: 2px; height: 12px; border-radius: 0 3px 3px 0; background: var(--ftp-brand); }
 
-.more { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin-top: 16px; border: 1px solid var(--ftp-border-strong); border-radius: 12px; background: var(--ftp-surface); color: var(--ftp-brand); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-.more:hover { border-color: var(--ftp-brand); }
-@media (min-width: 640px) { .more { width: auto; padding: 0 24px; } }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .gap { height: 24px; }
 .count { margin-top: 16px; }

@@ -310,7 +310,7 @@ textarea.input {
   min-height: 44px;
   padding: 0 14px;
   border-radius: var(--ftp-radius-tile);
-  border: 1px solid var(--ftp-border);
+  border: 1px solid var(--ftp-border-strong);
   background: var(--ftp-surface);
   color: var(--ftp-text);
   font: inherit;

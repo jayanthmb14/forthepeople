@@ -23,11 +23,11 @@ import { NUMBER_LOCALE } from "@/i18n/languages";
 import { stateRequests, stateSupportersUrl } from "@/lib/page-queries";
 import { sharePreview } from "@/lib/share-preview";
 import { placeNamePair } from "@/i18n/place-name";
-import Link from "next/link";
 import StateMapSection from "@/components/map/StateMapSection";
 import { DistrictsToCome, StateSupporters } from "@/components/district/overview/StateParts";
 import s from "@/components/district/overview/overview.module.css";
 import { Card, ModulePage, PageHeader, Section, SourcesFooter } from "@/components/district/ui";
+import { Row, Rows } from "@/components/services-2/rows";
 import PageData from "@/components/providers/PageData";
 import ScopedMessages from "@/i18n/ScopedMessages";
 
@@ -121,15 +121,16 @@ async function StatePageContent({ params }: Props) {
               ? t.rich("simpleNone", { total: totalDistricts, state: stateName, b })
               : t.rich("simpleSome", { live: live.length, total: totalDistricts, coming: coming.length, state: stateName, b })
           }
-          backHref={`/${locale}`}
+          backHref={`/${locale}/india`}
           backLabel={t("backIndia")}
         />
 
-        <div className={s.pair}>
+        {/* In a grid the margins of the header and the section add up. */}
+        <div className={s.pair} style={{ marginTop: -24 }}>
           <div>
             {live.length > 0 && (
               <Section title={t("sectionLive")}>
-                <ul className={s.rows}>
+                <Rows>
                   {live.map((d) => {
                     const names = placeNamePair(d, locale);
                     const people = census.get(d.slug);
@@ -140,18 +141,20 @@ async function StatePageContent({ params }: Props) {
                       parts && `${fmt(parts)} ${subUnitLabel.toLocaleLowerCase(locale)}`,
                     ].filter(Boolean);
                     return (
-                      <li key={d.slug}>
-                        <Link href={`/${locale}/${stateSlug}/${d.slug}`} className={s.row}>
-                          <span>
-                            <span className={s.value} lang={names.primaryLang}>{names.primary}</span>{" "}
-                            {names.secondary && <span className={s.note} lang={names.secondaryLang}>{names.secondary}</span>}
-                          </span>
-                          {facts.length > 0 && <span className={s.note}>{facts.join(", ")}</span>}
-                        </Link>
-                      </li>
+                      <Row
+                        key={d.slug}
+                        href={`/${locale}/${stateSlug}/${d.slug}`}
+                        title={
+                          <>
+                            <span lang={names.primaryLang}>{names.primary}</span>
+                            {names.secondary && <span lang={names.secondaryLang} style={{ fontWeight: 400, fontSize: 14, color: "var(--ftp-text-2)" }}> {names.secondary}</span>}
+                          </>
+                        }
+                        sub={facts.join(" · ")}
+                      />
                     );
                   })}
-                </ul>
+                </Rows>
               </Section>
             )}
             {coming.length > 0 && (

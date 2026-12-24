@@ -5,7 +5,7 @@
 
 // The one screen for "page not found", "something went wrong" and "you are
 // offline": a title, a sentence and at most two ways on. Colours carry a
-// fallback because global-error.tsx replaces the page's own stylesheet.
+// fallback for the case that the stylesheet did not load.
 import Link from "next/link";
 
 const button: React.CSSProperties = {
@@ -46,11 +46,12 @@ export default function ErrorScreen({
     <main
       id="main-content"
       tabIndex={-1}
-      style={{ boxSizing: "border-box", maxWidth: 1120, margin: "0 auto", minHeight: "50vh", padding: "24px 16px 48px", color: "var(--ftp-text, #15171C)" }}
+      className="ftp-module-page"
+      style={{ color: "var(--ftp-text, #15171C)", outline: "none" }}
     >
       <div role={alert ? "alert" : undefined} style={{ maxWidth: 640 }}>
-        <h1 style={{ margin: 0, fontSize: 28, lineHeight: 1.3, fontWeight: 700, textWrap: "balance" }}>{title}</h1>
-        <p style={{ margin: "8px 0 0", fontSize: 16, lineHeight: "26px", color: "var(--ftp-text-2, #5D6270)" }}>{body}</p>
+        <h1 className="ftp-page-title">{title}</h1>
+        <p className="ftp-page-desc">{body}</p>
         {note && <p style={{ margin: "8px 0 0", fontSize: 14, lineHeight: "20px", color: "var(--ftp-text-2, #5D6270)" }}>{note}</p>}
       </div>
       {(retry || links.length > 0) && (

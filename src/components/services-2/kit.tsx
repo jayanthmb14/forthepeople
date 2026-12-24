@@ -270,10 +270,7 @@ export function phoneList(phone: string | null | undefined): string[] {
     .filter((p) => p.replace(/\D/g, "").length >= 5);
 }
 
-/** A phone number as a tel: link target (spaces and dashes removed). */
-export function telHref(phone: string): string {
-  return `tel:${phone.replace(/[^\d+]/g, "")}`;
-}
+export { telHref } from "./rows";
 
 /** A stored link ("pmayg.nic.in", "https://…") as a full https URL, or null when it is not a link. */
 export function extUrl(u: string | null | undefined): string | null {

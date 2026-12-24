@@ -8,6 +8,7 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import SectionTabs from "@/components/common/SectionTabs";
@@ -57,12 +58,10 @@ export default async function IndiaGroupPage({ params }: Params) {
     <main id="main-content" tabIndex={-1} className={s.main}>
       <SectionTabs mode="pages" label={t("groups")} items={groupTabs((slug) => `/${locale}/india/category/${slug}`)} current={group.slug} />
       <div className={s.wrap}>
-        <nav className={s.crumbs} aria-label={t("crumbs")}>
-          <Link href={`/${locale}/india`}>{t("name")}</Link>
-        </nav>
-        <header className={s.top}>
-          <h1 className={s.h1}>{names.group(group)}</h1>
-          <p className={s.lead}>{tc("lead", { n: topics.length })}</p>
+        <header className="ftp-page-header">
+          <Link href={`/${locale}/india`} className="ftp-page-back"><ArrowLeft size={16} aria-hidden /> {t("name")}</Link>
+          <h1 className="ftp-page-title">{names.group(group)}</h1>
+          <p className="ftp-page-desc">{tc("lead", { n: topics.length })}</p>
         </header>
         {group.slug === "governance" && <ElectionPeriodNotice locale={locale} />}
         {parts.map(({ subGroup, topics: list }) => (
