@@ -261,6 +261,7 @@ export interface NewsItem {
 
 export interface PoliceStation {
   id: string;
+  talukId?: string | null;
   name: string;
   nameLocal?: string | null;
   address?: string | null;
@@ -779,8 +780,4 @@ export interface ExamsData {
     upcomingExams: number;
     totalStaffingRecords: number;
   };
-}
-
-export function useExams(district: string, state: string) {
-  return useDistrictData<ExamsData>("exams", district, state);
 }
