@@ -62,6 +62,15 @@ describe("page script", () => {
   });
 });
 
+describe("content security policy", () => {
+  it("enforces only what cannot break a page or a payment", () => {
+    const config = readFileSync("next.config.ts", "utf8");
+    expect(config).toContain(`CSP_ENFORCED = "object-src 'none'; base-uri 'self'; frame-ancestors 'none'"`);
+    expect(config).toContain('{ key: "Content-Security-Policy", value: CSP_ENFORCED }');
+    expect(readFileSync("scripts/static-site/export.mjs", "utf8")).toMatch(/for \(const must of \[.*"content-security-policy"\]/);
+  });
+});
+
 describe("worker", () => {
   it("knows the same languages and renamed pages as the app", () => {
     expect([...PLANNED].sort()).toEqual([...PLANNED_LOCALES].sort());

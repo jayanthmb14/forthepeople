@@ -235,7 +235,7 @@ function headersFile(headers) {
     "x-dns-prefetch-control strict-transport-security x-content-type-options x-frame-options referrer-policy permissions-policy " +
     "content-security-policy content-security-policy-report-only x-powered-by x-creator x-project-id x-license";
   const lines = KEEP.split(" ").filter((h) => headers.get(h)).map((h) => `  ${h}: ${headers.get(h)}`);
-  for (const must of ["strict-transport-security", "x-frame-options", "x-content-type-options"]) {
+  for (const must of ["strict-transport-security", "x-frame-options", "x-content-type-options", "content-security-policy"]) {
     if (!headers.get(must)) throw new Error(`the server did not send ${must}`);
   }
   const tooLong = lines.find((l) => l.length > 2000);
