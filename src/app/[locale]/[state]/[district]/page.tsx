@@ -61,7 +61,6 @@ async function DistrictPageContent({
         population: districtData.population,
         area: districtData.area,
         talukCount: subUnits.count ?? undefined,
-        villageCount: districtData.villageCount,
         literacy: districtData.literacy,
         sexRatio: districtData.sexRatio,
         active: districtData.active,

@@ -163,6 +163,11 @@ export function villagesForDisplay<T extends { villageCount: number | null; vill
   return show ? rows : rows.map((r) => ({ ...r, villageCount: null, villages: [], _count: { villages: 0 } }));
 }
 
+/** A District row without its unsourced village count while SHOW_VILLAGES is off. */
+export function districtForDisplay<T extends { villageCount: number | null }>(row: T, show = SHOW_VILLAGES): T {
+  return show ? row : { ...row, villageCount: null };
+}
+
 // ── Government area (Sept 2026 audit) ───────────────────────────────────
 
 /**

@@ -79,7 +79,6 @@ interface Props {
     population?: number | null;
     area?: number | null;
     talukCount?: number;
-    villageCount?: number | null;
     literacy?: number | null;
     sexRatio?: number | null;
     active: boolean;

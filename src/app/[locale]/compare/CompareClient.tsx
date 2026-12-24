@@ -108,7 +108,7 @@ const isNum = (v: Num): v is number => typeof v === "number" && Number.isFinite(
 
 /** Which group each metric belongs to (its sheet links to that module). */
 type MetricKey =
-  | "population" | "area" | "density" | "literacy" | "sexRatio" | "taluks" | "villages"
+  | "population" | "area" | "density" | "literacy" | "sexRatio" | "taluks"
   | "projects" | "schemes" | "schools" | "police"
   | "budget" | "spent" | "utilisation"
   | "temperature" | "humidity" | "rainfall";
@@ -116,7 +116,7 @@ type MetricKey =
 /** The module each metric's sheet links to, for each district ("overview" is the district's front page). */
 const METRIC_MODULE: Record<MetricKey, string> = {
   population: "population", area: "overview", density: "population", literacy: "population", sexRatio: "population",
-  taluks: "overview", villages: "overview",
+  taluks: "overview",
   projects: "infrastructure", schemes: "schemes", schools: "schools", police: "police",
   budget: "finance", spent: "finance", utilisation: "finance",
   temperature: "weather", humidity: "weather", rainfall: "weather",
@@ -591,7 +591,7 @@ function CompareContent({ locale }: { locale: string }) {
   const hasPictures = !isLoading && !!dA && !!dB && ((popA !== null && popB !== null) || !!litPair || !!budPair);
 
   return (
-    <main id="main-content" className="ftp-hue-indigo" style={{ background: "var(--ftp-bg)", minHeight: "calc(100vh - 56px)" }}>
+    <main id="main-content" tabIndex={-1} className="ftp-hue-indigo" style={{ background: "var(--ftp-bg)", minHeight: "calc(100vh - 56px)" }}>
       {/* Page-scoped layout rules (tokens only). The row grid narrows its
           centre label on phones so two numbers still fit at 375 px. */}
       <style>{`
@@ -726,7 +726,6 @@ function CompareContent({ locale }: { locale: string }) {
                 <MetricRow metric="sexRatio" a={dA.sexRatio} b={dB.sexRatio} show={whole} onExplain={setExplain} />
                 {/* The stored count only (checked against the district portal, Sept 2026 audit) — never the number of taluk rows we happen to hold: the listed units were invented for some metros. */}
                 <MetricRow metric="taluks" a={dA.talukCount ?? null} b={dB.talukCount ?? null} show={whole} onExplain={setExplain} />
-                <MetricRow metric="villages" a={dA.villageCount} b={dB.villageCount} show={whole} onExplain={setExplain} />
 
                 {/* Infrastructure */}
                 <GroupLabel group="infrastructure" fromLabel={fromFor("infrastructure")}>{t("group_infrastructure")}</GroupLabel>

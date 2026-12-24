@@ -41,6 +41,7 @@ import {
   SHOWN_SCHOOL,
   shownIndustries,
   taluksForDisplay,
+  districtForDisplay,
   villagesForDisplay,
 } from "@/lib/data-filters";
 import { withPublishedSpend } from "@/lib/money/budget-shown";
@@ -57,6 +58,7 @@ import { loadCensus2011 } from "@/lib/census-2011-db";
 import { schoolForDisplay } from "@/lib/school-rows";
 import { displayHeadline, newsForDisplay } from "@/lib/news-quality";
 import { districtAliases } from "@/lib/news-keywords";
+import { realProjects } from "@/lib/civic/project-facts";
 
 // Modules whose payload carries live text with stored translations
 // (src/lib/translation). Every other module ignores ?locale=.
@@ -178,9 +180,10 @@ async function fetchModule(module: string, districtSlug: string, stateSlug: stri
         include: {
           taluks: { select: { id: true, name: true, nameLocal: true, slug: true } },
           leaders: { where: { active: true, ...NOT_FROM_NEWS_OPTIONAL }, orderBy: { tier: "asc" } },
+          // Counted below by the Projects page's rule (no news items, no doubles).
+          infraProjects: { where: LOCAL_INFRA, select: { name: true, status: true, description: true } },
           _count: {
             select: {
-              infraProjects: { where: LOCAL_INFRA },
               schemes: true,
               policeStations: true,
               schools: true,
@@ -197,7 +200,17 @@ async function fetchModule(module: string, districtSlug: string, stateSlug: stri
       // (Sept 2026 audit — src/lib/census-2011.ts).
       const census = await loadCensus2011(did);
       const shown = d ? withCensusFigures(d, census) : d;
-      return { data: shown ? { ...shown, schoolsFrom: udise ? "udise" : "listed", figuresFrom: census ? "census-2011" : "district" } : shown, meta };
+      if (!shown) return { data: shown, meta };
+      const { infraProjects, ...fields } = shown;
+      return {
+        data: {
+          ...districtForDisplay(fields),
+          _count: { ...shown._count, infraProjects: realProjects(infraProjects).length },
+          schoolsFrom: udise ? "udise" : "listed",
+          figuresFrom: census ? "census-2011" : "district",
+        },
+        meta,
+      };
     }
 
     // ══════════════════════════════════════════════════

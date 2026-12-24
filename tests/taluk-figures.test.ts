@@ -3,7 +3,7 @@
  * © 2026 Jayanth M B. MIT License.
  */
 import { describe, expect, it } from "vitest";
-import { SHOW_TALUK_FIGURES, SHOW_VILLAGES, taluksForDisplay, villagesForDisplay } from "@/lib/data-filters";
+import { SHOW_TALUK_FIGURES, SHOW_VILLAGES, districtForDisplay, taluksForDisplay, villagesForDisplay } from "@/lib/data-filters";
 
 const taluk = (name: string, population: number | null, area: number | null) => ({ name, slug: name.toLowerCase(), population, area });
 
@@ -44,6 +44,11 @@ describe("villagesForDisplay (seeded villages are hidden)", () => {
   it("sends no village and no village count while SHOW_VILLAGES is off", () => {
     expect(SHOW_VILLAGES).toBe(false);
     expect(villagesForDisplay([row])).toEqual([{ name: "Hunsur", slug: "hunsur", villageCount: null, villages: [], _count: { villages: 0 } }]);
+  });
+
+  it("sends no village count for a district either (compare said 1,291 against 532)", () => {
+    expect(districtForDisplay({ name: "Mandya", villageCount: 1291 })).toEqual({ name: "Mandya", villageCount: null });
+    expect(districtForDisplay({ name: "Mandya", villageCount: 1291 }, true)).toEqual({ name: "Mandya", villageCount: 1291 });
   });
 
   it("sends them unchanged once the flag is on", () => {
