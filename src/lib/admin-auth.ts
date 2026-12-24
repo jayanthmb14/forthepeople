@@ -18,33 +18,22 @@
  *   - a signed cookie token `<id>.<expiryMs>.<hmac>`, where
  *     `hmac = HMAC-SHA256("<id>.<expiryMs>", ADMIN_SESSION_SECRET)`.
  *
- * Two entry points:
- *
- *   requireAdmin()        — cookie session OR the header path (below).
- *                           Use for ordinary admin API routes.
- *   requireAdminCookie()  — cookie session ONLY. Use for anything that must
- *                           have passed 2FA: 2FA setup/verify/disable, the
- *                           recovery e-mail/phone, logout-all, the API-key
- *                           vault (requireVaultSession) and revealing a
- *                           stored service login.
- *
- * The header path (`x-admin-secret` / `x-admin-password` == ADMIN_PASSWORD)
- * exists for curl/ops scripts. It is compared in constant time, its FAILURES
- * are rate-limited (10 per 15 min per IP, fail closed) and every failure is
- * logged. `Authorization: Bearer <SEED_SECRET>` is NO LONGER accepted here —
- * SEED_SECRET is scoped to /api/admin/seed-tenders only.
+ * There is one way in: that cookie. `requireAdmin()` guards every admin page,
+ * action and route. A password in a request header is not accepted (it used to
+ * be, and it skipped the second step).
  */
 
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { createHmac, randomBytes } from "crypto";
 import redis from "@/lib/redis";
-import { getClientIpFromHeaders, hashIp, rateLimit, resetRateLimit } from "@/lib/rate-limit";
+import { hashIp } from "@/lib/rate-limit";
 import {
   TOTP_PENDING_TTL_SECONDS,
   generateTotpPendingNonce,
   parseTotpPendingToken,
   safeEqual,
   signTotpPendingToken,
+  totpStep,
 } from "@/lib/totp";
 
 // Re-exported so actions.ts and routes use ONE timing-safe compare.
@@ -72,10 +61,6 @@ const FAILURE_KEY = "admin:auth-failures";
 const LOCK_KEY = "admin:login-lock";
 export const LOCK_AFTER_FAILURES = 10;
 export const LOCK_SECONDS = 15 * 60;
-
-// Header-auth failure limiter: 10 wrong secrets per 15 min per IP, fail closed.
-const HEADER_FAIL_LIMIT = 10;
-const HEADER_FAIL_WINDOW_SECONDS = 15 * 60;
 
 // Refuse to start without a real secret — never fall back to a constant.
 // NOTE: this throws at module load, so ADMIN_SESSION_SECRET MUST be present in
@@ -155,115 +140,12 @@ async function verifySessionToken(token: string): Promise<boolean> {
 }
 
 /**
- * Cookie-only check. Returns { ok: true } only for a valid signed session
- * cookie that is still present in Redis. Use this for anything that must have
- * passed the full password + 2FA flow.
- */
-export async function requireAdminCookie(): Promise<{ ok: boolean }> {
-  const jar = await cookies();
-  const token = jar.get(ADMIN_COOKIE)?.value;
-  if (token && (await verifySessionToken(token))) {
-    return { ok: true };
-  }
-  return { ok: false };
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Header path (curl / ops scripts)
-// ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * Timing-safe admin secret header path. Returns:
- *   "ok"      — a header matched ADMIN_PASSWORD
- *   "fail"    — a header was present but wrong
- *   "absent"  — no admin header on this request (normal browser traffic)
- */
-function checkSecretHeaders(h: { get(name: string): string | null }): "ok" | "fail" | "absent" {
-  const xSecret = h.get("x-admin-secret");
-  const xPassword = h.get("x-admin-password");
-  if (!xSecret && !xPassword) return "absent";
-
-  const adminPassword = process.env.ADMIN_PASSWORD;
-  // No configured password ⇒ the header path is simply closed.
-  if (!adminPassword) return "fail";
-
-  if (xSecret && safeEqual(xSecret, adminPassword)) return "ok";
-  if (xPassword && safeEqual(xPassword, adminPassword)) return "ok";
-  return "fail";
-}
-
-/**
- * Count a header-auth attempt for this IP. Successes reset the counter, so the
- * effective rule is "10 FAILURES per 15 min". Fail closed: if Redis is down the
- * header path is unavailable (the cookie path is unaffected).
- */
-async function headerAttemptAllowed(ipHash: string): Promise<boolean> {
-  const rl = await rateLimit(
-    `admin-header-fail:${ipHash}`,
-    HEADER_FAIL_LIMIT,
-    HEADER_FAIL_WINDOW_SECONDS,
-    { failClosed: true }
-  );
-  return rl.success;
-}
-
-/**
- * SINGLE source of truth for ordinary admin authorization. Returns { ok }.
- * Accepts a valid signed session cookie OR a valid timing-safe admin secret
- * header. Call this from every admin route handler, server action and page.
- *
- * Prefer requireAdminCookie() for 2FA management, recovery details,
- * logout-all, the vault and stored-login reveals.
+ * The one check for admin authority: a signed session cookie whose record still
+ * exists. Call it from every admin route handler, server action and page.
  */
 export async function requireAdmin(): Promise<{ ok: boolean }> {
-  // 1. Cookie session (primary path).
-  const viaCookie = await requireAdminCookie();
-  if (viaCookie.ok) return { ok: true };
-
-  // 2. Header path — only evaluated when an admin header is actually present,
-  //    so normal page renders never touch the limiter.
-  const h = await headers();
-  const xSecret = h.get("x-admin-secret");
-  const xPassword = h.get("x-admin-password");
-  if (!xSecret && !xPassword) return { ok: false };
-
-  // The same lock as the sign-in form. This path has no second factor, so
-  // guesses spread over many addresses must run into it too.
-  if (await isAdminLoginLocked()) return { ok: false };
-
-  const ip = getClientIpFromHeaders(h);
-  const ipHash = hashIp(ip);
-
-  if (!(await headerAttemptAllowed(ipHash))) {
-    console.warn(
-      JSON.stringify({
-        event: "admin_header_auth_throttled",
-        ipHash,
-        header: xSecret ? "x-admin-secret" : "x-admin-password",
-      })
-    );
-    return { ok: false };
-  }
-
-  const result = checkSecretHeaders(h);
-  if (result === "ok") {
-    // Legit ops call — don't let its own attempt count against it.
-    await resetRateLimit(`admin-header-fail:${ipHash}`);
-    return { ok: true };
-  }
-
-  await recordAdminAuthFailure();
-
-  // Structured, secret-free failure log (no header values, no raw IP).
-  console.warn(
-    JSON.stringify({
-      event: "admin_header_auth_failed",
-      ipHash,
-      header: xSecret ? "x-admin-secret" : "x-admin-password",
-      passwordConfigured: Boolean(process.env.ADMIN_PASSWORD),
-    })
-  );
-  return { ok: false };
+  const token = (await cookies()).get(ADMIN_COOKIE)?.value;
+  return { ok: Boolean(token) && (await verifySessionToken(token!)) };
 }
 
 /** Destroy the current admin session — delete the Redis key and clear the cookie. */
@@ -367,6 +249,21 @@ export async function consumeTotpPendingToken(nonce: string): Promise<void> {
     await redis.del(TOTP_PENDING_PREFIX + nonce);
   } catch {
     // best-effort — the token also expires on its own within 5 minutes
+  }
+}
+
+/**
+ * Check a 6-digit code and use it up. A code stays valid for about 90 seconds,
+ * so without this a code someone saw over a shoulder would work a second time.
+ * Refuses when the store cannot say whether the code was used.
+ */
+export async function acceptTotpCode(encryptedSecret: string, code: string): Promise<boolean> {
+  const step = totpStep(encryptedSecret, code);
+  if (step === null || !redis) return false;
+  try {
+    return (await redis.set(`admin:totp-used:${step}`, 1, { nx: true, ex: 5 * 60 })) === "OK";
+  } catch {
+    return false;
   }
 }
 

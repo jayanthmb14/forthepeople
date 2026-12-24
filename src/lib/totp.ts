@@ -52,8 +52,12 @@ export async function generateQRCode(secret: string): Promise<string> {
   return await QRCode.toDataURL(uri);
 }
 
-// Verify a 6-digit TOTP code
-export function verifyTOTP(encryptedSecret: string, token: string): boolean {
+/**
+ * The 30-second step a 6-digit code belongs to, or null when it is wrong. Use
+ * acceptTotpCode() (admin-auth.ts) to let somebody in: it also refuses a code
+ * that was used before.
+ */
+export function totpStep(encryptedSecret: string, token: string): number | null {
   try {
     const secret = decrypt(encryptedSecret);
     const totp = new OTPAuth.TOTP({
@@ -65,9 +69,9 @@ export function verifyTOTP(encryptedSecret: string, token: string): boolean {
       secret: OTPAuth.Secret.fromBase32(secret),
     });
     const delta = totp.validate({ token, window: 1 });
-    return delta !== null;
+    return delta === null ? null : Math.floor(Date.now() / 30_000) + delta;
   } catch {
-    return false;
+    return null;
   }
 }
 

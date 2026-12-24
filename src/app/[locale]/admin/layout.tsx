@@ -141,13 +141,6 @@ async function AdminLayoutContent({
               >
                 Back to password
               </a>
-              {" · "}
-              <a
-                href={`/${locale}/admin-recover`}
-                style={{ fontSize: 11, color: "#9B9B9B", textDecoration: "underline" }}
-              >
-                Send recovery email
-              </a>
             </div>
           </div>
         ) : (

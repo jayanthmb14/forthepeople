@@ -267,7 +267,7 @@ async function main() {
     ? []
     : Array.from({ length: SERVERS }, (_, i) =>
         spawn("node", ["--max-old-space-size=4096", "node_modules/next/dist/bin/next", "start", "-p", String(3101 + i)], {
-          env: { ...process.env, NODE_ENV: "production", ADMIN_ALLOWED_IPS: "" },
+          env: { ...process.env, NODE_ENV: "production" },
           stdio: ["ignore", "ignore", "inherit"],
         }),
       );

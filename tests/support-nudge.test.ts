@@ -61,7 +61,7 @@ describe("decideNudge", () => {
   });
 
   it("never shows on support, admin, contribute or payment routes", () => {
-    for (const p of ["/en/support", "/kn/support?tier=district", "/en/admin", "/hi/admin/supporters", "/en/admin-recover", "/en/contribute", "/en/checkout", "/en/payment/thank-you"]) {
+    for (const p of ["/en/support", "/kn/support?tier=district", "/en/admin", "/hi/admin/supporters", "/en/contribute", "/en/checkout", "/en/payment/thank-you"]) {
       expect(decideNudge(input({ pathname: p })).reason, p).toBe("route");
     }
   });

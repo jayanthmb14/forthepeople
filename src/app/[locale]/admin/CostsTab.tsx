@@ -170,11 +170,10 @@ export default function CostsTab() {
   const saveEdit = async (sub: Sub) => {
     setSaving(true);
     try {
-      await fetch("/api/admin/subscriptions", {
+      await fetch(`/api/admin/subscriptions/${sub.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          id: sub.id,
           renewalDate: editRenewal ? new Date(editRenewal).toISOString() : null,
         }),
       });

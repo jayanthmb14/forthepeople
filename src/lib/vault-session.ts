@@ -11,7 +11,7 @@ import { randomUUID, createHash } from "crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import redis from "@/lib/redis";
-import { ADMIN_COOKIE, requireAdminCookie } from "@/lib/admin-auth";
+import { ADMIN_COOKIE, requireAdmin } from "@/lib/admin-auth";
 
 const VAULT_PREFIX = "ftp:vault-session:";
 const VAULT_TTL_SECONDS = 600; // 10 minutes
@@ -113,13 +113,12 @@ export async function destroyVaultSession(token: string): Promise<void> {
 }
 
 /**
- * The gate of every vault route: a signed admin cookie session (never the
- * password header — the vault is cookie-only, like 2FA management) plus an
- * unlocked vault session bound to that cookie. Returns the vault token, or
+ * The gate of every vault route: a signed admin session plus an unlocked
+ * vault session bound to that cookie. Returns the vault token, or
  * the response to send (401 / 403).
  */
 export async function requireVaultSession(): Promise<{ ok: true; token: string } | { ok: false; res: NextResponse }> {
-  if (!(await requireAdminCookie()).ok) {
+  if (!(await requireAdmin()).ok) {
     return { ok: false, res: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
   }
   const jar = await cookies();

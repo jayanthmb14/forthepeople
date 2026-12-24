@@ -16,7 +16,7 @@
 //
 //    shows after   NUDGE_ACTIVE_MS of ACTIVE time (tab visible), summed
 //                  across pages and visits
-//    never on      /support, /admin*, /admin-recover, /contribute, and any
+//    never on      /support, /admin*, /contribute, and any
 //                  path with checkout / payment / thank-you in it
 //    never         for someone who paid on this browser; while another
 //                  dialog, sheet or the first-visit tour is open, or in the
@@ -85,7 +85,7 @@ export function parseNudgeSession(raw: string | null): NudgeSession | null {
   }
 }
 
-const BLOCKED_SECTIONS = new Set(["support", "admin", "admin-recover", "contribute"]);
+const BLOCKED_SECTIONS = new Set(["support", "admin", "contribute"]);
 const PAYMENT_WORDS = /(checkout|payment|thank-?you|thanks)/i;
 
 /**

@@ -11,10 +11,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/db";
-import { verifyTOTP } from "@/lib/totp";
 import { createVaultSession, VAULT_COOKIE } from "@/lib/vault-session";
 import { logAuditAuto } from "@/lib/audit-log";
-import { ADMIN_COOKIE, isAdminLoginLocked, recordAdminAuthFailure, requireAdminCookie } from "@/lib/admin-auth";
+import { ADMIN_COOKIE, acceptTotpCode, isAdminLoginLocked, recordAdminAuthFailure, requireAdmin } from "@/lib/admin-auth";
 import { getClientIp, hashIp, rateLimit, resetRateLimit } from "@/lib/rate-limit";
 
 // The code is the vault's second factor, so guessing it is throttled like the
@@ -24,10 +23,7 @@ const UNLOCK_MAX_ATTEMPTS = 5;
 const UNLOCK_WINDOW_SECONDS = 15 * 60;
 
 export async function POST(req: NextRequest) {
-  // Cookie session only: vault sessions bind to the admin cookie value, and
-  // the password header (x-admin-secret) with a made-up cookie must not
-  // unlock the vault.
-  if (!(await requireAdminCookie()).ok) {
+  if (!(await requireAdmin()).ok) {
     return NextResponse.json({ error: "Vault requires a cookie session" }, { status: 401 });
   }
   const jar = await cookies();
@@ -63,10 +59,10 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  if (!verifyTOTP(auth.totpSecret, code)) {
+  if (!(await acceptTotpCode(auth.totpSecret, code))) {
     await recordAdminAuthFailure();
     await logAuditAuto({ action: "vault_unlock_failed", resource: "Vault" });
-    return NextResponse.json({ error: "Incorrect code" }, { status: 401 });
+    return NextResponse.json({ error: "Wrong or already used code. Wait for the next one." }, { status: 401 });
   }
   await resetRateLimit(limiterKey);
 

@@ -6,6 +6,8 @@
 
 import { prisma } from "@/lib/db";
 import { headers } from "next/headers";
+import { errorSummary } from "@/lib/error-summary";
+import { getClientIpFromHeaders } from "@/lib/rate-limit";
 
 export interface AuditInput {
   /** AdminUser.id for future per-user auth. Leave undefined for the legacy cookie session. */
@@ -24,12 +26,7 @@ export interface AuditInput {
 export async function extractRequestMeta(): Promise<{ ipAddress?: string; userAgent?: string }> {
   try {
     const h = await headers();
-    const ip =
-      h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-      h.get("x-real-ip") ??
-      undefined;
-    const ua = h.get("user-agent") ?? undefined;
-    return { ipAddress: ip, userAgent: ua };
+    return { ipAddress: getClientIpFromHeaders(h), userAgent: h.get("user-agent") ?? undefined };
   } catch {
     return {};
   }
@@ -50,7 +47,7 @@ export async function logAudit(input: AuditInput): Promise<void> {
       },
     });
   } catch (err) {
-    console.error("[audit-log] write failed:", err instanceof Error ? err.message : err);
+    console.error("[audit-log] write failed:", errorSummary(err));
   }
 }
 

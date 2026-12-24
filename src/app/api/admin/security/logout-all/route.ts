@@ -10,16 +10,9 @@ import {
   ADMIN_COOKIE,
   TOTP_PENDING_COOKIE,
   TOTP_PENDING_TOKEN_COOKIE,
-  requireAdminCookie,
+  requireAdmin,
   revokeAllAdminSessions,
 } from "@/lib/admin-auth";
-
-// Cookie-only: "log me out everywhere" must come from a browser that passed
-// 2FA, never from the password-only ops header.
-async function isAuthed() {
-  const { ok } = await requireAdminCookie();
-  return ok;
-}
 
 /**
  * POST — revoke EVERY admin session (all devices) by deleting the Redis
@@ -27,7 +20,7 @@ async function isAuthed() {
  * current browser's cookie, which is not "logout all".
  */
 export async function POST() {
-  if (!(await isAuthed())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await requireAdmin()).ok) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const revoked = await revokeAllAdminSessions();
 
