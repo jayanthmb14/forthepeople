@@ -204,7 +204,7 @@ function JJMPageInner({ params }: { params: Promise<{ locale: string; state: str
             </p>
           </Card>
         ) : (
-          <NoDataCard module="jjm" district={district} state={state} isUrban={true} />
+          <NoDataCard module="jjm" district={district} state={state} />
         ))}
 
       {!isLoading && rows.length > 0 && (

@@ -13,7 +13,7 @@
 //            a second source agrees when /api/data/verification answers
 //    Limits  estimates, and "check the official source before you act"
 //  On the overview the checks are one summary line; the "All sources" page
-//  has every topic in full. The page's own report link is in the footer.
+//  has every topic in full. The page's own report link is right below.
 //
 //  Anchor #verify: "How we check" in the notice above and the home page
 //  link here. The panel opens itself when the reader arrives by that link.
@@ -29,6 +29,7 @@ import { useFreshness, type DatasetFreshness } from "@/hooks/useFreshness";
 import { useDistrictName, useFormat } from "@/i18n/client";
 import { useSourceText } from "@/components/money/useMoney";
 import { districtRoute } from "./path";
+import { periodText } from "./period";
 import { modulePortal, moduleSourceNames } from "./sources";
 import { useVerification } from "./useVerification";
 import { checkKind, summariseVerification, verificationFor, type DatasetVerification } from "./verification";
@@ -40,16 +41,7 @@ const CHECK_ORDER = ["verified", "single-source", "disagreement", "unchecked"] a
 function useDateText() {
   const f = useFormat();
   const tv = useTranslations("page_verify");
-  return (d: DatasetFreshness): string | null => {
-    if (d.period) {
-      if (d.periodKind === "fy") return tv("periodFy", { period: d.period });
-      // "Census 2011" is stored in English; say it in the reader's language.
-      const census = /^Census (\d{4})$/.exec(d.period);
-      return census ? tv("periodCensus", { year: census[1] }) : d.period;
-    }
-    if (d.dataDate) return f.date(d.dataDate, DAY);
-    return null;
-  };
+  return (d: DatasetFreshness): string | null => periodText(d, tv) ?? (d.dataDate ? f.date(d.dataDate, DAY) : null);
 }
 
 /** One dataset: its date, how often it should change, whether it is on time, and what a second source says. */
@@ -113,12 +105,30 @@ export default function VerifyPanel({
   const ref = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
+    const page = new ResizeObserver(() => ref.current?.scrollIntoView());
+    const inputs = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+    let timer = 0;
+    const stop = () => {
+      page.disconnect();
+      window.clearTimeout(timer);
+      inputs.forEach((name) => window.removeEventListener(name, stop));
+    };
     const openFromLink = () => {
-      if (window.location.hash === "#verify") ref.current?.setAttribute("open", "");
+      if (window.location.hash !== "#verify") return;
+      stop();
+      ref.current?.setAttribute("open", "");
+      // The page grows when the panel opens and while its data loads: keep
+      // the panel in place for five seconds, or until the reader moves.
+      page.observe(document.body);
+      timer = window.setTimeout(stop, 5000);
+      inputs.forEach((name) => window.addEventListener(name, stop, { passive: true }));
     };
     openFromLink();
     window.addEventListener("hashchange", openFromLink);
-    return () => window.removeEventListener("hashchange", openFromLink);
+    return () => {
+      stop();
+      window.removeEventListener("hashchange", openFromLink);
+    };
   }, []);
 
   const isOverview = variant === "overview";

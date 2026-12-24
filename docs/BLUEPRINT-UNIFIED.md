@@ -192,7 +192,7 @@ PC, page recipe, DetailSheet).
 1. **Every dataset shows its own date** ("As of …"). A big number keeps its
    date visible next to it.
 2. **Old data says so in words.** When a dataset is older than it should be,
-   a calm amber notice under the page title says, for example: "This data is
+   a line under the page title says, for example: "This data is
    160 days old. The newest data we have is from 20 Apr 2026. We could not
    find newer data." Never red, never animated.
 3. **No date is not hidden.** Undated data says "Date not published by the

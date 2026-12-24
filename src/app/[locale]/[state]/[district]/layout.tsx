@@ -44,15 +44,17 @@ async function DistrictLayoutContent({
   if (!districtData) notFound();
   const ts = await getTranslations({ locale, namespace: "sidebar" });
 
-  // JSON-LD structured data
+  // JSON-LD structured data. We are not the district administration, so this
+  // describes our page about the district, never a government body.
   const districtUrl = `${BASE_URL}/en/${stateSlug}/${districtSlug}`;
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "GovernmentOrganization",
-    "name": `${districtData.name} District Administration`,
-    "description": `Government data dashboard for ${districtData.name} district${stateData ? `, ${stateData.name}` : ""}`,
+    "@type": "WebPage",
+    "name": `${districtData.name} district data`,
+    "description": `Public data about ${districtData.name} district${stateData ? `, ${stateData.name}` : ""}`,
     "url": districtUrl,
-    "areaServed": {
+    "isPartOf": { "@type": "WebSite", "name": "ForThePeople.in", "url": BASE_URL },
+    "about": {
       "@type": "AdministrativeArea",
       "name": districtData.name,
       "containedInPlace": stateData ? { "@type": "State", "name": stateData.name } : undefined,

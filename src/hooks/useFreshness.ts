@@ -8,7 +8,7 @@
 //  useFreshness — one fetch of /api/data/freshness per district page load
 // ═══════════════════════════════════════════════════════════════════════
 //
-//  The left rail, the "Today in <district>" tiles and any FreshnessPill can
+//  The tabs, the "Today in <district>" tiles and any FreshnessPill can
 //  all ask "how old is the weather / crops / dam / news data?" without each
 //  making its own request. Results live in a tiny module-level store,
 //  cached per district for five minutes and shared between every component
@@ -91,7 +91,7 @@ export interface FreshnessResult {
 
 /**
  * Sidebar module slug → freshness key. Modules not listed here have no
- * live feed and show a grey dot in the rail.
+ * live feed.
  */
 export const MODULE_TO_FRESHNESS_KEY: Record<string, FreshnessKey> = {
   weather: "weather",

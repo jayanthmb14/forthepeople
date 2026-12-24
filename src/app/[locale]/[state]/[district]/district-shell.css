@@ -19,7 +19,10 @@
 
 /* ---------- The page: content centred, at most 1120 px ---------- */
 .ftp-dshell-main { min-height: 60vh; outline: none; }
-.ftp-dshell .ftp-module-page { max-width: 1120px; padding-top: 16px; }
+/* Same sides as the header, the tabs and the footer: 28 / 20 / 16 px. */
+.ftp-dshell .ftp-module-page { max-width: 1120px; padding: 16px 28px 48px; }
+@media (max-width: 1023px) { .ftp-dshell .ftp-module-page { padding-inline: 20px; } }
+@media (max-width: 639px) { .ftp-dshell .ftp-module-page { padding: 16px 16px 32px; } }
 
 /* ---------- End of a topic page: "See also", then "How we know this".
    Same frame as .ftp-module-page. ---------- */
@@ -194,7 +197,6 @@
 
 /* ---------- "How we know this" (closed until opened) ---------- */
 .ftp-how {
-  scroll-margin-top: calc(var(--ftp-header-h) + 48px + 16px);
   border: 1px solid var(--ftp-border);
   border-radius: 12px;
   background: var(--ftp-surface);

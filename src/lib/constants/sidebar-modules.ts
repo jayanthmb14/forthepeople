@@ -80,9 +80,8 @@ export interface SidebarModule {
 //
 // One rule per module for its MAIN dataset. /api/data/freshness compares the
 // newest date it finds in the database with `maxAgeHours`; when the data is
-// older, the page shows a calm amber notice with the age in days and "we
-// could not find newer data" (StaleDataNotice), and the verification panel
-// at the bottom marks it "Late". Thresholds follow how often the SOURCE
+// older, the line under the title says how old it is (StaleDataNotice) and
+// "How we know this" marks it late. Thresholds follow how often the SOURCE
 // publishes, with some slack — not how often we would like it to.
 
 /** How often the source publishes new data (VerifyPanel "Should update"). */

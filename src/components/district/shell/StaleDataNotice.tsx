@@ -27,6 +27,7 @@ import { useFreshness } from "@/hooks/useFreshness";
 import { useDistrictName, useFormat } from "@/i18n/client";
 import { topicHasContent } from "@/lib/freshness";
 import { districtRoute } from "./path";
+import { periodText } from "./period";
 import { modulePortal } from "./sources";
 
 export default function StaleDataNotice() {
@@ -73,8 +74,9 @@ export default function StaleDataNotice() {
   if (d.status !== "late") return null;
 
   const hours = d.ageHours ?? 0;
-  const age = d.period
-    ? t("latePeriod", { period: d.periodKind === "fy" ? tv("periodFy", { period: d.period }) : d.period })
+  const period = periodText(d, tv);
+  const age = period
+    ? t("latePeriod", { period })
     : hours < 48
       ? t("lateHours", { n: Math.round(hours) })
       : t("lateDays", { n: d.ageDays ?? 0 });
