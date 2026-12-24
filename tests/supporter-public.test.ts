@@ -3,7 +3,6 @@
 // exact sum and the millisecond it was made.
 import { describe, expect, it, vi } from "vitest";
 import { placementLevel } from "@/components/support/placement";
-import { supporterTierKey } from "@/components/support/tier-look";
 import { toPublicContributor, unnamedLast, type StoredSupporter } from "@/lib/supporter-public";
 
 const stored = (extra: Partial<StoredSupporter> = {}): StoredSupporter => ({
@@ -28,9 +27,8 @@ describe("toPublicContributor", () => {
     const c = toPublicContributor(stored({ ...extra, activatedAt: new Date("2026-11-20T00:00:00Z") }));
     expect(c).toMatchObject({ amount: null, amountFrom: 9_999, createdAt: "2026-12", activatedAt: "2026-11", expiresAt: null, socialLink: null, message: null });
     expect(JSON.stringify(c)).not.toMatch(/12.?345|98765|Asha|Good work/);
-    // Still counted on the right row, in the right colour.
+    // Still counted in the right group.
     expect(placementLevel(c)).toBe("india");
-    expect(supporterTierKey(c)).toBe("patron");
   });
 
   it("puts gifts without a name last, so their neighbours do not give the sum away", () => {

@@ -5,7 +5,7 @@
  */
 
 // ═══════════════════════════════════════════════════════════════════════
-//  Is the admin-written founder bio safe to show on /support?
+//  Is the admin-written text on /support still true?
 // ═══════════════════════════════════════════════════════════════════════
 //
 //  The bio is free text saved in the admin panel (SupportPageConfig). The
@@ -48,4 +48,10 @@ export function bioIssues(text: string, facts: BioFacts): string[] {
     if (n !== facts.modulesPerDistrict) issues.push(`says ${n} dashboards (now: ${facts.modulesPerDistrict} per district)`);
   }
   return issues;
+}
+
+/** The saved shares of the running cost, or [] when they name a service the site no longer pays for. */
+export function shownCosts<T extends { label: string; pct: number }>(rows: T[]): T[] {
+  if (rows.some((r) => /vercel|railway|render/i.test(r.label))) return [];
+  return rows.filter((r) => r.pct > 0);
 }

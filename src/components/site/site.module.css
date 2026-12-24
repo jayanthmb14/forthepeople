@@ -5,6 +5,11 @@
 .prose p { margin: 0; line-height: inherit; }
 .prose a:not([class]) { color: var(--ftp-brand); text-decoration: underline; text-underline-offset: 2px; }
 
+.prose ul, ul.prose { list-style: disc; padding-left: 20px; margin: 0; }
+
+/* Numbered steps. */
+.steps { display: grid; gap: 12px; margin: 0; padding-left: 24px; list-style: decimal; max-width: 72ch; font-size: var(--ftp-fs-16); line-height: 24px; color: var(--ftp-text); }
+
 /* A few links in a row; easy to press on a phone. */
 .links { display: flex; flex-wrap: wrap; gap: 0 16px; }
 .link { color: var(--ftp-brand); text-decoration: none; }

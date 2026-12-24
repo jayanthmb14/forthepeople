@@ -1,32 +1,4 @@
-/* The support checkout: the plan card's button and the popup form.
- * Colours come from the plan hue (--hue …) and the v5 tokens only.
- * The popup is the kit DetailSheet: a right panel on laptops and PCs, a
- * bottom sheet on tablets and — overridden here — the FULL screen on phones.
- */
-
-/* ── The popup frame ─────────────────────────────────────────────────── */
-.sheet :global(.ftp-sheet-body) {
-  flex: 1 1 auto;
-  min-height: 0;
-  gap: 20px;
-  padding: 18px 16px 24px;
-}
-.sheet :global(.ftp-sheet-foot) {
-  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
-  background: var(--ftp-surface);
-}
-.sheet :global(.ftp-sheet-head) {
-  align-items: center;
-}
-@media (max-width: 639px) {
-  .sheet :global(.ftp-sheet) {
-    top: 0;
-    max-height: none;
-    border-radius: 0;
-    padding-bottom: 0;
-  }
-  .sheet :global(.ftp-sheet-grip) { display: none; }
-}
+/* The support checkout: a plan's button and the form in the sheet. */
 
 /* ── The form ────────────────────────────────────────────────────────── */
 .form {
@@ -40,17 +12,15 @@
   gap: 10px;
   padding: 14px;
   border-radius: var(--ftp-radius-card);
-  /* v5.2 White Calm: a white card with a 3 px plan-colour rule, no wash. */
   background: var(--ftp-surface);
   border: 1px solid var(--ftp-border);
-  box-shadow: inset 3px 0 0 var(--hue);
 }
 .summaryLabel {
   margin: 0;
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 650;
-  color: var(--hue-deep);
+  font-size: var(--ftp-fs-14);
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--ftp-brand);
 }
 
 .group {
@@ -64,7 +34,7 @@
 .legend {
   padding: 0;
   margin: 0 0 10px;
-  font-size: 16px;
+  font-size: var(--ftp-fs-16);
   line-height: 22px;
   font-weight: 700;
   color: var(--ftp-text);
@@ -80,20 +50,20 @@
   align-items: baseline;
   gap: 6px;
   flex-wrap: wrap;
-  font-size: 14px;
+  font-size: var(--ftp-fs-14);
   line-height: 20px;
   font-weight: 600;
   color: var(--ftp-text);
 }
 .optional {
-  font-size: 12px;
+  font-size: var(--ftp-fs-13);
   font-weight: 500;
   color: var(--ftp-text-2);
 }
 .hint {
   margin: 0;
-  font-size: 13px;
-  line-height: 19px;
+  font-size: var(--ftp-fs-14);
+  line-height: 20px;
   color: var(--ftp-text-2);
 }
 .hintRow {
@@ -103,8 +73,8 @@
 }
 .count {
   flex-shrink: 0;
-  font-size: 12px;
-  line-height: 19px;
+  font-size: var(--ftp-fs-13);
+  line-height: 20px;
   color: var(--ftp-text-2);
   font-variant-numeric: tabular-nums;
 }
@@ -115,7 +85,7 @@
   padding: 11px 14px;
   box-sizing: border-box;
   font: inherit;
-  font-size: 16px; /* 16 px stops phones zooming in on focus */
+  font-size: var(--ftp-fs-16); /* 16 px stops phones zooming in on focus */
   line-height: 24px;
   color: var(--ftp-text);
   background: var(--ftp-surface);
@@ -126,8 +96,8 @@
 .input::placeholder { color: var(--ftp-text-2); opacity: 0.8; }
 .input:focus {
   outline: none;
-  border-color: var(--hue);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--hue) 22%, transparent);
+  border-color: var(--ftp-brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ftp-brand) 22%, transparent);
 }
 .input[aria-invalid="true"] {
   border-color: var(--ftp-danger);
@@ -166,8 +136,8 @@ textarea.input {
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  font-size: 13px;
-  line-height: 19px;
+  font-size: var(--ftp-fs-14);
+  line-height: 20px;
   font-weight: 500;
   color: var(--ftp-danger);
 }
@@ -198,7 +168,7 @@ textarea.input {
   background: var(--ftp-warn-tint);
   border: 1px solid var(--ftp-warn-border);
   color: var(--ftp-warn-text);
-  font-size: 14px;
+  font-size: var(--ftp-fs-14);
   line-height: 20px;
   font-weight: 600;
 }
@@ -212,11 +182,11 @@ textarea.input {
   padding: 10px 12px;
   border-radius: var(--ftp-radius-tile);
   background: var(--ftp-surface-2);
-  font-size: 13px;
-  line-height: 19px;
+  font-size: var(--ftp-fs-14);
+  line-height: 20px;
   color: var(--ftp-text);
 }
-.note > svg { flex-shrink: 0; margin-top: 2px; color: var(--hue); }
+.note > svg { flex-shrink: 0; margin-top: 2px; color: var(--ftp-brand); }
 /* Used together with .note. */
 .warnNote { background: var(--ftp-warn-tint); color: var(--ftp-warn-text); }
 .warnNote > svg { color: var(--ftp-warn); }
@@ -233,60 +203,17 @@ textarea.input {
   background: var(--ftp-surface);
   cursor: pointer;
 }
-.anonRow:has(input:checked) {
-  border-color: color-mix(in srgb, var(--hue) 40%, var(--ftp-border));
-  background: var(--hue-tint);
-}
 .anonRow:focus-within { outline: 2px solid var(--ftp-focus); outline-offset: 2px; }
 .anonRow input {
   width: 20px;
   height: 20px;
   margin: 1px 0 0;
   flex-shrink: 0;
-  accent-color: var(--hue);
+  accent-color: var(--ftp-brand);
   cursor: pointer;
 }
 .anonText { display: grid; gap: 2px; min-width: 0; }
-.anonTitle { font-size: 15px; line-height: 21px; font-weight: 650; color: var(--ftp-text); }
-
-/* The live preview of the wall card. */
-.preview {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: var(--ftp-radius-card);
-  background: var(--ftp-surface);
-  border: 1px dashed color-mix(in srgb, var(--hue) 40%, var(--ftp-border));
-}
-.previewText { display: grid; gap: 4px; min-width: 0; }
-.previewName {
-  font-size: 15px;
-  line-height: 21px;
-  font-weight: 700;
-  color: var(--ftp-text);
-  overflow-wrap: anywhere;
-}
-.previewMsg {
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--ftp-text-2);
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-.tierTag {
-  justify-self: start;
-  padding: 2px 10px;
-  border-radius: var(--ftp-radius-pill);
-  background: var(--hue-tint);
-  border: 1px solid color-mix(in srgb, var(--hue) 22%, transparent);
-  color: var(--hue-deep);
-  font-size: 12px;
-  line-height: 18px;
-  font-weight: 650;
-}
+.anonTitle { font-size: var(--ftp-fs-16); line-height: 21px; font-weight: 600; color: var(--ftp-text); }
 
 /* ── Amount: [−] ₹ [amount] [+] ───────────────────────────────────────── */
 .stepper {
@@ -303,12 +230,12 @@ textarea.input {
   align-items: center;
   justify-content: center;
   border-radius: var(--ftp-radius-tile);
-  border: 1px solid color-mix(in srgb, var(--hue) 28%, var(--ftp-border));
+  border: 1px solid color-mix(in srgb, var(--ftp-brand) 28%, var(--ftp-border));
   background: var(--ftp-surface);
-  color: var(--hue-deep);
+  color: var(--ftp-brand);
   cursor: pointer;
 }
-.stepBtn:hover:not(:disabled) { background: var(--hue-tint); }
+.stepBtn:hover:not(:disabled) { background: var(--ftp-brand-tint); }
 .stepBtn:disabled { opacity: 0.45; cursor: not-allowed; }
 .stepBtn:focus-visible { outline: 2px solid var(--ftp-focus); outline-offset: 2px; }
 .amountBox {
@@ -324,10 +251,10 @@ textarea.input {
   background: var(--ftp-surface);
 }
 .amountBox:focus-within {
-  border-color: var(--hue);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--hue) 22%, transparent);
+  border-color: var(--ftp-brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ftp-brand) 22%, transparent);
 }
-.rupee { font-size: 16px; font-weight: 600; color: var(--ftp-text-2); }
+.rupee { font-size: var(--ftp-fs-16); font-weight: 600; color: var(--ftp-text-2); }
 .amountInput {
   flex: 1;
   min-width: 0;
@@ -336,7 +263,7 @@ textarea.input {
   outline: none;
   background: transparent;
   font: inherit;
-  font-size: 18px;
+  font-size: var(--ftp-fs-16);
   font-weight: 700;
   color: var(--ftp-text);
   font-variant-numeric: tabular-nums;
@@ -356,18 +283,17 @@ textarea.input {
   padding: 0 16px;
   border: 0;
   border-radius: var(--ftp-radius-tile);
-  background: var(--hue);
+  background: var(--ftp-brand);
   color: white;
   font: inherit;
-  font-size: 15px;
+  font-size: var(--ftp-fs-16);
   line-height: 20px;
   font-weight: 700;
   text-align: center;
   cursor: pointer;
-  box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--hue) 75%, transparent);
   transition: background-color var(--ftp-dur-fast) ease, transform var(--ftp-dur-fast) ease;
 }
-.mainBtn:hover:not(:disabled) { background: var(--hue-deep); }
+.mainBtn:hover:not(:disabled) { background: var(--ftp-brand); }
 .mainBtn:active:not(:disabled) { transform: translateY(1px); }
 .mainBtn:focus-visible { outline: 2px solid var(--ftp-focus); outline-offset: 2px; }
 .mainBtn:disabled {
@@ -388,7 +314,7 @@ textarea.input {
   background: var(--ftp-surface);
   color: var(--ftp-text);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--ftp-fs-14);
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
@@ -404,8 +330,8 @@ textarea.input {
   justify-content: center;
   gap: 6px;
   text-align: center;
-  font-size: 12px;
-  line-height: 17px;
+  font-size: var(--ftp-fs-13);
+  line-height: 20px;
   color: var(--ftp-text-2);
 }
 .secure > svg { flex-shrink: 0; color: var(--ftp-live); }
@@ -420,29 +346,26 @@ textarea.input {
 }
 .resultTitle {
   margin: 4px 0 0;
-  font-size: 22px;
+  font-size: var(--ftp-fs-20);
   line-height: 28px;
-  font-weight: 750;
-  color: var(--hue-deep);
+  font-weight: 700;
+  color: var(--ftp-brand);
 }
-.resultBody { margin: 0; font-size: 15px; line-height: 22px; color: var(--ftp-text); max-width: 36ch; }
+.resultBody { margin: 0; font-size: var(--ftp-fs-16); line-height: 22px; color: var(--ftp-text); max-width: 36ch; }
 .resultNote {
   margin: 0;
   padding: 8px 12px;
   border-radius: var(--ftp-radius-tile);
   background: var(--ftp-live-tint);
   color: var(--ftp-live-text);
-  font-size: 13px;
-  line-height: 19px;
+  font-size: var(--ftp-fs-14);
+  line-height: 20px;
   font-weight: 600;
 }
-.resultSmall { margin: 0; font-size: 12px; line-height: 18px; color: var(--ftp-text-2); }
-.resultSmall a, .resultBody a { color: var(--hue-deep); font-weight: 650; text-decoration: none; }
+.resultSmall { margin: 0; font-size: var(--ftp-fs-13); line-height: 20px; color: var(--ftp-text-2); }
+.resultSmall a, .resultBody a { color: var(--ftp-brand); font-weight: 600; text-decoration: none; }
 .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .failIcon { color: var(--ftp-danger); }
-
-/* ── On the plan card ────────────────────────────────────────────────── */
-.cardAction { display: grid; gap: 10px; }
 
 @media (prefers-reduced-motion: reduce) {
   .input, .mainBtn { transition: none; }

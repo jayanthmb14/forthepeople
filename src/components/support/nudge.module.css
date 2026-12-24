@@ -1,15 +1,4 @@
-/*
- * ForThePeople.in — Your District. Your Data. Your Right.
- * © 2026 Jayanth M B. MIT License.
- *
- * nudge.module.css — the "Sorry to interrupt" support card (SupportNudge).
- * Design v5.2 "White Calm": a white card, a 1 px border, a soft shadow and
- * the rose support colour only on the heart and the main button. Tokens only.
- *
- *   PC / tablet  bottom-left, 360 px wide ("Report a problem" is bottom-right)
- *   Phone        full width minus 12 px gutters, above the 44 px report
- *                button (12 + 44 + 12 px) and the safe area
- */
+/* SupportNudge: a white card at the bottom of the page (docs/DESIGN-SYSTEM.md). */
 
 .card {
   position: fixed;
@@ -38,42 +27,23 @@
   }
 }
 
-.head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-right: 40px; /* room for ✕ */
-}
-.heart {
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--ftp-support-tint);
-  color: var(--ftp-support);
-}
-.heart svg {
-  fill: color-mix(in srgb, var(--ftp-support) 22%, transparent);
-}
 .title {
   margin: 0;
-  font-size: 16px;
+  padding-right: 40px; /* room for the close button */
+  font-size: var(--ftp-fs-16);
   line-height: 1.35;
   font-weight: 700;
   color: var(--ftp-text);
 }
 .body {
   margin: 10px 0 0;
-  font-size: 14px;
+  font-size: var(--ftp-fs-14);
   line-height: 1.55;
   color: var(--ftp-text);
 }
 .price {
   margin: 6px 0 0;
-  font-size: 13px;
+  font-size: var(--ftp-fs-13);
   line-height: 1.5;
   color: var(--ftp-text-2);
 }
@@ -88,7 +58,7 @@
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--ftp-radius-tile);
   background: transparent;
   color: var(--ftp-text-2);
   cursor: pointer;
@@ -113,25 +83,22 @@
   gap: 6px;
   min-height: 44px;
   padding: 0 16px;
-  border-radius: 12px;
-  font-size: 14px;
+  border-radius: var(--ftp-radius-tile);
+  font-size: var(--ftp-fs-14);
   line-height: 20px;
-  font-weight: 650;
+  font-weight: 600;
   text-decoration: none;
   cursor: pointer;
   transition: background-color var(--ftp-dur) ease, border-color var(--ftp-dur) ease;
 }
 .primary {
   flex: 1 1 auto;
-  border: 1px solid var(--ftp-support);
-  background: var(--ftp-support);
+  border: 1px solid var(--ftp-brand);
+  background: var(--ftp-brand);
   color: var(--ftp-surface);
 }
 .primary:hover {
-  background: color-mix(in srgb, var(--ftp-support) 88%, var(--ftp-text));
-}
-.primaryHeart {
-  fill: color-mix(in srgb, var(--ftp-surface) 35%, transparent);
+  background: color-mix(in srgb, var(--ftp-brand) 88%, var(--ftp-text));
 }
 .secondary {
   border: 1px solid var(--ftp-border-strong);
@@ -156,7 +123,7 @@
     width: auto;
     /* Above the 44 px round report button in the corner. */
     bottom: calc(68px + env(safe-area-inset-bottom, 0px));
-    border-radius: 14px;
+    border-radius: var(--ftp-radius-card);
   }
 }
 

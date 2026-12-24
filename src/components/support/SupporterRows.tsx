@@ -1,0 +1,98 @@
+/**
+ * ForThePeople.in — Your District. Your Data. Your Right.
+ * © 2026 Jayanth M B. MIT License.
+ * https://github.com/jayanthmb14/forthepeople
+ */
+
+"use client";
+
+// SupporterRows — supporters as one plain list (/support and /contributors):
+// the name, what they support and since when, their message, their link.
+// Names, messages and links are shown as each supporter gave them; a phone
+// number or an e-mail stored as a name never is (public-name.ts).
+import { useTranslations } from "next-intl";
+import PlainList from "@/components/site/PlainList";
+import siteStyles from "@/components/site/site.module.css";
+import { useFormat, usePlaceText } from "@/i18n/client";
+import { placeName } from "@/i18n/place-name";
+import { getDistrict } from "@/lib/constants/districts";
+import { normalizeSocialLink } from "@/lib/social-link";
+import { isFoundingBuilder, placementLevel } from "./placement";
+import { publicName } from "./public-name";
+
+export interface SupporterRow {
+  id: string;
+  name: string;
+  amount: number | null;
+  /** The level of a gift without a name, sent instead of the sum. */
+  amountFrom?: number;
+  tier: string;
+  badgeLevel?: string | null;
+  socialLink: string | null;
+  socialPlatform: string | null;
+  isRecurring: boolean;
+  message: string | null;
+  createdAt: string;
+  districtName?: string | null;
+  districtSlug?: string | null;
+  stateName?: string | null;
+  stateSlug?: string | null;
+}
+
+export default function SupporterRows({ list, first = 8, label }: { list: SupporterRow[]; first?: number; label: string }) {
+  const t = useTranslations("page_contributors");
+  const ts = useTranslations("page_support");
+  const { number, date, locale } = useFormat();
+  const place = usePlaceText();
+
+  /** "Founding Builder", "Mandya champion"; nothing for a plain gift. */
+  function kind(c: SupporterRow): string | null {
+    if (isFoundingBuilder(c)) return ts("banner_founder");
+    if (placementLevel(c) === "india") return ts("banner_patron");
+    if (c.tier === "district" && c.districtName) {
+      const d = c.stateSlug && c.districtSlug ? getDistrict(c.stateSlug, c.districtSlug) : undefined;
+      return t("label.district", { name: d ? placeName(d, locale) : c.districtName });
+    }
+    if (c.tier === "state" && c.stateName) return t("label.state", { name: place.state(c.stateSlug ?? c.stateName, c.stateName) });
+    return null;
+  }
+
+  return (
+    <PlainList
+      label={label}
+      first={first}
+      rows={list.map((c) => {
+        const shown = publicName(c.name);
+        const month = date(c.createdAt, { month: "long", year: "numeric" });
+        const when = c.isRecurring
+          ? t("monthlySince", { month })
+          : c.amount
+            ? t("onceAmount", { amount: `₹${number(c.amount)}`, month })
+            : t("once", { month });
+        const badge = c.badgeLevel && ts.has(`badge_${c.badgeLevel}`) ? ts(`badge_${c.badgeLevel}`) : null;
+        const link = shown ? normalizeSocialLink(c.socialLink) : null;
+        return {
+          key: c.id,
+          title: shown ?? (c.name === "Anonymous" ? ts("anonymous") : ts("supporter")),
+          text: (
+            <>
+              {[kind(c), when, badge].filter(Boolean).join(" · ")}
+              {shown && c.message && <p style={{ margin: 0, maxWidth: "72ch" }}>{c.message}</p>}
+            </>
+          ),
+          aside: link ? (
+            <a
+              href={link}
+              target="_blank"
+              rel="nofollow sponsored ugc noopener noreferrer"
+              aria-label={t("profileAria", { name: shown! })}
+              className={siteStyles.link}
+            >
+              {c.socialPlatform && t.has(`social.${c.socialPlatform}`) ? t(`social.${c.socialPlatform}`) : t("social.website")}
+            </a>
+          ) : undefined,
+        };
+      })}
+    />
+  );
+}

@@ -63,14 +63,9 @@ export const SUPPORT_DEFAULTS: SupportPageContent = {
     "Every rupee contributed keeps the data live, expands to more districts, and builds new modules.",
   ].join("\n\n"),
   photoUrl: "/jayanth-profile.jpg",
-  costBreakdown: [
-    { label: "Servers & Hosting (Vercel)", pct: 40, color: "" },
-    { label: "AI Analysis & Intelligence (OpenRouter)", pct: 20, color: "" },
-    { label: "Data Collection & APIs", pct: 15, color: "" },
-    { label: "Analytics & Monitoring (Plausible + Sentry)", pct: 10, color: "" },
-    { label: "Development & Expansion", pct: 10, color: "" },
-    { label: "Domain & Security", pct: 5, color: "" },
-  ],
+  // No default: the owner writes the real monthly shares in the admin panel.
+  // Until then /support shows no "Where the money goes".
+  costBreakdown: [],
   helpItems: [
     { label: "Star on GitHub", desc: "Help us get visibility — star the repository", url: "https://github.com/jayanthmb14/forthepeople", icon: "", external: true },
     { label: "Share on social media", desc: "Share ForThePeople.in with #OpenDataIndia", url: "https://twitter.com/intent/tweet?text=Check%20out%20ForThePeople.in%20%E2%80%94%20free%20government%20data%20dashboards%20for%20Indian%20districts%20%23OpenDataIndia&url=https://forthepeople.in", icon: "", external: true },

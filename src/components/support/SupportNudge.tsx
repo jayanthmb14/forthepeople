@@ -6,27 +6,23 @@
 
 "use client";
 
-// ═══════════════════════════════════════════════════════════════════════
-//  SupportNudge — a small, once-in-a-while "Sorry to interrupt" card
-// ═══════════════════════════════════════════════════════════════════════
+// SupportNudge — a small, once-in-a-while "Sorry to interrupt" card, bottom
+// left on a PC, across the bottom on a phone.
 //
-//  PC / tablet   a 360 px white card in the bottom-left corner.
-//  Phone         a card across the bottom, above the safe area.
+// Not a modal: no backdrop, no scroll lock, and it never takes the focus.
+// A polite live region tells screen-reader users it appeared; Escape, ✕
+// and "Maybe later" close it. When and whether it appears is decided by
+// decideNudge() in nudge-logic.ts (active time, snoozes, routes, a paid
+// flag, open dialogs, the site tour); storage lives in
+// nudge-store.ts. Loaded lazily by SupportNudgeMount after the page is up.
 //
-//  Not a modal: no backdrop, no scroll lock, and it never takes the focus.
-//  A polite live region tells screen-reader users it appeared; Escape, ✕
-//  and "Maybe later" close it. When and whether it appears is decided by
-//  decideNudge() in nudge-logic.ts (active time, snoozes, routes, a paid
-//  flag, open dialogs, the site tour); storage lives in
-//  nudge-store.ts. Loaded lazily by SupportNudgeMount after the page is up.
-//
-//  Development only: `?nudge=1` shows it at once (ignored in production).
+// Development only: `?nudge=1` shows it at once (ignored in production).
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Heart, X } from "lucide-react";
+import { X } from "lucide-react";
 import { NUMBER_LOCALE } from "@/i18n/languages";
 import { TOUR_ACTIVE_ATTR } from "@/lib/tour/coordination";
 import {
@@ -246,21 +242,15 @@ export default function SupportNudge({ monthlyFrom, onceFrom }: { monthlyFrom: n
           <button type="button" className={s.close} aria-label={t("close")} onClick={dismiss}>
             <X size={18} aria-hidden />
           </button>
-          <div className={s.head}>
-            <span className={s.heart} aria-hidden>
-              <Heart size={18} />
-            </span>
-            <h2 id={titleId} className={s.title}>
-              {t("title")}
-            </h2>
-          </div>
+          <h2 id={titleId} className={s.title}>
+            {t("title")}
+          </h2>
           <div id={bodyId}>
             <p className={s.body}>{t("body")}</p>
             {priceLine && <p className={s.price}>{priceLine}</p>}
           </div>
           <div className={s.actions}>
             <Link href={`/${locale}/support`} className={s.primary} onClick={supportClicked}>
-              <Heart size={16} aria-hidden className={s.primaryHeart} />
               {t("support")}
             </Link>
             <button type="button" className={s.secondary} onClick={dismiss}>

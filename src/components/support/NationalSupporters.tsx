@@ -6,81 +6,57 @@
 
 "use client";
 
-// ═══════════════════════════════════════════════════════════════════════
-//  NationalSupporters — "Supported across India by …", one calm line
-// ═══════════════════════════════════════════════════════════════════════
-//
-//   Supported across India by  [★ Micah Alex · Founding Builder]  [Asha · All-India Patron]
-//
-//  The support page promises the Founding Builder "your name first, on
-//  every page" and All-India Patrons a place on every district page. This
-//  line keeps that promise on any page it is placed on: it lists everyone
-//  with All-India visibility (Founding Builder first, soft gold), and
-//  renders NOTHING while loading or when there is nobody — never a
-//  "be the first" advert.
-//
-//  Data: /api/data/contributors?type=top-tier (tier founder/patron OR a
-//  gift of ₹9,999 and up; cached 2 min on the server).
-//
-//  Where it is mounted: /support, /contributors and /prices (this group);
-//  the district layout and the home page should mount it too, low on the
-//  page (see the v5 support-prices report).
-
+// NationalSupporters — "Supported across India by Asha, Founding Builder …",
+// one quiet line. The support page promises the Founding Builder "your name
+// first, on every page", so this line stands on the pages that have no
+// supporters list of their own (home, prices). Nothing while loading or when
+// there is nobody. Data: gifts of ₹9,999 and up (type=top-tier).
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import SupporterChip from "./SupporterChip";
+import { normalizeSocialLink } from "@/lib/social-link";
 import { isFoundingBuilder, placeSupporters, type PlacedSupporter } from "./placement";
+import { publicName } from "./public-name";
 
 interface TopSupporter extends PlacedSupporter {
   socialLink: string | null;
-  socialPlatform: string | null;
 }
 
-export default function NationalSupporters({ style }: { style?: React.CSSProperties }) {
+export default function NationalSupporters() {
   const t = useTranslations("page_support");
-  const [list, setList] = useState<TopSupporter[] | null>(null);
+  const [list, setList] = useState<TopSupporter[]>([]);
 
   useEffect(() => {
     let cancelled = false;
-    // Plain fetch: some pages that mount this line sit outside the React
-    // Query provider.
     fetch("/api/data/contributors?type=top-tier&limit=12")
       .then((r) => (r.ok ? r.json() : null))
       .then((d: { contributors?: TopSupporter[] } | null) => {
-        if (!cancelled) setList(Array.isArray(d?.contributors) ? d.contributors : []);
+        if (!cancelled && Array.isArray(d?.contributors)) setList(d.contributors);
       })
-      .catch(() => {
-        if (!cancelled) setList([]);
-      });
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
   }, []);
 
-  if (!list) return null;
-  const row = placeSupporters(list).india;
-  if (row.named.length === 0) return null;
-
+  const named = placeSupporters(list).india.named.filter((s) => publicName(s.name));
+  if (named.length === 0) return null;
   return (
-    <section
-      aria-label={t("national_title")}
-      style={{ display: "flex", alignItems: "center", gap: "6px 12px", flexWrap: "wrap", ...style }}
-    >
-      <span style={{ fontSize: 13, lineHeight: "20px", fontWeight: 600, color: "var(--ftp-text-2)" }}>{t("national_title")}</span>
-      <ul style={{ display: "flex", flexWrap: "wrap", gap: 6, margin: 0, padding: 0 }}>
-        {row.named.map((s) => {
-          const founder = isFoundingBuilder(s);
-          return (
-            <SupporterChip
-              key={s.id}
-              s={s}
-              founder={founder}
-              tag={founder ? t("banner_founder") : t("banner_patron")}
-              profileLabel={t("wallProfile", { name: s.name })}
-            />
-          );
-        })}
-      </ul>
-    </section>
+    <p className="ftp-body" style={{ marginTop: 24, color: "var(--ftp-text-2)" }}>
+      {t("national_title")}{" "}
+      {named.map((s, i) => {
+        const href = normalizeSocialLink(s.socialLink);
+        return (
+          <span key={s.id}>
+            {i > 0 && "; "}
+            {href ? (
+              <a href={href} target="_blank" rel="nofollow sponsored ugc noopener noreferrer">{publicName(s.name)}</a>
+            ) : (
+              <strong>{publicName(s.name)}</strong>
+            )}
+            , {isFoundingBuilder(s) ? t("banner_founder") : t("banner_patron")}
+          </span>
+        );
+      })}
+    </p>
   );
 }
