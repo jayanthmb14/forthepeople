@@ -9,11 +9,7 @@
 // docs/DESIGN-SYSTEM.md). Callers pass translated text.
 //
 //    TapCard     a card that opens a DetailSheet
-//    LinkCard    a whole-card link to another topic
-//    MetaLine    one line of text in a card, with an optional icon
-//    Chip        a short tag
 //    ActionLink, SheetNote, SheetBlock, TagList, SheetSmall  inside a sheet
-//    StageBar    one bar split into stages, every number in its legend
 //    Checklist   "tick what you have ready"
 //    SearchBox   a search field with a visible label
 //    PageEnd     the last row of a page
@@ -23,7 +19,7 @@
 import React, { useState, useSyncExternalStore } from "react";
 import { Search } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { Card, Pill, PrimaryButton, ToolbarButton } from "@/components/district/ui";
+import { PrimaryButton, ToolbarButton } from "@/components/district/ui";
 import { CardButton } from "@/components/district/calm-parts";
 import { PageActions } from "@/components/district/page-kit";
 import { scriptLang } from "@/lib/utils/script-lang";
@@ -63,45 +59,6 @@ export function TapCard({
     <CardButton title={title} titleLang={titleLang} sub={subtitle} subLang={subtitleLang} aside={aside} hint={hint} onOpen={onOpen} style={style}>
       {children}
     </CardButton>
-  );
-}
-
-/** One line of text inside a card. `clamp` cuts it after that many lines (the sheet shows it all). */
-export function MetaLine({
-  icon: Icon,
-  children,
-  lang,
-  clamp,
-}: {
-  emoji?: string;
-  icon?: LucideIcon;
-  children: React.ReactNode;
-  lang?: string;
-  clamp?: number;
-}) {
-  const clampStyle: React.CSSProperties = clamp
-    ? { display: "-webkit-box", WebkitLineClamp: clamp, WebkitBoxOrient: "vertical", overflow: "hidden" }
-    : {};
-  return (
-    <span className="ftp-body" style={{ display: "flex", alignItems: "flex-start", gap: 6, minWidth: 0 }}>
-      {Icon && <Icon size={16} aria-hidden style={{ color: "var(--ftp-text-2)", flexShrink: 0, marginTop: 3 }} />}
-      <span lang={lang} style={{ minWidth: 0, overflowWrap: "anywhere", ...clampStyle }}>{children}</span>
-    </span>
-  );
-}
-
-/** A short tag ("All India", "2024-25"). `color` is for a status word only; `bg` is not drawn. */
-export function Chip({ children, color }: { emoji?: string; children: React.ReactNode; bg?: string; color?: string }) {
-  return <Pill style={{ overflowWrap: "anywhere", ...(color ? { color } : {}) }}>{children}</Pill>;
-}
-
-/** LinkCard — a whole-card link to another page of the site. */
-export function LinkCard({ href, title, body }: { href: string; emoji?: string; icon?: LucideIcon; title: React.ReactNode; body?: React.ReactNode }) {
-  return (
-    <Card href={href}>
-      <span className="ftp-title" style={{ display: "block", color: "var(--ftp-brand)" }}>{title}</span>
-      {body && <span className="ftp-body" style={{ display: "block", color: "var(--ftp-text-2)" }}>{body}</span>}
-    </Card>
   );
 }
 
@@ -165,49 +122,6 @@ export function TagList({ items, lang }: { items: string[]; lang?: string }) {
 /** The last line of a sheet: its source and date. */
 export function SheetSmall({ children }: { children: React.ReactNode }) {
   return <p className="ftp-label" style={{ fontWeight: 400, overflowWrap: "anywhere" }}>{children}</p>;
-}
-
-// ─── StageBar ───
-
-export interface Stage {
-  key: string;
-  /** Translated name of the stage ("Finished"). */
-  label: string;
-  value: number;
-  /** Formatted value for the legend. */
-  display: string;
-  /** CSS colour. */
-  color: string;
-  emoji?: string;
-}
-
-/**
- * StageBar — one bar split into stages, with every number repeated in the
- * legend. Nothing at all when every stage is 0.
- */
-export function StageBar({ stages, ariaLabel, height = 12, legend = true }: { stages: Stage[]; ariaLabel: string; height?: number; legend?: boolean }) {
-  const total = stages.reduce((s, x) => s + Math.max(0, x.value), 0);
-  if (total <= 0) return null;
-  return (
-    <span style={{ display: "block", width: "100%", minWidth: 0 }}>
-      <span role="img" aria-label={ariaLabel} style={{ display: "flex", gap: 2, width: "100%", height, borderRadius: 2, overflow: "hidden", background: "var(--ftp-surface)" }}>
-        {stages.map((s) =>
-          s.value > 0 ? <span key={s.key} style={{ display: "block", width: `${(s.value / total) * 100}%`, minWidth: 3, height: "100%", background: s.color }} /> : null,
-        )}
-      </span>
-      {legend && (
-        <span style={{ display: "flex", flexWrap: "wrap", gap: "4px 16px", marginTop: 6 }}>
-          {stages.map((s) => (
-            <span key={s.key} className="ftp-label" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 400 }}>
-              <span aria-hidden style={{ width: 12, height: 12, borderRadius: 2, background: s.color, flexShrink: 0 }} />
-              {s.label}
-              <span className="ftp-num" style={{ color: "var(--ftp-text)" }}>{s.display}</span>
-            </span>
-          ))}
-        </span>
-      )}
-    </span>
-  );
 }
 
 // ─── Checklist ───

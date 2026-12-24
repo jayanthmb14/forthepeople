@@ -4,25 +4,7 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// Accountability kit: small plain pieces for the police, courts, file-rti,
-// rti, data-sources and update-log pages (design v6, docs/DESIGN-SYSTEM.md).
-//
-//    TapCard, CardChip, CardList   cards that open a DetailSheet
-//    SheetAction, SheetNote, SheetHeading   inside a sheet
-//    ChartRow       charts side by side on laptops, one per row on phones
-//    ShowAllButton  the kit button under a shortened list
-//    telHref / mapsHref  tel: and map links from stored text
-//
-// Words come from page_accountability.json; the rest arrives translated.
-"use client";
-
-import React from "react";
-import type { LucideIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { Pill, PrimaryButton, ToolbarButton } from "@/components/district/ui";
-import { CardButton, SearchBox, ThenNowBars } from "@/components/district/calm-parts";
-
-export { ShowAllButton } from "@/components/district/ui";
+// Links from stored text for the police page: tel: and a map search.
 
 /**
  * A tel: link from a stored phone number, or null when there is no usable
@@ -40,97 +22,4 @@ export function telHref(phone: string | null | undefined): string | null {
 export function mapsHref({ lat, lng, query }: { lat?: number | null; lng?: number | null; query: string }): string {
   const q = lat != null && lng != null ? `${lat},${lng}` : query;
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
-}
-
-/**
- * TapCard — a list item that is one button and opens the page's DetailSheet.
- * `emoji`, `accent` and `hueClassName` are accepted from older pages, not drawn.
- */
-export function TapCard({
-  title,
-  titleLang,
-  sub,
-  children,
-  onOpen,
-}: {
-  emoji?: string;
-  title: React.ReactNode;
-  titleLang?: string;
-  sub?: React.ReactNode;
-  children?: React.ReactNode;
-  onOpen: () => void;
-  accent?: string;
-  hueClassName?: string;
-}) {
-  const t = useTranslations("page_accountability");
-  return (
-    <li style={{ listStyle: "none", minWidth: 0, display: "flex" }}>
-      <CardButton title={title} titleLang={titleLang} sub={sub} hint={t("seeDetails")} onOpen={onOpen}>{children}</CardButton>
-    </li>
-  );
-}
-
-/** A short status or tag inside a card. */
-export function CardChip({ children, tone }: { emoji?: string; children: React.ReactNode; tone?: "danger" | "live" | "warn" }) {
-  return <Pill tone={tone} style={{ alignSelf: "flex-start", overflowWrap: "anywhere" }}>{children}</Pill>;
-}
-
-/** SheetAction — a button or link in the footer of a sheet: filled blue, or `quiet`. */
-export function SheetAction({
-  quiet,
-  children,
-  ...rest
-}: {
-  href?: string;
-  onClick?: () => void;
-  emoji?: string;
-  icon?: LucideIcon;
-  children: React.ReactNode;
-  quiet?: boolean;
-  external?: boolean;
-  ariaLabel?: string;
-}) {
-  const Button = quiet ? ToolbarButton : PrimaryButton;
-  return (
-    <Button href={rest.href} onClick={rest.onClick} external={rest.external} ariaLabel={rest.ariaLabel}>
-      {children}
-    </Button>
-  );
-}
-
-/** One small sentence inside a sheet (a caution, a note on the date). */
-export function SheetNote({ children }: { children: React.ReactNode; emoji?: string }) {
-  return <p className="ftp-body" style={{ color: "var(--ftp-text-2)" }}>{children}</p>;
-}
-
-/** A small heading inside a sheet. */
-export function SheetHeading({ children }: { children: React.ReactNode; emoji?: string }) {
-  return <h3 className="ftp-title" style={{ marginTop: 4 }}>{children}</h3>;
-}
-
-/** Charts: two per row from about 960 px, else one; a lone chart takes the row. */
-export function ChartRow({ children }: { children: React.ReactNode }) {
-  return (
-    <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(min(440px, 100%), 1fr))", marginTop: 24, alignItems: "start" }}>
-      {children}
-    </div>
-  );
-}
-
-/** A list of cards in columns of at least `min` px. */
-export function CardList({ children, min = 260, label }: { children: React.ReactNode; min?: number; label?: string }) {
-  return (
-    <ul aria-label={label} className="ftp-grid" style={{ ["--ftp-grid-min" as string]: `${min}px`, margin: 0, padding: 0, gap: 12 } as React.CSSProperties}>
-      {children}
-    </ul>
-  );
-}
-
-/** ListSearch (old) → SearchBox of calm-parts. */
-export const ListSearch = SearchBox;
-
-/** ThenNowPicture (old) → ThenNowBars. */
-export function ThenNowPicture({ emoji: _emoji, ...props }: React.ComponentProps<typeof ThenNowBars> & { emoji?: string }) {
-  void _emoji;
-  return <ThenNowBars {...props} />;
 }

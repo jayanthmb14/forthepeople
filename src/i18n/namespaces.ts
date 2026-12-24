@@ -2,7 +2,6 @@
 // One entry per src/dictionaries/en/<name>.json (page-level messages).
 export const PAGE_NAMESPACES: readonly string[] = [
   "page_about",
-  "page_accountability",
   "page_alerts",
   "page_citizen-corner",
   "page_compare",
