@@ -45,7 +45,7 @@
     "@anthropic-ai/sdk": "^0.84.0",
     "@prisma/adapter-pg": "^7.5.0",
     "@prisma/client": "^7.5.0",
-    "@sentry/nextjs": "^10.48.0",
+    "@sentry/nextjs": "^10.78.2",
     "@tanstack/react-query": "^5.90.21",
     "@upstash/redis": "^1.37.0",
     "bcryptjs": "^3.0.3",
