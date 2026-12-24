@@ -114,6 +114,13 @@ function isTitleDuplicate(title: string, seenTitleKeys: Set<string>, storedKeys:
   return false;
 }
 
+/** A search may honestly return no items; a page that is not a feed at all is a failure. */
+function loadFeed(xml: string) {
+  const $ = cheerio.load(xml, { xmlMode: true });
+  if ($("rss, channel, feed").length === 0) throw new Error("answer is not an RSS feed");
+  return $;
+}
+
 async function fetchStaticRSSItems(
   sourceUrl: string,
   sourceName: string,
@@ -126,10 +133,9 @@ async function fetchStaticRSSItems(
     headers: { "User-Agent": "ForThePeople.in News Aggregator (citizen transparency)" },
     signal: AbortSignal.timeout(10000),
   });
-  if (!res.ok) return [];
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-  const xml = await res.text();
-  const $ = cheerio.load(xml, { xmlMode: true });
+  const $ = loadFeed(await res.text());
 
   return $("item").toArray()
     .map((item) => ({
@@ -160,8 +166,7 @@ async function fetchRSSItems(query: string): Promise<Array<{
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-  const xml = await res.text();
-  const $ = cheerio.load(xml, { xmlMode: true });
+  const $ = loadFeed(await res.text());
 
   return $("item").toArray().map((item) => {
     const source = $(item).find("source").text().trim();
@@ -214,12 +219,18 @@ async function rememberRejectedUrl(districtId: string, key: string): Promise<voi
   }
 }
 
+export interface NewsRunResult extends ScraperResult {
+  /** Searches and feeds that could not be read, out of those tried. */
+  sourcesTried?: number;
+  sourcesFailed?: number;
+}
+
 export async function scrapeNews(
   ctx: JobContext,
   /** deadlineAt: nothing new starts after it. aiDeadlineAt: this district's
    *  share of the run — after it, articles get the keyword pass only. */
   opts: { deadlineAt?: number; aiDeadlineAt?: number } = {},
-): Promise<ScraperResult> {
+): Promise<NewsRunResult> {
   const pastDeadline = () => opts.deadlineAt !== undefined && Date.now() >= opts.deadlineAt;
   const aiDeadline = opts.aiDeadlineAt ?? opts.deadlineAt;
   let aiCalls = 0;
@@ -232,6 +243,8 @@ export async function scrapeNews(
   // the classification: this district's share (aiDeadline), so waiting for
   // them cannot eat the next districts' time.
   const pendingActions: Promise<void>[] = [];
+  let sourcesTried = 0;
+  const sourceErrors: string[] = [];
   try {
     const queries = buildNewsQueries(ctx.districtName, ctx.stateName);
     let aiSkippedForTime = 0;
@@ -407,9 +420,11 @@ export async function scrapeNews(
     for (const query of queries) {
       if (pastDeadline()) break;
       let items: Awaited<ReturnType<typeof fetchRSSItems>>;
+      sourcesTried++;
       try {
         items = await fetchRSSItems(query);
       } catch (err) {
+        sourceErrors.push(err instanceof Error ? err.message : String(err));
         ctx.log(`Query "${query}" failed: ${err instanceof Error ? err.message : String(err)}`);
         continue;
       }
@@ -422,10 +437,12 @@ export async function scrapeNews(
     const staticSources = newsFeedsFor(ctx.districtSlug, ctx.districtName, ctx.stateSlug, ctx.stateName);
     for (const src of staticSources) {
       if (pastDeadline()) break;
+      sourcesTried++;
       try {
         const items = await fetchStaticRSSItems(src.url, src.sourceName, ctx.districtName, src.filterByDistrict);
         await saveItems(items, 10);
       } catch (err) {
+        sourceErrors.push(err instanceof Error ? err.message : String(err));
         ctx.log(`Static source "${src.sourceName}" failed: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
@@ -465,7 +482,16 @@ export async function scrapeNews(
       });
     }
 
-    return { success: true, recordsNew: newCount, recordsUpdated: 0 };
+    // Every source failing is a failed run, not "0 new items".
+    const allFailed = sourcesTried > 0 && sourceErrors.length === sourcesTried;
+    return {
+      success: !allFailed,
+      recordsNew: newCount,
+      recordsUpdated: 0,
+      sourcesTried,
+      sourcesFailed: sourceErrors.length,
+      error: allFailed ? `all ${sourcesTried} news sources failed: ${sourceErrors[0]}` : undefined,
+    };
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     ctx.log(`Error: ${msg}`);

@@ -132,11 +132,12 @@ export function rawFacts(r: FreshnessRow, x: FreshnessExtra): Record<string, Raw
     // not the newest alert row (Sept 2026 audit: "No active warnings right
     // now" under a feed last read 35 days earlier; a quiet spell is not
     // "late"). A good read is either the cron's run record (Redis) or the
-    // collector's ScraperLog "alerts" row — the newer one counts.
+    // collector's ScraperLog "alerts" row. Not the newest alert row: a run that
+    // could not read every message also writes those.
     alerts: {
       rows: r.alerts_rows > 0 ? r.alerts_rows : x.alertsCheckedAt ? 1 : 0,
-      date: newer(x.alertsCheckedAt, r.alerts_date),
-      checked: newer(x.alertsCheckedAt, r.alerts_date),
+      date: x.alertsCheckedAt ?? r.alerts_date,
+      checked: x.alertsCheckedAt ?? r.alerts_date,
     },
     weather: { rows: r.weather_rows, date: r.weather_date, checked: r.weather_date },
     rainfall: { rows: r.rain_rows, date: year(r.rain_year), period: r.rain_year ? String(r.rain_year) : null, periodKind: "year" },

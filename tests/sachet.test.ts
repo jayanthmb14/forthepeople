@@ -6,6 +6,8 @@
 // NDMA SACHET parsers and district matching (src/scraper/lib/sachet.ts).
 // The CAP message is a real one from 27 Sep 2026 (CWC flood warning
 // published by the Uttar Pradesh SDMA), shortened.
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   SACHET_CAP_URL,
@@ -18,6 +20,8 @@ import {
   needsPolygon,
   parseCapAlert,
   parsePolygons,
+  parseSachetFeed,
+  parseSachetHtml,
   parseSachetRss,
   pointInPolygon,
   type DistrictForMatch,
@@ -84,6 +88,37 @@ describe("parseSachetRss", () => {
     expect(items[0]).toMatchObject({ guid: "1790520009482009", office: "CWC", category: "Met" });
     expect(items[0].pubDate?.toISOString()).toBe("2026-09-27T14:42:25.000Z");
     expect(SACHET_CAP_URL(items[0].guid)).toBe(items[0].link);
+  });
+});
+
+// The real page of 24 Dec 2026 (the address that used to answer with RSS),
+// cut down to five of its 100 entries.
+const HTML = readFileSync(path.join(__dirname, "fixtures/sachet/feed-2026-12-24.html"), "utf8");
+
+describe("parseSachetFeed", () => {
+  it("reads the HTML list: id, text and the date that follows each link", () => {
+    const items = parseSachetFeed(HTML);
+    expect(items).toHaveLength(5);
+    expect(items[0]).toMatchObject({ guid: "1798106433313040", link: SACHET_CAP_URL("1798106433313040"), office: null });
+    expect(items[0].title).toMatch(/^Avalanche with medium danger level/);
+    expect(items[0].pubDate?.toISOString()).toBe("2026-12-24T10:00:36.000Z");
+    expect(items.every((i) => i.pubDate)).toBe(true);
+  });
+
+  it("still reads RSS", () => {
+    expect(parseSachetFeed(RSS)).toEqual(parseSachetRss(RSS));
+  });
+
+  it("throws for anything it cannot read, never returns an empty list", () => {
+    expect(() => parseSachetFeed("")).toThrow(/feed unreadable/);
+    expect(() => parseSachetFeed("<html><body>Request Rejected</body></html>")).toThrow(/no alert entries/);
+    expect(() => parseSachetFeed('<rss version="2.0"><channel></channel></rss>')).toThrow(/no alert entries/);
+  });
+
+  it("throws when the dates are no longer where they were", () => {
+    const moved = HTML.replaceAll('class="comments"', 'class="stamp"');
+    expect(parseSachetHtml(moved)).toHaveLength(5);
+    expect(() => parseSachetFeed(moved)).toThrow(/readable date/);
   });
 });
 

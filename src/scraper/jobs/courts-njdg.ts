@@ -336,7 +336,9 @@ export async function scrapeCourtsNjdg(ctx: JobContext, opts: CollectOptions = {
     }
 
     const stored = await writeCourtsSnapshot(snapshot);
-    if (!stored) ctx.log("Courts: Redis unavailable — snapshot not stored (CourtStat still written)");
+    // The page is drawn from the snapshot: CourtStat rows alone are not a success.
+    const storeError = stored ? null : "snapshot not stored (CourtStat rows only)";
+    if (storeError) ctx.log(`Courts: ${storeError}`);
 
     let recordsNew = 0;
     let recordsUpdated = 0;
@@ -365,10 +367,10 @@ export async function scrapeCourtsNjdg(ctx: JobContext, opts: CollectOptions = {
     const partial = snapshot.missing.length > 0;
     ctx.log(`Courts: ${snapshot.units.length} unit(s) read${partial ? `, missing ${snapshot.missing.join(", ")}` : ""}; ${recordsNew} new, ${recordsUpdated} updated`);
     return {
-      success: !partial,
+      success: !partial && !storeError,
       recordsNew: recordsNew + (stored ? 1 : 0),
       recordsUpdated,
-      error: partial ? errors.join("; ").slice(0, 300) : undefined,
+      error: [storeError, partial ? errors.join("; ") : null].filter(Boolean).join("; ").slice(0, 300) || undefined,
     };
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);

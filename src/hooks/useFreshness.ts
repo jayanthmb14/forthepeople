@@ -30,7 +30,7 @@
 "use client";
 
 import { useEffect, useMemo, useSyncExternalStore } from "react";
-import type { DatasetFreshness } from "@/lib/freshness";
+import { liveFeedSummary, rejudged, type DatasetFreshness } from "@/lib/freshness";
 
 export type { DatasetFreshness, DatasetStatus } from "@/lib/freshness";
 
@@ -155,6 +155,10 @@ export function loadFreshness(stateSlug: string, districtSlug: string, force = f
     .then(async (res) => {
       if (!res.ok) throw new Error(`Freshness HTTP ${res.status}`);
       const data = (await res.json()) as FreshnessResponse;
+      if (data.datasets) {
+        data.datasets = data.datasets.map((d) => rejudged(d));
+        data.live = liveFeedSummary(data.datasets);
+      }
       store.set(key, { status: "ready", data, error: null, fetchedAt: Date.now() });
     })
     .catch((e: unknown) => {

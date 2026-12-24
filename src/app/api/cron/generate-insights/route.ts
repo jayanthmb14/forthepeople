@@ -57,6 +57,12 @@ export async function POST(req: NextRequest) {
   }
 
   const startTime = await cronStarted(CRON_NAME);
+  // Without a key every call fails: say "skipped, no key" and make none.
+  if (!process.env.OPENROUTER_API_KEY) {
+    const reason = "OPENROUTER_API_KEY not set; no insight was generated";
+    await cronFinished(CRON_NAME, startTime, { status: "skipped", error: reason });
+    return NextResponse.json({ ok: true, outcome: "skipped", reason });
+  }
   const insightsDeadline = startTime + INSIGHTS_BUDGET_MS;
   const results: { district: string; module: string; ok: boolean; error?: string }[] = [];
   const skipped = { fresh: 0, noChange: 0, emptyData: 0, notReached: 0 };
@@ -199,9 +205,12 @@ export async function POST(req: NextRequest) {
       ? AI_KEY_REJECTED_MESSAGE
       : allFailed
         ? `${failed} insight(s) attempted, 0 succeeded. ${firstError ?? ""}`.trim()
-        : undefined;
+        : failed > 0 || skipped.notReached > 0
+          ? `${failed} insight(s) failed, ${skipped.notReached} left for the next run. ${firstError ?? ""}`.trim()
+          : undefined;
+    const outcomeStatus = allFailed || keyRejected ? "error" : runError ? "partial" : "ok";
     await cronFinished(CRON_NAME, startTime, {
-      status: allFailed || keyRejected ? "error" : "ok",
+      status: outcomeStatus,
       count: succeeded + infraAnalysed,
       error: runError,
     });
@@ -216,7 +225,8 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({
-      ok: true,
+      ok: outcomeStatus !== "error",
+      outcome: outcomeStatus,
       aiKeyRejected: keyRejected,
       processed: results.length,
       succeeded,
@@ -233,7 +243,7 @@ export async function POST(req: NextRequest) {
     alertCronFailed(CRON_NAME, msg).catch(() => {});
     console.error("[generate-insights] Fatal:", err);
     await cronFinished(CRON_NAME, startTime, { status: "error", error: msg });
-    return NextResponse.json({ ok: false, error: msg }, { status: 500 });
+    return NextResponse.json({ ok: false, outcome: "error", error: msg }, { status: 500 });
   }
 }
 

@@ -82,7 +82,7 @@ export const PORTAL_COLLECTORS: CollectorInfo[] = [
     key: "tenders",
     module: "tenders",
     cronPath: "/api/cron/scrape-tenders",
-    schedule: "15 */6 * * *",
+    schedule: "15 */4 * * *",
     storage: "Tender",
     sourceName: "State and central e-procurement portals (NIC GePNIC) and institutions' notice pages",
     sourceUrl: "https://mahatenders.gov.in/nicgep/app?page=FrontEndTendersByOrganisation&service=page",

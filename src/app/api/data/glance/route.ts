@@ -120,7 +120,13 @@ export async function GET(req: NextRequest) {
     }),
     // Official warnings only (OFFICIAL_ALERTS — NDMA SACHET rows): news stories are not warnings.
     prisma.localAlert.findMany({
-      where: { districtId: did, active: true, ...OFFICIAL_ALERTS },
+      where: {
+        districtId: did,
+        active: true,
+        ...OFFICIAL_ALERTS,
+        // A warning past its end is not active, even before the job marks it.
+        AND: [{ OR: [{ endDate: null }, { endDate: { gte: new Date() } }] }],
+      },
       select: { severity: true, title: true },
       take: 50,
     }),

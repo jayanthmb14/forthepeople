@@ -44,6 +44,26 @@ export interface TranslateRunResult {
   stoppedBy?: "run-cap" | "monthly-cap" | "time";
   errors: string[];
   probe?: string;
+  /** True when the stored text could not be read (not the same as "switched off"). */
+  readFailed?: boolean;
+}
+
+/** What a run should be recorded as, so "did nothing" is never a success (pure). */
+export function translationOutcome(
+  r: TranslateRunResult,
+  dry = false,
+): { status: "ok" | "partial" | "skipped" | "error"; error?: string } {
+  if (r.readFailed) return { status: "error", error: r.reason };
+  // No provider key, or no language switched on.
+  if (!r.enabled) return { status: "skipped", error: r.reason };
+  if (dry) return r.errors.length > 0 ? { status: "error", error: r.errors[0] } : { status: "ok" };
+  if (r.failed > 0) return { status: r.translated > 0 ? "partial" : "error", error: r.errors[0] };
+  const left = r.pending - r.translated;
+  if (r.stoppedBy && left > 0) {
+    return { status: r.translated > 0 ? "partial" : "skipped", error: `stopped by ${r.stoppedBy}; ${left} piece(s) still untranslated` };
+  }
+  if (r.pending > 0 && r.translated === 0) return { status: "skipped", error: `${r.pending} piece(s) could not be translated by ${r.provider}` };
+  return { status: "ok" };
 }
 
 interface Piece {
@@ -172,6 +192,7 @@ export async function translatePendingContent(opts: {
     done = new Set(existing.map((e) => `${e.entityType}|${e.entityId}|${e.field}|${e.locale}|${e.sourceHash}`));
   } catch (err) {
     result.enabled = false;
+    result.readFailed = true;
     result.reason = isMissingTable(err)
       ? "ContentTranslation table missing: run `npm run db:push` once."
       : `Could not read content: ${err instanceof Error ? err.message : String(err)}`;

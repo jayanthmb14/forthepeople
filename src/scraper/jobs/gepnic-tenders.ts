@@ -183,13 +183,17 @@ async function runPortal(
   try {
     orgs = parseOrgList(await get(orgListUrl(portal), tune.listTimeoutMs), portal.app);
   } catch (err) {
+    // Attempts go into the run total too, or failures can outnumber them and
+    // a run where other portals worked is recorded as a total failure.
     summary.attempted += groups.size;
+    out.attempted += groups.size;
     for (const g of groups.values()) fail(g[0].district.slug, msg(err));
     await finish();
     return;
   }
   if (orgs.length === 0) {
     summary.attempted += groups.size;
+    out.attempted += groups.size;
     for (const g of groups.values()) fail(g[0].district.slug, `${portal.host}: organisation list unreadable`);
     await finish();
     return;

@@ -6,7 +6,7 @@
 
 // ═══════════════════════════════════════════════════════════
 // Vercel Cron: Official disaster alerts (NDMA SACHET) — hourly
-// GET /api/cron/scrape-alerts       schedule "5 * * * *" (vercel.json)
+// GET /api/cron/scrape-alerts       schedule "5 */4 * * *" (vercel.json)
 // Auth: verifyCron() — Bearer (Vercel) or x-cron-secret (manual)
 // Run state: Redis "ftp:cron:scrape-alerts" + one ScraperLog row ("alerts")
 //
@@ -26,10 +26,10 @@ import { listActiveDistricts } from "@/scraper/lib/cron-districts";
 import { collectSachetAlerts, toAlertDistricts } from "@/scraper/jobs/alerts";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 300;
 const CRON_NAME = "scrape-alerts";
 // Stop starting new CAP downloads after this long.
-const TIME_BUDGET_MS = 40_000;
+const TIME_BUDGET_MS = 240_000;
 
 export async function GET(request: Request) {
   if (!verifyCron(request)) {
@@ -68,19 +68,32 @@ export async function GET(request: Request) {
       });
     }
 
-    const failedAll = r.capFetched === 0 && r.capFailed > 0;
+    // Nothing readable, or matched alerts that could not be saved with none
+    // saved at all, is a failed run. Anything left out makes it "partial".
+    const failedAll =
+      (r.capFetched === 0 && r.capFailed > 0) || (r.writeFailed > 0 && r.recordsNew + r.recordsUpdated === 0);
+    const problems = [
+      r.capFailed > 0 ? `${r.capFailed} SACHET message(s) could not be read` : "",
+      r.writeFailed > 0 ? `${r.writeFailed} alert(s) could not be saved` : "",
+      r.undated > 0 ? `${r.undated} message(s) without a readable date` : "",
+      r.capLeft > 0 ? `${r.capLeft} message(s) left for the next run` : "",
+    ].filter(Boolean);
+    const outcome = failedAll ? "error" : problems.length > 0 ? "partial" : "ok";
     await cronFinished(CRON_NAME, runStart, {
-      status: failedAll ? "error" : r.capFailed > 0 ? "partial" : "ok",
+      status: outcome,
       count: r.recordsNew,
       updated: r.recordsUpdated + r.expired,
-      error: r.capFailed > 0 ? `${r.capFailed} SACHET message(s) could not be fetched` : undefined,
+      error: problems.length > 0 ? `${problems.join("; ")} (${r.itemsInFeed} in feed)` : undefined,
     });
 
     return NextResponse.json({
       ok: !failedAll,
+      outcome,
       itemsInFeed: r.itemsInFeed,
       capFetched: r.capFetched,
       capFailed: r.capFailed,
+      writeFailed: r.writeFailed,
+      capLeft: r.capLeft,
       created: r.recordsNew,
       updated: r.recordsUpdated,
       expired: r.expired,
@@ -92,6 +105,6 @@ export async function GET(request: Request) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error(`[scrape-alerts] ${msg} | ${logs.join(" | ")}`);
     await cronFinished(CRON_NAME, runStart, { status: "error", error: `SACHET: ${msg}` });
-    return NextResponse.json({ ok: false, error: "SACHET feed could not be read" }, { status: 502 });
+    return NextResponse.json({ ok: false, outcome: "error", error: "SACHET feed could not be read" }, { status: 502 });
   }
 }

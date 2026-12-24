@@ -31,7 +31,7 @@ import * as Sentry from "@sentry/nextjs";
 import { collectCrops } from "@/scraper/jobs/crops";
 import { alertCronFailed } from "@/lib/admin-alerts";
 import { verifyCron, cronStarted, cronFinished } from "@/lib/cron-auth";
-import { runOutcome } from "@/scraper/lib/run-log";
+import { runOutcome, summariseFailures } from "@/scraper/lib/run-log";
 import { jobContextFor, listActiveDistricts } from "@/scraper/lib/cron-districts";
 import { withCronErrors } from "@/scraper/lib/cron-run";
 
@@ -68,6 +68,10 @@ async function collectAll(runStart: number): Promise<Response> {
     newCount: number;
     durationMs: number;
     error?: string;
+    fetched?: number;
+    rejected?: number;
+    newestDate?: string;
+    warning?: string;
   }> = [];
   let partial = false;
 
@@ -90,7 +94,8 @@ async function collectAll(runStart: number): Promise<Response> {
     try {
       const result = await collectCrops(ctx, { deadlineMs });
       const durationMs = Date.now() - districtStart;
-      results.push({ district: row.slug, success: result.success, newCount: result.recordsNew, durationMs, error: result.error });
+      const { fetched, rejected, newestDate, warning } = result;
+      results.push({ district: row.slug, success: result.success, newCount: result.recordsNew, durationMs, error: result.error, fetched, rejected, newestDate, warning });
       // Print what the job told us — these used to be silently dropped.
       console.log(`[scrape-crops/${row.slug}] ${durationMs}ms, ${result.recordsNew} new | ${logs.join(" | ")}`);
 
@@ -112,9 +117,12 @@ async function collectAll(runStart: number): Promise<Response> {
 
   const totalNew = results.reduce((s, r) => s + r.newCount, 0);
   const failures = results.filter((r) => !r.success).map((r) => ({ district: r.district, error: r.error }));
-  const outcome = sourceDownStop
+  const stale = results.filter((r) => r.warning).map((r) => `${r.district}: ${r.warning}`);
+  const ran = sourceDownStop
     ? "error"
     : runOutcome({ attempted: results.length, failed: failures.length, budgetExhausted: partial });
+  // Old prices are not a success even when every request worked.
+  const outcome = ran === "ok" && stale.length > 0 ? "partial" : ran;
   const allFailed = outcome === "error";
 
   await cronFinished(CRON_NAME, runStart, {
@@ -124,11 +132,14 @@ async function collectAll(runStart: number): Promise<Response> {
     attempted: results.length,
     error: sourceDownStop
       ? `data.gov.in AGMARKNET not answering (${failures[0]?.error ?? "no answer"}); stopped after ${results.length} of ${activeDistricts.length} districts`
-      : undefined,
+      : [summariseFailures(failures, results.length), stale.length > 0 ? `old or missing prices: ${stale.join("; ")}` : null]
+          .filter(Boolean)
+          .join(" | ") || undefined,
   });
 
   return NextResponse.json({
     ok: !allFailed,
+    outcome,
     partial,
     sourceDown: sourceDownStop,
     districts: results.length,

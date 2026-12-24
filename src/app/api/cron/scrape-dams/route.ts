@@ -6,7 +6,7 @@
 
 // ═══════════════════════════════════════════════════════════
 // Vercel Cron: Dam / reservoir levels — every 6 hours
-// GET /api/cron/scrape-dams        schedule "0 */6 * * *" (vercel.json)
+// GET /api/cron/scrape-dams        schedule "0 */4 * * *" (vercel.json)
 // Auth: verifyCron() — Bearer (Vercel) or x-cron-secret (manual)
 // Run state: Redis "ftp:cron:scrape-dams"
 //

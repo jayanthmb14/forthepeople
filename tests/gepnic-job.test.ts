@@ -219,3 +219,24 @@ describe("a slow portal and a failing portal", () => {
     expect(out.perPortal["wbtenders.gov.in"].failed).toBeGreaterThan(0);
   });
 });
+
+describe("a portal whose organisation list cannot be read", () => {
+  it("counts its organisations as attempts, so failures never outnumber them", async () => {
+    state.handler = () => "<html><body>Site under maintenance</body></html>";
+    const out = await collectGepnicTenders([MYSURU, BENGALURU], {
+      deadlineMs: deadline(),
+      log: () => {},
+      sink: createDryRunSink(),
+      onlyHosts: ["eprocurebel.co.in"],
+    });
+    expect(out.failures.length).toBeGreaterThan(0);
+    expect(out.attempted).toBe(out.failures.length);
+
+    state.handler = () => {
+      throw new Error("timeout");
+    };
+    const down = await collectGepnicTenders([MYSURU], { deadlineMs: deadline(), log: () => {}, sink: createDryRunSink() });
+    expect(down.failures.length).toBeGreaterThan(0);
+    expect(down.attempted).toBe(down.failures.length);
+  });
+});

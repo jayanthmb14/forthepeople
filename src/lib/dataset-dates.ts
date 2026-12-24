@@ -12,7 +12,6 @@
 // as in /api/data/[module]. One read-only
 // aggregate per table (plus the courts snapshot from Redis).
 import { prisma } from "@/lib/db";
-import { getCronRun } from "@/lib/cron-auth";
 import {
   ACTIVE_TRANSPORT,
   BORN_HERE_PERSONALITY,
@@ -47,22 +46,15 @@ const LAST_CENSUS_YEAR = 2011;
 const endOfMonth = (year: number, month: number) => new Date(Date.UTC(year, month, 0, 23, 59, 59));
 
 /**
- * When the NDMA SACHET alerts feed was last read without an error: the
- * cron's run record (Redis) or the collector's ScraperLog "alerts" row,
- * the newer one. "No warning" is an answer too, so this — not the newest
- * alert row — dates the alerts dataset (Sept 2026 audit). Shared with
+ * When the NDMA SACHET alerts feed was last read COMPLETELY. "No warning" is
+ * an answer too, so this — not the newest alert row — dates the alerts
+ * dataset (Sept 2026 audit). A "partial" run does not count: a message it
+ * could not read may be the warning (Dec 2026). Shared with
  * /api/data/freshness so the page and the daily double-check agree.
  */
 export async function lastAlertsFeedRead(): Promise<Date | null> {
-  const [run, log] = await Promise.all([
-    getCronRun("scrape-alerts"),
-    prisma.scraperLog.aggregate({
-      where: { jobName: "alerts", status: { in: ["success", "partial"] } },
-      _max: { completedAt: true },
-    }),
-  ]);
-  const fromRun = run?.lastSuccessAt ? new Date(run.lastSuccessAt) : null;
-  return latest(fromRun && !Number.isNaN(fromRun.getTime()) ? fromRun : null, log._max.completedAt);
+  const log = await prisma.scraperLog.aggregate({ where: { jobName: "alerts", status: "success" }, _max: { completedAt: true } });
+  return log._max.completedAt;
 }
 
 /**
@@ -159,7 +151,7 @@ export async function collectDatasetDates(
     news: { rows: news._count._all, newest: iso(news._max.publishedAt), period: null },
     // Dated by the last good read of the SACHET feed (a quiet spell is not
     // late), as on the page; rows are only the warnings we hold.
-    alerts: { rows: alerts._count._all, newest: iso(latest(alerts._max.createdAt, alertsRead)), period: null, active: alertsActive },
+    alerts: { rows: alerts._count._all, newest: iso(alertsRead ?? alerts._max.createdAt), period: null, active: alertsActive },
     weather: { rows: weather._count._all, newest: iso(weather._max.recordedAt), period: null },
     rainfall: { rows: rainCount, newest: rain ? iso(endOfMonth(rain.year, rain.month)) : null, period: rain ? `${rain.year}-${String(rain.month).padStart(2, "0")}` : null },
     rti: { rows: rtiCount, newest: null, period: rtiTop._max.year ? String(rtiTop._max.year) : null },

@@ -37,7 +37,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   if (!(await acquireCronLock(CRON_NAME, maxDuration + 30))) {
-    return NextResponse.json({ ok: true, skipped: "another run is in progress" });
+    return NextResponse.json({ ok: true, outcome: "skipped", skipped: "another run is in progress" });
   }
 
   const runStart = await cronStarted(CRON_NAME);
@@ -56,6 +56,7 @@ export async function GET(request: Request) {
     return NextResponse.json(
       {
         ok,
+        outcome: ok ? "ok" : "error",
         written: r.written,
         problems: r.problems,
         asOf: r.snapshot?.asOf ?? null,
@@ -69,7 +70,7 @@ export async function GET(request: Request) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error(`[scrape-fuel] ${msg} | ${logs.join(" | ")}`);
     await cronFinished(CRON_NAME, runStart, { status: "error", error: `Fuel prices: ${msg}` });
-    return NextResponse.json({ ok: false, error: "Fuel prices could not be collected" }, { status: 502 });
+    return NextResponse.json({ ok: false, outcome: "error", error: "Fuel prices could not be collected" }, { status: 502 });
   } finally {
     await releaseCronLock(CRON_NAME);
   }

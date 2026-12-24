@@ -6,7 +6,7 @@
 
 // ═══════════════════════════════════════════════════════════
 // Vercel Cron: Government contracts (tenders) — every 6 hours
-// GET /api/cron/scrape-tenders      schedule "15 */6 * * *" (vercel.json)
+// GET /api/cron/scrape-tenders      schedule "15 */4 * * *" (vercel.json)
 // Auth: verifyCron() — Bearer (Vercel) or x-cron-secret (manual)
 // Run state: Redis "ftp:cron:scrape-tenders" + one ScraperLog row ("tenders")
 //
@@ -30,7 +30,7 @@ import * as Sentry from "@sentry/nextjs";
 import { logUpdate } from "@/lib/update-log";
 import { verifyCron, cronStarted, cronFinished } from "@/lib/cron-auth";
 import { listActiveDistricts } from "@/scraper/lib/cron-districts";
-import { runOutcome } from "@/scraper/lib/run-log";
+import { runOutcome, summariseFailures } from "@/scraper/lib/run-log";
 import { acquireCronLock, releaseCronLock } from "@/scraper/lib/cron-lock";
 import { toCollectorDistricts } from "@/scraper/lib/source-districts";
 import { collectGepnicTenders } from "@/scraper/jobs/gepnic-tenders";
@@ -46,7 +46,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   if (!(await acquireCronLock(CRON_NAME, maxDuration + 30))) {
-    return NextResponse.json({ ok: true, skipped: "another run is in progress" });
+    return NextResponse.json({ ok: true, outcome: "skipped", skipped: "another run is in progress" });
   }
 
   const runStart = await cronStarted(CRON_NAME);
@@ -106,7 +106,13 @@ export async function GET(request: Request) {
       updated: r.updated + r.closed,
       failures: r.failures,
       attempted: r.attempted,
-      error: r.failures.length === 0 && r.pending > 0 ? `${r.pending} listed tender(s) left for the next run` : undefined,
+      // Tender attempts are organisations and notice pages, not districts.
+      error:
+        r.failures.length > 0
+          ? summariseFailures(r.failures, r.attempted)?.replace(/districts? failed/, "organisations failed")
+          : r.pending > 0
+            ? `${r.pending} listed tender(s) left for the next run`
+            : undefined,
     });
     return NextResponse.json({
       ok: outcome !== "error",
@@ -127,7 +133,7 @@ export async function GET(request: Request) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error(`[scrape-tenders] ${msg} | ${logs.join(" | ")}`);
     await cronFinished(CRON_NAME, runStart, { status: "error", error: `tender portals: ${msg}` });
-    return NextResponse.json({ ok: false, error: "tender portals could not be read" }, { status: 502 });
+    return NextResponse.json({ ok: false, outcome: "error", error: "tender portals could not be read" }, { status: 502 });
   } finally {
     await releaseCronLock(CRON_NAME);
   }

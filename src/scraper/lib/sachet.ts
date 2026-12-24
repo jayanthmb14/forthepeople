@@ -10,8 +10,11 @@
 // SACHET is the National Disaster Management Authority's Common Alerting
 // Protocol (CAP) system. IMD, CWC and the State Disaster Management
 // Authorities publish through it.
-//   RSS (all India):  https://sachet.ndma.gov.in/cap_public_website/rss/rss_india.xml
-//     one <item> per alert thread; <guid> = the thread id
+//   Feed (all India): https://sachet.ndma.gov.in/cap_public_website/rss/rss_india.xml
+//     one entry per alert thread. It used to be RSS (<item>, <guid> = the
+//     thread id); by 24 Dec 2026 the same address answered with an HTML list
+//     (a FetchXMLFile link per thread, its date in the next <dt>). Both are
+//     read; anything else is an error, never "no warnings".
 //   CAP message:      …/FetchXMLFile?identifier=<guid>
 //     sender, status, msgType, and one <cap:info> per language with event,
 //     severity, urgency, onset, expires, headline, description, areaDesc
@@ -46,7 +49,7 @@ export const SACHET_POLYGON_URL = (guid: string) =>
 /** Every LocalAlert written from SACHET has a sourceUrl starting with this. */
 export const SACHET_SOURCE_PREFIX = "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=";
 
-// ── RSS ──────────────────────────────────────────────────────
+// ── Feed (RSS or HTML list) ──────────────────────────────────────────────────────
 
 export interface SachetItem {
   guid: string;
@@ -77,6 +80,48 @@ export function parseSachetRss(xml: string): SachetItem[] {
     });
   });
   return out;
+}
+
+/** The HTML list: <dd><a href="…FetchXMLFile?identifier=ID">text</a></dd><dt><span class="comments">date</span></dt>. */
+export function parseSachetHtml(html: string): SachetItem[] {
+  const $ = cheerio.load(html);
+  const out: SachetItem[] = [];
+  $('a[href*="FetchXMLFile?identifier="]').each((_, el) => {
+    const a = $(el);
+    const guid = /[?&]identifier=([^&#]*)/.exec(a.attr("href") ?? "")?.[1] ?? "";
+    if (!/^[\w-]+$/.test(guid)) return;
+    const stamp = a.closest("dd").next("dt").find(".comments").first().text().trim();
+    const pub = new Date(stamp);
+    out.push({
+      guid,
+      title: a.text().replace(/\s+/g, " ").trim(),
+      link: SACHET_CAP_URL(guid),
+      pubDate: stamp && !Number.isNaN(pub.getTime()) ? pub : null,
+      office: null,
+      category: null,
+    });
+  });
+  return out;
+}
+
+/** The feed could not be understood: the run must fail, not report zero warnings. */
+export class SachetFeedError extends Error {}
+
+/**
+ * Read the all-India feed in either shape. Throws when the body is neither,
+ * holds no entry, or none of its entries has a readable date (undated
+ * entries are never "recent", so that would also look like "no warnings").
+ * The all-India list is never honestly empty: it keeps days of bulletins.
+ */
+export function parseSachetFeed(body: string): SachetItem[] {
+  const isRss = /<rss[\s>]/i.test(body.slice(0, 2000));
+  const items = isRss ? parseSachetRss(body) : parseSachetHtml(body);
+  const shape = isRss ? "RSS" : "HTML list";
+  if (items.length === 0) throw new SachetFeedError(`feed unreadable: no alert entries found (${shape}, ${body.length} characters)`);
+  if (!items.some((it) => it.pubDate)) {
+    throw new SachetFeedError(`feed unreadable: none of the ${items.length} entries has a readable date (${shape})`);
+  }
+  return items;
 }
 
 // ── CAP message ──────────────────────────────────────────────
