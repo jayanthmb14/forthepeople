@@ -62,6 +62,7 @@ describe("projectKind", () => {
     expect(projectKind("OTHER", "PM MITRA Textile Parks")).toBe("industry");
     expect(projectKind("Environment", "Ghazipur Landfill Remediation")).toBe("sewage");
     expect(projectKind("Other", "Supercomputer")).toBe("city");
+    expect(projectKind("Other", "Bharat Mandapam (IECC, Pragati Maidan Redevelopment)")).toBe("city");
     expect(projectKind("Other", "Something else")).toBe("other");
   });
 });

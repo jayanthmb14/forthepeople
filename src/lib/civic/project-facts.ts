@@ -127,11 +127,11 @@ const KIND_RULES: Array<[ProjectKind, RegExp]> = [
   ["parks", /\b(parks?|gardens?|heritage|tourism|museum|memorial|stadium|sports?|culture|cultural|entertainment|wetlands?|safari|beautification)\b/],
   ["water", /\b(water|jjm|irrigation|dam|canal|desalination|river|riverfront|pipeline|lake|lakes)\b/],
   ["power", /\b(power|electric\w*|energy|gas|cng|lng|fuel|solar|street\s*lights?|ev)\b/],
-  ["housing", /\b(housing|pmay|township|redevelopment|slum|flats|homes|2bhk)\b/],
+  ["housing", /\b(housing|pmay|township|slum|flats|homes|2bhk)\b/],
   ["health", /\b(health\w*|hospitals?|medical|clinics?|aiims|medcity|oxygen)\b/],
   ["education", /\b(education|schools?|colleges?|university|classrooms?)\b/],
   ["road", /\b(roads?|highways?|expressway|freeway|bypass|ring\s*road|corridor|traffic|nh[-\s]?\d+|sh[-\s]?\d+|link\s*road)\b/],
-  ["city", /\b(smart\s*city|urban|governance|planning|building|cctv|safe\s*city|fire|emergency|telecom|wi-?fi|bus\s*shelter|convention|parliament|command|transport\s*hub|supercomputer)\b/],
+  ["city", /\b(smart\s*city|urban|governance|planning|building|cctv|safe\s*city|fire|emergency|telecom|wi-?fi|bus\s*shelter|convention|mandapam|parliament|command|transport\s*hub|supercomputer)\b/],
 ];
 
 function kindFrom(text: string): ProjectKind | null {

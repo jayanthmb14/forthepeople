@@ -20,6 +20,12 @@ import DistrictLocator from "@/components/map/DistrictLocator";
 import { getStateConfig } from "@/lib/constants/state-config";
 import { useDistrictName, useFormat } from "@/i18n/client";
 
+/**
+ * Districts whose borders moved after the Census: the stored area (175 and
+ * 35 km²) is of the old, smaller district and would sit beside today's units.
+ */
+const AREA_OF_OLD_BORDERS = ["chennai", "new-delhi"];
+
 interface Props {
   locale: string;
   state: string;
@@ -43,7 +49,7 @@ export default function MapClient({ locale, state, district, count, units }: Pro
   const unitOne = tOne.has(one) ? tOne(one) : one;
   const overview = useOverview(district, state).data?.data;
   const place = useDistrictName(state, district, overview?.name);
-  const area = overview?.area ? f.number(overview.area) : null;
+  const area = overview?.area && !AREA_OF_OLD_BORDERS.includes(district) ? f.number(overview.area) : null;
   const words = count ? { place, n: f.number(count), units: (count === 1 ? unitOne : unitMany).toLocaleLowerCase(locale) } : null;
 
   return (
