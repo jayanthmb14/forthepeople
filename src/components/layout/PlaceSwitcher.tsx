@@ -9,7 +9,8 @@
 //
 //   nothing typed   search · Use my location · the taluks of this district ·
 //                   live districts · all states with their districts · India
-//   typing          topics of this district · taluks · districts · India
+//   typing          topics of this district · taluks · districts · India;
+//                   outside a district, a topic asks for the district first
 //
 // Old names work (Mysore, Bangalore): home/district-search.ts. Districts
 // that are not live lead to the vote page.
@@ -31,7 +32,7 @@ import { topicHasContent } from "@/lib/freshness";
 import { topicHref } from "@/lib/topics";
 import { useModuleText, usePlaceText } from "@/i18n/client";
 import { placeName, placeNamePair, type NamedPlace } from "@/i18n/place-name";
-import { searchTaluks } from "./place-search";
+import { searchTaluks, searchTopics } from "./place-search";
 import s from "@/components/home/finder.module.css";
 
 /** A place's name in the page language, then in its own script. */
@@ -69,6 +70,7 @@ export interface PlaceSwitcherProps {
 export default function PlaceSwitcher({ current, focusSearch, onNavigate }: PlaceSwitcherProps) {
   const t = useTranslations("header");
   const tl = useTranslations("locate");
+  const tt = useTranslations("page_shell.topics");
   const tu = useTranslations("subUnits");
   const locale = useLocale();
   const place = usePlaceText();
@@ -97,17 +99,13 @@ export default function PlaceSwitcher({ current, focusSearch, onNavigate }: Plac
   const stateHits = q
     ? INDIA_STATES.filter((x) => x.districts.some((d) => d.active) && [x.name, x.nameLocal, place.state(x.slug, x.name)].some((n) => normaliseSearch(n).startsWith(q)))
     : [];
-  // Topics of the district you are on: by name, then by description
-  // ("water" also finds Dams and rivers).
-  const topics = (() => {
-    if (!q || !base) return [];
-    const has = (texts: string[]) => texts.some((x) => normaliseSearch(x).includes(q));
-    const open = SIDEBAR_MODULES.filter((m) => topicHasContent(m.slug, datasets));
-    const byName = open.filter((m) => has([mt.label(m.slug), m.label]));
-    return [...byName, ...open.filter((m) => !byName.includes(m) && has([mt.description(m.slug), m.description]))].slice(0, 6);
-  })();
+  // Topics of the district you are on; those without data last, marked so.
+  const topicHits = searchTopics(query, SIDEBAR_MODULES, (m) => [[mt.label(m.slug), m.label], [mt.description(m.slug), m.description]]);
+  const hasData = (m: { slug: string }) => topicHasContent(m.slug, datasets);
+  const topics = base ? [...topicHits.filter(hasData), ...topicHits.filter((m) => !hasData(m))].slice(0, 6) : [];
+  // Elsewhere a topic needs a district first: the live ones, for the best two.
+  const topicsToPlace = !base && q.length > 2 ? topicHits.filter((m) => m.slug !== "overview").slice(0, 2) : [];
   const indiaHit = q.length > 1 && [t("indiaDashboard"), "india", "bharat", "भारत", "ಭಾರತ"].some((x) => normaliseSearch(x).includes(q));
-  const total = topics.length + talukHits.length + stateHits.length + districts.live.length + districts.notLive.length + (indiaHit ? 1 : 0);
 
   const states = useMemo(
     () =>
@@ -119,6 +117,7 @@ export default function PlaceSwitcher({ current, focusSearch, onNavigate }: Plac
   const liveDistricts = states
     .flatMap((x) => x.districts.filter((d) => d.active).map((d) => ({ d, state: x })))
     .sort((a, b) => a.d.name.localeCompare(b.d.name));
+  const total = topics.length + topicsToPlace.length * liveDistricts.length + talukHits.length + stateHits.length + districts.live.length + districts.notLive.length + (indiaHit ? 1 : 0);
 
   const row = (key: string, href: string, label: ReactNode, opts: { meta?: string; here?: boolean; vote?: boolean } = {}) => (
     <li key={key}>
@@ -165,7 +164,10 @@ export default function PlaceSwitcher({ current, focusSearch, onNavigate }: Plac
 
   function goFirst(e: FormEvent) {
     e.preventDefault();
-    if (q) e.currentTarget.parentElement?.querySelector<HTMLAnchorElement>("[data-results] a[href]")?.click();
+    const first = q ? e.currentTarget.parentElement?.querySelector<HTMLAnchorElement>("[data-results] a[href]") : null;
+    // A topic alone does not say which district: go to the list, not to its first one.
+    if (topicsToPlace.length > 0 && total === topicsToPlace.length * liveDistricts.length) first?.focus();
+    else first?.click();
   }
 
   return (
@@ -203,7 +205,7 @@ export default function PlaceSwitcher({ current, focusSearch, onNavigate }: Plac
           <>
             {live && base && topics.length > 0 && (
               <Group title={t("topicsIn", { name: placeName(live, locale) })}>
-                {topics.map((m) => row(m.slug, topicHref(base, m.slug), mt.label(m.slug), { meta: mt.description(m.slug) }))}
+                {topics.map((m) => row(m.slug, topicHref(base, m.slug), mt.label(m.slug), { meta: hasData(m) ? mt.description(m.slug) : tt("missing") }))}
               </Group>
             )}
             {stateHits.length > 0 && (
@@ -223,6 +225,13 @@ export default function PlaceSwitcher({ current, focusSearch, onNavigate }: Plac
               </Group>
             )}
             <DistrictResultList live={[]} notLive={districts.notLive} onNavigate={onNavigate} />
+            {topicsToPlace.map((m) => (
+              <Group key={m.slug} two title={t("topicWhere", { topic: mt.label(m.slug) })}>
+                {liveDistricts.map(({ d, state }) =>
+                  row(`${state.slug}/${d.slug}`, topicHref(`/${locale}/${state.slug}/${d.slug}`, m.slug), <PlaceLabel place={d} />, { meta: place.state(state.slug, state.name) }),
+                )}
+              </Group>
+            ))}
             {indiaHit && <ul className={s.list}>{india}</ul>}
             {total === 0 && (
               <>

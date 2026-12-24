@@ -5,7 +5,7 @@
  * Taluk search in the header's place switcher, and what an address names.
  */
 import { describe, expect, it } from "vitest";
-import { searchTaluks } from "@/components/layout/place-search";
+import { searchTaluks, searchTopics } from "@/components/layout/place-search";
 import { districtRoute } from "@/components/district/shell/path";
 
 describe("searchTaluks", () => {
@@ -23,6 +23,23 @@ describe("searchTaluks", () => {
   it("finds nothing for an empty or unknown name", () => {
     expect(searchTaluks("  ")).toEqual([]);
     expect(searchTaluks("zzzz")).toEqual([]);
+  });
+});
+
+describe("searchTopics", () => {
+  const topics = [
+    { slug: "water", name: "Dams & rivers", about: "How full the dams are, and canal water" },
+    { slug: "jjm", name: "Tap water (JJM)", about: "How many homes have a tap connection" },
+    { slug: "schools", name: "Schools", about: "Schools, exam results and teachers" },
+  ];
+  const find = (q: string) => searchTopics(q, topics, (x) => [[x.name], [x.about]]).map((x) => x.slug);
+  it("puts a topic named so before one described so", () => {
+    expect(find("water")).toEqual(["jjm", "water"]);
+    expect(find("teachers")).toEqual(["schools"]);
+  });
+  it("finds nothing for an empty or unknown word", () => {
+    expect(find(" ")).toEqual([]);
+    expect(find("zzzz")).toEqual([]);
   });
 });
 
