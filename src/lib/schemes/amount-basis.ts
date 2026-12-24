@@ -39,17 +39,3 @@ export function amountBasis(name: string | null | undefined): AmountBasis | null
   for (const [basis, re] of RULES) if (re.test(n)) return basis;
   return null;
 }
-
-/**
- * The largest benefit worth comparing on the "Biggest benefit" tile: the
- * amount must have a known unit and must not be a loan ceiling.
- */
-export function biggestBenefit<T extends { name: string; amount?: number | null }>(schemes: T[]): { scheme: T; basis: AmountBasis } | null {
-  let best: { scheme: T; basis: AmountBasis } | null = null;
-  for (const s of schemes) {
-    const basis = amountBasis(s.name);
-    if (!basis || basis === "loanUpTo" || !s.amount || s.amount <= 0) continue;
-    if (!best || s.amount > (best.scheme.amount ?? 0)) best = { scheme: s, basis };
-  }
-  return best;
-}

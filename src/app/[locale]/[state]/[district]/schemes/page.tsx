@@ -4,170 +4,90 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// ═══════════════════════════════════════════════════════════════════════
-//  Government Schemes — "What can I get, and how do I apply?"
-// ═══════════════════════════════════════════════════════════════════════
-//  The answer in one line: "Mandya has 8 government schemes listed here;
-//  5 can be applied for online. Tap any scheme to see what you get."
-//  Page recipe (docs/LAYOUT.md):
-//    ModulePage → PageHeader → Explainer → 4 StatTiles (listed, apply
-//    online, all-India, state) → the picture: how a scheme reaches you
-//    (HowItWorks) → filters (where it runs, kind of help) → scheme cards
-//    in .ftp-grid; each card shows a one-line "what you get", where it
-//    runs and who it is for; tapping it opens a DetailSheet with
-//    everything (benefit, who can get it, where it runs + other districts
-//    that list it, the usual steps and documents, how to apply, source and
-//    date) → charts (kinds of help, reach) → AI insight → sources → news.
-//  Data: useSchemes() + /api/data/scheme-coverage (other districts that
-//  list the same scheme). Words live in "page_schemes"; scheme names and
-//  eligibility text stay as published. The usual steps and documents are
-//  shown as "usually" with a pointer to the official site.
+// Government schemes: what can I get, and how do I apply?
+//   one sentence (how many, how many online) → one list: the scheme and what
+//   it gives; a row opens who can get it, the usual steps and papers, and
+//   the official site → news, share.
+// Scheme names and eligibility stay as published. The usual steps and papers
+// are shown as "usually", with a pointer to the official site.
 "use client";
 
 import { use, useCallback, useMemo, useState } from "react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
-import { ClipboardList, ExternalLink, Flag, Landmark, Layers, Link2, ScrollText, Wallet } from "lucide-react";
+import NoDataCard from "@/components/common/NoDataCard";
+import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
+import { ErrorBlock, LoadingShell, ModulePage, PageHeader, useShowAll } from "@/components/district/ui";
+import { HowItWorks } from "@/components/district/visuals";
+import PageEnd from "@/components/services-1/PageEnd";
+import { ActionLink, SheetBlock, SheetNote, SheetSmall, TagList, extUrl, firstUrl, hostOf } from "@/components/services-2/kit";
+import { Row, Rows } from "@/components/services-2/rows";
 import { useSchemes, type Scheme } from "@/hooks/useRealtimeData";
-import { useDistrictData } from "@/hooks/useDistrictData";
-import {
-  ModulePage,
-  PageHeader,
-  StatStrip,
-  StatTile,
-  Section,
-  Chips,
-  LoadingShell,
-  ErrorBlock,
-  EmptyState,
-} from "@/components/district/ui";
-import AIInsightCard from "@/components/common/AIInsightCard";
-import { ChartCard, ChartGradients, Explainer, HowItWorks, CHART_AXIS, chartTooltipStyle } from "@/components/district/visuals";
-import { DetailSheet, DetailList } from "@/components/district/DetailSheet";
-import { hueClass } from "@/lib/design/hues";
-import ModuleNews from "@/components/district/ModuleNews";
 import { useDistrictName, useFormat, useModuleText, usePlaceText } from "@/i18n/client";
-import { TopBarList } from "@/components/money/visuals";
-import { topShare } from "@/lib/top-share";
-import { useMoney } from "@/components/money/useMoney";
-import MoneyToolbar, { downloadCsv } from "@/components/money/MoneyToolbar";
-import { CardHead, HueTag, SheetHighlight, SheetLink, SheetSection, TagRow, TapCard, hostOf, safeUrl, sourceParts } from "@/components/money/TapCard";
-import knDict from "@/dictionaries/kn.json";
-import { amountBasis, biggestBenefit, type AmountBasis } from "@/lib/schemes/amount-basis";
-import {
-  KIND_ICON,
-  audiences,
-  catKey,
-  docsFor,
-  levelKey,
-  schemeKey,
-  schemeKind,
-  splitEligibility,
-  stepsFor,
-  type LevelKey,
-  type SchemeKind,
-} from "./scheme-kinds";
+import { downloadCSV, todayISO } from "@/lib/csv";
+import { amountBasis } from "@/lib/schemes/amount-basis";
+import { audiences, catKey, docsFor, levelKey, schemeKind, splitEligibility, stepsFor, type LevelKey, type SchemeKind } from "./scheme-kinds";
 
-/** Official websites for the sources named by getModuleSources("schemes"). */
-const SOURCE_URLS: Record<string, string> = {
-  "MyScheme.gov.in": "https://www.myscheme.gov.in",
-};
+const FIRST_SHOWN = 8;
+const FINDER = "https://www.myscheme.gov.in";
 
-/** A scheme row as the API sends it (the hook type plus the timestamp). */
-
-/** Other live districts that list the same scheme (/api/data/scheme-coverage). */
-type Coverage = Record<string, { districts: Array<{ slug: string; name: string; stateSlug: string; stateName: string }> }>;
-
-const num = (c: React.ReactNode) => <strong className="ftp-num">{c}</strong>;
-const b = (c: React.ReactNode) => <strong>{c}</strong>;
-
-/** Everything the page and the sheet need about one scheme, worked out once. */
-type SchemeView = {
+/** Everything the list and the sheet need about one scheme, worked out once. */
+interface SchemeView {
   s: Scheme;
   kind: SchemeKind;
   level: LevelKey | null;
   who: string | null;
   what: string | null;
-  aud: ReturnType<typeof audiences>;
   apply: string | null;
-};
+}
 
 function describe(s: Scheme): SchemeView {
-  const kind = schemeKind(s.category, s.name);
   const { who, what } = splitEligibility(s.eligibility);
-  return {
-    s,
-    kind,
-    level: levelKey(s.level),
-    who,
-    what,
-    aud: audiences(who ?? s.eligibility),
-    apply: safeUrl(s.applyUrl),
+  return { s, kind: schemeKind(s.category, s.name), level: levelKey(s.level), who, what, apply: extUrl(s.applyUrl) };
+}
+
+/**
+ * What a scheme gives, in one line: the amount with its unit when the unit
+ * is known (src/lib/schemes/amount-basis.ts), else the published words, else
+ * the kind of help.
+ */
+function useWhatYouGet() {
+  const t = useTranslations("page_schemes");
+  const f = useFormat();
+  return ({ s, kind, what }: SchemeView): { text: string; lang?: string } => {
+    const basis = amountBasis(s.name);
+    if (basis && s.amount && s.amount > 0) {
+      const amount = f.number(s.amount, { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+      const text = t(`amount.${basis}`, { amount });
+      // Loans and pensions read on their own; the rest say what the money is for.
+      if (basis === "loanUpTo" || basis === "pensionMonth") return { text };
+      if (basis === "coverYear") return { text: kind === "health" ? t("get.health", { amount: t("amount.perYear", { amount }) }) : text };
+      return { text: t(`get.${kind}`, { amount: text }) };
+    }
+    return what ? { text: what[0].toUpperCase() + what.slice(1), lang: "en" } : { text: t(`getText.${kind}`) };
   };
 }
 
 function SchemesPageInner({ params }: { params: Promise<{ locale: string; state: string; district: string }> }) {
   const { locale, state, district } = use(params);
   const t = useTranslations("page_schemes");
-  const m = useMoney();
   const mt = useModuleText();
   const place = usePlaceText();
+  const whatYouGet = useWhatYouGet();
   const districtName = useDistrictName(state, district);
   const stateName = place.state(state, state.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()));
   const { data, isLoading, error } = useSchemes(district, state);
-  const { data: coverageData } = useDistrictData<Coverage>("scheme-coverage", district, state);
-  const coverage = coverageData?.data ?? {};
-
-  const [kindFilter, setKindFilter] = useState<string>("all");
-  const [levelFilter, setLevelFilter] = useState<string>("all");
   const [openId, setOpenId] = useState<string | null>(null);
-  // Stable, so the open sheet does not re-run its focus effect on every render.
   const closeSheet = useCallback(() => setOpenId(null), []);
 
-  const schemes = useMemo(() => (data?.data ?? []) as Scheme[], [data]);
-  const views = useMemo(() => schemes.map(describe), [schemes]);
-
-  // Counts for the tiles, the explainer and the filters.
-  const withLink = views.filter((v) => v.apply).length;
-  const levelCount = { central: 0, state: 0, local: 0 } as Record<LevelKey, number>;
-  for (const v of views) if (v.level) levelCount[v.level] += 1;
-  const knownLevels = (["central", "state", "local"] as const).filter((k) => levelCount[k] > 0);
-  const kindCount = new Map<SchemeKind, number>();
-  for (const v of views) kindCount.set(v.kind, (kindCount.get(v.kind) ?? 0) + 1);
-  const kinds = [...kindCount.entries()].sort((a, b2) => b2[1] - a[1]);
-  // Largest benefit with a known unit, loans left out (a Mudra loan ceiling
-  // is not a benefit; Sept 2026 audit).
-  const biggest = biggestBenefit(schemes);
-
-  const filtered = views.filter(
-    (v) => (kindFilter === "all" || v.kind === kindFilter) && (levelFilter === "all" || v.level === levelFilter),
-  );
-  const open = openId ? views.find((v) => v.s.id === openId) ?? null : null;
-
-  // Chart rows: schemes per kind of help, largest first.
-  const kindChart = kinds.map(([k, n]) => {
-    const name = t(`kind.${k}`);
-    return { name, label: name.length > 22 ? name.slice(0, 21) + "…" : name, count: n };
-  });
-  const top = topShare(kindChart, (r) => r.count);
-  // Schemes that reach the most people (only rows with a beneficiary count).
-  const reach = schemes
-    .filter((s) => typeof s.beneficiaryCount === "number" && s.beneficiaryCount > 0)
-    .sort((a, b2) => (b2.beneficiaryCount ?? 0) - (a.beneficiaryCount ?? 0));
-
-  // The module's own name (same as the sidebar), in the reader's language.
-  const title = mt.label("schemes");
-  // Local-script title: the module name in the state's language (Kannada
-  // only for now). PageHeader hides it when it is already the title.
-  const titleLocal = state === "karnataka" ? knDict.moduleNames.schemes : undefined;
-  const levelLabel = (k: LevelKey) => t(`level.${k}`, { state: stateName, district: districtName });
+  const views = useMemo(() => ((data?.data ?? []) as Scheme[]).map(describe), [data]);
+  const list = useShowAll(views, FIRST_SHOWN);
+  const online = views.filter((v) => v.apply).length;
+  const open = views.find((v) => v.s.id === openId) ?? null;
 
   const onCsv = () =>
-    downloadCsv(
-      `${district}-schemes.csv`,
-      schemes.map((s) => ({
+    downloadCSV(
+      views.map(({ s }) => ({
         name: s.name,
         category: s.category,
         level: s.level ?? "",
@@ -178,415 +98,115 @@ function SchemesPageInner({ params }: { params: Promise<{ locale: string; state:
         apply_url: s.applyUrl ?? "",
         source: s.source ?? "",
       })),
+      `forthepeople_${district}_schemes_${todayISO()}.csv`,
     );
 
   return (
     <ModulePage>
       <PageHeader
-        icon={ScrollText}
-        title={title}
-        titleLocal={titleLocal}
-        description={t("description")}
-        source={{ label: "MyScheme", href: SOURCE_URLS["MyScheme.gov.in"] }}
+        title={mt.label("schemes")}
+        description={
+          views.length > 0
+            ? t.rich("answer", { district: districtName, total: views.length, online, b: (c) => <strong>{c}</strong> })
+            : undefined
+        }
       />
 
       {isLoading && <LoadingShell rows={4} />}
       {error && <ErrorBlock />}
-      {!isLoading && !error && schemes.length === 0 && <EmptyState title={t("empty.title")} body={t("empty.body")} />}
+      {!isLoading && !error && views.length === 0 && <NoDataCard module="schemes" district={district} state={state} />}
 
-      {!isLoading && schemes.length > 0 && (
-        <>
-          {/* 1. The answer in one sentence. */}
-          <Explainer>
-            {t.rich("explainer", { district: districtName, total: schemes.length, withLink, num })} {t("explainerTap")}
-          </Explainer>
-
-          {/* 2. Four big numbers. */}
-          <StatStrip cols={4}>
-            <StatTile icon={ClipboardList} label={t("tiles.listed")} value={m.num(schemes.length)} />
-            <StatTile icon={Link2} label={t("tiles.withLink")} value={m.num(withLink)} sub={t("tiles.ofTotal", { n: m.num(schemes.length) })} />
-            {knownLevels.length > 0 ? (
-              <>
-                <StatTile icon={Flag} label={t("tiles.allIndia")} value={m.num(levelCount.central)} sub={t("tiles.allIndiaSub")} />
-                <StatTile icon={Landmark} label={t("tiles.state")} value={m.num(levelCount.state)} sub={t("tiles.stateSub", { state: stateName })} />
-              </>
-            ) : (
-              <>
-                <StatTile icon={Layers} label={t("tiles.categories")} value={m.num(kinds.length)} />
-                <StatTile
-                  icon={Wallet}
-                  label={t("tiles.biggest")}
-                  value={biggest ? m.short(biggest.scheme.amount ?? 0, 1) : "—"}
-                  sub={biggest ? t(`amount.${biggest.basis}`, { amount: m.rupees(biggest.scheme.amount ?? 0) }) : undefined}
-                  countUp={false}
+      {list.rows.length > 0 && (
+        <div style={{ marginTop: 24 }}>
+          <Rows label={mt.label("schemes")}>
+            {list.rows.map((v) => {
+              const get = whatYouGet(v);
+              return (
+                <Row
+                  key={v.s.id}
+                  title={v.s.name}
+                  sub={get.text}
+                  subLang={get.lang}
+                  aside={v.level ? t(`level.${v.level}`, { state: stateName, district: districtName }) : undefined}
+                  onOpen={() => setOpenId(v.s.id)}
                 />
-              </>
-            )}
-          </StatStrip>
-
-          {/* 3. The picture: how a scheme reaches a family. */}
-          <div style={{ marginTop: 20 }}>
-            <HowItWorks
-              title={t("how.title")}
-              steps={[
-                { emoji: "", title: t("how.apply"), body: t("how.applyBody") },
-                { emoji: "", title: t("how.check"), body: t("how.checkBody") },
-                { emoji: "", title: t("how.approved"), body: t("how.approvedBody") },
-                { emoji: "", title: t("how.benefit"), body: t("how.benefitBody") },
-              ]}
-            />
-          </div>
-
-          {/* 4. The list: every scheme as a card; tap for everything. */}
-          <Section title={t("list.title")}>
-            <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 16 }}>
-              {knownLevels.length >= 2 && (
-                <div>
-                  <div className="ftp-label" style={{ marginBottom: 6 }}>{t("list.where")}</div>
-                  <Chips
-                    label={t("list.whereAria")}
-                    value={levelFilter}
-                    onChange={setLevelFilter}
-                    items={[
-                      { value: "all", label: t("list.all"), count: schemes.length },
-                      ...knownLevels.map((k) => ({ value: k, label: levelLabel(k), count: levelCount[k] })),
-                    ]}
-                  />
-                </div>
-              )}
-              {kinds.length >= 2 && (
-                <div>
-                  <div className="ftp-label" style={{ marginBottom: 6 }}>{t("list.kind")}</div>
-                  <Chips
-                    label={t("list.kindAria")}
-                    value={kindFilter}
-                    onChange={setKindFilter}
-                    items={[
-                      { value: "all", label: t("list.all"), count: schemes.length },
-                      ...kinds.map(([k, n]) => ({ value: k, label: t(`kind.${k}`), count: n })),
-                    ]}
-                  />
-                </div>
-              )}
-            </div>
-
-            {filtered.length === 0 ? (
-              <EmptyState title={t("list.noMatch")} body={t("list.noMatchBody")} />
-            ) : (
-              <div className="ftp-grid" style={{ ["--ftp-grid-min" as string]: "290px" } as React.CSSProperties}>
-                {filtered.map((v) => (
-                  <SchemeCard key={v.s.id} v={v} levelLabel={levelLabel} onOpen={() => setOpenId(v.s.id)} />
-                ))}
-              </div>
-            )}
-          </Section>
-
-          {/* 5. Charts, each with a one-line takeaway. */}
-          {((top && kindChart.length >= 2) || reach.length >= 2) && (
-            <div className="ftp-grid" style={{ marginTop: 28, ["--ftp-grid-min" as string]: "340px" } as React.CSSProperties}>
-              {top && kindChart.length >= 2 && (
-                <ChartCard
-                  title={t("byKind.title")}
-                  units={t("byKind.units")}
-                  simple={t.rich("byKind.simple", { share: top.share, name: top.row.name, n: top.count, total: top.total, b })}
-                  source={{ label: "MyScheme", href: SOURCE_URLS["MyScheme.gov.in"] }}
-                  table={kindChart.map((r) => ({ label: r.name, value: m.num(r.count) }))}
-                >
-                  <ResponsiveContainer width="100%" height={Math.max(160, kindChart.length * 36 + 40)}>
-                    <BarChart data={kindChart} layout="vertical" margin={{ top: 5, right: 16, bottom: 8, left: 0 }}>
-                      <ChartGradients />
-                      <CartesianGrid strokeDasharray="3 3" stroke="var(--ftp-surface-2)" horizontal={false} />
-                      <XAxis type="number" tick={CHART_AXIS} allowDecimals={false} tickFormatter={(x) => m.num(Number(x))} />
-                      <YAxis type="category" dataKey="label" tick={CHART_AXIS} width={130} interval={0} />
-                      <Tooltip
-                        formatter={(x) => [m.num(Number(x)), t("byKind.legend")]}
-                        labelFormatter={(_, payload) => payload?.[0]?.payload?.name ?? ""}
-                        contentStyle={chartTooltipStyle}
-                        cursor={{ fill: "var(--hue-tint)" }}
-                      />
-                      <Bar dataKey="count" fill="url(#ftpHueFillH)" radius={[0, 6, 6, 0]} name={t("byKind.legend")} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </ChartCard>
-              )}
-              {reach.length >= 2 && (
-                <ChartCard
-                  title={t("reach.title")}
-                  units={t("reach.units")}
-                  simple={t.rich("reach.simple", { name: reach[0].name, n: m.num(reach[0].beneficiaryCount ?? 0), b })}
-                  source={{ label: "MyScheme", href: SOURCE_URLS["MyScheme.gov.in"] }}
-                  table={reach.slice(0, 5).map((s) => ({ label: s.name, value: m.num(s.beneficiaryCount ?? 0) }))}
-                >
-                  <TopBarList
-                    rows={reach.map((s) => ({
-                      key: s.id,
-                      label: s.name,
-                      sub: t(`kind.${schemeKind(s.category, s.name)}`),
-                      icon: KIND_ICON[schemeKind(s.category, s.name)],
-                      value: s.beneficiaryCount ?? 0,
-                      display: m.num(s.beneficiaryCount ?? 0),
-                    }))}
-                  />
-                </ChartCard>
-              )}
-            </div>
-          )}
-        </>
+              );
+            })}
+          </Rows>
+          {list.button}
+          <p className="ftp-body" style={{ marginTop: 12, color: "var(--ftp-text-2)" }}>
+            {t.rich("finder", {
+              a: (c) => (
+                <a href={FINDER} target="_blank" rel="noopener noreferrer">
+                  {c}
+                </a>
+              ),
+            })}
+          </p>
+        </div>
       )}
 
-      <div style={{ marginTop: 24 }}>
-        <AIInsightCard module="schemes" district={district} />
-      </div>
+      <PageEnd module="schemes" locale={locale} state={state} district={district} onCsv={views.length > 0 ? onCsv : undefined} />
 
-      <MoneyToolbar
-        shareTitle={title}
-        onCsv={onCsv}
-        csvDisabled={schemes.length === 0}
-        compareHref={`/${locale}/compare?module=schemes&a=${district}`}
-      />
-
-      <ModuleNews district={district} state={state} locale={locale} module="schemes" />
-
-      <DetailSheet
-        open={!!open}
-        onClose={closeSheet}
-        title={open?.s.name ?? ""}
-        subtitle={open ? [t(`kind.${open.kind}`), open.level ? t(`runBy.${open.level}`) : null].filter(Boolean).join(" · ") : undefined}
-        hueClassName={hueClass("schemes")}
-        footer={
-          open && (open.apply || sourceParts(open.s.source).url) ? (
-            <>
-              {open.apply && (
-                <SheetLink href={open.apply} primary icon={<ExternalLink size={16} aria-hidden />}>
-                  {t("sheet.apply")}
-                </SheetLink>
-              )}
-              {sourceParts(open.s.source).url && sourceParts(open.s.source).url !== open.apply && (
-                <SheetLink href={sourceParts(open.s.source).url!}>{t("sheet.openSource")}</SheetLink>
-              )}
-            </>
-          ) : undefined
-        }
-      >
-        {open && (
-          <SchemeSheet
-            v={open}
-            coverage={coverage[schemeKey(open.s.name)]?.districts ?? []}
-            locale={locale}
-            districtName={districtName}
-            stateName={stateName}
-          />
-        )}
-      </DetailSheet>
+      {open && <SchemeSheet v={open} get={whatYouGet(open)} onClose={closeSheet} districtName={districtName} stateName={stateName} />}
     </ModulePage>
-  );
-}
-
-/**
- * An amount with its unit ("₹1,500 a month", "Loan of up to ₹20,00,000"),
- * or null when the amount's unit is not known — then no amount is shown
- * (src/lib/schemes/amount-basis.ts).
- */
-function useAmountText() {
-  const t = useTranslations("page_schemes");
-  const m = useMoney();
-  return (s: { name: string; amount?: number | null }): { basis: AmountBasis; text: string } | null => {
-    const basis = amountBasis(s.name);
-    if (!basis || !s.amount || s.amount <= 0) return null;
-    return { basis, text: t(`amount.${basis}`, { amount: m.rupees(s.amount) }) };
-  };
-}
-
-/** "₹6,000 a year for farmers" — the translated one-liner; the published words when there is no amount with a known unit. */
-function useWhatYouGet() {
-  const t = useTranslations("page_schemes");
-  const m = useMoney();
-  const amountText = useAmountText();
-  return (v: SchemeView): { text: string; lang?: string } => {
-    const a = amountText(v.s);
-    if (a) {
-      // Loans and pensions read on their own; health cover uses the health
-      // line with "a year"; the rest keep their kind's line with the unit.
-      if (a.basis === "loanUpTo" || a.basis === "pensionMonth") return { text: a.text };
-      if (a.basis === "coverYear") {
-        return v.kind === "health" ? { text: t("get.health", { amount: t("amount.perYear", { amount: m.rupees(v.s.amount ?? 0) }) }) } : { text: a.text };
-      }
-      return { text: t(`get.${v.kind}`, { amount: a.text }) };
-    }
-    if (v.what) return { text: v.what, lang: "en" };
-    return { text: t(`getText.${v.kind}`) };
-  };
-}
-
-function SchemeCard({ v, levelLabel, onOpen }: { v: SchemeView; levelLabel: (k: LevelKey) => string; onOpen: () => void }) {
-  const t = useTranslations("page_schemes");
-  const get = useWhatYouGet()(v);
-  const shownAud = v.aud.slice(0, 3);
-  return (
-    <TapCard onOpen={onOpen} ariaLabel={t("list.cardAria", { name: v.s.name })} more={t("list.more")}>
-      <CardHead icon={KIND_ICON[v.kind]} title={v.s.name} titleLocal={v.s.nameLocal} />
-      <span
-        lang={get.lang}
-        style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 15, lineHeight: "22px", fontWeight: 650, color: "var(--hue-deep)" }}
-      >
-        {/* One short line: long published text is cut to two lines here and shown in full in the sheet. */}
-        <span style={{ minWidth: 0, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{get.text}</span>
-      </span>
-      <TagRow>
-        {v.level && <HueTag>{levelLabel(v.level)}</HueTag>}
-        {shownAud.map((a) => (
-          <HueTag key={a} outline>
-            {t(`aud.${a}`)}
-          </HueTag>
-        ))}
-        {v.aud.length > shownAud.length && <HueTag outline>{t("list.moreWho", { n: v.aud.length - shownAud.length })}</HueTag>}
-        {/* No known group in the text: show who it is for as published (short). */}
-        {v.aud.length === 0 && v.who && (
-          <HueTag outline>
-            <span lang="en">{v.who.length > 48 ? `${v.who.slice(0, 47)}…` : v.who}</span>
-          </HueTag>
-        )}
-        {v.apply && <HueTag>{t("list.applyOnline")}</HueTag>}
-      </TagRow>
-    </TapCard>
   );
 }
 
 function SchemeSheet({
   v,
-  coverage,
-  locale,
+  get,
+  onClose,
   districtName,
   stateName,
 }: {
   v: SchemeView;
-  coverage: Coverage[string]["districts"];
-  locale: string;
+  get: { text: string; lang?: string };
+  onClose: () => void;
   districtName: string;
   stateName: string;
 }) {
   const t = useTranslations("page_schemes");
   const f = useFormat();
-  const m = useMoney();
-  const place = usePlaceText();
-  const get = useWhatYouGet()(v);
-  const s = v.s;
-  const benefit = useAmountText()(s);
-  const src = sourceParts(s.source);
-  const site = hostOf(v.apply);
-  // The category word as published, translated when the language has it.
-  const category = f.locale !== "en" && t.has(`cat.${catKey(s.category)}`) ? t(`cat.${catKey(s.category)}`) : s.category;
-  const where = v.level
-    ? t(`where.${v.level}`, { state: stateName, district: districtName })
-    : t("where.unknown");
-
+  const { s, kind, level, who, what, apply } = v;
+  const sourceUrl = firstUrl(s.source);
+  const sourceName = s.source?.split("|").map((x) => x.trim()).find((x) => x && !/^https?:/i.test(x)) ?? (sourceUrl ? hostOf(sourceUrl) : null);
+  const groups = audiences(who ?? s.eligibility).map((a) => t(`aud.${a}`));
+  const category = t.has(`cat.${catKey(s.category)}`) ? t(`cat.${catKey(s.category)}`) : s.category;
   return (
-    <>
-      <SheetHighlight label={t("sheet.whatYouGet")} lang={get.lang}>
-        {get.text}
-      </SheetHighlight>
-      {v.what && get.lang !== "en" && (
-        <p lang="en" className="ftp-body" style={{ color: "var(--ftp-text-2)", marginTop: -6 }}>
-          {t("sheet.officialWords", { text: v.what })}
-        </p>
-      )}
-
-      <SheetSection title={t("sheet.who")}>
-        {v.aud.length > 0 && (
-          <div style={{ marginBottom: 8 }}>
-            <TagRow>
-              {v.aud.map((a) => (
-                <HueTag key={a}>
-                  {t(`aud.${a}`)}
-                </HueTag>
-              ))}
-            </TagRow>
-          </div>
-        )}
-        {s.eligibility ? (
-          <p className="ftp-body" style={{ fontSize: 14, lineHeight: "21px" }}>
-            <span style={{ color: "var(--ftp-text-2)" }}>{t("sheet.whoNote")} </span>
-            <span lang="en">{v.who ?? s.eligibility}</span>
-          </p>
-        ) : (
-          <p className="ftp-body" style={{ color: "var(--ftp-text-2)" }}>{t("sheet.whoMissing")}</p>
-        )}
-      </SheetSection>
-
-      <SheetSection title={t("sheet.where")}>
-        <p className="ftp-body" style={{ fontSize: 14, lineHeight: "21px" }}>{where}</p>
-        {coverage.length > 0 && (
+    <DetailSheet
+      open
+      onClose={onClose}
+      title={s.name}
+      footer={
+        apply || sourceUrl ? (
           <>
-            <p className="ftp-body" style={{ color: "var(--ftp-text-2)", marginTop: 6 }}>{t("where.alsoListed", { n: coverage.length })}</p>
-            <ul style={{ listStyle: "none", margin: "6px 0 0", padding: 0, display: "flex", flexWrap: "wrap", gap: 6 }}>
-              {coverage.slice(0, 12).map((d) => (
-                <li key={d.slug}>
-                  <Link
-                    href={`/${locale}/${d.stateSlug}/${d.slug}/schemes`}
-                    className="ftp-chip"
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      padding: "0 10px",
-                      borderRadius: 999,
-                      border: "1px solid color-mix(in srgb, var(--hue) 30%, var(--ftp-border))",
-                      color: "var(--hue-deep)",
-                      fontSize: 13,
-                      fontWeight: 600,
-                      textDecoration: "none",
-                    }}
-                  >
-                    {t("where.place", { district: d.name, state: place.state(d.stateSlug, d.stateName) })}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {apply && <ActionLink href={apply} primary newTab>{t("sheet.apply")}</ActionLink>}
+            {sourceUrl && sourceUrl !== apply && <ActionLink href={sourceUrl} newTab>{t("sheet.openSource")}</ActionLink>}
           </>
-        )}
-      </SheetSection>
-
-      <SheetSection title={t("sheet.how")}>
-        <HowItWorks steps={stepsFor(v.kind, s.name).map((st) => ({ emoji: "", title: t(`step.${st.key}`) }))} />
-        <p className="ftp-body" style={{ color: "var(--ftp-text-2)", marginTop: 8 }}>{t("sheet.howNote")}</p>
-      </SheetSection>
-
-      <SheetSection title={t("sheet.docs")}>
-        <ul style={{ margin: 0, paddingInlineStart: 20, fontSize: 14, lineHeight: "22px" }}>
-          {docsFor(v.kind).map((d) => (
-            <li key={d}>{t(`doc.${d}`)}</li>
-          ))}
-        </ul>
-        <p className="ftp-body" style={{ color: "var(--ftp-text-2)", marginTop: 6 }}>{t("sheet.docsNote")}</p>
-      </SheetSection>
-
-      <SheetSection title={t("sheet.facts")}>
-        <DetailList
-          rows={[
-            { label: t("sheet.benefit"), value: benefit?.text ?? null },
-            { label: t("sheet.people"), value: s.beneficiaryCount ? m.num(s.beneficiaryCount) : null },
-            { label: t("sheet.category"), value: category },
-            { label: t("sheet.runBy"), value: v.level ? t(`runBy.${v.level}`) : s.level || null },
-            { label: t("sheet.howApply"), value: site ? t("sheet.applyOnlineAt", { site }) : t("sheet.applyOffice") },
-            {
-              label: t("sheet.source"),
-              value: src.name ? (
-                src.url ? (
-                  <a href={src.url} target="_blank" rel="noopener noreferrer" style={{ color: "var(--hue-deep)", fontWeight: 600 }}>
-                    {src.name}
-                  </a>
-                ) : (
-                  src.name
-                )
-              ) : (
-                t("sheet.sourceNone")
-              ),
-            },
-          ]}
-        />
-      </SheetSection>
-
-      <p className="ftp-body" style={{ color: "var(--ftp-text-2)" }}>{t("sheet.check")}</p>
-    </>
+        ) : undefined
+      }
+    >
+      <SheetNote lang={get.lang}>{get.text}</SheetNote>
+      <DetailList
+        rows={[
+          { label: t("sheet.who"), value: groups.join(", ") },
+          { label: t("sheet.whoNote"), value: s.eligibility ? <span lang="en">{what && get.lang ? who : s.eligibility}</span> : null },
+          { label: t("sheet.where"), value: level ? t(`where.${level}`, { state: stateName, district: districtName }) : null },
+          { label: t("sheet.category"), value: category },
+          { label: t("sheet.people"), value: s.beneficiaryCount ? f.number(s.beneficiaryCount) : null },
+          { label: t("sheet.howApply"), value: apply ? t("sheet.applyOnlineAt", { site: hostOf(apply) }) : t("sheet.applyOffice") },
+          { label: t("sheet.source"), value: sourceName },
+        ]}
+      />
+      <SheetBlock title={t("sheet.how")}>
+        <HowItWorks steps={stepsFor(kind, s.name).map((st) => ({ title: t(`step.${st.key}`) }))} />
+      </SheetBlock>
+      <SheetBlock title={t("sheet.docs")}>
+        <TagList items={docsFor(kind).map((d) => t(`doc.${d}`))} />
+      </SheetBlock>
+      <SheetSmall>{t("sheet.check")}</SheetSmall>
+    </DetailSheet>
   );
 }
 

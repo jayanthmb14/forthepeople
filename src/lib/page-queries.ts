@@ -12,6 +12,7 @@
 // then reads it after the page has opened.
 import { apiUrl, type PageQuery } from "./api-client";
 import { realProjects, type ProjectLike } from "./civic/project-facts";
+import type { DistrictRequest } from "./overview";
 import { isExamDateTrusted, type ExamLike } from "./next-exam";
 
 /** Modules whose answer depends on the language (stored translations). */
@@ -25,6 +26,25 @@ export const freshnessUrl = (district: string) => apiUrl("/api/data/freshness", 
 export const datasetDatesUrl = (district: string) => apiUrl("/api/data/dataset-dates", { district });
 export const insightUrl = (module: string, district: string, locale: string) => apiUrl("/api/data/insight", { module, district, locale });
 export const electionEventsUrl = (state: string) => apiUrl("/api/data/election-events", { state });
+/** People whose gift is named on every page of the country (home, prices). */
+export const topSupportersUrl = apiUrl("/api/data/contributors", { type: "top-tier", limit: 12 });
+/** Every supporter who may be shown (/support, /contributors). */
+export const allSupportersUrl = apiUrl("/api/data/contributors", { limit: 500 });
+export const supportersByDistrictUrl = apiUrl("/api/data/contributors", { type: "district-rankings" });
+export const featuresUrl = "/api/features";
+/** Districts that people asked for, with their votes. */
+export const districtRequestsUrl = apiUrl("/api/district-request", { all: 1 });
+/** The same, for the districts of one state (its English name). */
+export function stateRequests(stateName: string): PageQuery<DistrictRequest[]> {
+  const state = stateName.toLowerCase();
+  return {
+    url: districtRequestsUrl,
+    part: `state:${state}`,
+    pick: (body: { all?: DistrictRequest[] | null }) =>
+      rowsWith(body.all?.filter((r) => r.stateName.toLowerCase() === state), ["stateName", "districtName", "requestCount"]),
+  };
+}
+export const stateSupportersUrl = (state: string) => apiUrl("/api/data/contributors", { type: "state-page", state, limit: 60 });
 export const citizenTipsUrl = (state: string, district: string) => apiUrl("/api/ai/citizen-tips", { district, state });
 export const supportersUrl = (state: string, district: string, limit = 500) => apiUrl("/api/data/contributors", { district, state, limit });
 export const tendersUrl = (district: string, part = "", params: Record<string, string | number> = {}) =>
@@ -226,7 +246,7 @@ const TOPICS: Record<string, TopicData> = {
   power: { modules: ["power"], insight: "power" },
   responsibility: { modules: ["responsibility", "responsibility-news"] },
   rti: { modules: ["rti"], insight: "rti" },
-  schemes: { modules: ["schemes", "scheme-coverage"], insight: "schemes", news: "schemes" },
+  schemes: { modules: ["schemes"], insight: "schemes", news: "schemes" },
   schools: { modules: ["schools"], insight: "schools" },
   services: { modules: ["services"], news: "services" },
   taluk: { modules: ["taluks", "police"] },

@@ -11,16 +11,9 @@
 // about a scheme: kinds, audiences and levels are read from the stored
 // text, and steps / documents are the usual ones for that kind of help,
 // shown on the page as "usually" with a pointer to the official site.
-// Every label is a message key in "page_schemes". v5: no emoji — a small
-// line icon per kind of help (KIND_ICON), text tags for level and audience,
-// numbered steps.
+// Every label is a message key in "page_schemes".
 
-import type { LucideIcon } from "lucide-react";
-import {
-  Briefcase, Bus, ClipboardList, Droplets, Flame, GraduationCap, HandHeart, HeartPulse, House, Landmark, Sprout, Users, Wheat,
-} from "lucide-react";
-
-/** The kind of help, used for the icon, the "what you get" line, the steps and the documents. */
+/** The kind of help, used for the "what you get" line, the steps and the documents. */
 export type SchemeKind =
   | "health"
   | "housing"
@@ -60,30 +53,9 @@ export function schemeKind(category: string | null | undefined, name?: string | 
   return "other";
 }
 
-export const KIND_ICON: Record<SchemeKind, LucideIcon> = {
-  health: HeartPulse,
-  housing: House,
-  education: GraduationCap,
-  farm: Sprout,
-  women: Users,
-  jobs: Briefcase,
-  food: Wheat,
-  water: Droplets,
-  energy: Flame,
-  pension: HandHeart,
-  business: Landmark,
-  transport: Bus,
-  other: ClipboardList,
-};
-
 /** "Women & Child Development" → "womenandchilddevelopment" (message key for a category word). */
 export function catKey(category: string): string {
   return category.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]/g, "");
-}
-
-/** Scheme names compared without case, spaces or punctuation (same rule as /api/data/scheme-coverage). */
-export function schemeKey(name: string): string {
-  return name.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
 export type LevelKey = "central" | "state" | "local";
