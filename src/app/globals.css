@@ -449,8 +449,6 @@
   --ftp-container-max:   1200px;
   --ftp-reading-max:     960px;
   --ftp-gutter:          24px;
-  --ftp-rail-width:      240px;
-  --ftp-rail-collapsed:  56px;
 }
 
 /* Dark redefinition — mirrors the existing [data-theme="dark"] pattern.
@@ -611,13 +609,6 @@ body {
   .data-table-scroll table { min-width: 500px; }
 }
 
-/* SectionProgressBar (India page): no colour crossfade under reduced motion. */
-@media (prefers-reduced-motion: reduce) {
-  [data-section-progress-segment] {
-    transition: none !important;
-  }
-}
-
 /* v6 "Organised": one accent for every topic. The classes stay so pages keep working. */
 .ftp-hue-blue   { --hue: #2563EB; --hue-deep: #1E40AF; --hue-pop: #BFD3FB; --hue-tint: #EEF4FF; }
 .ftp-hue-sky    { --hue: #2563EB; --hue-deep: #1E40AF; --hue-pop: #BFD3FB; --hue-tint: #EEF4FF; }
@@ -690,8 +681,6 @@ html { scroll-padding-top: calc(var(--ftp-header-h) + 48px + 16px); }
 .ftp-stale[data-kind="unknown"], .ftp-stale[data-kind="unknown"] > svg { color: var(--ftp-text-2); }
 
 /* "How we know this" (id="verify"), rendered by the district shell. */
-.ftp-verify { margin-top: 40px; padding: 16px; background: var(--ftp-surface); border: 1px solid var(--ftp-border); border-radius: var(--ftp-radius-tile); }
-.ftp-verify-title { margin: 0 0 4px; font-size: var(--ftp-fs-20); line-height: 28px; font-weight: 700; color: var(--ftp-text); }
 
 /* Indic and other non-Latin scripts: taller line boxes so stacked vowel
    signs and conjuncts never collide or clip (docs/I18N.md §4). */
@@ -791,7 +780,5 @@ a.ftp-source:hover { color: var(--ftp-brand-deep); }
   --ftp-font-h1: var(--font-bricolage), var(--font-noto-devanagari), "Noto Sans Devanagari", sans-serif;
   font-family: var(--ftp-font-sans);
 }
-/* v6: a jump link never lands under the two sticky bars. */
-[data-section] { scroll-margin-top: 120px; }
 @view-transition { navigation: auto; }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }

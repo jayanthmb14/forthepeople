@@ -87,6 +87,7 @@ a.row:hover .rowName { text-decoration: underline; text-underline-offset: 2px; }
 .chart th, .chart td { padding: 8px 0; vertical-align: middle; font-weight: 400; text-align: start; }
 .chart th[scope="row"] { width: 34%; padding-inline-end: 12px; }
 .chart td:last-child { width: 1%; padding-inline-start: 12px; text-align: end; font-weight: 600; white-space: nowrap; }
+@media (max-width: 639px) { .chart td:last-child { white-space: normal; } }
 .bar { display: block; min-width: 2px; height: 12px; border-radius: 0 3px 3px 0; background: var(--ftp-brand); }
 
 .more { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin-top: 16px; border: 1px solid var(--ftp-border-strong); border-radius: 12px; background: var(--ftp-surface); color: var(--ftp-brand-deep); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }

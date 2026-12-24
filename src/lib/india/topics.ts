@@ -232,15 +232,17 @@ export function shortSource(source: string): string {
     .trim();
 }
 
-/** A part of a breakdown (one state, one share of a mix): shown in its chart, not in the list of updates. */
-const PART_OF_A_CHART = /^(top_state|mix_pct)_/;
+/** One state, one share of a mix, or a goal: shown in its chart, not in the list of updates. */
+const PART_OF_A_CHART = /^(top_state|mix_pct)_|_target_/;
 
-/** The figures with the newest source dates, without facts whose date is only a check date. */
+/** The figures with the newest source dates, each once, without facts whose date is only a check date. */
 export function newestFigures(rowsBySlug: Readonly<Record<string, IndicatorRow[]>>, limit: number): Figure[] {
   return Object.values(rowsBySlug)
     .flatMap((rows) => figuresOf(rows))
     .filter((r) => !isStandingFact(r.metricKey) && !PART_OF_A_CHART.test(r.metricKey))
     .sort((a, b) => b.asOf.localeCompare(a.asOf))
+    // Two topics can hold the same figure ("renewables, 243.49 GW").
+    .filter((r, i, all) => all.findIndex((x) => x.value === r.value && x.unit === r.unit && x.asOf === r.asOf && x.source.split(" ")[0] === r.source.split(" ")[0]) === i)
     .slice(0, limit);
 }
 

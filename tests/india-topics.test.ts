@@ -124,8 +124,8 @@ describe("dates and sources", () => {
 });
 
 describe("lists by month and by heading", () => {
-  it("groups by month, newest first, and leaves out checked facts and parts of a chart", () => {
-    const rows = { a: [row("a", "x", 1, "count", "2026-05-01T00:00:00.000Z"), row("a", "states_count", 28, "count", "2026-09-26T18:30:00.000Z")], b: [row("b", "y", 2, "count", "2026-08-01T00:00:00.000Z"), row("b", "z", null), row("b", "mix_pct_coal", 40), row("b", "top_state_up_nh_km", 11672, "km")] };
+  it("groups by month, newest first, and leaves out checked facts, goals, repeats and parts of a chart", () => {
+    const rows = { a: [row("a", "x", 1, "count", "2026-05-01T00:00:00.000Z"), row("a", "states_count", 28, "count", "2026-09-26T18:30:00.000Z")], b: [row("b", "y", 2, "count", "2026-08-01T00:00:00.000Z"), row("b", "z", null), row("b", "same_as_y", 2, "count", "2026-08-01T00:00:00.000Z"), row("b", "re_target_gw_2030", 500), row("b", "mix_pct_coal", 40), row("b", "top_state_up_nh_km", 11672, "km")] };
     const newest = newestFigures(rows, 10);
     expect(newest.map((r) => r.metricKey)).toEqual(["y", "x"]);
     expect(groupByMonth(newest.map((r) => ({ month: monthKey(r.asOf) }))).map((g) => g.month)).toEqual(["2026-08", "2026-05"]);

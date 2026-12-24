@@ -117,7 +117,8 @@ export default async function TopicPage({ locale, module: mod }: { locale: strin
   const answer = text(headline);
   const standing = isStandingFact(headline.metricKey);
   const oldYear = standing ? null : oldFigureYear(headline.asOf);
-  const show = (value: number, unit: string | null) => formatIndicatorText(t, locale, value, unit);
+  // A figure never breaks from its unit; "40%, 224 GW" may break after the comma.
+  const show = (value: number, unit: string | null) => formatIndicatorText(t, locale, value, unit).replaceAll(" ", "\u00a0");
   const stateName = (slug: string, fallback: string) => (tStates.has(slug) ? tStates(slug) : fallback);
 
   // States: from the topic's own rows, or from the state table.
