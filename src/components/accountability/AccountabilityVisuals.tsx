@@ -13,7 +13,6 @@
 //    RankBars    a ranked list of horizontal bars (optional limit marker)
 //    MiniRing    a small ring that fills to a %, with the value inside
 //    CountChips  a row of emoji chips, each a count and a short label
-//    ThenNowRow  two bars for the same thing in two years, with the change
 //
 //  Every piece takes its colour from the page hue (--hue, --hue-deep,
 //  --hue-pop, --hue-tint), draws in once, and holds still under
@@ -386,79 +385,5 @@ export function CountChips({ items, ariaLabel }: { items: CountChip[]; ariaLabel
         </li>
       ))}
     </ul>
-  );
-}
-
-// ─────────────────────────────────────────────────────────────────────
-//  ThenNowRow
-// ─────────────────────────────────────────────────────────────────────
-
-/**
- * ThenNowRow — one thing measured in two years: a grey bar for the earlier
- * year, a hue bar for the later one, and the change as text. `max` is
- * shared by every row in a list so bar lengths compare.
- */
-export function ThenNowRow({
-  label,
-  thenValue,
-  nowValue,
-  thenText,
-  nowText,
-  changeText,
-  direction,
-  max,
-  index = 0,
-}: {
-  label: string;
-  thenValue: number;
-  nowValue: number;
-  /** "2022: 4,200" — already formatted. */
-  thenText: string;
-  nowText: string;
-  /** "Up 7%" — already formatted. */
-  changeText: string;
-  direction: "up" | "down" | "same";
-  max: number;
-  index?: number;
-}) {
-  const w = (v: number) => `${Math.max(2, (v / Math.max(1, max)) * 100)}%`;
-  const arrow = direction === "up" ? "▲" : direction === "down" ? "▼" : "●";
-  return (
-    <li style={{ padding: "12px 0", borderTop: index === 0 ? "none" : "1px solid var(--ftp-border)" }}>
-      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginBottom: 6 }}>
-        <span style={{ fontSize: 14, lineHeight: "20px", fontWeight: 600, color: "var(--ftp-text)", minWidth: 0 }}>{label}</span>
-        <span
-          className="ftp-num"
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 4,
-            padding: "1px 8px",
-            borderRadius: 999,
-            fontSize: 12,
-            lineHeight: "18px",
-            background: "var(--hue-tint)",
-            color: "var(--hue-deep)",
-            whiteSpace: "nowrap",
-          }}
-        >
-          <span aria-hidden style={{ fontSize: 9 }}>{arrow}</span>
-          {changeText}
-        </span>
-      </div>
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", alignItems: "center", columnGap: 10, rowGap: 4 }}>
-        <div aria-hidden style={{ height: 8, borderRadius: 999, background: "var(--ftp-surface-2)" }}>
-          <div className="ftp-grow-x" style={{ height: "100%", width: w(thenValue), borderRadius: 999, background: "#D8D5CB", ["--i" as string]: index }} />
-        </div>
-        <span className="ftp-num" style={{ fontSize: 12, lineHeight: "16px", color: "var(--ftp-text-2)", whiteSpace: "nowrap" }}>{thenText}</span>
-        <div aria-hidden style={{ height: 8, borderRadius: 999, background: "var(--ftp-surface-2)" }}>
-          <div
-            className="ftp-grow-x"
-            style={{ height: "100%", width: w(nowValue), borderRadius: 999, background: "linear-gradient(90deg, var(--hue-pop), var(--hue))", ["--i" as string]: index }}
-          />
-        </div>
-        <span className="ftp-num" style={{ fontSize: 12, lineHeight: "16px", color: "var(--hue-deep)", whiteSpace: "nowrap" }}>{nowText}</span>
-      </div>
-    </li>
   );
 }
