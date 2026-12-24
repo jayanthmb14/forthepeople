@@ -65,12 +65,13 @@ import SectionReveal from "@/components/home/SectionReveal";
 import { getDistrict } from "@/lib/constants/districts";
 import { placeName } from "@/i18n/place-name";
 import styles from "@/components/home/home.module.css";
+import ScopedMessages from "@/i18n/ScopedMessages";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://forthepeople.in";
 
 // Rebuilt at most every 15 minutes: the prices (15 min in Next's data cache,
 // home-markets.ts) and the "updated" time; district rows change rarely.
-export const revalidate = 900;
+export const revalidate = 3600;
 
 export async function generateMetadata({
   params,
@@ -100,7 +101,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function HomePage({
+async function HomePageContent({
   params,
 }: {
   params: Promise<{ locale: string }>;
@@ -176,5 +177,14 @@ export default async function HomePage({
       <SupportBand locale={locale} />
       <SectionReveal />
     </main>
+  );
+}
+
+export default async function HomePage(props: Parameters<typeof HomePageContent>[0]) {
+  const { locale } = await props.params;
+  return (
+    <ScopedMessages scope="home" locale={locale}>
+      <HomePageContent {...props} />
+    </ScopedMessages>
   );
 }

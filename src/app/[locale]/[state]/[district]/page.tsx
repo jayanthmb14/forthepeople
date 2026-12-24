@@ -8,14 +8,15 @@
 // ForThePeople.in — District Overview Dashboard
 // Shows full dashboard for active districts, preview for locked
 // ═══════════════════════════════════════════════════════════
-export const revalidate = 300; // ISR: revalidate every 5 minutes
+export const revalidate = 3600; // ISR: hourly — data changes at most every 30-60 min, shorter windows multiplied ISR writes
 
 import { notFound } from "next/navigation";
 import { getDistrict, getState, shownSubUnits } from "@/lib/constants/districts";
 import OverviewClient from "./OverviewClient";
 import LockedDistrictPreview from "@/components/district/LockedDistrictPreview";
+import ScopedMessages from "@/i18n/ScopedMessages";
 
-export default async function DistrictPage({
+async function DistrictPageContent({
   params,
 }: {
   params: Promise<{ locale: string; state: string; district: string }>;
@@ -75,5 +76,14 @@ export default async function DistrictPage({
       }}
       stateName={stateData.name}
     />
+  );
+}
+
+export default async function DistrictPage(props: Parameters<typeof DistrictPageContent>[0]) {
+  const { locale } = await props.params;
+  return (
+    <ScopedMessages scope="state/district/overview" locale={locale}>
+      <DistrictPageContent {...props} />
+    </ScopedMessages>
   );
 }
