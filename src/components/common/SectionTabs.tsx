@@ -41,7 +41,9 @@ export default function SectionTabs({ label, items, mode, current, end }: Props)
   const [seen, setSeen] = useState<string | undefined>(undefined);
   const active = mode === "pages" ? current : (seen ?? items[0]?.key);
 
-  // Sections: the current one is the last whose top has passed the bar.
+  // Sections: the current one is the last whose top has passed the bar. The
+  // sections near the end of a page can never reach the bar, so at the very
+  // end it is the one just jumped to, or else the last one.
   useEffect(() => {
     if (mode !== "sections") return;
     let frame = 0;
@@ -53,6 +55,12 @@ export default function SectionTabs({ label, items, mode, current, end }: Props)
         const el = document.getElementById(item.href.slice(1));
         if (el && el.getBoundingClientRect().top <= line) found = item.key;
       }
+      const page = document.documentElement;
+      if (window.scrollY > 0 && window.scrollY + window.innerHeight >= page.scrollHeight - 2) {
+        const asked = items.find((item) => item.href === window.location.hash);
+        const top = asked && document.getElementById(asked.href.slice(1))?.getBoundingClientRect().top;
+        found = asked && top !== undefined && top > line && top < window.innerHeight ? asked.key : items[items.length - 1]?.key;
+      }
       setSeen(found);
     };
     const onScroll = () => {
@@ -61,10 +69,12 @@ export default function SectionTabs({ label, items, mode, current, end }: Props)
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    window.addEventListener("hashchange", onScroll);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      window.removeEventListener("hashchange", onScroll);
     };
   }, [items, mode]);
 

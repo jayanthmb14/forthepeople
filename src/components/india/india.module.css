@@ -63,7 +63,7 @@ a.row:hover .rowName { text-decoration: underline; text-underline-offset: 2px; }
 .main a:focus-visible, .main summary:focus-visible, .more:focus-visible { outline: 2px solid var(--ftp-brand); outline-offset: -2px; border-radius: 8px; }
 
 /* ── Names with values, two to a line ── */
-.pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px 16px; margin: 0; }
+.pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px 16px; margin: 0; }
 .pairs dt { font-size: 13px; line-height: 18px; color: var(--ftp-text-2); }
 .pairs dd { margin: 0; font-size: 16px; line-height: 22px; }
 
