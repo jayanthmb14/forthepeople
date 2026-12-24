@@ -49,9 +49,9 @@
     "s1contact": "Contact: <mail>support@forthepeople.in</mail>",
     "t2": {
       "r1": {
-        "data": "Vote fingerprint",
-        "what": "SHA-256 hash of IP + browser user-agent (not reversible)",
-        "purpose": "Prevent duplicate votes on the features page",
+        "data": "Visitor code",
+        "what": "A keyed code made from your network address and browser. The address itself is not stored.",
+        "purpose": "Only to stop double votes and floods of messages",
         "basis": "Legitimate interest (platform integrity)"
       },
       "r2": {

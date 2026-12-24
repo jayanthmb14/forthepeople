@@ -8,7 +8,8 @@
   // The proxied DNS record stays as it is; this route answers before it is used.
   // To undo: remove the route in the Cloudflare dashboard (Workers → Routes).
   "routes": [{ "pattern": "forthepeople.in/*", "zone_name": "forthepeople.in" }],
-  "workers_dev": true,
+  // Off, so the site answers only at forthepeople.in, behind the zone's own rules.
+  "workers_dev": false,
   "preview_urls": false,
   "assets": {
     "directory": "../../static-site",
@@ -25,6 +26,9 @@
     "@/lib/background": "./lib/background.ts",
     "@/lib/feedback-classifier": "./lib/feedback-classifier.ts"
   },
+  // Where the hourly limits are counted (src/lib/redis.ts). Without it there are
+  // none, so lib/api.ts refuses every form and payment call when it is missing.
+  "vars": { "STATE_STORE": "postgres" },
   // 10 form or payment calls a minute per visitor and address (free, no Redis).
   "ratelimits": [{ "name": "WRITE_LIMIT", "namespace_id": "1547", "simple": { "limit": 10, "period": 60 } }],
   "observability": { "enabled": true }

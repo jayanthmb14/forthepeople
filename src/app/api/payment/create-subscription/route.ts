@@ -5,17 +5,35 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/db";
+import { errorSummary, responseSummary } from "@/lib/error-summary";
 import { TIER_CONFIG } from "@/lib/constants/razorpay-plans";
 import { subscriptionNotes } from "@/lib/supporter-payment";
 import { validateContributorName } from "@/lib/validators/contributor-name";
 import { validateSupporterMessage } from "@/lib/validators/supporter-message";
+import { checkEmail } from "@/lib/validators/email";
 import { getClientIp, hashIp, rateLimit } from "@/lib/rate-limit";
 
 // Each call creates a Razorpay plan + subscription: 10 per hour per hashed IP.
-// Same limiter key as create-order (see the note there). Fails open on a
-// Redis outage.
+// Same limiter key as create-order (see the note there). Fails open when
+// the counter cannot be read.
 const ORDER_LIMIT = 10;
 const ORDER_WINDOW_SECONDS = 60 * 60;
+
+/** The district and its state, or the state alone, as the database has them; null when an id is unknown. */
+async function knownPlace(districtId: unknown, stateId: unknown): Promise<{ districtId: string | null; stateId: string | null } | null> {
+  if (districtId) {
+    if (typeof districtId !== "string") return null;
+    const district = await prisma.district.findUnique({ where: { id: districtId }, select: { stateId: true } });
+    return district && { districtId, stateId: district.stateId };
+  }
+  if (stateId) {
+    if (typeof stateId !== "string") return null;
+    const state = await prisma.state.findUnique({ where: { id: stateId }, select: { id: true } });
+    return state && { districtId: null, stateId };
+  }
+  return { districtId: null, stateId: null };
+}
 
 export async function POST(req: NextRequest) {
   const rl = await rateLimit(`payment-order:${hashIp(getClientIp(req))}`, ORDER_LIMIT, ORDER_WINDOW_SECONDS);
@@ -32,17 +50,17 @@ export async function POST(req: NextRequest) {
       tier: string;
       amount: number;
       name: string;
-      email?: string;
-      phone?: string;
-      districtId?: string;
-      stateId?: string;
-      socialLink?: string;
+      email?: unknown;
+      phone?: unknown;
+      districtId?: unknown;
+      stateId?: unknown;
+      socialLink?: unknown;
       message?: string;
     };
 
     // Validate phone (required for subscriptions — UPI AutoPay / e-mandate
     // needs a verified contact). 10-digit Indian number, strip +91 prefix.
-    const phoneDigits = (phone ?? "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+    const phoneDigits = (typeof phone === "string" ? phone : "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
     if (phoneDigits.length !== 10) {
       return NextResponse.json(
         { error: "Valid 10-digit phone number is required for subscriptions" },
@@ -62,7 +80,12 @@ export async function POST(req: NextRequest) {
     }
     const cleanedMessage = messageResult.cleaned;
 
-    const tierConfig = TIER_CONFIG[tier];
+    const payer = checkEmail(email);
+    if (!payer.ok) {
+      return NextResponse.json({ error: payer.reason }, { status: 400 });
+    }
+
+    const tierConfig = Object.hasOwn(TIER_CONFIG, tier) ? TIER_CONFIG[tier] : null;
     if (!tierConfig || !tierConfig.isRecurring) {
       return NextResponse.json({ error: "Invalid subscription tier" }, { status: 400 });
     }
@@ -81,6 +104,13 @@ export async function POST(req: NextRequest) {
     }
     if (tierConfig.requiresState && !stateId) {
       return NextResponse.json({ error: "State selection is required for this tier" }, { status: 400 });
+    }
+
+    // The place must exist, for every tier: an unknown id is only found out when
+    // the row is written, after the money is taken. The state is the district's.
+    const known = await knownPlace(districtId, stateId);
+    if (!known) {
+      return NextResponse.json({ error: "Unknown district or state" }, { status: 400 });
     }
 
     const keyId = process.env.RAZORPAY_KEY_ID;
@@ -110,8 +140,7 @@ export async function POST(req: NextRequest) {
     });
 
     if (!planRes.ok) {
-      const errText = await planRes.text();
-      console.error("[create-subscription] Plan creation failed:", errText);
+      console.error("[create-subscription] Plan creation failed:", await responseSummary(planRes));
       return NextResponse.json({ error: "Failed to create plan" }, { status: 500 });
     }
 
@@ -129,27 +158,26 @@ export async function POST(req: NextRequest) {
         total_count: 120, // up to 10 years
         customer_notify: 1, // Razorpay sends payment confirmation SMS + email
         notify_info: {
-          notify_email: email?.trim() || undefined,
+          notify_email: payer.email ?? undefined,
           notify_phone: `+91${phoneDigits}`,
         },
         // verify-subscription reads tier, amount and place back from these.
         notes: subscriptionNotes({
           name: cleanedName,
-          email,
+          email: payer.email,
           phone: phoneDigits,
           tier,
           amount,
-          districtId,
-          stateId,
-          socialLink,
+          districtId: known.districtId,
+          stateId: known.stateId,
+          socialLink: typeof socialLink === "string" ? socialLink : null,
           message: cleanedMessage,
         }),
       }),
     });
 
     if (!subRes.ok) {
-      const err = await subRes.text();
-      console.error("[create-subscription] Razorpay subscription error:", err);
+      console.error("[create-subscription] Razorpay subscription error:", await responseSummary(subRes));
       return NextResponse.json({ error: "Failed to create subscription" }, { status: 500 });
     }
 
@@ -162,7 +190,7 @@ export async function POST(req: NextRequest) {
       shortUrl: data.short_url,
     });
   } catch (err) {
-    console.error("[create-subscription]", err);
+    console.error("[create-subscription]", errorSummary(err));
     return NextResponse.json({ error: "Failed to create subscription" }, { status: 500 });
   }
 }

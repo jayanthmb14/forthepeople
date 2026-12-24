@@ -18,8 +18,8 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { createHash } from "crypto";
 import { prisma } from "@/lib/db";
+import { errorSummary } from "@/lib/error-summary";
 import { getClientIp, hashIp, rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
@@ -33,19 +33,11 @@ const DESC_MAX = 200;
 const URL_PATTERN = /https?:\/\/|www\.|\.com|\.in|\.org|\.net|\.io/i;
 const PROFANITY = /\b(fuck|shit|asshole|bitch|cunt|nigger|retard|faggot)\b/i;
 
-// Stored as submittedBy. Rate limits use hashIp(getClientIp()) instead:
-// this hash includes the User-Agent, so changing it would dodge a limit.
-function buildIpHash(req: NextRequest): string {
-  // Daily salt rotation: ipHash for a given IP changes every UTC day,
-  // so a user's vote trail across days isn't linkable.
-  const salt = new Date().toISOString().slice(0, 10);
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    req.headers.get("x-real-ip") ??
-    "unknown";
-  const ua = req.headers.get("user-agent") ?? "unknown";
-  return createHash("sha256").update(`${ip}:${ua}:${salt}`).digest("hex").slice(0, 32);
-}
+// Stored as submittedBy. The rate limit uses the address alone: this code
+// includes the User-Agent, so changing that would dodge a limit.
+// Changes every UTC day, so one visitor's days cannot be linked.
+const dailyCode = (req: NextRequest) =>
+  hashIp(getClientIp(req), req.headers.get("user-agent") ?? "unknown", new Date().toISOString().slice(0, 10));
 
 function isSchemaMissingError(err: unknown): boolean {
   if (!err || typeof err !== "object") return false;
@@ -101,16 +93,14 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  let body: { title?: string; description?: string; category?: string };
-  try {
-    body = await req.json();
-  } catch {
+  const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!body || typeof body !== "object") {
     return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
   }
-
-  const title = (body.title ?? "").trim();
-  const description = body.description?.trim() ?? null;
-  const category = body.category?.trim() ?? null;
+  const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+  const title = text(body.title);
+  const description = text(body.description) || null;
+  const category = text(body.category).slice(0, 60) || null;
 
   if (title.length < TITLE_MIN || title.length > TITLE_MAX) {
     return NextResponse.json(
@@ -137,7 +127,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const ipHash = buildIpHash(req);
+  const ipHash = dailyCode(req);
 
   // Rate limit: 3 suggestions per IP per hour.
   const rl = await rateLimit(`india:sug:${hashIp(getClientIp(req))}`, 3, 60 * 60);
@@ -161,7 +151,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, suggestion: created });
   } catch (err) {
     if (isSchemaMissingError(err)) return dbUnavailable();
-    console.error("[india/suggestions POST]", err);
+    console.error("[india/suggestions POST]", errorSummary(err));
     return NextResponse.json(
       { error: "Failed to create suggestion." },
       { status: 500 },

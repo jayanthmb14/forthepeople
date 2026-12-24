@@ -4,7 +4,7 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 import { redis } from "./redis";
-import { createHash } from "crypto";
+import { createHmac, randomBytes } from "crypto";
 
 /**
  * Extract the client IP from a request (x-forwarded-for first, then x-real-ip).
@@ -36,12 +36,37 @@ export function getClientIpFromHeaders(h: { get(name: string): string | null }):
 }
 
 /**
- * Hash an IP with VOTE_IP_SALT before using it as a rate-limit key, so raw IPs
- * are never persisted anywhere. Same approach as /api/district-request.
+ * The part of an address that stands for one visitor. A home or phone gets a
+ * whole IPv6 /64 and can use a new address for every request, so an IPv6
+ * address is cut to its /64; IPv4 (also in its ::ffff: form) stays whole.
  */
-export function hashIp(ip: string): string {
-  const salt = process.env.VOTE_IP_SALT || "forthepeople-default-salt";
-  return createHash("sha256").update(ip + salt).digest("hex").slice(0, 32);
+export function visitorAddress(ip: string): string {
+  const address = ip.trim().toLowerCase().split("%")[0];
+  const v4 = address.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
+  if (v4) return v4[1];
+  if (!address.includes(":")) return address;
+  const [left, right] = address.split("::");
+  const head = left ? left.split(":") : [];
+  const tail = right ? right.split(":") : [];
+  const groups = right === undefined ? head : [...head, ...Array(Math.max(0, 8 - head.length - tail.length)).fill("0"), ...tail];
+  return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":")}::/64`;
+}
+
+/**
+ * Without VOTE_IP_SALT the key is made up per process: counters and votes then
+ * do not match after a restart, but no address can be worked out from a value
+ * published in the source. The live Worker refuses to run without the real one.
+ */
+let ownSalt: string | undefined;
+const salt = () => process.env.VOTE_IP_SALT || (ownSalt ??= randomBytes(32).toString("hex"));
+
+/**
+ * A keyed code (HMAC-SHA256) for a visitor, so a raw address is never stored
+ * and cannot be recovered without the key. `extra` narrows it further: the
+ * browser for one vote per device, the day for a code that changes daily.
+ */
+export function hashIp(ip: string, ...extra: string[]): string {
+  return createHmac("sha256", salt()).update([visitorAddress(ip), ...extra].join("\n")).digest("hex").slice(0, 32);
 }
 
 /** Clear a rate-limit counter (e.g. on a successful admin login). Best-effort. */
@@ -56,7 +81,7 @@ export async function resetRateLimit(identifier: string): Promise<void> {
 
 export interface RateLimitOptions {
   /**
-   * When true, a Redis outage DENIES the request instead of allowing it.
+   * When true, an outage of the counter store DENIES the request.
    *
    * Use this for anything that guards a credential check (admin login, TOTP,
    * header auth, 2FA recovery). For public features like feedback or votes the

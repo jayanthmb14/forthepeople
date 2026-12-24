@@ -75,7 +75,11 @@ export function detectAndCleanSocialLink(rawInput: string): SocialDetectResult |
 
   // GENERIC WEBSITE
   try {
-    const hostname = new URL(url).hostname.replace("www.", "");
+    // Shown as a link on the supporter wall: a plain https address only.
+    url = url.replace(/^http:/i, "https:");
+    const site = new URL(url);
+    if (site.protocol !== "https:" || site.username || site.password) return null;
+    const hostname = site.hostname.replace("www.", "");
     return { cleanUrl: url, platform: "website", icon: "external-link", username: hostname };
   } catch {
     return null;

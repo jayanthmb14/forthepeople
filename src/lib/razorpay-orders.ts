@@ -29,7 +29,7 @@ export async function createRazorpayOrder(order: {
     body: JSON.stringify(order),
     signal: AbortSignal.timeout(15_000),
   });
-  const body = (await res.json().catch(() => null)) as (RazorpayOrder & { error?: { description?: string } }) | null;
-  if (!res.ok || !body?.id) throw new Error(`Razorpay order failed: ${res.status} ${body?.error?.description ?? ""}`.trim());
+  const body = (await res.json().catch(() => null)) as (RazorpayOrder & { error?: { code?: string } }) | null;
+  if (!res.ok || !body?.id) throw new Error(`Razorpay order failed: ${res.status} ${body?.error?.code ?? ""}`.trim());
   return body;
 }

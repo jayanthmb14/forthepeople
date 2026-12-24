@@ -39,7 +39,7 @@
   "emptyBody": "Try a different search or state filter.",
   "voteAria": "Vote for {district}, {state}. {n, plural, one {# vote} other {# votes}} so far.",
   "vote": "Vote",
-  "errRate": "Slow down, and try again in a minute.",
+  "errRate": "Too many votes from this network. Try again later.",
   "errGeneric": "Could not save your vote. Try again.",
   "pagesAria": "Pages",
   "prev": "Previous",

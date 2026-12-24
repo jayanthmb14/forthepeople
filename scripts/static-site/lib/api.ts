@@ -16,6 +16,8 @@ import { POST as verify } from "@/app/api/payment/verify/route";
 import { POST as verifySubscription } from "@/app/api/payment/verify-subscription/route";
 import { POST as suggestions } from "@/app/api/suggestions/route";
 import { POST as razorpayWebhook } from "@/app/api/webhooks/razorpay/route";
+import { errorSummary } from "@/lib/error-summary";
+import { visitorAddress } from "@/lib/rate-limit";
 import { scope, type Scope } from "./request-scope";
 
 type Handler = (req: NextRequest) => Promise<Response>;
@@ -26,12 +28,15 @@ export interface ApiEnv {
   WRITE_LIMIT?: RateLimiter;
 }
 
-const PAYMENT = ["DATABASE_URL", "RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET"];
+// What the hourly limits need: the store that counts, and the key that hides the address.
+const LIMITS = ["STATE_STORE", "VOTE_IP_SALT"];
+const FORM = ["DATABASE_URL", ...LIMITS];
+const PAYMENT = [...FORM, "RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET"];
 export const ROUTES: Record<string, { run: Handler; needs: string[]; server?: true }> = {
-  "/api/feedback": { run: feedback, needs: ["DATABASE_URL"] },
-  "/api/suggestions": { run: suggestions, needs: ["DATABASE_URL"] },
-  "/api/district-request": { run: districtRequest, needs: ["DATABASE_URL"] },
-  "/api/features": { run: featureVote, needs: ["DATABASE_URL"] },
+  "/api/feedback": { run: feedback, needs: FORM },
+  "/api/suggestions": { run: suggestions, needs: FORM },
+  "/api/district-request": { run: districtRequest, needs: FORM },
+  "/api/features": { run: featureVote, needs: FORM },
   "/api/payment/create-order": { run: createOrder, needs: PAYMENT },
   "/api/payment/create-subscription": { run: createSubscription, needs: PAYMENT },
   "/api/payment/verify": { run: verify, needs: PAYMENT },
@@ -40,9 +45,13 @@ export const ROUTES: Record<string, { run: Handler; needs: string[]; server?: tr
   "/api/webhooks/razorpay": { run: razorpayWebhook, needs: ["DATABASE_URL", "RAZORPAY_WEBHOOK_SECRET"], server: true },
 };
 
-const MAX_BODY = 100_000; // bytes; the largest real one is a Razorpay event of a few KB
+// Bytes. The longest form is 2,000 characters of feedback (6 KB in Kannada or
+// Hindi); a Razorpay event is a few KB.
+const MAX_VISITOR_BODY = 10_000;
+const MAX_EVENT_BODY = 100_000;
 const HEADERS = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
 const refuse = (error: string, status: number, more = {}) => Response.json({ success: false, error }, { status, headers: { ...HEADERS, ...more } });
+const unavailable = () => refuse("This is temporarily unavailable. Please try again later.", 503, { "Retry-After": "3600" });
 
 export async function api(request: Request, env: ApiEnv, ctx: { waitUntil(p: Promise<unknown>): void }): Promise<Response | null> {
   const url = new URL(request.url);
@@ -54,19 +63,27 @@ export async function api(request: Request, env: ApiEnv, ctx: { waitUntil(p: Pro
   const absent = route.needs.filter((name) => !process.env[name]);
   if (absent.length) {
     console.error(`[api] ${url.pathname} is not set up: ${absent.join(", ")} missing`);
-    return refuse("This is temporarily unavailable. Please try again later.", 503, { "Retry-After": "3600" });
+    return unavailable();
   }
 
   const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
   if (!route.server) {
     const origin = request.headers.get("origin");
     if (origin && origin !== url.origin) return refuse("Not allowed from another site", 403);
-    const limit = await env.WRITE_LIMIT?.limit({ key: `${url.pathname}:${ip}` });
-    if (limit && !limit.success) return refuse("Too many requests. Please wait a minute and try again.", 429, { "Retry-After": "60" });
+    // No limiter, no writes: a lost binding must not leave the forms open.
+    if (!env.WRITE_LIMIT) {
+      console.error("[api] the WRITE_LIMIT binding is missing");
+      return unavailable();
+    }
+    const limit = await env.WRITE_LIMIT.limit({ key: `${url.pathname}:${visitorAddress(ip)}` });
+    if (!limit.success) return refuse("Too many requests. Please wait a minute and try again.", 429, { "Retry-After": "60" });
   }
 
+  // The header first, so a large body is not read; it can be absent, so count too.
+  const maxBody = route.server ? MAX_EVENT_BODY : MAX_VISITOR_BODY;
+  if (Number(request.headers.get("content-length")) > maxBody) return refuse("Too large", 413);
   const body = await request.arrayBuffer();
-  if (body.byteLength > MAX_BODY) return refuse("Too large", 413);
+  if (body.byteLength > maxBody) return refuse("Too large", 413);
 
   // The address Cloudflare saw replaces whatever the visitor claimed.
   const headers = new Headers(request.headers);
@@ -80,7 +97,7 @@ export async function api(request: Request, env: ApiEnv, ctx: { waitUntil(p: Pro
       for (const [k, v] of Object.entries(HEADERS)) out.headers.set(k, v);
       return out;
     } catch (err) {
-      console.error(`[api] ${url.pathname}`, err instanceof Error ? err.message : err);
+      console.error(`[api] ${url.pathname}`, errorSummary(err));
       return refuse("Internal server error", 500);
     } finally {
       // Finish the e-mails and alerts, then close the connection, after answering.

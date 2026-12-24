@@ -11,10 +11,10 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { rateLimit, hashIp, getClientIp } from "@/lib/rate-limit";
+import { checkEmail } from "@/lib/validators/email";
 
 export const dynamic = "force-dynamic";
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_FIELD_LEN = 200;
 
 export async function POST(req: Request) {
@@ -42,7 +42,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: { code: "BAD_JSON", message: "Invalid JSON body" } }, { status: 400 });
   }
 
-  if (!body.tenderId || !body.userIdentifier) {
+  // The body is whatever was sent, so every field is checked to be text first.
+  const { tenderId, userIdentifier } = body ?? {};
+  const contacts = [body?.alertChannelEmail, body?.alertChannelWhatsapp];
+  if (
+    !tenderId || typeof tenderId !== "string" ||
+    !userIdentifier || typeof userIdentifier !== "string" ||
+    !contacts.every((v) => v == null || typeof v === "string")
+  ) {
     return NextResponse.json({ error: { code: "MISSING_FIELDS", message: "tenderId and userIdentifier are required" } }, { status: 400 });
   }
 
@@ -56,22 +63,23 @@ export async function POST(req: Request) {
   }
 
   // Strict email validation when an email channel is provided.
-  if (body.alertChannelEmail !== undefined && !EMAIL_RE.test(body.alertChannelEmail)) {
+  if (!checkEmail(body.alertChannelEmail).ok) {
     return NextResponse.json({ error: { code: "INVALID_EMAIL", message: "alertChannelEmail is not a valid email address" } }, { status: 400 });
   }
 
   // Length caps on the identifier / contact fields.
   if (
-    body.userIdentifier.length > MAX_FIELD_LEN ||
+    tenderId.length > MAX_FIELD_LEN ||
+    userIdentifier.length > MAX_FIELD_LEN ||
     (body.alertChannelEmail?.length ?? 0) > MAX_FIELD_LEN ||
     (body.alertChannelWhatsapp?.length ?? 0) > MAX_FIELD_LEN
   ) {
     return NextResponse.json({ error: { code: "FIELD_TOO_LONG", message: `Fields must be at most ${MAX_FIELD_LEN} characters` } }, { status: 400 });
   }
 
-  const tender = await prisma.tender.findUnique({ where: { id: body.tenderId }, select: { id: true } });
+  const tender = await prisma.tender.findUnique({ where: { id: tenderId }, select: { id: true } });
   if (!tender) {
-    return NextResponse.json({ error: { code: "TENDER_NOT_FOUND", message: `Tender ${body.tenderId} does not exist` } }, { status: 404 });
+    return NextResponse.json({ error: { code: "TENDER_NOT_FOUND", message: `Tender ${tenderId} does not exist` } }, { status: 404 });
   }
 
   // Create only. There is no sign-in, so a request cannot prove it owns an
@@ -80,12 +88,12 @@ export async function POST(req: Request) {
   try {
     await prisma.tenderSavedByUser.create({
       data: {
-        tenderId: body.tenderId,
-        userIdentifier: body.userIdentifier,
+        tenderId,
+        userIdentifier,
         alertChannelEmail: body.alertChannelEmail ?? null,
         alertChannelWhatsapp: body.alertChannelWhatsapp ?? null,
-        alertOnDeadline: body.alertOnDeadline ?? true,
-        alertOnCorrigendum: body.alertOnCorrigendum ?? true,
+        alertOnDeadline: body.alertOnDeadline !== false,
+        alertOnCorrigendum: body.alertOnCorrigendum !== false,
       },
     });
   } catch (err) {

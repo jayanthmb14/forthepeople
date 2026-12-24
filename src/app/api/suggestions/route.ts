@@ -4,24 +4,22 @@
  *   POST /api/suggestions   submit (validated, rate-limited)
  *   GET  /api/suggestions   list ACCEPTED + IMPLEMENTED suggestions (public)
  *
- * Rate limit: 3 submissions per IP per rolling hour (Upstash Redis, IP-hashed —
- * reliable across serverless invocations, unlike the old in-memory Map).
+ * Rate limit: 3 submissions per visitor per hour (src/lib/rate-limit.ts).
  *
- * Email notification: if RESEND_API_KEY is set, a non-blocking email goes
- * to forthepeople1547@gmail.com (FTP product inbox, NOT jayanth's personal
- * email) so Jayanth sees new suggestions promptly.
+ * With RESEND_API_KEY and ADMIN_EMAIL set, the owner gets an e-mail about each
+ * one; sending it never delays or fails the answer.
  */
 
 import { NextRequest, NextResponse } from "next/server";
 import { inBackground } from "@/lib/background";
 import { prisma } from "@/lib/db";
 import { validateContributorName } from "@/lib/validators/contributor-name";
+import { checkEmail } from "@/lib/validators/email";
 import { sendEmail } from "@/lib/email";
+import { escapeHtml as esc } from "@/lib/escape-html";
 import { rateLimit, hashIp, getClientIp } from "@/lib/rate-limit";
 
 const VALID_CATEGORIES = ["Feature", "Bug", "Data", "UX", "Other"] as const;
-const PRODUCT_NOTIFICATION_TO =
-  process.env.ADMIN_EMAIL || "forthepeople1547@gmail.com";
 
 export async function POST(req: NextRequest) {
   const rl = await rateLimit(`suggestion:${hashIp(getClientIp(req))}`, 3, 3600);
@@ -32,7 +30,10 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const body = await req.json();
+  const body = await req.json().catch(() => null);
+  if (!body || typeof body !== "object") {
+    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+  }
 
   const nameResult = validateContributorName(body.name);
   if (!nameResult.ok) {
@@ -57,14 +58,15 @@ export async function POST(req: NextRequest) {
   }
 
   const category = VALID_CATEGORIES.includes(body.category) ? body.category : "Other";
-  const email = typeof body.email === "string" && body.email.trim()
-    ? body.email.trim().slice(0, 120)
-    : null;
+  const sender = checkEmail(body.email);
+  if (!sender.ok) {
+    return NextResponse.json({ error: sender.reason }, { status: 400 });
+  }
 
   const suggestion = await prisma.suggestion.create({
     data: {
       name: nameResult.cleaned,
-      email,
+      email: sender.email,
       title: body.title.trim(),
       body: body.body.trim(),
       category,
@@ -73,10 +75,9 @@ export async function POST(req: NextRequest) {
   });
 
   // Fire-and-forget email notification (never block submission on failure).
-  const esc = (s: string) =>
-    s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  inBackground(sendEmail({
-    to: PRODUCT_NOTIFICATION_TO,
+  const owner = process.env.ADMIN_EMAIL;
+  if (owner) inBackground(sendEmail({
+    to: owner,
     subject: `[FTP Suggestion] ${suggestion.title.slice(0, 60)}`,
     html: `<p>From: <strong>${esc(suggestion.name)}</strong>${
       suggestion.email ? ` &lt;${esc(suggestion.email)}&gt;` : ""

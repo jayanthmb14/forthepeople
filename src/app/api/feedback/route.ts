@@ -10,7 +10,9 @@ import { prisma } from "@/lib/db";
 import { alertNewFeedback } from "@/lib/admin-alerts";
 import { isAutoClassifyEnabled } from "@/lib/admin-settings";
 import { classifyFeedback } from "@/lib/feedback-classifier";
+import { errorSummary } from "@/lib/error-summary";
 import { rateLimit, hashIp, getClientIp } from "@/lib/rate-limit";
+import { checkEmail } from "@/lib/validators/email";
 
 export async function POST(req: NextRequest) {
   try {
@@ -39,6 +41,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Message too long (max 2000 chars)" }, { status: 400 });
     }
 
+    // Checked before it is stored: the admin's reply is sent to it.
+    const sender = checkEmail(email);
+    if (!sender.ok) {
+      return NextResponse.json({ error: sender.reason }, { status: 400 });
+    }
+
     const text = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.slice(0, max) : null);
 
     // Look up district if provided
@@ -57,7 +65,7 @@ export async function POST(req: NextRequest) {
         module: text(module, 60),
         subject: subject.slice(0, 200),
         message: message.slice(0, 2000),
-        email: text(email, 200),
+        email: sender.email,
         name: text(name, 100),
         page: text(page, 500),
         rating: Number.isFinite(Number(rating)) && rating != null ? Math.min(5, Math.max(1, Math.round(Number(rating)))) : null,
@@ -70,7 +78,7 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    inBackground(alertNewFeedback(body.type || "general", body.subject || "No subject"));
+    inBackground(alertNewFeedback(type, subject));
 
     // Auto-classify if enabled (background, don't block response)
     inBackground(
@@ -81,7 +89,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, id: feedback.id });
   } catch (err) {
-    console.error("[feedback POST]", err);
+    console.error("[feedback POST]", errorSummary(err));
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

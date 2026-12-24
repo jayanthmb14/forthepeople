@@ -14,23 +14,17 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { createHash } from "crypto";
 import { prisma } from "@/lib/db";
+import { errorSummary } from "@/lib/error-summary";
 import { getClientIp, hashIp, rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
 // The one-vote-per-day key (IP + User-Agent + day). The rate limit uses
 // hashIp(getClientIp()) instead, so a new User-Agent cannot dodge it.
-function buildIpHash(req: NextRequest): string {
-  const salt = new Date().toISOString().slice(0, 10);
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    req.headers.get("x-real-ip") ??
-    "unknown";
-  const ua = req.headers.get("user-agent") ?? "unknown";
-  return createHash("sha256").update(`${ip}:${ua}:${salt}`).digest("hex").slice(0, 32);
-}
+// Changes every UTC day, so one visitor's days cannot be linked.
+const dailyCode = (req: NextRequest) =>
+  hashIp(getClientIp(req), req.headers.get("user-agent") ?? "unknown", new Date().toISOString().slice(0, 10));
 
 function isSchemaMissingError(err: unknown): boolean {
   if (!err || typeof err !== "object") return false;
@@ -56,7 +50,7 @@ export async function POST(
   context: { params: Promise<{ id: string }> },
 ) {
   const { id } = await context.params;
-  const ipHash = buildIpHash(req);
+  const ipHash = dailyCode(req);
 
   // Rate limit: 30 vote attempts per IP per hour (covers retries).
   const rl = await rateLimit(`india:vote:${hashIp(getClientIp(req))}`, 30, 60 * 60);
@@ -109,7 +103,7 @@ export async function POST(
     });
   } catch (err) {
     if (isSchemaMissingError(err)) return dbUnavailable();
-    console.error("[india/suggestions vote POST]", err);
+    console.error("[india/suggestions vote POST]", errorSummary(err));
     return NextResponse.json(
       { error: "Failed to record vote." },
       { status: 500 },

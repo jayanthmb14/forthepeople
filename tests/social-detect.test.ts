@@ -3,7 +3,7 @@
  * optional social link on the support checkout form.
  */
 import { describe, it, expect } from "vitest";
-import { detectSocialPlatform, validateSocialLink } from "@/lib/social-detect";
+import { detectAndCleanSocialLink, detectSocialPlatform, validateSocialLink } from "@/lib/social-detect";
 
 describe("detectSocialPlatform", () => {
   it("returns null for empty input", () => {
@@ -49,6 +49,11 @@ describe("validateSocialLink", () => {
     expect(r.valid).toBe(true);
     expect(r.platform).toBe("website");
     expect(r.cleanUrl).toBe("https://myblog.example");
+  });
+  it("shows a website as a plain https link only", () => {
+    expect(detectAndCleanSocialLink("http://myblog.example/me")?.cleanUrl).toBe("https://myblog.example/me");
+    expect(detectAndCleanSocialLink("https://bank.example@evil.example")).toBeNull();
+    expect(detectAndCleanSocialLink("httpx://myblog.example")).toBeNull();
   });
 
   it("rejects input that is too short to be a handle or a link", () => {
