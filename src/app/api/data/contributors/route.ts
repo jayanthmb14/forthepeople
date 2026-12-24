@@ -436,6 +436,7 @@ export async function GET(req: NextRequest) {
     });
   } catch (err) {
     console.error("[data/contributors]", errorSummary(err));
-    return NextResponse.json({ contributors: [], subscribers: [], oneTime: [], total: 0 });
+    // Never an empty list: a page would say that nobody supports us.
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

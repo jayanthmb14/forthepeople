@@ -92,6 +92,15 @@ export function needsAnswer(pathname) {
 }
 
 /**
+ * True for an answer that says it failed. Some addresses answer 200 with an
+ * empty list and an `error`, so that a page is never blank; saved as a file,
+ * that would say "nothing here" until the next export.
+ */
+export function saysFailed(body) {
+  return Boolean(body && (body.error || body.meta?.error));
+}
+
+/**
  * The script placed at the top of every exported page:
  *  - read-only API calls go straight to their file;
  *  - a tap on a link reads the new page's content file (/_rsc/…, saved beside

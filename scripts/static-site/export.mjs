@@ -18,7 +18,7 @@ import { spawn } from "node:child_process";
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { INDIA_STATES } from "../../src/lib/constants/districts.ts";
-import { dataFile, pageFile, pageScript } from "./data-files.mjs";
+import { dataFile, pageFile, pageScript, saysFailed } from "./data-files.mjs";
 import { districtPages, sitePages } from "./routes.mjs";
 
 const OUT = path.resolve(process.env.STATIC_OUT ?? "static-site");
@@ -95,6 +95,10 @@ function data(url, { required = true, load, after } = {}) {
         return;
       }
       body = await res.json();
+      if (saysFailed(body)) {
+        (required ? failures : missing).push(`failed answer ${url}`);
+        return;
+      }
     }
     await save(file, JSON.stringify(body));
     after?.(body);
@@ -104,7 +108,9 @@ function data(url, { required = true, load, after } = {}) {
 async function json(url) {
   const res = await get(url);
   if (!res.ok) throw new Error(`${res.status} ${url}`);
-  return res.json();
+  const body = await res.json();
+  if (saysFailed(body)) throw new Error(`failed answer ${url}`);
+  return body;
 }
 
 /** Every row of a paged tender list. */
@@ -139,7 +145,7 @@ async function updateLog(slug) {
 const MODULES = (
   "overview leaders budget revenue crops weather rainfall soil water infrastructure schemes news police rti courts elections " +
   "panchayats schools jjm housing power transport factories local-industries services alerts offices population taluks " +
-  "famous-personalities court-pendency dam-history scheme-coverage exams exam-news population/profile verification"
+  "famous-personalities court-pendency dam-history exams exam-news population/profile verification"
 ).split(" ");
 const LOCALIZED = new Set(["news", "exam-news"]);
 const INSIGHTS = (

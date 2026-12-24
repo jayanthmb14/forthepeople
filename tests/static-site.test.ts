@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PLANNED_LOCALES } from "@/i18n/languages";
 import { routing } from "@/i18n/routing";
-import { answer, dataFile, needsAnswer, pageFile, pageScript } from "../scripts/static-site/data-files.mjs";
+import { answer, dataFile, needsAnswer, pageFile, pageScript, saysFailed } from "../scripts/static-site/data-files.mjs";
 import { districtPages, sitePages } from "../scripts/static-site/routes.mjs";
 import { PLANNED, createWorker, redirectFor } from "../scripts/static-site/worker.mjs";
 
@@ -132,5 +132,14 @@ describe("pages saved for every district", () => {
     const kept = [...readFileSync("public/sw.js", "utf8").matchAll(/"\/en\/([a-z-]+)"/g)].map((m) => m[1]);
     expect(kept).toContain("offline");
     expect(sitePages()).toEqual(expect.arrayContaining(kept));
+  });
+});
+
+describe("answers that say they failed", () => {
+  it("are never saved as data, whatever their status code", () => {
+    expect(saysFailed({ all: [], error: true })).toBe(true);
+    expect(saysFailed({ data: [], meta: { error: "unavailable" } })).toBe(true);
+    expect(saysFailed({ data: [], meta: { count: 0 } })).toBe(false);
+    expect(saysFailed(null)).toBe(false);
   });
 });

@@ -176,6 +176,6 @@ export async function GET() {
     return NextResponse.json(result);
   } catch (err) {
     console.error("[contributors]", errorSummary(err));
-    return NextResponse.json({ contributors: [], totalRupees: 0, count: 0, oneTimeCount: 0, oneTimeRupees: 0 });
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
