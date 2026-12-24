@@ -16,6 +16,7 @@ const db = vi.hoisted(() => ({
   aIUsageLog: { findFirst: vi.fn() },
   factCheck: { findFirst: vi.fn() },
   localAlert: { count: vi.fn() },
+  subscription: { findUnique: vi.fn() },
   $queryRaw: vi.fn(),
 }));
 const session = vi.hoisted(() => ({ ok: true }));
@@ -25,6 +26,10 @@ const audit = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/db", () => ({ default: db, prisma: db }));
 vi.mock("@/lib/email", () => ({ sendEmail }));
 vi.mock("@/lib/admin-auth", () => ({ requireAdmin: async () => session }));
+const vault = vi.hoisted(() => ({ open: false }));
+vi.mock("@/lib/vault-session", () => ({
+  requireVaultSession: async () => (vault.open ? { ok: true, token: "t" } : { ok: false, res: Response.json({ error: "Vault locked" }, { status: 403 }) }),
+}));
 vi.mock("@/lib/audit-log", () => ({ logAuditAuto: audit }));
 vi.mock("@/lib/update-log", () => ({ logUpdate: vi.fn() }));
 vi.mock("@/lib/supporter-cache", () => ({ bustSupporterCaches: vi.fn() }));
@@ -83,6 +88,20 @@ describe("the content editor", () => {
     }));
     expect(await res.json()).toEqual({ updated: 1, created: 0, deleted: 0 });
     expect(db.leader.delete).not.toHaveBeenCalled();
+  });
+});
+
+describe("a stored service login", () => {
+  it("is shown only while the vault is unlocked, not to any signed-in session", async () => {
+    db.subscription.findUnique.mockResolvedValue({ id: "s1", name: "Host", loginUsername: "owner", loginPassword: null });
+    const { GET } = await import("@/app/api/admin/subscriptions/[id]/reveal/route");
+    const reveal = () => GET(new NextRequest("http://localhost/x"), { params: Promise.resolve({ id: "s1" }) });
+    vault.open = false;
+    expect((await reveal()).status).toBe(403);
+    expect(db.subscription.findUnique).not.toHaveBeenCalled();
+    vault.open = true;
+    expect(await (await reveal()).json()).toMatchObject({ username: "owner" });
+    expect(audit).toHaveBeenCalledOnce();
   });
 });
 

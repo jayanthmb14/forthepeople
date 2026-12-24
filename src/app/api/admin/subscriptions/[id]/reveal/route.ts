@@ -2,23 +2,22 @@
  * ForThePeople.in — Reveal subscription login password
  * GET /api/admin/subscriptions/[id]/reveal
  *
- * Returns the decrypted loginPassword for a subscription. Logged in the audit
+ * Returns the decrypted loginPassword for a subscription. Needs the vault
+ * unlocked with a 6-digit code, like every other stored secret. Logged in the audit
  * trail so there's a record of every credential access.
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
 import { decrypt } from "@/lib/encryption";
 import { logAuditAuto } from "@/lib/audit-log";
+import { requireVaultSession } from "@/lib/vault-session";
 
 type Ctx = { params: Promise<{ id: string }> };
 
 export async function GET(_req: NextRequest, ctx: Ctx) {
-  const { ok } = await requireAdmin();
-  if (!ok) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const gate = await requireVaultSession();
+  if (!gate.ok) return gate.res;
 
   const { id } = await ctx.params;
   const row = await prisma.subscription.findUnique({

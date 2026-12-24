@@ -115,8 +115,8 @@ These hourly counters fail open: a short database problem must not block people.
 - `POST /api/admin/2fa/disable` needs a current 6-digit code. It ends every
   session, so you log in again.
 - `POST /api/admin/2fa/setup` answers 409 while 2FA is on: disable it first.
-- The API-key vault needs a code for its own 10-minute session
-  (`src/lib/vault-session.ts`).
+- The API-key vault, and the stored login of a service, need a code for a
+  10-minute session of their own (`src/lib/vault-session.ts`).
 - A scheduled job uses `Authorization: Bearer <CRON_SECRET>`. That opens the job
   routes only, never an admin one.
 
