@@ -901,7 +901,7 @@ Tagline:        "Your District. Your Data. Your Right."
 Domain:         forthepeople.in
 GitHub:         https://github.com/jayanthmb14/forthepeople (public — clean history, MIT with Attribution)
 Live URL:       https://forthepeople.in
-Vercel Scope:   zurvoapps-projects (zurvoapp Pro account)
+Vercel Scope:   (team) ((owner) Pro account)
 Builder:        Jayanth M B, Karnataka, India
 Project ID:     FTP-JMB-2026-IN
 Pilot Districts: Mandya (Karnataka), Mysuru (Karnataka), Bengaluru Urban (Karnataka), New Delhi (Delhi)
@@ -913,7 +913,7 @@ Legal Status:   Uses ONLY publicly available government data
                 NOT an official government website
 Deploy:         git push origin main → auto-deploy via Vercel GitHub integration
                 NEVER use `npx vercel --prod` directly (causes Vercel scope issues)
-Git email:      jayanthmbj@gmail.com (required — Vercel rejects unknown author emails)
+Git email:      (owner's address) (required — Vercel rejects unknown author emails)
 ```
 
 ---
@@ -2206,11 +2206,11 @@ NEVER commit .env, .env.local, .env.prod to git. Listed in .gitignore.
 git push origin main   # AUTO-DEPLOYS via GitHub integration
 # NEVER use: npx vercel --prod (causes Vercel scope/account issues)
 ```
-- Vercel account: zurvoapp Pro (scope: zurvoapps-projects)
+- Vercel account: (owner) Pro (scope: (team))
 - GitHub: jayanthmb14/forthepeople (private)
 - Domain: forthepeople.in (Hostinger DNS → Vercel)
-- Git email MUST be jayanthmbj@gmail.com:
-  git config user.email "jayanthmbj@gmail.com"
+- Git email MUST be (owner's address):
+  git config user.email "(owner's address)"
 
 ### Scraper — Railway
 ```
@@ -2737,7 +2737,7 @@ Lucknow (#10) Full Data Seeding  COMPLETE (2026-04-11)
 ## 25. COST ANALYSIS
 
 ```
-Vercel Pro (zurvoapp):    ~$20/month (includes cron + preview deployments)
+Vercel Pro ((owner)):    ~$20/month (includes cron + preview deployments)
 Neon PostgreSQL:          Free tier (0.5GB) — sufficient for 3 districts
                           Scale tier ~$20/month if >10 districts
 Upstash Redis:            Free tier (10K req/day) — upgrade to $10/month at scale
@@ -2822,7 +2822,7 @@ Never: Assume ElectionResult is per-candidate — it's per-constituency (winnerN
 ```
 Never: Run `npx vercel --prod` directly (causes Vercel scope switching issues)
        Always: git push origin main → auto-deploy
-Never: Commit with git user.email != jayanthmbj@gmail.com (Vercel rejects deployment)
+Never: Commit with git user.email != (owner's address) (Vercel rejects deployment)
 Never: Use `git commit --amend` after a failed pre-commit hook (amends PREVIOUS commit)
        Always: Fix the issue, re-stage, create a NEW commit
 Never: Use `npm ci` in Dockerfile.scraper (peer dep conflicts — use npm install --legacy-peer-deps)

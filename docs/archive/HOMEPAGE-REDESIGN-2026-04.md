@@ -874,7 +874,7 @@ arc. Each fix DOM-verified before commit. ~13 commits, all on local
 ### L — Share Your Idea admin path: ALREADY WORKS END-TO-END
 
 - `model Suggestion` exists in Prisma: id, name, email, title, body, category, status (PENDING/ACCEPTED/IMPLEMENTED/SPAM/REJECTED), adminNotes, upvotes, createdAt, updatedAt. `@@index([status, createdAt])`.
-- `POST /api/suggestions` validates → rate-limits 3/hour/IP → `prisma.suggestion.create()` → emails admin (forthepeople1547@gmail.com) when RESEND_API_KEY set.
+- `POST /api/suggestions` validates → rate-limits 3/hour/IP → `prisma.suggestion.create()` → emails admin ((owner's address)) when RESEND_API_KEY set.
 - Admin page exists at `/[locale]/admin/suggestions/page.tsx` — gated by `ftp_admin_v1` cookie (redirects to `/[locale]/admin` if not authed). Renders all 500 latest suggestions via `SuggestionsClient`.
 - Admin actions: mark Accepted / Implemented (publishes to `/features?tab=suggest`); mark Spam / Rejected (hides).
 - **No code change needed.** Full submit → review → publish/hide loop is wired end-to-end. The new `HeroShareIdea` component (Phase F) reuses the same `SuggestionForm` component, so submissions from the hero land in the same admin queue.

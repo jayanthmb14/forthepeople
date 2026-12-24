@@ -8,7 +8,7 @@ dashboard and click. Verified via Chrome MCP audit + local API probes.
 ## 🚨 URGENT (within 48 hours)
 
 ### 1. Railway: Trial expiring
-- **Account:** `jayanthmbj@gmail.com` (NOT migrated like Neon/Upstash/Vercel)
+- **Account:** `(owner's address)` (NOT migrated like Neon/Upstash/Vercel)
 - **Status:** $2.05 / 2 days remaining
 - **URL:** https://railway.com/project/4d3d9cc1-dfee-467a-b55d-413c537ad757
 
@@ -23,8 +23,8 @@ Apr 22) and start successfully deploying again. The Apr 22-25 deploy
 failures (`npm error Invalid Version`) were caused by a transitive
 dependency ghost entry that's already fixed.
 
-**Future:** Migrate Railway from `jayanthmbj@gmail.com` to
-`zurvoapp@gmail.com` to consolidate accounts. Railway has a Project
+**Future:** Migrate Railway from `(owner's address)` to
+`(owner's address)` to consolidate accounts. Railway has a Project
 Transfer feature in Settings.
 
 ---
@@ -171,20 +171,20 @@ prod env vars but not synced locally.
 
 **Action:**
 1. Confirm Vercel has `RAZORPAY_WEBHOOK_SECRET` set
-   (https://vercel.com/zurvoapps-projects/forthepeople/settings/environment-variables)
+   (https://vercel.com/(team)/forthepeople/settings/environment-variables)
 2. Optional — copy that value into local `.env.local` for parity (not
    required if you don't run the webhook handler locally)
 
 ## 🛡️ DEFAULTS to enable (cost/safety controls)
 
 ### 5. Neon spending limit
-- URL: https://console.neon.tech/app/org-dry-lab-59757599/billing
+- URL: https://console.neon.tech/app/(org)/billing
 - Click "Enable spending limits" banner
 - Recommended limit: $10/mo (₹830) — alerts long before any surprise
 
 ### 6. Upstash Redis already has $50 budget cap on Pay-As-You-Go ✓
 No action needed. `forthepeople-production`, $0.29 / $50 used this month,
-endpoint `allowing-kid` matches Vercel `REDIS_URL` — no drift.
+endpoint matches Vercel `REDIS_URL` — no drift.
 
 ### 7. Vercel "Needs Attention" — only RESEND_API_KEY actually flagged
 Earlier audit incorrectly listed OPENWEATHER and DATA_GOV — those
@@ -195,13 +195,13 @@ and required dashboard check.
 
 ## ✅ HEALTHY — confirmed Apr 26 ~08:00 UTC, no action needed
 
-- **Vercel Pro** (zurvoapp account): 0% error rate over 6h, 24K edge
+- **Vercel Pro** ((owner) account): 0% error rate over 6h, 24K edge
   requests, all 5 crons firing.
 - **Neon "Launch"** paid plan: project ForThePeople active, DB compute
   hot every few minutes.
 - **Upstash Redis** `forthepeople-production`: Pay-As-You-Go with $50
   budget cap, $0.29/$50 used this month, 143K commands, 313 KB storage.
-  Endpoint `allowing-kid` matches Vercel REDIS_URL — no drift.
+  Endpoint matches Vercel REDIS_URL — no drift.
 - **News scrapers:** writing fresh rows every 24h cycle (8 of 10
   districts updated within last hour at audit time).
 - **AI cron pipeline:** news-intelligence (every 4h) + generate-insights

@@ -293,9 +293,8 @@ APIs, AI/news, dead code); fixed with tests, merged, 1,072 tests passing.
    (most April/May ones would leave the wall); 6 rows stored as one-time
    gifts are really monthly debits — decide each. Run with `--confirm` only
    after you agree.
-2. **Admin recovery link moved** to `/en/admin-recover` (old e-mailed links
-   stop working; they expired within an hour anyway). Changing the recovery
-   e-mail/phone now needs a 2FA code.
+2. **Lost phone and backup codes:** `npx tsx scripts/turn-off-admin-2fa.ts`
+   (December 2026; it replaces the e-mailed recovery link).
 3. **Tenders:** do the legal/robots check on the four state portals
    (mahatenders, tntenders, wbtenders, Delhi eProcurement), then
    `npx tsx scripts/activate-tenders-districts.ts` (dry run, then `--confirm`).
@@ -320,7 +319,7 @@ APIs, AI/news, dead code); fixed with tests, merged, 1,072 tests passing.
 - [ ] **Decide: one-line headlines on phones.** On 320–390 px a headline shows ~30 characters then "…". Two lines under 480 px is a one-line CSS change.
 - [ ] **"Prices today"** — the home section is gone, but `/prices` still exists (the status strip's market link and the footer point to it). Say if the page itself should go.
 - [ ] **"What you can do" tips are English only** (`src/lib/constants/responsibility-content.ts`, ~900 lines) — now that every tip is shown, `/hi` and `/kn` show more English there. Before translating, the tips' statistics (e.g. tonnes of waste, % figures) need a source check like the rest of the site; then translate once (Sarvam) into hi/kn.
-- [ ] **Sarvam and Galileo** — replies sent 28 Sep from forthepeople1547@gmail.com. Still yours: the Sarvam onboarding form (https://tally.so/r/aQE0Y2) + API key → `SARVAM_API_KEY` in Vercel; Cloudflare account + nameservers at Hostinger, then tell Grace.
+- [ ] **Sarvam and Galileo** — replies sent 28 Sep. Still yours: the Sarvam onboarding form (https://tally.so/r/aQE0Y2) + API key → `SARVAM_API_KEY` in Vercel; Cloudflare account + nameservers at Hostinger, then tell Grace.
 - [ ] **v5.7 round (borders, June hero, "Your district", support card, first-visit tour)** — on the preview. Look at: home on phone + laptop (the tour offer shows once in a fresh/private window — try "Show me", "Skip tour", and "Take the tour" in the footer); a Mandya page; /support.
 - [ ] **"India's first free, real-time district transparency platform"** is a claim (June wording, kept on request). Keep it only if you are comfortable defending "first".
 - [ ] **Native-speaker read (hi + kn):** the new home lines ("District head"), the tour steps (`page_tour.json`) and the support card (`page_support-nudge.json`) were machine-drafted.

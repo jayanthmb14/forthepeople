@@ -21,7 +21,7 @@
 ## 2026-06-11 — Public POST endpoint rate limits (Session 4 audit fix)
 
 All public POST endpoints now use the Upstash-backed `rateLimit()` helper
-(`src/lib/rate-limit.ts`), IP-hashed via `sha256(ip + VOTE_IP_SALT)`. These limits
+(`src/lib/rate-limit.ts`), with the address hashed (HMAC, key `VOTE_IP_SALT`). These limits
 are also a load-shedding control — keep them in mind when load-testing / under a
 viral spike:
 
@@ -460,7 +460,7 @@ npx tsx prisma/seed-features.ts
   - CRITICAL DATE RULE enforced: events >2 days old → module=news, confidence ≤ 0.4, no alerts
 
 ### Admin Cleanup Endpoint
-- `POST /api/admin/cleanup-news` (x-admin-password header) performs:
+- `POST /api/admin/cleanup-news` (signed in to the admin) performs:
   1. Delete NewsItems older than 7 days
   2. Delete future-dated NewsItems (RSS parse errors)
   3. Delete duplicate articles by title prefix (keeps oldest per district+prefix)

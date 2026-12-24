@@ -118,8 +118,7 @@ old Docker files are archived in `docs/archive/docker/`.
   `src/lib/india/india-modules.ts` and statically generated with revalidation.
 - `src/app/[locale]/admin/...` — the admin console (tabs are client components
   under the same folder). `/admin/review` and `/admin/security` are standalone
-  tool pages; the 2FA recovery page is `/[locale]/admin-recover`, outside the
-  admin layout so it opens while logged out.
+  tool pages. The admin is not on the public site; run the app locally.
 - Everything public lives under `src/app/[locale]/…` (about, contribute,
   feedback, support, privacy and disclaimer moved there in e505d27). Directly
   under `src/app/` there are only the root layout and page, the error and
@@ -325,28 +324,25 @@ Writers: `scrape-news`, `generate-insights`, and the catch-up cron
 ## 5. Authentication and security
 
 - **Admin sessions** (`src/lib/admin-auth.ts`): login = password + TOTP. A
-  session is a random id stored in Redis (`admin:session:<id>`, short TTL,
+  session is a random id in the store, Redis or Postgres (`admin:session:<id>`, short TTL,
   delete to revoke) plus an HMAC-signed cookie `<id>.<expiry>.<hmac>` signed
-  with `ADMIN_SESSION_SECRET`. `requireAdmin()` verifies HMAC, expiry and Redis
-  presence, and is called by every admin route, page and server action. It also
-  accepts a timing-safe ops header (`x-admin-secret` = `ADMIN_PASSWORD`) so
-  curl-based tooling works; that path is rate-limited. The header skips 2FA, so
-  anything that changes security or decrypts secrets uses `requireAdminCookie()`
-  (cookie session only): 2FA setup / verify / disable, the recovery e-mail and
-  phone (plus a current code while 2FA is on), logout-all, the API-key vault
-  and revealing a stored service login. Rules: `src/lib/admin-second-factor.ts`.
+  with `ADMIN_SESSION_SECRET`. `requireAdmin()` verifies HMAC, expiry and that
+  the session still exists, and is called by every admin route, page and server
+  action. There is no other way in: a password in a header is not accepted. A
+  failed read of the 2FA state ends the login. Rules:
+  `src/lib/admin-second-factor.ts`; runbook: `docs/RUNBOOKS/admin-auth.md`.
 - **TOTP** (`src/lib/totp.ts`): secret encrypted at rest with
-  `ENCRYPTION_SECRET`; the 2FA step is bound to a signed challenge cookie so it
+  `ENCRYPTION_SECRET` (AES-256-GCM, `src/lib/encryption.ts`); a code works once; the 2FA step is bound to a signed challenge cookie so it
   cannot be reached without the password step, and is rate-limited. Every code
-  check (login, vault unlock, 2FA verify / disable, recovery change) is
-  throttled per IP and fails closed. The lost-phone page is
-  `/[locale]/admin-recover`, outside the admin layout.
+  check (login, vault unlock, 2FA verify / disable) is throttled per IP and
+  fails closed. Lost phone and codes: `scripts/turn-off-admin-2fa.ts`.
 - **API Key Vault** (`src/lib/vault-session.ts`): a separate, shorter TOTP-bound
   session for revealing stored third-party keys, bound to the admin cookie
   (`requireVaultSession()`); the unlock code is throttled and counts towards
   the login lockout; reveals are capped and audit-logged (`src/lib/audit-log.ts`).
-- **Rate limiting** (`src/lib/rate-limit.ts`): Redis counters keyed by a salted
-  hash of the IP (`VOTE_IP_SALT`, `hashIp(getClientIp(req))`). Citizens' raw
+- **Rate limiting** (`src/lib/rate-limit.ts`): counters keyed by an HMAC of the
+  address (`VOTE_IP_SALT`, `hashIp(getClientIp(req))`; IPv6 by its /64). The live
+  Worker answers 503 when the limiter, the store or the key is missing. Citizens' raw
   IPs are never stored (feedback keeps the same salted hash); only the admin's
   own login IP is kept, in `AdminAuth` and the admin audit log.
 - **Crons**: bearer `CRON_SECRET`, plus Redis locks on the slow collectors.

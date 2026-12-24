@@ -52,7 +52,7 @@ Admin cookie `ftp_admin_v1` was the literal string `"ok"`, checked with `=== "ok
 
 ### What landed
 - **NEW `src/lib/admin-auth.ts`** — `createAdminSession(ip)` / `requireAdmin()` / `destroyAdminSession()`. Session = random 32-byte id in Upstash Redis (`admin:session:<id>`, 8h TTL, delete to revoke) + signed cookie token `<id>.<expiryMs>.<hmac>`. `requireAdmin()` validates HMAC (constant-time) + expiry + Redis key existence.
-- **Hybrid auth** — `requireAdmin()` also accepts a timing-safe admin secret header (`x-admin-secret`/`x-admin-password` == `ADMIN_PASSWORD`, or `Authorization: Bearer <SEED_SECRET>`), so the standalone `/admin/review` + `/admin/scrapers` pages and curl/ops tools (`seed-tenders`, `cleanup-news`, `payments`) keep working. (User decision: chose "Hybrid requireAdmin" over cookie-only.)
+- **Hybrid auth** (removed December 2026: only the session cookie counts now) — `requireAdmin()` also accepted a timing-safe admin secret header (`x-admin-secret`/`x-admin-password` == `ADMIN_PASSWORD`, or `Authorization: Bearer <SEED_SECRET>`), so the standalone `/admin/review` + `/admin/scrapers` pages and curl/ops tools (`seed-tenders`, `cleanup-news`, `payments`) keep working. (User decision: chose "Hybrid requireAdmin" over cookie-only.)
 - **~78 files migrated** to `requireAdmin()` — 59 uniform API routes (inline + `isAuthed()` buckets) done via a parallel sub-agent workflow; 5 vault routes + 5 header-auth routes + 7 admin pages/layout + `actions.ts` done by hand. Old `=== "ok"` checks and per-route secret helpers removed.
 - **`actions.ts`** — login + TOTP now mint sessions via `createAdminSession()`; logout calls `destroyAdminSession()`. The 2nd login path in `[locale]/admin/review/page.tsx` was also migrated (it still set `"ok"`).
 - **Vault preserved** — `vault-session.ts` (the layered 10-min TOTP vault session) was NOT touched; vault routes still read the raw cookie value for binding.
@@ -69,7 +69,7 @@ Admin cookie `ftp_admin_v1` was the literal string `"ok"`, checked with `=== "ok
 
 ### Follow-ups noted (not done)
 - `security/logout-all` only clears the current browser cookie; could delete all `admin:session:*` keys to revoke everywhere.
-- `SEED_SECRET` is now a universal admin credential via `requireAdmin()` (was seed-tenders-only).
+- `SEED_SECRET` was a universal admin credential here; it no longer exists (December 2026).
 ## 2026-06-11 — Session 2 (audit fix): Drop db-push from build/CI + patch Next 16.2.4→16.2.6 (PRE-PUSH)
 
 **Status:** Branch `session-2-build-cve` off `main` (local only, not pushed). Second of the 5 audit-fix sessions. See `docs/BUG-TRACKER.md` → SEC-2. Touches build config + deps only — zero application code.
@@ -199,7 +199,7 @@ Off main → `BUG-TRACKER.md` + the `BLUEPRINT`/`LIVE-STATE` top entries union-c
 - All animations use raw CSS keyframes (no framer-motion); all respect `prefers-reduced-motion`
 - Mobile breakpoint: single 768px threshold, components declare scoped media queries inline
 - Email-rule grep: 0 hits in src/prisma/scripts
-- Git author: jayanthmbj@gmail.com only
+- Git author: the owner's address only
 
 ### Reversibility (4 layers)
 - Tag `pre-session-11-homepage-redesign-2026-04-26` at commit `1c50966`
@@ -259,7 +259,7 @@ Full evidence saved to `/tmp/billing-recon.json`.
 - Razorpay GET-only API calls succeeded (5 plans + 5 subscriptions + 6 sub-detail queries — no writes)
 - DB Supporter cross-check ran against production Neon (read-only)
 - Email-rule grep clean (0 hits)
-- Git author: jayanthmbj@gmail.com only
+- Git author: the owner's address only
 
 ### Pending Jayanth manual (after this session)
 - ⏳ Post 8 PR/issue replies from `/tmp/pr-replies/` (edit drafts to your voice first)
@@ -325,7 +325,7 @@ reconciliation prompt.
 - `GET /v1/plans/plan_Si4gHceNb9Mz4w` 200 OK
 - `GET /v1/webhooks` returned the (disabled) webhook with correct URL + events
 - Email-rule grep clean (0 hits in src/prisma/scripts)
-- Git author: jayanthmbj@gmail.com only
+- Git author: the owner's address only
 
 ---
 
@@ -336,9 +336,9 @@ reconciliation prompt.
 ### Backend health (post Session 10 audit, 2026-04-26 ~08:00 UTC)
 
 #### ✅ Healthy
-- **Vercel Pro** (zurvoapp account): all 5 crons firing on schedule, 0% error rate over 6h
+- **Vercel Pro**: all 5 crons firing on schedule, 0% error rate over 6h
 - **Neon "Launch"** paid plan: org "For The People", AWS Singapore, DB hot every few minutes
-- **Upstash Redis** `forthepeople-production`: Pay-As-You-Go with $50 budget cap, $0.29 used this month, endpoint `allowing-kid` matches Vercel `REDIS_URL` (no drift)
+- **Upstash Redis** `forthepeople-production`: Pay-As-You-Go with $50 budget cap, $0.29 used this month, endpoint matches Vercel `REDIS_URL` (no drift)
 - **News scraper:** 8 of 10 districts updated within last hour at audit time
 - **News-intelligence cron** (every 4h): healthy, last write 1.7h before audit
 - **Generate-insights cron** (every 12h): healthy, AIInsight last 1.7h before audit
@@ -365,7 +365,7 @@ The Session-10-FIX Phase 3 `[scrape-debug]` instrumentation in `crops.ts`/`news.
 - ✅ `/api/data/homepage-stats` pre-fix `2026-04-24T03:30:43Z` → post-fix `2026-04-26T06:03:47Z` (~1h ago)
 - ✅ `fromCache:false` in response confirms v3 cache-key took effect
 - ✅ Email-rule grep clean (0 hits in src/prisma/scripts)
-- ✅ Git author: jayanthmbj@gmail.com only
+- ✅ Git author: the owner's address only
 
 ### Reversibility (4 layers, intact from Session-10-FIX setup)
 - Tag `pre-session-10-fix-scraper-skip-2026-04-26` at commit `6d045d3`
@@ -678,7 +678,7 @@ Session 6 wired all "Request your district →" CTAs to `/en#request` and added 
 - Session 5 kicker / CTA pill / Recently launched strip unchanged
 - Session 4 Coming Soon research-backed cards on /en/india-detail unchanged
 - Session 3 GitHub footer link unchanged
-- Email scan: 0 hits for `jayanthmbj@gmail.com` in src/prisma/scripts
+- Email scan: 0 hits for the owner's address in src/prisma/scripts
 
 ### Reversibility (4 layers verified)
 - Tag `pre-session-6-india-detail-cleanup-2026-04-25` at commit `be910c1`
@@ -718,7 +718,7 @@ Session 6 wired all "Request your district →" CTAs to `/en#request` and added 
 - Rollback addendum in `32-Session3-UI-Rollback-Guide.md` with 6 options (least invasive: remove bottom strips only; nuclear: reset to pre-session-3 tag)
 
 ### Email scan
-0 hits for `jayanthmbj@gmail.com` in src/prisma/scripts.
+0 hits for the owner's address in src/prisma/scripts.
 
 ---
 
@@ -755,7 +755,7 @@ Session 6 wired all "Request your district →" CTAs to `/en#request` and added 
 
 ### Backend untouched policy
 - Zero Prisma schema changes. Zero API route edits. Zero seed scripts. All edits in `.tsx` files + 1 research markdown.
-- Email scan: 0 hits for `jayanthmbj@gmail.com` in src/prisma/scripts.
+- Email scan: 0 hits for the owner's address in src/prisma/scripts.
 
 ---
 
@@ -786,7 +786,7 @@ Session 6 wired all "Request your district →" CTAs to `/en#request` and added 
 - Zero API route edits
 - Zero seed scripts
 - Paid-supporter + failed-payment policies: no Supporter rows touched
-- Email hardcode scan: 0 hits for `jayanthmbj@gmail.com` in src/prisma/scripts
+- Email hardcode scan: 0 hits for the owner's address in src/prisma/scripts
 
 ---
 
@@ -873,7 +873,7 @@ Razorpay ₹999 monthly plan creation (Jayanth, dashboard + paste into `src/lib/
 
 ### Part C — Community Suggestions
 - New Prisma model `Suggestion` + `SuggestionStatus` enum (PENDING / REVIEWED / ACCEPTED / REJECTED / SPAM / IMPLEMENTED). Pushed via `db push`.
-- Public `POST /api/suggestions` — validated, 3/hr IP rate limit, non-blocking Resend to `forthepeople1547@gmail.com`.
+- Public `POST /api/suggestions` — validated, 3/hr IP rate limit, non-blocking Resend to the admin address.
 - Public `GET /api/suggestions` — ACCEPTED + IMPLEMENTED only.
 - Admin CRUD at `/api/admin/suggestions` + `/api/admin/suggestions/[id]` with audit-log.
 - `/features` refactored into two tabs: Vote on Features (existing) + Share Your Idea (new).
@@ -882,7 +882,7 @@ Razorpay ₹999 monthly plan creation (Jayanth, dashboard + paste into `src/lib/
 
 ### Verification
 - `tsc --noEmit`: clean.
-- Hardcoded `jayanthmbj@gmail.com` in `src/ prisma/ scripts/`: 0 hits.
+- Hardcoded the owner's address in `src/ prisma/ scripts/`: 0 hits.
 - Dev server restarted to pick up regenerated Prisma client.
 - Smoke tests: GET empty array, POST valid 200 ok, POST spam-name 400 with reason.
 
@@ -972,17 +972,17 @@ Baramati Assembly by-election April 23, 2026. ECI certification pending (~24-72h
 ## 2026-04-20: Database migration + Tenders module launch
 
 ### Database migration (completed)
-- **NEW Neon**: ep-bitter-sea-a1n9ttad (PG 17, Launch $19/mo, AWS ap-southeast-1 Singapore, forthepeople1547@gmail.com)
-- **Migrated from**: OLD Neon ep-broad-wildflower-a14s55kg on old Gmail
+- **New Neon project**: PG 17, Launch $19/mo, AWS Singapore. Hosts and account names are in the private vault, never here
+- **Migrated from**: the old Neon project
 - **Method**: GitHub Codespace + pg_dump/pg_restore with PG 17 client tools
 - **Row counts verified**: District=152, InfraProject=397, NewsItem=446, Supporter=61 (exact OLD↔NEW match)
 
 ### Upstash migration (completed)
-- **NEW**: allowing-kid-70988.upstash.io (Mumbai, Pay-as-you-go, forthepeople1547@gmail.com)
-- **OLD**: skilled-marten-75302.upstash.io — kept for 7-day rollback safety, decommission 2026-04-27
+- **New**: Mumbai, Pay-as-you-go
+- **Old**: kept for 7-day rollback safety, decommission 2026-04-27
 
 ### Vercel
-- Project still on zurvoapps-projects team (old Gmail) — migration deferred
+- Project still on the old team — migration deferred
 - Env vars updated on all 3 environments — pointing to NEW Neon + NEW Upstash
 
 ### Sentry
