@@ -10,11 +10,6 @@
     "ratio": "Students per teacher"
   },
   "ratioValue": "{n}:1",
-  "band": {
-    "good": "A good number",
-    "ok": "All right",
-    "high": "Classes are crowded"
-  },
   "list": {
     "title": "Schools by name",
     "searchLabel": "Type the name of a school or place",
@@ -22,10 +17,7 @@
     "typeAria": "Kind of school",
     "allTypes": "All kinds",
     "noMatch": "No school matches “{query}”",
-    "noMatchBody": "Check the spelling, or try the name of the town.",
-    "showAll": "Show all {n}",
     "udiseNote": "Only some of the district's schools are listed here by name.",
-    "directions": "Directions",
     "directionsTo": "Directions to {name}"
   },
   "end": {
