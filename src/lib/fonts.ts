@@ -12,8 +12,14 @@
  *
  * The .woff2 files in src/fonts/ are the exact files Google Fonts serves
  * (variable fonts, one file per script subset). Licences: Plus Jakarta Sans,
- * JetBrains Mono, Cormorant Garamond and the Noto family are all SIL Open
+ * JetBrains Mono, Bricolage Grotesque and the Noto family are all SIL Open
  * Font License 1.1 — redistribution in this repo is permitted.
+ *
+ * WHAT IS PRELOADED (measured 25 Dec 2026)
+ * Preloaded fonts take the line before the scripts. With all of them
+ * preloaded (532 KB) search and menu were dead for 5 seconds on a slow
+ * phone. Only the text face and the title face may be preloaded; the rest
+ * loads when a page draws it (tests/fonts.test.ts holds the limit).
  *
  * HOW TO USE
  * import { plusJakarta, jetBrains, ... } from "@/lib/fonts" in src/app/layout.tsx
@@ -28,8 +34,6 @@ export const plusJakarta = localFont({
   src: [
     { path: "../fonts/plus-jakarta-sans-latin.woff2", weight: "200 800", style: "normal" },
     { path: "../fonts/plus-jakarta-sans-latin-ext.woff2", weight: "200 800", style: "normal" },
-    { path: "../fonts/plus-jakarta-sans-latin-italic.woff2", weight: "200 800", style: "italic" },
-    { path: "../fonts/plus-jakarta-sans-latin-ext-italic.woff2", weight: "200 800", style: "italic" },
   ],
   fallback: ["system-ui", "-apple-system", "Segoe UI", "sans-serif"],
 });
@@ -43,7 +47,6 @@ export const bricolage = localFont({
   display: "swap",
   src: [
     { path: "../fonts/bricolage-grotesque-latin.woff2", weight: "200 800", style: "normal" },
-    { path: "../fonts/bricolage-grotesque-latin-ext.woff2", weight: "200 800", style: "normal" },
   ],
   fallback: ["Plus Jakarta Sans", "system-ui", "sans-serif"],
 });
@@ -58,38 +61,22 @@ export const jetBrains = localFont({
     { path: "../fonts/jetbrains-mono-latin-ext.woff2", weight: "100 800", style: "normal" },
   ],
   fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+  preload: false, // admin only
 });
 
-// Heritage display serif — India hero H1, constitutional motto, language rotator only.
-export const cormorant = localFont({
-  variable: "--font-display",
-  display: "swap",
-  src: [
-    { path: "../fonts/cormorant-garamond-latin.woff2", weight: "300 700", style: "normal" },
-    { path: "../fonts/cormorant-garamond-latin-ext.woff2", weight: "300 700", style: "normal" },
-    { path: "../fonts/cormorant-garamond-latin-italic.woff2", weight: "300 700", style: "italic" },
-    { path: "../fonts/cormorant-garamond-latin-ext-italic.woff2", weight: "300 700", style: "italic" },
-  ],
-  fallback: ["Georgia", "Times New Roman", "serif"],
-});
-
-// Regional scripts. Each family ships its script glyphs plus Latin so a
-// mixed line (e.g. "ಮಂಡ್ಯ · Mandya") renders from one face.
-//
-// Preloading follows the routed languages (docs/I18N.md §4): Kannada and
-// Devanagari (Hindi, beta) are preloaded; Tamil, Bengali and Telugu are
-// not until their languages are switched on. A family is only USED where a
-// stylesheet names its variable, e.g. `:lang(hi) { font-family:
-// var(--font-plus-jakarta), var(--font-noto-devanagari), sans-serif }`
-// (the :lang() stack in globals.css).
+// Regional scripts: the letters of one script each; Latin always comes from
+// Plus Jakarta Sans. None is preloaded. A family is used only by a page in
+// that language (`.ftp-locale-root:lang(hi)` in globals.css); a local name
+// on an English page (ಮಂಡ್ಯ) is drawn with the phone's own letters, so an
+// English page does not download 90 to 120 KB for a few words.
 export const notoKannada = localFont({
   variable: "--font-noto-kannada",
   display: "swap",
   src: [
     { path: "../fonts/noto-sans-kannada-kannada.woff2", weight: "100 900", style: "normal" },
-    { path: "../fonts/noto-sans-kannada-latin.woff2", weight: "100 900", style: "normal" },
   ],
   fallback: ["Noto Sans Kannada", "sans-serif"],
+  preload: false,
 });
 
 export const notoDevanagari = localFont({
@@ -97,9 +84,9 @@ export const notoDevanagari = localFont({
   display: "swap",
   src: [
     { path: "../fonts/noto-sans-devanagari-devanagari.woff2", weight: "100 900", style: "normal" },
-    { path: "../fonts/noto-sans-devanagari-latin.woff2", weight: "100 900", style: "normal" },
   ],
   fallback: ["Noto Sans Devanagari", "sans-serif"],
+  preload: false,
 });
 
 export const notoTamil = localFont({
@@ -110,8 +97,6 @@ export const notoTamil = localFont({
     { path: "../fonts/noto-sans-tamil-latin.woff2", weight: "100 900", style: "normal" },
   ],
   fallback: ["Noto Sans Tamil", "sans-serif"],
-  // Tamil is not a routed language yet (src/i18n/languages.ts): do not
-  // make every visitor download it. Switch to true when Tamil goes beta.
   preload: false,
 });
 
@@ -123,7 +108,7 @@ export const notoBengali = localFont({
     { path: "../fonts/noto-sans-bengali-latin.woff2", weight: "100 900", style: "normal" },
   ],
   fallback: ["Noto Sans Bengali", "sans-serif"],
-  preload: false, // not routed yet (see Tamil)
+  preload: false,
 });
 
 export const notoTelugu = localFont({
@@ -134,7 +119,7 @@ export const notoTelugu = localFont({
     { path: "../fonts/noto-sans-telugu-latin.woff2", weight: "100 900", style: "normal" },
   ],
   fallback: ["Noto Sans Telugu", "sans-serif"],
-  preload: false, // not routed yet (see Tamil)
+  preload: false,
 });
 
 /** All font variable classes, ready for the <html className>. */
@@ -142,7 +127,6 @@ export const fontVariableClasses = [
   plusJakarta.variable,
   bricolage.variable,
   jetBrains.variable,
-  cormorant.variable,
   notoKannada.variable,
   notoDevanagari.variable,
   notoTamil.variable,
