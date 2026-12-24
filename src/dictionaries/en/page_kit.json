@@ -3,19 +3,7 @@
   "staleBody": "The newest data we have is from {date}.",
   "staleSource": "Check the source",
   "unknownDate": "Date not published by the source.",
-  "aiSummary": "AI summary",
-  "confidence": "{n}% confidence",
-  "written": "Written",
   "showAll": "Show all {n}",
   "showLess": "Show fewer",
-  "sourceN": "Source {n}",
-  "sentiment": {
-    "positive": "Positive",
-    "negative": "Negative",
-    "neutral": "Neutral"
-  },
-  "cached": "Cached",
-  "refresh": "Refresh data",
-  "noDataYet": "No data yet for this district.",
   "pageActions": "Page actions"
 }

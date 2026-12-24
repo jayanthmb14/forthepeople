@@ -74,6 +74,7 @@ All in `src/components/district/`. Older props such as `emoji`, `icon`,
 | `ChartCard` | `visuals.tsx` | the frame of every chart |
 | `Pictogram`, `Gauge`, `WaterTank`, `CountdownBar`, `HowItWorks` | `visuals.tsx` | a share, a per cent, a wait, numbered steps |
 | `ReadingAge`, `PageActions` | `page-kit.tsx` | age of a reading; CSV, Share, Compare |
+| `ShareButton` | `ShareButton.tsx` | the one Share button: phone share sheet, or copies the link |
 | `CalmNote`, `StaleNote`, `ListCard`, `CardButton`, `SearchBox`, `ThenNowBars` | `calm-parts.tsx` | notes, cards that open a sheet, search |
 | `DetailSheet`, `DetailList` | `DetailSheet.tsx` | everything about one item, without leaving the page |
 | `NewsList` | `../news/NewsList.tsx` | every list of headlines; 8 first, then "Show all N" |
