@@ -35,6 +35,8 @@ export const PARTY_COLORS: Record<string, PartyTone> = {
   "SP":            { bg: "#FEF2F2", border: "#DC2626", text: "#991B1B" },
   "BSP":           { bg: "#EFF6FF", border: "#2563EB", text: "#1E3A8A" },
   "NCP":           { bg: "#F0FDFA", border: "#0F766E", text: "#134E4A" },
+  "NCP (SP)":      { bg: "#F0FDFA", border: "#2DD4BF", text: "#134E4A" },
+  "TVK":           { bg: "#FEFCE8", border: "#B91C1C", text: "#7F1D1D" },
   "SKP":           { bg: "#FEFCE8", border: "#CA8A04", text: "#854D0E" },
   "Shiv Sena":     { bg: "#FFF7ED", border: "#EA580C", text: "#9A3412" },
   "Shiv Sena (UBT)": { bg: "#FFF7ED", border: "#F59E0B", text: "#92400E" },
@@ -53,6 +55,20 @@ export const PARTY_COLORS: Record<string, PartyTone> = {
   "INDEPENDENT":   NEUTRAL,
   "N/A":           NEUTRAL,
 };
+
+/**
+ * Other spellings of one party in the data → the one name shown, so that
+ * Leaders and Elections do not seem to speak of two parties.
+ */
+const PARTY_NAMES: Record<string, string> = {
+  "NCP-SP": "NCP (SP)",
+  "SHS": "Shiv Sena",
+  "Shiv Sena (Shinde)": "Shiv Sena",
+  "SHS-UBT": "Shiv Sena (UBT)",
+  "IND": "Independent",
+};
+
+export const partyName = (party: string): string => PARTY_NAMES[party.trim()] ?? party.trim();
 
 // Track unknown parties seen at runtime so we only log each name once
 // per process — keeps logs scannable when an unknown party shows up

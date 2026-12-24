@@ -28,7 +28,7 @@ import { useCropName } from "@/hooks/useCropName";
 import { useFormat, useModuleText } from "@/i18n/client";
 import { apiQuery } from "@/lib/api-client";
 import { getDistrict } from "@/lib/constants/districts";
-import { getPartyColor } from "@/lib/constants/party-colors";
+import { getPartyColor, partyName } from "@/lib/constants/party-colors";
 import { pickNextExam } from "@/lib/next-exam";
 import { NEWS_MAX_DAYS, PRICE_MAX_DAYS, overviewQueries } from "@/lib/overview";
 import { ageInDays } from "@/lib/utils/timeAgo";
@@ -305,8 +305,8 @@ export function WhoToContact({ base, ...place }: Place & { base: string }) {
               </span>
               {p.party && (
                 <span className={s.note} lang="en">
-                  <span aria-hidden className={s.dot} style={{ background: getPartyColor(p.party).border }} />
-                  {p.party}
+                  <span aria-hidden className={s.dot} style={{ background: getPartyColor(partyName(p.party)).border }} />
+                  {partyName(p.party)}
                 </span>
               )}
             </li>

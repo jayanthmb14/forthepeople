@@ -20,6 +20,7 @@
 //  role replaces the English one when it is in the reader's language).
 "use client";
 
+import { partyName } from "@/lib/constants/party-colors";
 import { use, useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
@@ -167,7 +168,7 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
     ].filter(Boolean).join(" ") || undefined;
   // "INC 5, JD(S) 2, BJP 1": the elected representatives by party, as last reported.
   const parties = new Map<string, number>();
-  for (const l of elected) if (l.party?.trim()) parties.set(l.party.trim(), (parties.get(l.party.trim()) ?? 0) + 1);
+  for (const l of elected) if (l.party?.trim()) parties.set(partyName(l.party), (parties.get(partyName(l.party)) ?? 0) + 1);
   const partyLine =
     parties.size > 0 && elected.length > 1
       ? t("partyLine", { list: [...parties.entries()].sort((a, b) => b[1] - a[1]).map(([p, n]) => `${p} ${f.number(n)}`).join(", ") })

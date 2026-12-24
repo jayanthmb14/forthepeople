@@ -18,7 +18,7 @@ import { useTranslations } from "next-intl";
 import type { Leader } from "@/hooks/useRealtimeData";
 import type { Person } from "@/lib/leader-people";
 import { Row } from "@/components/services-2/rows";
-import { getPartyColor } from "@/lib/constants/party-colors";
+import { getPartyColor, partyName } from "@/lib/constants/party-colors";
 import { useFormat } from "@/i18n/client";
 import { scriptLang } from "@/lib/utils/script-lang";
 import {
@@ -64,10 +64,11 @@ export function sortOfficers<T extends { role: string }>(officers: readonly T[])
 
 /** A party's name, with its colour as a small dot. */
 export function PartyName({ party }: { party: string }) {
+  const name = partyName(party);
   return (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-      <span aria-hidden style={{ width: 8, height: 8, borderRadius: "50%", background: getPartyColor(party).border, flexShrink: 0 }} />
-      {party}
+      <span aria-hidden style={{ width: 8, height: 8, borderRadius: "50%", background: getPartyColor(name).border, flexShrink: 0 }} />
+      {name}
     </span>
   );
 }
