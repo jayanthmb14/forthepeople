@@ -362,7 +362,8 @@
     "Talukas": "Talukas",
     "Tehsils": "Tehsils",
     "Mandals": "Mandals",
-    "Blocks": "Blocks"
+    "Blocks": "Blocks",
+    "Boroughs": "Boroughs"
   },
   "subUnitOne": {
     "Taluk": "Taluk",
@@ -370,7 +371,12 @@
     "Tehsil": "Tehsil",
     "Mandal": "Mandal",
     "Block": "Block",
-    "Sub-district": "Sub-district"
+    "Sub-district": "Sub-district",
+    "Borough": "Borough"
+  },
+  "subUnitNote": {
+    "mumbai": "The three talukas of Mumbai Suburban district. We found no official list for Mumbai City.",
+    "kolkata": "The city corporation divides Kolkata into 16 boroughs. Each is a group of wards."
   },
   "noData": {
     "generic": {

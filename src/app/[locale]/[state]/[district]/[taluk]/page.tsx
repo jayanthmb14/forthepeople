@@ -7,8 +7,8 @@
 // A taluk (tehsil, mandal …). We hold no checked figure for a taluk except
 // its police stations, so the page says where it is, lists those stations,
 // and leads to the district and its other taluks.
-import { notFound } from "next/navigation";
-import { getDistrict, getTaluk, shownSubUnits } from "@/lib/constants/districts";
+import { notFound, permanentRedirect } from "next/navigation";
+import { FORMER_TALUKS, getDistrict, getTaluk, shownSubUnits } from "@/lib/constants/districts";
 import { placeNamePair } from "@/i18n/place-name";
 import TalukClient from "./TalukClient";
 
@@ -16,6 +16,7 @@ export default async function TalukPage({ params }: { params: Promise<{ locale: 
   const { locale, state, district, taluk } = await params;
   const districtData = getDistrict(state, district);
   const here = getTaluk(state, district, taluk);
+  if (FORMER_TALUKS[`${state}/${district}`]?.includes(taluk)) permanentRedirect(`/${locale}/${state}/${district}/map`);
   if (!districtData?.active || !here) notFound();
 
   const { count, taluks } = shownSubUnits(state, districtData);
@@ -27,7 +28,7 @@ export default async function TalukPage({ params }: { params: Promise<{ locale: 
       taluk={taluk}
       name={primary}
       nameLocal={secondary}
-      count={taluks.length > 0 ? count : null}
+      count={taluks.length > 0 ? count ?? taluks.length : null}
       others={taluks
         .filter((u) => u.slug !== taluk)
         .map((u) => {

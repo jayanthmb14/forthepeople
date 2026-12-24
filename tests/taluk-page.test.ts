@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({
   notFound: () => { throw new Error("NOT_FOUND"); },
+  permanentRedirect: (to: string) => { throw new Error(`MOVED ${to}`); },
   redirect: (to: string) => { throw new Error(`REDIRECT ${to}`); },
 }));
 vi.mock("@/app/[locale]/[state]/[district]/[taluk]/TalukClient", () => ({ default: () => null }));
@@ -18,8 +19,8 @@ describe("taluk page", () => {
     expect(p).toMatchObject({ name: "Maddur", count: 7 });
     expect(p.others).toHaveLength(6);
   });
-  it("gives no count and no others where our list is not the official one", async () => {
-    expect(await open("tamil-nadu", "chennai", "chennai-west")).toMatchObject({ count: null, others: [] });
+  it("sends an invented area of the past to the district's map", async () => {
+    await expect(open("tamil-nadu", "chennai", "chennai-west")).rejects.toThrow("MOVED /en/tamil-nadu/chennai/map");
   });
   it("is not found for an unknown taluk", async () => {
     await expect(open("karnataka", "mandya", "nowhere")).rejects.toThrow("NOT_FOUND");

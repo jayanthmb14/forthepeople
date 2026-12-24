@@ -1,6 +1,10 @@
 {
   "title": "{name} {unit}",
   "oneOf": "{district} जिले में {n} {units} हैं। {name} उनमें से एक है।",
+  "oneOfIn": {
+    "mumbai": "मुंबई उपनगर जिले में {n} {units} हैं। {name} उनमें से एक है।",
+    "kolkata": "कोलकाता नगर निगम में {n} {units} हैं। {name} उनमें से एक है।"
+  },
   "notOfficial": "{name}, {district} जिले में है। यहाँ {units} की हमारी सूची सरकारी सूची नहीं है, और हम इसकी जाँच कर रहे हैं।",
   "police": "पुलिस थाने",
   "allPolice": "{district} के सभी पुलिस थाने",

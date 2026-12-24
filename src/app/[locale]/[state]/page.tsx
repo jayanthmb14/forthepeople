@@ -98,8 +98,10 @@ async function StatePageContent({ params }: Props) {
   const coming = stateData.districts.filter((d) => !d.active);
   const hasMap = hasStateMap(stateSlug);
   const totalDistricts = stateData.districts.length;
-  const subUnitEn = getStateConfig(stateSlug)?.subDistrictUnitPlural ?? "Taluks";
-  const subUnitLabel = tSub.has(subUnitEn) ? tSub(subUnitEn) : subUnitEn;
+  const subUnits = (district: string) => {
+    const en = getStateConfig(stateSlug, district)?.subDistrictUnitPlural ?? "Taluks";
+    return (tSub.has(en) ? tSub(en) : en).toLocaleLowerCase(locale);
+  };
 
   // People: the sourced Census 2011 rows only, never the registry's estimates.
   const census = await getCensusPopulation(stateSlug);
@@ -140,7 +142,7 @@ async function StatePageContent({ params }: Props) {
                     const facts = [
                       isNew(d.slug) && t("pillNew"),
                       people && t("peopleCensus", { n: fmt(people) }),
-                      parts && `${fmt(parts)} ${subUnitLabel.toLocaleLowerCase(locale)}`,
+                      parts && `${fmt(parts)} ${subUnits(d.slug)}`,
                     ].filter(Boolean);
                     return (
                       <Row

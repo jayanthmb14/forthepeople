@@ -1,6 +1,10 @@
 {
   "title": "{name} {unit}",
   "oneOf": "{name} is one of the {n} {units} of {district} district.",
+  "oneOfIn": {
+    "mumbai": "{name} is one of the {n} {units} of Mumbai Suburban district.",
+    "kolkata": "{name} is one of the {n} {units} of the Kolkata Municipal Corporation."
+  },
   "notOfficial": "{name} is in {district} district. Our list of {units} here is not the official one, and we are checking it.",
   "police": "Police stations",
   "allPolice": "All police stations in {district}",

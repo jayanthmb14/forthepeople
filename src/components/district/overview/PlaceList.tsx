@@ -6,6 +6,7 @@
 // Taluks, districts or villages as a plain list of links in columns. A place
 // without a page of its own is plain text.
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import s from "./overview.module.css";
 
 export interface ListedPlace {
@@ -35,4 +36,10 @@ export default function PlaceList({ places, base }: { places: readonly ListedPla
       })}
     </ul>
   );
+}
+
+/** What the listed areas are, where that needs a word (Mumbai's talukas, Kolkata's boroughs). */
+export function SubUnitNote({ district }: { district: string }) {
+  const t = useTranslations("subUnitNote");
+  return t.has(district) ? <p className="ftp-body ftp-prose" style={{ marginBottom: 12 }}>{t(district)}</p> : null;
 }

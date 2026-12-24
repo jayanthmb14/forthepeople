@@ -14,7 +14,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { ModulePage, PageHeader, Section } from "@/components/district/ui";
 import { DailyFacts, KeyFigures, Notices, ShareDistrict, Supporters, WhatIsNew, WhoToContact } from "@/components/district/overview/OverviewParts";
-import PlaceList, { type ListedPlace } from "@/components/district/overview/PlaceList";
+import PlaceList, { SubUnitNote, type ListedPlace } from "@/components/district/overview/PlaceList";
 import { useIntro } from "@/components/district/overview/useIntro";
 import s from "@/components/district/overview/overview.module.css";
 import TopicList from "@/components/district/shell/TopicList";
@@ -61,6 +61,7 @@ export default function OverviewClient({ state, district, nameLocal, unitCount, 
       </Section>
       {units.length > 0 && (
         <Section title={to("subUnits", { units: intro.units, name: intro.name })}>
+          <SubUnitNote district={district} />
           <PlaceList places={units} base={base} />
         </Section>
       )}

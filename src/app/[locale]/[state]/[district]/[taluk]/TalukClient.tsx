@@ -33,18 +33,18 @@ export default function TalukClient({ state, district, taluk, name, nameLocal, c
   const base = `/${useLocale()}/${state}/${district}`;
   const { name: districtName, units, unit } = useIntro(state, district, count);
   const inline = units.toLocaleLowerCase();
+  const words = { name, district: districtName, n: f.number(count ?? 0), units: inline };
   const talukId = useTaluks(district, state).data?.data.find((x) => x.slug === taluk)?.id;
   const stations = (usePolice(district, state).data?.data.stations ?? []).filter((p) => talukId && p.talukId === talukId);
 
   return (
     <ModulePage>
       <PageHeader
-        title={count ? t("title", { name, unit }) : name}
+        // "Borough 1" already says what it is.
+        title={count && !name.startsWith(unit) ? t("title", { name, unit }) : name}
         titleLocal={nameLocal}
         description={
-          count
-            ? t("oneOf", { name, district: districtName, n: f.number(count), units: inline })
-            : t("notOfficial", { name, district: districtName, units: inline })
+          !count ? t("notOfficial", words) : t.has(`oneOfIn.${district}`) ? t(`oneOfIn.${district}`, words) : t("oneOf", words)
         }
       >
         <DisclaimerLine />

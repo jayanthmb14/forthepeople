@@ -14,7 +14,7 @@ import { useTranslations } from "next-intl";
 import { useOverview } from "@/hooks/useRealtimeData";
 import { ModulePage, PageHeader, Section } from "@/components/district/ui";
 import { PageActions } from "@/components/district/page-kit";
-import PlaceList, { type ListedPlace } from "@/components/district/overview/PlaceList";
+import PlaceList, { SubUnitNote, type ListedPlace } from "@/components/district/overview/PlaceList";
 import s from "@/components/district/overview/overview.module.css";
 import DistrictLocator from "@/components/map/DistrictLocator";
 import { getStateConfig } from "@/lib/constants/state-config";
@@ -57,6 +57,7 @@ export default function MapClient({ locale, state, district, count, units }: Pro
       <div className={units.length > 0 ? s.pair : undefined} style={{ marginTop: units.length > 0 ? -24 : 0 }}>
       {units.length > 0 && (
         <Section title={unitMany}>
+          <SubUnitNote district={district} />
           <PlaceList places={units} base={base} />
         </Section>
       )}

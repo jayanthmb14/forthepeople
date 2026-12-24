@@ -263,7 +263,7 @@ export default function PlaceSwitcher({ current, focusSearch, onNavigate }: Plac
             </div>
 
             {live && base && current.state && taluks.length > 0 && (
-              <Group two title={t("unitsIn", { units: tu(getStateConfig(current.state)?.subDistrictUnitPlural ?? "Taluks"), name: placeName(live, locale) })}>
+              <Group two title={t("unitsIn", { units: tu(getStateConfig(current.state, live.slug)?.subDistrictUnitPlural ?? "Taluks"), name: placeName(live, locale) })}>
                 {row("whole", base, t("whole", { name: placeName(live, locale) }), { here: !current.taluk })}
                 {taluks.map((x) => row(x.slug, `${base}/${x.slug}`, <PlaceLabel place={x} />, { here: x.slug === current.taluk }))}
               </Group>

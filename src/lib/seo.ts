@@ -247,7 +247,7 @@ export async function generateModuleMetadata(
 
   const tuned = locale === DEFAULT_LOCALE ? MODULE_META[module] : undefined;
   if (tuned) {
-    const units = getStateConfig(stateSlug)?.subDistrictUnitPlural ?? "Sub-districts";
+    const units = getStateConfig(stateSlug, districtSlug)?.subDistrictUnitPlural ?? "Sub-districts";
     return pageMetadata(locale, path, { title, ...tuned({ d: names.district, s: names.state, units }) });
   }
   const description = tDesc.has(module) ? tDesc(module) : mod.description;
@@ -283,16 +283,18 @@ export async function generateTalukMetadata(
     getTranslations({ locale, namespace: "seo" }),
     getTranslations({ locale, namespace: "subUnitOne" }),
   ]);
-  const unitEn = getStateConfig(stateSlug)?.subDistrictUnit ?? "Sub-district";
+  const unitEn = getStateConfig(stateSlug, districtSlug)?.subDistrictUnit ?? "Sub-district";
   const values = {
     taluk: localName(locale, taluk),
     unit: tUnit.has(unitEn) ? tUnit(unitEn) : unitEn,
     district: names.district,
     state: names.state,
   };
+  // "Borough 1" already says what it is.
+  const plain = (text: string) => (values.taluk.startsWith(values.unit) ? text.replace(`${values.taluk} ${values.unit}`, values.taluk) : text);
   return pageMetadata(locale, `/${stateSlug}/${districtSlug}/${talukSlug}`, {
-    title: tSeo("talukTitle", values),
-    description: tSeo("talukDescription", values),
+    title: plain(tSeo("talukTitle", values)),
+    description: plain(tSeo("talukDescription", values)),
   });
 }
 

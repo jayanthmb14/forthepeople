@@ -51,8 +51,7 @@ export interface District {
   area?: number; // sq km
   /**
    * The official sub-district count. Pages read it through shownSubUnits()
-   * (SUB_UNIT_CHECKS below), which also hides invented metro lists
-   * (Sept 2026 audit).
+   * (SUB_UNIT_CHECKS below).
    */
   talukCount?: number;
   villageCount?: number;
@@ -480,59 +479,15 @@ const NEW_DELHI_DISTRICT: District = {
   // checked PopulationHistory row), checked 28 Sep 2026 — Sept 2026 audit.
   population: 142004,
   area: 35,
-  // The list below (Connaught Place, Lodhi Road …) is not the official
-  // units. The DM site says "three Tehsils" but names two (New Delhi, Delhi
-  // Cantt); Wikipedia names Chanakyapuri, Delhi Cantonment, Vasant Vihar.
-  // talukCount removed (Sept 2026 audit) — see SUB_UNIT_CHECKS below.
+  // Two tehsils since the Revenue Department's notification of 25 Dec 2025
+  // (SUB_UNIT_CHECKS below).
+  talukCount: 2,
   villageCount: 0,
   literacy: 88.34,
   sexRatio: 822,
   taluks: [
-    {
-      slug: "connaught-place",
-      name: "Connaught Place",
-      nameLocal: "कनॉट प्लेस",
-      tagline: "Heart of Lutyens Delhi",
-      population: 350000,
-      area: 12,
-      villageCount: 0,
-      villages: [
-        { slug: "cp-inner", name: "Inner Circle CP", nameLocal: "इनर सर्कल सीपी", population: 45000, pincode: "110001" },
-        { slug: "janpath", name: "Janpath", nameLocal: "जनपथ", population: 62000, pincode: "110001" },
-        { slug: "barakhamba", name: "Barakhamba Road", nameLocal: "बाराखंबा रोड", population: 48000, pincode: "110001" },
-        { slug: "mandi-house", name: "Mandi House", nameLocal: "मंडी हाउस", population: 38000, pincode: "110001" },
-      ],
-    },
-    {
-      slug: "chanakyapuri",
-      name: "Chanakyapuri",
-      nameLocal: "चाणक्यपुरी",
-      tagline: "Diplomatic Enclave",
-      population: 280000,
-      area: 11,
-      villageCount: 0,
-      villages: [
-        { slug: "chanakyapuri-area", name: "Chanakyapuri", nameLocal: "चाणक्यपुरी", population: 95000, pincode: "110021" },
-        { slug: "rashtrapati-bhavan", name: "Rashtrapati Bhavan Area", nameLocal: "राष्ट्रपति भवन क्षेत्र", population: 32000, pincode: "110004" },
-        { slug: "india-gate", name: "India Gate", nameLocal: "इंडिया गेट", population: 55000, pincode: "110003" },
-      ],
-    },
-    {
-      slug: "lodhi-road",
-      name: "Lodhi Road",
-      nameLocal: "लोधी रोड",
-      tagline: "Institutional Hub",
-      population: 543000,
-      area: 12,
-      villageCount: 0,
-      villages: [
-        { slug: "lodhi-colony", name: "Lodhi Colony", nameLocal: "लोधी कॉलोनी", population: 82000, pincode: "110003" },
-        { slug: "jor-bagh", name: "Jor Bagh", nameLocal: "जोर बाग", population: 45000, pincode: "110003" },
-        { slug: "khan-market", name: "Khan Market", nameLocal: "खान मार्केट", population: 68000, pincode: "110003" },
-        { slug: "laxmibai-nagar", name: "Laxmibai Nagar", nameLocal: "लक्ष्मीबाई नगर", population: 120000, pincode: "110023" },
-        { slug: "sarojini-nagar", name: "Sarojini Nagar", nameLocal: "सरोजिनी नगर", population: 228000, pincode: "110023" },
-      ],
-    },
+    { slug: "new-delhi-subdivision", name: "New Delhi", nameLocal: "नई दिल्ली", names: { kn: "ನವದೆಹಲಿ" } },
+    { slug: "delhi-cantt", name: "Delhi Cantt", nameLocal: "दिल्ली कैंट", names: { kn: "ದೆಹಲಿ ಕ್ಯಾಂಟ್" } },
   ],
 };
 
@@ -551,90 +506,14 @@ const MUMBAI_DISTRICT: District = {
   // figure, so none is given.
   population: 12442373,
   area: 603,
-  // The units below are zones, not the talukas of Mumbai City + Mumbai
-  // Suburban. talukCount removed (Sept 2026 audit) — see SUB_UNIT_CHECKS below.
+  // The three talukas are those of Mumbai Suburban; we found no official list
+  // for Mumbai City, so no count is given for the two together (SUB_UNIT_CHECKS).
   villageCount: 0,
   sexRatio: 853,
   taluks: [
-    {
-      slug: "south-mumbai",
-      name: "South Mumbai",
-      nameLocal: "दक्षिण मुंबई",
-      tagline: "Historic Gateway of India",
-      population: 2100000,
-      area: 68,
-      villageCount: 0,
-      villages: [
-        { slug: "colaba", name: "Colaba", nameLocal: "कोलाबा", population: 180000, pincode: "400005" },
-        { slug: "fort", name: "Fort", nameLocal: "फोर्ट", population: 95000, pincode: "400001" },
-        { slug: "marine-drive", name: "Marine Drive", nameLocal: "मरीन ड्राइव", population: 250000, pincode: "400020" },
-        { slug: "dadar", name: "Dadar", nameLocal: "दादर", population: 380000, pincode: "400014" },
-        { slug: "worli", name: "Worli", nameLocal: "वरळी", population: 290000, pincode: "400018" },
-      ],
-    },
-    {
-      slug: "western-suburbs",
-      name: "Western Suburbs",
-      nameLocal: "पश्चिम उपनगर",
-      names: { hi: "पश्चिमी उपनगर" },
-      tagline: "Bollywood & Business Hub",
-      population: 3800000,
-      area: 155,
-      villageCount: 0,
-      villages: [
-        { slug: "bandra", name: "Bandra", nameLocal: "वांद्रे", population: 420000, pincode: "400050" },
-        { slug: "andheri", name: "Andheri", nameLocal: "अंधेरी", population: 580000, pincode: "400058" },
-        { slug: "goregaon", name: "Goregaon", nameLocal: "गोरेगांव", population: 380000, pincode: "400062" },
-        { slug: "malad", name: "Malad", nameLocal: "मालाड", population: 520000, pincode: "400064" },
-        { slug: "borivali", name: "Borivali", nameLocal: "बोरीवली", population: 450000, pincode: "400066" },
-      ],
-    },
-    {
-      slug: "eastern-suburbs",
-      name: "Eastern Suburbs",
-      nameLocal: "पूर्व उपनगर",
-      names: { hi: "पूर्वी उपनगर" },
-      tagline: "Industrial & Residential Belt",
-      population: 3200000,
-      area: 140,
-      villageCount: 0,
-      villages: [
-        { slug: "kurla", name: "Kurla", nameLocal: "कुर्ला", population: 480000, pincode: "400070" },
-        { slug: "ghatkopar", name: "Ghatkopar", nameLocal: "घाटकोपर", population: 520000, pincode: "400077" },
-        { slug: "mulund", name: "Mulund", nameLocal: "मुलुंड", population: 380000, pincode: "400080" },
-        { slug: "bhandup", name: "Bhandup", nameLocal: "भांडुप", population: 420000, pincode: "400078" },
-        { slug: "vikhroli", name: "Vikhroli", nameLocal: "विक्रोळी", population: 350000, pincode: "400083" },
-      ],
-    },
-    {
-      slug: "navi-mumbai-zone",
-      name: "Harbour Zone",
-      nameLocal: "हार्बर क्षेत्र",
-      tagline: "Port & Trade Gateway",
-      population: 1800000,
-      area: 120,
-      villageCount: 0,
-      villages: [
-        { slug: "chembur", name: "Chembur", nameLocal: "चेंबूर", population: 420000, pincode: "400071" },
-        { slug: "mankhurd", name: "Mankhurd", nameLocal: "मानखुर्द", population: 280000, pincode: "400088" },
-        { slug: "govandi", name: "Govandi", nameLocal: "गोवंडी", population: 350000, pincode: "400043" },
-        { slug: "trombay", name: "Trombay", nameLocal: "ट्रॉम्बे", population: 180000, pincode: "400088" },
-      ],
-    },
-    {
-      slug: "north-mumbai",
-      name: "North Mumbai",
-      nameLocal: "उत्तर मुंबई",
-      tagline: "Green Lung of the City",
-      population: 1542373,
-      area: 120,
-      villageCount: 0,
-      villages: [
-        { slug: "dahisar", name: "Dahisar", nameLocal: "दहिसर", population: 350000, pincode: "400068" },
-        { slug: "kandivali", name: "Kandivali", nameLocal: "कांदिवली", population: 480000, pincode: "400067" },
-        { slug: "mira-road", name: "Mira Road", nameLocal: "मीरा रोड", population: 380000, pincode: "401107" },
-      ],
-    },
+    { slug: "andheri", name: "Andheri", nameLocal: "अंधेरी", names: { kn: "ಅಂಧೇರಿ" } },
+    { slug: "borivali", name: "Borivali", nameLocal: "बोरीवली", names: { kn: "ಬೋರಿವಲಿ" } },
+    { slug: "kurla", name: "Kurla", nameLocal: "कुर्ला", names: { kn: "ಕುರ್ಲಾ" } },
   ],
 };
 
@@ -651,79 +530,29 @@ const CHENNAI_DISTRICT: District = {
   // checked PopulationHistory row), checked 28 Sep 2026 — Sept 2026 audit.
   population: 4646732,
   area: 175,
-  // Chennai has 3 revenue divisions and 16-17 taluks (chennai.nic.in);
-  // the four "taluks" below are not them. talukCount removed (Sept 2026
-  // audit) — see SUB_UNIT_CHECKS below.
+  // Revenue taluks on chennai.nic.in (SUB_UNIT_CHECKS below).
+  talukCount: 17,
   villageCount: 0,
   literacy: 90.18,
   sexRatio: 989,
   taluks: [
-    {
-      slug: "chennai-north",
-      name: "Chennai North",
-      nameLocal: "வடக்கு சென்னை",
-      names: { hi: "उत्तरी चेन्नई" },
-      tagline: "Historic Port & Trade Hub",
-      population: 2100000,
-      area: 110,
-      villageCount: 0,
-      villages: [
-        { slug: "george-town", name: "George Town", nameLocal: "ஜார்ஜ் டவுன்", population: 180000, pincode: "600001" },
-        { slug: "tondiarpet", name: "Tondiarpet", nameLocal: "தொண்டியார்பேட்டை", population: 420000, pincode: "600081" },
-        { slug: "royapuram", name: "Royapuram", nameLocal: "இராயபுரம்", population: 380000, pincode: "600013" },
-        { slug: "perambur", name: "Perambur", nameLocal: "பெரம்பூர்", population: 350000, pincode: "600011" },
-        { slug: "kolathur", name: "Kolathur", nameLocal: "கொளத்தூர்", population: 290000, pincode: "600099" },
-      ],
-    },
-    {
-      slug: "chennai-south",
-      name: "Chennai South",
-      nameLocal: "தெற்கு சென்னை",
-      names: { hi: "दक्षिणी चेन्नई" },
-      tagline: "Cultural & IT Corridor",
-      population: 2300000,
-      area: 130,
-      villageCount: 0,
-      villages: [
-        { slug: "mylapore", name: "Mylapore", nameLocal: "மயிலாப்பூர்", population: 280000, pincode: "600004" },
-        { slug: "adyar", name: "Adyar", nameLocal: "அடையாறு", population: 350000, pincode: "600020" },
-        { slug: "velachery", name: "Velachery", nameLocal: "வேளச்சேரி", population: 420000, pincode: "600042" },
-        { slug: "tambaram", name: "Tambaram", nameLocal: "தாம்பரம்", population: 380000, pincode: "600045" },
-        { slug: "sholinganallur", name: "Sholinganallur", nameLocal: "சோளிங்கநல்லூர்", population: 350000, pincode: "600119" },
-      ],
-    },
-    {
-      slug: "chennai-central",
-      name: "Chennai Central",
-      nameLocal: "மத்திய சென்னை",
-      names: { hi: "मध्य चेन्नई" },
-      tagline: "Heart of the City",
-      population: 1500000,
-      area: 86,
-      villageCount: 0,
-      villages: [
-        { slug: "t-nagar", name: "T. Nagar", nameLocal: "தி. நகர்", population: 320000, pincode: "600017" },
-        { slug: "nungambakkam", name: "Nungambakkam", nameLocal: "நுங்கம்பாக்கம்", population: 250000, pincode: "600034" },
-        { slug: "egmore", name: "Egmore", nameLocal: "எழும்பூர்", population: 180000, pincode: "600008" },
-        { slug: "anna-nagar", name: "Anna Nagar", nameLocal: "அண்ணா நகர்", population: 380000, pincode: "600040" },
-      ],
-    },
-    {
-      slug: "chennai-west",
-      name: "Chennai West",
-      nameLocal: "மேற்கு சென்னை",
-      names: { hi: "पश्चिमी चेन्नई" },
-      tagline: "Industrial & Manufacturing Zone",
-      population: 1188000,
-      area: 100,
-      villageCount: 0,
-      villages: [
-        { slug: "ambattur", name: "Ambattur", nameLocal: "அம்பத்தூர்", population: 450000, pincode: "600053" },
-        { slug: "avadi", name: "Avadi", nameLocal: "ஆவடி", population: 380000, pincode: "600054" },
-        { slug: "poonamallee", name: "Poonamallee", nameLocal: "பூந்தமல்லி", population: 220000, pincode: "600056" },
-        { slug: "porur", name: "Porur", nameLocal: "போரூர்", population: 138000, pincode: "600116" },
-      ],
-    },
+    { slug: "thiruvottiyur", name: "Thiruvottiyur", nameLocal: "திருவொற்றியூர்", names: { hi: "तिरुवोट्टियूर", kn: "ತಿರುವೊಟ್ಟಿಯೂರ್" } },
+    { slug: "tondiarpet", name: "Tondiarpet", nameLocal: "தண்டையார்பேட்டை", names: { hi: "तोंडियारपेट", kn: "ತೊಂಡಿಯಾರ್‌ಪೇಟ್" } },
+    { slug: "madhavaram", name: "Madhavaram", nameLocal: "மாதவரம்", names: { hi: "माधवरम", kn: "ಮಾಧವರಂ" } },
+    { slug: "perambur", name: "Perambur", nameLocal: "பெரம்பூர்", names: { hi: "पेरंबूर", kn: "ಪೆರಂಬೂರ್" } },
+    { slug: "purasawalkam", name: "Purasawalkam", nameLocal: "புரசைவாக்கம்", names: { hi: "पुरसवाक्कम", kn: "ಪುರಸವಾಕ್ಕಂ" } },
+    { slug: "ambattur", name: "Ambattur", nameLocal: "அம்பத்தூர்", names: { hi: "अंबत्तूर", kn: "ಅಂಬತ್ತೂರ್" } },
+    { slug: "ayanavaram", name: "Ayanavaram", nameLocal: "அயனாவரம்", names: { hi: "अयनावरम", kn: "ಅಯನಾವರಂ" } },
+    { slug: "aminjikarai", name: "Aminjikarai", nameLocal: "அமைந்தகரை", names: { hi: "अमिंजिकरै", kn: "ಅಮಿಂಜಿಕರೈ" } },
+    { slug: "maduravoyal", name: "Maduravoyal", nameLocal: "மதுரவாயல்", names: { hi: "मदुरवायल", kn: "ಮದುರವಾಯಲ್" } },
+    { slug: "mambalam", name: "Mambalam", nameLocal: "மாம்பலம்", names: { hi: "माम्बलम", kn: "ಮಾಂಬಲಂ" } },
+    { slug: "egmore", name: "Egmore", nameLocal: "எழும்பூர்", names: { hi: "एग्मोर", kn: "ಎಗ್ಮೋರ್" } },
+    { slug: "kolathur", name: "Kolathur", nameLocal: "கொளத்தூர்", names: { hi: "कोलत्तूर", kn: "ಕೊಳತ್ತೂರ್" } },
+    { slug: "guindy", name: "Guindy", nameLocal: "கிண்டி", names: { hi: "गिंडी", kn: "ಗಿಂಡಿ" } },
+    { slug: "mylapore", name: "Mylapore", nameLocal: "மயிலாப்பூர்", names: { hi: "मयिलापुर", kn: "ಮೈಲಾಪುರ" } },
+    { slug: "velachery", name: "Velachery", nameLocal: "வேளச்சேரி", names: { hi: "वेलाचेरी", kn: "ವೇಳಚೇರಿ" } },
+    { slug: "alandur", name: "Alandur", nameLocal: "ஆலந்தூர்", names: { hi: "आलंदूर", kn: "ಆಲಂದೂರ್" } },
+    { slug: "sholinganallur", name: "Sholinganallur", nameLocal: "சோழிங்கநல்லூர்", names: { hi: "शोलिंगनल्लूर", kn: "ಶೋಲಿಂಗನಲ್ಲೂರ್" } },
   ],
 };
 
@@ -740,79 +569,29 @@ const KOLKATA_DISTRICT: District = {
   // checked PopulationHistory row), checked 28 Sep 2026 — Sept 2026 audit.
   population: 4496694,
   area: 185,
-  // Kolkata is fully urban with no CD blocks; the units below are not
-  // official sub-districts. talukCount removed (Sept 2026 audit) — see
-  // SUB_UNIT_CHECKS below.
+  // Fully urban, no blocks: the parts are the boroughs of the Kolkata
+  // Municipal Corporation (SUB_UNIT_CHECKS below).
+  talukCount: 16,
   villageCount: 0,
   literacy: 86.31,
   sexRatio: 908,
   taluks: [
-    {
-      slug: "kolkata-north",
-      name: "North Kolkata",
-      nameLocal: "উত্তর কলকাতা",
-      names: { hi: "उत्तर कोलकाता" },
-      tagline: "Heritage & Literature Hub",
-      population: 1200000,
-      area: 55,
-      villageCount: 0,
-      villages: [
-        { slug: "shyambazar", name: "Shyambazar", nameLocal: "শ্যামবাজার", population: 180000, pincode: "700004" },
-        { slug: "college-street", name: "College Street", nameLocal: "কলেজ স্ট্রিট", population: 120000, pincode: "700073" },
-        { slug: "baranagar", name: "Baranagar", nameLocal: "বরানগর", population: 250000, pincode: "700036" },
-        { slug: "dumdum", name: "Dum Dum", nameLocal: "দমদম", population: 320000, pincode: "700028" },
-        { slug: "bagbazar", name: "Bagbazar", nameLocal: "বাগবাজার", population: 95000, pincode: "700003" },
-      ],
-    },
-    {
-      slug: "kolkata-south",
-      name: "South Kolkata",
-      nameLocal: "দক্ষিণ কলকাতা",
-      names: { hi: "दक्षिण कोलकाता" },
-      tagline: "Modern & Residential Hub",
-      population: 1400000,
-      area: 60,
-      villageCount: 0,
-      villages: [
-        { slug: "ballygunge", name: "Ballygunge", nameLocal: "বালিগঞ্জ", population: 280000, pincode: "700019" },
-        { slug: "jadavpur", name: "Jadavpur", nameLocal: "যাদবপুর", population: 320000, pincode: "700032" },
-        { slug: "tollygunge", name: "Tollygunge", nameLocal: "টালিগঞ্জ", population: 250000, pincode: "700033" },
-        { slug: "garia", name: "Garia", nameLocal: "গড়িয়া", population: 280000, pincode: "700084" },
-        { slug: "behala", name: "Behala", nameLocal: "বেহালা", population: 270000, pincode: "700034" },
-      ],
-    },
-    {
-      slug: "kolkata-central",
-      name: "Central Kolkata",
-      nameLocal: "মধ্য কলকাতা",
-      names: { hi: "मध्य कोलकाता" },
-      tagline: "Commercial & Business Centre",
-      population: 900000,
-      area: 40,
-      villageCount: 0,
-      villages: [
-        { slug: "esplanade", name: "Esplanade", nameLocal: "এসপ্ল্যানেড", population: 150000, pincode: "700069" },
-        { slug: "park-street", name: "Park Street", nameLocal: "পার্ক স্ট্রিট", population: 180000, pincode: "700016" },
-        { slug: "dalhousie", name: "Dalhousie / BBD Bagh", nameLocal: "ডালহৌসি / বি.বি.ডি বাগ", population: 95000, pincode: "700001" },
-        { slug: "maidan", name: "Maidan Area", nameLocal: "ময়দান", population: 120000, pincode: "700021" },
-      ],
-    },
-    {
-      slug: "kolkata-east",
-      name: "East Kolkata",
-      nameLocal: "পূর্ব কলকাতা",
-      names: { hi: "पूर्व कोलकाता" },
-      tagline: "Wetlands & IT Corridor",
-      population: 996694,
-      area: 50,
-      villageCount: 0,
-      villages: [
-        { slug: "salt-lake", name: "Salt Lake / Bidhannagar", nameLocal: "সল্ট লেক / বিধাননগর", population: 350000, pincode: "700091" },
-        { slug: "new-town", name: "New Town / Rajarhat", nameLocal: "নিউ টাউন / রাজারহাট", population: 280000, pincode: "700156" },
-        { slug: "em-bypass", name: "EM Bypass Area", nameLocal: "ই.এম বাইপাস", population: 220000, pincode: "700107" },
-        { slug: "tangra", name: "Tangra", nameLocal: "ট্যাংরা", population: 146694, pincode: "700015" },
-      ],
-    },
+    { slug: "borough-1", name: "Borough 1", nameLocal: "বরো ১", names: { hi: "बोरो 1", kn: "ಬರೋ 1" } },
+    { slug: "borough-2", name: "Borough 2", nameLocal: "বরো ২", names: { hi: "बोरो 2", kn: "ಬರೋ 2" } },
+    { slug: "borough-3", name: "Borough 3", nameLocal: "বরো ৩", names: { hi: "बोरो 3", kn: "ಬರೋ 3" } },
+    { slug: "borough-4", name: "Borough 4", nameLocal: "বরো ৪", names: { hi: "बोरो 4", kn: "ಬರೋ 4" } },
+    { slug: "borough-5", name: "Borough 5", nameLocal: "বরো ৫", names: { hi: "बोरो 5", kn: "ಬರೋ 5" } },
+    { slug: "borough-6", name: "Borough 6", nameLocal: "বরো ৬", names: { hi: "बोरो 6", kn: "ಬರೋ 6" } },
+    { slug: "borough-7", name: "Borough 7", nameLocal: "বরো ৭", names: { hi: "बोरो 7", kn: "ಬರೋ 7" } },
+    { slug: "borough-8", name: "Borough 8", nameLocal: "বরো ৮", names: { hi: "बोरो 8", kn: "ಬರೋ 8" } },
+    { slug: "borough-9", name: "Borough 9", nameLocal: "বরো ৯", names: { hi: "बोरो 9", kn: "ಬರೋ 9" } },
+    { slug: "borough-10", name: "Borough 10", nameLocal: "বরো ১০", names: { hi: "बोरो 10", kn: "ಬರೋ 10" } },
+    { slug: "borough-11", name: "Borough 11", nameLocal: "বরো ১১", names: { hi: "बोरो 11", kn: "ಬರೋ 11" } },
+    { slug: "borough-12", name: "Borough 12", nameLocal: "বরো ১২", names: { hi: "बोरो 12", kn: "ಬರೋ 12" } },
+    { slug: "borough-13", name: "Borough 13", nameLocal: "বরো ১৩", names: { hi: "बोरो 13", kn: "ಬರೋ 13" } },
+    { slug: "borough-14", name: "Borough 14", nameLocal: "বরো ১৪", names: { hi: "बोरो 14", kn: "ಬರೋ 14" } },
+    { slug: "borough-15", name: "Borough 15", nameLocal: "বরো ১৫", names: { hi: "बोरो 15", kn: "ಬರೋ 15" } },
+    { slug: "borough-16", name: "Borough 16", nameLocal: "বরো ১৬", names: { hi: "बोरो 16", kn: "ಬರೋ 16" } },
   ],
 };
 
@@ -1446,13 +1225,11 @@ export function getTaluk(
 // "Verified or hidden". The hand-written taluk lists above feed the hero
 // ("Karnataka · 7 taluks"), the taluk chips and the district bar's taluk
 // switcher. The audit checked them against the district portals:
-//   • Chennai, Mumbai, Kolkata and New Delhi: our units were invented
-//     (no "Chennai West", no "Harbour Zone" taluka, no Kolkata blocks,
-//     Connaught Place and Lodhi Road are not tehsils) — no count, no list
-//     until the official units are loaded with pages of their own.
+//   • Chennai, Mumbai, Kolkata and New Delhi: our units were invented and
+//     were replaced in Dec 2026 by the official ones. FORMER_TALUKS keeps
+//     the old addresses.
 //   • Mysuru, Lucknow and Pune: our units are real but some are missing —
 //     the portal's count, our pages as links, the rest as plain names.
-// Taluk pages that already exist keep working by URL (getTaluk).
 
 export interface SubUnitName {
   name: string;
@@ -1460,7 +1237,7 @@ export interface SubUnitName {
 }
 
 export interface SubUnitCheck {
-  /** The number the district portal publishes; null = shown as nothing. */
+  /** The number the official page gives for the whole district; null = shown as nothing. */
   count: number | null;
   /** false = our list does not match the portal: no chips, no switcher. */
   listShown: boolean;
@@ -1499,36 +1276,34 @@ export const SUB_UNIT_CHECKS: Record<string, SubUnitCheck> = {
     source: "https://pune.gov.in/about-district/",
     checked: "2026-09-28",
   },
-  // chennai.nic.in lists 16 revenue taluks in 3 divisions but its own summary
-  // table says 17 — the count is not certain, so none is shown.
   "tamil-nadu/chennai": {
-    count: null,
-    listShown: false,
+    count: 17,
+    listShown: true,
     source: "https://chennai.nic.in/about-district/administrative-setup/revenue-administration/",
-    checked: "2026-09-28",
+    checked: "2026-12-25",
   },
-  // Our "Mumbai" covers Mumbai City and Mumbai Suburban; Mumbai Suburban has
-  // 3 talukas (Andheri, Borivali, Kurla).
+  // Our "Mumbai" is Mumbai City and Mumbai Suburban together; the talukas are
+  // those of Mumbai Suburban, so there is a list and no count for the whole.
   "maharashtra/mumbai": {
     count: null,
-    listShown: false,
-    source: "https://mumbaisuburban.gov.in/about-district/",
-    checked: "2026-09-28",
+    listShown: true,
+    source: "https://mumbaisuburban.gov.in/तहसील/",
+    checked: "2026-12-25",
   },
-  // Kolkata district has no subdivisions or blocks (144 KMC wards).
+  // Boroughs of the Kolkata Municipal Corporation. Which wards they hold is not
+  // shown: the ward list on this page is from before the change of Sept 2026.
   "west-bengal/kolkata": {
-    count: null,
-    listShown: false,
-    source: "https://en.wikipedia.org/wiki/Kolkata_district",
-    checked: "2026-09-28",
+    count: 16,
+    listShown: true,
+    source: "https://www.kmcgov.in/KMCPortal/jsp/BasicStatistics.jsp",
+    checked: "2026-12-25",
   },
-  // dmnewdelhi.delhi.gov.in/tehsil says "three Tehsils" and names two
-  // (New Delhi, Delhi Cantt).
+  // Notification F.223/SDM-II(HQ)/Land/2025/285 of 25 Dec 2025.
   "delhi/new-delhi": {
-    count: null,
-    listShown: false,
-    source: "https://dmnewdelhi.delhi.gov.in/tehsil/",
-    checked: "2026-09-28",
+    count: 2,
+    listShown: true,
+    source: "https://revenue.delhi.gov.in/sites/default/files/revenue/generic_multiple_files/268793_list.pdf",
+    checked: "2026-12-25",
   },
 };
 
@@ -1549,6 +1324,18 @@ export function shownSubUnits(
     missing: check.listShown ? (check.missing ?? []) : [],
   };
 }
+
+/**
+ * Invented areas that had a page until Dec 2026, by district. Their addresses
+ * lead to the district's map, which lists the official areas. The same list is
+ * in scripts/static-site/worker.mjs (tests/static-site.test.ts compares them).
+ */
+export const FORMER_TALUKS: Record<string, readonly string[]> = {
+  "delhi/new-delhi": ["connaught-place", "chanakyapuri", "lodhi-road"],
+  "maharashtra/mumbai": ["south-mumbai", "western-suburbs", "eastern-suburbs", "navi-mumbai-zone", "north-mumbai"],
+  "tamil-nadu/chennai": ["chennai-north", "chennai-south", "chennai-central", "chennai-west"],
+  "west-bengal/kolkata": ["kolkata-north", "kolkata-south", "kolkata-central", "kolkata-east"],
+};
 
 export function getActiveDistricts(stateSlug: string): District[] {
   return getState(stateSlug)?.districts.filter((d) => d.active) ?? [];

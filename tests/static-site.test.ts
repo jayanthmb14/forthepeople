@@ -2,9 +2,10 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PLANNED_LOCALES } from "@/i18n/languages";
 import { routing } from "@/i18n/routing";
+import { FORMER_TALUKS as REGISTRY_FORMER_TALUKS } from "@/lib/constants/districts";
 import { answer, dataFile, needsAnswer, pageFile, pageScript, saysFailed } from "../scripts/static-site/data-files.mjs";
 import { districtPages, sitePages } from "../scripts/static-site/routes.mjs";
-import { PLANNED, createWorker, redirectFor } from "../scripts/static-site/worker.mjs";
+import { FORMER_TALUKS, PLANNED, createWorker, redirectFor } from "../scripts/static-site/worker.mjs";
 
 describe("dataFile", () => {
   it("ignores parameter order, English locale and locale on language-free data", () => {
@@ -97,6 +98,14 @@ describe("worker", () => {
     for (const [, from, to] of config.matchAll(/^\s+\["([a-z-]+)", "([a-z-]+)"\],$/gm)) {
       expect(redirectFor(`/en/karnataka/mandya/${from}`)).toEqual({ to: `/en/karnataka/mandya/${to}`, status: 308 });
     }
+  });
+  it("sends the invented areas of four cities, and their villages, to the district's map", () => {
+    expect(FORMER_TALUKS).toEqual(REGISTRY_FORMER_TALUKS);
+    for (const [place, slugs] of Object.entries(FORMER_TALUKS)) for (const slug of slugs) {
+      expect(redirectFor(`/kn/${place}/${slug}`)).toEqual({ to: `/kn/${place}/map`, status: 308 });
+    }
+    expect(redirectFor("/en/maharashtra/mumbai/south-mumbai/colaba")).toEqual({ to: "/en/maharashtra/mumbai/map", status: 308 });
+    expect(redirectFor("/en/maharashtra/pune/south-mumbai")).toMatchObject({ to: "/en/maharashtra/pune", status: 307 });
   });
   it("redirects old addresses and leaves unknown ones alone", () => {
     expect(redirectFor("/")).toEqual({ to: "/en", status: 307 });

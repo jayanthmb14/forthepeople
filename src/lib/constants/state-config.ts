@@ -365,6 +365,11 @@ const DISTRICT_OVERRIDES: Record<string, DistrictOverride> = {
     municipalBody: "BMC",
     waterBoard: "BMC Water Dept",
   },
+  // Kolkata has no blocks; the city corporation is divided into boroughs.
+  "west-bengal/kolkata": {
+    subDistrictUnit: "Borough",
+    subDistrictUnitPlural: "Boroughs",
+  },
   // Pune: two city corporations (PMC, PCMC) plus about 1,400 gram
   // panchayats in the rural talukas; MSEDCL supplies power; PMPML runs
   // city buses. Village councils and JJM apply (state defaults).
