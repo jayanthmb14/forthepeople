@@ -15,6 +15,8 @@ export type LakhDisplay =
   | { kind: "none" }
   /** The source printed 0.00 lakh: fewer than 1,000 (never "0"). */
   | { kind: "fewer" }
+  /** Below one lakh: written out and rounded (0.16 lakh → about 16,000). */
+  | { kind: "about"; count: number }
   /** A real figure, in lakh as printed (e.g. 1.92). */
   | { kind: "lakh"; lakh: number };
 
@@ -22,6 +24,7 @@ export function lakhDisplay(v: number | null | undefined): LakhDisplay {
   if (v === null || v === undefined || !Number.isFinite(v) || v < 0) return { kind: "none" };
   // 0.00 lakh as printed; anything below 0.005 lakh rounds to it.
   if (v < 0.005) return { kind: "fewer" };
+  if (v < 1) return { kind: "about", count: Math.round(v * 100) * 1000 };
   return { kind: "lakh", lakh: v };
 }
 

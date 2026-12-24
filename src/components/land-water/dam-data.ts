@@ -13,10 +13,9 @@
 //     spellings), so the river lookup missed it. Every known spelling now
 //     maps to one canonical dam (CANONICAL_DAMS, src/scraper/lib/dams.ts).
 //   - Per cent full: the Karnataka portal's PercentFull is a whole number
-//     cut down (Kabini 56 for 11.048 of 19.516 TMC = 56.6 %). The page
-//     showed it as "56.0%", a decimal the portal never gave. When both
-//     TMC figures are published the share is worked out from them (one
-//     decimal); otherwise the portal's whole number is shown as it is.
+//     cut down (Kabini 56 for 11.048 of 19.516 TMC = 56.6 %), so the share
+//     is worked out from the two TMC figures when both are published and
+//     shown rounded: 57 %. One figure per dam, everywhere.
 
 import type { DamReading } from "@/hooks/useRealtimeData";
 import { canonicalDam } from "@/scraper/lib/dams";
@@ -40,11 +39,11 @@ export function sameDam(a: string, b: string): boolean {
 }
 
 /**
- * How full the dam is, in per cent, and how many decimals that figure
- * honestly has: storage ÷ capacity (1 decimal) when both are published,
- * else the portal's stored whole number (0 decimals).
+ * How full the dam is, as one whole per cent: storage ÷ capacity when both
+ * are published, else the portal's stored whole number. The page puts it on
+ * every reading once (`storagePct`), so the summary, the tank, the card and
+ * the chart cannot say 45% and 45.7% for the same dam.
  */
-export function fillPct(d: Pick<DamReading, "storage" | "maxStorage" | "storagePct">): { pct: number; digits: 0 | 1 } {
-  if (d.maxStorage > 0 && d.storage >= 0) return { pct: (d.storage / d.maxStorage) * 100, digits: 1 };
-  return { pct: d.storagePct, digits: 0 };
+export function fillPct(d: Pick<DamReading, "storage" | "maxStorage" | "storagePct">): number {
+  return Math.round(d.maxStorage > 0 && d.storage >= 0 ? (d.storage / d.maxStorage) * 100 : d.storagePct);
 }

@@ -75,6 +75,5 @@
   "trendChange": "From {from} to {to}, {dam} went from <b>{start}</b> to <b>{end}</b> full.",
   "share": "Dam levels in {district}: {list}",
   "shareEmpty": "Water and dam data for {district}",
-  "shareItem": "{dam} {pct}",
-  "explainerOld": "These readings are from <b>{date}</b>, {n, plural, one {# day} other {# days}} ago; we could not find newer ones."
+  "shareItem": "{dam} {pct}"
 }

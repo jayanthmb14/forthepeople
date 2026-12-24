@@ -75,6 +75,5 @@
   "trendChange": "{from} से {to} तक {dam} <b>{start}</b> से <b>{end}</b> भरा हो गया।",
   "share": "{district} में बाँधों का स्तर: {list}",
   "shareEmpty": "{district} के पानी और बाँधों की जानकारी",
-  "shareItem": "{dam} {pct}",
-  "explainerOld": "ये रीडिंग <b>{date}</b> की हैं, यानी {n, plural, =1 {# दिन} other {# दिन}} पहले की; हमें इससे नई रीडिंग नहीं मिली।"
+  "shareItem": "{dam} {pct}"
 }

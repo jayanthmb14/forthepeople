@@ -15,7 +15,7 @@
 //
 //  Counts the source prints in lakh (two decimals, so rounded to 1,000)
 //  go through lakhDisplay(): "0.00 lakh" reads "fewer than 1,000", never
-//  "0". A figure the source left blank is left out, never shown as 0.
+//  "0", and "0.16 lakh" reads "about 16,000". A figure the source left blank is left out, never shown as 0.
 //  Money is whole rupees (lakh / crore through the page's money()).
 //  Every word comes from page_gram-panchayat → mgnrega.*.
 "use client";
@@ -62,6 +62,7 @@ export default function MgnregaSnapshot({
     const x = lakhDisplay(v);
     if (x.kind === "none") return null;
     if (x.kind === "fewer") return t("mgnrega.fewer");
+    if (x.kind === "about") return t("mgnrega.about", { n: f.number(x.count) });
     return t("mgnrega.lakhCount", { n: f.number(x.lakh, { maximumFractionDigits: 2 }) });
   };
   /** Same, split for a tile: value + unit. */
@@ -69,6 +70,7 @@ export default function MgnregaSnapshot({
     const x = lakhDisplay(v);
     if (x.kind === "none") return null;
     if (x.kind === "fewer") return { value: t("mgnrega.fewer") };
+    if (x.kind === "about") return { value: t("mgnrega.about", { n: f.number(x.count) }) };
     return { value: f.number(x.lakh, { maximumFractionDigits: 2 }), unit: t("mgnrega.lakhUnit") };
   };
   const pctText = (v: number | null | undefined) =>

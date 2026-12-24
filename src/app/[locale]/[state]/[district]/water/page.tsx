@@ -55,7 +55,7 @@ import {
   EmptyState,
 } from "@/components/district/ui";
 import { ChartCard, Explainer, WaterTank, CHART_AXIS, chartTooltipStyle } from "@/components/district/visuals";
-import { IconPictogram, PageActions, ReadingAge, ageInDays, isOlderThan, useClientNow } from "@/components/district/page-kit";
+import { IconPictogram, PageActions, ReadingAge, isOlderThan, useClientNow } from "@/components/district/page-kit";
 import { maxAgeHoursOf } from "@/lib/constants/dataset-collection";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
@@ -73,6 +73,9 @@ const MAX_AGE_HOURS = maxAgeHoursOf("dams") ?? 72;
 
 /** Bold runs inside translated sentences (<b>…</b> in the messages). */
 const bold = (chunks: React.ReactNode) => <strong>{chunks}</strong>;
+
+/** A stored reading as every part of this page shows it: one name and one rounded per cent. */
+const shownReading = (d: DamReading): DamReading => ({ ...d, ...shownDamName(d), storagePct: fillPct(d) });
 
 /** Today in India as "YYYY-MM-DD" (canal dates are calendar days). */
 function todayIST(): string {
@@ -101,7 +104,7 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
 
   // One canonical name per dam, whatever spelling a district's rows carry
   // (src/components/land-water/dam-data.ts), so KRS reads the same everywhere.
-  const dams = useMemo(() => (data?.data?.dams ?? []).map((d) => ({ ...d, ...shownDamName(d) })), [data]);
+  const dams = useMemo(() => (data?.data?.dams ?? []).map(shownReading), [data]);
   const canals = useMemo(() => data?.data?.canals ?? [], [data]);
 
   // Latest reading per dam (rows arrive newest first).
@@ -114,7 +117,7 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
   // Every stored reading per dam, oldest → newest (history route; falls
   // back to the readings the water route sent).
   const historyOf = useMemo(() => {
-    const rows = historyData?.data && historyData.data.length > 0 ? historyData.data.map((d) => ({ ...d, ...shownDamName(d) })) : dams;
+    const rows = historyData?.data && historyData.data.length > 0 ? historyData.data.map(shownReading) : dams;
     const map = new Map<string, DamReading[]>();
     for (const r of rows) {
       const list = map.get(r.damName) ?? [];
@@ -143,15 +146,6 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
   const lowest = byLevel[byLevel.length - 1];
   // The portal the readings came from; never a source we do not read (India-WRIS — Sept 2026 audit).
   const headerSource = damList[0]?.source ? { label: damList[0].source, href: portal?.href } : portal ? { label: portal.name, href: portal.href } : undefined;
-  /** "56.6%" from the TMC figures, or the portal's whole number as published. */
-  const fullText = (d: DamReading) => {
-    const fp = fillPct(d);
-    return pct(fp.pct, fp.digits);
-  };
-  // Old readings are not today's levels: the numbers turn grey and carry their date and age.
-  const isOld = newestReading ? isOlderThan(newestReading, MAX_AGE_HOURS, now) : false;
-  const oldDays = newestReading && isOld ? ageInDays(newestReading, now) : 0;
-
   // Canals: coming up first (soonest first), then past releases (newest first).
   const canalDay = (c: CanalRelease) => c.scheduledDate.slice(0, 10);
   const upcoming = canals.filter((c) => canalDay(c) >= today).sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate));
@@ -213,7 +207,7 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
       ? t("share", {
           district: districtName,
           list: new Intl.ListFormat(f.intl, { style: "short", type: "unit" }).format(
-            damList.slice(0, 3).map((d) => t("shareItem", { dam: shownName(d).primary, pct: fullText(d) })),
+            damList.slice(0, 3).map((d) => t("shareItem", { dam: shownName(d).primary, pct: pct(d.storagePct) })),
           ),
         })
       : t("shareEmpty", { district: districtName });
@@ -256,7 +250,6 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
               ) : (
                 t.rich("explainerOne", { b: bold, dam: shownName(fullest).primary, pct: pct(fullest.storagePct), flow: flowState(fullest) })
               )}{" "}
-              {isOld && newestReading ? <>{t.rich("explainerOld", { b: bold, date: fullDay(newestReading), n: oldDays })} </> : null}
               {t("tapHint")}
             </Explainer>
           )}
@@ -330,7 +323,7 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
                               </span>
                             )}
                             <span className="ftp-bignum" style={{ fontSize: 28, lineHeight: "32px", color: isOlderThan(dam.recordedAt, MAX_AGE_HOURS, now) ? "var(--ftp-text-2)" : "var(--hue-deep)" }}>
-                              {fullText(dam)}
+                              {pct(dam.storagePct)}
                             </span>
                             <span style={{ fontSize: 12, lineHeight: "16px", color: "var(--ftp-text-2)" }}>{t("fullOfCapacity")}</span>
                           </span>
@@ -345,7 +338,8 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
                         <span style={{ fontSize: 13, lineHeight: "18px", color: "var(--ftp-text-2)" }}>
                           {t("cardFlow", { inflow: f.number(Math.round(dam.inflow)), outflow: f.number(Math.round(dam.outflow)) })}
                         </span>
-                        <ReadingAge at={dam.recordedAt} maxAgeHours={MAX_AGE_HOURS} now={now} />
+                        {/* The date is said once, above; a dam read on another day says its own. */}
+                        {newestReading && dam.recordedAt.slice(0, 10) !== newestReading.slice(0, 10) && <ReadingAge at={dam.recordedAt} maxAgeHours={MAX_AGE_HOURS} now={now} />}
                         <TapHint>{t("details")}</TapHint>
                       </TapCard>
                     </li>
@@ -444,7 +438,7 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
                         <YAxis tick={CHART_AXIS} stroke="var(--ftp-border)" width={44} domain={[0, 100]} tickFormatter={(v) => pct(Number(v))} />
                         <Tooltip
                           contentStyle={chartTooltipStyle}
-                          formatter={(v, name) => [pct(Number(v), 1), name]}
+                          formatter={(v, name) => [pct(Number(v)), name]}
                           labelFormatter={(v) => fullDay(String(v))}
                         />
                         {damList.map((d, i) => (

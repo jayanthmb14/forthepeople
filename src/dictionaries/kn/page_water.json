@@ -75,6 +75,5 @@
   "trendChange": "{dam}: {from} ರಿಂದ {to} ರವರೆಗೆ ಸಂಗ್ರಹ <b>{start}</b> ರಿಂದ <b>{end}</b> ಗೆ ಬದಲಾಯಿತು.",
   "share": "{district} ಜಿಲ್ಲೆಯ ಅಣೆಕಟ್ಟು ಮಟ್ಟಗಳು: {list}",
   "shareEmpty": "{district} ಜಿಲ್ಲೆಯ ನೀರು ಮತ್ತು ಅಣೆಕಟ್ಟು ಮಾಹಿತಿ",
-  "shareItem": "{dam} {pct}",
-  "explainerOld": "ಈ ಅಳತೆಗಳು <b>{date}</b> ರದ್ದು, ಅಂದರೆ {n, plural, =1 {# ದಿನ} other {# ದಿನ}} ಹಿಂದಿನವು; ಇದಕ್ಕಿಂತ ಹೊಸವು ನಮಗೆ ಸಿಗಲಿಲ್ಲ."
+  "shareItem": "{dam} {pct}"
 }

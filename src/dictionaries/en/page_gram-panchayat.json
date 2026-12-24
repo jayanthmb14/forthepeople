@@ -113,6 +113,7 @@
     "rowActiveWorkers": "Active workers",
     "sourceAsOf": "Source: MGNREGA “At a glance” (Ministry of Rural Development), as on {date}.",
     "sourceNoDate": "Source: MGNREGA “At a glance” (Ministry of Rural Development).",
-    "openSource": "Open the source"
+    "openSource": "Open the source",
+    "about": "about {n}"
   }
 }

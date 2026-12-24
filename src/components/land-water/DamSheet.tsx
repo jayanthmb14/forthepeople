@@ -29,7 +29,6 @@ import { ReadingAge, isOlderThan, useClientNow } from "@/components/district/pag
 import { maxAgeHoursOf } from "@/lib/constants/dataset-collection";
 import { SheetAction, SheetBlock } from "./cards";
 import { namePair } from "./visuals";
-import { fillPct } from "./dam-data";
 
 const bold = (chunks: React.ReactNode) => <strong>{chunks}</strong>;
 
@@ -72,8 +71,6 @@ export function DamSheet({
   // The state portal gives each reading a day, not a time: show the day only
   // (Sept 2026 audit: midnight UTC was shown as "05:30 am").
   const readingTime = (iso: string) => f.date(iso, { day: "numeric", month: "short", year: "numeric" });
-  // Per cent full from the TMC figures (1 decimal), else the portal's whole number.
-  const full = fillPct(dam);
   const state = flowState(dam);
   // An old reading is not today's level: grey the number and say how old it is.
   const isOld = isOlderThan(dam.recordedAt, DAM_MAX_AGE_HOURS, now);
@@ -115,7 +112,7 @@ export function DamSheet({
         <WaterTank pct={dam.storagePct} label={t("tankOne")} width={128} height={160} />
         <div style={{ minWidth: 0, flex: "1 1 160px" }}>
           <div className="ftp-bignum" style={{ fontSize: 44, lineHeight: "48px", color: isOld ? "var(--ftp-text-2)" : "var(--hue-deep)" }}>
-            {pct(full.pct, full.digits)}
+            {pct(dam.storagePct)}
           </div>
           <p style={{ margin: "2px 0 0", fontSize: 14, lineHeight: "20px", color: "var(--ftp-text-2)" }}>{t("fullOfCapacity")}</p>
           {dam.maxStorage > 0 && (
@@ -147,7 +144,7 @@ export function DamSheet({
           simple={trendSimple}
           source={{ label: dam.source }}
           asOf={dam.recordedAt}
-          table={series.map((h) => ({ label: readingTime(h.at), value: pct(h.storage, 1) }))}
+          table={series.map((h) => ({ label: readingTime(h.at), value: pct(h.storage) }))}
         >
           <div dir="ltr">
             <ResponsiveContainer width="100%" height={190}>
@@ -159,7 +156,7 @@ export function DamSheet({
                 <Tooltip
                   contentStyle={chartTooltipStyle}
                   cursor={{ stroke: "var(--hue-pop)", strokeWidth: 1 }}
-                  formatter={(v) => [pct(Number(v), 1), t("trendLegend")]}
+                  formatter={(v) => [pct(Number(v)), t("trendLegend")]}
                   labelFormatter={(v) => readingTime(String(v))}
                 />
                 <Area type="monotone" dataKey="storage" stroke="var(--hue)" strokeWidth={2.5} fill="url(#ftpHueArea)" dot={false} name={t("trendLegend")} />
@@ -172,7 +169,7 @@ export function DamSheet({
       <SheetBlock title={t("rowsTitle")}>
         <DetailList
           rows={[
-            { label: t("rowFull"), value: pct(full.pct, full.digits) },
+            { label: t("rowFull"), value: pct(dam.storagePct) },
             {
               label: t("rowStorage"),
               value: dam.maxStorage > 0 ? t("storageOf", { stored: tmc(dam.storage), capacity: tmc(dam.maxStorage) }) : null,

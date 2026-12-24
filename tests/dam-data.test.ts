@@ -26,13 +26,12 @@ describe("dam names", () => {
 });
 
 describe("fillPct", () => {
-  it("works the share out from the TMC figures (Kabini 11.048 of 19.516 = 56.6 %, the portal says 56)", () => {
-    const f = fillPct({ storage: 11.048, maxStorage: 19.516, storagePct: 56 });
-    expect(f.digits).toBe(1);
-    expect(f.pct).toBeCloseTo(56.61, 2);
+  it("rounds storage over capacity (the portal cuts Kabini 56.6 down to 56, Hemavathi 45.7 to 45)", () => {
+    expect(fillPct({ storage: 11.048, maxStorage: 19.516, storagePct: 56 })).toBe(57);
+    expect(fillPct({ storage: 16.946, maxStorage: 37.103, storagePct: 45 })).toBe(46);
   });
 
-  it("keeps the portal's whole number, with no decimal, when capacity is unknown", () => {
-    expect(fillPct({ storage: 0, maxStorage: 0, storagePct: 40 })).toEqual({ pct: 40, digits: 0 });
+  it("keeps the portal's whole number when capacity is unknown", () => {
+    expect(fillPct({ storage: 0, maxStorage: 0, storagePct: 40 })).toBe(40);
   });
 });
