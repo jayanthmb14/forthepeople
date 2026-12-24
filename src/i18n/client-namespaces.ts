@@ -54,7 +54,7 @@ export const CLIENT_NAMESPACES = {
   "state/district/water": ["ai", "moduleNews", "page_water"],
   "state/district/weather": ["ai", "moduleNews", "page_weather"],
   "support": ["page_contributors", "page_site", "page_support"],
-  "vote-district": ["page_vote"],
+  "vote-district": ["page_modules-a", "page_vote"],
 } as const satisfies Record<string, readonly string[]>;
 
 export type MessageScope = keyof typeof CLIENT_NAMESPACES;

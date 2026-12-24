@@ -4,60 +4,31 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// ═══════════════════════════════════════════════════════════════════════
-//  Hospitals & health — Layout v4.1 (docs/LAYOUT.md)
-// ═══════════════════════════════════════════════════════════════════════
+// Hospitals & health: whom do I call, and where do I go?
+//   title and whom to call → numbers to call → hospitals and health centres
+//   → doctors' and nurses' posts → where to go for care → schemes → news.
 //
-//  The question: "Where do I go when someone is sick, whom do I call, and
-//  are there enough doctors?"
-//  The answer, in one sentence: "Mandya has 4 hospitals and health
-//  centres listed here. In an emergency, call 108 for a free ambulance."
+// Hospitals are the health rows of the "offices" response; a row opens the
+// place in a sheet. Staff posts show only when there are official rows.
+// Scheme amounts are shown only where the official page was opened
+// (25 Dec 2026): PIB for PM-JAY, swasthyasathi.gov.in, telangana.gov.in.
 //
-//  Data:
-//   • Hospitals and health centres: the district's government offices
-//     (/api/data/offices) whose type, department or name is about health
-//     (hospital, PHC, CHC, clinic, Health & Family Welfare …). Public
-//     Health Engineering (water works) is left out. Beds and doctors per
-//     hospital are not in any table yet, so the sheet never shows them.
-//   • Staff: sanctioned vs working posts (useStaffing, with its own date).
-//   • Helplines, schemes and the care ladder are national reference text.
-//
-//  Page: header → the answer → the two emergency numbers → tiles → one
-//  picture (where to go for care, a staircase from the village centre to
-//  the district hospital) → hospital cards (tap → address, phone to call,
-//  directions, hours, services) → staff posts → schemes → more helplines
-//  → AI insight → news, share (sources are in the layout's verification panel).
-//
-//  Text: page_health (en/kn/hi). Hospital names, types, addresses and
-//  services are data and stay as published; scheme names are proper nouns.
+// Text: page_health. Hospital names, addresses and services are data and
+// stay as published; scheme names are proper nouns.
 "use client";
+
 import { use, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Building2, ExternalLink, Heart, Home, Hospital, Phone, Pill as PillIcon, Stethoscope, type LucideIcon } from "lucide-react";
 import { useDistrictData } from "@/hooks/useDistrictData";
-import {
-  ModulePage,
-  PageHeader,
-  Section,
-  Card,
-  Chips,
-  Pill,
-  StatTile,
-  StatStrip,
-  EmptyState,
-  LoadingShell,
-  ToolbarButton,
-} from "@/components/district/ui";
-import { Explainer } from "@/components/district/visuals";
+import { ModulePage, PageHeader, Section, Card, EmptyState, LoadingShell, useShowAll } from "@/components/district/ui";
+import { HowItWorks } from "@/components/district/visuals";
 import { DetailSheet, DetailList } from "@/components/district/DetailSheet";
-import AIInsightCard from "@/components/common/AIInsightCard";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
-import StaffingSection, { useStaffing } from "@/components/district/daily-services/StaffingSection";
-import { fitGrid, TapCard, SearchBox, MoreButton, ActionLink, SheetNote, SheetHeading, TagList, matches, mapsUrl, telHref, useNow, usePlaceName } from "@/components/services-1/kit";
+import StaffingSection from "@/components/district/daily-services/StaffingSection";
+import { SearchBox, ActionLink, SheetNote, SheetHeading, TagList, matches, mapsUrl, telHref, useNow, usePlaceName } from "@/components/services-1/kit";
+import { PhoneRow, Row, Rows } from "@/components/services-2/rows";
 import PageEnd from "@/components/services-1/PageEnd";
-import { IconChip } from "@/components/district/page-kit";
 import { getStateConfig } from "@/lib/constants/state-config";
-import { hueClass } from "@/lib/design/hues";
 import { useDistrictName, useFormat, useModuleText, usePlaceText } from "@/i18n/client";
 
 /** A government office row as the offices API returns it (Prisma GovOffice). */
@@ -100,15 +71,6 @@ function isHealthPlace(o: Office): boolean {
   return HEALTH_RE.test(text) && !NOT_HEALTH_RE.test(text);
 }
 
-/** A plain Lucide marker for the kind of place (hospital, health centre, clinic, office). */
-function placeIcon(o: Office): LucideIcon {
-  const text = `${o.type} ${o.name}`;
-  if (/hospital|medical college/i.test(text)) return Hospital;
-  if (/\bphc\b|\bchc\b|health cent|sub-?cent/i.test(text)) return Stethoscope;
-  if (/clinic|dispensary/i.test(text)) return PillIcon;
-  return Building2;
-}
-
 /** Opening hours, Monday first, from the row's day fields. */
 const DAY_FIELDS = ["mondayHours", "tuesdayHours", "wednesdayHours", "thursdayHours", "fridayHours", "saturdayHours", "sundayHours"] as const;
 /** A date on each weekday (1 Jan 2024 was a Monday), for Intl day names. */
@@ -116,39 +78,36 @@ const dayDate = (i: number) => new Date(Date.UTC(2024, 0, 1 + i, 6, 30));
 const WEEKDAY_IST = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kolkata", weekday: "short" });
 const WEEKDAY_INDEX: Record<string, number> = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
 
-// Static health helplines for India — national numbers only.
-// `urgent` ones are the two big buttons under the answer.
+/** National health lines, the two for an emergency first. Verified or hidden (docs/DATA-FIXES-2026-09.md). */
 const HELPLINES = [
-  { id: "ambulance", number: "108", urgent: true },
-  { id: "emergency", number: "112", urgent: true },
+  { id: "ambulance", number: "108" },
+  { id: "emergency", number: "112" },
   { id: "icall", number: "9152987821" },
   { id: "poison", number: "1800-116-117" },
   { id: "ayushman", number: "14555" },
-  // "nhh" 1800-180-1104 (the old National Health Portal helpline) removed 27 Sep 2026:
-  // not confirmed on any official page — verified or hidden (docs/DATA-FIXES-2026-09.md).
 ];
 
-/** A scheme card: `name` is the official name (not translated), `id` keys its description. */
+/** A scheme: `name` is the official name (not translated), `id` keys its description. */
 interface HealthScheme {
   id: string;
   name: string;
-  url: string | null;
+  url?: string;
 }
 
 const NATIONAL_SCHEMES: HealthScheme[] = [
   { id: "pmjay", name: "Ayushman Bharat PM-JAY", url: "https://pmjay.gov.in" },
-  { id: "jsy", name: "Janani Suraksha Yojana", url: null },
-  { id: "rbsk", name: "RBSK (Rashtriya Bal Swasthya Karyakram)", url: null },
+  { id: "jsy", name: "Janani Suraksha Yojana", url: "https://nhm.gov.in/index1.php?lang=1&level=3&lid=309&sublinkid=841" },
+  { id: "rbsk", name: "Rashtriya Bal Swasthya Karyakram (RBSK)", url: "https://nhm.gov.in/index4.php?lang=1&level=0&linkid=499&lid=773" },
 ];
 
 const STATE_HEALTH_SCHEMES: Record<string, HealthScheme> = {
   karnataka: { id: "karnataka", name: "Arogya Karnataka", url: "https://arogyakarnataka.gov.in" },
   telangana: { id: "telangana", name: "Aarogyasri", url: "https://aarogyasri.telangana.gov.in" },
-  "tamil-nadu": { id: "tamil-nadu", name: "CMCHIS", url: null },
-  delhi: { id: "delhi", name: "Delhi Arogya Kosh", url: null },
-  maharashtra: { id: "maharashtra", name: "MJPJAY", url: null },
-  "west-bengal": { id: "west-bengal", name: "Swasthya Sathi", url: null },
-  "uttar-pradesh": { id: "uttar-pradesh", name: "Ayushman Bharat UP", url: null },
+  "tamil-nadu": { id: "tamil-nadu", name: "CMCHIS", url: "https://www.cmchistn.com" },
+  delhi: { id: "delhi", name: "Delhi Arogya Kosh" },
+  maharashtra: { id: "maharashtra", name: "MJPJAY" },
+  "west-bengal": { id: "west-bengal", name: "Swasthya Sathi", url: "https://swasthyasathi.gov.in" },
+  "uttar-pradesh": { id: "uttar-pradesh", name: "Ayushman Bharat UP" },
 };
 
 /** The state's name for its secondary hospitals → message key. */
@@ -161,50 +120,11 @@ const SUB_HOSPITAL_KEY: Record<string, string> = {
   "Community Health Centres": "chc",
 };
 
-/** Step colours for the care staircase, lightest (village) to deepest (district). */
-const STEP_BG = [
-  // v5.2 "White Calm": soft steps only; the height carries the meaning.
-  "var(--hue-tint)",
-  "color-mix(in srgb, var(--hue-pop) 30%, var(--ftp-surface))",
-  "color-mix(in srgb, var(--hue-pop) 60%, var(--ftp-surface))",
-  "var(--hue-pop)",
-];
+/** A phone number or an address to write to, inside the sheet. */
+const LINK: React.CSSProperties = { color: "var(--ftp-brand)", display: "inline-flex", alignItems: "center", minHeight: 44 };
 
-/** Cards shown before "Show all". */
-const FIRST_SHOWN = 24;
-
-/** A helpline as a big tel: card (44 px+ tall); the phone icon says "tap to call". */
-function HelplineCard({ number, name, ariaLabel, urgent }: { number: string; name: string; ariaLabel: string; urgent?: boolean }) {
-  return (
-    <a
-      href={telHref(number)}
-      className="ftp-card-link"
-      aria-label={ariaLabel}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 12,
-        minHeight: urgent ? 64 : 48,
-        padding: urgent ? "14px 16px" : "12px 14px",
-        background: "var(--ftp-surface)",
-        border: urgent ? "1px solid color-mix(in srgb, var(--hue) 45%, var(--ftp-border))" : "1px solid var(--ftp-border)",
-        borderRadius: "var(--ftp-radius-card)",
-        // v5.2 "White Calm": an urgent number is a white card with a hue rule.
-        boxShadow: urgent ? "inset 3px 0 0 var(--hue), var(--ftp-shadow-1)" : "var(--ftp-shadow-1)",
-        textDecoration: "none",
-        color: "var(--ftp-text)",
-      }}
-    >
-      <IconChip icon={Phone} size={urgent ? 44 : 36} />
-      <span style={{ display: "block", minWidth: 0 }}>
-        <span className="ftp-bignum" style={{ display: "block", fontSize: urgent ? 28 : 18, lineHeight: 1.1, color: urgent ? "var(--ftp-danger)" : "var(--hue-deep)" }}>
-          {number}
-        </span>
-        <span style={{ display: "block", fontSize: 13, lineHeight: 1.45, color: "var(--ftp-text-2)" }}>{name}</span>
-      </span>
-    </a>
-  );
-}
+/** A list longer than this gets a search field. */
+const SEARCH_FROM = 8;
 
 function HealthPageInner({ params }: { params: Promise<{ locale: string; state: string; district: string }> }) {
   const { locale, state, district } = use(params);
@@ -215,26 +135,17 @@ function HealthPageInner({ params }: { params: Promise<{ locale: string; state: 
   const placeText = usePlaceText();
   const place = usePlaceName();
   const districtName = useDistrictName(state, district);
-  const base = `/${locale}/${state}/${district}`;
   const now = useNow();
   const { data: officeData, isLoading: officesLoading } = useDistrictData<Office[]>("offices", district, state);
-  const staff = useStaffing("health", district, state);
-
   const [query, setQuery] = useState("");
-  const [typeFilter, setTypeFilter] = useState("all");
-  const [limit, setLimit] = useState(FIRST_SHOWN);
   const [openId, setOpenId] = useState<string | null>(null);
 
-  const bNum = (c: React.ReactNode) => <strong className="ftp-num">{c}</strong>;
-  const pct = (n: number) => f.number(n / 100, { style: "percent", maximumFractionDigits: 0 });
+  const bNum = (c: React.ReactNode) => <strong>{c}</strong>;
 
   // Hospitals and health centres listed for the district.
   const places = (officeData?.data ?? []).filter(isHealthPlace);
-  const types = Array.from(new Set(places.map((p) => p.type).filter(Boolean)));
-  const listed = places
-    .filter((p) => typeFilter === "all" || p.type === typeFilter)
-    .filter((p) => matches(query, p.name, p.nameLocal, p.type, p.address, ...(p.services ?? [])));
-  const shown = listed.slice(0, limit);
+  const listed = places.filter((p) => matches(query, p.name, p.nameLocal, p.type, p.address, ...(p.services ?? [])));
+  const list = useShowAll(listed, SEARCH_FROM);
   const open = places.find((p) => p.id === openId) ?? null;
 
   // Today's hours (India time) from the row's own day field.
@@ -248,247 +159,90 @@ function HealthPageInner({ params }: { params: Promise<{ locale: string; state: 
     ...(stateScheme ? [{ ...stateScheme, tag: t("schemes.stateScheme", { state: placeText.state(state) }) }] : []),
   ];
 
-  // The care staircase: village → district, with the state's own names.
+  // Where to go for care: village → district, with the state's own names.
   const config = getStateConfig(state, district);
   const subLabelEn = config?.healthSubLabel ?? "Taluk Hospitals";
   const subKey = SUB_HOSPITAL_KEY[subLabelEn];
   const unitEn = config?.subDistrictUnit ?? "Taluk";
   const unit = tUnit.has(unitEn) ? tUnit(unitEn) : unitEn;
   const steps = [
-    { key: "subCentre", icon: Home, title: t("care.subCentre"), desc: t("care.subCentreDesc") },
-    { key: "phc", icon: Stethoscope, title: t("care.phc"), desc: t("care.phcDesc") },
-    { key: "sub", icon: Building2, title: subKey ? t(`care.sub.${subKey}`) : subLabelEn, desc: t("care.subDesc", { unit }) },
-    { key: "district", icon: Hospital, title: t("care.district"), desc: t("care.districtDesc") },
+    { title: t("care.subCentre"), body: t("care.subCentreDesc") },
+    { title: t("care.phc"), body: t("care.phcDesc") },
+    { title: subKey ? t(`care.sub.${subKey}`) : subLabelEn, body: t("care.subDesc", { unit }) },
+    { title: t("care.district"), body: t("care.districtDesc") },
   ];
-
-  const urgent = HELPLINES.filter((h) => h.urgent);
-  const others = HELPLINES.filter((h) => !h.urgent);
-  const staffTenths = staff.sanctioned > 0 ? Math.round((staff.working / staff.sanctioned) * 10) : null;
 
   return (
     <ModulePage>
-      <PageHeader
-        icon={Heart}
-        title={mt.label("health")}
-        description={t("description")}
-        backHref={base}
-        freshness={staff.asOf ? { asOf: staff.asOf, thresholdHours: 24 * 30 } : undefined}
-      />
+      <PageHeader title={mt.label("health")} description={t.rich("answer", { b: bNum })} />
 
-      {/* 1. The answer in one sentence. */}
-      <Explainer>
-        {places.length > 0
-          ? t.rich("answer.hospitals", { count: places.length, n: f.number(places.length), district: districtName, b: bNum })
-          : t.rich("answer.noHospitals", { b: bNum })}
-        {staffTenths !== null && <> {t.rich("answer.staff", { n: f.number(staffTenths), b: bNum })}</>}
-      </Explainer>
-
-      {/* The two numbers everyone should know, as big call buttons. */}
-      <div role="group" aria-label={t("emergency.aria")} style={fitGrid(220)}>
-        {urgent.map((h) => {
-          const name = t(`helplines.${h.id}`);
-          return <HelplineCard key={h.id} number={h.number} name={name} ariaLabel={t("helplines.call", { name, number: h.number })} urgent />;
-        })}
-      </div>
-
-      {/* 2. Big numbers, only from real rows (the staff posts carry them;
-            a lone hospital count is already in the answer). */}
-      {staff.rows.length > 0 && (
-        <div style={{ marginTop: 16 }}>
-          <StatStrip>
-            {places.length > 0 && <StatTile label={t("tiles.places")} value={f.number(places.length)} sub={t("tiles.placesSub")} />}
-            {staff.rows.length > 0 && (
-              <StatTile label={t("tiles.filled")} value={staff.filledPct} unit="%" sub={t("tiles.filledSub", { pct: pct(100 - staff.filledPct) })} asOf={staff.asOf} />
-            )}
-            {staff.rows.length > 0 && (
-              <StatTile label={t("tiles.working")} value={f.number(staff.working)} sub={t("tiles.workingSub", { n: f.number(staff.sanctioned) })} asOf={staff.asOf} />
-            )}
-            {staff.rows.length > 0 && (
-              <StatTile label={t("tiles.vacant")} value={f.number(staff.vacant)} sub={staff.shortage ? t("tiles.shortage") : undefined} asOf={staff.asOf} />
-            )}
-          </StatStrip>
-        </div>
-      )}
-
-      {/* 3. One picture: where to go for care, as a staircase. */}
-      <Section title={t("care.title")}>
-        <Card tinted padding={18}>
-          <p className="ftp-body ftp-prose" style={{ margin: "0 0 16px", color: "var(--ftp-text-2)" }}>
-            {t("care.hint")}
-          </p>
-          <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(150px, 100%), 1fr))", gap: 14 }}>
-            {steps.map((s, i) => (
-              <li key={s.key} style={{ minWidth: 0 }}>
-                {/* Every step sits on the same floor; each one is taller. */}
-                <div aria-hidden style={{ height: 150, display: "flex", alignItems: "flex-end" }}>
-                  <div
-                    className="ftp-grow-y"
-                    style={{
-                      width: "100%",
-                      height: 66 + i * 28,
-                      borderRadius: "18px 18px 6px 6px",
-                      background: STEP_BG[i],
-                      border: i === 0 ? "1px solid color-mix(in srgb, var(--hue) 25%, var(--ftp-border))" : "none",
-                      display: "flex",
-                      alignItems: "flex-start",
-                      justifyContent: "center",
-                      paddingTop: 14,
-                      ["--i" as string]: i,
-                    }}
-                  >
-                    <s.icon size={28} strokeWidth={1.75} style={{ color: "var(--hue-deep)" }} />
-                  </div>
-                </div>
-                <div className="ftp-title" style={{ fontSize: 15, lineHeight: 1.4, fontWeight: 600, marginTop: 10 }}>
-                  {s.title}
-                </div>
-                <div style={{ fontSize: 13, lineHeight: 1.6, color: "var(--ftp-text-2)", marginTop: 2 }}>{s.desc}</div>
-              </li>
-            ))}
-          </ol>
-          {/* Private hospitals sit beside the public ladder, not on it. */}
-          <div style={{ display: "flex", alignItems: "flex-start", gap: 12, marginTop: 18, paddingTop: 14, borderTop: "1px dashed color-mix(in srgb, var(--hue) 30%, var(--ftp-border))" }}>
-            <IconChip icon={Building2} size={32} />
-            <div style={{ minWidth: 0 }}>
-              <div className="ftp-title" style={{ fontSize: 14, lineHeight: 1.45, fontWeight: 600 }}>{t("care.private")}</div>
-              <div style={{ fontSize: 13, lineHeight: 1.6, color: "var(--ftp-text-2)" }}>{t("care.privateDesc")}</div>
-            </div>
-          </div>
-        </Card>
+      <Section title={t("helplines.title")}>
+        <Rows label={t("helplines.title")}>
+          {HELPLINES.map((h) => {
+            const name = t(`helplines.${h.id}`);
+            return <PhoneRow key={h.id} name={name} number={h.number} ariaLabel={t("helplines.call", { name, number: h.number })} />;
+          })}
+        </Rows>
       </Section>
 
-      {/* 4. Hospitals and health centres; tap one for everything about it. */}
       <Section title={t("list.title")}>
         {officesLoading ? (
           <LoadingShell rows={3} />
         ) : places.length === 0 ? (
-          <EmptyState
-            title={t("list.empty", { district: districtName })}
-            body={t("list.emptyBody")}
-            action={
-              <ToolbarButton icon={ExternalLink} href="https://nhm.gov.in" external>
-                {t("list.emptyButton")}
-              </ToolbarButton>
-            }
-          />
+          <EmptyState title={t("list.empty", { district: districtName })} body={t("list.emptyBody")} />
         ) : (
           <>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "flex-end", marginBottom: 12 }}>
-              <SearchBox
-                id="health-search"
-                label={t("list.searchLabel")}
-                placeholder={t("list.searchPlaceholder")}
-                value={query}
-                onChange={(v) => {
-                  setQuery(v);
-                  setLimit(FIRST_SHOWN);
-                }}
-              />
-            </div>
-            {types.length >= 2 && (
+            {places.length > SEARCH_FROM && (
               <div style={{ marginBottom: 12 }}>
-                <Chips
-                  label={t("list.typeAria")}
-                  value={typeFilter}
-                  onChange={(v) => {
-                    setTypeFilter(v);
-                    setLimit(FIRST_SHOWN);
-                  }}
-                  items={[
-                    { value: "all", label: t("list.all"), count: places.length },
-                    ...types.map((ty) => ({ value: ty, label: ty, count: places.filter((p) => p.type === ty).length })),
-                  ]}
-                />
+                <SearchBox id="health-search" label={t("list.searchLabel")} placeholder={t("list.searchPlaceholder")} value={query} onChange={setQuery} />
               </div>
             )}
             {listed.length === 0 ? (
-              <EmptyState title={t("list.noMatch", { query })} body={t("list.noMatchBody")} />
+              <p className="ftp-body" role="status">{t("list.noMatch", { query })}</p>
             ) : (
-              <>
-                <div className="ftp-grid">
-                  {shown.map((p) => {
-                    const nm = place(p.name, p.nameLocal);
-                    const today = todayHours(p);
-                    return (
-                      <TapCard
-                        key={p.id}
-                        icon={placeIcon(p)}
-                        title={nm.text}
-                        titleLang={nm.lang}
-                        subtitle={p.type}
-                        hint={t("list.open")}
-                        onOpen={() => setOpenId(p.id)}
-                      >
-                        <span style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 13, lineHeight: 1.5, color: "var(--ftp-text-2)" }}>
-                          {p.address && <span style={{ overflowWrap: "anywhere" }}>{p.address}</span>}
-                          <span style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                            {today && <Pill tone="live">{t("list.today", { hours: today })}</Pill>}
-                            {p.phone && <Pill>{t("list.hasPhone")}</Pill>}
-                            {(p.services?.length ?? 0) > 0 && <Pill>{t("list.services", { count: p.services?.length ?? 0, n: f.number(p.services?.length ?? 0) })}</Pill>}
-                          </span>
-                        </span>
-                      </TapCard>
-                    );
-                  })}
-                </div>
-                <MoreButton shown={shown.length} total={listed.length} label={t("list.showAll", { n: f.number(listed.length) })} onClick={() => setLimit(listed.length)} />
-              </>
+              <Rows label={t("list.title")}>
+                {list.rows.map((p) => {
+                  const nm = place(p.name, p.nameLocal);
+                  return (
+                    <Row
+                      key={p.id}
+                      title={nm.text}
+                      titleLang={nm.lang}
+                      sub={[p.address, p.phone, todayHours(p) && t("list.today", { hours: todayHours(p) ?? "" })].filter(Boolean).join(" · ")}
+                      onOpen={() => setOpenId(p.id)}
+                    />
+                  );
+                })}
+              </Rows>
             )}
+            {list.button}
           </>
         )}
       </Section>
 
-      {/* 5. Are the doctors' and nurses' posts filled? (nothing without rows) */}
+      {/* Are the doctors' and nurses' posts filled? (nothing without rows) */}
       <StaffingSection module="health" district={district} state={state} />
 
-      {/* 6. Health schemes — national + the state's own. */}
+      <Section title={t("care.title")}>
+        <Card>
+          <HowItWorks steps={steps} />
+        </Card>
+      </Section>
+
       <Section title={t("schemes.title")}>
-        <div className="ftp-grid">
-          {schemes.map((s, i) => (
-            <Card key={s.id} as="article" tinted={i === 0}>
-              <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
-                <div style={{ minWidth: 0 }}>
-                  <Pill>{s.tag}</Pill>
-                  <h3 className="ftp-title" style={{ fontWeight: 600, marginTop: 6 }}>{s.name}</h3>
-                  <p className="ftp-body" style={{ color: "var(--ftp-text-2)", margin: "4px 0 0" }}>{t(`schemes.desc.${s.id}`)}</p>
-                  {s.url && (
-                    <a
-                      href={s.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{ display: "inline-flex", alignItems: "center", gap: 4, minHeight: 44, fontSize: 14, fontWeight: 600, color: "var(--hue-deep)", textDecoration: "none" }}
-                    >
-                      {t("schemes.site")} <ExternalLink size={13} aria-hidden />
-                    </a>
-                  )}
-                </div>
-              </div>
-            </Card>
+        <Rows label={t("schemes.title")}>
+          {schemes.map((s) => (
+            <Row key={s.id} title={s.name} sub={`${s.tag} · ${t(`schemes.desc.${s.id}`)}`} href={s.url} />
           ))}
-        </div>
+        </Rows>
       </Section>
 
-      {/* 7. More helplines — each card is a tel: link. */}
-      <Section title={t("helplines.title")}>
-        <div style={fitGrid(220)}>
-          {others.map((h) => {
-            const name = t(`helplines.${h.id}`);
-            return <HelplineCard key={h.id} number={h.number} name={name} ariaLabel={t("helplines.call", { name, number: h.number })} />;
-          })}
-        </div>
-      </Section>
-
-      <div style={{ marginTop: 24 }}>
-        <AIInsightCard module="health" district={district} />
-      </div>
-
-      <PageEnd ns="page_health" module="health" locale={locale} state={state} district={district} shareText={t("end.share", { district: districtName })} />
+      <PageEnd module="health" locale={locale} state={state} district={district} shareText={t("end.share", { district: districtName })} />
 
       {/* The sheet: everything about one hospital or health centre. */}
       <DetailSheet
         open={open !== null}
         onClose={() => setOpenId(null)}
-        hueClassName={hueClass("health")}
         title={open ? place(open.name, open.nameLocal).text : ""}
         titleLang={open ? place(open.name, open.nameLocal).lang : undefined}
         subtitle={open?.type}
@@ -519,13 +273,12 @@ function HealthPageInner({ params }: { params: Promise<{ locale: string; state: 
             </SheetNote>
             <DetailList
               rows={[
-                { label: t("sheet.kind"), value: open.type },
                 { label: t("sheet.department"), value: open.department },
                 { label: t("sheet.address"), value: open.address },
                 {
                   label: t("sheet.phone"),
                   value: open.phone ? (
-                    <a href={telHref(open.phone)} className="ftp-num" style={{ color: "var(--hue-deep)", fontWeight: 600 }}>
+                    <a href={telHref(open.phone)} className="ftp-num" style={LINK}>
                       {open.phone}
                     </a>
                   ) : null,
@@ -533,7 +286,7 @@ function HealthPageInner({ params }: { params: Promise<{ locale: string; state: 
                 {
                   label: t("sheet.email"),
                   value: open.email ? (
-                    <a href={`mailto:${open.email}`} style={{ color: "var(--hue-deep)" }}>
+                    <a href={`mailto:${open.email}`} style={LINK}>
                       {open.email}
                     </a>
                   ) : null,
@@ -564,7 +317,7 @@ function HealthPageInner({ params }: { params: Promise<{ locale: string; state: 
                 />
               </>
             )}
-            <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: "var(--ftp-text-2)" }}>{t("sheet.note")}</p>
+            <p className="ftp-label" style={{ fontWeight: 400 }}>{t("sheet.note")}</p>
           </>
         )}
       </DetailSheet>
