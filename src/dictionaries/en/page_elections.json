@@ -42,7 +42,6 @@
     "hint": "Your booth is printed on your voter slip and shown in the voter-list search. Check the address before you go."
   },
   "banner": {
-    "pollingOn": "Voting on {date}",
     "phase": "Phase {n}: {date}",
     "today": "Voting today",
     "daysLeft": "{n, plural, one {# day to go} other {# days to go}}",
