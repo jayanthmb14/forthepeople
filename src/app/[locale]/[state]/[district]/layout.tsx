@@ -23,7 +23,10 @@ const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://forthepeople.in";
 // Module pages and taluk pages override it from their own layouts.
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale, state: stateSlug, district: districtSlug } = await params;
-  return generateDistrictMetadata(stateSlug, districtSlug, locale);
+  const { title, ...rest } = await generateDistrictMetadata(stateSlug, districtSlug, locale);
+  // A plain title here would switch the site's title template off for every
+  // page below, so the template is passed on.
+  return title ? { ...rest, title: { default: String(title), template: "%s | ForThePeople.in" } } : rest;
 }
 
 async function DistrictLayoutContent({

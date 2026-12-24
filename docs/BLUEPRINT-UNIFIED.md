@@ -102,7 +102,7 @@ thing that looks like the answer. So:
 | India | `/[locale]/india/…` | national roll-up by category and module (`src/lib/india/india-modules.ts`, `api/india/*`, `India*` models); coming-soon modules say so |
 | State | `/[locale]/[state]` | state map, its live districts, locked previews for the rest |
 | District overview | `/[locale]/[state]/[district]` | name + local-script name, glance row, basics, all topics grouped |
-| Module pages | `/[locale]/[state]/[district]/<module>` | 36 modules in 9 groups (section 4) |
+| Module pages | `/[locale]/[state]/[district]/<module>` | 36 modules in 6 groups (section 4) |
 | Taluk and village | `…/[district]/[taluk]`, `…/[taluk]/[village]` | where data exists |
 | Prices today | `/[locale]/prices` | gold, silver, rupee, crude, Sensex, Nifty with trends (IBJA, Yahoo Finance) |
 | Support and supporters | `/[locale]/support`, `/[locale]/contributors` | tiers, how to subscribe, supporters (section 11) |
@@ -116,7 +116,7 @@ soon"; they are not links. Today jobs live in each district's Exams & jobs
 module; whether Jobs becomes its own app is an owner decision
 (`docs/OWNER-TODO.md` §6).
 
-## 4. Modules — 36 in 9 groups
+## 4. Modules — 36 in 6 groups
 
 Order, labels and groups live in `SIDEBAR_MODULES` / `MODULE_GROUPS`
 (`src/lib/constants/sidebar-modules.ts`); translated names in `moduleNames`,
@@ -125,18 +125,16 @@ Order, labels and groups live in `SIDEBAR_MODULES` / `MODULE_GROUPS`
 
 | Group | Modules | The question it answers |
 |---|---|---|
-| Start here | Overview · News · Alerts & warnings · Weather & rain | What is happening in my district today? |
-| You can help | What you can do · Helplines & your rights · Ask the government (RTI) · RTI replies tracker | What can I do, and who do I call? |
-| Who runs it | Leaders & officers · Elections · Village councils · Courts · Police & safety | Who is in charge? |
-| Money & projects | Budget · Projects being built · Govt contracts (tenders) · Local industries | Where does the money go? |
-| Help for you | Govt schemes · Housing schemes · How to get certificates · Govt offices near you · Exams & jobs | What can I get, and how do I apply? |
-| Daily needs | Tap water (JJM) · Dams & rivers · Power cuts · Buses & trains · Hospitals & health · Schools | Water, power, a bus, a doctor, a school? |
-| Farming | Crop prices · Farm & soil advice | What will my crop fetch? |
-| Know your district | People (census) · Map · Famous people · Supporters | What is my district like? |
-| Check our work | Where our data comes from · What changed and when | Can I trust this? |
+| Today | Overview · News · Alerts & warnings · Weather & rain | What is happening in my district today? |
+| Who runs it | Leaders & officers · Elections · Village councils · Courts · Police & safety | Who is in charge, and are they doing their job? |
+| Money | Budget · Projects being built · Govt contracts (tenders) · Local industries | Where does the money go? |
+| Daily life | Tap water (JJM) · Dams & rivers · Power cuts · Buses & trains · Hospitals & health · Schools · Crop prices · Farm & soil advice | Do I have water, power, a bus, a doctor, a school, a fair crop price? |
+| Get help | Helplines & your rights · How to get certificates · Govt offices near you · Govt schemes · Housing schemes · Exams & jobs · What you can do · Ask the government (RTI) · RTI replies tracker | What can I get, who do I call, and how do I apply? |
+| About | People (census) · Map · Famous people · Supporters · Where our data comes from · What changed and when | What is my district like, and can I trust these figures? |
 
-Routes (slugs) never change when labels do. A module with no data for a
-district says "coming soon" in the menus instead of showing an empty page.
+Routes (slugs) never change when labels do. A topic with nothing
+to show in a district (`topicHasContent` in `src/lib/freshness.ts`) is left out
+of the tabs and named under "Not collected yet" in the "All topics" list.
 
 ## 5. Design — v5.1 "Warm Calm"
 
@@ -151,12 +149,14 @@ PC, page recipe, DetailSheet).
   the district overview's hero, tiles and cards), a 2 px pastel ribbon under
   the header and footer, and gold / silver accents for money and metals.
   v5 "Calm" replaced v4 "Rang" (called "cartoonish"); v5.1 keeps its rules.
-- **Chrome:** a full-width header with an apps switcher (ForThePeople.in;
-  Connect and Jobs "coming soon"), a slim status strip (IST clock, share
-  market open / closed, "live data refreshed" on district pages), a floating
-  "Report a problem" button on every page, and a light footer.
+- **Chrome (v6):** two bars only: a 56 px header (logo, one place switcher for
+  state, district and taluk, search, language, menu) and a 48 px sticky tab
+  bar. The date and share-market line is on the home page only. "Report a
+  problem with this page" is a link at the end of each page, above a plain
+  footer. "Independent. Not a government website." is under the title of the
+  home, district and India pages and in every footer.
 - **Module hues are identity only:** 14 pastel hues (`src/lib/design/hues.ts`,
-  applied by `HueScope`). Big areas use the tint; the deep tone is for small
+  not used by the v6 page shell). Big areas use the tint; the deep tone is for small
   icons, numbers and titles. No saturated gradient bands.
 - **Emoji:** only as module identity — the sidebar/drawer item, the module
   chip in `PageHeader`, the module tile on the overview. Categories (news
@@ -203,7 +203,7 @@ PC, page recipe, DetailSheet).
    estimate), whether a second source agreed ("Double-checked", "One source
    only", "Sources disagree", "Not double-checked yet"), a direct "check it
    yourself" link and the "not a government website" line — once. Mistakes
-   are reported with the floating "Report a problem" button, which knows
+   are reported with "Report a problem with this page", which knows
    the district and module.
 5. **Never fabricate.** When a source fails, write nothing and show the empty
    state. No invented, interpolated or padded numbers; no fake zeros.

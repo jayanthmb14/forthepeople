@@ -50,21 +50,22 @@ old Docker files are archived in `docs/archive/docker/`.
   allowlist is applied here as defence in depth; the real admin gate is
   per-route (section 5).
 - `src/app/[locale]/layout.tsx` wraps every page in the React Query provider,
-  the progress bar, banners, header, footer and the floating Report button.
-- **Site chrome** (`src/components/home/`, design v5.1): `HeaderBar` renders
-  the disclaimer line, the sticky full-width header and the status strip.
-  - Header: logo and apps switcher (`ProductSwitcher`, `products.tsx`:
-    ForThePeople.in, plus Connect and Jobs marked "coming soon", not links),
-    search, `LanguageMenu`, Vote, GitHub stars and Support. Below 1024 px the
-    extras move into `HeaderMenu`.
-  - The GitHub star count is fetched on the server at most once an hour
-    (`github-stars.ts`) and passed down from the layout.
-  - `Footer` repeats the links and shows the coming-soon apps. On district
-    pages and India module pages `FooterFrame` shows it folded under one
-    slim line with a "More" button (`footer-mode.ts` decides; tested in
-    `tests/footer-mode.test.ts`).
-- **Status strip** (`StatusStrip.tsx`; the rules are pure and tested in
-  `status-strip.ts`). It reads three things:
+  the progress bar, banners, header, the Report link and the footer.
+- **Site chrome** (`src/components/home/`, design v6): two bars, never more.
+  - `HeaderBar` (56 px, sticky): logo, one place button, search,
+    `LanguageMenu` and `HeaderMenu`. The place button and search open the
+    same dialog, `layout/PlaceSwitcher.tsx`: states, districts, taluks
+    (`layout/place-search.ts`) and the district's topics.
+  - `common/SectionTabs` (48 px, sticky under the header): the six topic
+    groups on district pages (`district/shell/DistrictBar.tsx`) and the
+    sections of the India page.
+  - `Footer` is the same on every page. The GitHub star count is fetched on
+    the server at most once an hour (`github-stars.ts`).
+  - `DisclaimerLine` ("Independent. Not a government website.") is under the
+    title of the home, district and India pages and in the footer.
+  - The site tour (`src/components/tour/`) starts only from its footer link.
+- **Date line** (`StatusStrip.tsx`; the rules are pure and tested in
+  `status-strip.ts`), on the home page above the prices only:
   - **Clock:** the browser's time in IST, redrawn each minute. Nothing is
     drawn on the server, so there is no hydration mismatch.
   - **Share market:** NSE hours (Mon–Fri 09:15–15:30 IST) plus the newest
@@ -72,37 +73,32 @@ old Docker files are archived in `docs/archive/docker/`.
     quote is recent, "closed" outside hours or when a snapshot well into the
     session still has an older day's quote (a holiday), and nothing
     otherwise. There is no holiday calendar.
-  - **"Live data refreshed N ago":** district pages only, from
-    `/api/data/freshness` (`useFreshness`). Shown only when every live feed
-    (`LIVE_FEED_KEYS`: weather, mandi, dams, news, alerts) is on time, and
-    it uses the oldest check.
-- **Report button** (`src/components/common/ReportButton.tsx`), mounted once
+- **Report link** (`src/components/common/ReportButton.tsx`), mounted once
   in `[locale]/layout.tsx`:
   - Opens a short form that already knows the page: title, address and, on
     district pages, the state, district and dashboard. It posts to the
     existing `/api/feedback`; a 429 gets its own message.
   - Hidden on admin pages. India pages use it too.
-  - It is the only report form on district pages too (v5.3 removed the
-    separate "Report a mistake" button from "Check this data"):
-    `reportContext()` sends the state, district and module (or taluk) with
+  - It is the only report form. `reportContext()` sends the state, district and module (or taluk) with
     every report made there.
 - `src/app/[locale]/[state]/[district]/<module>/page.tsx` — one folder per
-  module. The district layout renders the sidebar from the module registry, so
-  adding a folder plus a registry entry adds a module.
+  module. The tabs and the "All topics" list are built from the module registry
+  (`src/lib/topics.ts`), so adding a folder plus a registry entry adds a
+  module.
 - District pages share one shell from the district layout:
-  - `DistrictBar`: state › district › taluka, below the site header, with
-    the day, date and time in IST (`shell/useIstClock.ts`) and a "N of M live
-    feeds up to date" pill from `/api/data/freshness`. Hover lists each feed;
-    a click jumps to `#verify`.
+  - `DistrictBar`: the six topic groups in the sticky tab bar, a quiet row
+    with the open group's topics, and "All topics" (a dialog with every topic
+    by group and one "Not collected yet" list). Whether a topic has something
+    to show is one shared rule, `topicHasContent` in `src/lib/freshness.ts`.
   - `GlanceRow`: Collector, MPs, people, projects, budget and next election,
-    on the district overview only. Module pages keep just the stale notice
-    at the top.
+    on the district overview only. Topic pages say the age of their
+    data once, under the title.
   - Overview: a hero, number tiles and picture cards (`shell/OverviewCard.tsx`,
     `shell/MoneySnippet.tsx`, drawings in `shell/overview-art.tsx`).
   - `StaleNotice` / `StaleDataNotice`: "this data is N days old", from each
     module's expected max age in the registry.
-  - `VerifyPanel`: "Check this data" at the bottom: source, data date, last
-    checked and how it is collected. It also shows each
+  - `VerifyPanel`: "How we know this" at the end, closed until opened:
+    source, checks and limits, one line per dataset. It also shows each
     dataset's double-check status from `/api/data/verification`
     (`shell/useVerification.ts`, parsing in `shell/verification.ts`). If that
     route fails or answers something unknown, the panel stays as before.
@@ -218,7 +214,7 @@ old Docker files are archived in `docs/archive/docker/`.
    - `dataset-dates` (newest date per dataset, for the stale notice and the
      verification panel)
    - `freshness` (how old each dataset is, for the stale notice, the
-     district bar and the status strip)
+     topic list and "How we know this")
    - `verification` (the double-check status per dataset, item 7)
    - `forecast` (today, tomorrow and the next days, item 8)
    - `court-pendency` (the NJDG snapshot; it never returns the hand-seeded
@@ -431,8 +427,8 @@ scripts/          reusable ops scripts (i18n index, geo rewind, health scores, a
                   archive/ = provenance only; not type-checked by the app tsconfig
 src/app/          routes (see section 2)
 src/components/   UI by area: district/ (the kit: ui.tsx, visuals.tsx, DetailSheet;
-                  shell/ = district bar, glance row, overview cards, verify panel),
-                  layout/, home/ (home page + site chrome: header, status strip,
+                  shell/ = topic tabs, glance row, overview cards, "How we know this"),
+                  layout/, home/ (home page + site chrome: header, date line,
                   footer), india/, map/, admin/, support/, site/, common/
                   (ReportButton, LanguageMenu), graphics/ (shared SVG category
                   glyphs), weather/ (forecast cards and drawings), and per-module
