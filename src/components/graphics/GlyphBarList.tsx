@@ -20,13 +20,14 @@ export interface GlyphBarRow {
   /** The value as shown ("4,500", "₹120 Cr"). */
   display: string;
   /** The category's icon; the list itself does not draw it. */
-  pick: GlyphPick;
+  pick?: GlyphPick;
 }
 
 export function GlyphBarList({
   rows,
   max,
   dense = false,
+  outOf,
   ariaLabel,
 }: {
   rows: GlyphBarRow[];
@@ -36,10 +37,12 @@ export function GlyphBarList({
   colour?: "row" | "page";
   /** Less space between the rows, for long lists. */
   dense?: boolean;
+  /** What a full bar stands for (100 for shares of a whole). Default: the biggest row. */
+  outOf?: number;
   ariaLabel?: string;
 }) {
   const list = typeof max === "number" ? rows.slice(0, max) : rows;
-  const top = Math.max(0, ...list.map((r) => r.value));
+  const top = outOf ?? Math.max(0, ...list.map((r) => r.value));
   if (list.length === 0 || top <= 0) return null;
   return (
     <ol aria-label={ariaLabel} style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: dense ? 10 : 14 }}>
@@ -53,7 +56,7 @@ export function GlyphBarList({
             <span className="ftp-num" style={{ whiteSpace: "nowrap" }}>{r.display}</span>
           </div>
           <div aria-hidden style={{ height: 8, marginTop: 4, borderRadius: 2, background: "var(--ftp-surface-2)" }}>
-            <div style={{ width: `${Math.max(1, (r.value / top) * 100)}%`, height: "100%", borderRadius: 2, background: "var(--ftp-brand)" }} />
+            <div style={{ width: r.value > 0 ? `${Math.max(1, (r.value / top) * 100)}%` : 0, height: "100%", borderRadius: 2, background: "var(--ftp-brand)" }} />
           </div>
         </li>
       ))}
