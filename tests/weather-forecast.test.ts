@@ -11,7 +11,6 @@ import { describe, expect, it } from "vitest";
 import { KIND_SEVERITY, WEATHER_KINDS, hasNightPicture, kindFromOwm, kindFromText, kindFromWmo, worstKind } from "@/lib/weather/codes";
 import {
   addDays,
-  STORED_FRESH_HOURS,
   aboutSameTime,
   chooseCurrent,
   compareForecasts,
