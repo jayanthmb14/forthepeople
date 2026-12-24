@@ -27,6 +27,9 @@ export default function TourMount() {
   }, []);
   const end = useCallback(() => setStartedOn(null), []);
 
+  // Left the page in the middle of a tour: coming back must not start it again.
+  if (startedOn !== null && startedOn !== pathname) setStartedOn(null);
+
   const kind = startedOn === pathname ? tourKindForPath(pathname) : null;
   return kind && <TourLayer kind={kind} onEnd={end} />;
 }
