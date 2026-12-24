@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PLANNED_LOCALES } from "@/i18n/languages";
 import { routing } from "@/i18n/routing";
-import { answer, dataFile, needsAnswer, pageScript } from "../scripts/static-site/data-files.mjs";
+import { answer, dataFile, needsAnswer, pageFile, pageScript } from "../scripts/static-site/data-files.mjs";
 import { PLANNED, createWorker, redirectFor } from "../scripts/static-site/worker.mjs";
 
 describe("dataFile", () => {
@@ -57,8 +57,25 @@ describe("page script", () => {
     await window.fetch("/api/data/crops?district=mysuru&state=karnataka");
     await window.fetch("/api/feedback", { method: "POST" });
     expect(calls).toEqual(["/_data/data/crops/district-mysuru_state-karnataka.json", "/api/feedback"]);
-    await expect(window.fetch("/en/about?_rsc=abc")).rejects.toThrow("static site");
     expect(pageScript()).not.toMatch(/<\/script/i);
+  });
+  it("changes pages in place from the content file, and opens the page normally when it cannot", async () => {
+    const calls: string[] = [];
+    const answers: Record<string, Response> = {
+      "/_rsc/en/about.rsc": new Response("0:{}", { headers: { "Content-Type": "text/x-component" } }),
+      "/_rsc/en/gone.rsc": new Response("<html>", { status: 404 }),
+    };
+    const window = { fetch: async (u: string) => (calls.push(u), answers[u]) } as unknown as Window & { fetch: typeof fetch };
+    new Function("window", "location", pageScript())(window, new URL("https://forthepeople.in/en"));
+    expect((await window.fetch("/en/about?_rsc=abc", { headers: { rsc: "1" } })).ok).toBe(true);
+    await expect(window.fetch("/en/gone?_rsc=abc", { headers: { rsc: "1" } })).rejects.toThrow("full page load");
+    // One guess per visible link would be thousands of reads: refused without asking.
+    await expect(window.fetch("/en/about?_rsc=abc", { headers: { rsc: "1", "next-router-prefetch": "1" } })).rejects.toThrow("no guesses");
+    expect(calls).toEqual(["/_rsc/en/about.rsc", "/_rsc/en/gone.rsc"]);
+  });
+  it("names a content file for pages of the site only", () => {
+    expect(pageFile("/kn/karnataka/mandya/")).toBe("/_rsc/kn/karnataka/mandya.rsc");
+    for (const p of ["/", "/admin", "/en/manifest.json", "/en/../x", "/api/data/x"]) expect(pageFile(p)).toBeNull();
   });
 });
 

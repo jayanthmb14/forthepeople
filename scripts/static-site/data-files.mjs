@@ -7,7 +7,7 @@
  * calls) and the small script in every page (goes straight to the file, so a
  * page view never uses up the Worker's free daily requests).
  *
- * dataFile() and answer() are copied into every page as text, so they may use
+ * dataFile(), answer() and pageFile() are copied into every page as text, so they may use
  * only their arguments and browser built-ins. Keep them small.
  */
 
@@ -79,6 +79,12 @@ export function answer(pathname, search, body, now) {
   return body;
 }
 
+/** The file with a page's content for in-place page changes; null = not a page of the site. */
+export function pageFile(pathname) {
+  const p = pathname.replace(/\/+$/, "");
+  return /^\/(en|hi|kn)(\/[a-z0-9_-]+)*$/i.test(p) ? "/_rsc" + p + ".rsc" : null;
+}
+
 /** Calls whose stored content is a whole list that answer() has to cut down. */
 export function needsAnswer(pathname) {
   return /^\/api\/(data\/(contributors|update-log)|tenders\/(?!live-districts|how-it-works)[a-z0-9-]+)\/?$/.test(pathname);
@@ -87,22 +93,31 @@ export function needsAnswer(pathname) {
 /**
  * The script placed at the top of every exported page:
  *  - read-only API calls go straight to their file;
- *  - Next's in-app page requests are refused, so links open as normal page
- *    loads (there is no server to build the in-app version, and a page always
- *    matches the build it came from).
+ *  - a tap on a link reads the new page's content file (/_rsc/…, saved beside
+ *    the page) and changes the page in place. When that file is missing, or
+ *    comes from a newer build, the link opens as a normal page load;
+ *  - Next's own guesses at the next page are refused (one per visible link);
+ *    instead the file is read as soon as a link is pointed at or touched.
  */
 export function pageScript() {
   return (
-    "(function(){var F=window.fetch;" + dataFile + answer + needsAnswer +
+    "(function(){var F=window.fetch,W={};" + dataFile + answer + needsAnswer + pageFile +
     `window.fetch=function(input,init){try{
 var u=new URL(typeof input==="string"?input:input.url||String(input),location.href),m=((init&&init.method)||(input&&input.method)||"GET").toUpperCase();
 if(u.origin===location.origin&&m==="GET"){
-if(u.searchParams.has("_rsc"))return Promise.reject(new TypeError("static site: full page load"));
+if(u.searchParams.has("_rsc")){var h=new Headers(init&&init.headers),p=pageFile(u.pathname);
+if(!p||h.has("next-router-prefetch")||h.has("next-router-segment-prefetch"))return Promise.reject(new TypeError("static site: no guesses"));
+return F.call(window,p,init&&init.signal?{signal:init.signal}:undefined).then(function(r){
+if(r.ok&&(r.headers.get("content-type")||"").indexOf("text/x-component")===0)return r;
+throw new TypeError("static site: full page load")})}
 var f=dataFile(u.pathname,u.search);
 if(f)return F.call(window,f,init&&init.signal?{signal:init.signal}:undefined).then(function(r){
 if(!r.ok)return F.call(window,input,init);
 if(!needsAnswer(u.pathname))return r;
 return r.json().then(function(b){return new Response(JSON.stringify(answer(u.pathname,u.search,b,Date.now())),{status:200,headers:{"Content-Type":"application/json"}})})})
-}}catch(e){}return F.apply(window,arguments)}})();`.replace(/\n/g, "")
+}}catch(e){}return F.apply(window,arguments)};
+if(window.addEventListener)["pointerover","touchstart"].forEach(function(t){window.addEventListener(t,function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");
+if(!a||a.origin!==location.origin||a.pathname===location.pathname||a.target==="_blank")return;
+var p=pageFile(a.pathname);if(!p||W[p]||(navigator.connection&&navigator.connection.saveData))return;W[p]=1;F.call(window,p,{priority:"low"}).catch(function(){})},{passive:true,capture:true})})})();`.replace(/\n/g, "")
   );
 }

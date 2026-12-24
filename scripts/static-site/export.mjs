@@ -18,7 +18,7 @@ import { spawn } from "node:child_process";
 import { cp, mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { INDIA_STATES } from "../../src/lib/constants/districts.ts";
-import { dataFile, pageScript } from "./data-files.mjs";
+import { dataFile, pageFile, pageScript } from "./data-files.mjs";
 
 const OUT = path.resolve(process.env.STATIC_OUT ?? "static-site");
 const SERVERS = Number(process.env.STATIC_SERVERS ?? 4);
@@ -35,10 +35,10 @@ const failures = [];
 const missing = [];
 let turn = 0;
 
-async function get(url, tries = 3) {
+async function get(url, { tries = 3, at, headers } = {}) {
   for (let n = 1; ; n++) {
     try {
-      const res = await fetch(base(turn++) + url, { redirect: "manual", signal: AbortSignal.timeout(60_000) });
+      const res = await fetch((at ?? base(turn++)) + url, { redirect: "manual", headers, signal: AbortSignal.timeout(60_000) });
       if (res.status < 500 || n === tries) return res;
     } catch (err) {
       if (n === tries) throw err;
@@ -172,7 +172,6 @@ function siteData() {
     "/api/data/contributors?type=district-rankings", "/api/data/contributors?type=leaderboard&limit=100",
     "/api/data/contributors?type=top-tier&limit=100", "/api/data/contributors?type=growth-trend",
   ]) data(url);
-  data("/api/india/updates", { after: (b) => new Set((b.updates ?? b.data ?? []).map((u) => u.category)).forEach((c) => c && data(`/api/india/updates?category=${c}`)) });
 }
 
 
@@ -191,7 +190,8 @@ function page(url, { required = true } = {}) {
   if (!/^\/(en|hi|kn)(\/|$)/.test(p) || /\/admin(\/|$)/.test(p) || savedPages.has(p) || underLockedDistrict(p)) return;
   savedPages.add(p);
   queue.push(async () => {
-    const res = await get(p);
+    const at = base(turn++); // one server, so the page and its content file are the same drawing
+    const res = await get(p, { at });
     if (res.status >= 300 && res.status < 400) {
       redirected.push(p);
       const to = new URL(res.headers.get("location"), base(0));
@@ -206,27 +206,15 @@ function page(url, { required = true } = {}) {
     if (!type.includes("text/html")) return save(p.slice(1), Buffer.from(await res.arrayBuffer()));
     const html = await res.text();
     await saveHtml(`${p.slice(1)}.html`, html);
+    await saveContent(p, at);
     for (const [, href] of html.matchAll(/href="(\/(?:en|hi|kn)(?:\/[^"]*)?)"/g)) page(href.replace(/&amp;/g, "&"), { required: false });
-    for (const [, img] of html.matchAll(/content="https:\/\/forthepeople\.in(\/[^"]*opengraph-image[^"]*)"/g)) image(img);
-  });
-}
-
-const savedImages = new Set();
-function image(url) {
-  const p = url.replace(/[?#].*$/, "");
-  if (savedImages.has(p)) return;
-  savedImages.add(p);
-  queue.push(async () => {
-    const res = await get(p);
-    if (!res.ok) return void failures.push(`${res.status} ${p}`);
-    await save(p.slice(1), Buffer.from(await res.arrayBuffer()));
   });
 }
 
 async function saveHtml(file, html) {
   if (!html.includes("</html>")) throw new Error(`incomplete page ${file}`);
   if (/localhost:31\d\d/.test(html)) throw new Error(`local address inside ${file}`);
-  await save(file, html.replace(/<head>/, `<head>${HEAD}`));
+  await save(file, html.replace("<head>", () => `<head>${HEAD}`));
 }
 
 /** The live server's own security headers, as Cloudflare's _headers file. */
@@ -252,12 +240,6 @@ ${lines.join("\n")}
 /_data/*
   Cache-Control: public, max-age=60, stale-while-revalidate=600
   X-Robots-Tag: noindex
-
-/:locale/opengraph-image
-  Content-Type: image/png
-
-/:locale/india/:slug/opengraph-image
-  Content-Type: image/png
 `;
 }
 
@@ -289,6 +271,10 @@ async function main() {
     await save("sitemap.xml", sitemap);
     for (const f of ["robots.txt", "manifest.webmanifest"]) await save(f, await (await get(`/${f}`)).text());
     const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(SITE, ""));
+    // The one picture every shared link shows (src/lib/share-preview.ts).
+    const picture = await get("/share-image.png");
+    if (!picture.ok) throw new Error(`share image: ${picture.status}`);
+    await save("share-image.png", Buffer.from(await picture.arrayBuffer()));
     const districts = [...new Set(urls.map((u) => u.match(/^\/en\/([a-z-]+\/[a-z-]+)\/crops$/)?.[1]).filter(Boolean))];
     if (districts.length < 10) throw new Error(`only ${districts.length} live districts in the sitemap`);
 
