@@ -28,7 +28,7 @@ import { useOverview, useBudget, useWeather } from "@/hooks/useRealtimeData";
 import { useUrlQuery } from "@/hooks/useUrlQuery";
 import { useFormat, useModuleText, usePlaceText } from "@/i18n/client";
 import { placeName } from "@/i18n/place-name";
-import { groupForModule, latestBudget, shownRows, type CompareGroup, type MetricRow } from "./compare-rows";
+import { groupForModule, latestBudget, shownRows, twoDistricts, type CompareGroup, type MetricRow } from "./compare-rows";
 import styles from "./compare.module.css";
 
 const DISTRICTS = INDIA_STATES.flatMap((state) => state.districts.filter((d) => d.active).map((district) => ({ state, district })));
@@ -58,10 +58,7 @@ function CompareContent({ locale }: { locale: string }) {
   const mt = useModuleText();
   const { number, date, time } = useFormat();
 
-  const askedA = query.get("a");
-  const slugA = askedA && find(askedA) ? askedA : DISTRICTS[0].district.slug;
-  const askedB = query.get("b");
-  const slugB = askedB && find(askedB) ? askedB : DISTRICTS.find((x) => x.district.slug !== slugA)!.district.slug;
+  const [slugA, slugB] = twoDistricts(query.get("a"), query.get("b"), DISTRICTS.map((x) => x.district.slug));
   // Only a real topic: it is also used to build the links at the end.
   const fromModule = SIDEBAR_MODULES.find((m) => m.slug === query.get("module"))?.slug ?? null;
   const focus = fromModule ? groupForModule(fromModule) : null;
@@ -160,6 +157,7 @@ function CompareContent({ locale }: { locale: string }) {
     document.getElementById(groupId(focus))?.scrollIntoView({ block: "start" });
   }, [focus, focusShown, allLoaded]);
 
+  // Picking the district of the other box swaps the two.
   function choose(nextA: string, nextB: string) {
     const url = new URLSearchParams({ a: nextA, b: nextB });
     if (fromModule) url.set("module", fromModule);
@@ -190,8 +188,8 @@ function CompareContent({ locale }: { locale: string }) {
         <SiteHeader title={t("title")} description={answer()} meta={ready ? t("legendNote") : undefined} />
 
         <div className={`${siteStyles.fields} ${styles.pickers}`}>
-          <Picker label={t("districtA")} value={slugA} locale={locale} onChange={(s) => choose(s, slugB)} />
-          <Picker label={t("districtB")} value={slugB} locale={locale} onChange={(s) => choose(slugA, s)} />
+          <Picker label={t("districtA")} value={slugA} locale={locale} onChange={(s) => choose(s, s === slugB ? slugA : slugB)} />
+          <Picker label={t("districtB")} value={slugB} locale={locale} onChange={(s) => choose(s === slugA ? slugB : slugA, s)} />
         </div>
 
         {allLoaded && fromModule && !focusShown && (

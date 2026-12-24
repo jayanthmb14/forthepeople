@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { groupForModule, latestBudget, shownRows } from "@/app/[locale]/compare/compare-rows";
+import { groupForModule, latestBudget, shownRows, twoDistricts } from "@/app/[locale]/compare/compare-rows";
 
 const show = String;
 
@@ -46,5 +46,18 @@ describe("comparison rows", () => {
       const m = JSON.parse(readFileSync(path.join(__dirname, "..", "src", "dictionaries", l, "page_compare.json"), "utf8"));
       for (const k of keys) expect(m[`m_${k}`] && m[`help_${k}`], `${l}: ${k}`).toBeTruthy();
     }
+  });
+});
+
+describe("twoDistricts", () => {
+  const known = ["mandya", "mysuru", "pune"];
+  it("takes the asked districts", () => {
+    expect(twoDistricts("pune", "mysuru", known)).toEqual(["pune", "mysuru"]);
+  });
+  it("never compares a district with itself", () => {
+    expect(twoDistricts("pune", "pune", known)).toEqual(["pune", "mandya"]);
+    expect(twoDistricts("nowhere", "mandya", known)).toEqual(["mysuru", "mandya"]);
+    expect(twoDistricts("mandya", null, known)).toEqual(["mandya", "mysuru"]);
+    expect(twoDistricts(null, null, known)).toEqual(["mandya", "mysuru"]);
   });
 });

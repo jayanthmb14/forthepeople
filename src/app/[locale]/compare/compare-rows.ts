@@ -16,6 +16,17 @@ export interface MetricRow {
   show: (n: number) => string;
 }
 
+/**
+ * The two districts to compare: the asked ones when we have them, and never
+ * the same one twice. `known` is in the order to fall back on.
+ */
+export function twoDistricts(askedA: string | null, askedB: string | null, known: readonly string[]): [string, string] {
+  const has = (x: string | null): x is string => !!x && known.includes(x);
+  const other = (not: string | null) => known.find((x) => x !== not)!;
+  const a = has(askedA) ? askedA : other(askedB);
+  return [a, has(askedB) && askedB !== a ? askedB : other(a)];
+}
+
 /** The group that answers a topic's question; null when the topic is not compared. */
 const GROUP_OF: Record<string, CompareGroup> = {
   overview: "people",
