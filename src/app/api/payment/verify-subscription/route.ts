@@ -8,6 +8,7 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/db";
 import { RAZORPAY_NOTE_MAX, subscriptionExpiry, subscriptionFieldsFromNotes, validRazorpaySignature } from "@/lib/supporter-payment";
 import { detectAndCleanSocialLink } from "@/lib/social-detect";
+import { readBody, NOT_A_FORM } from "@/lib/read-body";
 import { errorSummary } from "@/lib/error-summary";
 import { checkEmail } from "@/lib/validators/email";
 import { validateContributorName } from "@/lib/validators/contributor-name";
@@ -45,7 +46,8 @@ async function fetchSubscription(subscriptionId: string): Promise<{ notes?: unkn
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const body = await readBody(req);
+    if (!body) return NextResponse.json({ success: false, error: NOT_A_FORM }, { status: 400 });
     const {
       razorpay_subscription_id,
       razorpay_payment_id,

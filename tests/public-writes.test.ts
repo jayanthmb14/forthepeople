@@ -23,6 +23,9 @@ const db = {
   contribution: { create: create("contribution"), update: async () => ({}) },
   district: { findFirst: async () => null, findUnique: async ({ where }: { where: { id: string } }) => (where.id === "d1" ? { stateId: "s1" } : null) },
   state: { findUnique: async ({ where }: { where: { id: string } }) => (where.id === "s1" ? { id: "s1" } : null) },
+  featureRequest: { findUnique: async () => ({ id: "f1", votes: 4 }), update: async () => ({ votes: 5 }) },
+  featureVote: { findUnique: async () => null, create: async () => ({}) },
+  $transaction: async (): Promise<unknown> => Promise.reject(Object.assign(new Error("unique"), { code: "P2002" })),
   districtRequest: { upsert: async () => ({ requestCount: 7 }) },
   $disconnect: async () => {},
 };
@@ -187,6 +190,29 @@ describe("what the forms refuse", () => {
     for (let i = 1; i <= 10; i++) expect((await vote()).status).toBe(200);
     expect((await vote()).status).toBe(429);
     expect((await vote("198.51.100.4")).status).toBe(200);
+  });
+});
+
+describe("a body that is not a form", () => {
+  it("is refused with 400 by every visitor route, and nothing is saved", async () => {
+    for (const [path, route] of Object.entries(ROUTES)) {
+      if (route.server || path === "/api/features") continue; // a vote has no body
+      for (const body of ["not json", "null", "[]", "5", ""]) {
+        expect((await post(path, body)).status, `${path} ${body}`).toBe(400);
+        counters.clear();
+      }
+    }
+    expect(saved).toHaveLength(0);
+    expect(razorpay).toHaveLength(0);
+  });
+  it("loses the characters the database refuses, and a title stays on one line", async () => {
+    expect((await post("/api/feedback", { ...feedback, subject: "a\0b" })).status).toBe(200);
+    expect((await post("/api/suggestions", { name: "Asha Rao", title: "First\r\nBcc: x", body: "x".repeat(30) })).status).toBe(200);
+    expect(saved.map((r) => r.data.subject ?? r.data.title)).toEqual(["ab", "First Bcc: x"]);
+  });
+  it("two votes at the same moment: the second is told it already voted", async () => {
+    expect((await post("/api/features?id=f1", "")).status).toBe(409);
+    expect((await post("/api/features?id=%00", "")).status).toBe(400);
   });
 });
 

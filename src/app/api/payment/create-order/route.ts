@@ -12,6 +12,7 @@ import { validateContributorName } from "@/lib/validators/contributor-name";
 import { validateSupporterMessage } from "@/lib/validators/supporter-message";
 import { errorSummary } from "@/lib/error-summary";
 import { checkEmail } from "@/lib/validators/email";
+import { readBody, NOT_A_FORM } from "@/lib/read-body";
 import { getClientIp, hashIp, rateLimit } from "@/lib/rate-limit";
 
 // Each call creates a Contribution row AND a Razorpay order, so cap it at
@@ -31,7 +32,8 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body = await req.json();
+    const body = await readBody(req);
+    if (!body) return NextResponse.json({ error: NOT_A_FORM }, { status: 400 });
     const { amount, tier, name, email, phone, message, isPublic } = body as {
       amount: number;
       tier: string;

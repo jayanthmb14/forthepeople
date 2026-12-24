@@ -12,6 +12,7 @@ import { isAutoClassifyEnabled } from "@/lib/admin-settings";
 import { classifyFeedback } from "@/lib/feedback-classifier";
 import { errorSummary } from "@/lib/error-summary";
 import { rateLimit, hashIp, getClientIp } from "@/lib/rate-limit";
+import { readBody, NOT_A_FORM } from "@/lib/read-body";
 import { checkEmail } from "@/lib/validators/email";
 
 export async function POST(req: NextRequest) {
@@ -26,7 +27,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
+    const body = await readBody(req);
+    if (!body) return NextResponse.json({ error: NOT_A_FORM }, { status: 400 });
     const { type, module, subject, message, email, name, districtSlug, stateSlug, page, rating } = body;
 
     // Validate required fields

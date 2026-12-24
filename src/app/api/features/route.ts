@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
   }
 
   const featureId = req.nextUrl.searchParams.get("id");
-  if (!featureId || featureId.length > 64) {
+  if (!featureId || !/^[\w-]{1,64}$/.test(featureId)) {
     return NextResponse.json({ error: "id required" }, { status: 400 });
   }
 
@@ -76,14 +76,23 @@ export async function POST(req: NextRequest) {
   }
 
   // Record vote + increment counter in a transaction
-  const [, updated] = await prisma.$transaction([
-    prisma.featureVote.create({ data: { featureId, fingerprint } }),
-    prisma.featureRequest.update({
-      where: { id: featureId },
-      data: { votes: { increment: 1 } },
-      select: { votes: true },
-    }),
-  ]);
+  let updated: { votes: number };
+  try {
+    [, updated] = await prisma.$transaction([
+      prisma.featureVote.create({ data: { featureId, fingerprint } }),
+      prisma.featureRequest.update({
+        where: { id: featureId },
+        data: { votes: { increment: 1 } },
+        select: { votes: true },
+      }),
+    ]);
+  } catch (err) {
+    // Two taps at the same moment: the unique key let one through.
+    if ((err as { code?: string }).code === "P2002") {
+      return NextResponse.json({ error: "Already voted", votes: feature.votes }, { status: 409 });
+    }
+    throw err;
+  }
 
   return NextResponse.json({ success: true, votes: updated.votes });
 }

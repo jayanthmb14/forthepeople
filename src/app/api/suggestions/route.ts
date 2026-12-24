@@ -14,6 +14,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { inBackground } from "@/lib/background";
 import { prisma } from "@/lib/db";
 import { validateContributorName } from "@/lib/validators/contributor-name";
+import { readBody, NOT_A_FORM } from "@/lib/read-body";
 import { checkEmail } from "@/lib/validators/email";
 import { sendEmail } from "@/lib/email";
 import { escapeHtml as esc } from "@/lib/escape-html";
@@ -30,10 +31,8 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const body = await req.json().catch(() => null);
-  if (!body || typeof body !== "object") {
-    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
-  }
+  const body = await readBody(req);
+  if (!body) return NextResponse.json({ error: NOT_A_FORM }, { status: 400 });
 
   const nameResult = validateContributorName(body.name);
   if (!nameResult.ok) {
@@ -63,11 +62,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: sender.reason }, { status: 400 });
   }
 
+  const title = body.title.trim().replace(/\s+/g, " "); // one line: it is also the subject of an e-mail
   const suggestion = await prisma.suggestion.create({
     data: {
       name: nameResult.cleaned,
       email: sender.email,
-      title: body.title.trim(),
+      title,
       body: body.body.trim(),
       category,
       status: "PENDING",

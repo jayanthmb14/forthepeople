@@ -15,6 +15,7 @@ import { cacheGet, cacheSet } from "@/lib/cache";
 import redis from "@/lib/redis";
 import { errorSummary } from "@/lib/error-summary";
 import { getClientIp, hashIp, rateLimit } from "@/lib/rate-limit";
+import { readBody, NOT_A_FORM } from "@/lib/read-body";
 import { waitingDistrict } from "@/lib/waiting-district";
 
 const TOP_CACHE_KEY = "ftp:district-requests:top";
@@ -68,8 +69,9 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    if (!body?.stateName || !body?.districtName) {
+    const body = await readBody(req);
+    if (!body) return NextResponse.json({ error: NOT_A_FORM }, { status: 400 });
+    if (!body.stateName || !body.districtName) {
       return NextResponse.json({ error: "stateName and districtName required" }, { status: 400 });
     }
     // Only districts the vote page lists (in the registry, not live yet),
