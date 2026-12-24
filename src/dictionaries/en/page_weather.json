@@ -1,13 +1,8 @@
 {
-  "description": "Today, tomorrow and the next 7 days, and whether rain is above or below normal",
   "mm": "{v} mm",
   "kmh": "km/h",
-  "mmUnit": "mm",
   "hpa": "{v} hPa",
   "km": "{v} km",
-  "hero": {
-    "old": "Last reading we have"
-  },
   "tiles": {
     "feels": "Feels like",
     "humidity": "Humidity",
@@ -15,7 +10,6 @@
     "rainHour": "Rain in the last hour",
     "rain": "Rain"
   },
-  "glyphAria": "Weather picture",
   "cond": {
     "storm": "thunderstorm",
     "drizzle": "drizzle",
@@ -28,84 +22,43 @@
     "cloudy": "clouds",
     "clear": "clear sky"
   },
-  "rainShort": "Rain this year so far: <b>{pct}</b> of normal ({period}).",
   "rain": {
     "title": "Rain this year vs normal",
     "periodRange": "{from}–{to} {year}",
     "yearExplain": "In {period}, <b>{actual}</b> of rain fell in {district}. The normal for these months is {normal}, so this is <b>{pct}</b> of normal.",
-    "months": "Tap a month to see its rain. Coloured drops got at least their normal rain.",
-    "monthsAria": "{n, plural, one {# month} other {# months}} of {total} got at least normal rain.",
-    "monthAria": "{month}: {actual} of rain, {pct} of normal",
-    "ringAria": "{pct} of normal rain in {period}",
-    "ringCaption": "of normal rain, {period}",
-    "titlePast": "Rain in {year} vs normal"
-  },
-  "charts": {
-    "title": "Charts"
+    "titlePast": "Rain in {year} vs normal",
+    "newest": "These are the newest monthly rain figures we have."
   },
   "monthly": {
     "title": "Monthly rain, actual and normal",
-    "units": "Millimetres of rain each month. Grey is the normal for that month, colour is what fell.",
+    "units": "Millimetres of rain each month. Grey is the normal for that month, blue is what fell.",
     "simple": "Rain was below normal in <b>{below}</b> of the last {total} months.",
-    "simpleLatest": "In {month}, <b>{actual}</b> fell against a normal of {normal}.",
     "actual": "Actual",
     "normal": "Normal",
-    "tableRow": "{actual} (normal {normal})"
-  },
-  "departure": {
-    "title": "More or less rain than normal",
-    "units": "Millimetres above or below the normal for each month",
-    "simple": "The wettest month compared with normal was <b>{wet}</b> ({wetBy}). The driest was <b>{dry}</b> ({dryBy}).",
-    "more": "More rain than normal",
-    "less": "Less rain than normal",
-    "series": "Difference from normal"
-  },
-  "trend": {
-    "title": "How the temperature changed",
-    "units": "Degrees Celsius at each reading",
-    "simple": "Coolest reading: <b>{min}</b> on {minAt}. Warmest: <b>{max}</b> on {maxAt}.",
-    "series": "Temperature"
+    "tableRow": "{actual} (normal {normal}, difference {diff})"
   },
   "readings": {
-    "title": "Recent readings",
-    "hint": "Tap a reading to see all its details. Readings more than a day old are grey."
+    "title": "Earlier readings",
+    "show": "Show the last {n} readings",
+    "note": "Coolest: {min} on {minAt}. Warmest: {max} on {maxAt}. Times are India time (IST)."
   },
   "sheet": {
     "readingTitle": "Reading of {when}",
-    "monthSub": "Rain in {district}",
     "temp": "Temperature",
-    "sky": "Sky",
     "pressure": "Air pressure",
     "visibility": "How far you can see",
-    "source": "Source",
-    "ist": "Times are India time (IST).",
-    "monthNote": "In {month}, <b>{actual}</b> of rain fell. The normal is {normal}, so this is <b>{pct}</b> of normal.",
-    "monthNoteDry": "In {month}, <b>{actual}</b> of rain fell. This month usually gets almost no rain.",
-    "actual": "Rain that fell",
-    "normal": "Normal for this month",
-    "diff": "Difference from normal"
+    "source": "Source"
   },
-  "share": "{district} weather: {temp}, {cond}, humidity {humidity}",
-  "shareTemp": "{district} weather: {temp}",
   "shareEmpty": "Weather and rain for {district}",
   "end": {
     "csv": "Download rain data (CSV)"
   },
-  "rainShortPast": "Rain in {period}: <b>{pct}</b> of normal. These are the newest monthly rain figures we have.",
   "forecast": {
     "title": "Next 7 days",
-    "hint": "Tap a day to see all its details.",
     "today": "Today",
     "tomorrow": "Tomorrow",
-    "tomorrowIn": "Tomorrow in {district}",
-    "explain": "Tomorrow in {district}: <b>{max} / {min}</b>, {chance} chance of rain.",
-    "explainNoChance": "Tomorrow in {district}: <b>{max} / {min}</b>.",
     "deg": "{v}°",
-    "high": "High",
-    "low": "Low",
     "chance": "{pct} chance of rain",
-    "amount": "about {mm} of rain",
-    "windUpTo": "Wind up to {v} km/h",
     "band": {
       "unlikely": "Rain unlikely",
       "possible": "Some chance of rain",
@@ -142,8 +95,8 @@
     },
     "source": "Forecast from <a>{source}</a> ({license}), fetched {time} IST.",
     "sourcePlain": "Forecast from <a>{source}</a>, fetched {time} IST.",
-    "checkAgree": "Checked with a second source, {source}: {max} / {min}. The two agree within 3°.",
-    "checkDiffer": "A second source, {source}, says {max} / {min}. They differ by more than 3°, so take this as a rough guide.",
+    "checkAgree": "Checked with a second source, {source}. The two agree within 3°.",
+    "checkDiffer": "The second source, {source}, differs by more than 3°, so take this as a rough guide.",
     "checkOne": "Only one forecast source answered for this day.",
     "sunrise": "Sunrise",
     "sunset": "Sunset",
@@ -157,7 +110,6 @@
     },
     "uvValue": "{v} ({level})",
     "sheet": {
-      "sky": "Sky",
       "max": "Warmest",
       "min": "Coolest",
       "chance": "Chance of rain",
@@ -166,39 +118,21 @@
       "second": "Second source ({source})",
       "secondValue": "{max} / {min}, {chance} chance of rain",
       "secondValueNoChance": "{max} / {min}",
-      "source": "Source",
-      "fetched": "Fetched",
       "note": "A forecast is the weather service's best estimate. It can change, so check again on the day."
     },
-    "loading": "Getting the forecast…",
     "empty": "The forecast service did not answer just now. Please try again in a few minutes.",
-    "stripAria": "Forecast for the next {n, plural, one {# day} other {# days}}",
-    "dayAria": "{day}: {sky}. High {max}, low {min}. {chance}",
-    "dayAriaNoChance": "{day}: {sky}. High {max}, low {min}.",
     "dash": "—",
-    "details": "See all details for tomorrow",
-    "dayDetails": "Details",
-    "explainToday": "Today in {district}: <b>{max} / {min}</b>, {chance} chance of rain.",
-    "explainTodayNoChance": "Today in {district}: <b>{max} / {min}</b>."
+    "highLow": "{max} / {min}"
   },
   "now": {
     "title": "Latest reading",
-    "live": "Value for {time} IST from <a>{source}</a>.",
+    "live": "Value for {time} IST from {source}.",
     "stored": "Measured {time} IST by {source}.",
-    "oldStored": "Our own last reading is from {when} IST, so the forecast service's value is shown.",
-    "todayRange": "Today",
-    "rainToday": "Rain today",
-    "rainTodayValue": "{mm} ({pct})",
-    "explain": "At {when} IST it was <b>{temp}</b>, {sky}.",
     "checkAgree": "Checked with a second source, {source}: {temp} at {time} IST. The two agree within 3°.",
-    "checkDiffer": "A second source, {source}, says {temp} at {time} IST. They differ by more than 3°, so take this as a rough guide."
+    "checkDiffer": "A second source, {source}, says {temp} at {time} IST. They differ by more than 3°, so take this as a rough guide.",
+    "old": "Last reading we have",
+    "from": "from {dir}"
   },
-  "readingsOld": {
-    "summary": "Show older readings we stored (newest from {date})",
-    "hint": "These came from our own weather collector, which has not stored a new reading since {date}. The weather above comes from the forecast service.",
-    "hintHistory": "Readings more than two days old, kept for reference. They are not today's weather."
-  },
-  "shareTomorrow": "{district} tomorrow: {max} / {min}, {chance} chance of rain",
   "compass": {
     "N": "N",
     "NNE": "NNE",
@@ -217,16 +151,18 @@
     "NW": "NW",
     "NNW": "NNW"
   },
-  "explain": {
-    "tempCond": "At {when} IST it was <b>{temp}</b> with {cond}.",
-    "temp": "At {when} IST it was <b>{temp}</b>.",
-    "cond": "The weather at {when} IST: {cond}.",
-    "range": "At {when} IST it was between <b>{low}</b> and <b>{high}</b>: our two sources differ by more than 3°."
-  },
   "tile": {
     "aria": "Weather in {district}: open the full forecast",
     "reading": "Last measured {time} IST: {temp}, {sky}",
     "old": "Our last weather reading is from {when} IST.",
     "source": "Forecast: {source}, {time} IST"
+  },
+  "answer": {
+    "today": "Today in {district}: high {max}, low {min}, {chance} chance of rain.",
+    "todayNoChance": "Today in {district}: high {max}, low {min}.",
+    "tomorrow": "Tomorrow: high {max}, low {min}, {chance} chance of rain.",
+    "tomorrowNoChance": "Tomorrow: high {max}, low {min}.",
+    "reading": "At {when} IST it was {temp} in {district}, {sky}.",
+    "readingNoSky": "At {when} IST it was {temp} in {district}."
   }
 }

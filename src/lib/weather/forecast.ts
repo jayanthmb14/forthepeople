@@ -510,13 +510,3 @@ export function chooseCurrent(
   if (hasStored) return "storedOld";
   return "none";
 }
-
-/** The warmest max and coolest min across days (for the range bars). */
-export function weekRange(days: readonly ForecastDay[]): { lo: number; hi: number } | null {
-  const lows = days.map((d) => d.tMin).filter((v): v is number => v !== null);
-  const highs = days.map((d) => d.tMax).filter((v): v is number => v !== null);
-  if (!lows.length || !highs.length) return null;
-  const lo = Math.min(...lows);
-  const hi = Math.max(...highs);
-  return hi > lo ? { lo, hi } : { lo: lo - 1, hi: hi + 1 };
-}

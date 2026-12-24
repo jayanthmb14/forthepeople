@@ -29,7 +29,6 @@ import {
   todayOf,
   tomorrowOf,
   upcomingDays,
-  weekRange,
   wholeDays,
   type ForecastDay,
   type SourceForecast,
@@ -408,11 +407,6 @@ describe("days and choices", () => {
     expect(dayTip(day("d", { tMin: 8 }))).toBe("cold");
     expect(dayTip(day("d"))).toBeNull();
     expect(dayTip(null)).toBeNull();
-  });
-
-  it("gives the week's temperature range for the bars", () => {
-    expect(weekRange([day("a", { tMin: 19.9, tMax: 30.3 }), day("b", { tMin: 21, tMax: 31.2 })])).toEqual({ lo: 19.9, hi: 31.2 });
-    expect(weekRange([day("a", { tMin: null, tMax: null })])).toBeNull();
   });
 });
 
