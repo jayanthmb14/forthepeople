@@ -7,6 +7,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getState, getDistrict } from "@/lib/constants/districts";
+import { TopicPageData } from "@/components/providers/PageData";
 import { sharePreview } from "@/lib/share-preview";
 import { scriptLang } from "@/lib/utils/script-lang";
 import ContributorsClient from "./ContributorsClient";
@@ -37,12 +38,14 @@ export default async function ContributorsPage({ params }: Props) {
   const districtData = getDistrict(state, district);
 
   return (
-    <ContributorsClient
-      locale={locale}
-      stateSlug={state}
-      districtSlug={district}
-      districtName={districtData?.name ?? district}
-      stateName={stateData?.name ?? state}
-    />
+    <TopicPageData topic="contributors" params={params}>
+      <ContributorsClient
+        locale={locale}
+        stateSlug={state}
+        districtSlug={district}
+        districtName={districtData?.name ?? district}
+        stateName={stateData?.name ?? state}
+      />
+    </TopicPageData>
   );
 }
