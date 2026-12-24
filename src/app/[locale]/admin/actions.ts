@@ -25,6 +25,8 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { hasLocale } from "next-intl";
+import { routing } from "@/i18n/routing";
 import { prisma } from "@/lib/db";
 import { verifyBackupCode } from "@/lib/totp";
 import { secondStep } from "@/lib/admin-second-factor";
@@ -61,6 +63,12 @@ const totpKey = (ipHash: string) => `admin-totp:${ipHash}`;
 const TOTP_GLOBAL_KEY = "admin-totp:global";
 
 const SESSION_MAX_AGE_SECONDS = 8 * 3600;
+
+/** The form's language goes into the next address, so only ours: "/evil.com" would lead off the site. */
+function localeOf(formData: FormData): string {
+  const locale = formData.get("locale");
+  return hasLocale(routing.locales, locale) ? locale : routing.defaultLocale;
+}
 
 const cookieBase = {
   httpOnly: true,
@@ -101,7 +109,7 @@ async function readAdminAuth(locale: string) {
 
 export async function loginAction(formData: FormData) {
   const pw = formData.get("password");
-  const locale = String(formData.get("locale") ?? "en");
+  const locale = localeOf(formData);
 
   const hdrs = await headers();
   const ip = getClientIpFromHeaders(hdrs);
@@ -166,7 +174,7 @@ export async function loginAction(formData: FormData) {
 }
 
 export async function totpAction(formData: FormData) {
-  const locale = String(formData.get("locale") ?? "en");
+  const locale = localeOf(formData);
   const code = formData.get("code");
   const backupCode = formData.get("backupCode");
 
@@ -260,7 +268,7 @@ async function finishLogin(
 }
 
 export async function logoutAction(formData: FormData) {
-  const locale = String(formData.get("locale") ?? "en");
+  const locale = localeOf(formData);
   const jar = await cookies();
   await destroyAdminSession(); // deletes the Redis session record + clears the cookie
   jar.delete(TOTP_PENDING_TOKEN_COOKIE);

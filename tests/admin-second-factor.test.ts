@@ -71,8 +71,9 @@ beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
-const login = (password = "test-admin-password") => {
+const login = (password = "test-admin-password", locale = "en") => {
   const form = new FormData();
+  form.set("locale", locale);
   form.set("password", password);
   return loginAction(form).then(
     () => "",
@@ -99,6 +100,11 @@ describe("the password step", () => {
     adminAuth.findUnique.mockResolvedValue({ totpEnabled: false, totpSecret: null });
     expect(await login()).toBe("redirect /en/admin");
     expect((await requireAdmin()).ok).toBe(true);
+  });
+  it("never leads off the site, whatever language the form names", async () => {
+    adminAuth.findUnique.mockResolvedValue({ totpEnabled: false, totpSecret: null });
+    expect(await login("wrong", "/evil.example")).toBe("redirect /en/admin?error=1");
+    expect(await login("test-admin-password", "kn")).toBe("redirect /kn/admin");
   });
   it("knows the three states", () => {
     expect(secondStep(null)).toBe("none");
