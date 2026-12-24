@@ -26,6 +26,7 @@ import { ExternalLink } from "lucide-react";
 import { useFreshness } from "@/hooks/useFreshness";
 import { useDistrictName, useFormat } from "@/i18n/client";
 import { topicHasContent } from "@/lib/freshness";
+import { getStateConfig } from "@/lib/constants/state-config";
 import { districtRoute } from "./path";
 import { periodText } from "./period";
 import { modulePortal } from "./sources";
@@ -45,6 +46,8 @@ export default function StaleDataNotice() {
 
   if (d.status === "not_collected") {
     if (topicHasContent(topic, fresh.datasets)) return null;
+    // A fully urban district has no village councils: nothing to collect.
+    if (topic === "gram-panchayat" && getStateConfig(state, district)?.gramPanchayatApplicable === false) return null;
     const portal = modulePortal(topic, state, district);
     return (
       <p className="ftp-stale" role="note">
