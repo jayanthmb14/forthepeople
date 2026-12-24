@@ -16,7 +16,6 @@
   "cardLess": "{amount} less than on {date}",
   "cardSame": "Same as on {date}",
   "sheetSub": "Typical price at {market} mandi on {date}",
-  "bothUnits": "{kg} a kg · {q} a quintal (100 kg)",
   "modalHelp": "The typical (modal) price is the price most lots sold at that day.",
   "weekSame": "A week earlier, on {date}, it was the same: <b>{price}</b>.",
   "weekChange": "A week earlier, on {date}, it was <b>{old}</b>. On {day} it was <b>{diff} {dir, select, up {more} other {less}}</b> ({pct}).",
@@ -46,5 +45,7 @@
   "csvModal": "Typical price (₹/quintal)",
   "csvMax": "Highest price (₹/quintal)",
   "csvButton": "Download prices (CSV)",
-  "earlierTitle": "Older prices"
+  "earlierTitle": "Older prices",
+  "inQuintal": "{price} a quintal (100 kg)",
+  "inKg": "{price} a kg"
 }

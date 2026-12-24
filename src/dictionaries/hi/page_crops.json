@@ -16,7 +16,6 @@
   "cardLess": "{date} से {amount} कम",
   "cardSame": "{date} जितना ही",
   "sheetSub": "{date} को {market} मंडी में आम भाव",
-  "bothUnits": "{kg} प्रति किलो · {q} प्रति क्विंटल (100 किलो)",
   "modalHelp": "आम (मॉडल) भाव वह भाव है जिस पर उस दिन ज़्यादातर माल बिका।",
   "weekSame": "एक हफ़्ते पहले, {date} को, भाव इतना ही था: <b>{price}</b>।",
   "weekChange": "एक हफ़्ते पहले, {date} को, भाव <b>{old}</b> था। {day} को यह <b>{diff} {dir, select, up {ज़्यादा} other {कम}}</b> था ({pct})।",
@@ -46,5 +45,7 @@
   "csvModal": "आम भाव (₹/क्विंटल)",
   "csvMax": "अधिकतम भाव (₹/क्विंटल)",
   "csvButton": "भाव डाउनलोड करें (CSV)",
-  "earlierTitle": "पुराने भाव"
+  "earlierTitle": "पुराने भाव",
+  "inQuintal": "{price} प्रति क्विंटल (100 किलो)",
+  "inKg": "{price} प्रति किलो"
 }

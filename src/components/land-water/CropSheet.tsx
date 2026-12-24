@@ -104,7 +104,7 @@ export function CropSheet({
       <div>
         <p className="ftp-stat-value">{perUnit(crop.modalPrice)}</p>
         <SheetSmall>
-          {t("bothUnits", { kg: rupees(Math.round(crop.modalPrice / 100)), q: rupees(Math.round(crop.modalPrice)) })}
+          {t(unit === "kg" ? "inQuintal" : "inKg", { price: rupees(Math.round(unit === "kg" ? crop.modalPrice : crop.modalPrice / 100)) })}
         </SheetSmall>
       </div>
 
