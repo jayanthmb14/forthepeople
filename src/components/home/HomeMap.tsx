@@ -8,7 +8,7 @@
 //  HomeMap — the clickable India map beside the home hero
 // ═══════════════════════════════════════════════════════════════════════
 //
-//   ┌ India, live ────────────────────────────────────┐
+//   ┌ India ──────────────────────────────────────────┐
 //   │ [+]  (states open their page; pins = live        │
 //   │ [−]   districts, each with its name)             │
 //   │ [⟲]        ◉ Lucknow                             │

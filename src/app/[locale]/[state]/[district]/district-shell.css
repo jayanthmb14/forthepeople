@@ -433,17 +433,6 @@
 .ftp-ovp-bar[data-who="women"] .ftp-ovp-bar-track > span { background: var(--hue); }
 .ftp-ovp-bar[data-who="men"] .ftp-ovp-bar-track > span { background: color-mix(in srgb, var(--hue-pop) 85%, var(--hue)); }
 
-/* Projects: one bar for the mix of statuses + a legend. */
-.ftp-ovi-total { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--ftp-text); font-variant-numeric: tabular-nums; }
-.ftp-ovi-bar { display: flex; gap: 3px; height: 12px; border-radius: var(--ftp-radius-pill); overflow: hidden; background: var(--ftp-surface-2); }
-.ftp-ovi-seg { display: block; min-width: 6px; height: 100%; }
-.ftp-ovi-seg[data-seg="building"], .ftp-ovi-legend [data-seg="building"] > span { background: var(--hue); }
-.ftp-ovi-seg[data-seg="delayed"], .ftp-ovi-legend [data-seg="delayed"] > span { background: var(--ftp-warn); }
-.ftp-ovi-seg[data-seg="done"], .ftp-ovi-legend [data-seg="done"] > span { background: var(--ftp-live); }
-.ftp-ovi-legend { list-style: none; margin: 8px 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; line-height: 20px; color: var(--ftp-text); font-variant-numeric: tabular-nums; }
-.ftp-ovi-legend li { display: inline-flex; align-items: center; gap: 6px; }
-.ftp-ovi-legend li > span { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
-
 /* Money: gold ring + the two amounts. */
 .ftp-ovm-fy { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin: 0 0 10px; font-size: 13px; color: var(--ftp-text-2); }
 .ftp-ovm-body { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }

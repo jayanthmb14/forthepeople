@@ -274,7 +274,7 @@ Details: `docs/VERIFICATION.md`.
 | `/api/cron/generate-citizen-tips` | `0 6 * * 0` | AI tips per district into Redis |
 | `/api/cron/update-exams` | `30 6 * * *` | official UPSC / SSC exam pages; moves exam status forward by date |
 | `/api/cron/platform-report` | `0 0 * * 0` | weekly platform report |
-| `/api/cron/health-score` | `30 1 * * *` | recompute every district's report card (grades expire after 7 days) |
+| `/api/cron/health-score` | `30 1 * * *` | recompute every district's score from measured items only (not shown on any page yet) |
 | `/api/cron/verify-data` | `45 6 * * *` | the daily double-check (above) |
 | `/api/cron/scrape-courts` | `40 1,13 * * *` | court cases waiting, their age, filed and decided per year (NJDG) |
 | `/api/cron/scrape-jjm` | `15 4 * * *` | rural homes with a tap (JJM dashboard) |

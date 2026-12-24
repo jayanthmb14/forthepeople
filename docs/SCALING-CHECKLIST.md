@@ -494,7 +494,7 @@ npx tsx prisma/seed-features.ts
 - [x] `/api/admin/fact-check` — uses dynamic districtLabel from DB
 - [x] `/api/admin/verify-data` — uses dynamic state name from DB (not hardcoded "Karnataka")
 - [x] `/api/data/homepage-preview` — includes stateSlug in districtPreviews response
-- [x] `/api/data/health-score` — calculates per active district from DB
+- [x] `/api/cron/health-score` — calculates per active district from DB (score not shown on any page yet)
 
 ### Components — Dynamic
 - [x] `OverviewClient.tsx` — generic (not Mandya-specific)

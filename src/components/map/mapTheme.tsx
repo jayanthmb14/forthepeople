@@ -259,7 +259,7 @@ export function MapLegend({
         boxShadow: "var(--ftp-shadow-1)",
         borderRadius: "var(--ftp-radius-tile)",
         padding: "6px 10px",
-        fontSize: 11,
+        fontSize: 13,
         lineHeight: "16px",
         color: "var(--ftp-text-2)",
         pointerEvents: "none",

@@ -66,7 +66,7 @@ export default function StateMapSection({ locale, stateSlug, activeDistrictSlugs
           <GenericStateMap locale={locale} stateSlug={stateSlug} activeDistricts={new Set(activeDistrictSlugs)} />
         )}
       </div>
-      <div style={{ padding: "0 16px 6px", fontSize: 11, lineHeight: "16px", color: "var(--ftp-text-2)" }}>
+      <div style={{ padding: "0 16px 6px", fontSize: 13, lineHeight: "18px", color: "var(--ftp-text-2)" }}>
         {t("credit")}
       </div>
     </div>

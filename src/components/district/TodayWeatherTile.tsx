@@ -8,7 +8,7 @@
 //  TodayWeatherTile — the overview's weather card (v5.1)
 // ═══════════════════════════════════════════════════════════════════════
 //
-//  One tappable strip that links to the Weather page:
+//  One tappable row (a list item) that links to the Weather page:
 //
 //    [picture]  Today 29° / 17°            [pic] Tomorrow 29° / 18°
 //               4% chance of rain                4% chance of rain
@@ -93,33 +93,35 @@ export default function TodayWeatherTile({ locale, state, district }: { locale: 
   if (!today && !tomorrow && !reading && !latest) return null;
 
   return (
-    <Link
-      href={`/${locale}/${state}/${district}/weather`}
-      aria-label={w.t("tile.aria", { district: districtName })}
-      style={{ display: "block", padding: "12px 16px", textDecoration: "none", color: "inherit" }}
-    >
-      {(today || tomorrow) && (
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "10px 28px", alignItems: "center" }}>
-          {today && <Day day={today} label={w.t("forecast.today")} size={40} />}
-          {tomorrow && <Day day={tomorrow} label={w.t("forecast.tomorrow")} size={today ? 32 : 40} />}
-        </div>
-      )}
-      {reading ? (
-        <p suppressHydrationWarning style={quiet}>
-          {w.t("tile.reading", { temp: w.degExact(reading.temp), time: w.when(reading.time), sky: w.kindLabel(reading.kind, reading.night) })}
-        </p>
-      ) : (
-        !today && latest && (
+    <li>
+      <Link
+        href={`/${locale}/${state}/${district}/weather`}
+        aria-label={w.t("tile.aria", { district: districtName })}
+        style={{ display: "block", padding: "12px 16px", textDecoration: "none", color: "inherit" }}
+      >
+        {(today || tomorrow) && (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "10px 28px", alignItems: "center" }}>
+            {today && <Day day={today} label={w.t("forecast.today")} size={40} />}
+            {tomorrow && <Day day={tomorrow} label={w.t("forecast.tomorrow")} size={today ? 32 : 40} />}
+          </div>
+        )}
+        {reading ? (
           <p suppressHydrationWarning style={quiet}>
-            {w.t("tile.old", { when: w.when(latest.recordedAt) })}
+            {w.t("tile.reading", { temp: w.degExact(reading.temp), time: w.when(reading.time), sky: w.kindLabel(reading.kind, reading.night) })}
           </p>
-        )
-      )}
-      {primary && forecast && (
-        <p suppressHydrationWarning style={{ ...quiet, margin: "2px 0 0" }}>
-          {w.t("tile.source", { source: FORECAST_SOURCES[primary.source as ForecastSourceKey].label, time: w.when(forecast.fetchedAt) })}
-        </p>
-      )}
-    </Link>
+        ) : (
+          !today && latest && (
+            <p suppressHydrationWarning style={quiet}>
+              {w.t("tile.old", { when: w.when(latest.recordedAt) })}
+            </p>
+          )
+        )}
+        {primary && forecast && (
+          <p suppressHydrationWarning style={{ ...quiet, margin: "2px 0 0" }}>
+            {w.t("tile.source", { source: FORECAST_SOURCES[primary.source as ForecastSourceKey].label, time: w.when(forecast.fetchedAt) })}
+          </p>
+        )}
+      </Link>
+    </li>
   );
 }

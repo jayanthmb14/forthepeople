@@ -41,7 +41,7 @@
     "skip": "Tap anywhere to skip"
   },
   "map": {
-    "title": "India, live",
+    "title": "India",
     "aria": "Map of India. Each state opens its own page; the pins are the live districts.",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",

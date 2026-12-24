@@ -363,7 +363,7 @@
       "time": "{time} IST",
       "marketOpen": "Share market open",
       "marketClosed": "Share market closed",
-      "marketTitle": "NSE and BSE trade Monday to Friday, 9:15 AM to 3:30 PM IST, except on trading holidays. Tap for today's prices."
+      "marketTitle": "NSE and BSE trade Monday to Friday, 9:15 AM to 3:30 PM IST, except on trading holidays. Tap for the latest prices."
     },
     "report": {
       "button": "Report a problem with this page",
@@ -743,8 +743,6 @@
     "asked": "{count} people have asked for it.",
     "vote": "Vote for {name}",
     "nearest": "Nearest live: {name}, {km} km",
-    "grade": "Report card {grade} · {score}/100",
-    "gradeOnly": "Report card {grade}",
     "temp": "{temp}°C",
     "weatherAsOf": "Weather as of {date}"
   },

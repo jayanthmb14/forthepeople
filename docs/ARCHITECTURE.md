@@ -166,8 +166,8 @@ old Docker files are archived in `docs/archive/docker/`.
    original jobs:
    - `scrape-alerts` reads NDMA SACHET, the official disaster-alert feed.
    - `scrape-weather` falls back to Open-Meteo when OpenWeather fails.
-   - `health-score` recomputes district report cards (a stored grade expires
-     after 7 days).
+   - `health-score` recomputes a score per district from measured items only.
+     No page shows it until most items are measured.
    - `verify-data` runs the double-check (item 7 below).
    - `dedupe-data` runs the duplicate guard (item 9 below).
    - `scrape-courts` reads NJDG; `scrape-jjm`, `scrape-schools`,
