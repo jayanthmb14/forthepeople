@@ -48,7 +48,7 @@ export default function AgePyramidStacked(props: Props) {
   return (
     <div style={{ width: "100%", height: 240 }}>
       <ResponsiveContainer>
-        <BarChart data={rows} layout="vertical" margin={{ left: 10, right: 16 }}>
+        <BarChart accessibilityLayer={false} data={rows} layout="vertical" margin={{ left: 10, right: 16 }}>
           <ChartGradients />
           <CartesianGrid strokeDasharray="3 3" stroke="var(--ftp-surface-2)" horizontal={false} />
           <XAxis
@@ -63,7 +63,7 @@ export default function AgePyramidStacked(props: Props) {
             {...TOOLTIP_PROPS}
             formatter={(v) => (typeof v === "number" ? f.number(v) : "—")}
           />
-          <Bar dataKey="value" name={t("statPopulation")} fill="url(#ftpHueFillH)" radius={[0, 6, 6, 0]} />
+          <Bar isAnimationActive={false} dataKey="value" name={t("statPopulation")} fill="url(#ftpHueFillH)" radius={[0, 6, 6, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>

@@ -78,12 +78,12 @@ export default function MigrationBreakdown({ migration }: Props) {
         {origins.length > 0 ? (
           <div style={{ width: "100%", height: 180 }}>
             <ResponsiveContainer>
-              <BarChart data={origins} layout="vertical" margin={{ left: 10, right: 10 }}>
+              <BarChart accessibilityLayer={false} data={origins} layout="vertical" margin={{ left: 10, right: 10 }}>
                 <ChartGradients />
                 <XAxis type="number" tick={AXIS_TICK} axisLine={AXIS_LINE} tickLine={AXIS_LINE} tickFormatter={(v) => pct(v, 0)} />
                 <YAxis type="category" dataKey="name" width={90} tick={CATEGORY_TICK} axisLine={AXIS_LINE} tickLine={false} />
                 <Tooltip {...TOOLTIP_PROPS} formatter={tooltipFormat} />
-                <Bar dataKey="value" name={t("share")} fill="url(#ftpHueFillH)" radius={[0, 6, 6, 0]} />
+                <Bar isAnimationActive={false} dataKey="value" name={t("share")} fill="url(#ftpHueFillH)" radius={[0, 6, 6, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -96,12 +96,12 @@ export default function MigrationBreakdown({ migration }: Props) {
         {reasonsData.length > 0 ? (
           <div style={{ width: "100%", height: 220 }}>
             <ResponsiveContainer>
-              <BarChart data={reasonsData} layout="vertical" margin={{ left: 10, right: 10 }}>
+              <BarChart accessibilityLayer={false} data={reasonsData} layout="vertical" margin={{ left: 10, right: 10 }}>
                 <ChartGradients />
                 <XAxis type="number" tick={AXIS_TICK} axisLine={AXIS_LINE} tickLine={AXIS_LINE} tickFormatter={(v) => pct(v, 0)} />
                 <YAxis type="category" dataKey="name" width={80} tick={CATEGORY_TICK} axisLine={AXIS_LINE} tickLine={false} />
                 <Tooltip {...TOOLTIP_PROPS} formatter={tooltipFormat} />
-                <Bar dataKey="value" name={t("share")} fill="url(#ftpHueFillH)" radius={[0, 6, 6, 0]} />
+                <Bar isAnimationActive={false} dataKey="value" name={t("share")} fill="url(#ftpHueFillH)" radius={[0, 6, 6, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

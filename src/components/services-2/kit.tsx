@@ -257,7 +257,7 @@ export function SearchBox({
   onChange: (v: string) => void;
 }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 6, minWidth: 0, flex: "1 1 260px", maxWidth: 560 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 6, minWidth: 0, width: "100%", maxWidth: 560 }}>
       <label htmlFor={id} className="ftp-body" style={{ fontWeight: 500 }}>{label}</label>
       <span style={{ position: "relative", display: "block" }}>
         <Search size={16} aria-hidden style={{ position: "absolute", insetInlineStart: 12, top: 14, color: "var(--ftp-text-2)" }} />

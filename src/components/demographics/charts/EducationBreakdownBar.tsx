@@ -63,13 +63,13 @@ export default function EducationBreakdownBar({ education }: Props) {
   return (
     <div style={{ width: "100%", height: 180 }}>
       <ResponsiveContainer>
-        <BarChart data={[row]} layout="vertical" margin={{ left: 10, right: 10 }}>
+        <BarChart accessibilityLayer={false} data={[row]} layout="vertical" margin={{ left: 10, right: 10 }}>
           <XAxis type="number" domain={[0, 100]} tick={AXIS_TICK} axisLine={AXIS_LINE} tickLine={AXIS_LINE} tickFormatter={(v) => pct(v, 0)} />
           <YAxis type="category" dataKey="name" hide />
           <Tooltip {...TOOLTIP_PROPS} formatter={(v) => (typeof v === "number" ? pct(v) : "—")} />
           <Legend wrapperStyle={{ ...LEGEND_STYLE, fontSize: 11 }} />
           {LEVELS.map((l, i) => (
-            <Bar
+            <Bar isAnimationActive={false}
               key={l.key}
               dataKey={l.key}
               name={t(`education.${l.key}`)}

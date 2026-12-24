@@ -45,8 +45,8 @@ export default function ReligionDonut({ religion }: Props) {
   return (
     <div style={{ width: "100%", height: 320 }}>
       <ResponsiveContainer>
-        <PieChart>
-          <Pie
+        <PieChart accessibilityLayer={false}>
+          <Pie isAnimationActive={false}
             data={data}
             dataKey="value"
             nameKey="name"

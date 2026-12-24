@@ -38,7 +38,7 @@ export default function LanguageBarChart({ language }: Props) {
   return (
     <div style={{ width: "100%", height: Math.max(260, data.length * 34) }}>
       <ResponsiveContainer>
-        <BarChart data={data} layout="vertical" margin={{ left: 20, right: 30 }}>
+        <BarChart accessibilityLayer={false} data={data} layout="vertical" margin={{ left: 20, right: 30 }}>
           <ChartGradients />
           <CartesianGrid strokeDasharray="3 3" stroke="var(--ftp-surface-2)" horizontal={false} />
           <XAxis
@@ -51,7 +51,7 @@ export default function LanguageBarChart({ language }: Props) {
           />
           <YAxis type="category" dataKey="name" width={90} tick={CATEGORY_TICK} axisLine={AXIS_LINE} tickLine={false} interval={0} />
           <Tooltip {...TOOLTIP_PROPS} formatter={(v) => (typeof v === "number" ? pct(v) : "—")} />
-          <Bar dataKey="pct" name={t("speakersShare")} fill="url(#ftpHueFillH)" radius={[0, 6, 6, 0]} />
+          <Bar isAnimationActive={false} dataKey="pct" name={t("speakersShare")} fill="url(#ftpHueFillH)" radius={[0, 6, 6, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>

@@ -33,6 +33,7 @@ import { formatDate } from "@/i18n/format-date";
 import { AlertCircle, ArrowDownRight, ArrowLeft, ArrowUpRight, CircleHelp, Clock, Minus, RefreshCw } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { FIRST_ROWS, firstRows, hasFigure } from "./kit-logic";
+import StaleDataNotice from "./shell/StaleDataNotice";
 
 // ─── Types and small helpers ─────────────────────────────────────────
 
@@ -214,6 +215,7 @@ export function Pill({
         padding: "2px 8px",
         borderRadius: "var(--ftp-radius-pill)",
         border: "1px solid var(--ftp-border)",
+        background: "var(--ftp-surface)",
         color: TONE_TEXT[tone],
         fontSize: "var(--ftp-fs-13)",
         lineHeight: "18px",
@@ -419,6 +421,7 @@ export function PageHeader({
   const maxAge = freshness?.maxAgeDays;
   const unknownDate = maxAge !== undefined && freshness?.asOf === null;
   const old = maxAge !== undefined && asOf !== null && (calendarDaysAgoIST(asOf) ?? 0) > maxAge;
+  const stale = old || unknownDate;
 
   return (
     <header className="ftp-page-header">
@@ -438,7 +441,9 @@ export function PageHeader({
         )}
       </h1>
       {shownDesc && <p className="ftp-page-desc">{shownDesc}</p>}
-      {(old || unknownDate) && <StaleNotice asOf={asOf} unknown={unknownDate} className="ftp-page-stale" />}
+      {stale && <StaleNotice asOf={asOf} unknown={unknownDate} className="ftp-page-stale" />}
+      {/* The age is said once: by the page, or else by its freshness record. */}
+      {ownPage && !stale && <StaleDataNotice />}
       {((asOf && !old) || source) && (
         <div className="ftp-page-meta">
           {asOf && !old && <FreshnessPill asOf={asOf} status={freshness?.status} thresholdHours={freshness?.thresholdHours} />}

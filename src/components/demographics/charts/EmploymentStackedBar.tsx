@@ -51,14 +51,14 @@ export default function EmploymentStackedBar({ employment }: Props) {
     <div>
       <div style={{ width: "100%", height: 180 }}>
         <ResponsiveContainer>
-          <BarChart data={data} layout="vertical" margin={{ left: 10, right: 20 }}>
+          <BarChart accessibilityLayer={false} data={data} layout="vertical" margin={{ left: 10, right: 20 }}>
             <XAxis type="number" domain={[0, 100]} tick={AXIS_TICK} axisLine={AXIS_LINE} tickLine={AXIS_LINE} tickFormatter={(v) => pct(v, 0)} />
             <YAxis type="category" dataKey="name" width={70} tick={CATEGORY_TICK} axisLine={AXIS_LINE} tickLine={false} />
             <Tooltip {...TOOLTIP_PROPS} formatter={(v) => (typeof v === "number" ? pct(v) : "—")} />
             <Legend wrapperStyle={LEGEND_STYLE} />
-            <Bar dataKey="mainWorkers" name={t("employment.main")} stackId="w" fill={OKABE_ITO.bluishGreen} radius={[6, 0, 0, 6]} />
-            <Bar dataKey="marginalWorkers" name={t("employment.marginal")} stackId="w" fill={OKABE_ITO.yellow} />
-            <Bar dataKey="nonWorkers" name={t("employment.non")} stackId="w" fill={NEUTRAL_SERIES.mid} radius={[0, 6, 6, 0]} />
+            <Bar isAnimationActive={false} dataKey="mainWorkers" name={t("employment.main")} stackId="w" fill={OKABE_ITO.bluishGreen} radius={[6, 0, 0, 6]} />
+            <Bar isAnimationActive={false} dataKey="marginalWorkers" name={t("employment.marginal")} stackId="w" fill={OKABE_ITO.yellow} />
+            <Bar isAnimationActive={false} dataKey="nonWorkers" name={t("employment.non")} stackId="w" fill={NEUTRAL_SERIES.mid} radius={[0, 6, 6, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>

@@ -719,7 +719,7 @@ html { scroll-padding-top: calc(var(--ftp-header-h) + 48px + 16px); }
 .ftp-page-stale { margin-top: 8px; }
 
 /* The source link: plain text with an underline, as in a sentence. */
-.ftp-source { color: var(--ftp-text-2); font-size: var(--ftp-fs-13); line-height: 18px; overflow-wrap: anywhere; }
+.ftp-source { padding-block: 3px; color: var(--ftp-text-2); font-size: var(--ftp-fs-13); line-height: 18px; overflow-wrap: anywhere; }
 a.ftp-source { color: var(--ftp-brand); text-decoration: underline; text-underline-offset: 2px; }
 a.ftp-source:hover { color: var(--ftp-brand-deep); }
 .ftp-page-meta .ftp-source { font-size: inherit; line-height: inherit; }
@@ -732,6 +732,9 @@ a.ftp-source:hover { color: var(--ftp-brand-deep); }
 /* Text field, 44 px. 16 px text, so a phone does not zoom in on focus. */
 .ftp-input { width: 100%; min-height: 44px; padding: 0 12px; box-sizing: border-box; border: 1px solid var(--ftp-text-2); border-radius: var(--ftp-radius-tile); background: var(--ftp-surface); color: var(--ftp-text); font-family: var(--ftp-font-sans); font-size: var(--ftp-fs-16); }
 .ftp-input::placeholder { color: var(--ftp-text-2); opacity: 1; }
+
+/* In a sheet the steps stay in one column. */
+.ftp-sheet .ftp-how-steps { grid-template-columns: 1fr; }
 
 /* A closed part of a page that opens on a press (native <details>). */
 .ftp-fold > summary { padding: 12px 0; cursor: pointer; font-size: var(--ftp-fs-14); line-height: 20px; font-weight: 600; color: var(--ftp-text); }

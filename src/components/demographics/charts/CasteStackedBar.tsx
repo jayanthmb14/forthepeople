@@ -45,14 +45,14 @@ export default function CasteStackedBar({ caste }: Props) {
     <div>
       <div style={{ width: "100%", height: 140 }}>
         <ResponsiveContainer>
-          <BarChart data={data} layout="vertical" margin={{ left: 10, right: 20 }}>
+          <BarChart accessibilityLayer={false} data={data} layout="vertical" margin={{ left: 10, right: 20 }}>
             <XAxis type="number" domain={[0, 100]} tick={AXIS_TICK} axisLine={AXIS_LINE} tickLine={AXIS_LINE} tickFormatter={(v) => pct(v, 0)} />
             <YAxis type="category" dataKey="name" hide />
             <Tooltip {...TOOLTIP_PROPS} formatter={(v) => (typeof v === "number" ? pct(v) : "—")} />
             <Legend wrapperStyle={LEGEND_STYLE} />
-            <Bar dataKey="SC" name={t("caste.SC")} stackId="c" fill={CASTE_COLORS.SC} radius={[6, 0, 0, 6]} />
-            <Bar dataKey="ST" name={t("caste.ST")} stackId="c" fill={CASTE_COLORS.ST} />
-            <Bar dataKey="Other" name={t("caste.Other")} stackId="c" fill={CASTE_COLORS.Other} radius={[0, 6, 6, 0]} />
+            <Bar isAnimationActive={false} dataKey="SC" name={t("caste.SC")} stackId="c" fill={CASTE_COLORS.SC} radius={[6, 0, 0, 6]} />
+            <Bar isAnimationActive={false} dataKey="ST" name={t("caste.ST")} stackId="c" fill={CASTE_COLORS.ST} />
+            <Bar isAnimationActive={false} dataKey="Other" name={t("caste.Other")} stackId="c" fill={CASTE_COLORS.Other} radius={[0, 6, 6, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>
