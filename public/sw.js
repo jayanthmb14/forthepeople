@@ -5,7 +5,9 @@
 // /<locale>/ — cache.addAll() rejects the whole install when any entry is
 // not a plain 200, so the service worker never installed and the offline
 // page never worked. Bumping CACHE_NAME evicts the old broken cache.
-const CACHE_NAME = "ftp-v3";
+// v4 (2026-12): pages marked private or no-store (the admin panel) are never
+// kept; the new name removes any that v3 kept.
+const CACHE_NAME = "ftp-v4";
 const OFFLINE_URL = "/en/offline";
 const STATIC_ASSETS = [
   "/en",
@@ -33,29 +35,21 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// ── Fetch: network-first for API, cache-first for assets ──
+// ── Fetch: network-first for pages, cache-first for assets ──
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // API calls: network-first, offline JSON response on failure
-  if (url.pathname.startsWith("/api/")) {
-    event.respondWith(
-      fetch(request).catch(() =>
-        new Response(JSON.stringify({ error: "offline", cached: false }), {
-          headers: { "Content-Type": "application/json" },
-        })
-      )
-    );
-    return;
-  }
+  // API calls go straight to the network. Offline they must fail like any other
+  // call: this used to answer 200, so a form said "sent" when nothing was.
+  if (url.pathname.startsWith("/api/")) return;
 
   // Navigation requests: network-first, offline page fallback
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
         .then((res) => {
-          if (res.ok) {
+          if (res.ok && !/no-store|private/.test(res.headers.get("Cache-Control") ?? "")) {
             const clone = res.clone();
             caches.open(CACHE_NAME).then((c) => c.put(request, clone));
           }
