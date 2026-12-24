@@ -70,7 +70,7 @@ export default async function IndiaTopicRoute({ params }: Params) {
 
   return (
     <>
-      {dataset && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(dataset) }} />}
+      {dataset && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(dataset).replace(/</g, "\\u003c") }} />}
       <TopicPage locale={locale} module={mod} />
     </>
   );

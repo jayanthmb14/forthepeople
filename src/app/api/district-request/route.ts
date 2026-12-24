@@ -44,7 +44,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ all, fromCache: false });
     } catch (err) {
       console.error("[district-request GET ?all]", err);
-      return NextResponse.json({ all: [], fromCache: false, error: true });
+      return NextResponse.json({ error: "Internal server error" }, { status: 500 });
     }
   }
 
@@ -62,7 +62,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ top, fromCache: false });
   } catch (err) {
     console.error("[district-request GET]", err);
-    return NextResponse.json({ top: [], fromCache: false, error: true });
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
 
