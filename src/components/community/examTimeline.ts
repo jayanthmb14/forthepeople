@@ -151,7 +151,7 @@ export const CONFIRM_DAYS = 30;
 /** Government sites (.gov.in, .nic.in, .gov) … */
 const OFFICIAL_TLD = /(^|\.)(gov\.in|nic\.in|gov)$/i;
 /** … and recruiters whose own sites are not on a government domain. */
-const OFFICIAL_HOSTS = new Set(["ibps.in", "sbi.co.in", "rbi.org.in", "opportunities.rbi.org.in", "wbbpe.org"]);
+const OFFICIAL_HOSTS = new Set(["ibps.in", "sbi.co.in", "rbi.org.in", "opportunities.rbi.org.in", "wbbpe.org", "nta.ac.in"]);
 
 export interface ExamLinks {
   notificationUrl?: string | null;

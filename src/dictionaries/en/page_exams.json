@@ -52,7 +52,7 @@
   "simpleNext": "<b>{open}</b> {open, plural, one {exam is} other {exams are}} taking applications right now. The next date: <b>{next}</b>.",
   "simpleNoNext": "<b>{open}</b> {open, plural, one {exam is} other {exams are}} taking applications right now. No new dates have been announced yet.",
   "comingTitle": "Coming up",
-  "waitingTitle": "Dates not announced yet",
+  "waitingTitle": "Next date not announced yet",
   "staffingTitle": "Government posts in {name}",
   "staffingSentence": "Of the <b>{sanctioned}</b> government posts listed here, <b>{working}</b> have someone working in them and <b>{vacant}</b> are empty.",
   "tableFilled": "{working} of {sanctioned} filled",

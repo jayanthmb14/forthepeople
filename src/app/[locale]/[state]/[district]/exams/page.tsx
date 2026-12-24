@@ -6,7 +6,7 @@
 
 // Exams & jobs: which government exams can I apply for, and when?
 //   title, how many are open and the next date → "Coming up" (confirmed
-//   exams, soonest first) → "Dates not announced yet" → two closed lists:
+//   exams, soonest first) → "Next date not announced yet" → two closed lists:
 //   exams whose dates we could not confirm, and finished ones → government
 //   posts filled in the district → news, share. A row opens the exam in a
 //   sheet: its dates, who can apply, news, sources and the official links.

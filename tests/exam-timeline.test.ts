@@ -13,6 +13,8 @@ describe("isOfficialUrl", () => {
     expect(isOfficialUrl("https://ssc.nic.in/notice.pdf")).toBe(true);
     expect(isOfficialUrl("upsc.gov.in")).toBe(true);
     expect(isOfficialUrl("https://www.ibps.in/crp")).toBe(true);
+    // The National Testing Agency's own site (UGC-NET, JEE, NEET).
+    expect(isOfficialUrl("https://nta.ac.in/Download/Notice/n.pdf")).toBe(true);
     expect(isOfficialUrl("https://news.google.com/rss/articles/x")).toBe(false);
     expect(isOfficialUrl("https://timesofindia.indiatimes.com/x")).toBe(false);
     expect(isOfficialUrl("")).toBe(false);
