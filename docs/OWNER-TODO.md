@@ -181,7 +181,7 @@ Added 28 Sep, after the v5.1 round 3 merge:
 - **Other seeded rows waiting for your approval** (the pages already hide
   or replace most of them):
   - Courts: 44 hand-seeded `CourtStat` rows (no source, round numbers).
-    Delete them after the first court collector run, so the report card
+    Delete them after the first court collector run, so the courts page
     has real rows to use:
     `DELETE FROM "CourtStat" WHERE source IS NULL OR source NOT LIKE 'NJDG district dashboard%';`
     The courtStat blocks should also come out of `prisma/seed*.ts`.

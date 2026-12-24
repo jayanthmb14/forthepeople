@@ -4,6 +4,10 @@ _Living document. Append new sections; don't rewrite history._
 _From 2026-09-27 onward, `CHANGELOG.md` (repo root) is the canonical "what shipped"
 record; this file keeps the long-form session narratives._
 
+**Hosting since 2026-12-24:** the site is a set of files on Cloudflare, built and
+published by `.github/workflows/refresh.yml`. See `RUNBOOKS/STATIC-SITE.md`.
+Everything below that says Vercel or "push to deploy" describes earlier months.
+
 ---
 
 ## 2026-09-27 — Correction + audit-fix branch `audit-fixes-2026-09` (PRE-PUSH)

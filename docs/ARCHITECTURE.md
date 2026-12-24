@@ -93,8 +93,7 @@ old Docker files are archived in `docs/archive/docker/`.
   - `GlanceRow`: Collector, MPs, people, projects, budget and next election,
     on the district overview only. Topic pages say the age of their
     data once, under the title.
-  - Overview: a hero, number tiles and picture cards (`shell/OverviewCard.tsx`,
-    `shell/MoneySnippet.tsx`, drawings in `shell/overview-art.tsx`).
+  - Overview: rows and plain lists that link to the topics (`district/overview/`).
   - `StaleNotice` / `StaleDataNotice`: "this data is N days old", from each
     module's expected max age in the registry.
   - `VerifyPanel`: "How we know this" at the end, closed until opened:
@@ -188,8 +187,7 @@ old Docker files are archived in `docs/archive/docker/`.
        `ftp:data:mgnrega:<slug>` (`src/scraper/lib/district-snapshot.ts`). No
        expiry; written only after every check passed, so a failed run keeps
        the last good one. Read with `readDistrictSnapshot()` by the data API
-       (schools, gram-panchayat), the freshness and dataset-dates routes and
-       the district report card.
+       (schools, gram-panchayat) and the freshness and dataset-dates routes.
      - The NJDG courts snapshot: `ftp:courts:njdg:<slug>`, and High Courts at
        `ftp:courts:njdg-hc:<stateCode>` (`src/lib/courts/store.ts`, 120-day
        expiry). The collector also writes this year's filed / decided /
@@ -200,8 +198,16 @@ old Docker files are archived in `docs/archive/docker/`.
 4. **Serving** — `src/app/api/data/[module]/route.ts` is the single read API.
    It normalises `?district=` / `?state=`, reads through the Redis cache
    (`src/lib/cache.ts`, short TTL) and returns `{ data, updatedAt, source }`.
-   Pages are server components that call the same loaders directly; client
-   components (charts, tickers) use React Query hooks in `src/hooks/`.
+   - **What each page needs** is one list, `src/lib/page-queries.ts`.
+     `TopicPageData` in a topic's `layout.tsx` runs those routes on the server
+     (`src/lib/page-data.ts`) and puts the answers in the page. Components ask
+     for the same address with `useQuery(apiQuery(url))` (`src/lib/api-client.ts`;
+     the address is the key) and find the answer there, so the published file
+     holds the real content without JavaScript, and one address is read once.
+   - A file is opened hours after it was drawn: `useClientNow()` is the moment
+     of drawing until the page has opened, then the reader's clock.
+     `useUrlQuery()` reads `?…` after opening; `useSearchParams()` would leave
+     the page out of the file.
    Smaller read-only routes sit beside it for single features:
    - `election-events` (election calendar)
    - `leader-news` (headlines naming a leader, for the leader detail sheet)

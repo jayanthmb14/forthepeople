@@ -136,56 +136,24 @@ Routes (slugs) never change when labels do. A topic with nothing
 to show in a district (`topicHasContent` in `src/lib/freshness.ts`) is left out
 of the tabs and named under "Not collected yet" in the "All topics" list.
 
-## 5. Design — v5.1 "Warm Calm"
+## 5. Design — v6 "Organised"
 
-Full rules: `docs/DESIGN-SYSTEM.md` (tokens, kit, chrome, pictures, stale
-notice, verification section) and `docs/LAYOUT.md` (phone / tablet / laptop /
-PC, page recipe, DetailSheet).
+Full rules: `docs/DESIGN-SYSTEM.md` (tokens, components) and `docs/LAYOUT.md`
+(page order, phone to computer). In short:
 
-- **Feel:** calm, clear, trustworthy, and warmer than v5. A soft blue-white
-  page (`#F5F8FC`), white cards, one blue for actions (`#2563EB`, deep
-  `#1E40AF`, tint `#E8F0FE`). Text `#0F1B2D` / `#4A5A70`. Support is a soft
-  rose, never a crimson slab. v5.1 adds soft pastel washes (the home hero,
-  the district overview's hero, tiles and cards), a 2 px pastel ribbon under
-  the header and footer, and gold / silver accents for money and metals.
-  v5 "Calm" replaced v4 "Rang" (called "cartoonish"); v5.1 keeps its rules.
-- **Chrome (v6):** two bars only: a 56 px header (logo, one place switcher for
-  state, district and taluk, search, language, menu) and a 48 px sticky tab
-  bar. The date and share-market line is on the home page only. "Report a
-  problem with this page" is a link at the end of each page, above a plain
-  footer. "Independent. Not a government website." is under the title of the
-  home, district and India pages and in every footer.
-- **Module hues are identity only:** 14 pastel hues (`src/lib/design/hues.ts`,
-  not used by the v6 page shell). Big areas use the tint; the deep tone is for small
-  icons, numbers and titles. No saturated gradient bands.
-- **Emoji:** only as module identity — the sidebar/drawer item, the module
-  chip in `PageHeader`, the module tile on the overview. Categories (news
-  topics, crime types, kinds of project) use the crafted SVG glyphs in
-  `src/components/graphics`; the weather page uses drawn SVG weather
-  pictures (`src/components/weather`); support plans each have a drawn
-  picture. Other data pictures use monochrome Lucide icons in the hue.
-- **Type:** Plus Jakarta Sans for everything; Bricolage Grotesque only for a
-  page H1 (optional). Sentence case. Tabular numbers.
-- **Motion:** subtle, and each piece has a job: one fade-rise, bars grow,
-  numbers count up once; on home a 1.2 s branded intro once per session
-  (skippable), a running price ticker (pauses on hover or focus, has a pause
-  button) and pinging live-district pins; a gentle sway or drift on weather
-  and court drawings. `prefers-reduced-motion` turns it all off (the ticker
-  becomes a still row you can scroll).
-- **Kit:** `src/components/district/ui.tsx` (`ModulePage`, `PageHeader`,
-  `StaleNotice`, `StatTile`, `Card`, `Section`, `Chips`, `DataTable`,
-  `EmptyState`, `PrimaryButton`), `visuals.tsx` (`Explainer`, `Pictogram`,
-  `Gauge`, `WaterTank`, `ChartCard`, `HowItWorks`, `CountdownBar`),
-  `DetailSheet.tsx`, and `src/components/graphics` (`CategoryGlyph`,
-  `GlyphChips`, `GlyphBarList`, `GlyphEmptyState`, `GlyphStack`). Use the kit;
-  tokens and hue variables only, no hex values in components.
-- **Page recipe:** header (+ stale notice) → the answer in one sentence →
-  3–4 numbers → one picture (only when real data supports it) → the list as
-  cards that open a detail sheet → charts in `ChartCard` → the verification
-  section. The first four fit on one phone screen.
-- **Devices:** phone and tablet get a top bar and drawer; laptop and PC get
-  the sidebar and a 1320 px frame. 44 px touch targets; nothing scrolls
-  sideways at 320 px.
+- **One idea:** a citizen finds one answer without reading the rest.
+- **Look:** white cards on light grey, one thin border, dark or grey text.
+  Blue means "you can press this". No emoji, drawings, gradients, tinted
+  boxes or coloured edges, and nothing moves by itself.
+- **Chrome:** a 56 px header (logo, one place switcher for state, district
+  and taluk, search, language, menu) and a 48 px sticky tab bar. "Report a
+  problem with this page" is a link at the end of each page.
+  "Independent. Not a government website." is under the title of the home,
+  district and India pages and in every footer.
+- **A page:** title → the answer in one sentence, with one date and source →
+  at most four key figures → the main list, five to eight rows and "Show
+  all" → a chart only when it shows something a sentence cannot.
+- **Devices:** 44 px touch targets; nothing scrolls sideways at 320 px.
 
 ## 6. Data honesty rules (binding)
 
@@ -243,7 +211,7 @@ notes: `docs/DATA-SOURCES.md`.
 
 | Method | What | Where |
 |---|---|---|
-| Automatic feed | a Vercel cron fetches a source and upserts rows | `src/app/api/cron/*` → `src/scraper/jobs/*` |
+| Automatic feed | a scheduled job fetches a source and upserts rows | `src/app/api/cron/*` → `src/scraper/jobs/*` |
 | Entered by hand | researched rows with their source, seeded by the owner | `prisma/seed-*.ts`, admin Content Editor |
 | From news | AI reads headlines; high confidence (> 0.85) updates, 0.60–0.85 goes to review, < 0.60 is skipped; leaders, police and power always go to review | `src/lib/news-action-engine.ts`, admin review |
 | Estimate | only when the source row says so, and always labelled | — |
@@ -306,7 +274,7 @@ old the data is rather than pretend.
   - `news-analysis` (after a keyword classifier): Jev Router (free while it
     routes to a free model), then free Gemma, then OpenRouter's free router,
     then GPT-5.6 Luna as a paid backstop in the last slot. The backstop runs
-    only with `AI_PAID_FALLBACK=1`, which is set in Vercel.
+    only with `AI_PAID_FALLBACK=1`, which has to be set where the jobs run.
   - `insight` (only after `hasDataChanged()`): GPT-5.6 Luna, then Gemini 3.1
     Flash-Lite, then the free chain.
   - `fact-check` (manual, admin only): Claude Sonnet 5, then Claude Haiku 4.5;
@@ -350,9 +318,10 @@ Full picture: `docs/ARCHITECTURE.md`.
   next-intl, Prisma 7 on Neon PostgreSQL, Upstash Redis (REST only), recharts,
   react-simple-maps, React Query, Razorpay, Resend, Sentry, Plausible. Fonts
   are self-hosted (`src/fonts`, `next/font/local`). Node 24.
-- **Hosting:** Vercel, Mumbai region (`bom1`). Deploy = `git push origin main`
-  (owner only). The build runs `prisma generate && next build` and never
-  touches the database. Schema changes: edit `prisma/schema.prisma`, run
+- **Hosting:** files on Cloudflare plus one small Worker for forms and
+  donations. GitHub Actions collects, builds and publishes every 4 hours from
+  `main` (`docs/RUNBOOKS/STATIC-SITE.md`); a push alone publishes nothing. The
+  build runs `prisma generate && next build` and never touches the database. Schema changes: edit `prisma/schema.prisma`, run
   `npm run db:push` against prod, then push the code.
 - **Routing:** `src/proxy.ts` (Next 16's middleware) runs next-intl; every
   public page is under `src/app/[locale]/`.

@@ -22,7 +22,7 @@ The admin panel is not on the public site. Run the app locally to use it.
    until it is in one of the two lists.
 3. `npm run build`, then `scripts/static-site/export.mjs`, writes `static-site/`.
    It stops with an error, and nothing is published, if any page is missing.
-4. `wrangler deploy` publishes it. Visitors see the old version until the new one is complete.
+4. `wrangler deploy` publishes it (the version in `package-lock.json`). Visitors see the old version until the new one is complete.
 
 A failed job does not stop the update. The run turns red and GitHub e-mails the owner.
 
@@ -39,9 +39,9 @@ A failed job does not stop the update. The run turns red and GitHub e-mails the 
 4. `node scripts/static-site/set-secrets.mjs cloudflare` (turns on donations and forms).
    `VOTE_IP_SALT` must be among them: without it every form and donation answers 503.
    Make one with `openssl rand -hex 32`. To see which names are set:
-   `cd scripts/static-site && npx wrangler@4.177.0 secret list`.
+   `cd scripts/static-site && npx wrangler secret list`.
 5. Optional: Razorpay → Webhooks → `https://forthepeople.in/api/webhooks/razorpay` with a new
-   secret, then `cd scripts/static-site && npx wrangler@4.177.0 secret put RAZORPAY_WEBHOOK_SECRET`.
+   secret, then `cd scripts/static-site && npx wrangler secret put RAZORPAY_WEBHOOK_SECRET`.
    Without it, `reconcile-payments` still finds every donation at the next update.
 
 ## A key of its own for the India relay
@@ -53,13 +53,13 @@ the data jobs. To separate them:
 2. `node scripts/static-site/set-secrets.mjs relay`, then at once
    `node scripts/static-site/set-secrets.mjs github`. Between the two, the relay refuses the jobs.
 3. Run "Refresh data and publish" once and check the crops and dams jobs.
-4. `cd scripts/india-fetch && npx wrangler@4.177.0 secret delete CRON_SECRET`.
+4. `cd scripts/india-fetch && npx wrangler secret delete CRON_SECRET`.
 
 ## Everyday tasks
 
 - **Update now:** GitHub → Actions → "Refresh data and publish" → Run workflow. `none` republishes
   without collecting; a job name runs just that job.
-- **Go back one version:** `cd scripts/static-site && npx wrangler@4.177.0 rollback`.
+- **Go back one version:** `cd scripts/static-site && npx wrangler rollback`.
 - **When was it last built?** https://forthepeople.in/_data/build.json
 - **Why did a job fail?** Open the run's "Collect data" step, or read `ScraperLog`.
 - **Publish by hand** (the local database must exist and be empty):
@@ -67,7 +67,7 @@ the data jobs. To separate them:
   ```bash
   npx prisma db push && node scripts/static-site/copy-db.mjs
   npm run build && node scripts/static-site/export.mjs
-  cd scripts/static-site && npx wrangler@4.177.0 deploy
+  cd scripts/static-site && npx wrangler deploy
   ```
 
 ## Things to know
@@ -90,5 +90,14 @@ the data jobs. To separate them:
 - A page reads `/_data/*.json` where the app would call `/api/data/*`
   (`scripts/static-site/data-files.mjs`). A new read-only API call needs a line in `export.mjs`,
   or its page shows an error on the live site.
+- Every page file holds its own data, so it can be read without JavaScript and asks for almost
+  nothing when it opens (`src/lib/page-queries.ts`; `tests/page-data.test.ts`).
+- Beside each page there is a content file, `/_rsc/<page>.rsc`. A tap on a link reads it and changes
+  the page in place. If it is missing or from another build, the link loads the page normally.
+  Each page therefore counts as two files against the limit of 20,000 (`MAX_FILES` in `export.mjs`).
+- Error reports from the browser go to the address in `NEXT_PUBLIC_SENTRY_DSN`; without it none are
+  sent. `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` are only for uploading source maps.
+- Branch protection on `main` needs one check, `build`: it passes when the type check, the lint and
+  the unit tests of `ci.yml` pass.
 - Statuses such as "up to date" are worked out in the browser from the data's date, because a file
   can be older than its reader (`rejudged()` in `src/lib/freshness.ts`).
