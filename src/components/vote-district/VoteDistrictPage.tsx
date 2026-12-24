@@ -105,13 +105,9 @@ function flattenLocked(): LockedDistrict[] {
 
 export interface VoteDistrictPageProps {
   locale: string;
-  preselected: string | null;
 }
 
-export default function VoteDistrictPage({
-  locale,
-  preselected,
-}: VoteDistrictPageProps) {
+export default function VoteDistrictPage({ locale }: VoteDistrictPageProps) {
   const t = useTranslations("page_vote");
   const { number } = useFormat();
   const place = usePlaceText();
@@ -147,7 +143,19 @@ export default function VoteDistrictPage({
   }, []);
 
   // ── Filter / sort / paginate ──
-  const [search, setSearch] = useState(preselected ?? "");
+  const [search, setSearch] = useState("");
+  // ?d=<slug> is read after the first render: the page is served as a file,
+  // so the server never sees it, and the list must stay in the HTML.
+  const [preselected, setPreselected] = useState<string | null>(null);
+  useEffect(() => {
+    const d = new URLSearchParams(window.location.search).get("d");
+    if (!d) return;
+    const id = requestAnimationFrame(() => {
+      setPreselected(d);
+      setSearch(d);
+    });
+    return () => cancelAnimationFrame(id);
+  }, []);
   const [stateFilter, setStateFilter] = useState<string>("all");
   const [sortBy, setSortBy] = useState<"votes" | "alpha">("votes");
   const [page, setPage] = useState(0);

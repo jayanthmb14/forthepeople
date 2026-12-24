@@ -5,6 +5,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { inBackground } from "@/lib/background";
 import { prisma } from "@/lib/db";
 import { alertNewFeedback } from "@/lib/admin-alerts";
 import { isAutoClassifyEnabled } from "@/lib/admin-settings";
@@ -27,7 +28,7 @@ export async function POST(req: NextRequest) {
     const { type, module, subject, message, email, name, districtSlug, stateSlug, page, rating } = body;
 
     // Validate required fields
-    if (!type || !subject || !message) {
+    if (!type || typeof type !== "string" || type.length > 40 || !subject || !message) {
       return NextResponse.json({ error: "type, subject, and message are required" }, { status: 400 });
     }
     // Length caps on free-text fields — reject grossly over-long input before storing.
@@ -38,9 +39,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Message too long (max 2000 chars)" }, { status: 400 });
     }
 
+    const text = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.slice(0, max) : null);
+
     // Look up district if provided
     let districtId: string | undefined;
-    if (districtSlug && stateSlug) {
+    if (typeof districtSlug === "string" && typeof stateSlug === "string" && districtSlug && stateSlug) {
       const district = await prisma.district.findFirst({
         where: { slug: districtSlug, state: { slug: stateSlug } },
         select: { id: true },
@@ -51,13 +54,13 @@ export async function POST(req: NextRequest) {
     const feedback = await prisma.feedback.create({
       data: {
         type,
-        module: module ?? null,
+        module: text(module, 60),
         subject: subject.slice(0, 200),
         message: message.slice(0, 2000),
-        email: email?.slice(0, 200) ?? null,
-        name: name?.slice(0, 100) ?? null,
-        page: page?.slice(0, 500) ?? null,
-        rating: rating != null ? Math.min(5, Math.max(1, Number(rating))) : null,
+        email: text(email, 200),
+        name: text(name, 100),
+        page: text(page, 500),
+        rating: Number.isFinite(Number(rating)) && rating != null ? Math.min(5, Math.max(1, Math.round(Number(rating)))) : null,
         // The salted hash, never the raw address: repeat senders still group,
         // and nothing reads it back (docs/ARCHITECTURE.md §5).
         ipAddress: ip === "unknown" ? null : ipHash,
@@ -67,14 +70,14 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    alertNewFeedback(body.type || "general", body.subject || "No subject").catch(() => {});
+    inBackground(alertNewFeedback(body.type || "general", body.subject || "No subject"));
 
     // Auto-classify if enabled (background, don't block response)
-    isAutoClassifyEnabled().then((enabled) => {
-      if (enabled) {
-        classifyFeedback(feedback.id, type, subject, message, module, districtSlug).catch(() => {});
-      }
-    }).catch(() => {});
+    inBackground(
+      isAutoClassifyEnabled().then((enabled) =>
+        enabled ? classifyFeedback(feedback.id, type, subject, message, module, districtSlug) : undefined,
+      ),
+    );
 
     return NextResponse.json({ success: true, id: feedback.id });
   } catch (err) {

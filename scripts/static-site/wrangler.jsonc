@@ -1,0 +1,31 @@
+{
+  // The public site: static files plus one small Worker. Free plan, no billing.
+  // Runbook: docs/RUNBOOKS/STATIC-SITE.md
+  "name": "forthepeople-site",
+  "main": "worker-entry.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // The proxied DNS record stays as it is; this route answers before it is used.
+  // To undo: remove the route in the Cloudflare dashboard (Workers → Routes).
+  "routes": [{ "pattern": "forthepeople.in/*", "zone_name": "forthepeople.in" }],
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "../../static-site",
+    "binding": "ASSETS",
+    // Files first, always. Never add run_worker_first for pages: those requests
+    // count against the free 100,000 a day, plain files do not.
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  },
+  "tsconfig": "../../tsconfig.json",
+  "alias": {
+    "next/server": "./lib/next-server.ts",
+    "@/lib/db": "./lib/db.ts",
+    "@/lib/background": "./lib/background.ts",
+    "@/lib/feedback-classifier": "./lib/feedback-classifier.ts"
+  },
+  // 10 form or payment calls a minute per visitor and address (free, no Redis).
+  "ratelimits": [{ "name": "WRITE_LIMIT", "namespace_id": "1547", "simple": { "limit": 10, "period": 60 } }],
+  "observability": { "enabled": true }
+}

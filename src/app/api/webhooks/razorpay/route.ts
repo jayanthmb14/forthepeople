@@ -5,6 +5,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { inBackground } from "@/lib/background";
 import { prisma } from "@/lib/db";
 import { calculateBadgeLevel } from "@/lib/badge-level";
 import { alertPaymentReceived } from "@/lib/admin-alerts";
@@ -13,11 +14,12 @@ import { recordOneTimePayment } from "@/lib/record-supporter-payment";
 import { bustSupporterCaches } from "@/lib/supporter-cache";
 
 export async function POST(req: NextRequest) {
-  // If Razorpay keys aren't configured yet, return 200 gracefully
+  // Not set up: answer 503 so Razorpay keeps the event and sends it again.
+  // This used to say 200 "skipped", and every event was lost for good.
   const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
   if (!webhookSecret) {
-    console.log("[razorpay-webhook] RAZORPAY_WEBHOOK_SECRET not set — skipping");
-    return NextResponse.json({ ok: true, skipped: true });
+    console.error("[razorpay-webhook] RAZORPAY_WEBHOOK_SECRET is not set");
+    return NextResponse.json({ error: "Webhook not configured" }, { status: 503 });
   }
 
   // Verify signature (timing-safe)
@@ -152,7 +154,7 @@ export async function POST(req: NextRequest) {
 
     // Alert on successful payment
     if (event === "payment.captured" && paymentEntity) {
-      alertPaymentReceived(Number(paymentEntity.amount ?? 0), "One-time").catch(() => {});
+      inBackground(alertPaymentReceived(Number(paymentEntity.amount ?? 0), "One-time"));
     }
 
     // Clear every supporter list so the walls show the change at once
