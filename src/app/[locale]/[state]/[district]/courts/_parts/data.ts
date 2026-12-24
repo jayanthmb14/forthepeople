@@ -31,6 +31,3 @@ export interface CourtPendencyPayload {
 export function useCourtPendency(district: string, state: string) {
   return useDistrictData<CourtPendencyPayload>("court-pendency", district, state);
 }
-
-/** The five age bands, youngest first, and the hue each is drawn in (fresh → old). */
-export const AGE_HUES = ["teal", "sky", "yellow", "amber", "rose"] as const;

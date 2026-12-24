@@ -314,6 +314,25 @@ export function summarise(units: readonly CourtUnitSnapshot[], fetchedAt: string
 
 // ── CourtStat rows (the durable copy) ──────────────────────
 
+/**
+ * One check of each kind for a district with several units: the units'
+ * counts added up. A check that failed stays on its own, so it is not
+ * hidden in a total.
+ */
+export function mergeChecks(checks: readonly CourtCheck[]): CourtCheck[] {
+  const out: CourtCheck[] = [];
+  for (const c of checks) {
+    const same = c.ok ? out.find((o) => o.ok && o.id === c.id) : undefined;
+    if (same) {
+      same.expected += c.expected;
+      same.found += c.found;
+    } else {
+      out.push({ ...c });
+    }
+  }
+  return out;
+}
+
 export interface CourtStatRow {
   courtName: string;
   year: number;

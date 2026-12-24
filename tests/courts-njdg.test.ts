@@ -22,6 +22,7 @@ import {
   closeEnough,
   courtStatReadDate,
   courtStatRows,
+  mergeChecks,
   courtStatSource,
   istYear,
   summarise,
@@ -297,5 +298,21 @@ describe("sources", () => {
     expect(highCourtFor("karnataka")?.stateCode).toBe("29~3");
     expect(highCourtFor("nowhere")).toBeNull();
     expect(njdgUnitsFor("mumbai").length).toBe(4);
+  });
+});
+
+describe("mergeChecks", () => {
+  it("adds up the same check of several courts and keeps a failed one apart", () => {
+    const out = mergeChecks([
+      { id: "ageMatches", ok: true, expected: 10, found: 10 },
+      { id: "decidedMatches", ok: true, expected: 4, found: 4 },
+      { id: "ageMatches", ok: true, expected: 5, found: 6 },
+      { id: "ageMatches", ok: false, expected: 100, found: 7 },
+    ]);
+    expect(out).toEqual([
+      { id: "ageMatches", ok: true, expected: 15, found: 16 },
+      { id: "decidedMatches", ok: true, expected: 4, found: 4 },
+      { id: "ageMatches", ok: false, expected: 100, found: 7 },
+    ]);
   });
 });
