@@ -19,7 +19,9 @@ import { parse } from "dotenv";
 
 const file = process.env.SECRETS_FILE ?? path.join(homedir(), "ftp-render.env");
 const values = parse(readFileSync(file));
-if (!values.INDIA_FETCH_SECRET) {
+const where = process.argv[2];
+// The relay only gains from a key that is not CRON_SECRET, so there is no fallback for it.
+if (!values.INDIA_FETCH_SECRET && where !== "relay") {
   // Both ends accept it, but then one leaked key opens two doors.
   console.warn("INDIA_FETCH_SECRET is not set: using CRON_SECRET for the India relay. See STATIC-SITE.md, \"A key of its own for the India relay\".");
   values.INDIA_FETCH_SECRET = values.CRON_SECRET;
@@ -35,7 +37,6 @@ const SETS = {
   relay: ["INDIA_FETCH_SECRET"],
 };
 
-const where = process.argv[2];
 const names = SETS[where];
 if (!names) {
   console.error("say where: cloudflare, github or relay");

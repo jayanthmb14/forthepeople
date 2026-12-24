@@ -1,6 +1,6 @@
 /**
- * ForThePeople.in — Subscription Manager API
- * GET/POST/PATCH/DELETE /api/admin/subscriptions
+ * ForThePeople.in — Subscription list for the Costs tab
+ * GET /api/admin/subscriptions ([id]/route.ts changes one)
  */
 
 import { NextResponse } from "next/server";

@@ -26,7 +26,7 @@
 import { cookies } from "next/headers";
 import { createHmac, randomBytes } from "crypto";
 import redis from "@/lib/redis";
-import { hashIp } from "@/lib/rate-limit";
+import { countWithin, hashIp } from "@/lib/rate-limit";
 import {
   TOTP_PENDING_TTL_SECONDS,
   generateTotpPendingNonce,
@@ -280,8 +280,7 @@ export async function acceptTotpCode(encryptedSecret: string, code: string): Pro
 export async function recordAdminAuthFailure(): Promise<{ failures: number; locked: boolean }> {
   if (!redis) return { failures: LOCK_AFTER_FAILURES, locked: true };
   try {
-    const failures = (await redis.incr(FAILURE_KEY)) as number;
-    if (failures === 1) await redis.expire(FAILURE_KEY, LOCK_SECONDS);
+    const failures = await countWithin(redis, FAILURE_KEY, LOCK_SECONDS);
     if (failures >= LOCK_AFTER_FAILURES) {
       await redis.set(LOCK_KEY, Date.now(), { ex: LOCK_SECONDS });
       console.warn(JSON.stringify({ event: "admin_login_locked", failures, lockSeconds: LOCK_SECONDS }));

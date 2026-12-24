@@ -15,7 +15,7 @@
 import { createHash } from "crypto";
 import { calculateBadgeLevel, getMonthsActive } from "@/lib/badge-level";
 import { TIER_CONFIG } from "@/lib/constants/razorpay-plans";
-import { ANONYMOUS_NAME, MASKED_NAME, publicDisplayName } from "@/lib/supporter-name";
+import { isUnnamed, publicDisplayName } from "@/lib/supporter-name";
 
 export interface PublicContributor {
   /** Only to tell rows apart: not the database id. */
@@ -76,7 +76,7 @@ const dayInIndia = (d: Date) => new Date(d.getTime() + IST_MS).toISOString().sli
 
 export function toPublicContributor(s: StoredSupporter): PublicContributor {
   const name = publicDisplayName(s.name, s.isPublic);
-  const unnamed = name === ANONYMOUS_NAME || name === MASKED_NAME;
+  const unnamed = isUnnamed(name);
   const day = (d: Date) => dayInIndia(d).slice(0, unnamed ? 7 : 10);
   return {
     id: createHash("sha256").update(s.id).digest("hex").slice(0, 12),

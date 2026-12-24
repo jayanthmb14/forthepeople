@@ -27,9 +27,15 @@ const db = {
   $disconnect: async () => {},
 };
 vi.mock("@/lib/db", () => ({ prisma: db, default: db }));
+const ends = new Map<string, number>();
 const store = {
+  set: async (key: string, value: number, o: { nx?: boolean; ex?: number }) => {
+    if (o.nx && counters.has(key)) return null;
+    counters.set(key, value);
+    ends.set(key, o.ex!);
+    return "OK";
+  },
   incr: async (key: string) => (counters.set(key, (counters.get(key) ?? 0) + 1), counters.get(key)!),
-  expire: async () => 1,
   del: async () => 0,
   scan: async () => ["0", []],
 };
@@ -51,6 +57,7 @@ afterAll(() => {
 });
 beforeEach(() => {
   counters.clear();
+  ends.clear();
   saved.length = 0;
   razorpay.length = 0;
 });
@@ -107,6 +114,21 @@ describe("the gate in front of every form", () => {
       expect(res.status).toBe(i <= 10 ? 200 : 429);
     }
     expect(new Set(seen).size).toBe(1);
+  });
+});
+
+describe("a counter", () => {
+  it("has its end before its first count, so a failed call cannot shut a visitor out for good", async () => {
+    const real = store.incr;
+    store.incr = async () => {
+      throw new Error("connection lost");
+    };
+    await post("/api/suggestions", {});
+    store.incr = real;
+    expect([...ends.values()]).toEqual([3600]);
+    await post("/api/suggestions", {});
+    expect([...counters.values()]).toEqual([1]);
+    expect(ends.size).toBe(1);
   });
 });
 

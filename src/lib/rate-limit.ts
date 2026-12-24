@@ -104,6 +104,17 @@ export interface RateLimitResult {
 }
 
 /**
+ * Add one to a counter that ends after `window` seconds. The end is stored
+ * before the first count: counting first and setting the end afterwards leaves
+ * a counter that never ends, and so a visitor shut out for good, whenever the
+ * second call fails.
+ */
+export async function countWithin(store: NonNullable<typeof redis>, key: string, window: number): Promise<number> {
+  await store.set(key, 0, { nx: true, ex: window });
+  return store.incr(key);
+}
+
+/**
  * Simple fixed-window rate limiter using Upstash Redis.
  *
  * Default behaviour on a Redis outage is "allow" (fail open). Pass
@@ -136,10 +147,7 @@ export async function rateLimit(
 
   const key = `rate:${identifier}`;
   try {
-    const current = (await redis.incr(key)) as number;
-    if (current === 1) {
-      await redis.expire(key, window);
-    }
+    const current = await countWithin(redis, key, window);
     return {
       success: current <= limit,
       remaining: Math.max(0, limit - current),

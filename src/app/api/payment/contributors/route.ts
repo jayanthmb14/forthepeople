@@ -7,10 +7,11 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/db";
 import { cacheGet, cacheSet } from "@/lib/cache";
-import { publicDisplayName } from "@/lib/supporter-name";
+import { errorSummary } from "@/lib/error-summary";
+import { isUnnamed, publicDisplayName } from "@/lib/supporter-name";
 import { CONTRIBUTOR_KEYS } from "@/lib/supporter-cache";
 
-const CACHE_KEY = CONTRIBUTOR_KEYS.payment; // v8: shared masking rule (src/lib/supporter-name.ts)
+const CACHE_KEY = CONTRIBUTOR_KEYS.payment;
 const CACHE_TTL = 60; // 60 seconds
 
 export interface ContributorItem {
@@ -54,8 +55,8 @@ export interface ContributorsResponse {
 // are PII and must never reach the public API, so they render as "Supporter".
 // The email/phone columns are never selected by this route at all.
 // The rule is shared with /api/data/contributors: src/lib/supporter-name.ts.
-const anonymizeName = publicDisplayName;
-
+// Whoever is not named, by choice or by that rule, also gets no message, no
+// link and no day.
 // Aligned with VISIBILITY_THRESHOLD in /api/data/contributors so labels match
 // where a contributor actually appears.
 function tierLabelFor(amountRupees: number): string {
@@ -66,13 +67,13 @@ function tierLabelFor(amountRupees: number): string {
   return "👑 Founding Builder";
 }
 
-/** Someone who asked not to be named gets the month at most, never "Today". */
-function relativeTime(date: Date | null, isPublic: boolean): string {
+/** Someone who is not named gets the month at most, never "Today". */
+function relativeTime(date: Date | null, named: boolean): string {
   const d = date ?? new Date();
   const diff = Date.now() - d.getTime();
   const day = 24 * 60 * 60 * 1000;
-  if (isPublic && diff < day) return "Today";
-  if (isPublic && diff < 7 * day) return "This week";
+  if (named && diff < day) return "Today";
+  if (named && diff < 7 * day) return "This week";
   if (diff < 30 * day) return "This month";
   return d.toLocaleString("en-US", { month: "long", year: "numeric" });
 }
@@ -143,15 +144,16 @@ export async function GET() {
       const districtName =
         r.sponsoredDistrict?.name ?? (r.district && r.district.trim() ? r.district.trim() : null);
       const stateName = r.sponsoredState?.name ?? null;
+      const displayName = publicDisplayName(r.name, r.isPublic);
+      const named = !isUnnamed(displayName);
       return {
-        displayName: anonymizeName(r.name, r.isPublic),
+        displayName,
         tierLabel: tierLabelFor(rupees),
         tier: r.tier,
-        message: r.isPublic ? truncateMessage(r.message ?? null) : null,
-        timeAgo: relativeTime(r.createdAt ?? null, r.isPublic),
-        // Only surface the social link if the supporter opted into being public.
-        socialLink: r.isPublic ? r.socialLink ?? null : null,
-        socialPlatform: r.isPublic ? r.socialPlatform ?? null : null,
+        message: named ? truncateMessage(r.message) : null,
+        timeAgo: relativeTime(r.createdAt ?? null, named),
+        socialLink: named ? r.socialLink : null,
+        socialPlatform: named ? r.socialPlatform : null,
         districtName,
         stateName,
         isRecurring: r.isRecurring,
@@ -173,7 +175,7 @@ export async function GET() {
     await cacheSet(CACHE_KEY, result, CACHE_TTL);
     return NextResponse.json(result);
   } catch (err) {
-    console.error("[contributors]", err);
+    console.error("[contributors]", errorSummary(err));
     return NextResponse.json({ contributors: [], totalRupees: 0, count: 0, oneTimeCount: 0, oneTimeRupees: 0 });
   }
 }

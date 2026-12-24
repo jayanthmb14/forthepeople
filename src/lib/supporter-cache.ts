@@ -12,7 +12,7 @@
 
 export const CONTRIBUTOR_KEYS = {
   /** /api/payment/contributors */
-  payment: "ftp:contributors:v9",
+  payment: "ftp:contributors:v10",
   /** /api/data/contributors (no type) */
   all: "ftp:contributors:all:v3",
   leaderboard: "ftp:contributors:leaderboard:v3",
