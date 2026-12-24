@@ -73,7 +73,7 @@ export async function PATCH(req: NextRequest, ctx: RouteCtx) {
   }
   if (body.autoRenew !== undefined) data.autoRenew = Boolean(body.autoRenew);
 
-  const sub = await prisma.subscription.update({ where: { id }, data });
+  const sub = await prisma.subscription.update({ where: { id }, data, omit: { loginPassword: true } });
   await logAuditAuto({
     action: "subscription_edit",
     resource: "Subscription",
