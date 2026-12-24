@@ -99,7 +99,7 @@ describe("registry", () => {
   });
 
   it("uses the owner's thresholds for the fast feeds", () => {
-    expect(MODULE_FRESHNESS.weather.maxAgeHours).toBe(6);
+    expect(MODULE_FRESHNESS.weather.maxAgeHours).toBe(9);
     expect(MODULE_FRESHNESS.news.maxAgeHours).toBe(24);
     expect(MODULE_FRESHNESS.alerts.maxAgeHours).toBe(24);
     expect(MODULE_FRESHNESS.water.maxAgeHours).toBe(72);
