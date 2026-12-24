@@ -20,9 +20,20 @@ describe("shareLink", () => {
     expect(writeText).toHaveBeenCalledWith(page.url);
   });
 
-  it("says nothing happened when the reader closes the sheet or the clipboard is blocked", async () => {
-    vi.stubGlobal("navigator", { share: async () => { throw new Error("AbortError"); } });
+  it("copies when the browser's own share sheet fails", async () => {
+    const writeText = vi.fn(async () => {});
+    vi.stubGlobal("navigator", { share: async () => { throw new DOMException("no", "NotAllowedError"); }, clipboard: { writeText } });
+    expect(await shareLink(page)).toBe("copied");
+  });
+
+  it("does nothing more when the reader closes the sheet", async () => {
+    const writeText = vi.fn(async () => {});
+    vi.stubGlobal("navigator", { share: async () => { throw new DOMException("closed", "AbortError"); }, clipboard: { writeText } });
     expect(await shareLink(page)).toBe("none");
+    expect(writeText).not.toHaveBeenCalled();
+  });
+
+  it("gives up quietly when the clipboard is blocked", async () => {
     vi.stubGlobal("navigator", {});
     expect(await shareLink(page)).toBe("none");
   });
