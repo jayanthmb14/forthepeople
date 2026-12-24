@@ -39,9 +39,11 @@ export default function HeaderBar({ locale }: { locale: string }) {
   const pathname = usePathname() ?? "";
 
   // Opened on one page only: following a link changes the path, which
-  // closes the dialog without an effect.
+  // closes the dialog without an effect, for good: coming back to the page
+  // must not open it again.
   const [openOn, setOpenOn] = useState<{ path: string; search: boolean } | null>(null);
   const open = openOn?.path === pathname;
+  if (openOn && !open) setOpenOn(null);
   const close = useCallback(() => setOpenOn(null), []);
 
   // Dark mode is not finished: clear any old preference so every page

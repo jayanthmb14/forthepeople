@@ -54,9 +54,11 @@ export default function DistrictBar({ locale, stateSlug, districtSlug }: Props) 
   const base = `/${locale}/${stateSlug}/${districtSlug}`;
   const rowRef = useRef<HTMLUListElement>(null);
 
-  // Open on the page it was opened on: following a link closes it.
+  // Open on the page it was opened on: following a link closes it, for good
+  // (coming back to this page must not open it again).
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn !== null && openOn === pathname;
+  if (openOn !== null && !open) setOpenOn(null);
   const close = useCallback(() => setOpenOn(null), []);
 
   const group = getModuleGroup(route.module)?.key;
