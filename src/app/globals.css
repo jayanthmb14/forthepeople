@@ -7,8 +7,7 @@
 
 @theme {
   /* ── Colors ── */
-  /* v5 "Calm": the legacy names now carry the cool blue-white palette
-     (see the v5 token block further down for the canonical --ftp-* set). */
+  /* Older names for the --ftp-* palette further down. */
   --color-background: #F2F4F8;
   --color-surface: #FFFFFF;
   --color-border: #DAE2EE;
@@ -52,6 +51,10 @@
   --font-mono: var(--font-jetbrains), "JetBrains Mono", monospace;
   --font-regional: var(--font-noto-kannada), "Noto Sans Kannada", sans-serif;
   --font-devanagari: var(--font-noto-devanagari), "Noto Sans Devanagari", sans-serif;
+
+  /* ── Smallest text (v6): nothing on the site is under 13 px ── */
+  --text-xs: 13px;
+  --text-xs--line-height: 18px;
 
   /* ── Border Radius ── */
   --radius-card: 14px;
@@ -202,11 +205,7 @@
   --accent-pink-900:            #72243E;
 }
 
-/* Session 18.1 Phase D (Fix #3): mirror the FTP card tokens onto :root
-   so getComputedStyle(document.documentElement).getPropertyValue('--ftp-...')
-   resolves them. Tailwind v4's @theme block exposes tokens to its utility
-   generator but doesn't surface them as inheritable CSS custom properties
-   unless declared on a real selector. */
+/* Tailwind's @theme does not put these names on :root, so they are here. */
 :root {
   --ftp-border-card:    1px solid #DAE2EE;
   --ftp-border-section: 1px solid #DAE2EE;
@@ -217,9 +216,6 @@
   --ftp-shadow-hover:   0 2px 6px rgba(15, 27, 45, 0.05), 0 14px 30px -14px rgba(37, 99, 235, 0.18);
 }
 
-/* NOTE: Tailwind v4 @theme block does NOT surface --accent-* tokens to :root
-   (only --color-* and other known categories). Declare them on a real :root
-   selector. See Session 18.1 Phase D note above. Last updated Phase 4.6.9. */
 :root {
   /* Blue (macro-snapshot) */
   --accent-blue-700: #185FA5;
@@ -285,24 +281,6 @@
   --ftp-cream-100:   #F4F4EE;
 }
 
-/* Convenience utilities that consume the FTP card tokens. Their primary
-   purpose is to KEEP the tokens in the production bundle (Tailwind v4
-   strips :root custom properties that have no consumer). They also
-   double as drop-in helpers for future cards. */
-.ftp-card-token-host {
-  border: var(--ftp-border-card);
-  border-radius: var(--ftp-radius-card);
-  box-shadow: var(--ftp-shadow-card);
-}
-.ftp-card-token-host:hover {
-  border: var(--ftp-border-hover);
-  box-shadow: var(--ftp-shadow-hover);
-}
-.ftp-tile-token-host {
-  border-radius: var(--ftp-radius-tile);
-  border: var(--ftp-border-section);
-}
-
 /*
  * ─── COLOR DISCIPLINE — IMPORTANT (Session 19 v13 Phase H) ─────────────
  * Each color has a reserved semantic meaning. Do NOT reuse for unrelated UI:
@@ -310,7 +288,7 @@
  *   BLUE     → Brand primary, district data, "Explore India" CTA, info
  *   PURPLE   → Features voting / ideas only (Vote on Features, Top Voted)
  *   GREEN    → LIVE / fresh data / NEW badge / market open indicator only
- *   ROSE     → Support / donate / ♥ button only (v5: soft rose tint,
+ *   ROSE     → Support / donate button only (soft rose tint,
  *              deep rose text — never a crimson slab)
  *   AMBER    → "Vote for next district" CTA (action distinct from features)
  *   SAFFRON  → India Patrons supporter tier (Indian flag top stripe)
@@ -336,8 +314,8 @@
   --ftp-color-live-deep:           #047857;
   --ftp-color-live-bg:             #ECFDF5;
 
-  /* Support / donate — strictly for ♥ Support button + donation banners.
-     v5: a soft rose tint with deep rose text, never a crimson slab. */
+  /* Support / donate — strictly for the Support button and donation notes:
+     a soft rose tint with deep rose text, never a crimson slab. */
   --ftp-color-support:             #B4234F;
   --ftp-color-support-bg:          #FDECF1;
   --ftp-color-support-border:      #F6C9D6;
@@ -364,69 +342,18 @@
   --ftp-color-tier-district-border:#5EEAD4;
 }
 
-/* Consumer rules keep Tailwind v4 from purging unused color tokens.
-   Each token gets at least one valid consumer property so the bundler
-   keeps it in the production CSS. These selectors are never rendered;
-   they exist purely to anchor the var declarations. */
-.ftp-color-host-1  { color: var(--ftp-color-brand); }
-.ftp-color-host-2  { color: var(--ftp-color-brand-light); }
-.ftp-color-host-3  { color: var(--ftp-color-brand-deep); }
-.ftp-color-host-4  { color: var(--ftp-color-features); }
-.ftp-color-host-5  { color: var(--ftp-color-features-light); }
-.ftp-color-host-6  { background-color: var(--ftp-color-features-bg); }
-.ftp-color-host-7  { color: var(--ftp-color-live); }
-.ftp-color-host-8  { color: var(--ftp-color-live-deep); }
-.ftp-color-host-9  { background-color: var(--ftp-color-live-bg); }
-.ftp-color-host-10 { color: var(--ftp-color-support); }
-.ftp-color-host-11 { background-color: var(--ftp-color-support-bg); }
-.ftp-color-host-12 { border-color: var(--ftp-color-support-border); }
-.ftp-color-host-13 { color: var(--ftp-color-vote-district); }
-.ftp-color-host-14 { background-color: var(--ftp-color-vote-district-bg); }
-.ftp-color-host-15 { border-color: var(--ftp-color-vote-district-border); }
-.ftp-color-host-16 { background-color: var(--ftp-color-new-badge); }
-.ftp-color-host-17 { color: var(--ftp-color-tier-india); }
-.ftp-color-host-18 { background-color: var(--ftp-color-tier-india-bg); }
-.ftp-color-host-19 { border-color: var(--ftp-color-tier-india-border); }
-.ftp-color-host-20 { color: var(--ftp-color-tier-state); }
-.ftp-color-host-21 { background-color: var(--ftp-color-tier-state-bg); }
-.ftp-color-host-22 { border-color: var(--ftp-color-tier-state-border); }
-.ftp-color-host-23 { color: var(--ftp-color-tier-district); }
-.ftp-color-host-24 { background-color: var(--ftp-color-tier-district-bg); }
-.ftp-color-host-25 { border-color: var(--ftp-color-tier-district-border); }
-
 /*
- * ═══════════════════════════════════════════════════════════════════════
- *  DESIGN v5 "Calm" TOKEN SET  (2026-09-27, docs/DESIGN-SYSTEM.md)
- * ═══════════════════════════════════════════════════════════════════════
- *  These `--ftp-*` variables are the ONLY colours, radii and fonts that
- *  citizen-facing components may use. The rule is simple:
- *
- *      NO HEX IN COMPONENTS.  Write `var(--ftp-brand)`, never `#2563EB`.
- *
- *  v5 in one breath: a soft blue-white page, white cards with a thin cool
- *  border and a soft shadow, one brand blue for actions, module hues only
- *  as pastel identity (tints for backgrounds, the deep tone for small
- *  icons and numbers), emoji only as module identity, no saturated
- *  gradient bands.
- *
- *  Contrast (WCAG AA, checked 27 Sep 2026):
- *    --ftp-text   on --ftp-bg       16.2 : 1
- *    --ftp-text-2 on --ftp-surface   7.0 : 1   (on --ftp-bg 6.8, on surface-2 6.5)
- *    --ftp-brand  on --ftp-surface   5.2 : 1   (white text on brand 5.2)
- *    --ftp-brand-deep on brand-tint  7.6 : 1
- *    --ftp-warn-text on warn-tint    7.0 : 1
- *    --ftp-support on support-tint   5.6 : 1
- *
- *  Older tokens above (--ftp-color-*, --color-*, --accent-*) are kept so
- *  pages that still use them keep working; their values follow v5.
- *  Semantic colour (live / warn / danger) appears as text, a 6 px dot or a
- *  calm tinted notice — never as a stripe or a gradient.
+ * ─── Design tokens (docs/DESIGN-SYSTEM.md, v6 "Organised") ─────────────
+ * The `--ftp-*` variables are the only colours, sizes, radii and fonts a
+ * public component may use: write `var(--ftp-brand)`, never a hex value.
+ * Blue means "you can press this" and is the one chart colour. Green, amber
+ * and red are for status only, always with a word. Contrast is checked in
+ * tests/design-tokens.test.ts. The older tokens above stay for pages that
+ * still read them.
  */
 :root {
-  /* Surfaces (v5.7 "White Calm, edged"): a light cool-grey ground a touch
-     darker than the cards, so every white card stands out on it; white
-     cards with one 1 px border; a very quiet grey-blue for hovers, tracks,
-     skeletons and a card inside a card. 80–90 % of a screen is still white. */
+  /* Surfaces: a light cool-grey ground, white cards with one thin border,
+     and a quiet grey-blue for hovers, tracks and loading bars. */
   --ftp-bg:              #F2F4F8;
   --ftp-surface:         #FFFFFF;
   --ftp-surface-2:       #F3F6FA;
@@ -466,20 +393,19 @@
   --ftp-map-locked:      #E6ECF5;
   --ftp-map-locked-hover:#D5DFED;
 
-  /* Shape — one rounded scale (v5.7): cards / panels 14, tiles / buttons /
-     inputs 12, small inner pieces (icon chips, rows) 10, chips and pills 999. */
+  /* Shape. The shared components use 12 px (tile) and 999 (chips); 14 and
+     10 are for older page styles. */
   --ftp-radius-card:     14px;
   --ftp-radius-tile:     12px;
   --ftp-radius-sm:       10px;
   --ftp-radius-pill:     999px;
 
-  /* Depth — soft, cool shadows; tappable cards lift 1 px on hover */
+  /* Depth: only for what floats over the page (menus, sheets). */
   --ftp-shadow-1:        0 1px 2px rgba(15, 27, 45, 0.05), 0 2px 8px -4px rgba(15, 27, 45, 0.08);
   --ftp-shadow-2:        0 2px 6px rgba(15, 27, 45, 0.06), 0 12px 26px -12px rgba(15, 27, 45, 0.20);
 
-  /* Motion (v5.7): quick and quiet. fast = colour / border changes,
-     base = hover lifts, menus, slow = entrances and sheets (never more).
-     draw = the one exception, a chart's bars / rings growing in once. */
+  /* Motion: colour and border changes take `fast`. Nothing enters, grows or
+     counts up; the other names are kept for older page styles. */
   --ftp-dur-fast:        120ms;
   --ftp-dur:             160ms;
   --ftp-dur-slow:        180ms;
@@ -501,6 +427,14 @@
   --ftp-font-h1:         var(--font-bricolage), "Bricolage Grotesque", var(--font-plus-jakarta), system-ui, sans-serif;
   --ftp-font-mono:       var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
 
+  /* Type scale (v6): five sizes, nothing smaller. Line heights sit with
+     the classes below. */
+  --ftp-fs-28:           28px;   /* page title, key figure */
+  --ftp-fs-20:           20px;   /* section heading */
+  --ftp-fs-16:           16px;   /* card title, answer, body */
+  --ftp-fs-14:           14px;   /* secondary text, lists, controls */
+  --ftp-fs-13:           13px;   /* labels, dates, sources */
+
   /* Module hue. Every module page sets these through a .ftp-hue-<name>
      class (palette below); the default is the brand blue family. Kit
      components read ONLY these for their accent. */
@@ -510,6 +444,8 @@
   --hue-tint:            #EEF4FF;
 
   /* Layout */
+  --ftp-page-max:        1120px;
+  --ftp-header-h:        56px;   /* the sticky header; the tab bar under it is 48 px */
   --ftp-container-max:   1200px;
   --ftp-reading-max:     960px;
   --ftp-gutter:          24px;
@@ -565,60 +501,36 @@
   margin: 0 auto;
   padding: 0 var(--ftp-gutter);
 }
-.ftp-grid-12 {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--ftp-gutter);
-}
-@media (max-width: 767px) {
-  .ftp-container { padding: 0 16px; }
-  .ftp-grid-12   { gap: 16px; }
-}
+@media (max-width: 767px) { .ftp-container { padding: 0 16px; } }
 
-/* ── v5 type scale ──
-   Plus Jakarta Sans for everything; Bricolage only for the page H1.
-   Sentence case. Numbers use tabular figures (.ftp-num). */
-.ftp-h1    { font-family: var(--ftp-font-h1); font-size: 34px; line-height: 40px; font-weight: 700; color: var(--ftp-text); letter-spacing: -0.02em; margin: 0; }
-.ftp-h2    { font-family: var(--ftp-font-sans); font-size: 21px; line-height: 28px; font-weight: 700; color: var(--ftp-text); letter-spacing: -0.01em; margin: 0; }
-.ftp-title { font-family: var(--ftp-font-sans); font-size: 15px; line-height: 22px; font-weight: 500; color: var(--ftp-text); margin: 0; }
-.ftp-body  { font-family: var(--ftp-font-sans); font-size: 13px; line-height: 20px; font-weight: 400; color: var(--ftp-text); margin: 0; }
-.ftp-label { font-family: var(--ftp-font-sans); font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ftp-text-2); margin: 0; }
+/* ── Type scale: 28 / 20 / 16 / 14 / 13 ── */
+.ftp-h1    { font-family: var(--ftp-font-h1); font-size: var(--ftp-fs-28); line-height: 34px; font-weight: 700; color: var(--ftp-text); letter-spacing: -0.015em; margin: 0; }
+.ftp-h2    { font-family: var(--ftp-font-sans); font-size: var(--ftp-fs-20); line-height: 28px; font-weight: 700; color: var(--ftp-text); margin: 0; }
+.ftp-title { font-family: var(--ftp-font-sans); font-size: var(--ftp-fs-16); line-height: 24px; font-weight: 600; color: var(--ftp-text); margin: 0; }
+.ftp-body  { font-family: var(--ftp-font-sans); font-size: var(--ftp-fs-14); line-height: 21px; font-weight: 400; color: var(--ftp-text); margin: 0; }
+.ftp-label { font-family: var(--ftp-font-sans); font-size: var(--ftp-fs-13); line-height: 18px; font-weight: 500; color: var(--ftp-text-2); margin: 0; }
 .ftp-num   { font-family: var(--ftp-font-sans); font-weight: 600; font-variant-numeric: tabular-nums; }
-@media (max-width: 767px) {
-  .ftp-h1 { font-size: 26px; line-height: 32px; }
-  .ftp-h2 { font-size: 19px; line-height: 26px; }
-}
+.ftp-stat-value { font-family: var(--ftp-font-sans); font-weight: 700; font-variant-numeric: tabular-nums lining-nums; font-size: var(--ftp-fs-28); line-height: 34px; letter-spacing: -0.015em; color: var(--ftp-text); overflow-wrap: anywhere; }
 
-/* Stat tile value: 28/34 desktop, 24/30 phone. */
-.ftp-stat-value { font-family: var(--ftp-font-sans); font-weight: 700; font-variant-numeric: tabular-nums lining-nums; font-size: 28px; line-height: 34px; letter-spacing: -0.015em; }
-/* Stat strip: 2/3/4 columns on desktop (set --ftp-strip-cols), 2×2 on phone. */
-.ftp-stat-strip { display: grid; gap: 12px; grid-template-columns: repeat(var(--ftp-strip-cols, 4), minmax(0, 1fr)); }
-/* Filter chips: 32 px desktop, 44 px phone (touch target). */
-.ftp-chip { min-height: 32px; }
-@media (max-width: 767px) {
-  .ftp-stat-value { font-size: 24px; line-height: 30px; }
-  .ftp-stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ftp-chip { min-height: 44px; }
-}
+/* Key figures: up to four across, two on tablets and phones; fewer tiles
+   share the row, so a missing figure leaves no gap. */
+.ftp-stat-strip { --gap: 12px; display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(calc((100% - (var(--ftp-strip-cols, 4) - 1) * var(--gap)) / var(--ftp-strip-cols, 4) - 0.1px), 1fr)); }
+@media (max-width: 1023px) { .ftp-stat-strip { grid-template-columns: repeat(auto-fit, minmax(calc((100% - var(--gap)) / 2 - 0.1px), 1fr)); }
+  .ftp-stat-strip > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (max-width: 767px)  { .ftp-stat-value { font-size: var(--ftp-fs-20); line-height: 28px; } }
 
-/* Interactive (tappable) card: a 1 px lift, a stronger shadow and the
-   module hue on its border at low strength. Quick (160 ms). */
-.ftp-card-link { transition: transform var(--ftp-dur) var(--ftp-ease), box-shadow var(--ftp-dur) var(--ftp-ease), border-color var(--ftp-dur-fast) ease; }
-.ftp-card-link:hover { transform: translateY(-1px); box-shadow: var(--ftp-shadow-2); border-color: color-mix(in srgb, var(--hue) 40%, var(--ftp-border)) !important; }
-.ftp-card-link:active { transform: translateY(0); box-shadow: var(--ftp-shadow-1); }
-.ftp-card-link:focus-visible { outline: 2px solid var(--ftp-focus); outline-offset: 2px; }
+/* A card you can press: the border turns blue. Nothing moves. */
+.ftp-card-link { transition: border-color var(--ftp-dur-fast) ease; }
+.ftp-card-link:hover { border-color: var(--ftp-brand) !important; }
 
 /* Left rail item (Sidebar.tsx). Hover = surface-2; active is set inline. */
 .ftp-rail-item { transition: background-color var(--ftp-dur-fast) ease, color var(--ftp-dur-fast) ease; }
 .ftp-rail-item:hover:not([data-active="true"]) { background: var(--ftp-surface-2); color: var(--ftp-text); }
 
-/* Every kit button (ToolbarButton, PrimaryButton) carries `.ftp-btn`.
-   Desktop height is set inline (32 px quiet, 40 px primary); on phones
-   min-height lifts both to the 44 px touch target. min-height wins over
-   an inline `height`, so no !important is needed anywhere. */
-@media (max-width: 767px) {
-  .ftp-btn { min-height: 44px; }
-}
+/* Every kit control carries `.ftp-btn` or `.ftp-chip`: 36 px with a mouse,
+   44 px on touch screens and phones. */
+.ftp-btn, .ftp-chip { min-height: 36px; }
+@media (max-width: 767px), (pointer: coarse) { .ftp-btn, .ftp-chip { min-height: 44px; } }
 
 /* Secondary (quiet) button used by Toolbar. */
 .ftp-btn-secondary { transition: border-color var(--ftp-dur-fast) ease, background-color var(--ftp-dur-fast) ease; }
@@ -628,36 +540,8 @@
 .ftp-btn-primary { transition: border-color var(--ftp-dur-fast) ease, background-color var(--ftp-dur-fast) ease; }
 .ftp-btn-primary:hover:not(:disabled) { border-color: var(--ftp-brand-deep); background: var(--ftp-brand-deep); }
 
-/* Live dot: the ONE permitted animation — 2 s opacity pulse, only when
-   data is under 30 minutes old. Reduced motion turns it off. */
-@keyframes ftp-live-pulse {
-  0%, 100% { opacity: 1; }
-  50%      { opacity: 0.35; }
-}
-.ftp-live-dot { animation: ftp-live-pulse 2s ease-in-out infinite; }
-
-/* Skeleton rows for LoadingShell: flat blocks, gentle fade. v5.7: a tone
-   between surface-2 and the border, so a skeleton shows both on a white
-   card and on the (now darker) page ground. */
-@keyframes ftp-skeleton { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
-.ftp-skeleton { background: color-mix(in srgb, var(--ftp-border) 55%, var(--ftp-surface-2)); animation: ftp-skeleton 1.6s ease-in-out infinite; }
-
-@media (prefers-reduced-motion: reduce) {
-  .ftp-live-dot, .ftp-skeleton { animation: none; }
-  .ftp-card-link, .ftp-rail-item, .ftp-btn-secondary, .ftp-btn-primary { transition: none; }
-}
-
-/* Consumer anchors so the bundler never drops a v3 token (same reason as
-   .ftp-color-host-* above). Never rendered. */
-.ftp-v3-host-1 { background: var(--ftp-bg); color: var(--ftp-text); border-color: var(--ftp-border); }
-.ftp-v3-host-2 { background: var(--ftp-surface); color: var(--ftp-text-2); border-color: var(--ftp-border-strong); }
-.ftp-v3-host-3 { background: var(--ftp-surface-2); color: var(--ftp-brand); border-color: var(--ftp-brand-deep); }
-.ftp-v3-host-4 { background: var(--ftp-brand-tint); color: var(--ftp-live); border-color: var(--ftp-live-text); }
-.ftp-v3-host-5 { background: var(--ftp-live-tint); color: var(--ftp-warn); background-color: var(--ftp-warn-tint); }
-.ftp-v3-host-6 { background: var(--ftp-danger-tint); color: var(--ftp-danger); }
-.ftp-v3-host-7 { background: var(--ftp-features-tint); color: var(--ftp-features); }
-.ftp-v3-host-8 { background: var(--ftp-support-tint); color: var(--ftp-support); }
-.ftp-v3-host-9 { fill: var(--ftp-map-live); stroke: var(--ftp-map-locked); border-radius: var(--ftp-radius-pill); font-family: var(--ftp-font-sans); }
+/* Loading rows: flat, still blocks. */
+.ftp-skeleton { background: color-mix(in srgb, var(--ftp-border) 55%, var(--ftp-surface-2)); }
 
 /* ── Base ── */
 *,
@@ -667,7 +551,6 @@
 }
 
 body {
-  /* v5: soft blue-white page (the v4 rule further down no longer adds washes). */
   background: var(--ftp-bg);
   color: var(--ftp-text);
   font-family: var(--font-sans);
@@ -675,50 +558,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ── Utility: numbers with tabular figures (v5: Plus Jakarta, not mono) ── */
-.font-data,
-.tabular-nums {
-  font-family: var(--ftp-font-sans);
-  font-variant-numeric: tabular-nums;
-}
-
-/* (Removed in Design v3: the old home-page section wrappers
-   .ftp-section-wrap / .ftp-section-inner and the .ftp-*-wrap
-   background classes. The home page now uses .ftp-container and
-   home.module.css; nothing referenced them any more.) */
-
-/* ── Utility: Card ── */
-.card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  padding: 24px;
-}
-
-/* ── Utility: Progress Bar ── */
-.progress-bar {
-  height: 8px;
-  border-radius: 99px;
-  background: var(--color-border);
-  overflow: hidden;
-}
-
-.progress-bar-fill {
-  height: 100%;
-  border-radius: 99px;
-  transition: width var(--ftp-dur-slow) var(--ftp-ease);
-}
-
-/* ── Utility: Animate fade-in ── */
-@keyframes fade-in {
-  from { opacity: 0; transform: translateY(4px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.animate-fade-in {
-  animation: fade-in var(--ftp-dur-slow) var(--ftp-ease) backwards;
-}
+.tabular-nums { font-family: var(--ftp-font-sans); font-variant-numeric: tabular-nums; }
 
 /* ── Skip navigation (accessibility) ── */
 .skip-nav {
@@ -746,14 +586,11 @@ body {
   border-radius: 0 0 8px 0;
 }
 
-/* ── Focus visible indicators ── (see also the v5 rule further down) */
-:focus-visible {
-  outline: 2px solid var(--ftp-focus);
-  outline-offset: 2px;
-  /* (v5.7: no border-radius here — it squared off every rounded card and
-     chip the moment it took keyboard focus. The outline follows the
-     element's own radius.) */
-}
+/* Focus: always visible; the outline follows the element's own corners. */
+:focus-visible { outline: 2px solid var(--ftp-focus); outline-offset: 2px; }
+
+/* Links inside a sentence are underlined, so colour is never the only sign. */
+:is(p, dd, figcaption, blockquote) a:not([class]) { text-decoration: underline; text-underline-offset: 2px; }
 
 /* ── Screen-reader only ── */
 .sr-only {
@@ -768,90 +605,11 @@ body {
   border-width: 0;
 }
 
-/* ── Leaflet map styles ── */
-.leaflet-container {
-  background: var(--ftp-bg) !important;
-  font-family: var(--font-sans) !important;
-}
-
-.leaflet-tooltip {
-  background: var(--ftp-surface) !important;
-  border: 1px solid var(--ftp-border-strong) !important;
-  border-radius: 10px !important;
-  color: var(--ftp-text) !important;
-  font-size: 12px !important;
-  padding: 5px 10px !important;
-  box-shadow: var(--ftp-shadow-1) !important;
-  font-family: var(--font-sans) !important;
-  white-space: nowrap !important;
-}
-
-.leaflet-tooltip::before {
-  display: none !important;
-}
-
-.leaflet-control-zoom {
-  border: 1px solid var(--ftp-border) !important;
-  border-radius: 10px !important;
-  overflow: hidden;
-  box-shadow: var(--ftp-shadow-1) !important;
-}
-
-.leaflet-control-zoom a {
-  color: var(--ftp-text-2) !important;
-  font-weight: 400 !important;
-  background: var(--ftp-surface) !important;
-  border-bottom: 1px solid var(--ftp-border) !important;
-}
-
-.leaflet-control-zoom a:hover {
-  background: var(--ftp-surface-2) !important;
-  color: var(--ftp-text) !important;
-}
-
-.leaflet-control-zoom-in {
-  border-radius: 8px 8px 0 0 !important;
-}
-
-.leaflet-control-zoom-out {
-  border-radius: 0 0 8px 8px !important;
-  border-bottom: none !important;
-}
-
-/* ── Mobile responsive (375px+) ─────────────────── */
 @media (max-width: 767px) {
-  /* Header: tighter padding + gap on narrow viewports to prevent overflow
-     when hamburger + logo + right actions are all present (district pages). */
-  .ftp-header { padding: 0 10px !important; gap: 6px !important; }
-
-  /* Mobile breadcrumb: allow horizontal scroll without visible scrollbar */
-  .ftp-mobile-breadcrumb { scrollbar-width: none; -ms-overflow-style: none; }
-  .ftp-mobile-breadcrumb::-webkit-scrollbar { display: none; }
-
-  /* Hero illustration: reduce height */
-  .hero-illustration { min-height: 180px !important; }
-
-  /* Stats row: 2x2 grid */
-  .stats-strip { gap: 12px !important; }
-  .stats-strip > div { padding-left: 0 !important; border-left: none !important; }
-
-  /* Sponsor bar: column layout */
-  .sponsor-bar { flex-direction: column !important; align-items: flex-start !important; gap: 8px !important; padding: 10px 16px !important; }
-
-  /* Data tables: horizontal scroll */
+  /* Wide tables scroll inside their own box, never the page. */
   .data-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .data-table-scroll table { min-width: 500px; }
-
-  /* Module page padding */
-  .module-page { padding: 16px !important; }
-
-  /* Crop toggle: min tap target */
-  .crop-toggle button { min-height: 36px; min-width: 36px; }
 }
-
-/* (Removed in Design v3: the DrillDownMap glow pulse — .ftp-geo-active,
-   .ftp-geo-locked and @keyframes ftp-geo-pulse. Map colours now come
-   from src/components/map/mapTheme.tsx; no glow, no pulse.) */
 
 /* SectionProgressBar (India page): no colour crossfade under reduced motion. */
 @media (prefers-reduced-motion: reduce) {
@@ -860,33 +618,6 @@ body {
   }
 }
 
-/* Number inputs that sit between their own −/+ buttons (support amount
-   stepper): hide the browser spinner, which duplicated the buttons and
-   ate the width a 5-digit amount needs. */
-.ftp-no-spin::-webkit-inner-spin-button,
-.ftp-no-spin::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-.ftp-no-spin {
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
-
-/* ═══════════════════════════════════════════════════════════════════
-   Design v5 "Calm" — module hues, depth and motion
-   ═══════════════════════════════════════════════════════════════════
-   Every module owns one hue, used as IDENTITY only. A page wrapper sets
-   .ftp-hue-<name>; kit components read --hue / --hue-deep / --hue-pop /
-   --hue-tint only.
-     hue       icons, bars, active borders, primary buttons. A calm,
-               lower-chroma mid tone, ≥ 4.5:1 on white (so white text on
-               it and it as text on white both pass AA).
-     hue-deep  numbers and text on a tint; ≥ 6.5:1 on white and on tint.
-     hue-pop   pastel: second chart series, light fills, map fills.
-     hue-tint  very light: chip and card backgrounds, table headers.
-   Big areas use tint/pop, never a saturated gradient band.
-   The same values live in src/lib/design/hues.ts (HUE_HEX) for SVG/canvas. */
 /* v6 "Organised": one accent for every topic. The classes stay so pages keep working. */
 .ftp-hue-blue   { --hue: #2563EB; --hue-deep: #1E40AF; --hue-pop: #BFD3FB; --hue-tint: #EEF4FF; }
 .ftp-hue-sky    { --hue: #2563EB; --hue-deep: #1E40AF; --hue-pop: #BFD3FB; --hue-tint: #EEF4FF; }
@@ -903,338 +634,141 @@ body {
 .ftp-hue-indigo { --hue: #2563EB; --hue-deep: #1E40AF; --hue-pop: #BFD3FB; --hue-tint: #EEF4FF; }
 .ftp-hue-slate  { --hue: #2563EB; --hue-deep: #1E40AF; --hue-pop: #BFD3FB; --hue-tint: #EEF4FF; }
 
-/* Page background: the soft blue-white, nothing else. (v4 painted saffron
-   and green washes here; v5 keeps the page quiet.) */
-body {
-  background: var(--ftp-bg);
-  color: var(--ftp-text);
-}
-
-/* Type helpers. .ftp-display / .ftp-bignum keep their names for old call
-   sites; both are Plus Jakarta Sans now. The page H1 alone may use
-   .ftp-h1-face (Bricolage). */
-.ftp-display { font-family: var(--ftp-font-sans); letter-spacing: -0.015em; }
-.ftp-bignum  { font-family: var(--ftp-font-sans); font-weight: 700; font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.015em; }
-.ftp-h1-face { font-family: var(--ftp-font-h1); letter-spacing: -0.02em; }
+/* Type helpers kept for call sites outside the kit. */
+.ftp-display { font-family: var(--ftp-font-sans); }
+.ftp-bignum  { font-family: var(--ftp-font-sans); font-weight: 700; font-variant-numeric: tabular-nums lining-nums; }
 .ftp-emoji   { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; line-height: 1; }
-
-/* ── Motion (v5.7: quick) ─────────────────────────────────────────
-   Subtle and fast. One entrance (a 180 ms fade + 4 px rise, staggered by
-   --i, never more than 150 ms of delay), bars and rings that grow in once
-   (--ftp-dur-draw), numbers that count up once. Entrances start from a
-   VISIBLE state (opacity 0.35, never 0) and are pure CSS — nothing waits
-   for JS or a scroll observer. No intro splash, no bouncing.
-   prefers-reduced-motion turns it all off. */
-@keyframes ftp-rise { from { opacity: 0.35; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-@keyframes ftp-pop  { from { opacity: 0.35; transform: scale(0.98); } to { opacity: 1; transform: none; } }
-/* Page content (module pages): a quick fade only — no transform, so a
-   position: fixed sheet inside the page is never trapped. */
-@keyframes ftp-enter { from { opacity: 0.4; } to { opacity: 1; } }
-@keyframes ftp-grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes ftp-grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-/* Only a "from": the stroke animates to whatever dashoffset the element
-   declares, so a ring drawn to 62 % stops at 62 %. */
-@keyframes ftp-draw { from { stroke-dashoffset: var(--len, 1000); } }
-.ftp-draw-path { animation: ftp-draw var(--ftp-dur-draw) var(--ftp-ease) both; animation-delay: min(calc(var(--i, 0) * 40ms + 60ms), 240ms); }
-.ftp-dt-row { transition: background-color var(--ftp-dur-fast) ease; }
-.ftp-dt-row:hover { background: var(--ftp-surface-2) !important; }
-@keyframes ftp-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-@keyframes ftp-ping { 0% { transform: scale(1); opacity: 0.4; } 100% { transform: scale(2.2); opacity: 0; } }
-@keyframes ftp-wave { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-
-.ftp-rise { animation: ftp-rise var(--ftp-dur-slow) var(--ftp-ease) backwards; animation-delay: min(calc(var(--i, 0) * 30ms), 150ms); }
-.ftp-pop  { animation: ftp-pop var(--ftp-dur-slow) var(--ftp-ease) backwards; animation-delay: min(calc(var(--i, 0) * 25ms), 150ms); }
-.ftp-grow-x { transform-origin: left center; animation: ftp-grow-x var(--ftp-dur-draw) var(--ftp-ease) both; animation-delay: min(calc(var(--i, 0) * 40ms + 60ms), 240ms); }
-.ftp-grow-y { transform-origin: center bottom; animation: ftp-grow-y var(--ftp-dur-draw) var(--ftp-ease) both; animation-delay: min(calc(var(--i, 0) * 30ms + 60ms), 240ms); }
-.ftp-float { animation: ftp-float 5s ease-in-out infinite; }
-.ftp-wave  { animation: ftp-wave 4.5s linear infinite; }
-.ftp-ping  { position: absolute; inset: 0; border-radius: 50%; background: currentColor; animation: ftp-ping 2.4s var(--ftp-ease-out) infinite; }
-
-/* Kit surfaces */
-.ftp-v4-card, .ftp-card { background: var(--ftp-surface); border: 1px solid var(--ftp-border); border-radius: var(--ftp-radius-card); box-shadow: var(--ftp-shadow-1); }
-/* v5.7: a card inside a card never draws a second full border and shadow —
-   it becomes a quiet surface-2 panel (the outer card keeps the edge). */
-.ftp-card .ftp-card:not(.ftp-card-link) { background: var(--ftp-surface-2); border-color: transparent; box-shadow: none; }
-.ftp-card .ftp-card.ftp-card-tinted { box-shadow: inset 3px 0 0 var(--hue); }
-.ftp-v4-tinted, .ftp-card-tinted { background: var(--ftp-surface); border-color: var(--ftp-border); box-shadow: inset 3px 0 0 var(--hue), var(--ftp-shadow-1); }
-/* v5.2 "White Calm" accents: the ONLY places a module hue may touch a card.
-   .ftp-rule-left = a 3 px hue rule on the left edge (explainers, the page
-   header, highlighted cards); .ftp-rule-top = a 2 px rule along the top
-   (a card that heads a group). Both keep the card itself white. */
-.ftp-rule-left { box-shadow: inset 3px 0 0 var(--hue, var(--ftp-brand)), var(--ftp-shadow-1); }
-.ftp-rule-top { box-shadow: inset 0 2px 0 var(--hue, var(--ftp-brand)), var(--ftp-shadow-1); }
-.ftp-icon-chip { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 10px; background: var(--hue-tint); color: var(--hue-deep); }
-
-/* Buttons. .ftp-btn-primary picks up the page hue (calm mid tone, AA with
-   white text); .ftp-btn-brand (kit PrimaryButton) is always brand blue. */
-.ftp-btn-primary { background: var(--hue); border-color: var(--hue); box-shadow: 0 1px 2px rgba(15, 27, 45, 0.08); }
-.ftp-btn-primary:hover:not(:disabled) { background: var(--hue-deep); border-color: var(--hue-deep); }
-.ftp-btn-brand { background: var(--ftp-brand); border: 1px solid var(--ftp-brand); color: var(--ftp-surface); box-shadow: 0 1px 2px rgba(15, 27, 45, 0.08); transition: background-color var(--ftp-dur-fast) ease, border-color var(--ftp-dur-fast) ease; }
-.ftp-btn-brand:hover:not(:disabled) { background: var(--ftp-brand-deep); border-color: var(--ftp-brand-deep); }
-
-/* Sidebar rail: active item in the module's hue */
-.ftp-rail-item[data-active="true"] { background: var(--hue-tint) !important; color: var(--hue-deep) !important; box-shadow: inset 3px 0 0 var(--hue); }
-
-/* Focus ring (keyboard users): always visible, never removed. */
-:focus-visible { outline: 2px solid var(--ftp-focus); outline-offset: 2px; }
-
-/* Sticky header (56 px) + district status strip (34 px) never cover an
-   anchor target or a focused element. */
-html { scroll-padding-top: 100px; }
-
-@media (prefers-reduced-motion: reduce) {
-  .ftp-rise, .ftp-pop, .ftp-grow-x, .ftp-grow-y, .ftp-float, .ftp-ping, .ftp-draw-path, .ftp-wave, .ftp-module-page, .animate-fade-in { animation: none !important; }
-  .ftp-card-link, .ftp-card-link:hover, .ftp-module-tile:hover { transform: none !important; transition: none !important; }
-  /* Hover lifts on buttons and tiles: no movement at all. */
-  *, *::before, *::after { transition-duration: 0.01ms !important; }
-  a:hover, button:hover { transform: none !important; }
-}
-
-/* (Removed in v5: the home-page intro splash — .ftp-intro*, the
-   html[data-intro] hooks and the delayed hero cascade. No splash screens.) */
-
-/* Map pins on live districts (home India map) */
-.ftp-map-ping { transform-box: fill-box; transform-origin: center; animation: ftp-ping 2.6s var(--ftp-ease-out) infinite; }
-@media (prefers-reduced-motion: reduce) { .ftp-map-ping { animation: none; } }
-
-/* District hero illustration (identity card): right side, fades into the card */
-.ftp-hero-art {
-  position: absolute; top: 0; right: 0; bottom: 0; width: 46%;
-  opacity: 0.7; pointer-events: none;
-  -webkit-mask-image: linear-gradient(to left, #000 55%, transparent 100%);
-          mask-image: linear-gradient(to left, #000 55%, transparent 100%);
-}
-@media (max-width: 767px) { .ftp-hero-art { width: 70%; opacity: 0.22; } }
-
-/* District overview: every dashboard as a tile. The module emoji is its
-   identity (allowed); the tile itself is a calm white card. */
-.ftp-module-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(168px, 100%), 1fr)); }
-.ftp-module-tile {
-  position: relative; display: flex; flex-direction: column; gap: 2px; height: 100%;
-  padding: 14px; border-radius: var(--ftp-radius-card); text-decoration: none; color: var(--ftp-text);
-  background: var(--ftp-surface);
-  border: 1px solid var(--ftp-border);
-  box-shadow: var(--ftp-shadow-1);
-  transition: transform var(--ftp-dur) var(--ftp-ease), border-color var(--ftp-dur-fast) ease, box-shadow var(--ftp-dur) var(--ftp-ease);
-}
-.ftp-module-tile:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--hue) 40%, var(--ftp-border)); box-shadow: var(--ftp-shadow-2); }
-.ftp-module-emoji {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 38px; height: 38px; margin-bottom: 8px; border-radius: 11px; font-size: 20px;
-  background: var(--hue-tint); border: 1px solid color-mix(in srgb, var(--hue) 14%, transparent);
-}
-.ftp-module-name { font-family: var(--ftp-font-sans); font-size: 15px; line-height: 20px; font-weight: 650; color: var(--ftp-text); }
-.ftp-module-desc { font-size: 12px; line-height: 17px; color: var(--ftp-text-2); }
-.ftp-module-dot { position: absolute; top: 14px; right: 14px; width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 3px var(--ftp-surface); }
-
-/* Module pages: the "picture" row under the stat tiles (explainer +
-   pictogram on the left, a dial or tank on the right). */
-.ftp-picture-row { display: grid; gap: 12px; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
-@media (max-width: 767px) { .ftp-picture-row { grid-template-columns: minmax(0, 1fr); } }
-
-/* Chips: pastel. Active = hue tint + deep text + hue border; hover = tint. */
-.ftp-chip { transition: border-color var(--ftp-dur-fast) ease, background-color var(--ftp-dur-fast) ease, color var(--ftp-dur-fast) ease; }
-.ftp-chip:hover[aria-pressed="false"] { border-color: color-mix(in srgb, var(--hue) 40%, var(--ftp-border)) !important; background: var(--ftp-surface-2) !important; }
-header a[href]:not([class]):hover { color: var(--ftp-text) !important; text-decoration: underline; }
 .ftp-h1, .ftp-h2 { text-wrap: balance; }
 
-/* ── Stale-data notice (kit: StaleNotice; docs/DESIGN-SYSTEM.md §6) ──
-   Calm amber, never red: the age in days and "we could not find newer
-   data". data-kind="unknown" is the neutral "date not published" line. */
-.ftp-stale {
-  display: flex; align-items: flex-start; gap: 10px;
-  padding: 10px 14px; border-radius: var(--ftp-radius-tile);
-  background: var(--ftp-warn-tint); border: 1px solid var(--ftp-warn-border); color: var(--ftp-warn-text);
-  font-size: 14px; line-height: 21px;
+/* ── Motion ── none on content: no entrances, no growing bars, no count-up.
+   Class names such as .ftp-rise or .ftp-grow-x may still appear in markup;
+   they have no rule on purpose. Hovers change colour only (120 ms). */
+.ftp-map-ping { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 }
-.ftp-stale > svg { flex-shrink: 0; margin-top: 2px; color: var(--ftp-warn); }
-.ftp-stale strong { font-weight: 700; }
-.ftp-stale a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
-.ftp-stale[data-kind="unknown"] { background: var(--ftp-surface-2); border-color: var(--ftp-border); color: var(--ftp-text-2); }
-.ftp-stale[data-kind="unknown"] > svg { color: var(--ftp-text-2); }
 
-/* ── Verification section (bottom of every page, id="verify") ──
-   Style shared by whoever renders it (docs/DESIGN-SYSTEM.md §7): a white
-   card, one row per dataset, a small status chip per row. */
-.ftp-verify { margin-top: 40px; padding: 18px; background: var(--ftp-surface); border: 1px solid var(--ftp-border); border-radius: var(--ftp-radius-card); }
-.ftp-verify-title { margin: 0 0 4px; font-size: 18px; line-height: 24px; font-weight: 700; color: var(--ftp-text); }
-.ftp-verify-lead { margin: 0 0 12px; font-size: 14px; line-height: 21px; color: var(--ftp-text-2); }
-.ftp-verify-rows { list-style: none; margin: 0; padding: 0; display: grid; }
-.ftp-verify-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--ftp-border); font-size: 14px; line-height: 20px; color: var(--ftp-text); }
-.ftp-verify-row:first-child { border-top: none; }
-.ftp-verify-meta { font-size: 13px; color: var(--ftp-text-2); }
-@media (max-width: 639px) { .ftp-verify-row { grid-template-columns: minmax(0, 1fr) auto; } .ftp-verify-meta { grid-column: 1 / -1; } }
-.ftp-status { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--ftp-live-tint); color: var(--ftp-live-text); }
-.ftp-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.ftp-status[data-status="late"] { background: var(--ftp-warn-tint); color: var(--ftp-warn-text); }
-.ftp-status[data-status="unknown"], .ftp-status[data-status="none"] { background: var(--ftp-surface-2); color: var(--ftp-text-2); }
+/* ── Surfaces ── a white card with one thin border, 12 px corners, no
+   shadow. A card inside a card loses its box. */
+.ftp-card { background: var(--ftp-surface); border: 1px solid var(--ftp-border); border-radius: var(--ftp-radius-tile); box-shadow: none; }
+.ftp-card .ftp-card:not(.ftp-card-link) { border-color: transparent; padding-inline: 0 !important; }
+/* An icon that helps find something: grey, no tile behind it. */
+.ftp-icon-chip { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: none; color: var(--ftp-text-2); }
 
-/* Language menu (header) */
-.ftp-lang-btn {
-  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px;
-  border-radius: 10px; border: 1px solid var(--ftp-border); background: var(--ftp-surface); cursor: pointer;
-  font-family: var(--ftp-font-sans); font-size: 14px; font-weight: 600; color: var(--ftp-text);
-}
-.ftp-lang-btn:hover { border-color: var(--ftp-brand); }
-.ftp-lang-panel {
-  position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; width: 260px; padding: 10px;
-  background: var(--ftp-surface); border: 1px solid var(--ftp-border); border-radius: var(--ftp-radius-card); box-shadow: var(--ftp-shadow-2);
-}
-.ftp-lang-panel ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.ftp-lang-title { margin: 2px 6px 8px; font-size: 12px; font-weight: 600; color: var(--ftp-text-2); }
-.ftp-lang-item { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px; border-radius: 10px; text-decoration: none; color: var(--ftp-text); }
-.ftp-lang-item:hover, .ftp-lang-item[aria-current="true"] { background: var(--ftp-brand-tint); }
-.ftp-lang-native { font-size: 16px; font-weight: 600; }
-.ftp-lang-english { font-size: 12px; color: var(--ftp-text-2); }
-.ftp-lang-beta { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--ftp-warn-text); background: var(--ftp-warn-tint); padding: 2px 8px; border-radius: 999px; }
-.ftp-lang-check { margin-left: auto; color: var(--ftp-brand); }
-.ftp-lang-beta + .ftp-lang-check { margin-left: 4px; }
-.ftp-lang-more { margin: 8px 6px 2px; padding-top: 8px; border-top: 1px solid var(--ftp-border); font-size: 12px; color: var(--ftp-text-2); }
-.ftp-lang-btn { white-space: nowrap; flex-shrink: 0; }
+/* Buttons */
+.ftp-btn-primary, .ftp-btn-brand { background: var(--ftp-brand); border: 1px solid var(--ftp-brand); color: var(--ftp-surface); }
+.ftp-btn-brand { transition: background-color var(--ftp-dur-fast) ease, border-color var(--ftp-dur-fast) ease; }
+.ftp-btn-brand:hover:not(:disabled) { background: var(--ftp-brand-deep); border-color: var(--ftp-brand-deep); }
+.ftp-rail-item[data-active="true"] { background: var(--ftp-brand-tint) !important; color: var(--ftp-brand-deep) !important; }
+.ftp-dt-row:hover { background: var(--ftp-surface-2) !important; }
+
+/* Two sticky bars (56 + 48 px) never cover a jump target or the focus. */
+html { scroll-padding-top: calc(var(--ftp-header-h) + 48px + 16px); }
+
+/* Related topics: plain cards, name and one line. */
+.ftp-module-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); }
+.ftp-module-tile { display: flex; flex-direction: column; gap: 2px; height: 100%; padding: 14px 16px; border: 1px solid var(--ftp-border); border-radius: var(--ftp-radius-tile); background: var(--ftp-surface); color: var(--ftp-text); text-decoration: none; transition: border-color var(--ftp-dur-fast) ease; }
+.ftp-module-tile:hover { border-color: var(--ftp-brand); }
+.ftp-module-emoji { display: none; }
+.ftp-module-name { font-size: var(--ftp-fs-16); line-height: 24px; font-weight: 600; color: var(--ftp-text); }
+.ftp-module-desc { font-size: var(--ftp-fs-14); line-height: 20px; color: var(--ftp-text-2); }
+
+/* Two blocks side by side on a laptop, one under the other on a phone. */
+.ftp-picture-row { display: grid; gap: 12px; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+.ftp-picture-row > :only-child { grid-column: 1 / -1; }
+@media (max-width: 767px) { .ftp-picture-row { grid-template-columns: minmax(0, 1fr); } }
+
+/* Filter chips */
+.ftp-chip { transition: border-color var(--ftp-dur-fast) ease, background-color var(--ftp-dur-fast) ease, color var(--ftp-dur-fast) ease; }
+.ftp-chip:hover[aria-pressed="false"] { border-color: var(--ftp-brand) !important; }
+
+/* Old data, said once in words: amber icon, plain text, no box. */
+.ftp-stale { display: flex; align-items: flex-start; gap: 8px; color: var(--ftp-text); font-size: var(--ftp-fs-14); line-height: 21px; }
+.ftp-stale > svg { flex-shrink: 0; margin-top: 3px; color: var(--ftp-warn); }
+.ftp-stale strong { font-weight: 600; }
+.ftp-stale a { color: var(--ftp-brand); text-decoration: underline; text-underline-offset: 2px; }
+.ftp-stale[data-kind="unknown"], .ftp-stale[data-kind="unknown"] > svg { color: var(--ftp-text-2); }
+
+/* "How we know this" (id="verify"), rendered by the district shell. */
+.ftp-verify { margin-top: 40px; padding: 16px; background: var(--ftp-surface); border: 1px solid var(--ftp-border); border-radius: var(--ftp-radius-tile); }
+.ftp-verify-title { margin: 0 0 4px; font-size: var(--ftp-fs-20); line-height: 28px; font-weight: 700; color: var(--ftp-text); }
 
 /* Indic and other non-Latin scripts: taller line boxes so stacked vowel
    signs and conjuncts never collide or clip (docs/I18N.md §4). */
 .ftp-locale-root:not(:lang(en)) :is(h1, h2, h3, .ftp-h1, .ftp-h2, .ftp-display) { line-height: 1.32 !important; }
 .ftp-locale-root:not(:lang(en)) :is(p, li, .ftp-body) { line-height: 1.7; }
-.ftp-lang-panel { max-height: min(70vh, 560px); overflow-y: auto; }
-.ftp-lang-locked { color: var(--ftp-text-2); cursor: not-allowed; }
-.ftp-lang-locked:hover { background: transparent; }
-.ftp-lang-locked .ftp-lang-native { font-weight: 500; }
-
-/* "Your district" popup (after Go to my location): a calm white card */
-.ftp-popup-wrap { position: fixed; z-index: 70; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(460px, calc(100vw - 24px)); }
-.ftp-popup {
-  position: relative; padding: 18px 18px 16px; border-radius: 18px;
-  background: var(--ftp-surface);
-  border: 1px solid color-mix(in srgb, var(--hue) 22%, var(--ftp-border));
-  box-shadow: 0 24px 48px -24px rgba(15, 27, 45, 0.35), 0 6px 16px -10px rgba(15, 27, 45, 0.18);
-  display: flex; flex-direction: column; gap: 12px;
-}
-.ftp-popup-close { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--ftp-border); background: var(--ftp-surface); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--ftp-text-2); }
-.ftp-popup-badge { width: 60px; height: 60px; flex-shrink: 0; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; background: var(--hue-tint); border: 1px solid color-mix(in srgb, var(--hue) 25%, transparent); }
-.ftp-popup-eyebrow { margin: 0; font-size: 13px; font-weight: 600; color: var(--hue-deep); }
-.ftp-popup-title { margin: 2px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-family: var(--ftp-font-sans); font-size: 24px; line-height: 1.2; font-weight: 700; color: var(--ftp-text); outline: none; }
-.ftp-popup-local { font-family: var(--ftp-font-sans); font-size: 17px; font-weight: 600; color: var(--hue-deep); }
-.ftp-popup-state { margin: 2px 0 0; font-size: 13px; color: var(--ftp-text-2); }
-.ftp-popup-tag { margin: 0; align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: var(--hue-tint); color: var(--hue-deep); font-size: 13px; font-weight: 600; }
-.ftp-popup-extras { display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px; color: var(--ftp-text); }
-.ftp-popup-chip {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 4px 10px; border-radius: 999px;
-  background: var(--hue-tint, var(--ftp-surface-2)); color: var(--hue-deep, var(--ftp-text));
-  font-weight: 600; font-size: 13px; line-height: 18px;
-}
-.ftp-popup-body { margin: 0; font-size: 14px; line-height: 21px; color: var(--ftp-text); }
-.ftp-popup-cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: 12px; background: var(--hue); color: var(--ftp-surface); font-weight: 700; font-size: 15px; text-decoration: none; }
-.ftp-popup-cta:hover { background: var(--hue-deep); }
-.ftp-popup-secondary { display: inline-flex; align-items: center; min-height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--ftp-border-strong); background: var(--ftp-surface); color: var(--ftp-text); font-weight: 600; font-size: 14px; text-decoration: none; }
-
-
-/* ═══ Layout — module page frame, grids, detail sheet, steps, countdown ═══
-   Devices: phone < 640 · tablet 640–1023 · laptop 1024–1439 · PC ≥ 1440.
-   docs/LAYOUT.md explains the rules. */
-.ftp-module-page { width: 100%; max-width: 1320px; margin-inline: auto; padding: 24px 28px 48px; box-sizing: border-box; animation: ftp-enter var(--ftp-dur-slow) var(--ftp-ease) backwards; }
-@media (max-width: 1023px) { .ftp-module-page { padding: 20px 20px 40px; } }
-@media (max-width: 639px)  { .ftp-module-page { padding: 16px 16px 32px; } }
-/* Older pages still pass maxWidth: var(--ftp-reading-max) inline (960 px):
-   on laptops and PCs that left a wide empty band beside the content. */
-@media (min-width: 1280px) { .module-page { max-width: 1320px !important; margin-inline: auto; } }
-.ftp-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(var(--ftp-grid-min, 280px), 100%), 1fr)); }
+/* ── Page frame ── centred, at most 1120 px, text lines up to 72 characters.
+   Phone < 640 · tablet 640 to 1023 · laptop from 1024 (docs/LAYOUT.md). */
+.ftp-module-page { width: 100%; max-width: var(--ftp-page-max); margin-inline: auto; padding: 24px 24px 48px; box-sizing: border-box; }
+@media (max-width: 639px) { .ftp-module-page { padding: 16px 16px 32px; } }
+.module-page { max-width: var(--ftp-page-max) !important; margin-inline: auto; }
+@media (max-width: 767px) { .module-page { padding: 16px !important; } }
+.ftp-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(var(--ftp-grid-min, 280px), 100%), 1fr)); }
 .ftp-prose { max-width: 72ch; }
 
-/* PageHeader (kit), v5.2 "White Calm": a white card with a 3 px module-hue
-   rule on its left edge and the module chip on a light tint — the only
-   colour in the header. The title is in the text colour. A grid: chip and
-   title on row 1; description and pills under the title (full width on
-   phones so they wrap less). About 120–150 px tall on a phone. */
-.ftp-page-header { margin-bottom: 20px; }
-.ftp-page-back { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin-bottom: 8px; font-size: 13px; line-height: 20px; color: var(--ftp-text-2); text-decoration: none; }
-.ftp-page-back:hover { color: var(--ftp-text); text-decoration: underline; }
-@media (max-width: 767px) { .ftp-page-back { min-height: 44px; margin-bottom: 0; } }
-.ftp-page-band {
-  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 14px;
-  padding: 18px 20px; border-radius: var(--ftp-radius-card);
-  background: var(--ftp-surface);
-  border: 1px solid var(--ftp-border);
-  box-shadow: inset 3px 0 0 var(--hue), var(--ftp-shadow-1);
-}
-.ftp-page-chip {
-  grid-column: 1; grid-row: 1;
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 44px; height: 44px; border-radius: 12px; font-size: 22px;
-  background: var(--hue-tint); border: 1px solid color-mix(in srgb, var(--hue) 16%, transparent); color: var(--hue-deep);
-}
-.ftp-page-titlerow { grid-column: 2; grid-row: 1; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 12px; min-width: 0; }
-.ftp-page-title { margin: 0; font-family: var(--ftp-font-h1); font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: -0.02em; color: var(--ftp-text); text-wrap: balance; }
-.ftp-page-local { font-size: 18px; line-height: 24px; font-weight: 600; color: var(--hue-deep); }
-.ftp-page-desc { grid-column: 2; margin: 4px 0 0; max-width: 68ch; font-size: 15px; line-height: 22px; color: var(--ftp-text-2); }
-.ftp-page-meta { grid-column: 2; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-.ftp-page-stale { margin-top: 10px; }
-@media (max-width: 639px) {
-  .ftp-page-band { column-gap: 10px; padding: 12px 14px; }
-  .ftp-page-chip { width: 34px; height: 34px; font-size: 18px; border-radius: 10px; }
-  .ftp-page-title { font-size: 22px; line-height: 28px; }
-  .ftp-page-local { font-size: 14px; line-height: 20px; }
-  .ftp-page-desc { grid-column: 1 / -1; margin-top: 6px; font-size: 14px; line-height: 20px; }
-  .ftp-page-meta { grid-column: 1 / -1; gap: 6px; margin-top: 8px; }
-}
+/* PageHeader: title, answer in a sentence, one line with date and source. */
+.ftp-page-header { margin-bottom: 24px; }
+.ftp-page-back { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-size: var(--ftp-fs-14); line-height: 20px; color: var(--ftp-brand); text-decoration: none; }
+.ftp-page-back:hover { text-decoration: underline; }
+@media (max-width: 767px), (pointer: coarse) { .ftp-page-back { min-height: 44px; } }
+.ftp-page-title { margin: 0; font-family: var(--ftp-font-h1); font-size: var(--ftp-fs-28); line-height: 34px; font-weight: 700; letter-spacing: -0.015em; color: var(--ftp-text); text-wrap: balance; overflow-wrap: break-word; }
+.ftp-page-local { margin-inline-start: 10px; font-family: var(--ftp-font-sans); font-size: var(--ftp-fs-16); font-weight: 500; letter-spacing: 0; color: var(--ftp-text-2); }
+.ftp-page-desc { margin: 6px 0 0; max-width: 72ch; font-size: var(--ftp-fs-16); line-height: 24px; color: var(--ftp-text); }
+.ftp-page-meta { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; margin-top: 8px; font-size: var(--ftp-fs-14); line-height: 20px; color: var(--ftp-text-2); }
+.ftp-page-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.ftp-page-stale { margin-top: 8px; }
 
-/* DetailSheet: bottom sheet on phones/tablets, right panel on laptop/PC */
+/* The source link: plain text with an underline, as in a sentence. */
+.ftp-source { color: var(--ftp-text-2); font-size: var(--ftp-fs-13); line-height: 18px; overflow-wrap: anywhere; }
+a.ftp-source { color: var(--ftp-brand); text-decoration: underline; text-underline-offset: 2px; }
+a.ftp-source:hover { color: var(--ftp-brand-deep); }
+.ftp-page-meta .ftp-source { font-size: inherit; line-height: inherit; }
+@media (pointer: coarse) { a.ftp-source { padding-block: 12px; margin-block: -12px; } }
+
+/* A card that is one button (ListCard, TapCard). */
+.ftp-tap-card { display: flex; flex-direction: column; gap: 4px; width: 100%; min-height: 44px; min-width: 0; padding: 12px 16px; text-align: start; font: inherit; color: var(--ftp-text); cursor: pointer; overflow-wrap: anywhere; }
+.ftp-tap-hint { margin-top: auto; padding-top: 4px; font-size: var(--ftp-fs-14); line-height: 20px; font-weight: 500; color: var(--ftp-brand); }
+
+/* Text field, 44 px. 16 px text, so a phone does not zoom in on focus. */
+.ftp-input { width: 100%; min-height: 44px; padding: 0 12px; box-sizing: border-box; border: 1px solid var(--ftp-text-2); border-radius: var(--ftp-radius-tile); background: var(--ftp-surface); color: var(--ftp-text); font-family: var(--ftp-font-sans); font-size: var(--ftp-fs-16); }
+.ftp-input::placeholder { color: var(--ftp-text-2); opacity: 1; }
+
+/* A closed part of a page that opens on a press (native <details>). */
+.ftp-fold > summary { padding: 12px 0; cursor: pointer; font-size: var(--ftp-fs-14); line-height: 20px; font-weight: 600; color: var(--ftp-text); }
+.ftp-fold > summary:hover { color: var(--ftp-brand); }
+
+/* DetailSheet: from the bottom on phones and tablets, a panel on the right
+   from 1024 px. */
 .ftp-sheet-root { position: fixed; inset: 0; z-index: 90; }
-.ftp-sheet-backdrop { position: absolute; inset: 0; background: rgba(15, 27, 45, 0.40); animation: ftp-fade-in var(--ftp-dur) ease-out; }
-.ftp-sheet {
-  position: absolute; left: 0; right: 0; bottom: 0; max-height: 90vh; display: flex; flex-direction: column;
-  background: var(--ftp-surface); border-radius: 18px 18px 0 0; box-shadow: 0 -12px 40px -16px rgba(15, 27, 45, 0.30);
-  animation: ftp-sheet-up var(--ftp-dur-slow) var(--ftp-ease); padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-@media (min-width: 1024px) {
-  .ftp-sheet { left: auto; top: 0; width: min(480px, 100vw); max-height: none; border-radius: 18px 0 0 18px; animation-name: ftp-sheet-left; }
-  .ftp-sheet-grip { display: none; }
-}
-.ftp-sheet-grip { width: 44px; height: 5px; border-radius: 99px; background: var(--ftp-border-strong); margin: 8px auto 0; flex-shrink: 0; }
-.ftp-sheet-head { display: flex; align-items: flex-start; gap: 12px; padding: 16px 16px 12px; border-bottom: 1px solid var(--ftp-border); background: var(--ftp-surface); box-shadow: inset 0 3px 0 var(--hue, var(--ftp-brand)); }
-.ftp-sheet-emoji { width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; background: var(--hue-tint, var(--ftp-brand-tint)); border: 1px solid color-mix(in srgb, var(--hue, var(--ftp-brand)) 16%, transparent); color: var(--hue-deep, var(--ftp-brand-deep)); flex-shrink: 0; }
-.ftp-sheet-title { margin: 0; font-family: var(--ftp-font-sans); font-size: 20px; line-height: 1.25; font-weight: 700; color: var(--ftp-text); outline: none; }
-.ftp-sheet-sub { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--ftp-text-2); }
-.ftp-sheet-close { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--ftp-border); background: var(--ftp-surface); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; color: var(--ftp-text); }
+.ftp-sheet-backdrop { position: absolute; inset: 0; background: rgba(15, 27, 45, 0.40); }
+.ftp-sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 90vh; max-height: 90dvh; display: flex; flex-direction: column; background: var(--ftp-surface); border-radius: var(--ftp-radius-tile) var(--ftp-radius-tile) 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+@media (min-width: 1024px) { .ftp-sheet { left: auto; top: 0; width: min(480px, 100vw); max-height: none; border-radius: 0; } }
+.ftp-sheet-head { display: flex; align-items: flex-start; gap: 12px; padding: 16px; border-bottom: 1px solid var(--ftp-border); }
+.ftp-sheet-title { margin: 0; font-family: var(--ftp-font-sans); font-size: var(--ftp-fs-20); line-height: 28px; font-weight: 700; color: var(--ftp-text); outline: none; overflow-wrap: break-word; }
+.ftp-sheet-sub { margin: 2px 0 0; font-size: var(--ftp-fs-14); line-height: 20px; color: var(--ftp-text-2); }
+.ftp-sheet-close { width: 44px; height: 44px; margin: -6px -6px 0 0; border-radius: var(--ftp-radius-tile); border: 0; background: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; color: var(--ftp-text); }
 .ftp-sheet-close:hover { background: var(--ftp-surface-2); }
 .ftp-sheet-body { padding: 16px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 16px; }
 .ftp-sheet-foot { padding: 12px 16px; border-top: 1px solid var(--ftp-border); display: flex; gap: 8px; flex-wrap: wrap; }
 .ftp-detail-list { margin: 0; display: grid; gap: 10px; }
 .ftp-detail-row { display: grid; grid-template-columns: minmax(110px, 38%) 1fr; gap: 12px; align-items: baseline; }
-.ftp-detail-row dt { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ftp-text-2); }
-.ftp-detail-row dt > svg { flex-shrink: 0; color: var(--hue, var(--ftp-text-2)); }
-.ftp-detail-row dd { margin: 0; font-size: 15px; line-height: 22px; color: var(--ftp-text); overflow-wrap: anywhere; }
-@keyframes ftp-sheet-up { from { transform: translateY(24px); opacity: 0.4; } to { transform: none; opacity: 1; } }
-@keyframes ftp-sheet-left { from { transform: translateX(32px); opacity: 0.4; } to { transform: none; opacity: 1; } }
-@keyframes ftp-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.ftp-detail-row dt { font-size: var(--ftp-fs-14); line-height: 21px; color: var(--ftp-text-2); }
+.ftp-detail-row dd { margin: 0; font-size: var(--ftp-fs-14); line-height: 21px; color: var(--ftp-text); overflow-wrap: anywhere; }
 
-/* HowItWorks steps: numbered white cards, a small hue icon each */
-.ftp-how-title { font-weight: 650; font-size: 15px; margin-bottom: 10px; color: var(--ftp-text); }
-.ftp-how-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); counter-reset: none; }
-.ftp-how-step { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; border-radius: var(--ftp-radius-tile); background: var(--ftp-surface); border: 1px solid var(--ftp-border); }
-.ftp-how-head { display: flex; align-items: center; gap: 8px; }
-.ftp-how-num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--hue-tint, var(--ftp-surface-2)); border: 1px solid color-mix(in srgb, var(--hue, var(--ftp-text-2)) 20%, transparent); font-size: 12px; font-weight: 700; color: var(--hue-deep, var(--ftp-text-2)); font-variant-numeric: tabular-nums; }
-.ftp-how-icon { color: var(--hue, var(--ftp-text-2)); }
-.ftp-how-emoji { display: none; }
-.ftp-how-step-title { font-weight: 650; font-size: 14px; line-height: 20px; color: var(--ftp-text); }
-.ftp-how-step-body { font-size: 13px; line-height: 19px; color: var(--ftp-text-2); }
-@media (min-width: 640px) {
-  .ftp-how-step:not(:last-child)::after { content: "→"; position: absolute; right: -9px; top: 50%; transform: translateY(-50%); font-size: 14px; color: var(--hue, var(--ftp-text-2)); background: var(--ftp-surface); border-radius: 99px; width: 16px; text-align: center; z-index: 1; }
-}
+/* HowItWorks: a plain numbered list, in columns where there is room. */
+.ftp-how-title { margin: 0 0 8px; font-weight: 600; font-size: var(--ftp-fs-16); line-height: 24px; color: var(--ftp-text); }
+.ftp-how-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); }
+.ftp-how-step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; align-content: start; font-size: var(--ftp-fs-14); line-height: 21px; color: var(--ftp-text); }
+.ftp-how-num { grid-row: span 2; font-weight: 700; color: var(--ftp-text-2); font-variant-numeric: tabular-nums; }
+.ftp-how-step-title { font-weight: 600; }
+.ftp-how-step-body { grid-column: 2; color: var(--ftp-text-2); }
 
 /* CountdownBar */
 .ftp-countdown { display: grid; gap: 6px; }
-.ftp-countdown-label { display: flex; align-items: center; gap: 6px; font-weight: 650; font-size: 14px; color: var(--ftp-text); }
-.ftp-countdown-label > svg { flex-shrink: 0; color: var(--hue, var(--ftp-text-2)); }
-.ftp-countdown-track { height: 8px; border-radius: 99px; background: var(--ftp-surface-2); overflow: hidden; }
-.ftp-countdown-fill { height: 100%; border-radius: 99px; background: var(--hue, var(--ftp-brand)); transition: width var(--ftp-dur-slow) var(--ftp-ease); }
-.ftp-countdown-fill.is-soon { background: var(--ftp-warn); }
-.ftp-countdown-sub { font-size: 12px; color: var(--ftp-text-2); }
-@media (prefers-reduced-motion: reduce) {
-  .ftp-sheet, .ftp-sheet-backdrop { animation: none; }
-  .ftp-countdown-fill { transition: none; }
-}
+.ftp-countdown-label { font-weight: 600; font-size: var(--ftp-fs-14); line-height: 21px; color: var(--ftp-text); }
+.ftp-countdown-track { height: 8px; border-radius: 4px; background: var(--ftp-surface-2); overflow: hidden; }
+.ftp-countdown-fill { height: 100%; background: var(--ftp-brand); }
+.ftp-countdown-sub { font-size: var(--ftp-fs-13); line-height: 18px; color: var(--ftp-text-2); }
 
 /* ═══ Indic fonts ═══
    Latin keeps Plus Jakarta (Bricolage for the H1); Kannada and Devanagari
@@ -1254,12 +788,6 @@ header a[href]:not([class]):hover { color: var(--ftp-text) !important; text-deco
   --ftp-font-h1: var(--font-bricolage), var(--font-noto-devanagari), "Noto Sans Devanagari", sans-serif;
   font-family: var(--ftp-font-sans);
 }
-/* Tablet: 4-up stat tiles were ~170 px wide at 768 px (sidebar gone below
-   1024 px, but numbers + labels still cramped); 2-up until laptop. */
-@media (min-width: 640px) and (max-width: 1023px) {
-  .ftp-stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
 /* v6: a jump link never lands under the two sticky bars. */
 [data-section] { scroll-margin-top: 120px; }
 @view-transition { navigation: auto; }

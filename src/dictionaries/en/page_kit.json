@@ -6,8 +6,8 @@
   "aiSummary": "AI summary",
   "confidence": "{n}% confidence",
   "written": "Written",
-  "readMore": "Read more",
-  "showLess": "Show less",
+  "showAll": "Show all {n}",
+  "showLess": "Show fewer",
   "sourceN": "Source {n}",
   "sentiment": {
     "positive": "Positive",

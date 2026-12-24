@@ -6,7 +6,7 @@
   "aiSummary": "AI ಸಾರಾಂಶ",
   "confidence": "{n}% ವಿಶ್ವಾಸ",
   "written": "ಬರೆದದ್ದು",
-  "readMore": "ಇನ್ನಷ್ಟು ಓದಿ",
+  "showAll": "ಎಲ್ಲಾ {n} ತೋರಿಸಿ",
   "showLess": "ಕಡಿಮೆ ತೋರಿಸಿ",
   "sourceN": "ಮೂಲ {n}",
   "sentiment": {

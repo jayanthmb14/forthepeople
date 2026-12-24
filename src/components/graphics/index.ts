@@ -3,26 +3,15 @@
  * © 2026 Jayanth M B. MIT License.
  */
 
-// ═══════════════════════════════════════════════════════════════════════
-//  Shared graphics (v5.1 "Warm Calm") — crafted SVG category glyphs
-// ═══════════════════════════════════════════════════════════════════════
-//  Pictures that tell categories apart at a glance, in place of emoji:
-//  news topics, crime types and kinds of project, each with one pastel
-//  module hue. Everything is drawn with the hue variables, so there is no
-//  hex here and dark text stays AA.
+// One line icon per category: news topics, crime types, kinds of project,
+// India topics. Design v6: icons take the colour of the text around them.
 //
-//  Use:
-//    import { CategoryGlyph, newsStoryGlyph } from "@/components/graphics";
-//    <CategoryGlyph pick={newsStoryGlyph(story)} size={40} chip />
-//    <CategoryGlyph category="Cyber Crimes" domain="crime" size={32} chip />
-//    <GlyphChips items={…} />          filter chips with glyphs
-//    <GlyphBarList rows={…} />         "how many of each kind" with glyphs
-//    <GlyphEmptyState pick={…} … />    empty state with a small illustration
-//    <GlyphStack picks={…} />          a few chips overlapping (an "All" tile)
+//    <CategoryGlyph pick={newsStoryGlyph(story)} size={20} />
+//    <GlyphBarList rows={…} />   "how many of each kind"
+//    <GlyphChips items={…} />    filter chips
 //
-//  Adding a glyph: draw it in glyph-data.ts (24 × 24 grid, the part tones
-//  explained there), give it a hue in GLYPH_HUE (category-map.ts), map the
-//  category words to it, and extend tests/category-glyph.test.ts.
+// To add one: draw it in glyph-data.ts (24 × 24 grid), map the category
+// words to it in category-map.ts and extend tests/category-glyph.test.ts.
 
 export { GLYPHS, GLYPH_NAMES, glyphParts, type GlyphName, type GlyphPart, type GlyphTone } from "./glyph-data";
 export {
@@ -41,9 +30,7 @@ export {
   type GlyphDomain,
   type GlyphPick,
 } from "./category-map";
-export { CategoryGlyph, Glyph, glyphChipStyle, glyphStroke } from "./CategoryGlyph";
+export { CategoryGlyph, Glyph, glyphStroke } from "./CategoryGlyph";
 export { GlyphChips, type GlyphChipItem } from "./GlyphChips";
 export { GlyphBarList, type GlyphBarRow } from "./GlyphBarList";
-export { GlyphScene } from "./GlyphScene";
-export { GlyphStack } from "./GlyphStack";
 export { GlyphEmptyState } from "./GlyphEmptyState";

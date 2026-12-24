@@ -6,7 +6,7 @@
   "aiSummary": "AI सारांश",
   "confidence": "{n}% भरोसा",
   "written": "लिखा गया",
-  "readMore": "और पढ़ें",
+  "showAll": "सभी {n} दिखाएँ",
   "showLess": "कम दिखाएँ",
   "sourceN": "स्रोत {n}",
   "sentiment": {

@@ -3,22 +3,11 @@
  * © 2026 Jayanth M B. MIT License.
  */
 
-// ═══════════════════════════════════════════════════════════════════════
-//  GlyphBarList — "how many of each kind", one picture per row
-// ═══════════════════════════════════════════════════════════════════════
-//  A ranked list for a ChartCard: each row is the category's glyph chip,
-//  its name (+ a small line), the number, and a bar for its share of the
-//  biggest row. With colour="row" (default) every row wears its own
-//  pastel hue — crime types, kinds of project — so the colours match the
-//  chips and cards above. colour="page" keeps the bars in the page hue
-//  (a money ranking), and only the chips carry their category colour.
-//  Real text and numbers, so screen readers and the ChartCard "table
-//  view" read the same values. `dense` packs long lists (a dozen kinds)
-//  tighter: smaller chips, thinner bars. Bars grow in once (.ftp-grow-x;
-//  off under prefers-reduced-motion).
+// GlyphBarList: "how many of each kind" as a ranked list for a ChartCard.
+// Each row has its name, its number and a bar for its share of the biggest
+// row, all in the one chart blue. Real text, so it needs no picture name.
 
 import type React from "react";
-import { CategoryGlyph } from "./CategoryGlyph";
 import type { GlyphPick } from "./category-map";
 
 export interface GlyphBarRow {
@@ -30,55 +19,41 @@ export interface GlyphBarRow {
   value: number;
   /** The value as shown ("4,500", "₹120 Cr"). */
   display: string;
+  /** The category's icon; the list itself does not draw it. */
   pick: GlyphPick;
 }
 
 export function GlyphBarList({
   rows,
   max,
-  colour = "row",
   dense = false,
   ariaLabel,
 }: {
   rows: GlyphBarRow[];
   /** Show only the first N rows. */
   max?: number;
+  /** Accepted from older pages: every bar is blue. */
   colour?: "row" | "page";
-  /** Smaller chips and thinner bars, for long lists. */
+  /** Less space between the rows, for long lists. */
   dense?: boolean;
   ariaLabel?: string;
 }) {
   const list = typeof max === "number" ? rows.slice(0, max) : rows;
   const top = Math.max(0, ...list.map((r) => r.value));
   if (list.length === 0 || top <= 0) return null;
-  const chip = dense ? 30 : 36;
   return (
-    <ol aria-label={ariaLabel} style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: dense ? 10 : 14 }}>
-      {list.map((r, i) => (
-        <li key={r.key} className={colour === "row" ? `ftp-hue-${r.pick.hue}` : undefined} style={{ minWidth: 0 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: dense ? 4 : 6, minWidth: 0 }}>
-            <CategoryGlyph pick={r.pick} size={chip} chip />
-            <span style={{ flex: 1, minWidth: 0 }}>
-              <span lang={r.labelLang} style={{ display: "block", fontSize: 14, lineHeight: "20px", fontWeight: 600, color: "var(--ftp-text)", overflowWrap: "break-word" }}>
-                {r.label}
-              </span>
-              {r.sub && <span style={{ display: "block", fontSize: 12, lineHeight: "16px", color: "var(--ftp-text-2)" }}>{r.sub}</span>}
+    <ol aria-label={ariaLabel} style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: dense ? 10 : 14 }}>
+      {list.map((r) => (
+        <li key={r.key} style={{ minWidth: 0 }}>
+          <div className="ftp-body" style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
+            <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+              <span lang={r.labelLang}>{r.label}</span>
+              {r.sub && <span style={{ color: "var(--ftp-text-2)" }}> · {r.sub}</span>}
             </span>
-            <span className="ftp-num" style={{ fontSize: 15, fontWeight: 700, color: "var(--hue-deep)", whiteSpace: "nowrap" }}>
-              {r.display}
-            </span>
+            <span className="ftp-num" style={{ whiteSpace: "nowrap" }}>{r.display}</span>
           </div>
-          <div aria-hidden style={{ height: dense ? 8 : 10, marginInlineStart: chip + 10, borderRadius: 999, background: "color-mix(in srgb, var(--hue-tint) 75%, var(--ftp-surface-2))", overflow: "hidden" }}>
-            <div
-              className="ftp-grow-x"
-              style={{
-                width: `${Math.max(3, (r.value / top) * 100)}%`,
-                height: "100%",
-                borderRadius: 999,
-                background: "linear-gradient(90deg, var(--hue-pop), var(--hue))",
-                ["--i" as string]: i,
-              }}
-            />
+          <div aria-hidden style={{ height: 8, marginTop: 4, borderRadius: 2, background: "var(--ftp-surface-2)" }}>
+            <div style={{ width: `${Math.max(1, (r.value / top) * 100)}%`, height: "100%", borderRadius: 2, background: "var(--ftp-brand)" }} />
           </div>
         </li>
       ))}

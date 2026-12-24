@@ -1,13 +1,5 @@
 {
   "seeDetails": "See details",
-  "notOfficial": "ForThePeople.in is NOT an official government website. Data comes from government portals (many under India's Open Data Policy, NDSAP) and other reputed sources.",
-  "toolbarLabel": "Page actions",
-  "share": "Share",
-  "shareAria": "Share this page",
-  "copied": "Link copied",
-  "compare": "Compare with another district",
-  "showAll": "Show all {n}",
-  "showLess": "Show fewer",
   "freq": {
     "every30min": "Every 30 minutes",
     "hourly": "Every hour",
