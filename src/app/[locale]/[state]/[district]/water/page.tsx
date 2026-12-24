@@ -86,7 +86,7 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
   const all = together(dams);
 
   // Canal releases: coming up first (soonest first), then past ones as sent.
-  const today = now === null ? null : dayIST(now);
+  const today = now ? dayIST(now) : null;
   const canals = data?.data?.canals ?? [];
   const upcoming = canals.filter((c) => today !== null && canalDay(c) >= today).sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate));
   const canalList = useShowAll([...upcoming, ...canals.filter((c) => !upcoming.includes(c))], 8);
