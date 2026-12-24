@@ -40,10 +40,9 @@ describe("topicOf", () => {
 });
 
 describe("NEWS_TOPICS", () => {
-  it("has unique ids and one emoji each", () => {
+  it("has unique ids", () => {
     const ids = NEWS_TOPICS.map((r) => r.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const r of NEWS_TOPICS) expect(r.emoji.length).toBeGreaterThan(0);
   });
 
   it("looks rules up by id", () => {

@@ -1,46 +1,8 @@
 {
-  "descSpecific": "Civic actions picked for {name}, with who to tell when something goes wrong",
-  "descGeneric": "Simple things you can do as a citizen to help {name} grow",
-  "simpleNews": "In the last 2 weeks, {share, select, most {most news about {name} was} other {the biggest topic in news about {name} was}} about <b>{topic}</b> ({n, plural, one {# story} other {# stories}}). So <b>{action}</b> is at the top of your list.",
-  "simpleSpecific": "You can do <b>{n}</b> {n, plural, one {thing} other {things}} for {name}, in <b>{areas}</b> {areas, plural, one {area} other {areas}}.",
-  "simpleGeneric": "Here {n, plural, one {is <b>#</b> simple thing} other {are <b>#</b> simple things}} you can do for {name}, in <b>{areas}</b> {areas, plural, one {area} other {areas}}. Pick one and start today.",
-  "tileNews": "News in 2 weeks",
-  "tileNewsSub": "{n, plural, one {# about something you can help with} other {# about things you can help with}}",
-  "tileTopTopic": "Top topic",
-  "tileTopTopicSub": "{n, plural, one {# story} other {# stories}}",
-  "tileActions": "Things you can do",
-  "tileActionsSub": "{areas, plural, one {In # area} other {In # areas}}",
-  "tileContacts": "Who to tell",
-  "tileContactsSub": "Actions with a contact",
-  "tileAreas": "Areas",
-  "tileAreasSub": "Groups of actions",
-  "pictogramContact": "About {n} of every 10 actions come with someone you can report to.",
-  "newsPic": {
-    "title": "What the news is about",
-    "lead": "News about {name} from the last 14 days, sorted into topics. The longer the bar, the more stories.",
-    "aria": "News stories by topic. {summary}",
-    "newest": "Newest story: {date}"
-  },
-  "newsTitle": "Because of what's in the news",
-  "newsLead": "Things in the news about {name} in the last 2 weeks, and what you can do about each. Tap a row for the steps.",
-  "newsNone": "No news about {name} in the last 2 weeks matched a topic, so the list below is in its usual order.",
-  "newsError": "We could not read the latest news just now, so the list below is in its usual order.",
-  "card": {
-    "whyNow": "{n, plural, one {# news story} other {# news stories}} about {topic} in the last 2 weeks",
-    "latest": "Latest:",
-    "open": "What to do",
-    "details": "Details"
-  },
   "sheet": {
-    "stepsTitle": "What you can do",
-    "whyTitle": "Why this is here",
-    "why": "{n, plural, one {# news story} other {# news stories}} about {topic} in {name} came out in the last 14 days. The newest are below.",
-    "newsTitle": "The news",
-    "openStory": "{source}, {date}. Opens the story in a new tab.",
     "call": "Call {number}",
     "site": "Official website",
     "moreOn": "Open {module}",
-    "whyHere": "Why it matters here",
     "who": "Who to tell",
     "phone": "Phone",
     "website": "Website",
@@ -169,34 +131,8 @@
       "step3": "Report anyone who asks for a bribe to the anti-corruption office or the Lokayukta."
     }
   },
-  "inNews": "In the news",
-  "allTitle": "All the things you can do",
-  "allLead": "Grouped by area. Each action is short: pick one and start today.",
-  "allLeadNews": "Areas that are in the news come first. Each action is short: pick one and start today.",
-  "chipsLabel": "Show the actions for one area",
-  "all": "All",
-  "area": {
-    "count": "{n, plural, one {# thing to do} other {# things to do}}",
-    "open": "See all"
-  },
-  "chartTitle": "Actions in each area",
-  "chartUnits": "How many actions each area has",
-  "chartTop": "<b>{top}</b> has the most actions: {n} of {total}.",
-  "chartTied": "{count} areas share the top spot, with {n} actions each.",
-  "chartEven": "Every area has the same number of actions: {n} each.",
-  "chartAria": "Ring chart of actions by area. {summary}",
-  "chartCenter": "{n, plural, one {action} other {actions}}",
-  "otherAreas": "Other areas",
-  "footSpecific": "These actions were researched from government pages, official reports and local news. Tap Details to see where each one comes from.",
-  "projectionLead": "If citizens and government work together, here is where {name} can be by 2030:",
-  "footGeneric": "This is general guidance for {name}. Each district gets its own guide, built around its own challenges and strengths, as research is completed.",
-  "downloadCsv": "Download CSV",
-  "whoToCall": {
-    "title": "Who to call",
-    "lead": "Tap a number to call. In any emergency, dial 112.",
-    "more": "More helplines and your rights"
-  },
-  "row": {
-    "tell": "Tell:"
-  }
+  "answer": "Here are {n} simple things you can do for {name}.",
+  "researchedTitle": "Whom to tell in {name}, by area",
+  "whyNow": "In the news: {topic} ({n, plural, one {# story} other {# stories}} in 2 weeks)",
+  "answerNews": "Here are {n} simple things you can do for {name}, starting with what is in the news."
 }
