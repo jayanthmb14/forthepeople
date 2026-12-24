@@ -18,7 +18,7 @@ export default function FlaggedNamesClient({ initialRows }: { initialRows: Row[]
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function apply(id: string, action: "unflag" | "restore" | "rename" | "delete", payload?: { name?: string }) {
+  async function apply(id: string, action: "unflag" | "restore" | "rename" | "hide", payload?: { name?: string }) {
     setBusy(id);
     setError(null);
     try {
@@ -87,7 +87,7 @@ function FlaggedRow({
 }: {
   row: Row;
   busy: boolean;
-  onApply: (id: string, action: "unflag" | "restore" | "rename" | "delete", payload?: { name?: string }) => void;
+  onApply: (id: string, action: "unflag" | "restore" | "rename" | "hide", payload?: { name?: string }) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(row.name);
@@ -156,15 +156,12 @@ function FlaggedRow({
               Restore
             </button>
             <button
-              onClick={() => {
-                if (confirm(`Delete supporter row "${row.name}" (₹${row.amount})? This is permanent.`)) {
-                  onApply(row.id, "delete");
-                }
-              }}
+              onClick={() => onApply(row.id, "hide")}
               disabled={busy}
-              style={{ ...btn, color: "#A62F1F" }}
+              style={btn}
+              title="Show this gift as Anonymous. The payment stays."
             >
-              Delete
+              Hide name
             </button>
           </>
         )}

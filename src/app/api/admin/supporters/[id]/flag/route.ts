@@ -5,7 +5,8 @@
  *   - unflag   → keep current name, clear nameFlagged flag
  *   - restore  → set name = originalName (only if it passes validation), clear flag
  *   - rename   → set name = payload.name (validated), clear flag
- *   - delete   → hard-delete the supporter row
+ *   - hide     → show as Anonymous, clear flag. A gift is never deleted: it
+ *                would leave the totals, and the next payment check brings it back.
  *
  * Busts public contributor caches on any mutation.
  */
@@ -28,21 +29,24 @@ export async function PATCH(
   }
 
   const body = await req.json();
-  const action = body.action as "unflag" | "restore" | "rename" | "delete" | undefined;
+  const action = body.action as "unflag" | "restore" | "rename" | "hide" | undefined;
 
   const existing = await prisma.supporter.findUnique({ where: { id } });
   if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  if (action === "delete") {
-    await prisma.supporter.delete({ where: { id } });
+  if (action === "hide") {
+    await prisma.supporter.update({
+      where: { id },
+      data: { isPublic: false, nameFlagged: false },
+    });
     await bustSupporterCaches();
     await logAuditAuto({
-      action: "supporter_flag_delete",
+      action: "supporter_flag_hide",
       resource: "Supporter",
       resourceId: id,
-      details: { name: existing.name, originalName: existing.originalName, tier: existing.tier },
+      details: { name: existing.name, paymentId: existing.paymentId, tier: existing.tier },
     });
-    return NextResponse.json({ ok: true, deleted: true });
+    return NextResponse.json({ ok: true });
   }
 
   if (action === "unflag") {

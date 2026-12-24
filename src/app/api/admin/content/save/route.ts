@@ -19,6 +19,7 @@ import { prisma } from "@/lib/db";
 import { dropModuleCaches } from "@/lib/cache";
 import { logUpdate } from "@/lib/update-log";
 import { logAuditAuto } from "@/lib/audit-log";
+import { errorSummary } from "@/lib/error-summary";
 import { getModuleConfig } from "../route";
 import { canonicalElectionType } from "@/lib/dedupe/keys";
 
@@ -91,6 +92,8 @@ export async function POST(req: NextRequest) {
   }
 
   const allowed = new Set(cfg.editableFields);
+  // Only rows of the district named in the request (the edit is logged under it).
+  const inDistrict = (id: string) => ({ id, ...(cfg.districtField ? { [cfg.districtField]: district.id } : {}) });
 
   let updated = 0;
   let created = 0;
@@ -98,7 +101,7 @@ export async function POST(req: NextRequest) {
 
   // Updates
   for (const u of updates) {
-    const prev = await delegate.findUnique({ where: { id: u.id } });
+    const prev = await delegate.findFirst({ where: inDistrict(u.id) });
     if (!prev) continue;
     const data: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(u.changes)) {
@@ -160,7 +163,7 @@ export async function POST(req: NextRequest) {
           data: { lastVerifiedAt: new Date(), verificationCount: { increment: 1 } },
         });
       } catch (err) {
-        console.error("[content/save] InfraUpdate side-effect failed:", err);
+        console.error("[content/save] InfraUpdate side-effect failed:", errorSummary(err));
       }
     }
   }
@@ -188,13 +191,13 @@ export async function POST(req: NextRequest) {
         description: `Created new ${cfg.label} row`,
       });
     } catch (err) {
-      console.error("[content/save] create failed:", err);
+      console.error("[content/save] create failed:", errorSummary(err));
     }
   }
 
   // Deletes
   for (const id of deletes) {
-    const prev = await delegate.findUnique({ where: { id } });
+    const prev = await delegate.findFirst({ where: inDistrict(id) });
     if (!prev) continue;
     await delegate.delete({ where: { id } });
     deleted++;

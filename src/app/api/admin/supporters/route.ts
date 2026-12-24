@@ -7,6 +7,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-auth";
+import { errorSummary } from "@/lib/error-summary";
 
 export async function GET(req: NextRequest) {
   const { ok } = await requireAdmin();
@@ -33,6 +34,7 @@ export async function GET(req: NextRequest) {
     const [supporters, total, all, month, recurringCount, tiers] = await Promise.all([
       prisma.supporter.findMany({
         where,
+        omit: { razorpayData: true },
         orderBy: { createdAt: "desc" },
         skip,
         take: limit,
@@ -59,7 +61,7 @@ export async function GET(req: NextRequest) {
       },
     });
   } catch (err) {
-    console.error("[admin/supporters GET]", err);
+    console.error("[admin/supporters GET]", errorSummary(err));
     return NextResponse.json({ error: "Internal error" }, { status: 500 });
   }
 }

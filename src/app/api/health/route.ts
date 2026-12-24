@@ -17,6 +17,7 @@
 //     a cron with no successful run inside 2× its interval is "stale"
 //   - reads "ftp:ai:degraded" (set by src/lib/ai-provider.ts on total failure)
 //   - says NOTHING about which secrets exist
+//   - gives error texts only to a signed-in admin (they can name our hosts)
 // v5 additions (Sept 2026 audit: health said "AI ✅ ok" through the whole
 // outage because the flag above was never set in production):
 //   - degraded when the last SUCCESSFUL AI call (AIUsageLog) is > 24 h old
@@ -26,7 +27,9 @@
 // Response shape keeps the { status, timestamp, checks, meta } envelope.
 // ═══════════════════════════════════════════════════════════
 import { NextRequest, NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
+import { errorSummary } from "@/lib/error-summary";
 import { getCronRun, cronIntervalMinutes, type CronRunRecord } from "@/lib/cron-auth";
 import { getAIDegradedState, getModelExpiryWarnings, getModelForPurpose } from "@/lib/ai-provider";
 import vercelConfig from "../../../../vercel.json";
@@ -83,6 +86,7 @@ function assessCron(path: string, schedule: string, rec: CronRunRecord | null): 
 }
 
 export async function GET(req: NextRequest) {
+  const isAdmin = (await requireAdmin()).ok;
   const strict = req.nextUrl.searchParams.get("strict") === "1";
   const checks: Record<string, string> = {};
   const meta: Record<string, unknown> = {};
@@ -95,7 +99,8 @@ export async function GET(req: NextRequest) {
     checks.database = "✅ Connected";
     meta.database = { responseMs: Date.now() - t0 };
   } catch (e) {
-    checks.database = "❌ " + (e instanceof Error ? e.message : "Failed");
+    console.error("[health] database:", errorSummary(e));
+    checks.database = "❌ Failed";
     problems.push("database");
   }
 
@@ -116,7 +121,7 @@ export async function GET(req: NextRequest) {
   } else {
     checks.crons = `✅ ${cronHealth.length}/${cronHealth.length} crons ran on schedule`;
   }
-  meta.crons = cronHealth;
+  meta.crons = isAdmin ? cronHealth : cronHealth.map((c) => ({ ...c, lastError: null }));
   meta.staleCrons = staleCrons;
   meta.unknownCrons = unknownCrons;
 
@@ -153,7 +158,7 @@ export async function GET(req: NextRequest) {
   }
   meta.ai = {
     status: aiDegraded || aiStale ? "degraded" : "ok",
-    ...(aiDegraded ? { since: aiDegraded.at, error: aiDegraded.error } : {}),
+    ...(aiDegraded ? { since: aiDegraded.at, error: isAdmin ? aiDegraded.error : null } : {}),
     lastSuccessAt: lastAISuccess?.createdAt.toISOString() ?? null,
     lastSuccessModel: lastAISuccess?.model ?? null,
     lastSuccessPurpose: lastAISuccess?.purpose ?? null,

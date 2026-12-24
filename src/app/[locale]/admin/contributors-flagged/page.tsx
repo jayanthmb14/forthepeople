@@ -5,8 +5,7 @@
  *   2. Messages Flagged — Supporter rows where messageFlagged=true
  *
  * Paid-supporter policy: never delete paid records. Actions here rename /
- * restore / clear / keep — not delete (though Delete is available for
- * administrative overrides).
+ * restore / clear / keep / hide.
  */
 
 import { redirect } from "next/navigation";
