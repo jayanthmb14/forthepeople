@@ -67,7 +67,9 @@
   },
   "overrides": {
     "d3-color": "^3.1.0",
-    "@hono/node-server": "^2.1.6"
+    "@hono/node-server": "^2.1.6",
+    "mysql2": "^3.27.0",
+    "effect": "^3.22.5"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
