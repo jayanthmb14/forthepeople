@@ -8,7 +8,7 @@
     "find": "खोजें"
   },
   "stats": {
-    "districts": "{districts, plural, one {# जिला लाइव} other {# जिले लाइव}}",
+    "districts": "{districts, plural, =1 {# जिला लाइव} other {# जिले लाइव}}",
     "records": "{n} रिकॉर्ड",
     "newest": "सबसे नया डेटा {date}"
   },

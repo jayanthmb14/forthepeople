@@ -8,7 +8,7 @@
     "find": "ಹುಡುಕಿ"
   },
   "stats": {
-    "districts": "{districts, plural, one {# ಜಿಲ್ಲೆ ಲೈವ್} other {# ಜಿಲ್ಲೆಗಳು ಲೈವ್}}",
+    "districts": "{districts, plural, =1 {# ಜಿಲ್ಲೆ ಲೈವ್} other {# ಜಿಲ್ಲೆಗಳು ಲೈವ್}}",
     "records": "{n} ದಾಖಲೆಗಳು",
     "newest": "ಹೊಸ ದತ್ತಾಂಶ {date}"
   },
