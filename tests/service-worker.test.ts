@@ -22,10 +22,10 @@ const self = {
 };
 new Function("self", "caches", "fetch", readFileSync("public/sw.js", "utf8"))(self, caches, () => answer());
 
-const ask = async (path: string, more: Partial<Request> = {}) => {
+const ask = async (path: string, more: Partial<Request> = {}): Promise<Response | null> => {
   let reply: Promise<Response> | null = null;
   onFetch({ request: { url: `https://forthepeople.in${path}`, method: "GET", ...more }, respondWith: (r) => (reply = r) });
-  return reply ? await reply : null;
+  return reply as Promise<Response> | null;
 };
 beforeEach(() => {
   kept = [];
