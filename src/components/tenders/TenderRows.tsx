@@ -54,6 +54,7 @@ export default function TenderRows({ tenders, base, label, closed }: { tenders: 
               href={`${base}/${x.id}`}
               title={x.title}
               titleLang="en"
+              longTitle
               sub={[
                 x.authority.name,
                 Number(x.estimatedValueInr) > 0 ? m.short(x.estimatedValueInr) : null,

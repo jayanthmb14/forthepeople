@@ -37,6 +37,7 @@ export function Rows({ children, label }: { children: React.ReactNode; label?: s
  * Row — one item of a list.
  *
  * @prop aside   One short value at the end: a price, a status word, a number.
+ * @prop longTitle  The name is a sentence: on a phone it takes the full width.
  * @prop onOpen  Opens the item's DetailSheet.
  * @prop href    A page of this site, another site (new tab) or a tel: link.
  */
@@ -46,6 +47,7 @@ export function Row({
   sub,
   subLang,
   aside,
+  longTitle,
   onOpen,
   href,
   ariaLabel,
@@ -55,6 +57,7 @@ export function Row({
   sub?: React.ReactNode;
   subLang?: string;
   aside?: React.ReactNode;
+  longTitle?: boolean;
   onOpen?: () => void;
   href?: string;
   ariaLabel?: string;
@@ -75,7 +78,8 @@ export function Row({
       ) : null}
     </>
   );
-  const press = `${s.row} ${s.press}`;
+  const row = longTitle ? `${s.row} ${s.long}` : s.row;
+  const press = `${row} ${s.press}`;
   return (
     <li>
       {onOpen ? (
@@ -85,7 +89,7 @@ export function Row({
       ) : href ? (
         <Link href={href} className={press} aria-label={ariaLabel}>{inner}</Link>
       ) : (
-        <div className={s.row}>{inner}</div>
+        <div className={row}>{inner}</div>
       )}
     </li>
   );
