@@ -4,35 +4,23 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// ═══════════════════════════════════════════════════════════════════════
-//  HomeSearch — the full-width "find your district" box in the home hero
-// ═══════════════════════════════════════════════════════════════════════
-//
-//  Focus → the live districts are listed under the box (quick picks).
-//  Type → the list narrows: live districts first (open the district), then
-//  districts that are not live yet (open the vote page).
-//  Old and everyday names work ("Mysore", "Bangalore", "Gurgaon"); the
-//  matching lives in district-search.ts. Enter opens the first result,
-//  ↓ moves into the list, Escape closes it.
-//
-//  The input has id="ftp-home-search" so "Choose your district from the
-//  list" (after location is refused) can focus it. The hero's "Find your
-//  district" button submits this form (form="ftp-home-search-form"): with
-//  text it opens the first match, empty it opens the quick picks.
-//
+// The search box on the home page. Focus lists the live districts; typing
+// narrows the list: live districts first (open the page), then districts that
+// are not live yet (open the vote page). Old and everyday names work
+// ("Mysore", "Gurgaon"; district-search.ts). Enter opens the first result, the
+// down key moves into the list, Escape closes it.
 "use client";
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Search } from "lucide-react";
+import { PrimaryButton } from "@/components/district/ui";
 import { usePlaceText } from "@/i18n/client";
 import { buildDistrictIndex, searchDistricts } from "./district-search";
 import { DistrictResultList, districtHref, onListKeyDown } from "./DistrictFinder";
 import styles from "./home.module.css";
 
 export const HOME_SEARCH_ID = "ftp-home-search";
-export const HOME_SEARCH_FORM_ID = "ftp-home-search-form";
 
 export default function HomeSearch() {
   const t = useTranslations("home");
@@ -91,44 +79,41 @@ export default function HomeSearch() {
 
   return (
     <div ref={wrap} className={styles.search}>
-      <form id={HOME_SEARCH_FORM_ID} role="search" onSubmit={submit}>
+      <form role="search" onSubmit={submit} className={styles.searchForm}>
         <label htmlFor={HOME_SEARCH_ID} className="sr-only">
           {t("searchLabel")}
         </label>
-        <div className={styles.searchField}>
-          <Search size={20} aria-hidden className={styles.searchIcon} />
-          <input
-            ref={input}
-            id={HOME_SEARCH_ID}
-            type="search"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setOpen(true);
-            }}
-            onFocus={() => setOpen(true)}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowDown" && showList) {
-                e.preventDefault();
-                wrap.current?.querySelector<HTMLElement>("[data-results] a[href]")?.focus();
-              }
-            }}
-            placeholder={t("searchPlaceholder")}
-            autoComplete="off"
-            enterKeyHint="go"
-            aria-controls="ftp-home-results"
-            className={styles.searchInput}
-          />
-        </div>
+        <input
+          ref={input}
+          id={HOME_SEARCH_ID}
+          type="search"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setOpen(true);
+          }}
+          onFocus={() => setOpen(true)}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowDown" && showList) {
+              e.preventDefault();
+              wrap.current?.querySelector<HTMLElement>("[data-results] a[href]")?.focus();
+            }
+          }}
+          placeholder={t("searchPlaceholder")}
+          autoComplete="off"
+          enterKeyHint="go"
+          aria-controls={showList ? "ftp-home-results" : undefined}
+          className="ftp-input"
+        />
+        <PrimaryButton type="submit">{tp("hero.find")}</PrimaryButton>
       </form>
       <p className="sr-only" aria-live="polite">
         {showList ? th("resultsCount", { n: count }) : ""}
       </p>
       {showList && (
-        <div id="ftp-home-results" data-results className={styles.searchResults} onKeyDown={(e) => onListKeyDown(e, input.current)}>
-          {!typed && <p className={styles.searchHint}>{tp("hero.quickPicks")}</p>}
+        <div id="ftp-home-results" data-results className={`ftp-card ${styles.searchResults}`} onKeyDown={(e) => onListKeyDown(e, input.current)}>
           {count === 0 ? (
-            <p className={styles.searchEmpty}>{t("searchNoMatch")}</p>
+            <p className="ftp-body">{t("searchNoMatch")}</p>
           ) : (
             <DistrictResultList live={results.live} notLive={results.notLive} onNavigate={() => setOpen(false)} />
           )}

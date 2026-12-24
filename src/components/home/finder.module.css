@@ -219,7 +219,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 46px;
+  min-height: 44px;
   padding: 0 18px;
   border-radius: 12px;
   font-family: var(--ftp-font-sans);
@@ -287,7 +287,7 @@
   width: min(460px, calc(100vw - 24px));
 }
 .resultFloating {
-  box-shadow: 0 18px 44px -20px rgba(15, 27, 45, 0.35), 0 2px 6px rgba(15, 27, 45, 0.06);
+  box-shadow: var(--ftp-shadow-2);
   animation: resultIn 200ms ease-out;
 }
 @keyframes resultIn {
@@ -322,23 +322,7 @@
 .resultHead {
   display: flex;
   align-items: center;
-  gap: 14px;
   padding-right: 40px;
-}
-.resultBadge {
-  flex-shrink: 0;
-  width: 52px;
-  height: 52px;
-  border-radius: 12px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--ftp-brand-tint);
-  color: var(--ftp-brand);
-}
-.resultBadgeWarn {
-  background: var(--ftp-warn-tint);
-  color: var(--ftp-warn);
 }
 .resultEyebrow {
   margin: 0;
@@ -369,16 +353,6 @@
   font-size: 14px;
   line-height: 20px;
   color: var(--ftp-text-2);
-}
-.resultTag {
-  margin: 0;
-  align-self: flex-start;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--ftp-surface-2);
-  color: var(--ftp-text-2);
-  font-size: 13px;
-  line-height: 18px;
 }
 .resultBody {
   margin: 0;

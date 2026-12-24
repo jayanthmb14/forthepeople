@@ -10,7 +10,6 @@
 //
 //  SERVER ONLY: imports Prisma. src/app/[locale]/page.tsx calls these (and
 //  /api/data/homepage-stats reuses loadDataPointCount so the two agree).
-//  (Prices need no database: see home-markets.ts.)
 //  Every loader is read-only and never throws: a failed query leaves its
 //  part of the page out (or shows an empty state), it never invents a number.
 //
@@ -194,18 +193,14 @@ export async function loadDataPointCount(): Promise<number | null> {
 }
 
 /**
- * The stats row ("Your district data — tracked and checked"):
- *   districts live, states  the live District rows the page loaded from the
- *                           database (the same rows as the "Live districts"
- *                           list, so the two numbers always agree)
- *   data points             loadDataPointCount() (null → left out)
- *   updated                 the newest collection time among the live
- *                           districts (from loadMapStats)
+ * The line under the title: the live District rows the page loaded (the same
+ * rows as the list, so the two always agree), loadDataPointCount() (null →
+ * left out) and the newest collection time among the live districts.
  */
 export function platformStats(
   mapStats: Record<string, MapDistrictStat>,
   dataPoints: number | null,
-  live: ReadonlyArray<{ stateSlug: string }>,
+  live: ReadonlyArray<unknown>,
 ): PlatformStats {
   const lastUpdate =
     Object.values(mapStats)
@@ -215,14 +210,13 @@ export function platformStats(
       .at(-1) ?? null;
   return {
     activeDistricts: live.length,
-    activeStates: new Set(live.map((d) => d.stateSlug)).size,
     dataPoints,
     lastUpdate,
   };
 }
 
 // ─────────────────────────────────────────────────────────────────────
-//  "Explore all of India" — four national figures
+//  Explore India: four national figures
 // ─────────────────────────────────────────────────────────────────────
 
 /**

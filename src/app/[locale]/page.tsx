@@ -2,74 +2,34 @@
  * ForThePeople.in — Your District. Your Data. Your Right.
  * © 2026 Jayanth M B. MIT License.
  * https://github.com/jayanthmb14/forthepeople
- *
- * Home page — Design v5.6: the first (June) dashboard's structure and
- * feel, in the new look, mostly white (80–90 % white, a little blue).
- *
- * The disclaimer line, header, status strip and footer come from
- * [locale]/layout.tsx. This page renders, top to bottom:
- *
- *   0. HomeIntro          — a 1.2 s branded loading moment, once per
- *                           session, skippable, off under reduced motion
- *   1. PriceTicker        — running prices: gold 24K/22K (per 10 g),
- *                           silver, petrol and diesel (Delhi), Sensex,
- *                           Nifty, dollar — each with its own date
- *   2. HomeHero           — centred: the June 2026 headline "Your
- *                           district. Your data. Your right." with the
- *                           Indian flag (the ONE <h1>) and the June
- *                           subtitle, search, "Find your district" + "Use
- *                           my location"; then "Your district data —
- *                           tracked and checked" (HeroStats); then the big
- *                           clickable India map with the live districts
- *                           beside it (LiveDistrictsCard; under the map on
- *                           tablets and phones)
- *   3. IndiaGlance        — "Explore the whole India": a slim band right
- *                           under the map row — the pill, four checked
- *                           national figures with their sources
- *   4. YourDistrict       — "Your district": chip tabs for every live
- *                           district and a few live figures for the chosen
- *                           one (weather now, latest news, district head,
- *                           report card), each with its source or date
- *   5. DataChecks         — how we get and check the data (4 steps)
- *   6. SupportBand        — the support ask with a few supporters' names
- *
- * Sections are told apart by white cards with a thin border and one very
- * light band (YourDistrict); SectionReveal fades each one up once as it
- * scrolls in (never hidden while it waits).
- *
- * Numbers: live districts and states from the District rows loaded here,
- * dashboards per district from the sidebar registry (getPlatformFacts),
- * everything else from the database (home-data.ts), the price snapshot the
- * /prices page uses, or the checked PPAC fuel snapshot (home-markets.ts).
- * Nothing is typed by hand; a missing row leaves its figure out. The rules that choose what is shown are in
- * home-picks.ts (tests/home.test.ts).
  */
 
+// Home: what the site is in one sentence, search or location, the live
+// districts with the map, Explore India, how we check, support. The header and
+// the footer come from [locale]/layout.tsx.
 import type { Metadata } from "next";
-import { prisma } from "@/lib/db";
+import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ModulePage, PrimaryButton, Section } from "@/components/district/ui";
+import HomeFind from "@/components/home/HomeFind";
+import IndiaGlance from "@/components/home/IndiaGlance";
+import LiveDistricts from "@/components/home/LiveDistricts";
+import { loadDataPointCount, loadIndiaFigures, loadMapStats, platformStats } from "@/components/home/home-data";
+import SiteHeader from "@/components/site/SiteHeader";
+import siteStyles from "@/components/site/site.module.css";
+import NationalSupporters from "@/components/support/NationalSupporters";
+import { formatDate } from "@/i18n/format-date";
+import { intlLocale, NUMBER_LOCALE } from "@/i18n/languages";
+import { placeName } from "@/i18n/place-name";
+import ScopedMessages from "@/i18n/ScopedMessages";
+import { getDistrict } from "@/lib/constants/districts";
+import { prisma } from "@/lib/db";
 import { sharePreview } from "@/lib/share-preview";
 
-import PriceTicker from "@/components/home/PriceTicker";
-import HomeIntro, { INTRO_SCRIPT } from "@/components/home/HomeIntro";
-import { loadDataPointCount, loadIndiaFigures, loadMapStats, platformStats } from "@/components/home/home-data";
-import { loadFuelFigures, loadMarketFigures } from "@/components/home/home-markets";
-import HomeHero from "@/components/home/HomeHero";
-import LiveDistrictsCard from "@/components/home/LiveDistrictsCard";
-import StatusStrip from "@/components/home/StatusStrip";
-import IndiaGlance from "@/components/home/IndiaGlance";
-import SupportBand from "@/components/home/SupportBand";
-import DataChecks from "@/components/home/DataChecks";
-import YourDistrict from "@/components/home/YourDistrict";
-import SectionReveal from "@/components/home/SectionReveal";
-import { getDistrict } from "@/lib/constants/districts";
-import { placeName } from "@/i18n/place-name";
-import styles from "@/components/home/home.module.css";
-import ScopedMessages from "@/i18n/ScopedMessages";
-
-// Rebuilt at most every 15 minutes: the prices (15 min in Next's data cache,
-// home-markets.ts) and the "updated" time; district rows change rarely.
+// Rebuilt at most once an hour.
 export const revalidate = 3600;
+
+const CHECKS = ["collect", "check", "compare", "show"] as const;
 
 export async function generateMetadata({
   params,
@@ -83,82 +43,92 @@ export async function generateMetadata({
   return { title: { absolute: title }, description, ...sharePreview({ locale, path: "", title, description }) };
 }
 
-async function HomePageContent({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+async function HomePageContent({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   // Static rendering with translations: the page names its locale.
   setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: "page_home" });
+  const td = await getTranslations({ locale, namespace: "disclaimer" });
 
-  const [activeRows, glance, markets, fuel] = await Promise.all([
+  const [rows, figures] = await Promise.all([
     prisma.district.findMany({
       where: { active: true },
-      select: {
-        id: true,
-        population: true,
-        slug: true,
-        name: true,
-        nameLocal: true,
-        tagline: true,
-        goLiveDate: true,
-        state: { select: { slug: true, name: true } },
-      },
+      select: { id: true, population: true, slug: true, name: true, nameLocal: true, state: { select: { slug: true, name: true } } },
       orderBy: { name: "asc" },
     }),
     loadIndiaFigures(),
-    loadMarketFigures(),
-    loadFuelFigures(),
   ]);
-  const liveRows = activeRows.map((d) => ({ id: d.id, slug: d.slug, stateSlug: d.state.slug, population: d.population }));
-  const [mapStats, dataPoints] = await Promise.all([loadMapStats(liveRows), loadDataPointCount()]);
-  const stats = platformStats(mapStats, dataPoints, liveRows);
-
-  const activeDistricts = activeRows.map((d) => ({
-    slug: d.slug,
-    name: d.name,
-    nameLocal: d.nameLocal,
-    tagline: d.tagline,
-    stateSlug: d.state.slug,
-    stateName: d.state.name,
-    goLiveDate: d.goLiveDate ? d.goLiveDate.toISOString() : null,
-  }));
+  const [mapStats, dataPoints] = await Promise.all([
+    loadMapStats(rows.map((d) => ({ id: d.id, slug: d.slug, stateSlug: d.state.slug, population: d.population }))),
+    loadDataPointCount(),
+  ]);
+  const stats = platformStats(mapStats, dataPoints, rows);
+  const districts = rows.map((d) => ({ slug: d.slug, name: d.name, nameLocal: d.nameLocal, stateSlug: d.state.slug, stateName: d.state.name }));
 
   // "Check this data" example: the live district with the newest data.
-  const newestFirst = [...activeDistricts].sort(
-    (a, b) =>
-      (mapStats[`${b.stateSlug}/${b.slug}`]?.newest ?? "").localeCompare(mapStats[`${a.stateSlug}/${a.slug}`]?.newest ?? "") ||
-      a.name.localeCompare(b.name),
-  );
-  const ex = newestFirst[0];
-  const exReg = ex ? getDistrict(ex.stateSlug, ex.slug) : undefined;
-  const example = ex ? { stateSlug: ex.stateSlug, slug: ex.slug, name: exReg ? placeName(exReg, locale) : ex.name } : null;
+  const newest = (d: { stateSlug: string; slug: string }) => mapStats[`${d.stateSlug}/${d.slug}`]?.newest ?? "";
+  const example = [...districts].sort((a, b) => newest(b).localeCompare(newest(a)) || a.name.localeCompare(b.name))[0];
+  const exampleReg = example ? getDistrict(example.stateSlug, example.slug) : undefined;
+
+  const facts = [
+    t("stats.districts", { districts: stats.activeDistricts }),
+    stats.dataPoints !== null && t("stats.records", { n: stats.dataPoints.toLocaleString(NUMBER_LOCALE) }),
+    stats.lastUpdate &&
+      t("stats.newest", { date: formatDate(stats.lastUpdate, intlLocale(locale), { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) }),
+  ].filter(Boolean);
 
   return (
-    <main id="main-content" tabIndex={-1} className={styles.home}>
-      {/* Decides, before the first paint, whether the 1.2 s intro plays. */}
-      <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
-      <HomeIntro />
-      <StatusStrip />
-      <PriceTicker locale={locale} markets={markets} fuel={fuel} />
-      <div className={styles.heroBand}>
-        <div className="ftp-container">
-          <HomeHero
-            locale={locale}
-            stats={stats}
-            districts={activeDistricts}
-            mapStats={mapStats}
-            side={<LiveDistrictsCard locale={locale} districts={activeDistricts} stats={mapStats} />}
-          />
-        </div>
-      </div>
+    <main id="main-content" tabIndex={-1}>
+      <ModulePage>
+        <SiteHeader
+          title={t("hero.headline")}
+          description={t("hero.sub")}
+          meta={
+            <>
+              {td("short")}
+              <br />
+              <span data-tour="home-stats">{facts.join(" · ")}</span>
+            </>
+          }
+        />
+        <HomeFind />
 
-      <IndiaGlance locale={locale} figures={glance} />
-      <YourDistrict locale={locale} districts={activeDistricts} />
-      <DataChecks locale={locale} example={example} />
-      <SupportBand locale={locale} />
-      <SectionReveal />
+        <Section id="live-districts" title={t("live.title")}>
+          <LiveDistricts locale={locale} districts={districts} stats={mapStats} />
+        </Section>
+
+        <Section id="explore-india" title={t("india.title")}>
+          <IndiaGlance locale={locale} figures={figures} />
+        </Section>
+
+        <Section id="how-we-check" title={t("checks.title")}>
+          <ol className={siteStyles.steps}>
+            {CHECKS.map((key) => (
+              <li key={key}>
+                <strong>{t(`checks.${key}Title`)}:</strong> {t(`checks.${key}Body`)}
+              </li>
+            ))}
+          </ol>
+          {example && (
+            <p className={siteStyles.prose} style={{ margin: "12px 0 0" }}>
+              <Link href={`/${locale}/${example.stateSlug}/${example.slug}#verify`} className={siteStyles.link}>
+                {t("checks.link", { name: exampleReg ? placeName(exampleReg, locale) : example.name })}
+              </Link>
+            </p>
+          )}
+        </Section>
+
+        <Section id="support" title={t("support.title")}>
+          <div data-tour="support">
+            <p className={siteStyles.prose} style={{ margin: 0 }}>{t("support.body")}</p>
+            <div className="ftp-page-actions">
+              <PrimaryButton href={`/${locale}/support`}>{t("support.cta")}</PrimaryButton>
+              <Link href={`/${locale}/contributors`} className={siteStyles.link} style={{ marginInlineStart: 8 }}>{t("support.all")}</Link>
+            </div>
+            <NationalSupporters />
+          </div>
+        </Section>
+      </ModulePage>
     </main>
   );
 }

@@ -4,46 +4,16 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// ═══════════════════════════════════════════════════════════════════════
-//  Home page — pure choices (no database, no React; tests/home.test.ts)
-// ═══════════════════════════════════════════════════════════════════════
-//
-//  The rules that decide WHICH figure the home page shows, kept apart from
-//  the queries so they can be tested:
-//    fuelFigures     petrol and diesel for the running prices ticker
-//    buildMapStat    a live district's facts on the map card (the same
-//                    order of sources as the district pages)
-//    pickSupporters  which supporters' names the support band lists
+// Which figures the home page shows, kept apart from the queries so that they
+// can be tested (tests/home.test.ts).
 import { projectStage, realProjects } from "@/lib/civic/project-facts";
-import { isStale } from "@/lib/markets/compute";
-import { isFuelSnapshot, type FuelSnapshot } from "@/scraper/lib/fuel-prices";
-import type { FuelFigure, MapDistrictStat } from "./home-types";
+import type { IndiaFigure, MapDistrictStat } from "./home-types";
 
-// ── Petrol and diesel ──────────────────────────────────────────────────
-
-/**
- * The ticker's petrol and diesel from the stored PPAC snapshot: Delhi as
- * the headline (the national reference), the other metros kept beside it,
- * and PPAC's page as the source the ticker item links to.
- * Nothing without a readable snapshot or without Delhi; the day's age uses
- * the markets' rule (a normal weekend / holiday gap is not "old").
- */
-export function fuelFigures(snap: FuelSnapshot | null, nowMs: number = Date.now()): FuelFigure[] {
-  if (!isFuelSnapshot(snap)) return [];
-  const delhi = snap.cities.find((c) => c.city === "Delhi");
-  if (!delhi) return [];
-  const others = snap.cities.filter((c): c is typeof c & { city: "Mumbai" | "Chennai" | "Kolkata" } => c.city !== "Delhi");
-  const old = isStale(snap.asOf, nowMs);
-  return (["petrol", "diesel"] as const).map((fuel) => ({
-    fuel,
-    city: "Delhi" as const,
-    value: delhi[fuel],
-    check: delhi.check,
-    others: others.map((c) => ({ city: c.city, value: c[fuel] })),
-    day: snap.asOf,
-    old,
-    sourceUrl: snap.sources.ppacHome,
-  }));
+/** One line for all the national figures: each source once, and the oldest day any of them was checked. */
+export function sourceLine(figures: ReadonlyArray<Pick<IndiaFigure, "source" | "sourceUrl" | "asOf">>) {
+  const sources: Array<{ name: string; url: string | null }> = [];
+  for (const f of figures) if (!sources.some((s) => s.name === f.source)) sources.push({ name: f.source, url: f.sourceUrl });
+  return { sources, checked: figures.map((f) => f.asOf).sort()[0] ?? null };
 }
 
 // ── A live district's facts on the map card ────────────────────────────
@@ -82,32 +52,4 @@ export function buildMapStat(input: MapStatInput): MapDistrictStat {
     building,
     newest,
   };
-}
-
-// ── Supporters' names for the support band ─────────────────────────────
-
-export interface PublicSupporter {
-  id: string;
-  name: string;
-  tier: string;
-  isRecurring: boolean;
-  districtSlug: string | null;
-  stateSlug: string | null;
-  stateName: string | null;
-}
-
-/** Founding Builder first, then monthly supporters, then one-time gifts; anonymous left out; no repeats. */
-export function pickSupporters(data: { subscribers?: PublicSupporter[]; oneTime?: PublicSupporter[] }, max = 6): PublicSupporter[] {
-  const subs = data.subscribers ?? [];
-  const once = data.oneTime ?? [];
-  const all = [...once.filter((s) => s.tier === "founder"), ...subs, ...once.filter((s) => s.tier !== "founder")];
-  const seen = new Set<string>();
-  const out: PublicSupporter[] = [];
-  for (const s of all) {
-    if (!s || !s.name || !s.name.trim() || s.name === "Anonymous" || seen.has(s.id)) continue;
-    seen.add(s.id);
-    out.push(s);
-    if (out.length >= max) break;
-  }
-  return out;
 }

@@ -4,7 +4,7 @@
  * https://github.com/jayanthmb14/forthepeople
  *
  * chrome.module.css — the parts of every page: the header (one 56 px row)
- * and its menu, the footer, and on the home page the date line. White, thin
+ * and its menu, and the footer. White, thin
  * grey rules, no colour but the logo tile. Controls are 44 px. The header
  * and footer line up with the page: at most 1120 px, 16 / 20 / 28 px sides.
  */
@@ -174,31 +174,6 @@
   font-size: 14px;
   line-height: 20px;
 }
-
-/* ── Date line (home) ── */
-.strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 16px;
-  box-sizing: border-box;
-  max-width: 1120px;
-  min-height: 44px;
-  margin: 0 auto;
-  padding: 0 16px;
-  color: var(--ftp-text-2);
-  font-size: 13px;
-  line-height: 18px;
-}
-.strip a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--ftp-brand-deep);
-  text-decoration: none;
-}
-.strip a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.strip a:focus-visible { outline: 2px solid var(--ftp-brand); outline-offset: 2px; border-radius: 4px; }
 
 /* ── Footer ── */
 .footer {

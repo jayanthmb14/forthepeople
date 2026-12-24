@@ -4,97 +4,51 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// ═══════════════════════════════════════════════════════════════════════
-//  IndiaGlance — "Explore the whole India", a slim band under the dashboard
-// ═══════════════════════════════════════════════════════════════════════
-//
-//   ┌─ white band, thin border ───────────────────────────────────────────┐
-//   │ [ Explore the whole India → ]  │ 28 + 8        543        22     32.9 lakh sq km │
-//   │ Parliament, the Union Budget…  │ States & UTs  Lok Sabha  Langs  Area            │
-//   │                                │ MHA · checked … (source + date under each)      │
-//   └─────────────────────────────────────────────────────────────────────┘
-//
-//  Sits directly under the map and the live districts (the June site had
-//  the same "Explore the whole India →" pill near its map). The pill is
-//  the band's heading, so the words are not repeated. Four figures that
-//  stay true until the Constitution or the map changes, from the
-//  IndiaIndicator rows the India dashboard uses (home-data.ts →
-//  loadIndiaFigures), each with its source (linked) and the date it was
-//  checked. A missing row leaves its figure out; the band and its pill
-//  always show. Numbers count up once. Phones: the pill full width, the
-//  figures two a row.
-//
-//  Server component (CountUp is the only client piece).
-import Link from "next/link";
+// Four national figures that stay true until the Constitution or the map
+// changes, one line with their sources, and the way to the India page. A
+// figure whose row is missing is left out.
 import { useTranslations } from "next-intl";
-import { ArrowRight } from "lucide-react";
 import { intlLocale } from "@/i18n/languages";
 import { formatDate } from "@/i18n/format-date";
-import CountUp from "./CountUp";
+import { StatStrip, StatTile, ToolbarButton } from "@/components/district/ui";
+import siteStyles from "@/components/site/site.module.css";
+import { sourceLine } from "./home-picks";
 import type { IndiaFigure } from "./home-types";
-import styles from "./home.module.css";
 
 export default function IndiaGlance({ locale, figures }: { locale: string; figures: IndiaFigure[] }) {
   const t = useTranslations("page_home");
-  const date = (iso: string) =>
-    formatDate(iso, intlLocale(locale), { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
-
-  const value = (f: IndiaFigure) => {
-    switch (f.id) {
-      case "states":
-        return (
-          <>
-            <CountUp value={f.values.a} />
-            <span className={styles.figurePlus}>+</span>
-            <CountUp value={f.values.b} />
-          </>
-        );
-      case "area":
-        return (
-          <>
-            <CountUp value={f.values.n} decimals={1} />
-            <span className={styles.figureUnit}>{t("india.areaUnit")}</span>
-          </>
-        );
-      default:
-        return <CountUp value={f.values.n} />;
-    }
-  };
-
+  const date = (iso: string) => formatDate(iso, intlLocale(locale), { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+  const { sources, checked } = sourceLine(figures);
   return (
-    <section aria-labelledby="home-india" className={`ftp-container ${styles.indiaWrap}`} data-reveal data-tour="home-india">
-      <div className={styles.india}>
-        <div className={styles.indiaText}>
-          <h2 id="home-india" className={styles.indiaTitle}>
-            <Link href={`/${locale}/india`} className={styles.indiaPill}>
-              {t("india.cta")}
-              <ArrowRight size={17} aria-hidden className={styles.indiaArrow} />
-            </Link>
-          </h2>
-          <p className={styles.indiaBody}>{t("india.body")}</p>
-        </div>
-        {figures.length > 0 && (
-          <dl className={styles.indiaFigures}>
+    <div data-tour="home-india">
+      <p className={siteStyles.prose} style={{ margin: "0 0 12px" }}>{t("india.body")}</p>
+      {figures.length > 0 && (
+        <>
+          <StatStrip>
             {figures.map((f) => (
-              <div key={f.id} className={styles.figure}>
-                <dt className={styles.figureLabel}>{t(`india.fig.${f.id}`)}</dt>
-                <dd className={styles.figureValue}>{value(f)}</dd>
-                <dd className={styles.figureSource}>
-                  {f.sourceUrl ? (
-                    <a href={f.sourceUrl} target="_blank" rel="noopener noreferrer">
-                      {f.source}
-                    </a>
-                  ) : (
-                    f.source
-                  )}
-                  {" · "}
-                  {t("india.checked", { date: date(f.asOf) })}
-                </dd>
-              </div>
+              <StatTile
+                key={f.id}
+                label={t(`india.fig.${f.id}`)}
+                value={f.id === "states" ? `${f.values.a} + ${f.values.b}` : f.values.n}
+                unit={f.id === "area" ? t("india.areaUnit") : undefined}
+              />
             ))}
-          </dl>
-        )}
+          </StatStrip>
+          <p className="ftp-source">
+            {t("india.sources")}{" "}
+            {sources.map((s, i) => (
+              <span key={s.name}>
+                {i > 0 && ", "}
+                {s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a> : s.name}
+              </span>
+            ))}
+            {checked && <> · {t("india.checked", { date: date(checked) })}</>}
+          </p>
+        </>
+      )}
+      <div className="ftp-page-actions">
+        <ToolbarButton href={`/${locale}/india`}>{t("india.cta")}</ToolbarButton>
       </div>
-    </section>
+    </div>
   );
 }

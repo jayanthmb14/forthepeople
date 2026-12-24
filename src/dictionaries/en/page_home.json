@@ -2,46 +2,20 @@
   "footerNav": "Site links",
   "onInstagram": "ForThePeople on Instagram",
   "onGithub": "ForThePeople on GitHub",
-  "ticker": {
-    "region": "Latest prices",
-    "pause": "Stop the moving prices",
-    "play": "Move the prices again",
-    "gold24": "Gold 24K",
-    "gold22": "Gold 22K",
-    "silver": "Silver",
-    "sensex": "Sensex",
-    "nifty": "Nifty 50",
-    "usdInr": "US dollar",
-    "perKg": "/kg",
-    "up": "up {pct}",
-    "down": "down {pct}",
-    "petrol": "Petrol",
-    "diesel": "Diesel",
-    "perLitre": "/litre",
-    "per10g": "/10 g",
-    "srcPpac": "Source: PPAC (Indian Oil pumps), opens in a new tab"
-  },
   "hero": {
-    "headline": "Your district. Your <hl>data</hl>. Your right.",
-    "sub": "India's first free district transparency platform, updated every few hours.",
-    "flag": "India",
-    "find": "Find your district",
-    "quickPicks": "Live districts — pick one, or type any district"
+    "headline": "Your district. Your data. Your right.",
+    "sub": "Free, open data about your district: weather, prices, budgets, schools, leaders and more, each with its source and date.",
+    "find": "Find"
   },
   "stats": {
-    "aria": "ForThePeople.in in numbers",
-    "districts": "{n, plural, one {district live} other {districts live}}",
-    "states": "{n, plural, one {state} other {states}}",
-    "dataPoints": "data points tracked",
-    "line": "<b>Your district data</b> — tracked and checked",
-    "when": "{date}, {time} IST",
-    "lastUpdate": "last update"
+    "districts": "{districts, plural, one {# district live} other {# districts live}}",
+    "records": "{n} records",
+    "newest": "newest data {date}"
   },
-  "intro": {
-    "skip": "Tap anywhere to skip"
+  "live": {
+    "title": "Live districts"
   },
   "map": {
-    "title": "India",
     "aria": "Map of India. Each state opens its own page; the pins are the live districts.",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
@@ -60,12 +34,12 @@
     "newest": "Newest data",
     "noFacts": "No facts collected yet for this district.",
     "open": "Open {name}",
-    "legendLive": "Live district — pick it for facts",
-    "legendState": "State — opens its page"
+    "legend": "Blue points are live districts. A state opens its own page."
   },
   "india": {
-    "body": "Parliament, the Union Budget, the economy, people and every state — the country's big numbers in one place.",
-    "cta": "Explore the whole India",
+    "title": "Explore India",
+    "body": "Parliament, the Union Budget, the economy, people and every state.",
+    "cta": "Open the India page",
     "fig": {
       "states": "States and union territories",
       "seats": "Lok Sabha seats",
@@ -73,34 +47,15 @@
       "area": "Area"
     },
     "areaUnit": "lakh sq km",
+    "sources": "Sources:",
     "checked": "checked {date}"
-  },
-  "yours": {
-    "title": "Your district",
-    "lead": "Pick a district to see a few of its latest figures.",
-    "tabs": "Pick a district",
-    "open": "Open {name} dashboard",
-    "weather": "Weather",
-    "news": "Latest news",
-    "head": "District head",
-    "empty": "Not available",
-    "loading": "Loading…",
-    "checked": "Checked {date}",
-    "undated": "Date not published by the source",
-    "sourceTime": "{source} · {time} IST"
-  },
-  "live": {
-    "title": "Live districts",
-    "legendFresh": "new data in the last day",
-    "legendOld": "older"
   },
   "checks": {
     "title": "How we get and check the data",
-    "lead": "Four steps before a number reaches you.",
     "collectTitle": "Collect",
-    "collectBody": "From government portals and other reputed sources — some automatically, some by hand.",
+    "collectBody": "From government portals and other reputed sources, some automatically, some by hand.",
     "checkTitle": "Check automatically",
-    "checkBody": "Empty, zero or impossible values are left out — never filled in with a guess.",
+    "checkBody": "Empty, zero or impossible values are left out, never filled in with a guess.",
     "compareTitle": "Double-check",
     "compareBody": "Where a second source exists, we compare the two. Doubtful updates from the news wait for a person to review them.",
     "showTitle": "Show with date and source",
@@ -108,20 +63,9 @@
     "link": "See it for yourself: check {name}'s data"
   },
   "support": {
-    "title": "Free for everyone. Kept running by citizens.",
-    "body": "No ads and no paywall. People like you pay for the servers and data feeds that keep each district's dashboards open.",
-    "namesLabel": "Some of the people who support ForThePeople.in",
-    "founder": "Founding Builder",
-    "monthly": "monthly supporter",
+    "title": "Support",
+    "body": "ForThePeople.in is free for everyone, with no ads and no paywall. Supporters help pay the running costs.",
     "cta": "Support the project",
     "all": "See all supporters"
-  },
-  "fuel": {
-    "city": {
-      "Delhi": "Delhi",
-      "Mumbai": "Mumbai",
-      "Chennai": "Chennai",
-      "Kolkata": "Kolkata"
-    }
   }
 }

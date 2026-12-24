@@ -104,10 +104,7 @@ export function geoStyle(
  * state shapes in /geo/india-states.json are made of district pieces, so
  * any outline would also draw every district seam.)
  */
-export const INDIA_LAND_TONES = [22, 44, 33, 55].map((pct) => `color-mix(in srgb, var(--ftp-map-live-fill) ${pct}%, var(--ftp-surface))`);
-/** The legend's land swatch. */
-export const INDIA_LAND_FILL = INDIA_LAND_TONES[2];
-
+export const INDIA_LAND_TONES = [40, 70, 55, 85].map((pct) => `color-mix(in srgb, var(--ftp-map-live-fill) ${pct}%, var(--ftp-surface))`);
 /**
  * Tone per state (geo name in india-states.json), chosen so that no two
  * neighbouring states share one (a 4-colouring of the states' borders,

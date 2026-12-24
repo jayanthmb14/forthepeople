@@ -4,18 +4,9 @@
     "tagline": "Your District. Your Data. Your Right.",
     "disclaimer": "ForThePeople.in is an independent citizen transparency initiative. This is NOT an official government website. Data comes from government portals (many under India's Open Data Policy, NDSAP) and other reputed sources; each figure shows its source and date."
   },
-  "nav": {
-    "home": "Home",
-    "search": "Search districts...",
-    "language": "Language",
-    "about": "About",
-    "support": "Support",
-    "feedback": "Feedback"
-  },
   "map": {
     "title": "India — Select Your District",
     "comingSoon": "Coming Soon",
-    "selectDistrict": "Select a district to explore",
     "explore": "Explore →",
     "legendActive": "Active",
     "legendSoon": "Coming soon",
@@ -25,126 +16,7 @@
     "loadingMap": "Loading map…",
     "credit": "Map data © DataMeet Contributors · CC-BY 4.0"
   },
-  "district": {
-    "overview": "Overview",
-    "lastUpdated": "Last updated",
-    "liveData": "Live Data",
-    "loading": "Loading...",
-    "error": "Could not load data",
-    "population": "Population",
-    "area": "Area",
-    "literacy": "Literacy",
-    "taluks": "Taluks",
-    "villages": "Villages",
-    "badgesAria": "What this district is known for"
-  },
-  "modules": {
-    "leadership": "Leadership",
-    "budget": "Budget",
-    "crops": "Crop Prices",
-    "weather": "Weather",
-    "dams": "Dams & Water",
-    "infrastructure": "Infrastructure",
-    "schemes": "Schemes",
-    "police": "Police",
-    "courts": "Courts",
-    "news": "News",
-    "elections": "Elections",
-    "transport": "Transport",
-    "schools": "Schools",
-    "housing": "Housing",
-    "soil": "Soil Health",
-    "rti": "RTI",
-    "mgnrega": "MGNREGA",
-    "offices": "Government Offices",
-    "alerts": "Alerts",
-    "famous": "Famous Personalities",
-    "responsibility": "My Responsibility",
-    "jjm": "Jal Jeevan Mission",
-    "power": "Power Outages",
-    "panchayat": "Gram Panchayat",
-    "sugar": "Sugar Factories",
-    "services": "Citizen Services"
-  },
-  "common": {
-    "viewAll": "View All",
-    "noData": "No data available",
-    "source": "Source",
-    "pending": "Pending",
-    "active": "Active",
-    "completed": "Completed",
-    "total": "Total",
-    "crore": "Cr",
-    "yes": "Yes",
-    "no": "No",
-    "back": "Back",
-    "updated": "Updated"
-  },
-  "footer": {
-    "disclaimer": "Independent citizen initiative. Not a government website. Data from government portals (NDSAP), research institutions and other reputed sources.",
-    "builtBy": "An independent citizen-transparency initiative"
-  },
   "india": {
-    "title": "India in one page.",
-    "subtitle": "Every key fact about your country, from government portals and other reputed sources, each with its date.",
-    "hero": {
-      "tag": "India at a glance",
-      "tiles": {
-        "population": "Population",
-        "gdp": "Nominal GDP",
-        "area": "Geographic area",
-        "states": "States and UTs",
-        "districts": "Districts",
-        "languages": "Scheduled languages"
-      },
-      "eyebrow": "A republic in South Asia, with a Constitution in force since 26 January 1950",
-      "motto": "\"Sovereign, socialist, secular, democratic republic\"",
-      "readPreamble": "Read the Preamble"
-    },
-    "nav": {
-      "today": "Today",
-      "demographics": "Demographics",
-      "economy": "Economy",
-      "budget": "Budget",
-      "agriculture": "Agriculture",
-      "livestock": "Livestock",
-      "wildlife": "Wildlife",
-      "infrastructure": "Infrastructure",
-      "energy": "Energy",
-      "health": "Health",
-      "education": "Education",
-      "defence": "Defence",
-      "justice": "Justice",
-      "elections": "Elections",
-      "science": "Science",
-      "trade": "Trade",
-      "tourism": "Tourism",
-      "sports": "Sports"
-    },
-    "suggestions": {
-      "title": "Vote for the next India module",
-      "subtitle": "Help us decide what to build next.",
-      "suggest": "Suggest a module",
-      "submitted": "Thank you. Your idea is now open for others to vote on.",
-      "rateLimit": "You've already voted on this. Try tomorrow.",
-      "request": "Request your module"
-    },
-    "comingSoon": {
-      "title": "Coming soon",
-      "tag": "Coming soon",
-      "expected": "Expected",
-      "voteToPrioritise": "Vote to prioritise"
-    },
-    "awaitingSync": {
-      "title": "Awaiting first sync",
-      "subtitle": "We will populate this section as soon as the source publishes."
-    },
-    "sources": {
-      "title": "Data sources",
-      "subtitle": "Every portal cited on this page.",
-      "lastUpdated": "Last updated",
-      "refresh": "Refresh"
-    },
     "disclaimers": {
       "top": "ForThePeople.in is NOT an official government website. Data aggregated from official portals (NDSAP), accredited research institutions, and verified public sources. Always verify at the original source.",
       "defence": "Data on this page is limited to information publicly disclosed by the Ministry of Defence, Press Information Bureau, and Parliamentary Q&A. ForThePeople.in does not publish, infer, or speculate on classified, operational, or strategic information.",
@@ -152,53 +24,6 @@
       "elections": "Electoral data is for citizen information. ForThePeople.in does not endorse, predict, or campaign for any party or candidate.",
       "justice": "Aggregated statistics only (NJDG for courts, BPRD for police, NCRB for crime). Individual case and personal details are not published.",
       "mcc": "Model Code of Conduct in effect. ForThePeople.in is non-partisan and complies with ECI guidelines."
-    },
-    "superCategory": {
-      "macroSnapshot": {
-        "title": "India at a glance",
-        "tagline": "How big India is, how fast it is growing, and how its people earn and live."
-      },
-      "knowIndia": {
-        "title": "Know about India",
-        "tagline": "NCERT-aligned basics of history, geography, polity and the economy: how India works, explained."
-      },
-      "livingStandards": {
-        "title": "Living standards",
-        "tagline": "Health, education, water, food and housing: what daily life looks like across states."
-      },
-      "wildlifeForests": {
-        "title": "Wildlife and forests",
-        "tagline": "Tigers, forests and protected areas: what India protects in the wild."
-      },
-      "agricultureLivestock": {
-        "title": "Agriculture and livestock",
-        "tagline": "What India grows and raises: crops, livestock and the lives of farmers."
-      },
-      "naturalResourcesEnergy": {
-        "title": "Natural resources and energy",
-        "tagline": "Fuels, minerals and water: what powers India and what we draw from the earth."
-      },
-      "infrastructure": {
-        "title": "Infrastructure",
-        "tagline": "Roads, rail, air, ports, telecom and smart cities: the country's backbone."
-      },
-      "governance": {
-        "title": "Governance and justice",
-        "tagline": "Defence, police, courts, prisons and elections: the institutions that hold India together."
-      },
-      "innovation": {
-        "title": "Innovation and industry",
-        "tagline": "Space, science, startups, digital and foreign trade: where India is going next."
-      },
-      "culture": {
-        "title": "Culture and heritage",
-        "tagline": "Tourism, monuments, sports and GI tags: what makes India distinctly Indian."
-      }
-    },
-    "breadcrumb": {
-      "home": "Home",
-      "india": "India",
-      "selectModule": "Select module"
     }
   },
   "lang": {
@@ -299,8 +124,8 @@
     "districtDescription": "News, weather, prices, leaders, schemes and services of {district} district, {state}, each figure with its date and source.",
     "moduleTitle": "{module} — {district}",
     "moduleDescription": "{district} district, {state}: {description}.",
-    "talukTitle": "{taluk} {unit} — {district}",
-    "talukDescription": "{taluk} {unit} in {district} district, {state}: villages and population from official records."
+    "talukTitle": "{taluk} {unit}, {district}",
+    "talukDescription": "{taluk} {unit} in {district} district, {state}: police stations, and news, prices and services of the district."
   },
   "kit": {
     "backToOverview": "Back to overview",
@@ -329,12 +154,10 @@
     "hoursAgo": "{n}h ago",
     "daysAgo": "{n}d ago",
     "justNow": "just now",
-    "latestEstimate": "Latest available estimate",
     "howComputed": "How we compute these numbers",
     "close": "Close",
     "sourceTitle": "Source: {label}",
     "outOf100": "{n} out of 100",
-    "percentFull": "{label}: {n}% full",
     "table": "Table"
   },
   "header": {
@@ -359,8 +182,6 @@
     "strip": {
       "region": "Today's date and time",
       "time": "{time} IST",
-      "marketOpen": "Share market open",
-      "marketClosed": "Share market closed",
       "marketTitle": "NSE and BSE trade Monday to Friday, 9:15 AM to 3:30 PM IST, except on trading holidays. Tap for the latest prices."
     },
     "report": {
@@ -399,76 +220,30 @@
     "voteLine": "Your district is not here yet? Vote for it",
     "india": "India"
   },
-  "status": {
-    "dataBehind": "Data behind",
-    "dataFresh": "Data fresh",
-    "dataMixed": "Some data behind",
-    "howRecent": "How recent the data is",
-    "datesNote": "Dates are when the source last published.",
-    "rowWeather": "Weather",
-    "rowCrops": "Crop prices",
-    "rowDams": "Dam levels",
-    "rowNews": "News",
-    "rowAi": "AI insights",
-    "current": "Data current",
-    "partly": "Partly updated",
-    "noDated": "No dated data",
-    "checking": "Checking data…",
-    "noDataYet": "no data yet",
-    "freshnessAria": "How recent the data is: {status}"
-  },
   "intro": {
-    "line1": "Your district.",
-    "line2": "Your data.",
-    "line3": "Your right.",
     "sub": "District data from government portals and other reputed sources, made simple for every citizen"
   },
   "home": {
-    "kicker": "Your district. Your data. Your right.",
-    "sources": "Weather, dams, crop prices, budgets, schools and more, from government portals and other reputed sources. Every figure shows its source and date.",
     "searchLabel": "Find your district",
     "searchPlaceholder": "Type your district, e.g. Mysore",
     "searchNoMatch": "No district found. Try another spelling, like Mysore or Mysuru.",
-    "new": "New",
     "voteTitle": "Is your district next?",
     "voteLink": "Vote for your district"
   },
   "overview": {
-    "districtOf": "{state} district",
     "today": "Today in {name}",
     "explore": "Explore {name}",
-    "atAGlance": "At a glance",
     "subUnits": "{units} in {name}",
     "weather": "Weather",
     "mandi": "Mandi",
     "headline": "Headline",
     "alert": "Alert",
-    "nextExam": "Next exam",
-    "applyBy": "Apply by",
-    "budgetSpent": "Budget spent",
-    "examsAlerts": "Exams & alerts",
-    "noWeather": "No weather reading from the last 24 hours.",
-    "noMandi": "No mandi prices from the last 30 days.",
     "noNews": "No local news from the last 30 days.",
-    "noExams": "No active alerts and no upcoming exam dates on record.",
-    "noBudget": "No budget figures on record for this district yet.",
-    "spentOf": "₹{spent} Cr of ₹{total} Cr",
     "population": "Population",
     "area": "Area",
     "literacy": "Literacy",
-    "asOfCensus": "As of {dataset}",
-    "gradeLast": " ({prev} last week)",
-    "freshWeather": "Weather",
-    "freshMandi": "Mandi prices",
-    "freshDams": "Dam levels",
-    "freshNews": "News",
-    "somethingWrong": "Something wrong or missing on this page?",
-    "reportIssue": "Report an issue",
-    "addedRecently": "{name} was added recently.",
     "addedRecentlyBody": "Data feeds are being connected one by one. Each module shows its own date as soon as its first update arrives.",
-    "censusOfIndia": "Census of India",
-    "dataUpdated": "Data updated {age}.",
-    "noRecentData": "No recent data."
+    "censusOfIndia": "Census of India"
   },
   "footer2": {
     "note": "The data comes from government portals, research institutions and other reputed sources. Each figure shows its source and date. Check the source before you rely on a figure.",
@@ -521,24 +296,6 @@
     "errUnknown": "Your location could not be found right now.",
     "tryAgain": "Try again"
   },
-  "latest": {
-    "cropsTitle": "Crop prices",
-    "schemesTitle": "Schemes",
-    "newsTitle": "Local news",
-    "budgetTitle": "Budget",
-    "market": "{name} market",
-    "perQuintal": "{name} {price} / quintal",
-    "activeSchemes": "{n, plural, one {# active scheme} other {# active schemes}}",
-    "updatedPrefix": "Updated",
-    "forPrefix": "For",
-    "fy": "FY {year}",
-    "stories": "{n, plural, one {# story} other {# stories}}",
-    "newsFeeds": "News feeds",
-    "allocated": "{amount} allocated",
-    "spent": "{amount} spent",
-    "sectors": "{n, plural, one {# sector} other {# sectors}}",
-    "nothingNew": "Nothing new was published for {name} in the last {days} days. Older records are still on the <link>full district page</link>."
-  },
   "sidebar": {
     "seeAlso": "See also",
     "mainAria": "{district} district data"
@@ -547,26 +304,6 @@
     "short": "Independent. Not a government website.",
     "dismiss": "Close",
     "dismissAria": "Close this notice"
-  },
-  "ticker": {
-    "open": "Market open",
-    "closed": "Market closed",
-    "asOf": "As of {time} IST",
-    "region": "Markets",
-    "refreshed": "{name}, refreshed {cadence}",
-    "sym": {
-      "SENSEX": "Sensex",
-      "NIFTY50": "Nifty 50",
-      "NIFTYBANK": "Nifty Bank",
-      "USD_INR": "USD/INR",
-      "EUR_INR": "EUR/INR",
-      "BTC_INR": "Bitcoin",
-      "ETH_INR": "Ethereum",
-      "GOLD": "Gold (24K)",
-      "SILVER": "Silver",
-      "PETROL": "Petrol",
-      "DIESEL": "Diesel"
-    }
   },
   "states": {
     "karnataka": "Karnataka",
@@ -606,50 +343,6 @@
     "lakshadweep": "Lakshadweep",
     "dadra-nagar-haveli": "Dadra & Nagar Haveli and Daman & Diu"
   },
-  "placeLabels": {
-    "Sugar Capital of Karnataka": "Sugar Capital of Karnataka",
-    "Home of KRS Dam": "Home of KRS Dam",
-    "Kaveri Basin Heartland": "Kaveri Basin Heartland",
-    "Silicon Valley of India": "Silicon Valley of India",
-    "Startup Capital of India": "Startup Capital of India",
-    "Garden City": "Garden City",
-    "ISRO & HAL Headquarters": "ISRO & HAL Headquarters",
-    "India's Silicon Valley": "India's Silicon Valley",
-    "City of Palaces": "City of Palaces",
-    "India's Cleanest City": "India's Cleanest City",
-    "Dasara Heritage": "Dasara Heritage",
-    "Wildlife Capital": "Wildlife Capital",
-    "Mysore Sandal Soap": "Mysore Sandal Soap",
-    "City of Pearls": "City of Pearls",
-    "Genome Valley": "Genome Valley",
-    "Nizam Heritage": "Nizam Heritage",
-    "India's GCC Hub": "India's GCC Hub",
-    "Biryani Capital": "Biryani Capital",
-    "Gateway to South India": "Gateway to South India",
-    "Detroit of India": "Detroit of India",
-    "Marina Beach": "Marina Beach",
-    "India's Health Capital": "India's Health Capital",
-    "Carnatic Music Heritage": "Carnatic Music Heritage",
-    "Financial Capital of India": "Financial Capital of India",
-    "Bollywood": "Bollywood",
-    "Gateway of India": "Gateway of India",
-    "World's Busiest Suburban Rail": "World's Busiest Suburban Rail",
-    "Oxford of the East": "Oxford of the East",
-    "Education Hub of India": "Education Hub of India",
-    "IT Corridor — Hinjawadi": "IT Corridor — Hinjawadi",
-    "Cultural Capital of Maharashtra": "Cultural Capital of Maharashtra",
-    "City of Nawabs": "City of Nawabs",
-    "Chikankari Heritage": "Chikankari Heritage",
-    "Kebab Capital": "Kebab Capital",
-    "State Capital of UP": "State Capital of UP",
-    "Cultural Capital of India": "Cultural Capital of India",
-    "Nobel Laureate City": "Nobel Laureate City",
-    "Durga Puja UNESCO Heritage": "Durga Puja UNESCO Heritage",
-    "Capital of India": "Capital of India",
-    "National Capital": "National Capital",
-    "UNESCO World Heritage": "UNESCO World Heritage",
-    "Lutyens Architecture": "Lutyens Architecture"
-  },
   "ai": {
     "title": "AI analysis",
     "loading": "Loading AI analysis",
@@ -661,8 +354,6 @@
     "hideRec": "Hide recommendation",
     "writtenBy": "Written by {who}",
     "analysisFrom": "Analysis from {when}, {next}",
-    "oldNote": "An AI analysis from {date} is available. It may not match the figures on this page.",
-    "showIt": "Show it",
     "justNow": "just now",
     "minsAgo": "{n}m ago",
     "hoursAgo": "{n}h ago",
@@ -674,10 +365,6 @@
     "nextInH": "Next refresh in {n}h",
     "nextInD": "Next refresh in {n}d",
     "periodic": "Updated periodically"
-  },
-  "feedback": {
-    "trigger": "Report issue",
-    "triggerTitle": "Report an issue or send feedback"
   },
   "subUnits": {
     "Taluks": "Taluks",
@@ -712,63 +399,14 @@
     "viewAllNews": "View all news",
     "opensOriginal": "(opens the original article in a new tab)"
   },
-  "locator": {
-    "title": "Where is {name}?",
-    "sentence": {
-      "north": "{name} is in the north of {state}.",
-      "south": "{name} is in the south of {state}.",
-      "east": "{name} is in the east of {state}.",
-      "west": "{name} is in the west of {state}.",
-      "north-east": "{name} is in the north-east of {state}.",
-      "north-west": "{name} is in the north-west of {state}.",
-      "south-east": "{name} is in the south-east of {state}.",
-      "south-west": "{name} is in the south-west of {state}.",
-      "centre": "{name} is in the middle of {state}."
-    }
-  },
   "popup": {
     "close": "Close",
     "youAreIn": "You are in",
-    "youAreInNotLive": "You are in",
     "open": "Open {name}'s dashboards",
     "notLive": "{name} is not live on ForThePeople.in yet.",
     "stateNotLive": "No district in {state} is live yet.",
     "asked": "{count} people have asked for it.",
     "vote": "Vote for {name}",
-    "nearest": "Nearest live: {name}, {km} km",
-    "temp": "{temp}°C",
-    "weatherAsOf": "Weather as of {date}"
-  },
-  "popSnippet": {
-    "aria": "Population and people",
-    "title": "Population & people",
-    "viewAll": "View all",
-    "population": "Population",
-    "sexRatio": "Sex ratio",
-    "perThousand": "/1k",
-    "literacy": "Literacy",
-    "religionLabel": "Religion (top 3, A–Z):",
-    "asOf": "Figures as of {year}",
-    "religion": {
-      "Hindu": "Hindu",
-      "Muslim": "Muslim",
-      "Christian": "Christian",
-      "Sikh": "Sikh",
-      "Buddhist": "Buddhist",
-      "Jain": "Jain",
-      "Other": "Other",
-      "Not stated": "Not stated"
-    }
-  },
-  "sponsorBanner": {
-    "kicker": "Sponsor this district",
-    "title": "Want to show your business to the people of {name}?",
-    "body": "Put your brand banner on this page and support free government data for <b>{people}</b>.",
-    "peopleCrore": "{n} crore people",
-    "peopleLakh": "{n} lakh people",
-    "peopleExact": "{n} people",
-    "everyone": "every citizen",
-    "note": "Open to all Indian businesses: private, public or startups.",
-    "pricing": "Pricing is agreed one to one, based on the district's reach and how long it runs."
+    "nearest": "Nearest live: {name}, {km} km"
   }
 }
