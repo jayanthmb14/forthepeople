@@ -6,7 +6,7 @@
 // LanguageMenu — the header language switcher (Design v5.1).
 //
 // Always in the header row, on every width (never inside another menu):
-//   PC / tablet  [🌐 English ▾]      phone  [🌐 EN ▾] / [🌐 हि ▾] / [🌐 ಕ ▾]
+//   PC / tablet  [🌐 English ▾]      phone  [🌐 EN] / [🌐 हि] / [🌐 ಕ]
 //
 // Built entirely from the language registry (src/i18n/languages.ts): every
 // "live" or "beta" language is listed in its own script; the "planned" ones
@@ -95,7 +95,7 @@ export default function LanguageMenu() {
         <span lang={current.code} className={s.short}>
           {shortLabel(current)}
         </span>
-        <ChevronDown size={14} aria-hidden />
+        <ChevronDown size={14} aria-hidden className={s.caret} />
       </button>
       {open && (
         <div ref={panel} id={panelId} className={s.panel} role="group" aria-label={t("menuLabel")} onKeyDown={onMenuKeyDown}>

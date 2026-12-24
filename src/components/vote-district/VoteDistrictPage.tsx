@@ -348,7 +348,7 @@ export default function VoteDistrictPage({ locale }: VoteDistrictPageProps) {
   const leader = voteSummary.top[0];
 
   return (
-    <main className="ftp-vote-page ftp-hue-amber" style={{ background: "var(--ftp-bg)", minHeight: "calc(100vh - 56px)" }}>
+    <main id="main-content" tabIndex={-1} className="ftp-vote-page ftp-hue-amber" style={{ background: "var(--ftp-bg)", minHeight: "calc(100vh - 56px)" }}>
       {/* Page-scoped styles. Colours are tokens and hue variables only. */}
       <style>{`
         .ftp-vote-toolbar {

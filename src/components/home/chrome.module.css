@@ -76,6 +76,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.placeIn { display: none; }
 .placeCaret { flex-shrink: 0; color: var(--ftp-text-2); }
 .spacer { flex: 1; }
 .search,
@@ -109,13 +110,17 @@
   outline-offset: -2px;
   border-radius: 8px;
 }
+@media (max-width: 389px) {
+  .place { padding-inline: 4px; } /* room for "Bengaluru Urban" */
+}
 /* The smallest phones: the place button opens the same search. */
 @media (max-width: 359px) {
   .search { display: none; }
 }
 @media (min-width: 640px) {
   .headerRow { gap: 8px; padding: 0 12px 0 20px; }
-  .wordmarkText { display: inline; }
+  .wordmarkText,
+  .placeIn { display: inline; }
   .place { margin-inline-start: 8px; }
 }
 @media (min-width: 1024px) {

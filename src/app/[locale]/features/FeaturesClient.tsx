@@ -82,7 +82,7 @@ function ideaEmoji(icon: string | null | undefined): string {
 export default function FeaturesClient() {
   const t = useTranslations("page_features");
   return (
-    <main className="ftp-hue-violet" style={{ background: "var(--ftp-bg)", minHeight: "calc(100vh - 56px)" }}>
+    <main id="main-content" tabIndex={-1} className="ftp-hue-violet" style={{ background: "var(--ftp-bg)", minHeight: "calc(100vh - 56px)" }}>
       <ModulePage>
         <SiteHeader emoji="💡" icon={Lightbulb} title={t("title")} description={t("description")} />
 

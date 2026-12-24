@@ -155,7 +155,7 @@ async function HomePageContent({
   const example = ex ? { stateSlug: ex.stateSlug, slug: ex.slug, name: exReg ? placeName(exReg, locale) : ex.name } : null;
 
   return (
-    <main role="main" className={styles.home}>
+    <main id="main-content" tabIndex={-1} className={styles.home}>
       {/* Decides, before the first paint, whether the 1.2 s intro plays. */}
       <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
       <HomeIntro />

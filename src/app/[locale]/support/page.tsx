@@ -217,7 +217,7 @@ export default async function SupportPage({ params }: Props) {
   const heroArt: TierKey[] = ["custom", "district", "founder"];
 
   return (
-    <main className={`ftp-hue-blue ${look.metal} ${styles.page}`}>
+    <main id="main-content" tabIndex={-1} className={`ftp-hue-blue ${look.metal} ${styles.page}`}>
       <ModulePage>
         {/* ── 1. What support does ─────────────────────────────────── */}
         <div className={`${styles.hero} ${styles.rise}`}>

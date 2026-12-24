@@ -96,7 +96,7 @@ export default async function PrivacyPage({ params }: Props) {
     ids.map((id) => Object.fromEntries(cols.map((c) => [c, <span key={c} lang={enLang}>{t(`body.${prefix}.${id}.${c}`)}</span>])));
 
   return (
-    <main className="ftp-hue-slate" style={{ background: "var(--ftp-bg)", minHeight: "100vh" }}>
+    <main id="main-content" tabIndex={-1} className="ftp-hue-slate" style={{ background: "var(--ftp-bg)", minHeight: "100vh" }}>
       <ModulePage>
           <LegalPageHeader title={t("title")} lastUpdated="2026-12-24" emoji="🔒" />
           <Explainer emoji="🔒">{t("simple")}</Explainer>

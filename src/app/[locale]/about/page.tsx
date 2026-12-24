@@ -127,7 +127,7 @@ export default async function AboutPage({ params }: Props) {
   const allEven = liveByState.every((st) => st.districts.length === topState?.districts.length);
 
   return (
-    <main className="ftp-hue-blue" style={{ background: "var(--ftp-bg)", minHeight: "calc(100vh - 56px)" }}>
+    <main id="main-content" tabIndex={-1} className="ftp-hue-blue" style={{ background: "var(--ftp-bg)", minHeight: "calc(100vh - 56px)" }}>
       <ModulePage>
         {/* ── Header ─────────────────────────────────────────────── */}
         <SiteHeader emoji="📖" icon={Info} title={t("title")} description={t("description")} backHref={`/${locale}`} />

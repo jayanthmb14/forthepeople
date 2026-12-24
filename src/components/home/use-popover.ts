@@ -8,7 +8,7 @@
 //  usePopover — the behaviour every small header menu shares
 // ═══════════════════════════════════════════════════════════════════════
 //
-//  Used by the product switcher, the header's "Menu" and the language menu:
+//  Used by the header's "Menu" and the language menu:
 //    - a click or tap outside closes it;
 //    - Escape closes it and puts focus back on its button;
 //    - tabbing out of it closes it;

@@ -145,7 +145,6 @@
 }
 .lock {
   flex-shrink: 0;
-  color: var(--ftp-warn);
 }
 .moreCaret {
   margin-left: auto;
@@ -204,7 +203,8 @@
     justify-content: center;
     gap: 4px;
   }
-  .long {
+  .long,
+  .caret {
     display: none;
   }
   .short {

@@ -366,7 +366,7 @@ export default function GlobalContributorsClient({ locale }: { locale: string })
   const ocJoined = oc && !Number.isNaN(Date.parse(oc.createdAt)) ? date(oc.createdAt, { day: oc.createdAt.length > 7 ? "numeric" : undefined, month: "long", year: "numeric" }) : null;
 
   return (
-    <main className="ftp-hue-blue" style={{ background: "var(--ftp-bg)", minHeight: "calc(100vh - 56px)", paddingBottom: 48 }}>
+    <main id="main-content" tabIndex={-1} className="ftp-hue-blue" style={{ background: "var(--ftp-bg)", minHeight: "calc(100vh - 56px)", paddingBottom: 48 }}>
       <ModulePage>
         {/* ── 1. Header ─────────────────────────────────────────────── */}
         <PlainPageHeader title={t("title")} description={t("description")} backHref={`/${locale}`}>

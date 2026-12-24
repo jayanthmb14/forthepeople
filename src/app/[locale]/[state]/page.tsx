@@ -141,7 +141,7 @@ async function StatePageContent({ params }: Props) {
   };
 
   return (
-    <main className="ftp-hue-blue" style={{ background: "var(--ftp-bg)", minHeight: "calc(100vh - 56px - 32px)" }}>
+    <main id="main-content" tabIndex={-1} className="ftp-hue-blue" style={{ background: "var(--ftp-bg)", minHeight: "calc(100vh - 56px - 32px)" }}>
       <ModulePage>
         <PageHeader
           title={stateName}

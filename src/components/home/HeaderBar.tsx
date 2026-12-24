@@ -61,8 +61,12 @@ export default function HeaderBar({ locale }: { locale: string }) {
   const state = route.state ? getState(route.state) : undefined;
   const district = state && route.district ? getDistrict(state.slug, route.district) : undefined;
   const taluk = state && district && route.taluk ? shownSubUnits(state.slug, district).taluks.find((x) => x.slug === route.taluk) : undefined;
-  const here = [taluk && placeName(taluk, pageLocale), district && placeName(district, pageLocale)].filter(Boolean).join(", ")
-    || (state ? place.state(state.slug, state.name) : pathname.split("/")[2] === "india" ? t("india") : null);
+  const districtName = district && placeName(district, pageLocale);
+  const here = taluk
+    ? placeName(taluk, pageLocale)
+    : (districtName ?? (state ? place.state(state.slug, state.name) : pathname.split("/")[2] === "india" ? t("india") : null));
+  // A taluk is followed by its district; on a phone there is only room for the taluk.
+  const inDistrict = taluk && districtName ? `, ${districtName}` : "";
 
   return (
     <>
@@ -81,10 +85,13 @@ export default function HeaderBar({ locale }: { locale: string }) {
             data-tour="place"
             aria-haspopup="dialog"
             aria-expanded={open}
-            aria-label={here ? t("placeAria", { name: here }) : undefined}
+            aria-label={here ? t("placeAria", { name: here + inDistrict }) : undefined}
             onClick={() => setOpenOn({ path: pathname, search: false })}
           >
-            <span className={styles.placeName}>{here ?? t("choosePlace")}</span>
+            <span className={styles.placeName}>
+              {here ?? t("choosePlace")}
+              {inDistrict && <span className={styles.placeIn}>{inDistrict}</span>}
+            </span>
             <ChevronDown size={16} aria-hidden className={styles.placeCaret} />
           </button>
 

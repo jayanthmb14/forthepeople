@@ -126,7 +126,7 @@ export default function FeedbackPage() {
 
   if (submitted) {
     return (
-      <main className="ftp-hue-teal" style={{ minHeight: "calc(100vh - 56px)", background: "var(--ftp-bg)", display: "flex", alignItems: "center", justifyContent: "center", padding: "24px 16px" }}>
+      <main id="main-content" tabIndex={-1} className="ftp-hue-teal" style={{ minHeight: "calc(100vh - 56px)", background: "var(--ftp-bg)", display: "flex", alignItems: "center", justifyContent: "center", padding: "24px 16px" }}>
         <div role="status" style={{ textAlign: "center", maxWidth: 480 }}>
           <div className="ftp-pop ftp-emoji" aria-hidden style={{ fontSize: 56, lineHeight: 1, marginBottom: 12 }}>
             🎉
@@ -152,7 +152,7 @@ export default function FeedbackPage() {
   }
 
   return (
-    <main className="ftp-hue-teal" style={{ minHeight: "calc(100vh - 56px)", background: "var(--ftp-bg)", paddingBottom: 32 }}>
+    <main id="main-content" tabIndex={-1} className="ftp-hue-teal" style={{ minHeight: "calc(100vh - 56px)", background: "var(--ftp-bg)", paddingBottom: 32 }}>
       <ModulePage>
           <SiteHeader emoji="💬" icon={MessageSquare} title={t("title")} description={t("description")} backHref={`/${locale}`} />
 

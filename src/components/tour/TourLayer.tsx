@@ -53,6 +53,8 @@ function TourSteps({ kind, onEnd }: { kind: TourKind; onEnd: () => void }) {
   const ids = { title: `${uid}-t`, body: `${uid}-b`, keys: `${uid}-k` };
   // The steps whose element is on this page, fixed when the tour starts.
   const [steps] = useState<TourStep[]>(() => stepsOnPage(kind));
+  // Read before the card takes the focus, which goes back here at the end.
+  const [before] = useState(() => (document.activeElement instanceof HTMLElement ? document.activeElement : null));
   const [index, setIndex] = useState(0);
   const [layout, setLayout] = useState<Layout>({ spot: null, card: null });
   const cardRef = useRef<HTMLDivElement>(null);
@@ -141,15 +143,14 @@ function TourSteps({ kind, onEnd }: { kind: TourKind; onEnd: () => void }) {
 
   // Modal while it runs: the page behind is inert; focus comes back after.
   useEffect(() => {
-    const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const root = document.querySelector<HTMLElement>(".ftp-locale-root");
     const wasInert = root?.hasAttribute("inert") ?? false;
     root?.setAttribute("inert", "");
     return () => {
       if (root && !wasInert) root.removeAttribute("inert");
-      if (before && before.isConnected) before.focus({ preventScroll: true });
+      if (before?.isConnected) before.focus({ preventScroll: true });
     };
-  }, []);
+  }, [before]);
 
   // Keys: Escape = skip, arrows = back / next, Tab stays in the card.
   useEffect(() => {
@@ -212,7 +213,7 @@ function TourSteps({ kind, onEnd }: { kind: TourKind; onEnd: () => void }) {
         style={
           card
             ? { top: card.top, left: card.left, width: card.width }
-            : { top: 0, left: 0, visibility: "hidden" }
+            : { top: 0, left: 0, opacity: 0 } // not visibility: a hidden title cannot take the focus
         }
       >
         <div className={s.cardHead}>

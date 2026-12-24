@@ -88,7 +88,7 @@ export default async function DisclaimerPage({ params }: Props) {
   }
 
   return (
-    <main className="ftp-hue-slate" style={{ background: "var(--ftp-bg)", minHeight: "100vh" }}>
+    <main id="main-content" tabIndex={-1} className="ftp-hue-slate" style={{ background: "var(--ftp-bg)", minHeight: "100vh" }}>
       <ModulePage>
           <LegalPageHeader title={t("title")} lastUpdated="2026-04-16" emoji="⚠️" />
           <Explainer emoji="⚠️">{t("simple")}</Explainer>

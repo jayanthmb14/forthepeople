@@ -78,7 +78,7 @@ export default async function PricesPage({ params }: Props) {
   const b = (c: React.ReactNode) => <strong style={{ color: "var(--ftp-text)", fontWeight: 600 }}>{c}</strong>;
 
   return (
-    <main style={{ background: "var(--ftp-bg)", minHeight: "calc(100vh - 56px)", paddingBottom: 48 }}>
+    <main id="main-content" tabIndex={-1} style={{ background: "var(--ftp-bg)", minHeight: "calc(100vh - 56px)", paddingBottom: 48 }}>
       <ModulePage>
         <PlainPageHeader title={t("title")} description={t("description")} backHref={`/${locale}`} />
 

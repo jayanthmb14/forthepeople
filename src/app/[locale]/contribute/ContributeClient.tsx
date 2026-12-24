@@ -298,7 +298,7 @@ export default function ContributePage() {
   const [successMsg, setSuccessMsg] = useState(false);
 
   return (
-    <main className="ftp-hue-green" style={{ background: "var(--ftp-bg)", minHeight: "calc(100vh - 56px)" }}>
+    <main id="main-content" tabIndex={-1} className="ftp-hue-green" style={{ background: "var(--ftp-bg)", minHeight: "calc(100vh - 56px)" }}>
       <ModulePage>
         <SiteHeader
           emoji="🙌"
