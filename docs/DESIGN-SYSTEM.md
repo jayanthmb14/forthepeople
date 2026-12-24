@@ -72,10 +72,11 @@ All in `src/components/district/`. Older props such as `emoji`, `icon`,
 | `Rows`, `Row`, `PhoneRow`, `RowFold` | `../services-2/rows.tsx` | every list of people, places, projects or numbers: name, one grey line, one short value; the whole row is the link |
 | `EmptyState`, `ErrorBlock`, `LoadingShell` | `ui.tsx` | no data, failed, loading |
 | `Explainer` | `visuals.tsx` | the answer in one or two sentences; the general `description` of the page is then hidden |
-| `ChartCard` | `visuals.tsx` | the frame of every chart |
+| `ChartCard` | `visuals.tsx` | the frame of every chart; with `onCsv`, a CSV button under its table view (`downloadCSV` in `src/lib/csv.ts`) |
+| `SectionTabs` | `../common/SectionTabs.tsx` | the one sticky bar under the header: sibling pages, or the sections of a long page (India, About) |
 | `Pictogram`, `Gauge`, `CountdownBar`, `HowItWorks` | `visuals.tsx` | a share, a per cent, a wait, numbered steps |
 | `ReadingAge`, `PageActions` | `page-kit.tsx` | age of a reading; CSV, Share, Compare |
-| `ShareButton` | `ShareButton.tsx` | the one Share button: phone share sheet, or copies the link |
+| `ShareButton` | `ShareButton.tsx` | the one Share button: phone share sheet, or copies the link; its text is the page's answer with its date |
 | `CalmNote`, `StaleNote`, `ListCard`, `CardButton`, `SearchBox`, `ThenNowBars` | `calm-parts.tsx` | notes, cards that open a sheet, search |
 | `DetailSheet`, `DetailList` | `DetailSheet.tsx` | everything about one item, without leaving the page |
 | `NewsList` | `../news/NewsList.tsx` | every list of headlines; 8 first, then "Show all N" |

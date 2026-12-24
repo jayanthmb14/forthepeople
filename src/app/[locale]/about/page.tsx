@@ -14,6 +14,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ModulePage, PrimaryButton, Section, ToolbarButton } from "@/components/district/ui";
+import SectionTabs from "@/components/common/SectionTabs";
 import PlainList from "@/components/site/PlainList";
 import SiteHeader from "@/components/site/SiteHeader";
 import styles from "@/components/site/site.module.css";
@@ -34,6 +35,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: { absolute: t("metaTitle") }, description, ...sharePreview({ locale, path: "/about", title: t("title"), description }) };
 }
 
+/** The sections of the page, in order: id → heading. */
+const SECTIONS = { where: "whereTitle", principles: "pillarsTitle", sources: "sourcesTitle", builder: "builderTitle", disclaimer: "disclaimerTitle" };
 const PRINCIPLES = ["data", "time", "lang", "free", "rti"];
 
 export default async function AboutPage({ params }: Props) {
@@ -56,6 +59,7 @@ export default async function AboutPage({ params }: Props) {
 
   return (
     <main id="main-content" tabIndex={-1}>
+      <SectionTabs mode="sections" label={t("title")} items={Object.entries(SECTIONS).map(([id, title]) => ({ key: id, href: `#${id}`, label: t(title) }))} />
       <ModulePage>
         <SiteHeader title={t("title")} description={t("description")} />
 
@@ -64,7 +68,7 @@ export default async function AboutPage({ params }: Props) {
           <p>{t("mission")}</p>
         </div>
 
-        <Section title={t("whereTitle")}>
+        <Section id="where" title={t("whereTitle")}>
           <PlainList
             first={8}
             label={t("whereTitle")}
@@ -84,13 +88,13 @@ export default async function AboutPage({ params }: Props) {
           />
         </Section>
 
-        <Section title={t("pillarsTitle")}>
+        <Section id="principles" title={t("pillarsTitle")}>
           <PlainList
             rows={PRINCIPLES.map((key) => ({ key, title: t(`pillar_${key}_title`), text: t(`pillar_${key}_desc`) }))}
           />
         </Section>
 
-        <Section title={t("sourcesTitle")}>
+        <Section id="sources" title={t("sourcesTitle")}>
           <div className={styles.prose} style={{ marginBottom: 12 }}>
             <p>{t.rich("sourcesBody", { b })}</p>
             <p>
@@ -103,7 +107,7 @@ export default async function AboutPage({ params }: Props) {
           />
         </Section>
 
-        <Section title={t("builderTitle")}>
+        <Section id="builder" title={t("builderTitle")}>
           <div className={styles.prose}>
             <p>
               <strong>{t("builderName")}</strong>. {t("builderBio")}
@@ -111,7 +115,7 @@ export default async function AboutPage({ params }: Props) {
           </div>
         </Section>
 
-        <Section title={t("disclaimerTitle")}>
+        <Section id="disclaimer" title={t("disclaimerTitle")}>
           <div className={styles.prose}>
             <p>{t.rich("disclaimerBody", { b })}</p>
           </div>
