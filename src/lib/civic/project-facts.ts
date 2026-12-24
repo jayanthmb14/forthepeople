@@ -181,7 +181,7 @@ export function isNonProject(p: Pick<ProjectLike, "name" | "description">): bool
 // ─────────────────────────────────────────────────────────────────────
 
 /** Words before a full stop that do not end a sentence: "U.S.", "D.N.", "Dr.", "Rs.". */
-const ABBREVIATION_RE = /(?:^|[\s("“])(?:(?:[A-Za-z]\.)+|(?:Dr|Mr|Mrs|Ms|Smt|Shri|Sri|St|Jr|Sr|Prof|Lt|Col|Gen|Capt|No|Nos|Rs|Govt|Dept|Ltd|Pvt|Co|Ph|vs|approx|etc)\.)$/i;
+const ABBREVIATION_RE = /(?:^|[\s("“])(?:(?:[A-Za-z]\.)+|(?:Dr|Mr|Mrs|Ms|Smt|Shri|Sri|St|Jr|Sr|Prof|Lt|Col|Gen|Capt|No|Nos|Rs|Govt|Dept|Ltd|Pvt|Co|Ph|vs|approx|incl|viz|etc)\.)$/i;
 
 /** The first sentence of a text (the whole text when it has only one). */
 function firstSentence(text: string): string {

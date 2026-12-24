@@ -206,7 +206,7 @@
       "aria": "Projects by stage: {list}",
       "item": "{n} {label}"
     },
-    "hidden": "Not counted here: {n, plural, one {# row} other {# rows}} that are news items (for example a road renaming) or the same project listed twice.",
+    "hidden": "Not counted here: {n, plural, one {# row that is a news item (for example a road renaming) or a project already listed.} other {# rows that are news items (for example a road renaming) or projects already listed.}}",
     "sortStage": "Being built first",
     "pointsTitle": "Our notes",
     "pointsHint": "Worked out by ForThePeople.in from the dates, budgets and sources above. They are not a judgement.",
@@ -220,7 +220,8 @@
     "count": {
       "building": "{n} under construction",
       "planned": "{n} announced or approved",
-      "completed": "{n} completed"
+      "completed": "{n} completed",
+      "cancelled": "{n} cancelled"
     }
   }
 }

@@ -454,14 +454,15 @@ function PriceCard({
   const shownChange = fmt.dp(Math.abs(change));
   const otherMarkets = latestPerMarket(prices, commodityKey(row.commodity)).length - 1;
   const { rows: series } = dailySeries(prices, row);
+  const range = [row.minPrice, row.maxPrice].map((q) => fmt.rupees(fmt.dp(q)));
   return (
     <TapCard onClick={onOpen} label={t("detailsFor", { name: row.commodity })}>
       <span style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
         <span style={{ minWidth: 0, flex: 1 }}>
-          <h3 className="ftp-display" style={{ margin: 0, fontSize: 17, lineHeight: "22px", fontWeight: 650, overflowWrap: "anywhere" }}>
+          <h3 className="ftp-display" style={{ margin: 0, fontSize: 16, lineHeight: "22px", fontWeight: 650, overflowWrap: "anywhere" }}>
             {row.commodity}
           </h3>
-          <span style={{ display: "block", fontSize: 12, lineHeight: "16px", color: "var(--ftp-text-2)", overflowWrap: "anywhere" }}>
+          <span style={{ display: "block", fontSize: 13, lineHeight: "18px", color: "var(--ftp-text-2)", overflowWrap: "anywhere" }}>
             {t("cardMarket", { market: row.market, date: fmt.shortDay(row.date) })}
           </span>
         </span>
@@ -470,14 +471,15 @@ function PriceCard({
       <span style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 10 }}>
         <span style={{ minWidth: 0 }}>
           <span style={{ display: "flex", alignItems: "baseline", gap: 4, flexWrap: "wrap" }}>
-            <span className="ftp-bignum" style={{ fontSize: 30, lineHeight: "34px", color: old ? "var(--ftp-text-2)" : "var(--hue-deep)" }}>
+            <span className="ftp-bignum" style={{ fontSize: 28, lineHeight: "34px", color: old ? "var(--ftp-text-2)" : "var(--hue-deep)" }}>
               {fmt.rupees(fmt.dp(row.modalPrice))}
             </span>
             <span style={{ fontSize: 13, fontWeight: 600, color: "var(--ftp-text-2)" }}>{t("unitShort", { unit })}</span>
           </span>
-          <span style={{ display: "block", fontSize: 12, lineHeight: "16px", color: "var(--ftp-text-2)" }}>
-            {t("cardRange", { min: fmt.rupees(fmt.dp(row.minPrice)), max: fmt.rupees(fmt.dp(row.maxPrice)) })}
-          </span>
+          {/* No range when both ends print as the same price. */}
+          {range[0] !== range[1] && (
+            <span style={{ display: "block", fontSize: 13, lineHeight: "18px", color: "var(--ftp-text-2)" }}>{t("cardRange", { min: range[0], max: range[1] })}</span>
+          )}
         </span>
         <Sparkline values={series.map((s) => s.modalPrice)} width={88} height={32} />
       </span>

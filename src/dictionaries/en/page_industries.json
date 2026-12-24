@@ -20,7 +20,7 @@
     },
     "sugar": {
       "title": "Local Industries",
-      "description": "Sugar factories, crushing season data, and farmer arrears tracker"
+      "description": "Sugar factories in the district"
     },
     "general": {
       "title": "Local Industries",
@@ -46,6 +46,7 @@
       "caneSub": "Tonnes, latest season"
     },
     "explainer": "Sugar factories here still owe sugarcane farmers about <num>{amount}</num> from their latest crushing season. <num>{owing}</num> of the <num>{total}</num> factories with a recorded figure have not paid in full.",
+    "explainerCount": "{district} has {total, plural, one {<num>#</num> sugar factory} other {<num>#</num> sugar factories}} listed here.",
     "explainerNone": "None of the <num>{total}</num> factories with a recorded figure shows unpaid money to farmers for its latest crushing season.",
     "pictogramCount": "{owing} of {total} factories still owe farmers money for their latest season.",
     "pictogramShare": "About {n} of every 10 factories still owe farmers money for their latest season.",

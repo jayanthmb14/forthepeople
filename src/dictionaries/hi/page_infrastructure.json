@@ -214,7 +214,8 @@
     "count": {
       "building": "{n} निर्माणाधीन",
       "planned": "{n} घोषित या मंज़ूर",
-      "completed": "{n} पूरी"
+      "completed": "{n} पूरी",
+      "cancelled": "{n} रद्द"
     }
   }
 }

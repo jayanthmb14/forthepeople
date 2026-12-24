@@ -280,7 +280,8 @@ function NewsPageInner({ params }: { params: Promise<{ locale: string; state: st
     news.reduce((m, n) => m.set(topicOf(n), (m.get(topicOf(n)) ?? 0) + 1), new Map<string, number>()),
     ([category, count]) => ({ category, count }),
   ).sort((a, b) => b.count - a.count);
-  const topTopic = topShare(topicCounts, (c) => c.count);
+  // "General" is the topic of a story we could not sort, so it is never named as the biggest.
+  const topTopic = topShare(topicCounts, (c) => c.count, (c) => c.category === "general");
   const activeTopic = topic === "all" || topicCounts.some((c) => c.category === topic) ? topic : "all";
   const shown = activeTopic === "all" ? news : news.filter((n) => topicOf(n) === activeTopic);
   const rows: NewsRowItem[] = shown.map((n) => {

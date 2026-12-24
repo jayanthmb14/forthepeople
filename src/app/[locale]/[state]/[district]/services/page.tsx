@@ -202,7 +202,7 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
         <>
           {/* 2. The answer in one sentence. */}
           <Explainer>
-            {t.rich(onlineCount > 0 ? "explainer" : "explainerNone", { total: guides.length, online: n(onlineCount), district: districtName, b: bold })}
+            {t.rich(onlineCount === 0 ? "explainerNone" : onlineCount === guides.length ? "explainerAll" : "explainer", { total: guides.length, online: n(onlineCount), district: districtName, b: bold })}
           </Explainer>
 
           {/* 3. Four big numbers. */}
@@ -214,14 +214,16 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
           </StatStrip>
 
           {/* 4. The picture: 10 laptops lit for the share you can start
-              online, beside the four usual steps for any certificate. */}
+              online (left out when it is none or all), beside the four usual steps for any certificate. */}
           <div className="ftp-picture-row" style={{ marginTop: 16 }}>
-            <Card padding={18}>
-              <p className="ftp-label" style={{ margin: "0 0 10px", color: "var(--hue-deep)" }}>
-                {t("picture.title")}
-              </p>
-              <IconPictogram filled={onlineTenths} icon={Laptop} label={onlineCount === 0 ? t("pictogramNone") : t("pictogram", { n: Math.round(onlineTenths) })} />
-            </Card>
+            {onlineCount > 0 && onlineCount < guides.length && (
+              <Card padding={18}>
+                <p className="ftp-label" style={{ margin: "0 0 10px", color: "var(--hue-deep)" }}>
+                  {t("picture.title")}
+                </p>
+                <IconPictogram filled={onlineTenths} icon={Laptop} label={t("pictogram", { n: Math.round(onlineTenths) })} />
+              </Card>
+            )}
             <Card padding={18}>
               <HowItWorks
                 title={t("usual.title")}

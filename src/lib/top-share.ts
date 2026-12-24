@@ -24,14 +24,16 @@ export interface TopShare<T> {
 
 /**
  * The group to name, or null when nothing should be said (or drawn):
- * fewer than five items, two groups tied for first, or a first group of one or two.
+ * fewer than five items, two groups tied for first, a first group of one or two,
+ * or a first group whose name says nothing (`unnamed`: "General" news).
  */
-export function topShare<T>(rows: readonly T[], countOf: (row: T) => number): TopShare<T> | null {
+export function topShare<T>(rows: readonly T[], countOf: (row: T) => number, unnamed?: (row: T) => boolean): TopShare<T> | null {
   const total = rows.reduce((s, r) => s + countOf(r), 0);
   if (total < SHARE_MIN_ITEMS) return null;
   const sorted = [...rows].sort((a, b) => countOf(b) - countOf(a));
   const count = countOf(sorted[0]);
   if (sorted.length > 1 && countOf(sorted[1]) === count) return null;
+  if (unnamed?.(sorted[0])) return null;
   const most = count * 2 > total;
   if (!most && count < LARGEST_MIN) return null;
   return { row: sorted[0], count, total, share: most ? "most" : "largest" };

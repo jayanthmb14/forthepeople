@@ -219,6 +219,7 @@ describe("realProjects (local rows, Dec 2026 audit)", () => {
       "18.6 km elevated metro from Dahisar to D.N. Nagar connecting the western suburbs.",
     );
     expect(oneLine("Cost is Rs. 500 crore. Work has begun.")).toBe("Cost is Rs. 500 crore.");
+    expect(oneLine("Seven corridors (incl. Airport Metro and Old City). Awaiting approval.")).toBe("Seven corridors (incl. Airport Metro and Old City).");
   });
 
   it("counts every project in one stage", () => {

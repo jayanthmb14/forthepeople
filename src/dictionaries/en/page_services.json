@@ -1,6 +1,7 @@
 {
   "description": "Step-by-step guides: which office to go to, the documents to carry, the fee and how long it takes",
   "explainer": "We have {total, plural, one {<b>#</b> step-by-step guide} other {<b>#</b> step-by-step guides}} for {district}. <b>{online}</b> of them link to an official page where you can apply online. For the rest, go to the office named in the guide.",
+  "explainerAll": "We have {total, plural, one {<b>#</b> step-by-step guide} other {<b>#</b> step-by-step guides}} for {district}. {total, plural, one {It links} other {Each one links}} to an official page where you can start online, and names the office to go to.",
   "explainerNone": "We have {total, plural, one {<b>#</b> step-by-step guide} other {<b>#</b> step-by-step guides}} for {district}. None of them has an online link yet, so each one names the office to go to.",
   "tiles": {
     "guides": "Guides",
@@ -16,7 +17,6 @@
     "title": "Out of every 10 guides, you can start online"
   },
   "pictogram": "{n, plural, =0 {Fewer than 1 in every 10 guides can be started online.} one {About 1 in every 10 guides can be started online.} other {About # of every 10 guides can be started online.}}",
-  "pictogramNone": "None of the guides can be started online yet.",
   "usual": {
     "title": "Getting any certificate",
     "docs": "Collect your documents",

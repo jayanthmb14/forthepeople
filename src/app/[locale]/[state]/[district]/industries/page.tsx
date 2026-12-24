@@ -126,6 +126,7 @@ function getIndustryMeta(district: string): { key: string; icon: LucideIcon; mod
 function SugarView({ district, state, onData }: { district: string; state: string; onData: (d: ViewData) => void }) {
   const t = useTranslations("page_industries");
   const m = useMoney();
+  const districtName = useDistrictName(state, district);
   const { data, isLoading, error } = useFactories(district, state);
   const factories = (data?.data ?? []) as FactoryRow[];
   const [openId, setOpenId] = useState<string | null>(null);
@@ -136,12 +137,12 @@ function SugarView({ district, state, onData }: { district: string; state: strin
   const totalFarmers = factories.reduce((s, f) => s + (f.seasonData[0]?.farmersCount ?? 0), 0);
   const totalCane = factories.reduce((s, f) => s + (f.seasonData[0]?.totalCaneCrushed ?? 0), 0);
   const latestSeason = factories.map((f) => f.seasonData[0]?.season).filter(Boolean).sort().pop();
-  const source = { label: t("sourceLabel") };
 
   // The picture: one factory per factory whose latest season has a recorded
   // arrears figure; lit when that figure is above zero.
   const withArrearsFigure = factories.filter((f) => f.seasonData[0]?.totalArrears != null);
   const owing = withArrearsFigure.filter((f) => (f.seasonData[0]?.totalArrears ?? 0) > 0);
+  const withSeasons = factories.some((f) => f.seasonData.length > 0);
   const pictoTotal = withArrearsFigure.length <= 12 ? withArrearsFigure.length : 10;
   const pictoFilled =
     withArrearsFigure.length <= 12 ? owing.length : withArrearsFigure.length > 0 ? (owing.length / withArrearsFigure.length) * 10 : 0;
@@ -183,30 +184,32 @@ function SugarView({ district, state, onData }: { district: string; state: strin
   return (
     <>
       {/* 1. The answer in one sentence. */}
-      {withArrearsFigure.length > 0 && (
-        <Explainer>
-          {totalArrears > 0
+      <Explainer>
+        {withArrearsFigure.length === 0
+          ? t.rich("sugar.explainerCount", { total: factories.length, district: districtName, num })
+          : totalArrears > 0
             ? t.rich("sugar.explainer", { amount: m.crore(totalArrears / CRORE, 2), owing: owing.length, total: withArrearsFigure.length, num })
             : t.rich("sugar.explainerNone", { total: withArrearsFigure.length, num })}{" "}
-          {t("sugar.explainerTap")}
-        </Explainer>
-      )}
+        {withSeasons && t("sugar.explainerTap")}
+      </Explainer>
 
-      {/* 2. The big numbers. */}
-      <StatStrip>
-        <StatTile icon={Factory} label={t("sugar.tiles.factories")} value={m.num(factories.length)} />
-        {totalArrears > 0 && (
-          <StatTile
-            icon={Coins}
-            label={t("sugar.tiles.arrears")}
-            value={m.num(totalArrears / CRORE, 2)}
-            unit={t("units.crore")}
-            sub={latestSeason ? t("sugar.tiles.arrearsSubSeason", { season: latestSeason }) : t("sugar.tiles.arrearsSub")}
-          />
-        )}
-        {totalFarmers > 0 && <StatTile icon={Sprout} label={t("sugar.tiles.farmers")} value={m.num(totalFarmers)} sub={latestSeason ? t("season", { season: latestSeason }) : undefined} />}
-        {totalCane > 0 && <StatTile icon={Tractor} label={t("sugar.tiles.cane")} value={m.num(totalCane)} sub={t("sugar.tiles.caneSub")} />}
-      </StatStrip>
+      {/* 2. The big numbers, when there is more than the count above. */}
+      {(totalArrears > 0 || totalFarmers > 0 || totalCane > 0) && (
+        <StatStrip>
+          <StatTile icon={Factory} label={t("sugar.tiles.factories")} value={m.num(factories.length)} />
+          {totalArrears > 0 && (
+            <StatTile
+              icon={Coins}
+              label={t("sugar.tiles.arrears")}
+              value={m.num(totalArrears / CRORE, 2)}
+              unit={t("units.crore")}
+              sub={latestSeason ? t("sugar.tiles.arrearsSubSeason", { season: latestSeason }) : t("sugar.tiles.arrearsSub")}
+            />
+          )}
+          {totalFarmers > 0 && <StatTile icon={Sprout} label={t("sugar.tiles.farmers")} value={m.num(totalFarmers)} sub={latestSeason ? t("season", { season: latestSeason }) : undefined} />}
+          {totalCane > 0 && <StatTile icon={Tractor} label={t("sugar.tiles.cane")} value={m.num(totalCane)} sub={t("sugar.tiles.caneSub")} />}
+        </StatStrip>
+      )}
 
       {/* 3. The picture: who still owes farmers money. Needs two factories with a figure. */}
       {withArrearsFigure.length >= 2 && (
@@ -241,7 +244,6 @@ function SugarView({ district, state, onData }: { district: string; state: strin
               title={t("sugar.arrearsChart.title")}
               units={t("sugar.arrearsChart.units")}
               simple={t.rich("sugar.arrearsChart.simple", { name: arrearsChart[0].name, amount: m.crore(arrearsChart[0].value, 2), b })}
-              source={source}
               table={arrearsChart.map((r) => ({ label: r.name, value: m.crore(r.value, 2) }))}
             >
               <HueBarChart rows={arrearsChart} valueName={t("sugar.arrearsChart.legend")} format={(v) => m.crore(v)} />
@@ -252,7 +254,6 @@ function SugarView({ district, state, onData }: { district: string; state: strin
               title={t("sugar.crushed.title")}
               units={t("sugar.crushed.units")}
               simple={t.rich("sugar.crushed.simple", { name: crushed[0].f.name, amount: tonnes(crushed[0].value), b })}
-              source={source}
               table={crushed.slice(0, 5).map((r) => ({ label: r.f.name, value: tonnes(r.value) }))}
             >
               <TopBarList
@@ -366,7 +367,7 @@ export default function IndustriesPage({ params }: { params: Promise<{ locale: s
         icon={meta.icon}
         title={title}
         description={t(`meta.${meta.key}.description`)}
-        source={{ label: t("sourceLabel") }}
+        source={meta.mode === "local" ? { label: t("sourceLabel") } : undefined}
       />
       {meta.mode === "sugar" ? (
         <SugarView district={district} state={state} onData={setView} />

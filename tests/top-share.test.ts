@@ -19,6 +19,11 @@ describe("topShare", () => {
   it("two of nine is no largest group (Mumbai places: finance 2 of 9)", () => {
     expect(topShare([{ n: 2 }, ...Array.from({ length: 7 }, () => ({ n: 1 }))], n)).toBeNull();
   });
+  it("never names a group whose name says nothing (Mandya news: General 19 of 30)", () => {
+    const rows = [{ k: "general", n: 19 }, { k: "politics", n: 6 }];
+    expect(topShare(rows, (r) => r.n, (r) => r.k === "general")).toBeNull();
+    expect(topShare(rows, (r) => r.n, (r) => r.k === "other")).toMatchObject({ row: { k: "general" }, share: "most" });
+  });
   it("copes with an empty list", () => expect(topShare([], n)).toBeNull());
 });
 

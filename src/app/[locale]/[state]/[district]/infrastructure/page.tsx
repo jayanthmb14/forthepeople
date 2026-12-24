@@ -200,7 +200,7 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
   const stageParts = BAR_STAGES.map((s) => ({ key: s, label: stage(s), value: count(s), fill: STAGE_FILL[s] })).filter((s) => s.value > 0);
   // "5 announced or approved and 1 completed": only the stages that have projects.
   const stages = new Intl.ListFormat(f.intl, { type: "conjunction" }).format(
-    (["building", "planned", "completed"] as const).filter((k) => counts[k] > 0).map((k) => t(`v5.count.${k}`, { n: m.num(counts[k]) })),
+    (["building", "planned", "completed", "cancelled"] as const).filter((k) => counts[k] > 0).map((k) => t(`v5.count.${k}`, { n: m.num(counts[k]) })),
   );
 
   const onCsv = () =>
