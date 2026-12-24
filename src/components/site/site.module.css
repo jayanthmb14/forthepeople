@@ -7,11 +7,8 @@
 
 .prose ul, ul.prose { list-style: disc; padding-left: 20px; margin: 0; }
 
-/* Numbered steps. */
-.steps { display: grid; gap: 12px; margin: 0; padding-left: 24px; list-style: decimal; max-width: 72ch; font-size: var(--ftp-fs-16); line-height: 24px; color: var(--ftp-text); }
-
 /* A few links in a row; easy to press on a phone. */
-.links { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.links { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; font-size: var(--ftp-fs-14); line-height: 20px; }
 .link { color: var(--ftp-brand); text-decoration: none; }
 .link:hover { text-decoration: underline; }
 @media (pointer: coarse), (max-width: 767px) { .link { display: inline-flex; align-items: center; min-height: 44px; } }

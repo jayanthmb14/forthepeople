@@ -25,9 +25,9 @@ export default function DemographicDisclaimer({
   const t = useTranslations("page_population.disclosure");
   const locale = useLocale();
   return (
-    <details className="ftp-fold ftp-card" style={{ marginTop: 32, padding: "0 16px" }}>
+    <details className="ftp-fold">
       <summary>{t("toggle")}</summary>
-      <div className="ftp-body ftp-prose" style={{ display: "grid", gap: 16, paddingBottom: 16 }}>
+      <div className="ftp-fold-body" style={{ display: "grid", gap: 16 }}>
         {source}
         {locale !== "en" && <p>{t("englishNote")}</p>}
         {NOTES.filter((key) => key !== "electionMode" || electionModeActive).map((key) => (

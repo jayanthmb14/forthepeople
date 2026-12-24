@@ -5,7 +5,6 @@
 .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .toc { display: none; }
 .tocMobile { margin: 0 0 24px; }
-.tocMobile > summary { padding: 12px 16px; cursor: pointer; font-size: var(--ftp-fs-14); line-height: 20px; font-weight: 600; color: var(--ftp-brand); }
 .tocMobile[open] > summary { border-bottom: 1px solid var(--ftp-border); }
 .tocMobile .tocList { padding: 8px 16px; }
 .tocTitle { padding-bottom: 8px; font-weight: 600; }

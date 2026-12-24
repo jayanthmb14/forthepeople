@@ -103,7 +103,7 @@ export default async function PricesPage({ params }: Props) {
 
         <details className="ftp-fold" style={{ marginTop: 32 }}>
           <summary>{t("verifyTitle")}</summary>
-          <div className={siteStyles.prose}>
+          <div className={`ftp-fold-body ${siteStyles.prose}`}>
             <p>{t("verifyIntro")}</p>
             <ul>
               {(["verifyIbja", "verifyBse", "verifyNse", "verifyFbil", "verifyYahoo"] as const).map((k) => (

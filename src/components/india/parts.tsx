@@ -82,7 +82,7 @@ export function RowList({ rows, limit, words }: { rows: readonly ListRow[]; limi
     <div className={s.card}>
       {list(rows.slice(0, cut))}
       {words && cut < rows.length && (
-        <details className={`${s.fold} ${s.rest}`}>
+        <details className={`ftp-fold ${s.rest}`}>
           <summary>
             <span className={s.all}>{words.all}</span>
             <span className={s.less}>{words.less}</span>
@@ -97,9 +97,9 @@ export function RowList({ rows, limit, words }: { rows: readonly ListRow[]; limi
 /** A closed card the reader can open. */
 export function Fold({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <details className={`${s.card} ${s.section} ${s.fold}`}>
+    <details className={`ftp-fold ${s.section}`}>
       <summary>{title}</summary>
-      <div className={s.foldBody}>{children}</div>
+      <div className="ftp-fold-body">{children}</div>
     </details>
   );
 }

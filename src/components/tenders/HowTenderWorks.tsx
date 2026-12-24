@@ -19,9 +19,9 @@ export default function HowTenderWorks({ sections }: { sections: ExplainerSectio
   return (
     <div>
       {sections.map((s) => (
-        <details key={s.slug} className="ftp-fold" style={{ borderTop: "1px solid var(--ftp-border)" }}>
+        <details key={s.slug} className="ftp-fold">
           <summary lang="en">{s.title}</summary>
-          <div lang={kannada && s.bodyKn ? "kn" : "en"} style={{ paddingBottom: 16 }}>
+          <div lang={kannada && s.bodyKn ? "kn" : "en"} className="ftp-fold-body">
             <Markdown text={kannada && s.bodyKn ? s.bodyKn : s.bodyMd} />
           </div>
         </details>

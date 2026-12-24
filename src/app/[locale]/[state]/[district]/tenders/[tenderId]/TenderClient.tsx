@@ -116,10 +116,12 @@ export default function TenderDetailPage({ params }: { params: Promise<{ locale:
             {td.aiSummary?.plainEnglishSummary && (
               <details className="ftp-fold">
                 <summary>{t("detail.fullTitle")}</summary>
-                <p className="ftp-body" lang="en" style={{ maxWidth: "72ch", whiteSpace: "pre-wrap" }}>{td.aiSummary.plainEnglishSummary}</p>
-                <p className="ftp-label" style={{ marginTop: 8, fontWeight: 400 }}>
-                  {t("detail.fullNote", { model: td.aiSummary.aiModel, time: formatIST(td.aiSummary.generatedAt, f.intl) ?? "" })}
-                </p>
+                <div className="ftp-fold-body">
+                  <p lang="en" style={{ margin: 0, whiteSpace: "pre-wrap" }}>{td.aiSummary.plainEnglishSummary}</p>
+                  <p className="ftp-label" style={{ marginTop: 8, fontWeight: 400 }}>
+                    {t("detail.fullNote", { model: td.aiSummary.aiModel, time: formatIST(td.aiSummary.generatedAt, f.intl) ?? "" })}
+                  </p>
+                </div>
               </details>
             )}
           </Section>

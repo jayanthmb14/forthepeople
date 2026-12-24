@@ -89,8 +89,10 @@ export default async function LocaleLayout({
           <PageProgressBar />
           <MigrationBanner />
           <HeaderBar locale={locale} />
-          {children}
-          <ReportButton />
+          <div className="ftp-page-body">
+            {children}
+            <ReportButton />
+          </div>
           <Footer locale={locale} githubStars={githubStars} />
           <SupportNudgeMount monthlyFrom={NUDGE_PRICES.monthly} onceFrom={NUDGE_PRICES.once} />
           <TourMount />

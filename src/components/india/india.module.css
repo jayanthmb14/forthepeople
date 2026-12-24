@@ -8,7 +8,7 @@
 
 /* ── Top of the page ── */
 .crumbs { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; padding-top: 4px; font-size: 14px; line-height: 20px; color: var(--ftp-text-2); }
-.crumbs a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ftp-brand-deep); }
+.crumbs a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ftp-brand); }
 .top { padding-top: 24px; }
 .crumbs + .top { padding-top: 4px; }
 .h1 { margin: 0; font-family: var(--ftp-font-h1); font-size: 28px; line-height: 34px; font-weight: 700; }
@@ -16,7 +16,7 @@
 .lead { margin: 12px 0 0; max-width: 72ch; font-size: 16px; line-height: 24px; }
 .text { margin: 0; max-width: 72ch; font-size: 14px; line-height: 21px; color: var(--ftp-text-2); }
 .text + .text { margin-top: 8px; }
-.link { color: var(--ftp-brand-deep); text-decoration: underline; text-underline-offset: 2px; }
+.link { color: var(--ftp-brand); text-decoration: underline; text-underline-offset: 2px; }
 .link:hover { text-decoration-thickness: 2px; }
 .action { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
 
@@ -50,7 +50,7 @@
 .list > li:last-child > .row { border-radius: 0 0 11px 11px; }
 .list > li:only-child > .row { border-radius: 11px; }
 .rowName { font-size: 16px; line-height: 24px; overflow-wrap: anywhere; }
-a.row .rowName { color: var(--ftp-brand-deep); }
+a.row .rowName { color: var(--ftp-brand); }
 a.row:hover { background: var(--ftp-surface-2); }
 a.row:hover .rowName { text-decoration: underline; text-underline-offset: 2px; }
 .rowValue { max-width: 46vw; text-align: end; font-size: 16px; line-height: 24px; font-weight: 700; }
@@ -68,14 +68,9 @@ a.row:hover .rowName { text-decoration: underline; text-underline-offset: 2px; }
 .pairs dd { margin: 0; font-size: 16px; line-height: 22px; }
 
 /* ── Something the reader opens ── */
-.fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 16px; font-size: 16px; line-height: 24px; font-weight: 700; cursor: pointer; list-style: none; }
-.fold > summary::-webkit-details-marker { display: none; }
-.fold > summary::after { content: ""; flex: 0 0 auto; width: 8px; height: 8px; margin-inline-end: 4px; border: solid var(--ftp-text-2); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
-.fold[open] > summary::after { transform: translateY(2px) rotate(225deg); }
-.foldBody { padding: 0 16px 16px; }
 .names { columns: 260px; column-gap: 24px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 24px; }
 .names li { break-inside: avoid; }
-.rest > summary { border-top: 1px solid var(--ftp-border); font-size: 14px; font-weight: 600; color: var(--ftp-brand-deep); }
+.rest { margin: 0; border: 0; border-top: 1px solid var(--ftp-border); }
 .rest[open] > summary { border-bottom: 1px solid var(--ftp-border); }
 .rest .less, .rest[open] .all { display: none; }
 .rest[open] .less { display: inline; }
@@ -90,7 +85,7 @@ a.row:hover .rowName { text-decoration: underline; text-underline-offset: 2px; }
 @media (max-width: 639px) { .chart td:last-child { white-space: normal; } }
 .bar { display: block; min-width: 2px; height: 12px; border-radius: 0 3px 3px 0; background: var(--ftp-brand); }
 
-.more { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin-top: 16px; border: 1px solid var(--ftp-border-strong); border-radius: 12px; background: var(--ftp-surface); color: var(--ftp-brand-deep); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.more { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin-top: 16px; border: 1px solid var(--ftp-border-strong); border-radius: 12px; background: var(--ftp-surface); color: var(--ftp-brand); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .more:hover { border-color: var(--ftp-brand); }
 @media (min-width: 640px) { .more { width: auto; padding: 0 24px; } }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

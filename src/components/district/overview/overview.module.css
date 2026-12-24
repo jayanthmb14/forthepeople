@@ -6,12 +6,6 @@
  * taluk and not-live pages. Tokens only.
  */
 
-/* A state's page has no district layout around it: the same width and sides as one. */
-.frame { min-height: 60vh; outline: none; }
-.frame > * { max-width: 1120px; padding: 16px 28px 48px; }
-@media (max-width: 1023px) { .frame > * { padding-inline: 20px; } }
-@media (max-width: 639px) { .frame > * { padding: 16px 16px 32px; } }
-
 /* News on the left, weather and prices on the right of a wide page. */
 .pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 24px; }
 @media (min-width: 1024px) { .pair { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
@@ -57,18 +51,7 @@ a.row:focus-visible { outline: 2px solid var(--ftp-focus); outline-offset: -3px;
 .warning .row { grid-template-columns: 20px minmax(0, 1fr); gap: 0 10px; }
 .warning svg { margin-top: 2px; color: var(--ftp-danger); }
 
-.link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 600;
-  color: var(--ftp-brand);
-  text-decoration: none;
-}
-.link:hover { text-decoration: underline; text-underline-offset: 3px; }
-.link:focus-visible, .place:focus-visible { outline: 2px solid var(--ftp-focus); outline-offset: 2px; border-radius: 4px; }
+.place:focus-visible { outline: 2px solid var(--ftp-focus); outline-offset: 2px; border-radius: 4px; }
 
 /* Places as a plain list of links, in as many columns as fit. */
 .places { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 0 24px; margin: 0; padding: 0; list-style: none; }
@@ -79,7 +62,7 @@ span.place { color: var(--ftp-text); }
 
 .supporters { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--ftp-border); }
 .supporters h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--ftp-text); }
-.supporters a:not(.link) { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.supporters a:not(:global(.ftp-link)) { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .links { display: flex; flex-wrap: wrap; gap: 0 24px; }
 
 /* One action and the text beside it. */

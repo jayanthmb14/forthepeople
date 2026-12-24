@@ -19,6 +19,7 @@ import SupportCheckout from "@/components/support/SupportCheckout";
 import OurSupporters from "@/components/support/OurSupporters";
 import { bioIssues, shownCosts } from "@/components/support/bio-check";
 import { ModulePage, Section } from "@/components/district/ui";
+import { HowItWorks } from "@/components/district/visuals";
 import PlainList from "@/components/site/PlainList";
 import SiteHeader from "@/components/site/SiteHeader";
 import siteStyles from "@/components/site/site.module.css";
@@ -131,13 +132,7 @@ export default async function SupportPage({ params }: Props) {
         </Section>
 
         <Section title={t("howTitle")}>
-          <ol className={siteStyles.steps}>
-            {(["how1", "how2", "how3"] as const).map((k) => (
-              <li key={k}>
-                <strong>{t(`${k}Title`)}.</strong> {t(`${k}Body`)}
-              </li>
-            ))}
-          </ol>
+          <HowItWorks steps={(["how1", "how2", "how3"] as const).map((k) => ({ title: t(`${k}Title`), body: t(`${k}Body`) }))} />
           <p className="ftp-source">
             {t.rich("howNote", { link: (c) => <a href="mailto:support@forthepeople.in">{c}</a> })}
           </p>
@@ -155,20 +150,22 @@ export default async function SupportPage({ params }: Props) {
         {costs.length > 0 && (
           <details className="ftp-fold">
             <summary>{t("moneyTitle")}</summary>
-            <ul className={siteStyles.prose} lang={adminLang}>
-              {costs.map((c) => (
-                <li key={c.label}>
-                  {c.label}: {c.pct}%
-                </li>
-              ))}
-            </ul>
-            <p className="ftp-source">{t("moneyNote")}</p>
+            <div className={`ftp-fold-body ${siteStyles.prose}`}>
+              <ul lang={adminLang}>
+                {costs.map((c) => (
+                  <li key={c.label}>
+                    {c.label}: {c.pct}%
+                  </li>
+                ))}
+              </ul>
+              <p>{t("moneyNote")}</p>
+            </div>
           </details>
         )}
         {issues.length === 0 && (
           <details className="ftp-fold">
             <summary>{t("bioTitle")}</summary>
-            <div className={siteStyles.prose} lang={adminLang}>
+            <div className={`ftp-fold-body ${siteStyles.prose}`} lang={adminLang}>
               <p>
                 <strong>{content.bioName}</strong>, {content.bioSubtitle}
               </p>

@@ -11,7 +11,8 @@
 .end {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 0 16px 24px;
+  box-sizing: border-box;
+  padding: 8px 16px 24px;
 }
 @media (min-width: 640px) { .end { padding-inline: 20px; } }
 @media (min-width: 1024px) { .end { padding-inline: 28px; } }
@@ -23,7 +24,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--ftp-brand-deep);
+  color: var(--ftp-brand);
   font: inherit;
   font-size: 14px;
   line-height: 20px;

@@ -143,7 +143,7 @@ export function WhatIsNew({ base, ...place }: Place & { base: string }) {
   const { data, isPending, isError } = useQuery(apiQuery(useOverviewQueries(place).news));
   const stories = (data ?? []).filter((n) => !now || (ageInDays(n.publishedAt, now) ?? Infinity) <= NEWS_MAX_DAYS);
   return (
-    <Section title={t("title")} action={<Link href={`${base}/news`} className={s.link}>{t("all")}</Link>}>
+    <Section title={t("title")} action={<Link href={`${base}/news`} className="ftp-link">{t("all")}</Link>}>
       {stories.length > 0 ? (
         <NewsList
           newTabLabel={t("newTab")}
@@ -266,7 +266,7 @@ export function WhoToContact({ base, ...place }: Place & { base: string }) {
     data.checkedAt && t("checked", { date: f.date(data.checkedAt, DAY) }),
   ].filter(Boolean);
   return (
-    <Section title={t("title")} action={<Link href={`${base}/leadership`} className={s.link}>{t("all")}</Link>}>
+    <Section title={t("title")} action={<Link href={`${base}/leadership`} className="ftp-link">{t("all")}</Link>}>
       {data.people.length > 0 && (
         <ul className={s.rows}>
           {data.people.map((p) => (
@@ -277,8 +277,8 @@ export function WhoToContact({ base, ...place }: Place & { base: string }) {
                 {p.area && <span className={s.note} lang="en" style={{ display: "block" }}>{p.area}</span>}
                 {(p.phone || p.email) && (
                   <span className={s.contact}>
-                    {p.phone && <a href={`tel:${p.phone.replace(/[^\d+]/g, "")}`} className={s.link}>{p.phone}</a>}
-                    {p.email && <a href={`mailto:${p.email}`} className={s.link}>{p.email}</a>}
+                    {p.phone && <a href={`tel:${p.phone.replace(/[^\d+]/g, "")}`} className="ftp-link">{p.phone}</a>}
+                    {p.email && <a href={`mailto:${p.email}`} className="ftp-link">{p.email}</a>}
                   </span>
                 )}
               </span>
@@ -293,7 +293,7 @@ export function WhoToContact({ base, ...place }: Place & { base: string }) {
         </ul>
       )}
       <p className={`${s.note} ${s.after}`}>{notes.join(" ")}</p>
-      <Link href={`${base}/citizen-corner`} className={s.link}>{mt.label("citizen-corner")}</Link>
+      <Link href={`${base}/citizen-corner`} className="ftp-link">{mt.label("citizen-corner")}</Link>
     </Section>
   );
 }

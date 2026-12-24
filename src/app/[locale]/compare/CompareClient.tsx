@@ -247,9 +247,9 @@ function CompareContent({ locale }: { locale: string }) {
               </table>
             </div>
 
-            <details className="ftp-fold" style={{ marginTop: 12 }}>
+            <details className="ftp-fold">
               <summary>{t("helpTitle")}</summary>
-              <dl className={styles.help}>
+              <dl className={`ftp-fold-body ${styles.help}`}>
                 {groups.flatMap((g) => g.rows).map((r) => (
                   <Fragment key={r.key}>
                     <dt>{t(`m_${r.key}`)}</dt>

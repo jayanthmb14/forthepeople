@@ -53,7 +53,7 @@ export default function PopulationNow({
           {projection && (
             <details className="ftp-fold">
               <summary>{t("howSummary")}</summary>
-              <div className="ftp-body" style={{ display: "grid", gap: 8 }}>
+              <div className="ftp-fold-body" style={{ display: "grid", gap: 8 }}>
                 <p>
                   {t("howBody", {
                     name: districtName,

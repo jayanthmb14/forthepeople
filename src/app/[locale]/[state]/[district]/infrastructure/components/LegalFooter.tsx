@@ -23,7 +23,7 @@ export default function LegalFooter() {
   return (
     <details className="ftp-fold" style={{ marginTop: 24 }}>
       <summary>{t("v5.legalSummary")}</summary>
-      <div style={{ maxWidth: "72ch" }}>
+      <div className="ftp-fold-body">
         {locale !== "en" && (
           <p className="ftp-body" style={{ color: "var(--ftp-text-2)", marginBottom: 10 }}>
             {t("legal.englishOnly")}

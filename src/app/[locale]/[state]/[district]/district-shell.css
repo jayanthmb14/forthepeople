@@ -3,16 +3,14 @@
  * © 2026 Jayanth M B. MIT License.
  *
  * What the district layout puts around every page (its width, "See also",
- * "How we know this", the notice under a title). The overview's own styles
+ * "How we know this"). The overview's own styles
  * are in src/components/district/overview/overview.module.css. The two bars are in chrome.module.css (header) and SectionTabs.module.css.
  * ============================================================ */
 
 /* ---------- The page: content centred, at most 1120 px ---------- */
-.ftp-dshell-main { min-height: 60vh; outline: none; }
-/* Same sides as the header, the tabs and the footer: 28 / 20 / 16 px. */
-.ftp-dshell .ftp-module-page { max-width: 1120px; padding: 16px 28px 48px; }
-@media (max-width: 1023px) { .ftp-dshell .ftp-module-page { padding-inline: 20px; } }
-@media (max-width: 639px) { .ftp-dshell .ftp-module-page { padding: 16px 16px 32px; } }
+.ftp-dshell-main { outline: none; }
+/* The topic row stands close above the title. */
+.ftp-dshell .ftp-module-page { padding-top: 16px; }
 
 /* ---------- End of a topic page: "See also", then "How we know this".
    Same frame as .ftp-module-page. ---------- */
@@ -24,6 +22,7 @@
 }
 @media (max-width: 1023px) { .ftp-dshell-end { padding: 0 20px; } }
 @media (max-width: 639px) { .ftp-dshell-end { padding: 0 16px; } }
+.ftp-dshell-share { margin-bottom: 20px; }
 .ftp-see-also { margin-bottom: 20px; }
 .ftp-see-also h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--ftp-text); }
 .ftp-see-also ul { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; padding: 0; list-style: none; }
@@ -39,51 +38,10 @@
 }
 .ftp-see-also a:hover, .ftp-how-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-/* ---------- Under a topic's title: old, undated or not collected ---------- */
-.ftp-stale {
-  max-width: 72ch;
-  margin: 8px 0 0;
-  font-size: 14px;
-  line-height: 21px;
-  color: var(--ftp-text-2);
-}
-.ftp-stale strong { color: var(--ftp-text); font-weight: 600; }
-.ftp-stale[data-tone="late"] strong { color: var(--ftp-warn-text); }
-.ftp-stale-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--ftp-brand);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-/* A finger needs 44 px; the text keeps its line (as a.ftp-source in globals.css). */
-@media (pointer: coarse) {
-  .ftp-stale-link { padding-block: 10px; margin-block: -10px; }
-}
-
-/* ---------- "How we know this" (closed until opened) ---------- */
-.ftp-how {
-  border: 1px solid var(--ftp-border);
-  border-radius: 12px;
-  background: var(--ftp-surface);
-}
-.ftp-how-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 48px;
-  padding: 0 16px;
-  cursor: pointer;
-  list-style: none;
-}
-.ftp-how-summary::-webkit-details-marker { display: none; }
-.ftp-how-summary:focus-visible { outline: 2px solid var(--ftp-brand); outline-offset: 2px; border-radius: 12px; }
-.ftp-how-title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--ftp-text); }
-.ftp-how-chevron { flex-shrink: 0; color: var(--ftp-text-2); transition: transform 120ms ease; }
-.ftp-how[open] .ftp-how-chevron { transform: rotate(180deg); }
-.ftp-how-body { max-width: 72ch; padding: 0 16px 16px; font-size: 14px; line-height: 21px; color: var(--ftp-text-2); }
+/* ---------- "How we know this": the kit's fold (.ftp-fold) ---------- */
+.ftp-dshell-end .ftp-fold { margin-top: 0; }
+.ftp-verify-title { margin: 0; font: inherit; }
+.ftp-how-body { color: var(--ftp-text-2); }
 .ftp-how-body h3 { margin: 12px 0 0; font-size: 14px; line-height: 21px; font-weight: 600; color: var(--ftp-text); }
 .ftp-how-body h3:first-child { margin-top: 0; }
 .ftp-how-body p { margin: 2px 0 0; }
@@ -91,4 +49,3 @@
 .ftp-how-list { display: grid; gap: 10px; margin: 4px 0 0; padding: 0; list-style: none; }
 .ftp-how-item > * { display: block; }
 .ftp-how-item strong { font-weight: 600; color: var(--ftp-text); }
-@media (prefers-reduced-motion: reduce) { .ftp-how-chevron { transition: none; } }

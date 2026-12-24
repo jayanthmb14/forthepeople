@@ -30,7 +30,7 @@ import { calendarDaysAgoIST } from "@/lib/utils/timeAgo";
 import { useTranslations } from "next-intl";
 import { useFormat, useModuleText } from "@/i18n/client";
 import { formatDate } from "@/i18n/format-date";
-import { AlertCircle, ArrowDownRight, ArrowLeft, ArrowUpRight, CircleHelp, Clock, Minus, RefreshCw } from "lucide-react";
+import { AlertCircle, ArrowDownRight, ArrowLeft, ArrowUpRight, Minus, RefreshCw } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { FIRST_ROWS, firstRows, hasFigure, headerAge } from "./kit-logic";
 import StaleDataNotice from "./shell/StaleDataNotice";
@@ -316,55 +316,21 @@ export function ModulePage({ children, className }: { children: React.ReactNode;
 }
 
 /**
- * StaleNotice — says in words that the data is old and that we looked for
- * newer data, or (`unknown`) that the source gives no date. PageHeader shows
- * it by itself when `freshness.maxAgeDays` is passed. Nothing without a date.
- *
- * @prop asOf     Date of the newest data we have.
- * @prop unknown  The source publishes no date at all.
- * @prop source   Optional { label, href } — adds a "Check the source" link.
+ * StaleNotice — the age of the data in the header's one line: "This data is
+ * 62 days old." or (`unknown`) that the source gives no date. The date itself
+ * and the source stand before it. PageHeader draws it when
+ * `freshness.maxAgeDays` is passed.
  */
-export function StaleNotice({
-  asOf,
-  unknown,
-  source,
-  className,
-}: {
-  asOf?: string | Date | null;
-  unknown?: boolean;
-  source?: { label: string; href?: string };
-  className?: string;
-}) {
+function StaleNotice({ asOf, unknown, checkLink }: { asOf?: string | Date | null; unknown?: boolean; checkLink?: boolean }) {
   const tp = useTranslations("page_kit");
-  const f = useFormat();
   const now = useClientNow();
-  const cls = ["ftp-stale", className].filter(Boolean).join(" ");
-  if (unknown) {
-    return (
-      <p className={cls} data-kind="unknown" style={{ margin: 0 }}>
-        <CircleHelp size={16} aria-hidden />
-        <span>{tp("unknownDate")}</span>
-      </p>
-    );
-  }
-  const d = toDate(asOf);
-  if (!d || !now) return null;
-  const date = formatDate(d, f.intl, { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+  const days = asOf && now ? calendarDaysAgoIST(asOf, now) : null;
+  if (!unknown && days === null) return null;
   return (
-    <p className={cls} data-kind="stale" style={{ margin: 0 }}>
-      <Clock size={16} aria-hidden />
-      <span>
-        <strong>{tp("staleTitle", { days: calendarDaysAgoIST(d, now) ?? 0 })}</strong> {tp("staleBody", { date })}
-        {source?.href && (
-          <>
-            {" "}
-            <a href={source.href} target="_blank" rel="noopener noreferrer" title={source.label}>
-              {tp("staleSource")}
-            </a>
-          </>
-        )}
-      </span>
-    </p>
+    <span className="ftp-stale" data-tone={unknown ? undefined : "late"} role="note">
+      {unknown ? tp("unknownDate") : <strong>{tp("staleTitle", { days: days ?? 0 })}</strong>}
+      {checkLink && <> <a href="#verify" className="ftp-stale-link">{tp("howWeCheck")}</a></>}
+    </span>
   );
 }
 
@@ -381,7 +347,7 @@ export function StaleNotice({
  *                   general description, it gives way to the page's Explainer
  *                   (`.ftp-answer`), so the title is followed by one text.
  * @prop freshness   { asOf, maxAgeDays? }. Older than `maxAgeDays`: the line
- *                   says in words how old it is. `asOf: null`: it says that
+ *                   also says in words how old it is. `asOf: null`: it says that
  *                   the source gives no date. `undefined`: still loading.
  * @prop source      { label, href? } — the source link on the same line.
  * @prop actions     Buttons, under the line.
@@ -430,7 +396,6 @@ export function PageHeader({
   const age = headerAge({ given: freshness?.asOf, daysOld: asOf && (now ? calendarDaysAgoIST(asOf, now) : 0), maxAgeDays: freshness?.maxAgeDays });
   const old = age === "old";
   const unknownDate = age === "unknown";
-  const stale = old || unknownDate;
 
   return (
     <header className="ftp-page-header" data-topic={ownPage ? "" : undefined}>
@@ -450,13 +415,13 @@ export function PageHeader({
         )}
       </h1>
       {shownDesc && <p className="ftp-page-desc">{shownDesc}</p>}
-      {stale && <StaleNotice asOf={asOf} unknown={unknownDate} className="ftp-page-stale" />}
-      {/* One line: date, source and, when the data is old, its age. The age is
-          said once: by the page, or else by its freshness record. */}
+      {/* One line: date, source and, when the data is old or undated, that.
+          The age is said once: by the page, or else by its freshness record. */}
       <div className="ftp-page-meta">
-        {asOf && !old && <FreshnessPill asOf={asOf} status={freshness?.status} thresholdHours={freshness?.thresholdHours} />}
-        {asOf && !old && source && <span aria-hidden> · </span>}
+        {asOf && (old ? <AsOfText asOf={asOf} /> : <FreshnessPill asOf={asOf} status={freshness?.status} thresholdHours={freshness?.thresholdHours} />)}
+        {asOf && source && <span aria-hidden> · </span>}
         {source && <SourcePill label={source.label} href={source.href} />}
+        {(old || unknownDate) && <StaleNotice asOf={asOf} unknown={unknownDate} checkLink={ownPage} />}
         {ownPage && age === "record" && <StaleDataNotice />}
       </div>
       {(actions || children) && (
@@ -1105,11 +1070,11 @@ export function SourcesFooter({
   const tk = useTranslations("kit");
   if (!sources.length) return null;
   return (
-    <details className="ftp-fold" style={{ marginTop: 32, borderTop: "1px solid var(--ftp-border)" }}>
+    <details className="ftp-fold" style={{ marginTop: 32 }}>
       <summary>
         {tk("sources")} ({sources.length})
       </summary>
-      <ul className="ftp-body" style={{ listStyle: "none", padding: 0, margin: "0 0 12px", display: "grid", gap: 6 }}>
+      <ul className="ftp-fold-body" style={{ listStyle: "none", margin: 0, display: "grid", gap: 6 }}>
         {sources.map((s, i) => (
           <li key={i}>
             {s.url ? (

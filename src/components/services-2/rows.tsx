@@ -103,7 +103,7 @@ export function PhoneRow({ name, sub, number, ariaLabel }: { name: React.ReactNo
 /** Rows that stay closed until the reader asks for them. */
 export function RowFold({ title, note, open, children }: { title: string; note?: React.ReactNode; open?: boolean; children: React.ReactNode }) {
   return (
-    <details className={`ftp-card ${s.fold}`} open={open}>
+    <details className={`ftp-fold ${s.fold}`} open={open}>
       <summary>{title}</summary>
       {note && <p className={`ftp-body ${s.foldNote}`}>{note}</p>}
       <ul className={s.list}>{children}</ul>

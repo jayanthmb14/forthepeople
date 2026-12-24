@@ -6,7 +6,7 @@
 
 // District overview (docs/DESIGN-SYSTEM.md): the name, one sentence and four
 // figures; what is new; weather and prices; who to contact; topics; taluks;
-// how we know this; and who supports the district. What each part shows is
+// and who supports the district (ShellBottom adds how we know this). What each part shows is
 // decided in src/lib/overview.ts, and the page carries its answers
 // (page.tsx), so nothing here waits on the network.
 "use client";
@@ -18,7 +18,6 @@ import PlaceList, { type ListedPlace } from "@/components/district/overview/Plac
 import { useIntro } from "@/components/district/overview/useIntro";
 import s from "@/components/district/overview/overview.module.css";
 import TopicList from "@/components/district/shell/TopicList";
-import VerifyPanel from "@/components/district/shell/VerifyPanel";
 import DisclaimerLine from "@/components/home/DisclaimerLine";
 
 interface Props {
@@ -64,9 +63,6 @@ export default function OverviewClient({ state, district, nameLocal, unitCount, 
           <PlaceList places={units} base={base} />
         </Section>
       )}
-      <div style={{ marginTop: 32 }}>
-        <VerifyPanel stateSlug={state} districtSlug={district} variant="overview" />
-      </div>
       <Supporters {...place} base={base} />
     </ModulePage>
   );

@@ -210,6 +210,12 @@
   margin-top: 24px;
 }
 .footerCols ul { margin: 0; padding: 0; list-style: none; }
+/* On a phone the third list has the whole width: two links to a line. */
+@media (max-width: 511px) {
+  .footerCols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footerCols > :last-child { grid-column: 1 / -1; }
+  .footerCols > :last-child ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+}
 .footerColTitle {
   margin: 0 0 4px;
   color: var(--ftp-text);

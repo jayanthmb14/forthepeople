@@ -1,9 +1,8 @@
 {
   "staleTitle": "This data is {days, plural, one {# day} other {# days}} old.",
-  "staleBody": "The newest data we have is from {date}.",
-  "staleSource": "Check the source",
-  "unknownDate": "Date not published by the source.",
+  "unknownDate": "The source gives no date for this data.",
   "showAll": "Show all {n}",
   "showLess": "Show fewer",
-  "pageActions": "Page actions"
+  "pageActions": "Page actions",
+  "howWeCheck": "How we check"
 }

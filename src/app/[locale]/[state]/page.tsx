@@ -127,7 +127,7 @@ async function StatePageContent({ params }: Props) {
   };
 
   return (
-    <main id="main-content" tabIndex={-1} className={s.frame}>
+    <main id="main-content" tabIndex={-1} style={{ outline: "none" }}>
       <ModulePage>
         <PageHeader
           title={stateName}

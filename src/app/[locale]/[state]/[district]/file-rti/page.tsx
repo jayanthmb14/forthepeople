@@ -108,14 +108,7 @@ export default function FileRTIPage({ params }: { params: Promise<{ locale: stri
       </Section>
 
       <Section title={t("sendTitle")}>
-        <div className="ftp-card" style={{ padding: 16 }}>
-          <ol className="ftp-body ftp-prose" style={{ margin: 0, paddingInlineStart: 20, listStyle: "decimal", display: "grid", gap: 8 }}>
-            <li>{t("post1")}</li>
-            <li>{t("post2")}</li>
-            <li>{t("post3")}</li>
-            <li>{t("post4")}</li>
-          </ol>
-        </div>
+        <HowItWorks steps={(["post1", "post2", "post3", "post4"] as const).map((k) => ({ title: t(k) }))} />
         <div style={{ marginTop: 12 }}>
           <Rows>
             <Row title={t("fileOnline")} sub={t("onlineWho")} href={RTI_ONLINE} />
@@ -124,15 +117,15 @@ export default function FileRTIPage({ params }: { params: Promise<{ locale: stri
       </Section>
 
       <Section title={t("timelineTitle")}>
-        <div className="ftp-card" style={{ padding: 16 }}>
-          <HowItWorks
-            steps={[
-              { title: t("tl2Title"), body: t("tl2Body") },
-              { title: t("tl3Title"), body: t("tl3Body") },
-              { title: t("tl4Title"), body: t.rich("tl4Body", { commission, b: bold }) },
-            ]}
-          />
-          <div style={{ marginTop: 16, paddingTop: 16, borderTop: "1px solid var(--ftp-border)" }}>
+        <HowItWorks
+          steps={[
+            { title: t("tl2Title"), body: t("tl2Body") },
+            { title: t("tl3Title"), body: t("tl3Body") },
+            { title: t("tl4Title"), body: t.rich("tl4Body", { commission, b: bold }) },
+          ]}
+        />
+        <div className="ftp-card" style={{ padding: 16, marginTop: 16 }}>
+          <div>
             <label htmlFor="rti-sent-on" className="ftp-title" style={{ display: "block", marginBottom: 8 }}>
               {t("sentOnLabel")}
             </label>

@@ -23,7 +23,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { ChevronDown, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { topicSummary } from "@/lib/freshness";
 import { useFreshness, type DatasetFreshness } from "@/hooks/useFreshness";
 import { useDistrictName, useFormat } from "@/i18n/client";
@@ -32,7 +32,7 @@ import { districtRoute } from "./path";
 import { periodText } from "./period";
 import { modulePortal, moduleSourceNames } from "./sources";
 import { useVerification } from "./useVerification";
-import { checkKind, summariseVerification, verificationFor, type DatasetVerification } from "./verification";
+import { checkKind, comparisonText, summariseVerification, verificationFor, type DatasetVerification } from "./verification";
 
 const DAY = { day: "numeric", month: "short", year: "numeric" } as const;
 // Topics that are not collected are named in the line above.
@@ -50,12 +50,12 @@ function DatasetLine({ d, v }: { d: DatasetFreshness; v: DatasetVerification | n
   const td = useTranslations("page_district-shell");
   const f = useFormat();
   const dateText = useDateText()(d);
-  const status = d.status === "late" ? tv("status.late", { n: d.lateByDays ?? 1 }) : tv(`status.${d.status}`);
+  const status = d.status === "late" ? tv("status.late", { n: d.lateByDays ?? 0 }) : tv(`status.${d.status}`);
   const agreed = v ? v.checks.filter((c) => c.agreed === true && c.independent).length : 0;
   const compared = !v
     ? null
     : v.status !== "verified"
-      ? td(`verify.text.${v.status}`)
+      ? td(`verify.text.${comparisonText(v)}`)
       : agreed >= 2
         ? td("verify.text.verified", { n: agreed })
         : td("verify.text.verifiedGeneric");
@@ -144,13 +144,12 @@ export default function VerifyPanel({
   const waiting = (isOverview || own.length === 0) && fresh.loading && fresh.datasets.length === 0;
 
   return (
-    <details ref={ref} id="verify" className="ftp-how" data-tour="district-verify">
-      <summary className="ftp-how-summary">
-        <h2 className="ftp-how-title">{tv("title")}</h2>
-        <ChevronDown size={20} aria-hidden className="ftp-how-chevron" />
+    <details ref={ref} id="verify" className="ftp-fold" data-tour="district-verify">
+      <summary>
+        <h2 className="ftp-verify-title">{tv("title")}</h2>
       </summary>
 
-      <div className="ftp-how-body">
+      <div className="ftp-fold-body ftp-how-body">
         <h3>{tv("part.source")}</h3>
         {sources && <p>{sources}</p>}
         <ul className="ftp-how-links">

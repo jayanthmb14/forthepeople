@@ -11,6 +11,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ModulePage, PrimaryButton, Section } from "@/components/district/ui";
+import { HowItWorks } from "@/components/district/visuals";
 import HomeFind from "@/components/home/HomeFind";
 import IndiaGlance from "@/components/home/IndiaGlance";
 import LiveDistricts from "@/components/home/LiveDistricts";
@@ -104,19 +105,11 @@ async function HomePageContent({ params }: { params: Promise<{ locale: string }>
         </Section>
 
         <Section id="how-we-check" title={t("checks.title")}>
-          <ol className={siteStyles.steps}>
-            {CHECKS.map((key) => (
-              <li key={key}>
-                <strong>{t(`checks.${key}Title`)}:</strong> {t(`checks.${key}Body`)}
-              </li>
-            ))}
-          </ol>
+          <HowItWorks steps={CHECKS.map((key) => ({ title: t(`checks.${key}Title`), body: t(`checks.${key}Body`) }))} />
           {example && (
-            <p className={siteStyles.prose} style={{ margin: "12px 0 0" }}>
-              <Link href={`/${locale}/${example.stateSlug}/${example.slug}#verify`} className={siteStyles.link}>
-                {t("checks.link", { name: exampleReg ? placeName(exampleReg, locale) : example.name })}
-              </Link>
-            </p>
+            <Link href={`/${locale}/${example.stateSlug}/${example.slug}#verify`} className="ftp-link">
+              {t("checks.link", { name: exampleReg ? placeName(exampleReg, locale) : example.name })}
+            </Link>
           )}
         </Section>
 
@@ -125,7 +118,7 @@ async function HomePageContent({ params }: { params: Promise<{ locale: string }>
             <p className={siteStyles.prose} style={{ margin: 0 }}>{t("support.body")}</p>
             <div className="ftp-page-actions">
               <PrimaryButton href={`/${locale}/support`}>{t("support.cta")}</PrimaryButton>
-              <Link href={`/${locale}/contributors`} className={siteStyles.link} style={{ marginInlineStart: 8 }}>{t("support.all")}</Link>
+              <Link href={`/${locale}/contributors`} className="ftp-link" style={{ marginInlineStart: 8 }}>{t("support.all")}</Link>
             </div>
             <PageData queries={[{ url: topSupportersUrl }]}>
               <NationalSupporters />

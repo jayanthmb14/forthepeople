@@ -127,7 +127,7 @@ export function LegalLayout({ clauses, children }: { clauses: Array<{ n: number;
         <ClauseList clauses={clauses} />
       </nav>
       <div style={{ minWidth: 0 }}>
-        <details className={`ftp-card ${styles.tocMobile}`}>
+        <details className={`ftp-fold ${styles.tocMobile}`}>
           <summary>{t("tocJump")}</summary>
           <ClauseList clauses={clauses} />
         </details>

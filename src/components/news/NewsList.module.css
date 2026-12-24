@@ -1,4 +1,5 @@
-/* NewsList: headline up to three lines, one grey line under it. */
+/* NewsList: the whole headline, one grey line under it, an icon at the end
+   when the story opens on another site. */
 
 .list {
   list-style: none;
@@ -68,19 +69,11 @@ button.main:hover .title {
   min-width: 0;
 }
 
-.title,
-.summary {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-}
 
 .title {
-  flex: 0 1 auto;
+  flex: 1 1 auto;
   min-width: 0;
-  max-width: 72ch;
-  -webkit-line-clamp: 3;
+  overflow-wrap: anywhere;
   font-size: var(--ftp-fs-16);
   line-height: 24px;
   font-weight: 500;
@@ -93,6 +86,10 @@ button.main:hover .title {
 }
 
 .summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
   max-width: 72ch;
   -webkit-line-clamp: 2;
   font-size: var(--ftp-fs-14);

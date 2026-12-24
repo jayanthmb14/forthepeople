@@ -40,7 +40,7 @@ export function DistrictsToCome({ stateSlug, stateName, places }: { stateSlug: s
       <PlaceList places={rows} base={`/${locale}/${stateSlug}`} />
       {button}
       <p className={s.links}>
-        <Link href={`/${locale}/vote-district`} className={s.link}>{t("voteAllStates")}</Link>
+        <Link href={`/${locale}/vote-district`} className="ftp-link">{t("voteAllStates")}</Link>
       </p>
     </>
   );

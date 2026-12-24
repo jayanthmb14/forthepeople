@@ -5,8 +5,7 @@
  */
 
 // NewsList: every list of headlines on the site. A white list with thin
-// dividers; the headline wraps to at most three lines, and one grey line
-// under it says who published it, when and what it is about.
+// dividers; the headline is never cut, and one grey line under it says who published it, when and what it is about.
 //
 // A row opens a detail sheet (`onOpen`, with the original story on its own
 // button beside it) or is one link (`href`): other sites open in a new tab,

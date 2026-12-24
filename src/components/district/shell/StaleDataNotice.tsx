@@ -12,8 +12,8 @@
 //   period, late   "This data is for FY 2024-25, the newest we have. We last
 //                   checked on 23 Dec 2026."
 //   unknown        "The source does not say how old this data is."
-//   not collected  "We do not collect this data for Pune yet. Official
-//                   portal" (only when the topic has nothing at all to show)
+//   not collected  "We have no figures for Pune itself on this topic yet.
+//                   Official portal"
 //
 //  Current data shows nothing: the header already gives its date. Drawn by
 //  PageHeader (src/components/district/ui.tsx), so the title always comes
@@ -22,7 +22,6 @@
 
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ExternalLink } from "lucide-react";
 import { useFreshness } from "@/hooks/useFreshness";
 import { useDistrictName, useFormat } from "@/i18n/client";
 import { topicHasContent } from "@/lib/freshness";
@@ -50,28 +49,23 @@ export default function StaleDataNotice() {
     if (topic === "gram-panchayat" && getStateConfig(state, district)?.gramPanchayatApplicable === false) return null;
     const portal = modulePortal(topic, state, district);
     return (
-      <p className="ftp-stale" role="note">
-        <span>
-          {t("notCollected", { district: districtName })}{" "}
-          {portal && (
-            <a href={portal} target="_blank" rel="noopener noreferrer" className="ftp-stale-link" aria-label={tv("portalAria")}>
-              {tv("portal")}
-              <ExternalLink size={14} aria-hidden />
-            </a>
-          )}
-        </span>
-      </p>
+      <span className="ftp-stale" role="note">
+        {t("notCollected", { district: districtName })}{" "}
+        {portal && (
+          <a href={portal} target="_blank" rel="noopener noreferrer" className="ftp-stale-link" aria-label={tv("portalAria")}>
+            {tv("portal")}
+          </a>
+        )}
+      </span>
     );
   }
 
   const how = <a href="#verify" className="ftp-stale-link">{t("howWeCheck")}</a>;
   if (d.status === "unknown") {
     return (
-      <p className="ftp-stale" role="note">
-        <span>
-          {t("unknown")} {how}
-        </span>
-      </p>
+      <span className="ftp-stale" role="note">
+        {t("unknown")} {how}
+      </span>
     );
   }
   if (d.status !== "late") return null;
@@ -84,12 +78,10 @@ export default function StaleDataNotice() {
       ? t("lateHours", { n: Math.round(hours) })
       : t("lateDays", { n: d.ageDays ?? 0 });
   return (
-    <p className="ftp-stale" data-tone="late" role="note">
-      <span>
-        <strong>{age}</strong>{" "}
-        {d.lastChecked && `${t("lastChecked", { date: f.date(d.lastChecked, { day: "numeric", month: "short", year: "numeric" }) })} `}
-        {how}
-      </span>
-    </p>
+    <span className="ftp-stale" data-tone="late" role="note">
+      <strong>{age}</strong>{" "}
+      {d.lastChecked && `${t("lastChecked", { date: f.date(d.lastChecked, { day: "numeric", month: "short", year: "numeric" }) })} `}
+      {how}
+    </span>
   );
 }

@@ -66,7 +66,7 @@ export default function ModuleNews({ district, state, locale, module, limit = 5 
     <Section
       title={t("relatedNews")}
       action={
-        <Link href={`${base}/news`} className="ftp-source">
+        <Link href={`${base}/news`} className="ftp-link">
           {t("viewAllNews")}
         </Link>
       }

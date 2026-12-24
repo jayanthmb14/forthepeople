@@ -63,8 +63,8 @@
   padding: 0;
   list-style: none;
 }
-.grid .topic { color: var(--ftp-text); overflow-wrap: anywhere; }
-.grid .topic[aria-current] { background: var(--ftp-brand-tint); }
+.grid .topic { color: var(--ftp-brand); overflow-wrap: anywhere; }
+.grid .topic[aria-current] { color: var(--ftp-text); background: var(--ftp-brand-tint); }
 .missing { grid-column: 1 / -1; padding-top: 16px; border-top: 1px solid var(--ftp-border); }
 .missing .topic { color: var(--ftp-text-2); }
 .note {

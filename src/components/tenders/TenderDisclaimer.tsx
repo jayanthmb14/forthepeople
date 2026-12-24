@@ -23,7 +23,7 @@ export default function TenderDisclaimer({ href }: { href: string }) {
   return (
     <details className="ftp-fold" style={{ marginTop: 16 }}>
       <summary>{t("disclaimer.heading")}</summary>
-      <div className="ftp-body" style={{ maxWidth: "72ch" }}>
+      <div className="ftp-fold-body">
         {locale !== "en" && <p style={{ marginBottom: 12 }}>{t("disclaimer.englishOnly")}</p>}
         <ol style={{ paddingInlineStart: 24, margin: 0, listStyle: "decimal", display: "grid", gap: 8 }} lang="en">
           {["c1", "c2", "c3", "c4", "c5"].map((k) => (

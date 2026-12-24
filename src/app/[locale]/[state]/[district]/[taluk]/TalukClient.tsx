@@ -54,18 +54,18 @@ export default function TalukClient({ state, district, taluk, name, nameLocal, c
             {stations.map((p) => (
               <li key={p.id} className={s.row}>
                 <span className={s.value}>{p.name}</span>
-                {p.phone && <a href={`tel:${p.phone.replace(/[^\d+]/g, "")}`} className={s.link}>{p.phone}</a>}
+                {p.phone && <a href={`tel:${p.phone.replace(/[^\d+]/g, "")}`} className="ftp-link">{p.phone}</a>}
               </li>
             ))}
           </ul>
           <p className={s.after}>
-            <Link href={`${base}/police`} className={s.link}>{t("allPolice", { district: districtName })}</Link>
+            <Link href={`${base}/police`} className="ftp-link">{t("allPolice", { district: districtName })}</Link>
           </p>
         </Section>
       )}
       <Section title={t("whole", { district: districtName })}>
         <p className="ftp-body">{t("wholeNote")}</p>
-        <Link href={base} className={s.link}>{t("open", { district: districtName })}</Link>
+        <Link href={base} className="ftp-link">{t("open", { district: districtName })}</Link>
       </Section>
       {others.length > 0 && (
         <Section title={t("others", { units: inline, district: districtName })}>

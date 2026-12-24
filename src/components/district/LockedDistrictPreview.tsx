@@ -113,7 +113,7 @@ function Vote({ stateName, districtName, label }: { stateName: string; districtN
           <PrimaryButton onClick={vote} disabled={step === "sending"}>{step === "sending" ? t("sending") : label}</PrimaryButton>
         )}
         <p role="status" className="ftp-body">{step === "idle" || step === "sending" ? "" : t(step)}</p>
-        <Link href={`/${locale}/vote-district`} className={s.link}>{t("seeAll")}</Link>
+        <Link href={`/${locale}/vote-district`} className="ftp-link">{t("seeAll")}</Link>
       </div>
     </>
   );

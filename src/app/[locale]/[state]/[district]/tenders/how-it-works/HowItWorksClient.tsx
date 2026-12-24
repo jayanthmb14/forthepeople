@@ -13,6 +13,7 @@ import { use } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { ModulePage, PageHeader, Section, LoadingShell, ErrorBlock } from "@/components/district/ui";
+import { HowItWorks } from "@/components/district/visuals";
 import { PageActions } from "@/components/district/page-kit";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import HowTenderWorks, { type ExplainerSection } from "@/components/tenders/HowTenderWorks";
@@ -33,14 +34,7 @@ export default function HowItWorksPage({ params }: { params: Promise<{ locale: s
       <ModulePage>
         <PageHeader title={t("how.title")} description={t("how.description")} backHref={`/${locale}/${stateSlug}/${districtSlug}/tenders`} backLabel={t("backToTenders")} />
 
-        <ol style={{ margin: 0, paddingInlineStart: 24, listStyle: "decimal", display: "grid", gap: 12, maxWidth: "72ch" }}>
-          {STEPS.map((k) => (
-            <li key={k} className="ftp-title">
-              {t(`how.steps.${k}.title`)}
-              <p className="ftp-body" style={{ fontWeight: 400 }}>{t(`how.steps.${k}.body`)}</p>
-            </li>
-          ))}
-        </ol>
+        <HowItWorks steps={STEPS.map((k) => ({ title: t(`how.steps.${k}.title`), body: t(`how.steps.${k}.body`) }))} />
 
         {isLoading && <LoadingShell rows={4} />}
         {error && <ErrorBlock message={t("how.loadError")} />}

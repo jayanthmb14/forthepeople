@@ -394,9 +394,8 @@
   --ftp-map-locked:      #E6ECF5;
   --ftp-map-locked-hover:#D5DFED;
 
-  /* Shape. The shared components use 12 px (tile) and 999 (chips); 14 and
-     10 are for older page styles. */
-  --ftp-radius-card:     14px;
+  /* Shape: 12 px for cards and fields, 999 for chips; 10 is for older styles. */
+  --ftp-radius-card:     12px;
   --ftp-radius-tile:     12px;
   --ftp-radius-sm:       10px;
   --ftp-radius-pill:     999px;
@@ -675,12 +674,12 @@ html { scroll-padding-top: calc(var(--ftp-header-h) + 48px + 16px); }
 .ftp-chip { transition: border-color var(--ftp-dur-fast) ease, background-color var(--ftp-dur-fast) ease, color var(--ftp-dur-fast) ease; }
 .ftp-chip:hover[aria-pressed="false"] { border-color: var(--ftp-brand) !important; }
 
-/* Old data, said once in words: amber icon, plain text, no box. */
-.ftp-stale { display: flex; align-items: flex-start; gap: 8px; color: var(--ftp-text); font-size: var(--ftp-fs-14); line-height: 21px; }
-.ftp-stale > svg { flex-shrink: 0; margin-top: 3px; color: var(--ftp-warn); }
-.ftp-stale strong { font-weight: 600; }
-.ftp-stale a { color: var(--ftp-brand); text-decoration: underline; text-underline-offset: 2px; }
-.ftp-stale[data-kind="unknown"], .ftp-stale[data-kind="unknown"] > svg { color: var(--ftp-text-2); }
+/* Old, undated or missing data, said once, in the header's own line. */
+.ftp-stale strong { font-weight: 600; color: var(--ftp-text); }
+.ftp-stale[data-tone="late"] strong { color: var(--ftp-warn-text); }
+.ftp-stale-link { color: var(--ftp-brand); text-decoration: underline; text-underline-offset: 2px; }
+/* A finger needs 44 px; the text keeps its line (as a.ftp-source). */
+@media (pointer: coarse) { .ftp-stale-link { display: inline-block; padding-block: 10px; margin-block: -10px; } }
 
 /* "How we know this" (id="verify"), rendered by the district shell. */
 
@@ -690,8 +689,12 @@ html { scroll-padding-top: calc(var(--ftp-header-h) + 48px + 16px); }
 .ftp-locale-root:not(:lang(en)) :is(p, li, .ftp-body) { line-height: 1.7; }
 /* ── Page frame ── centred, at most 1120 px, text lines up to 72 characters.
    Phone < 640 · tablet 640 to 1023 · laptop from 1024 (docs/LAYOUT.md). */
-.ftp-module-page { width: 100%; max-width: var(--ftp-page-max); margin-inline: auto; padding: 24px 24px 48px; box-sizing: border-box; }
-@media (max-width: 639px) { .ftp-module-page { padding: 16px 16px 32px; } }
+.ftp-module-page { width: 100%; max-width: var(--ftp-page-max); margin-inline: auto; padding: 24px 28px; box-sizing: border-box; }
+@media (max-width: 1023px) { .ftp-module-page { padding-inline: 20px; } }
+@media (max-width: 639px) { .ftp-module-page { padding: 16px 16px 24px; } }
+/* Header, page, footer: on a short page the footer stays at the bottom. */
+.ftp-locale-root { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.ftp-page-body { flex: 1 0 auto; }
 .module-page { max-width: var(--ftp-page-max) !important; margin-inline: auto; }
 @media (max-width: 767px) { .module-page { padding: 16px !important; } }
 .ftp-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(var(--ftp-grid-min, 280px), 100%), 1fr)); }
@@ -705,18 +708,18 @@ html { scroll-padding-top: calc(var(--ftp-header-h) + 48px + 16px); }
 .ftp-page-title { margin: 0; font-family: var(--ftp-font-h1); font-size: var(--ftp-fs-28); line-height: 34px; font-weight: 700; letter-spacing: -0.015em; color: var(--ftp-text); text-wrap: balance; overflow-wrap: break-word; }
 .ftp-page-local { margin-inline-start: 10px; font-family: var(--ftp-font-sans); font-size: var(--ftp-fs-16); font-weight: 500; letter-spacing: 0; color: var(--ftp-text-2); }
 .ftp-page-desc { margin: 6px 0 0; max-width: 72ch; font-size: var(--ftp-fs-16); line-height: 24px; color: var(--ftp-text); }
+.ftp-page-desc :is(strong, b, .ftp-num) { font-weight: inherit; }   /* one plain sentence on every page */
 .ftp-page-meta { max-width: 72ch; margin-top: 8px; font-size: var(--ftp-fs-14); line-height: 24px; color: var(--ftp-text-2); }
 .ftp-page-meta:empty { display: none; }
-.ftp-page-meta .ftp-stale { display: inline; margin: 0; line-height: inherit; }
 .ftp-page-meta > * + .ftp-stale::before { content: " · "; }
 /* A topic page that gives its answer (Explainer) does not also need the
    general description above it. */
 .ftp-module-page:has(> .ftp-answer) .ftp-page-header[data-topic] .ftp-page-desc { display: none; }
 .ftp-page-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-.ftp-page-stale { margin-top: 8px; }
 
 /* The source link: plain text with an underline, as in a sentence. */
 .ftp-source { padding-block: 3px; color: var(--ftp-text-2); font-size: var(--ftp-fs-13); line-height: 18px; overflow-wrap: anywhere; }
+p.ftp-source { margin: 8px 0 0; padding: 0; }   /* a note under a card */
 a.ftp-source { color: var(--ftp-brand); text-decoration: underline; text-underline-offset: 2px; }
 a.ftp-source:hover { color: var(--ftp-brand-deep); }
 .ftp-page-meta .ftp-source { font-size: inherit; line-height: inherit; }
@@ -742,9 +745,23 @@ a.ftp-source:hover { color: var(--ftp-brand-deep); }
 .recharts-wrapper text { font-size: 13px; }
 .recharts-legend-item-text { color: var(--ftp-text) !important; font-size: var(--ftp-fs-13); }
 
-/* A closed part of a page that opens on a press (native <details>). */
-.ftp-fold > summary { padding: 12px 0; cursor: pointer; font-size: var(--ftp-fs-14); line-height: 20px; font-weight: 600; color: var(--ftp-text); }
-.ftp-fold > summary:hover { color: var(--ftp-brand); }
+/* A link on its own, not in a sentence ("All news"): 44 px to press. */
+.ftp-link { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--ftp-fs-14); line-height: 20px; color: var(--ftp-brand); text-decoration: none; }
+.ftp-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* A closed part of a page that opens on a press (native <details>): a white
+   card, its name, a chevron at the end. Inside a card it is a plain row. */
+.ftp-fold { margin-top: 12px; border: 1px solid var(--ftp-border); border-radius: var(--ftp-radius-tile); background: var(--ftp-surface); }
+.ftp-fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; box-sizing: border-box; padding: 10px 16px; border-radius: var(--ftp-radius-tile); cursor: pointer; list-style: none; font-size: var(--ftp-fs-16); line-height: 24px; font-weight: 600; color: var(--ftp-text); }
+.ftp-fold > summary::-webkit-details-marker { display: none; }
+.ftp-fold > summary::after { content: ""; flex: 0 0 auto; width: 8px; height: 8px; margin-inline-end: 4px; border: solid var(--ftp-text-2); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.ftp-fold[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+.ftp-fold > summary:hover { background: var(--ftp-surface-2); }
+.ftp-fold-body { max-width: 72ch; padding: 0 16px 16px; font-size: var(--ftp-fs-14); line-height: 21px; color: var(--ftp-text); overflow-wrap: anywhere; }
+.ftp-card .ftp-fold { margin-top: 8px; border: 0; }
+.ftp-card .ftp-fold > summary { padding-inline: 0; }
+.ftp-card .ftp-fold > summary:hover { background: none; color: var(--ftp-brand); }
+.ftp-card .ftp-fold-body { padding-inline: 0; }
 
 /* DetailSheet: from the bottom on phones and tablets, a panel on the right
    from 1024 px. */
@@ -770,6 +787,7 @@ a.ftp-source:hover { color: var(--ftp-brand-deep); }
 .ftp-how-step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; align-content: start; font-size: var(--ftp-fs-14); line-height: 21px; color: var(--ftp-text); }
 .ftp-how-num { grid-row: span 2; font-weight: 700; color: var(--ftp-text-2); font-variant-numeric: tabular-nums; }
 .ftp-how-step-title { font-weight: 600; }
+.ftp-how-step-title:last-child { font-weight: 400; }   /* a step that is one sentence */
 .ftp-how-step-body { grid-column: 2; color: var(--ftp-text-2); }
 
 /* CountdownBar */

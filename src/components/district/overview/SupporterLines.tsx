@@ -74,8 +74,8 @@ export default function SupporterLines({ supporters, stateSlug, districtSlug, al
       ))}
       {supporters && shown.length === 0 && <p className={s.note}>{t("none", { place })}</p>}
       <p className={s.links}>
-        {shown.length > 0 && <Link href={allHref} className={s.link}>{t("all")}</Link>}
-        <Link href={supportHref} className={s.link}>
+        {shown.length > 0 && <Link href={allHref} className="ftp-link">{t("all")}</Link>}
+        <Link href={supportHref} className="ftp-link">
           {t("support", { place, amount: `₹${f.number(TIER_CONFIG[tier].amount)}` })}
         </Link>
       </p>

@@ -292,8 +292,9 @@ function CourtsPageInner({ params }: { params: Promise<{ locale: string; state: 
                 {[units.length === 1 ? t("courtsOneHint", { district: districtName }) : null, hc ? t("highCourtHint") : null].filter(Boolean).join(" ")}
               </p>
             )}
-            <details className="ftp-fold ftp-prose">
+            <details className="ftp-fold">
               <summary>{t("checksTitle")}</summary>
+              <div className="ftp-fold-body">
               <p className="ftp-body">{t("checksLead")}</p>
               <ChecksList checks={summary.checks} decidedYear={summary.decided?.year ?? lastYear?.year ?? null} />
               <p suppressHydrationWarning className="ftp-body" style={{ color: "var(--ftp-text-2)" }}>
@@ -302,6 +303,7 @@ function CourtsPageInner({ params }: { params: Promise<{ locale: string; state: 
                   <> {t("readOnHighCourt", { date: readDate(snap.highCourtFetchedAt), time: readTime(snap.highCourtFetchedAt) })}</>
                 )}
               </p>
+              </div>
             </details>
           </Section>
         </>
