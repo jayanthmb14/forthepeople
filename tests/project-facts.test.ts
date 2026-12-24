@@ -5,7 +5,6 @@
 import { describe, expect, it } from "vitest";
 import {
   budgetChange,
-  budgetChangePct,
   plausibleBudgetRevision,
   politicalParty,
   realProjects,
@@ -13,9 +12,10 @@ import {
   stageCounts,
   isLate,
   isNonProject,
+  isRecordKeeping,
   lastUpdateAt,
-  oneLine,
   projectKind,
+  projectName,
   projectPoints,
   projectStage,
 } from "@/lib/civic/project-facts";
@@ -66,6 +66,13 @@ describe("projectKind", () => {
   });
 });
 
+describe("projectKind, rows filed under the wrong category", () => {
+  it("shows oxygen parks as parks, not a hospital", () => {
+    expect(projectKind("HOSPITAL", "18 Namo Oxygen Parks")).toBe("parks");
+    expect(projectKind("HOSPITAL", "TIMS Hospitals")).toBe("health");
+  });
+});
+
 describe("isNonProject", () => {
   it("hides renamings and maintenance blocks only", () => {
     expect(isNonProject({ name: "Hyderabad Donald Trump Avenue Renaming" })).toBe(true);
@@ -75,18 +82,24 @@ describe("isNonProject", () => {
   });
 });
 
-describe("oneLine", () => {
-  it("keeps the first sentence and cuts long text at a word", () => {
-    expect(oneLine("A new road. It has 4 lanes.")).toBe("A new road.");
-    expect(oneLine("   ")).toBeNull();
-    const long = oneLine("word ".repeat(80), 40)!;
-    expect(long.endsWith("…")).toBe(true);
-    expect(long.length).toBeLessThanOrEqual(41);
+describe("projectName", () => {
+  it("turns a headline into a name and leaves names alone", () => {
+    expect(projectName("Mandya railway station to be upgraded; additional railway station planned for Maddur")).toBe("Mandya railway station upgrade");
+    expect(projectName("Mysuru Flyovers (Metropole Circle–Hinkal; Railway Station–Nanjangud Road)")).toBe("Mysuru Flyovers (Metropole Circle–Hinkal; Railway Station–Nanjangud Road)");
+    expect(projectName("Kolkata ring road")).toBe("Kolkata ring road");
+  });
+});
+
+describe("isRecordKeeping", () => {
+  it("tells our own bookkeeping from news", () => {
+    expect(isRecordKeeping({ updateType: "SEED", newsUrl: "https://example.org/a", headline: "Initial record for Rice Museum" })).toBe(true);
+    expect(isRecordKeeping({ updateType: "MANUAL_RESEARCH", newsUrl: "manual-research", headline: "Manual research filled 7 missing fields" })).toBe(true);
+    expect(isRecordKeeping({ updateType: "TENDER", newsUrl: "https://example.org/b", headline: "Bids have been invited" })).toBe(false);
   });
 });
 
 describe("projectPoints", () => {
-  it("flags a passed deadline, a revised budget and old news", () => {
+  it("flags a passed deadline and old news", () => {
     const pts = projectPoints(
       {
         name: "Metro Line",
@@ -103,30 +116,27 @@ describe("projectPoints", () => {
     );
     expect(pts).toEqual([
       { kind: "deadlinePassed", months: 7 },
-      { kind: "budgetUp", pct: 40 },
       { kind: "noNews", days: 149 },
     ]);
   });
-  it("never calls a finished project late, and merges 'no news' with 'no source'", () => {
+  it("never calls a finished project late, and says when there is no source", () => {
     const pts = projectPoints({ name: "Old bridge", status: "Completed", expectedEnd: "2020-01-01" }, [], NOW);
-    expect(pts).toEqual([{ kind: "noNewsNoSource" }]);
+    expect(pts).toEqual([{ kind: "noSource" }]);
     expect(isLate({ name: "Old bridge", status: "Completed", expectedEnd: "2020-01-01" }, NOW)).toBe(false);
   });
-  it("notes missing progress and a copied description", () => {
+  it("notes a copied description", () => {
     const a = { id: "a", name: "Hosur Road Elevated Corridor", status: "In Progress", description: "Multi-level flyover at Silk Board junction connecting Hosur Road to ORR and Bannerghatta Road." };
     const b = { id: "b", name: "Outer Ring Road Improvements", status: "PROPOSED", description: a.description };
     const pts = projectPoints(a, [a, b], NOW);
-    expect(pts).toContainEqual({ kind: "progressUnknown" });
     expect(pts).toContainEqual({ kind: "sameDescription", name: "Outer Ring Road Improvements" });
   });
   it("works the budget change out from the two budgets, never the stored costOverrunPct", () => {
     // Namma Metro Phase 2A/2B (Sept 2026 audit): same budget on every field, stale +297.85%.
-    expect(budgetChangePct({ name: "x", costOverrunPct: 297.85, originalBudget: 147881010000, revisedBudget: 147881010000 })).toBe(0);
-    expect(budgetChangePct({ name: "x", originalBudget: 100, revisedBudget: 150 })).toBe(50);
-    expect(budgetChangePct({ name: "x", costOverrunPct: 12.5 })).toBeNull();
-    expect(budgetChangePct({ name: "x" })).toBeNull();
+    expect(budgetChange({ name: "x", costOverrunPct: 297.85, originalBudget: 147881010000, revisedBudget: 147881010000 })?.pct ?? null).toBe(0);
+    expect(budgetChange({ name: "x", originalBudget: 100, revisedBudget: 150 })?.pct ?? null).toBe(50);
+    expect(budgetChange({ name: "x", costOverrunPct: 12.5 })?.pct ?? null).toBeNull();
+    expect(budgetChange({ name: "x" })?.pct ?? null).toBeNull();
     expect(budgetChange({ name: "x", originalBudget: 350, revisedBudget: 385.95 })?.amount).toBeCloseTo(35.95);
-    expect(projectPoints({ name: "x", costOverrunPct: 297.85, originalBudget: 10, revisedBudget: 10 }, [], NOW).some((q) => q.kind === "budgetUp")).toBe(false);
   });
   it("takes the newest of news, our check and tracked updates as the last update", () => {
     const t = lastUpdateAt({ name: "x", lastNewsAt: "2026-01-01", lastVerifiedAt: "2026-04-01", updates: [{ date: "2026-02-01" }] });
@@ -211,15 +221,6 @@ describe("realProjects (local rows, Dec 2026 audit)", () => {
       "Mumbai Metro Line 4 (Green Line)",
     ];
     expect(realProjects(names.map((name) => ({ name }))).length).toBe(names.length);
-  });
-
-  it("does not end a sentence at an abbreviation", () => {
-    expect(oneLine(visit.description, 200)).toBe(visit.description);
-    expect(oneLine("18.6 km elevated metro from Dahisar to D.N. Nagar connecting the western suburbs. It opened in 2023.")).toBe(
-      "18.6 km elevated metro from Dahisar to D.N. Nagar connecting the western suburbs.",
-    );
-    expect(oneLine("Cost is Rs. 500 crore. Work has begun.")).toBe("Cost is Rs. 500 crore.");
-    expect(oneLine("Seven corridors (incl. Airport Metro and Old City). Awaiting approval.")).toBe("Seven corridors (incl. Airport Metro and Old City).");
   });
 
   it("counts every project in one stage", () => {

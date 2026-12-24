@@ -143,7 +143,7 @@ export async function generateInfraAnalysis(projectId: string): Promise<InfraAna
 }
 
 /**
- * Cache-only read. The public page uses this — never triggers AI.
+ * Cache-only read, never triggers AI. No page shows it since Dec 2026.
  */
 export async function readCachedInfraAnalysis(projectId: string): Promise<InfraAnalysis | null> {
   try {

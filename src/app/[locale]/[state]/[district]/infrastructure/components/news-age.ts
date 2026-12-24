@@ -1,12 +1,9 @@
 /**
  * ForThePeople.in — Your District. Your Data. Your Right.
  * © 2026 Jayanth M B. MIT License.
+ * https://github.com/jayanthmb14/forthepeople
  *
- * Infrastructure Tracker — how fresh the project list is (v5).
- * The newest update of any kind across the projects (a news report, our
- * own check, a tracked update) — the page header's date. The calm "This
- * is N days old" line itself comes from the district shell
- * (StaleDataNotice), once, above every module page.
+ * How old the project list is: the date in the page header.
  */
 
 import type { InfraProject } from "@/hooks/useRealtimeData";

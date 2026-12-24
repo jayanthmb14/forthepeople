@@ -15,12 +15,13 @@
 //                           stalled | cancelled
 //    projectKind(cat, name) the ~90 category spellings → one short closed
 //                           list (road, rail, metro, water, …)
+//    projectName(name)      a stored headline as a short project name
+//    isRecordKeeping(u)     our own bookkeeping rows among the news updates
 //    isNonProject(p)        a clear, safe rule for rows that are news
 //                           items, not building work (a road RENAMING, a
 //                           one-day railway MAINTENANCE BLOCK)
 //    realProjects(rows)     the rows without news items and doubles
 //    stageCounts(rows)      how many are being built, planned, completed …
-//    oneLine(description)   the first plain sentence of the description
 //    projectPoints(p, all)  our own helpful points, computed only from the
 //                           row: deadline passed, budget revised, no news
 //                           for N days, progress not reported, only one
@@ -145,6 +146,8 @@ function kindFrom(text: string): ProjectKind | null {
  * project name decides; otherwise "other".
  */
 export function projectKind(category: string | null | undefined, name?: string | null): ProjectKind {
+  // "18 Namo Oxygen Parks" (Delhi) are parks; the row is filed under "Hospital".
+  if (/\boxygen\s+parks?\b/i.test(name ?? "")) return "parks";
   const generic =
     !category ||
     /^(other|others|mega\s*project|misc\w*|general|environment|infrastructure(\s*corridor)?|urban\s*infrastructure|transport)$/i.test(category.trim());
@@ -176,34 +179,35 @@ export function isNonProject(p: Pick<ProjectLike, "name" | "description">): bool
   return NON_PROJECT_RE.test(p.name ?? "") || FOR_A_VISIT_RE.test(p.description ?? "");
 }
 
-// ─────────────────────────────────────────────────────────────────────
-//  Words and dates
-// ─────────────────────────────────────────────────────────────────────
+const DONE_NOUN: Record<string, string> = { upgraded: "upgrade", widened: "widening", expanded: "expansion", redeveloped: "redevelopment" };
 
-/** Words before a full stop that do not end a sentence: "U.S.", "D.N.", "Dr.", "Rs.". */
-const ABBREVIATION_RE = /(?:^|[\s("“])(?:(?:[A-Za-z]\.)+|(?:Dr|Mr|Mrs|Ms|Smt|Shri|Sri|St|Jr|Sr|Prof|Lt|Col|Gen|Capt|No|Nos|Rs|Govt|Dept|Ltd|Pvt|Co|Ph|vs|approx|incl|viz|etc)\.)$/i;
-
-/** The first sentence of a text (the whole text when it has only one). */
-function firstSentence(text: string): string {
-  // A sentence ends at ". " followed by a capital letter or digit.
-  for (const m of text.matchAll(/[.!?](?=\s+[A-Z0-9“"(])/g)) {
-    const upTo = text.slice(0, m.index + 1);
-    if (!ABBREVIATION_RE.test(upTo)) return upTo;
-  }
-  return text;
+/**
+ * Some rows carry a news headline as their name ("Mandya railway station
+ * to be upgraded; additional railway station planned for Maddur"). The
+ * page shows the first project named, as a name: "Mandya railway station
+ * upgrade". The description holds the rest; any other name is unchanged.
+ */
+export function projectName(name: string): string {
+  const cut = /^([^(;]+);\s/.exec(name);
+  const first = (cut ? cut[1] : name).trim();
+  return first.replace(/^(.+?)\s+to be (upgraded|widened|expanded|redeveloped)$/i, (_, what: string, done: string) => `${what} ${DONE_NOUN[done.toLowerCase()]}`);
 }
 
-/** First sentence of a description, cut at a word boundary to `max` characters. */
-export function oneLine(description: string | null | undefined, max = 160): string | null {
-  if (!description) return null;
-  const text = description.replace(/\s+/g, " ").trim();
-  if (!text) return null;
-  const first = firstSentence(text);
-  if (first.length <= max) return first;
-  const cut = first.slice(0, max);
-  const space = cut.lastIndexOf(" ");
-  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[,;:–—-]\s*$/, "")}…`;
+/**
+ * An update that is our own record keeping ("Initial record for …",
+ * "Manual research filled 5 missing fields"), not news about the project.
+ */
+export function isRecordKeeping(u: { updateType?: string | null; newsUrl?: string | null; headline?: string | null }): boolean {
+  return (
+    /^(SEED|MANUAL_RESEARCH|AI_ENRICHMENT|ADMIN_EDIT)$/.test(u.updateType ?? "") ||
+    /^(admin-panel|seed-data|manual-research|ai-enrichment)$/.test(u.newsUrl ?? "") ||
+    /^(initial record for|manual research filled|seed (enrichment|record)|new project seeded)/i.test(u.headline ?? "")
+  );
 }
+
+// ─────────────────────────────────────────────────────────────────────
+//  Dates and money
+// ─────────────────────────────────────────────────────────────────────
 
 /** The date the work is due to finish: revised, else original, else expected. */
 export function finishDate(p: ProjectLike): string | Date | null {
@@ -242,11 +246,6 @@ export function budgetChange(p: ProjectLike): { amount: number; pct: number } | 
   const now = p.revisedBudget ?? null;
   if (first == null || now == null || !Number.isFinite(first) || !Number.isFinite(now) || first <= 0 || now <= 0) return null;
   return { amount: now - first, pct: ((now - first) / first) * 100 };
-}
-
-/** Change from the first to the latest budget, in %, when both are known. */
-export function budgetChangePct(p: ProjectLike): number | null {
-  return budgetChange(p)?.pct ?? null;
 }
 
 /**
@@ -364,12 +363,7 @@ export function sourceCount(p: ProjectLike): number {
 
 export type ProjectPoint =
   | { kind: "deadlinePassed"; months: number }
-  | { kind: "budgetUp"; pct: number }
-  | { kind: "budgetDown"; pct: number }
   | { kind: "noNews"; days: number }
-  | { kind: "noNewsEver" }
-  | { kind: "noNewsNoSource" }
-  | { kind: "progressUnknown" }
   | { kind: "noSource" }
   | { kind: "oneSource" }
   | { kind: "maybeSame"; name: string }
@@ -377,8 +371,6 @@ export type ProjectPoint =
 
 /** News older than this many days earns "No news for N days". */
 export const NO_NEWS_DAYS = 90;
-/** Budget changes smaller than this (in %) are not called out. */
-const BUDGET_POINT_PCT = 5;
 
 const STOP = new Set(["the", "and", "of", "to", "in", "at", "for", "a", "an", "project", "projects", "scheme", "new", "with", "from", "on", "by", "km"]);
 const ROMAN: Record<string, string> = { i: "1", ii: "2", iii: "3", iv: "4", v: "5" };
@@ -486,27 +478,11 @@ export function projectPoints(p: ProjectLike, all: ProjectLike[] = [], now: numb
     out.push({ kind: "deadlinePassed", months: Math.max(1, Math.round((now - due) / (30.44 * DAY))) });
   }
 
-  const change = budgetChangePct(p);
-  if (change !== null && Math.abs(change) >= BUDGET_POINT_PCT) {
-    out.push(change > 0 ? { kind: "budgetUp", pct: Math.round(change) } : { kind: "budgetDown", pct: Math.round(-change) });
-  }
-
-  const sources = sourceCount(p);
   const news = toTime(p.lastNewsAt);
-  if (news === null && sources === 0) out.push({ kind: "noNewsNoSource" });
-  else {
-    if (stage !== "cancelled") {
-      if (news === null) out.push({ kind: "noNewsEver" });
-      else {
-        const days = daysAgo(news, now) ?? 0;
-        if (days > NO_NEWS_DAYS) out.push({ kind: "noNews", days });
-      }
-    }
-    if (sources === 0) out.push({ kind: "noSource" });
-    else if (sources === 1) out.push({ kind: "oneSource" });
-  }
-
-  if (stage === "building" && shownProgress(p) === null) out.push({ kind: "progressUnknown" });
+  const days = news === null ? null : daysAgo(news, now);
+  if (stage !== "cancelled" && days !== null && days > NO_NEWS_DAYS) out.push({ kind: "noNews", days });
+  const sources = sourceCount(p);
+  if (sources < 2) out.push({ kind: sources === 0 ? "noSource" : "oneSource" });
 
   const look = all.length ? lookalike(p, all) : null;
   if (look) out.push(look);
