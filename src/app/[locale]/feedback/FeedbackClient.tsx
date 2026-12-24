@@ -8,13 +8,16 @@
 
 // /feedback — "How do I tell them something is wrong, and what happens then?"
 // One form (POST /api/feedback). `?type=wrong_data` picks the kind of message;
-// the Contribute page links here with it. Text: "page_feedback". An error
-// message written by the API is shown as it comes.
-import { useState, useSyncExternalStore } from "react";
+// the Contribute page links here with it. Text: "page_feedback"; why it was
+// not sent: "page_site.send".
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Chips, ModulePage, PrimaryButton, ToolbarButton } from "@/components/district/ui";
+import SendProblem from "@/components/site/SendProblem";
 import SiteHeader from "@/components/site/SiteHeader";
 import styles from "@/components/site/site.module.css";
+import { formProblem, type FormProblem } from "@/lib/form-problem";
+import { checkEmail } from "@/lib/validators/email";
 import { MESSAGE_MAX, FEEDBACK_TYPES, feedbackType } from "./feedback-types";
 
 const noChange = () => () => {};
@@ -32,12 +35,22 @@ export default function FeedbackPage() {
   const [name, setName] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<FormProblem | "email" | null>(null);
+  const thanks = useRef<HTMLElement>(null);
+
+  // The thank-you takes the place of the form: the reader was at its end, so
+  // go to the top, where the thank-you is.
+  useEffect(() => {
+    if (!submitted) return;
+    window.scrollTo(0, 0);
+    thanks.current?.focus({ preventScroll: true });
+  }, [submitted]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!checkEmail(email).ok) return setError("email");
     setSubmitting(true);
-    setError("");
+    setError(null);
 
     try {
       const res = await fetch("/api/feedback", {
@@ -45,13 +58,10 @@ export default function FeedbackPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type, subject, message, email: email || undefined, name: name || undefined }),
       });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error ?? "");
-      }
-      setSubmitted(true);
-    } catch (err) {
-      setError(err instanceof Error && err.message ? err.message : t("errorFailed"));
+      if (res.ok) setSubmitted(true);
+      else setError(formProblem(res.status));
+    } catch {
+      setError("failed");
     } finally {
       setSubmitting(false);
     }
@@ -59,7 +69,7 @@ export default function FeedbackPage() {
 
   if (submitted) {
     return (
-      <main id="main-content" tabIndex={-1}>
+      <main id="main-content" tabIndex={-1} ref={thanks} style={{ outline: "none" }}>
         <ModulePage>
           <div role="status">
             <SiteHeader title={t("thanksTitle")} description={t("thanksBody")}>
@@ -127,7 +137,7 @@ export default function FeedbackPage() {
             </label>
           </div>
 
-          {error && <p role="alert" className={styles.error}>{error}</p>}
+          {error && <SendProblem kind={error} />}
 
           <div>
             <PrimaryButton type="submit" disabled={submitting}>{submitting ? t("submitting") : t("submit")}</PrimaryButton>

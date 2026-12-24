@@ -27,5 +27,5 @@
   "sf_submit": "Send idea",
   "sf_submitting": "Sending…",
   "sf_thanks": "Thanks! Your suggestion is waiting for review.",
-  "sf_failed": "Could not send. Please try again."
+  "voteOff": "Votes cannot be saved right now. Please try again later."
 }

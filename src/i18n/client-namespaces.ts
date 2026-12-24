@@ -8,8 +8,8 @@ export const CLIENT_NAMESPACES = {
   "contributors": ["page_contributors", "page_site-contributors", "page_support"],
   "disclaimer": [],
   "features": ["page_features", "page_site"],
-  "feedback": ["page_feedback"],
-  "home": ["page_home"],
+  "feedback": ["page_feedback", "page_site"],
+  "home": ["page_home", "page_pagekit"],
   "india": ["page_india-updates"],
   "offline": [],
   "prices": [],
@@ -53,8 +53,8 @@ export const CLIENT_NAMESPACES = {
   "state/district/update-log": ["page_update-log"],
   "state/district/water": ["ai", "moduleNews", "page_water"],
   "state/district/weather": ["ai", "moduleNews", "page_weather"],
-  "support": ["page_contributors", "page_site", "page_support"],
-  "vote-district": ["page_modules-a", "page_vote"],
+  "support": ["page_contributors", "page_pagekit", "page_site", "page_support"],
+  "vote-district": ["page_modules-a", "page_pagekit", "page_vote"],
 } as const satisfies Record<string, readonly string[]>;
 
 export type MessageScope = keyof typeof CLIENT_NAMESPACES;

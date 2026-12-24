@@ -20,6 +20,7 @@ import s from "@/components/district/overview/overview.module.css";
 import DisclaimerLine from "@/components/home/DisclaimerLine";
 import { useFormat, useModuleText } from "@/i18n/client";
 import { apiQuery } from "@/lib/api-client";
+import { formProblem } from "@/lib/form-problem";
 import { getGroupedModules } from "@/lib/constants/sidebar-modules";
 import { requestCounts } from "@/lib/overview";
 import { stateRequests, supportersUrl } from "@/lib/page-queries";
@@ -79,7 +80,7 @@ function Vote({ stateName, districtName, label }: { stateName: string; districtN
   const f = useFormat();
   const locale = useLocale();
   const { data } = useQuery(apiQuery(stateRequests(stateName)));
-  const [step, setStep] = useState<"idle" | "sending" | "thanks" | "voteError" | "limited">("idle");
+  const [step, setStep] = useState<"idle" | "sending" | "thanks" | "voteError" | "limited" | "off">("idle");
   // After a vote: the total the server sent back.
   const [voted, setVoted] = useState<number | null>(null);
   const asked = voted ?? (data ? (requestCounts(data, stateName).get(districtName.toLowerCase()) ?? 0) : null);
@@ -92,8 +93,7 @@ function Vote({ stateName, districtName, label }: { stateName: string; districtN
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ stateName, districtName }),
       });
-      if (res.status === 429) return setStep("limited");
-      if (!res.ok) throw new Error(String(res.status));
+      if (!res.ok) return setStep(({ limit: "limited", off: "off", check: "voteError", failed: "voteError" } as const)[formProblem(res.status)]);
       const json = (await res.json()) as { requestCount?: number };
       if (typeof json.requestCount === "number") setVoted(json.requestCount);
       setStep("thanks");

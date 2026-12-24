@@ -21,6 +21,7 @@ import SiteHeader from "@/components/site/SiteHeader";
 import styles from "@/components/site/site.module.css";
 import { useFormat } from "@/i18n/client";
 import { apiQuery } from "@/lib/api-client";
+import { formProblem } from "@/lib/form-problem";
 import { featuresUrl } from "@/lib/page-queries";
 
 interface Feature {
@@ -69,7 +70,7 @@ export default function FeaturesClient() {
         setVoted(next);
         localStorage.setItem(VOTED_KEY, JSON.stringify([...next]));
       } else {
-        setRefused({ id, text: t(res.status === 429 ? "voteLimit" : "voteFailed") });
+        setRefused({ id, text: t({ limit: "voteLimit", off: "voteOff", check: "voteFailed", failed: "voteFailed" }[formProblem(res.status)]) });
       }
     } catch {
       setRefused({ id, text: t("voteFailed") });

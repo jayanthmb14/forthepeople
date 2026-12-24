@@ -21,10 +21,12 @@ import { useTranslations } from "next-intl";
 import { CheckCircle2, Flag, X } from "lucide-react";
 import { getDistrict, getState } from "@/lib/constants/districts";
 import { getModule } from "@/lib/constants/sidebar-modules";
+import { formProblem } from "@/lib/form-problem";
+import { checkEmail } from "@/lib/validators/email";
 import s from "./ReportButton.module.css";
 
 type Kind = "wrong_data" | "bug" | "other";
-type Phase = "idle" | "sending" | "done" | "failed" | "busy";
+type Phase = "idle" | "sending" | "done" | "failed" | "busy" | "off" | "badEmail";
 
 const KINDS: readonly Kind[] = ["wrong_data", "bug", "other"];
 /** English names for the admin inbox (the visitor's words stay as written). */
@@ -70,6 +72,7 @@ export default function ReportButton() {
   const trigger = useRef<HTMLButtonElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
   const uid = useId();
 
   const close = useCallback(() => {
@@ -122,6 +125,11 @@ export default function ReportButton() {
       return;
     }
     setTooShort(false);
+    if (!checkEmail(email).ok) {
+      setPhase("badEmail");
+      emailRef.current?.focus();
+      return;
+    }
     setPhase("sending");
     const ctx = reportContext(pathname);
     try {
@@ -148,7 +156,8 @@ export default function ReportButton() {
           page: (page || pathname).slice(0, 500),
         }),
       });
-      setPhase(res.ok ? "done" : res.status === 429 ? "busy" : "failed");
+      const problem = formProblem(res.status);
+      setPhase(res.ok ? "done" : problem === "limit" ? "busy" : problem === "off" ? "off" : "failed");
     } catch {
       setPhase("failed");
     }
@@ -257,6 +266,8 @@ export default function ReportButton() {
                   </label>
                   <input
                     id={ids.email}
+                    ref={emailRef}
+                    aria-invalid={phase === "badEmail" || undefined}
                     type="email"
                     className={s.field}
                     maxLength={200}
@@ -267,9 +278,9 @@ export default function ReportButton() {
 
                   <p className={s.privacy}>{t("privacy")}</p>
 
-                  {(phase === "failed" || phase === "busy") && (
+                  {(phase === "failed" || phase === "busy" || phase === "off" || phase === "badEmail") && (
                     <p className={s.hint} data-error="true" role="alert">
-                      {phase === "busy" ? t("busy") : t("failed")}
+                      {t(phase)}
                     </p>
                   )}
 

@@ -19,5 +19,12 @@
     "letters": "Name can only contain letters, spaces, hyphens, apostrophes and full stops.",
     "business": "Please enter a personal name (first and last), not a business name.",
     "spam": "Please enter your name only: no phone numbers, business names or promotional text."
+  },
+  "send": {
+    "limit": "Too many messages from this network. Please try again in an hour.",
+    "off": "We cannot take messages here right now. Please try again later, or write to <mail>support@forthepeople.in</mail>. What you typed is still in the form.",
+    "check": "Something in the form was not accepted. Please check what you wrote and send it again.",
+    "failed": "It could not be sent. What you typed is still here; please try again in a minute.",
+    "email": "Please check the email address, or leave it empty."
   }
 }

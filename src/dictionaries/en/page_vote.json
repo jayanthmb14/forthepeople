@@ -16,5 +16,7 @@
   "errGeneric": "Could not save your vote. Try again.",
   "why": "The districts with the most votes go live first.",
   "sponsor": "Sponsoring a district helps it start sooner.",
-  "votes": "{n, plural, one {# vote} other {# votes}}"
+  "votes": "{n, plural, one {# vote} other {# votes}}",
+  "errOff": "Votes cannot be saved right now. Please try again later.",
+  "thanks": "Thank you, your vote is counted."
 }

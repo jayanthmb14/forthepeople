@@ -10,5 +10,6 @@
   "seeAll": "Votes for all districts",
   "limited": "Too many votes from this network. Try again later.",
   "voteError": "The vote was not recorded. Try again.",
-  "whatYouGet": "What an open district has"
+  "whatYouGet": "What an open district has",
+  "off": "Votes cannot be saved right now. Please try again later."
 }

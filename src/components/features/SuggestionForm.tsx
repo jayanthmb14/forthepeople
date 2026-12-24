@@ -9,14 +9,17 @@
 // SuggestionForm — "Share your idea" on /features (POST /api/suggestions).
 // Rules: a real name (validator), a 5 to 120 character title and 20 to 2,000
 // characters of detail. The category sent to the API stays English; only its
-// label is translated. An error from the API (such as "3 per hour") is shown
-// as it is worded. Text: "page_features".
+// label is translated. Text: "page_features"; why it was not sent:
+// "page_site.send".
 import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import { PrimaryButton } from "@/components/district/ui";
 import { nameErrorText } from "@/components/site/name-error";
+import SendProblem from "@/components/site/SendProblem";
 import styles from "@/components/site/site.module.css";
+import { formProblem, type FormProblem } from "@/lib/form-problem";
 import { validateContributorName } from "@/lib/validators/contributor-name";
+import { checkEmail } from "@/lib/validators/email";
 
 const CATEGORIES = ["Feature", "Bug", "Data", "UX", "Other"] as const;
 
@@ -29,7 +32,7 @@ export default function SuggestionForm() {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<FormProblem | "email" | null>(null);
   const [success, setSuccess] = useState(false);
   const errorId = useId();
 
@@ -39,6 +42,7 @@ export default function SuggestionForm() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!nameCheck.ok) return;
+    if (!checkEmail(email).ok) return setError("email");
     setSubmitting(true);
     setError(null);
     setSuccess(false);
@@ -48,18 +52,15 @@ export default function SuggestionForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email: email || undefined, category, title, body }),
       });
-      if (!res.ok) {
-        const j = await res.json().catch(() => ({}));
-        throw new Error(j.error ?? "");
-      }
+      if (!res.ok) return setError(formProblem(res.status));
       setSuccess(true);
       setName("");
       setEmail("");
       setTitle("");
       setBody("");
       setCategory("Feature");
-    } catch (err) {
-      setError(err instanceof Error && err.message ? err.message : t("sf_failed"));
+    } catch {
+      setError("failed");
     } finally {
       setSubmitting(false);
     }
@@ -108,7 +109,7 @@ export default function SuggestionForm() {
         </label>
       </div>
 
-      {error && <p role="alert" className={styles.error}>{error}</p>}
+      {error && <SendProblem kind={error} />}
       {success && <p role="status" className="ftp-title">{t("sf_thanks")}</p>}
 
       <div>

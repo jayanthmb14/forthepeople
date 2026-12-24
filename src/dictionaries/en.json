@@ -206,7 +206,9 @@
       "close": "Close",
       "thanks": "Thank you. Your report has reached us.",
       "failed": "It could not be sent. Please try again in a minute.",
-      "busy": "Too many reports from this network in the last hour. Please try again later."
+      "busy": "Too many reports from this network in the last hour. Please try again later.",
+      "off": "We cannot take reports right now. Please try again later, or write to support@forthepeople.in.",
+      "badEmail": "Please check the email address, or leave it empty."
     },
     "choosePlace": "Choose a place",
     "placeAria": "{name}. Choose another place",

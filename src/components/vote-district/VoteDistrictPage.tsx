@@ -24,6 +24,7 @@ import styles from "@/components/site/site.module.css";
 import { useFormat, usePlaceText } from "@/i18n/client";
 import { placeName } from "@/i18n/place-name";
 import { apiQuery } from "@/lib/api-client";
+import { formProblem } from "@/lib/form-problem";
 import { districtRequestsUrl } from "@/lib/page-queries";
 import { WAITING, voteKey, voteRows, type WaitingDistrict } from "./vote-rows";
 
@@ -48,6 +49,8 @@ export default function VoteDistrictPage({ locale }: { locale: string }) {
   const [mine, setMine] = useState<Record<string, number>>({});
   // A vote the server did not take: say so in the row that was pressed.
   const [refused, setRefused] = useState<{ key: string; text: string } | null>(null);
+  // The district the last vote was counted for: the thank-you stands in its row.
+  const [thanked, setThanked] = useState<string | null>(null);
   const [sending, setSending] = useState<string | null>(null);
 
   // `?d=` is read after the first render: the page is served as a file, so
@@ -78,6 +81,7 @@ export default function VoteDistrictPage({ locale }: { locale: string }) {
     const key = voteKey(d);
     setSending(key);
     setRefused(null);
+    setThanked(null);
     try {
       const res = await fetch("/api/district-request", {
         method: "POST",
@@ -85,10 +89,11 @@ export default function VoteDistrictPage({ locale }: { locale: string }) {
         body: JSON.stringify({ stateName: d.stateName, districtName: d.name }),
       });
       if (!res.ok) {
-        setRefused({ key, text: t(res.status === 429 ? "errRate" : "errGeneric") });
+        setRefused({ key, text: t({ limit: "errRate", off: "errOff", check: "errGeneric", failed: "errGeneric" }[formProblem(res.status)]) });
       } else {
         const body = (await res.json()) as { requestCount?: number };
         if (typeof body.requestCount === "number") setMine((m) => ({ ...m, [key]: body.requestCount! }));
+        setThanked(key);
       }
     } catch {
       setRefused({ key, text: t("errGeneric") });
@@ -137,6 +142,7 @@ export default function VoteDistrictPage({ locale }: { locale: string }) {
                   <>
                     {stateName(d)}
                     {d.votes > 0 && ` · ${t("votes", { n: d.votes })}`}
+                    {thanked === key && <p role="status" style={{ margin: 0, fontWeight: 600, color: "var(--ftp-text)" }}>{t("thanks")}</p>}
                     {refused?.key === key && <p role="alert" className={styles.error}>{refused.text}</p>}
                   </>
                 ),
