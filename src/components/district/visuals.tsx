@@ -19,7 +19,7 @@
 
 import React from "react";
 import { useTranslations } from "next-intl";
-import type { LucideIcon } from "lucide-react";
+import { Download, type LucideIcon } from "lucide-react";
 import { AsOfText, HeadingLevel, SourcePill, ToolbarButton } from "@/components/district/ui";
 import { useClientNow } from "@/hooks/useClientNow";
 import { calmChart, readsAsText } from "./kit-logic";
@@ -169,6 +169,7 @@ function ChartTable({ caption, rows }: { caption: string; rows: ChartRow[] }) {
  * @prop simple  The takeaway in one sentence.
  * @prop table   [{ label, value }] for "Table view" and the text version.
  *               Every drawn chart needs it.
+ * @prop onCsv   Downloads the same rows; its button stands under the table view.
  * @prop legend  [{ label, swatch }] when there are two series.
  */
 export function ChartCard({
@@ -179,6 +180,7 @@ export function ChartCard({
   asOf,
   asOfPeriod,
   table,
+  onCsv,
   legend,
   children,
 }: {
@@ -190,10 +192,12 @@ export function ChartCard({
   asOf?: string | Date | null;
   asOfPeriod?: string;
   table?: ChartRow[] | React.ReactNode;
+  onCsv?: () => void;
   legend?: Array<{ label: string; swatch: string }>;
   children: React.ReactNode;
 }) {
   const tk = useTranslations("kit");
+  const tp = useTranslations("page_pagekit");
   const id = React.useId();
   const Heading = React.useContext(HeadingLevel) === 3 ? "h3" : "h2";
   const [asTable, setAsTable] = React.useState(false);
@@ -249,7 +253,14 @@ export function ChartCard({
       )}
       <div style={{ marginTop: 12 }}>
         {asTable && hasTable ? (
-          rows ? <ChartTable caption={title} rows={rows} /> : (table as React.ReactNode)
+          <>
+            {rows ? <ChartTable caption={title} rows={rows} /> : (table as React.ReactNode)}
+            {onCsv && (
+              <div style={{ marginTop: 12 }}>
+                <ToolbarButton icon={Download} onClick={onCsv} ariaLabel={`${tp("csv")}: ${title}`}>{tp("csv")}</ToolbarButton>
+              </div>
+            )}
+          </>
         ) : (
           <>
             <div ref={frame}>{calmChart(children)}</div>

@@ -38,6 +38,7 @@ import { PageActions } from "@/components/district/page-kit";
 import { DetailSheet } from "@/components/district/DetailSheet";
 import { Rows } from "@/components/services-2/rows";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
+import { downloadCSV } from "@/lib/csv";
 import { istYear, summarise } from "@/lib/courts/snapshot";
 import { NJDG_DISTRICT_BASE, njdgUnitsFor, njdgUnitUrl } from "@/lib/courts/sources";
 import { useCourtPendency } from "./_parts/data";
@@ -248,6 +249,7 @@ function CourtsPageInner({ params }: { params: Promise<{ locale: string; state: 
             <div style={{ marginTop: 12 }}>
               <ChartCard
                 title={t("yearsTitle")}
+                onCsv={() => downloadCSV(trend.map((r) => ({ year: r.label, filed: r.filed, disposed: r.disposed })), `${district}-court-cases.csv`)}
                 simple={
                   lastYear && summary.perTenLastYear !== null
                     ? [

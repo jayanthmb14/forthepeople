@@ -32,7 +32,7 @@ import { HowItWorks } from "@/components/district/visuals";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { PageActions, useClientNow } from "@/components/district/page-kit";
 import { PhoneRow, Row, Rows } from "@/components/services-2/rows";
-import { downloadCsv } from "@/components/money/MoneyToolbar";
+import { downloadCSV } from "@/lib/csv";
 import ElectionSection, { ELECTORAL_SEARCH_URL, daysUntil, useElectionText, type ElectionEvent } from "@/components/district/ElectionSection";
 import { ElectionResults } from "@/components/district/civic/ElectionResults";
 import { electionRows, nextDated } from "@/lib/election-rows";
@@ -145,8 +145,7 @@ function ElectionsPageInner({ params }: { params: Promise<{ locale: string; stat
 
   // CSV = the calendar on screen (results are withheld; booths have their own sheet).
   const onCsv = () =>
-    downloadCsv(
-      `${district}-elections.csv`,
+    downloadCSV(
       events.map((e) => ({
         election: e.label,
         type: e.type,
@@ -158,6 +157,7 @@ function ElectionsPageInner({ params }: { params: Promise<{ locale: string; stat
         body: e.body,
         source: e.source ?? "",
       })),
+      `${district}-elections.csv`,
     );
 
   return (

@@ -373,6 +373,7 @@ function WeatherPageInner({ params }: { params: Promise<{ locale: string; state:
           {chartData.length > 1 && (
             <ChartCard
               title={t("monthly.title")}
+              onCsv={handleDownload}
               units={t("monthly.units")}
               simple={t.rich("monthly.simple", { below: f.number(belowNormal), total: f.number(chartData.length), b: bold })}
               legend={[

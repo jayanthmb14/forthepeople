@@ -30,6 +30,7 @@ import TenderRows from "@/components/tenders/TenderRows";
 import { useMoney } from "@/components/money/useMoney";
 import { useDistrictName, useFormat, useModuleText, usePlaceText } from "@/i18n/client";
 import { apiQuery } from "@/lib/api-client";
+import { downloadCSV } from "@/lib/csv";
 import { tenderList, tendersUrl } from "@/lib/page-queries";
 import { statedValue } from "@/lib/tenders/view";
 
@@ -93,6 +94,22 @@ export default function TendersPage({ params }: { params: Promise<{ locale: stri
     </>
   );
 
+  /** The list as it is on the page: open or closed, and what was searched for. */
+  const onCsv = () =>
+    downloadCSV(
+      (shown?.tenders ?? []).map((x) => ({
+        title: x.title,
+        authority: x.authority.name,
+        category: x.category?.name,
+        estimated_value_inr: x.estimatedValueInr,
+        status: x.status,
+        bids_close: x.bidSubmissionEnd,
+        last_checked: x.lastCheckedAt,
+        page: `${window.location.origin}${base}/${x.id}`,
+      })),
+      `${districtSlug}-tenders.csv`,
+    );
+
   return (
     <ModuleErrorBoundary moduleName={mt.label("tenders")}>
       <ModulePage>
@@ -147,7 +164,7 @@ export default function TendersPage({ params }: { params: Promise<{ locale: stri
         {hasList && <TenderDisclaimer href={`${base}/disclaimer`} />}
 
         <div style={{ marginTop: 24 }}>
-          <PageActions locale={locale} district={districtSlug} moduleSlug="tenders" shareText={t("share", { district: districtName })} compare={hasList} />
+          <PageActions locale={locale} district={districtSlug} moduleSlug="tenders" shareText={t("share", { district: districtName })} compare={hasList} onCsv={shown && shown.tenders.length > 0 ? onCsv : undefined} />
         </div>
       </ModulePage>
     </ModuleErrorBoundary>

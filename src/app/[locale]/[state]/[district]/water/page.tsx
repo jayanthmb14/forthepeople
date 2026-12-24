@@ -38,6 +38,7 @@ import { Row, Rows } from "@/components/services-2/rows";
 import { DamSheet } from "@/components/land-water/DamSheet";
 import { damTrend, fillPct, flowState, sameDam, shownDamName, together } from "@/components/land-water/dam-data";
 import { namePair } from "@/components/land-water/visuals";
+import { downloadCSV } from "@/lib/csv";
 import { maxAgeHoursOf } from "@/lib/constants/dataset-collection";
 import { getStateConfig } from "@/lib/constants/state-config";
 import { getDamConfig } from "@/lib/constants/dam-config";
@@ -155,6 +156,12 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
         <div style={{ marginTop: 24 }}>
           <ChartCard
             title={t("trendTitle")}
+            onCsv={() =>
+              downloadCSV(
+                trend.flatMap((r) => dams.flatMap((d, i) => (typeof r[`d${i}`] === "number" ? [{ day: r.day, dam: d.damName, percent_full: r[`d${i}`], source: d.source }] : []))),
+                `${district}-dam-levels.csv`,
+              )
+            }
             units={t("trendUnits")}
             simple={change}
             legend={dams.length > 1 ? dams.map((d, i) => ({ label: nameOf(d).primary, swatch: LINES[i % LINES.length].stroke })) : undefined}

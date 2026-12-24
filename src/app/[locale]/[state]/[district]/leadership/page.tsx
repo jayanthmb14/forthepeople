@@ -34,7 +34,7 @@ import { EmptyState, ErrorBlock, LoadingShell, ModulePage, PageHeader, Section }
 import { CalmNote } from "@/components/district/calm-parts";
 import { PageActions } from "@/components/district/page-kit";
 import { Row, RowFold, Rows } from "@/components/services-2/rows";
-import { downloadCsv } from "@/components/money/MoneyToolbar";
+import { downloadCSV } from "@/lib/csv";
 import { LeaderSheet } from "@/components/district/civic/LeaderSheet";
 import { orderTiers, roleText, tierMeta } from "@/components/district/civic/leader-shared";
 import { isCollectorRole, isHeadquartersMla } from "@/lib/leader-roles";
@@ -178,8 +178,7 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
       : null;
 
   const onCsv = () =>
-    downloadCsv(
-      `${district}-leadership.csv`,
+    downloadCSV(
       people.map((l) => ({
         level: tierMeta(ladderTier(l), t).label,
         name: l.name,
@@ -189,6 +188,7 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
         since: l.since ?? "",
         last_verified: l.lastVerifiedAt ?? "",
       })),
+      `${district}-leadership.csv`,
     );
 
   const row = (l: Leader) => <LeaderRow key={l.id} l={l} district={district} onOpen={setSelected} />;

@@ -31,7 +31,7 @@ import { Row, Rows } from "@/components/services-2/rows";
 import { usePlaceName } from "@/components/services-1/kit";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 import { useMoney } from "@/components/money/useMoney";
-import { downloadCsv } from "@/components/money/MoneyToolbar";
+import { downloadCSV } from "@/lib/csv";
 import { safeUrl } from "@/components/money/TapCard";
 import { budgetTotals, rowsSource } from "@/lib/money/budget-shown";
 
@@ -109,6 +109,12 @@ function FinancePageInner({ params }: { params: Promise<{ locale: string; state:
       </>
     ) : undefined;
   const any = entries.length + allocations.length + collections.length > 0;
+  const cr = (rupees: number) => (rupees > 0 ? (rupees / CRORE).toFixed(2) : null);
+  // Departments when we have them, else the sectors the page lists. A figure that is not published stays empty.
+  const csv: Record<string, string | null | undefined>[] =
+    allocations.length > 0
+      ? allocations.map((a) => ({ fiscal_year: a.fiscalYear, department: a.department, allocated_cr: cr(a.allocated), spent_cr: cr(a.spent), lapsed_cr: cr(a.lapsed), source: a.source }))
+      : entries.map((e) => ({ fiscal_year: e.fiscalYear, sector: e.sector, allocated_cr: cr(e.allocated), spent_cr: cr(e.spent), source: e.source }));
 
   return (
     <ModulePage>
@@ -181,22 +187,7 @@ function FinancePageInner({ params }: { params: Promise<{ locale: string; state:
               moduleSlug="finance"
               shareText={any ? t("share", { district: districtName }) : mt.label("finance")}
               compare={any}
-              onCsv={
-                allocations.length > 0
-                  ? () =>
-                      downloadCsv(
-                        `${district}-budget-allocations.csv`,
-                        allocations.map((a) => ({
-                          fiscal_year: a.fiscalYear,
-                          department: a.department,
-                          allocated_cr: (a.allocated / CRORE).toFixed(2),
-                          spent_cr: a.spent > 0 ? (a.spent / CRORE).toFixed(2) : null,
-                          lapsed_cr: a.lapsed > 0 ? (a.lapsed / CRORE).toFixed(2) : null,
-                          source: a.source,
-                        })),
-                      )
-                  : undefined
-              }
+              onCsv={csv.length > 0 ? () => downloadCSV(csv, `${district}-budget.csv`) : undefined}
             />
           </div>
         </>

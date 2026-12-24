@@ -23,7 +23,7 @@ import { useFactories, useLocalIndustries } from "@/hooks/useRealtimeData";
 import { ModulePage, PageHeader, LoadingShell, ErrorBlock, useShowAll } from "@/components/district/ui";
 import { PageActions } from "@/components/district/page-kit";
 import AIInsightCard from "@/components/common/AIInsightCard";
-import { downloadCsv } from "@/components/money/MoneyToolbar";
+import { downloadCSV } from "@/lib/csv";
 import { useMoney } from "@/components/money/useMoney";
 import { Row, Rows } from "@/components/services-2/rows";
 import { useDistrictName, useModuleText } from "@/i18n/client";
@@ -79,7 +79,7 @@ function Shell({
               district={place.district}
               moduleSlug="industries"
               shareText={mt.label("industries")}
-              onCsv={csv.length > 0 ? () => downloadCsv(`${place.district}-industries.csv`, csv) : undefined}
+              onCsv={csv.length > 0 ? () => downloadCSV(csv, `${place.district}-industries.csv`) : undefined}
             />
           </div>
         </>

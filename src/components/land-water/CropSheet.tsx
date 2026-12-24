@@ -19,7 +19,8 @@ import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { CHART_AXIS, ChartCard, chartTooltipStyle } from "@/components/district/visuals";
 import { ActionLink, SheetBlock, SheetNote, SheetSmall } from "@/components/services-2/kit";
 import { Row, Rows } from "@/components/services-2/rows";
-import { dailySeries, latestPerMarket, commodityKey, previousDay, weekBefore } from "./crop-data";
+import { dailySeries, dayOf, latestPerMarket, commodityKey, previousDay, weekBefore } from "./crop-data";
+import { downloadCSV } from "@/lib/csv";
 
 const AGMARKNET = "https://agmarknet.gov.in";
 /** Fewer days than this read better as the sentence than as a line. */
@@ -113,6 +114,12 @@ export function CropSheet({
       {series.length >= TREND_MIN && (
         <ChartCard
           title={t("trendTitle", { crop: crop.commodity })}
+          onCsv={() =>
+            downloadCSV(
+              series.map((p) => ({ date: dayOf(p.date), crop: p.commodity, market: p.market, min_per_quintal: p.minPrice, usual_per_quintal: p.modalPrice, max_per_quintal: p.maxPrice, source: p.source })),
+              `${crop.commodity.toLowerCase().match(/[a-z0-9]+/g)?.join("-") ?? "crop"}-prices.csv`,
+            )
+          }
           units={oneMarket ? t("trendUnitsOne", { unit, market: crop.market }) : t("trendUnitsAll", { unit })}
           simple={trendSimple}
           table={series.map((p) => ({

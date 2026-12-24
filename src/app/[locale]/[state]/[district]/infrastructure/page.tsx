@@ -30,7 +30,7 @@ import AIInsightCard from "@/components/common/AIInsightCard";
 import ModuleNews from "@/components/district/ModuleNews";
 import { useClientNow } from "@/hooks/useClientNow";
 import { useDistrictName, useModuleText } from "@/i18n/client";
-import { downloadCsv } from "@/components/money/MoneyToolbar";
+import { downloadCSV } from "@/lib/csv";
 import { scriptLang } from "@/lib/utils/script-lang";
 import {
   STAGE_ORDER,
@@ -132,8 +132,7 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
     ) : undefined;
 
   const onCsv = () =>
-    downloadCsv(
-      `${district}-infrastructure.csv`,
+    downloadCSV(
       projects.map((p) => ({
         name: p.name,
         kind: kindOf(p),
@@ -148,6 +147,7 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
         last_news: p.lastNewsAt ?? "",
         last_checked: p.lastVerifiedAt ?? "",
       })),
+      `${district}-infrastructure.csv`,
     );
 
   return (
