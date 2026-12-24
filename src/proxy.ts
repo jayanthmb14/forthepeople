@@ -41,7 +41,8 @@ export default function proxy(req: NextRequest) {
   if (pathname.includes("/admin") || pathname.includes("/api/admin")) {
     const allowed = process.env.ADMIN_ALLOWED_IPS?.split(",").map(s => s.trim()) || [];
     if (allowed.length > 0 && allowed[0] !== "") {
-      const clientIP = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
+      const clientIP = req.headers.get("cf-connecting-ip") ||
+                       req.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
                        req.headers.get("x-real-ip") || "";
       if (!allowed.includes(clientIP)) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
