@@ -160,7 +160,7 @@ const MODULES: readonly ModuleEntry[] = [
 
   // About
   { group: "about", slug: "population",           label: "People (census)", emoji: "📈", icon: BarChart3, description: "How many people live here, and who they are" },
-  { group: "about", slug: "map",                  label: "Map",             emoji: "🗺️", icon: Map,       description: "The district, its taluks and villages on a map" },
+  { group: "about", slug: "map",                  label: "Map",             emoji: "🗺️", icon: Map,       description: "Where the district is, and its taluks" },
   { group: "about", slug: "famous-personalities", label: "Famous people",   emoji: "🌟", icon: Star,      description: "Well-known people from this district" },
   { group: "about", slug: "contributors",         label: "Supporters",      emoji: "🤝", icon: Heart,     description: "People who support this district's page" },
   { group: "about", slug: "data-sources", label: "Where our data comes from", emoji: "🔗", icon: Database, description: "Every official source, and when it was last updated" },

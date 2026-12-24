@@ -432,10 +432,9 @@ Full picture: `docs/ARCHITECTURE.md`.
 
 - react-simple-maps only (hand-written D3 and Leaflet were tried and
   dropped). Components: `map/DrillDownMap` (India), `map/GenericStateMap`,
-  `map/TalukMap`; colours only from
+  `map/DistrictLocator` (district map page); colours only from
   `map/mapTheme.tsx`.
-- Files: `public/geo/<state>-districts.json`, `india-states.json`,
-  `<district-slug>-taluks.json`. Outer rings must be clockwise for d3-geo:
+- Files: `public/geo/<state>-districts.json`, `india-states.json`. Outer rings must be clockwise for d3-geo:
   run `npm run geo:rewind` (`--check` in CI) after replacing a file and bump
   `GEO_VERSION` in `src/lib/geo/aliases.ts` for district files. Map names are
   matched to page names in `aliases.ts`.

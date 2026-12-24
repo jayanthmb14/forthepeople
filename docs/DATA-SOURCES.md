@@ -155,21 +155,13 @@ display data without a citation back to one of these entries.
   - **DataMeet Maps** (OGL India / CC-BY 2.5 IN) —
     https://github.com/datameet/maps
   - **geohacker/india** (CC-BY) — https://github.com/geohacker/india
-- **Taluk polygons per district:** `public/geo/{district-slug}-taluks.json`.
-  Existing coverage: bengaluru-urban, chennai, kolkata, lucknow, mandya,
-  mumbai, mysuru, new-delhi, pune. The map loaders fetch only
-  `/geo/<district-slug>-taluks.json`. Provenance inline only on new files
-  going forward.
+- **Taluk polygons:** none. The `<district>-taluks.json` files were hand-made
+  rectangles, not borders, and were removed in December 2026. Add official
+  outlines before drawing taluks again.
 - **Pune (added 2026-04-23 as district #10):**
   - District polygon already present in `maharashtra-districts.json`
     (feature `{name: "Pune", slug: "pune", stateSlug: "maharashtra"}`);
     reused unchanged from existing Maharashtra FeatureCollection.
-  - **`public/geo/pune-taluks.json`** — stub FeatureCollection with
-    `features: []`. Inline `_attribution` field documents pending-source
-    status. 14 expected taluks listed in `_expected_taluks`. Stub prevents
-    the `/map/` page from 404-ing; the TalukMap component handles empty
-    features array via its `coverage: missing` fallback. Authoritative
-    polygon fetch is a follow-up task (see BUG-TRACKER).
 
 ### SHRUG (Development Data Lab)
 

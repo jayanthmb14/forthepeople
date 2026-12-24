@@ -24,8 +24,7 @@
     "notYet": "Not on the site yet",
     "clickDistrict": "Click a district to explore",
     "loadingMap": "Loading map…",
-    "credit": "Map data © DataMeet Contributors · CC-BY 4.0",
-    "schematic": "Shapes are approximate, not official borders."
+    "credit": "Map data © DataMeet Contributors · CC-BY 4.0"
   },
   "district": {
     "overview": "Overview",
@@ -290,7 +289,7 @@
     "crops": "Mandi prices for your crops, with dates",
     "farm": "Soil health and advice to grow better crops",
     "population": "How many people live here, and who they are",
-    "map": "The district, its taluks and villages on a map",
+    "map": "Where the district is, and its taluks",
     "famous-personalities": "Well-known people from this district",
     "contributors": "People who support this district's page",
     "data-sources": "Every official source, and when it was last updated",
