@@ -9,7 +9,7 @@ import { inBackground } from "@/lib/background";
 import { prisma } from "@/lib/db";
 import { calculateBadgeLevel } from "@/lib/badge-level";
 import { alertPaymentReceived } from "@/lib/admin-alerts";
-import { capturedPaymentFromRazorpay, expiryOnCancel, subscriptionExpiry, validRazorpaySignature } from "@/lib/supporter-payment";
+import { capturedPaymentFromRazorpay, expiryOnCancel, paidPeriodEnd, subscriptionExpiry, validRazorpaySignature } from "@/lib/supporter-payment";
 import { createSubscriptionSupporter, recordOneTimePayment } from "@/lib/record-supporter-payment";
 import { bustSupporterCaches } from "@/lib/supporter-cache";
 
@@ -149,7 +149,7 @@ export async function POST(req: NextRequest) {
           where: { id: row.id },
           data: {
             subscriptionStatus: event === "subscription.halted" ? "expired" : "cancelled",
-            expiresAt: expiryOnCancel(subscriptionEntity.current_end, row.expiresAt),
+            expiresAt: expiryOnCancel(paidPeriodEnd(subscriptionEntity), row.expiresAt),
           },
         });
       }

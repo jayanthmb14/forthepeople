@@ -197,6 +197,12 @@ describe("subscriptionState", () => {
     expect(subscriptionState(subscription({ status: "halted" }), old, NOW)).toEqual({ subscriptionStatus: "expired", expiresAt: old });
     expect(subscriptionExpiry(null)).toBeNull();
   });
+
+  it("counts only the months paid when Razorpay moves current_end on after failed debits", () => {
+    const at = (iso: string) => Date.parse(iso) / 1000;
+    const halted = { status: "halted", paid_count: 1, created_at: at("2026-04-15T00:00:00Z"), current_end: at("2027-01-14T00:00:00Z") };
+    expect(subscriptionState(halted, null, NOW)).toEqual({ subscriptionStatus: "expired", expiresAt: new Date("2026-05-15T00:00:00Z") });
+  });
 });
 
 describe("webhook and verify-subscription", () => {

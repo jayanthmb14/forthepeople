@@ -243,6 +243,22 @@ export function expiryOnCancel(currentEnd: unknown, existing: Date | null, now: 
   return existing && existing.getTime() < candidate.getTime() ? existing : candidate;
 }
 
+/**
+ * When the last month that was really paid ends (Unix seconds). Razorpay keeps
+ * moving `current_end` on while a halted subscription's debits fail, so it is
+ * capped at one month per payment taken (every plan is monthly).
+ */
+export function paidPeriodEnd(sub: Record<string, unknown>): number | undefined {
+  const end = Number(sub.current_end);
+  const start = Number(sub.start_at) || Number(sub.created_at);
+  const months = Number(sub.paid_count);
+  if (!(end > 0)) return undefined;
+  if (!(start > 0) || !Number.isInteger(months) || months < 0) return end;
+  const paid = new Date(start * 1000);
+  paid.setUTCMonth(paid.getUTCMonth() + months);
+  return Math.min(end, paid.getTime() / 1000);
+}
+
 // ── Subscription state, as Razorpay holds it ────────────────
 
 /** Days a monthly supporter stays listed after a paid period ends, so a debit that is a little late does not remove them. */
@@ -280,7 +296,7 @@ export function subscriptionState(
     return { subscriptionStatus: "active", expiresAt: subscriptionExpiry(sub.current_end) ?? existingExpiry };
   }
   if (status === "pending") {
-    return { subscriptionStatus: "active", expiresAt: existingExpiry ?? subscriptionExpiry(sub.current_end) };
+    return { subscriptionStatus: "active", expiresAt: existingExpiry ?? subscriptionExpiry(paidPeriodEnd(sub)) };
   }
   const ended =
     status === "paused" ? "paused"
@@ -288,7 +304,7 @@ export function subscriptionState(
     : status === "halted" || status === "completed" || status === "expired" ? "expired"
     : null;
   if (!ended) return null;
-  return { subscriptionStatus: ended, expiresAt: expiryOnCancel(sub.current_end, existingExpiry, now) };
+  return { subscriptionStatus: ended, expiresAt: expiryOnCancel(paidPeriodEnd(sub), existingExpiry, now) };
 }
 
 /**
