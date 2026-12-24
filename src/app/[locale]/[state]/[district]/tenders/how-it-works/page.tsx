@@ -4,81 +4,54 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// "How government tenders actually work" — a reading page.
-// ModulePage → PageHeader → one-line disclaimer → the five steps of a
-// tender as a picture (kit HowItWorks: numbered steps with arrows on
-// tablets and up, a list on phones) → accordion of explainer sections
-// (HowTenderWorks, kept to a readable width) → full legal disclaimer →
-// sources. Words live in "page_tenders"; the explainer sections come from
-// the database (English, with Kannada where written).
-
+// How tenders work — the five steps of a tender as a numbered list, then
+// the longer explainer in closed sections (the wording comes from the
+// database through /api/tenders/how-it-works).
 "use client";
 
 import { use } from "react";
-import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen } from "lucide-react";
-import { ModulePage, PageHeader, LoadingShell, ErrorBlock, EmptyState } from "@/components/district/ui";
-import { HowItWorks } from "@/components/district/visuals";
-import TenderDisclaimer from "@/components/tenders/TenderDisclaimer";
-import HowTenderWorks from "@/components/tenders/HowTenderWorks";
-import MoneyToolbar from "@/components/money/MoneyToolbar";
-import { useModuleText } from "@/i18n/client";
+import { useTranslations } from "next-intl";
+import { ModulePage, PageHeader, Section, LoadingShell, ErrorBlock } from "@/components/district/ui";
+import { PageActions } from "@/components/district/page-kit";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
+import HowTenderWorks, { type ExplainerSection } from "@/components/tenders/HowTenderWorks";
+import { useModuleText } from "@/i18n/client";
 import { apiQuery } from "@/lib/api-client";
 
-type Resp = { sections: Array<{ slug: string; section: string; orderIndex: number; title: string; bodyMd: string; bodyKn: string | null; translationPending: boolean }> };
-
-/** The life of a tender in five steps (a real sequence, so it is numbered). */
-const STEPS = [
-  { key: "publish" },
-  { key: "bid" },
-  { key: "open" },
-  { key: "award" },
-  { key: "build" },
-] as const;
+const STEPS = ["publish", "bid", "open", "award", "build"] as const;
 
 export default function HowItWorksPage({ params }: { params: Promise<{ locale: string; state: string; district: string }> }) {
   const { locale, state: stateSlug, district: districtSlug } = use(params);
   const t = useTranslations("page_tenders");
   const mt = useModuleText();
-
-  const { data, isLoading, error } = useQuery<Resp>({
-    ...apiQuery<Resp>("/api/tenders/how-it-works"),
-  });
+  const { data, isLoading, error } = useQuery(apiQuery<{ sections: ExplainerSection[] }>("/api/tenders/how-it-works"));
 
   return (
     <ModuleErrorBoundary moduleName={mt.label("tenders")}>
       <ModulePage>
-        <PageHeader
-          icon={BookOpen}
-          title={t("how.title")}
-          description={t("how.description")}
-          backHref={`/${locale}/${stateSlug}/${districtSlug}/tenders`}
-          backLabel={t("backToTenders")}
-        />
-        <TenderDisclaimer variant="compact" locale={locale} stateSlug={stateSlug} districtSlug={districtSlug} />
+        <PageHeader title={t("how.title")} description={t("how.description")} backHref={`/${locale}/${stateSlug}/${districtSlug}/tenders`} backLabel={t("backToTenders")} />
 
-        {/* The five steps as pictures — a quick map before the long read. */}
-        <div style={{ marginBottom: 24 }}>
-          <HowItWorks
-            title={t("how.stepsAria")}
-            steps={STEPS.map((st) => ({ emoji: "", title: t(`how.steps.${st.key}.title`), body: t(`how.steps.${st.key}.body`) }))}
-          />
+        <ol style={{ margin: 0, paddingInlineStart: 24, listStyle: "decimal", display: "grid", gap: 12, maxWidth: "72ch" }}>
+          {STEPS.map((k) => (
+            <li key={k} className="ftp-title">
+              {t(`how.steps.${k}.title`)}
+              <p className="ftp-body" style={{ fontWeight: 400 }}>{t(`how.steps.${k}.body`)}</p>
+            </li>
+          ))}
+        </ol>
+
+        {isLoading && <LoadingShell rows={4} />}
+        {error && <ErrorBlock message={t("how.loadError")} />}
+        {data && data.sections.length > 0 && (
+          <Section title={t("how.more")}>
+            <HowTenderWorks sections={data.sections} />
+          </Section>
+        )}
+
+        <div style={{ marginTop: 24 }}>
+          <PageActions locale={locale} district={districtSlug} moduleSlug="tenders" compare={false} />
         </div>
-
-        <div className="ftp-prose">
-          {isLoading && <LoadingShell rows={4} />}
-          {error && <ErrorBlock message={t("how.loadError")} />}
-          {!isLoading && !error && data?.sections?.length === 0 && <EmptyState title={t("how.empty")} />}
-          {data?.sections && data.sections.length > 0 && <HowTenderWorks sections={data.sections} />}
-        </div>
-
-        <div style={{ marginTop: 32 }}>
-          <TenderDisclaimer variant="full" locale={locale} stateSlug={stateSlug} districtSlug={districtSlug} />
-        </div>
-
-        <MoneyToolbar shareTitle={mt.label("tenders")} />
       </ModulePage>
     </ModuleErrorBoundary>
   );

@@ -1,496 +1,155 @@
 /**
- * ForThePeople.in — Module 30 (Tenders)
- * "Who is the government paying to do what work?"
- * District tender transparency dashboard. Data from government procurement
- * portals — every tender carries a source URL and timestamp. No
- * editorialising; only factual red-flag labels.
- *
- * The answer in one line: "Right now 42 government tenders are open for
- * bids in Mandya, worth ₹120 Cr; 6 close within 48 hours."
- * Page recipe (docs/LAYOUT.md, v4.1):
- *   ModulePage → PageHeader → Explainer → 4 StatTiles (open, value,
- *   closing in 48h, flagged) → one-line disclaimer → the picture (of every
- *   10 open tenders, how many are kept for small businesses) → status
- *   chips + filters + guide links → tender cards in .ftp-grid; tapping a
- *   card opens its DetailSheet (time left, money, buyer, indicators,
- *   summary, "Can I apply?", changes, award, documents) → pagination →
- *   charts (kind of work, who is buying, when they close) → legal
- *   disclaimer (collapsed) → Share / Compare. v5: no emoji; sources, "not
- *   an official website" and the stale-data note come from the district
- *   shell.
- * Data hooks, filters, red-flag logic and legal text are unchanged. Words
- * live in "page_tenders"; tender titles, authorities and category names
- * stay as the portals published them.
+ * ForThePeople.in — Your District. Your Data. Your Right.
+ * © 2026 Jayanth M B. MIT License.
+ * https://github.com/jayanthmb14/forthepeople
  */
 
+// Tenders — what a district's government bodies are buying.
+//
+//   header   the answer: how many tenders are open, when the next one closes
+//   list     one row per tender, first to close first; a row opens its page
+//   portals  where the list comes from and what it leaves out
+//   guides   how to bid, how tenders work
+//
+// A district without tenders in our list shows no list, search or filter:
+// only the line under the title, the official portals and the guides.
+// Data: /api/tenders/<district> (tenderList in src/lib/page-queries.ts).
 "use client";
 
-import { topShare } from "@/lib/top-share";
-import type React from "react";
-import { use, useCallback, useState } from "react";
+import { use, useState } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useQuery } from "@tanstack/react-query";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
-import { AlarmClock, AlertTriangle, BookOpen, ChevronLeft, ChevronRight, Flag, Gavel, Megaphone, Search, ShieldCheck, Store, Wallet } from "lucide-react";
-import {
-  ModulePage,
-  PageHeader,
-  StatStrip,
-  StatTile,
-  Section,
-  Card,
-  Chips,
-  Toolbar,
-  ToolbarButton,
-  AsOfText,
-  LoadingShell,
-  ErrorBlock,
-  EmptyState,
-} from "@/components/district/ui";
-import { ChartCard, ChartGradients, Explainer, CHART_AXIS, chartTooltipStyle } from "@/components/district/visuals";
-import { IconPictogram } from "@/components/district/calm-parts";
+import { ModulePage, PageHeader, Section, Chips, LoadingShell, ErrorBlock, EmptyState, ToolbarButton } from "@/components/district/ui";
+import { PageActions } from "@/components/district/page-kit";
+import { SearchBox } from "@/components/services-2/kit";
+import { Row, Rows } from "@/components/services-2/rows";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
-import MoneyToolbar from "@/components/money/MoneyToolbar";
 import TenderDisclaimer from "@/components/tenders/TenderDisclaimer";
-import TenderLockedState from "@/components/tenders/TenderLockedState";
-import TenderSources from "@/components/tenders/TenderSources";
-import { ShareDonut, TopBarList, type DonutSlice } from "@/components/money/visuals";
+import TenderPortals from "@/components/tenders/TenderPortals";
+import TenderRows from "@/components/tenders/TenderRows";
 import { useMoney } from "@/components/money/useMoney";
-import { TenderSheet, TenderTapCard } from "@/components/money/TenderSheet";
-import type { TenderListRow } from "@/components/money/tender-types";
-import { useDistrictName, useModuleText, usePlaceText } from "@/i18n/client";
-import { tenderCoverageFor } from "@/lib/constants/tender-portals";
+import { useDistrictName, useFormat, useModuleText, usePlaceText } from "@/i18n/client";
 import { apiQuery } from "@/lib/api-client";
-import { TENDERS_PAGE, tendersUrl } from "@/lib/page-queries";
+import { tenderList, tendersUrl } from "@/lib/page-queries";
+import { statedValue } from "@/lib/tenders/view";
 
 interface AccessResponse {
   tendersActive: boolean;
-  districtName: string;
-  districtSlug: string;
-  stateName: string;
-  stateSlug: string;
+  stateName?: string;
 }
 
-type ListResponse = { tenders: TenderListRow[]; total: number; page: number; pageSize: number; districtName: string };
-type StatsResponse = {
-  districtName: string;
-  /** Newest `lastCheckedAt` of this district's tender rows (ISO), sent by the stats API. */
-  lastCheckedAt?: string | null;
-  /** redFlaggedCount is null until the red-flag check has run (then the tile says "not checked"). */
-  live: { count: number; totalValueInr: string; mseReservedCount: number; startupExemptCount: number; redFlaggedCount: number | null };
-  deadlineHistogram: { bucket: string; count: number }[];
-  awarded90d: { count: number; totalValueInr: string };
-  topAuthorities: { authority: { name: string; shortCode: string }; count: number }[];
-  categoryDistribution: { category: { name: string; slug: string } | null; count: number }[];
-};
-
-type Tab = "LIVE" | "CLOSING_SOON" | "AWARDED" | "ARCHIVE";
-
-/** Value filter presets; the label key is page_tenders.filters.value.<key>. */
-const VALUE_PRESETS = [
-  { key: "any", min: null, max: null },
-  { key: "sme", min: 100_000, max: 50_000_000 },
-  { key: "mid", min: 50_000_000, max: 500_000_000 },
-  { key: "large", min: 500_000_000, max: null },
-];
-
-/** Status tabs, shown as filter chips (the active chip fills with the module hue). */
-const TABS: Tab[] = ["LIVE", "CLOSING_SOON", "AWARDED", "ARCHIVE"];
-
-/** Deadline buckets the stats API returns → message keys. */
-const BUCKET_KEY: Record<string, string> = {
-  "<48h": "within2d",
-  "2-7d": "d2to7",
-  "7-14d": "d7to14",
-  ">14d": "after14",
-};
+/** A longer list than this also gets a search box. */
+const SEARCH_FROM = 10;
+/** The collector runs daily; older than this the page says how old the list is. */
+const MAX_AGE_DAYS = 7;
 
 const num = (c: React.ReactNode) => <strong className="ftp-num">{c}</strong>;
-const b = (c: React.ReactNode) => <strong>{c}</strong>;
 
-export default function TendersPage({
-  params,
-}: {
-  params: Promise<{ locale: string; state: string; district: string }>;
-}) {
+export default function TendersPage({ params }: { params: Promise<{ locale: string; state: string; district: string }> }) {
   const { locale, state: stateSlug, district: districtSlug } = use(params);
-  // Local-script name on a matching-language page (ಮಂಡ್ಯ on /kn/). Called
-  // before any early return (rules of hooks).
   const districtName = useDistrictName(stateSlug, districtSlug);
   const t = useTranslations("page_tenders");
-  const tm = useTranslations("page_money");
   const mt = useModuleText();
   const place = usePlaceText();
+  const f = useFormat();
   const m = useMoney();
-  const [tab, setTab] = useState<Tab>("LIVE");
-  const [valuePreset, setValuePreset] = useState(0);
-  const [category, setCategory] = useState<string>("");
-  const [onlyFlagged, setOnlyFlagged] = useState(false);
-  const [onlyMse, setOnlyMse] = useState(false);
+  const [tab, setTab] = useState<"open" | "closed">("open");
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
-  const [openId, setOpenId] = useState<string | null>(null);
-  // Stable, so the open sheet does not re-run its focus effect on every render.
-  const closeSheet = useCallback(() => setOpenId(null), []);
 
-  // Per-district lock check — DB.tendersActive AND a collector reading the
-  // district (tendersCollectedFor, applied by the access route). When false we
-  // render TenderLockedState instead of the dashboard. Cached 2 minutes.
-  const access = useQuery<AccessResponse>({
-    ...apiQuery<AccessResponse>(tendersUrl(districtSlug, "access")),
+  // Open only where the collector reads the district (tender-portals.ts).
+  const access = useQuery(apiQuery<AccessResponse>(tendersUrl(districtSlug, "access")));
+  const collected = access.data?.tendersActive === true;
+  const live = useQuery({ ...apiQuery(tenderList(districtSlug)), staleTime: 0 }); // which bids are open changes by the minute
+  const closed = useQuery({ ...apiQuery(tenderList(districtSlug, "ARCHIVE")), enabled: collected });
+  const q = search.trim();
+  const found = useQuery({
+    ...apiQuery(tenderList(districtSlug, tab === "open" ? "LIVE" : "ARCHIVE", q)),
+    enabled: collected && q !== "",
+    placeholderData: keepPreviousData,
   });
 
-  const preset = VALUE_PRESETS[valuePreset];
-  const listQuery = useQuery<ListResponse>({
-    ...apiQuery<ListResponse>(
-      tendersUrl(districtSlug, "", {
-        status: tab,
-        page,
-        pageSize: TENDERS_PAGE,
-        valueMin: preset.min || "",
-        valueMax: preset.max || "",
-        category,
-        mseReserved: onlyMse ? "true" : "",
-        search,
-      }),
-    ),
-    staleTime: 0, // which bids are open changes by the minute
-  });
-  const stats = useQuery<StatsResponse>({
-    ...apiQuery<StatsResponse>(tendersUrl(districtSlug, "stats")),
-  });
+  const openRows = live.data?.tenders ?? [];
+  const openCount = live.data?.total ?? 0;
+  const closedCount = closed.data?.total ?? 0;
+  const shown = q ? found.data : tab === "open" ? live.data : closed.data;
+  const hasList = collected && (openCount > 0 || closedCount > 0);
+  const base = `/${locale}/${stateSlug}/${districtSlug}/tenders`;
+  const stateName = place.state(stateSlug, access.data?.stateName ?? "");
+  const value = openCount === openRows.length ? statedValue(openRows) : null;
+  const checked = openRows.reduce<string | null>((max, x) => (x.lastCheckedAt && (!max || x.lastCheckedAt > max) ? x.lastCheckedAt : max), null);
+  const marked = openRows.some((x) => x.redFlags.length > 0);
 
-  const tenders = (listQuery.data?.tenders ?? []).filter((x) => (onlyFlagged ? x.redFlags.length > 0 : true));
-  const open = openId ? (listQuery.data?.tenders ?? []).find((x) => x.id === openId) ?? null : null;
-  // Newest publish date in the current list — an honest "as of" for the page
-  // (we show when the newest tender appeared, not a made-up refresh time).
-  const newestPublished = (listQuery.data?.tenders ?? []).reduce<string | null>(
-    (latest, x) => (!latest || new Date(x.publishedAt) > new Date(latest) ? x.publishedAt : latest),
-    null,
+  const answer = !hasList ? undefined : openCount === 0 ? (
+    t("answer.none", { district: districtName })
+  ) : (
+    <>
+      {t.rich("answer.open", {
+        n: openCount,
+        district: districtName,
+        date: f.date(openRows[0].bidSubmissionEnd, { day: "numeric", month: "short", year: "numeric" }),
+        num,
+      })}
+      {value && <> {t("answer.value", { n: value.n, value: m.short(value.sum) })}</>}
+    </>
   );
-  const totalPages = listQuery.data ? Math.ceil(listQuery.data.total / TENDERS_PAGE) : 1;
-
-  // Render the locked state whenever the flag resolves false.
-  if (access.data && access.data.tendersActive === false) {
-    return (
-      <ModuleErrorBoundary moduleName={mt.label("tenders")}>
-        <TenderLockedState
-          locale={locale}
-          stateSlug={stateSlug}
-          stateName={access.data.stateName ?? ""}
-          districtSlug={districtSlug}
-          districtName={access.data.districtName ?? ""}
-        />
-      </ModuleErrorBoundary>
-    );
-  }
-
-  const tendersBase = `/${locale}/${stateSlug}/${districtSlug}/tenders`;
-
-  // ── The numbers, the picture and the charts come from the stats API only ──
-  const live = stats.data?.live;
-  const liveCount = live?.count ?? 0;
-  const statsAsOf = stats.data?.lastCheckedAt ?? null;
-  const closing48 = stats.data?.deadlineHistogram.find((x) => x.bucket === "<48h")?.count ?? 0;
-  const deadlineChart = (stats.data?.deadlineHistogram ?? []).map((x) => ({
-    bucket: BUCKET_KEY[x.bucket] ? t(`buckets.${BUCKET_KEY[x.bucket]}`) : x.bucket,
-    count: x.count,
-  }));
-  const closingInWeek = (stats.data?.deadlineHistogram ?? [])
-    .filter((x) => x.bucket === "<48h" || x.bucket === "2-7d")
-    .reduce((s, x) => s + x.count, 0);
-  const mseOf10 = live && liveCount > 0 ? (live.mseReservedCount / liveCount) * 10 : 0;
-  const liveValue = live ? m.short(live.totalValueInr) : "—";
-
-  // What kind of work is open: the five biggest categories, the rest as "Other".
-  const cats = (stats.data?.categoryDistribution ?? []).filter((x) => x.category && x.count > 0);
-  const workSlices: DonutSlice[] = cats.slice(0, 5).map((x) => ({
-    key: x.category!.slug,
-    label: x.category!.name,
-    value: x.count,
-    display: m.num(x.count),
-  }));
-  const topWork = topShare(workSlices, (s) => s.value);
-  const workRest = liveCount - workSlices.reduce((s, x) => s + x.value, 0);
-  if (workRest > 0) workSlices.push({ key: "__other", label: tm("other"), value: workRest, display: m.num(workRest), other: true });
-  // Who is buying: the government bodies with the most open tenders.
-  const buyers = (stats.data?.topAuthorities ?? []).filter((x) => x.count > 0);
-  const hasCharts = liveCount > 0 && ((workSlices.length >= 2 && topWork !== null) || buyers.length >= 2 || deadlineChart.length > 1);
 
   return (
     <ModuleErrorBoundary moduleName={mt.label("tenders")}>
       <ModulePage>
         <PageHeader
-          icon={Gavel}
-          title={districtName ? t("header.titleIn", { district: districtName }) : t("header.title")}
-          description={t("header.description")}
-          actions={
-            newestPublished ? (
-              <span style={{ display: "inline-flex", alignItems: "center", minHeight: 24, padding: "2px 10px", borderRadius: 999, background: "rgba(255,255,255,0.92)" }}>
-                <AsOfText asOf={newestPublished} prefix={t("header.newest")} />
-              </span>
-            ) : undefined
-          }
+          title={mt.label("tenders")}
+          description={answer}
+          freshness={hasList && checked ? { asOf: checked, maxAgeDays: MAX_AGE_DAYS } : undefined}
+          source={hasList ? { label: t("sourceLabel") } : undefined}
         />
 
-        {/* 1. The answer in one sentence. */}
-        {live && liveCount > 0 && (
-          <Explainer>
-            {t.rich(liveValue !== "—" ? "explainer.withValueIn" : "explainer.plainIn", {
-              n: liveCount,
-              district: districtName,
-              value: liveValue,
-              closing: closing48,
-              num,
-            })}{" "}
-            {t("explainerTap")}
-          </Explainer>
-        )}
+        {(access.isLoading || (collected && live.isLoading)) && <LoadingShell rows={3} />}
+        {collected && live.error && <ErrorBlock message={t("list.error")} />}
 
-        {/* 2. Four big numbers — counts from the tender database for this district. */}
-        {stats.data && (
-          <StatStrip cols={4}>
-            <StatTile icon={Megaphone} label={t("tiles.live")} value={m.num(stats.data.live.count)} asOf={statsAsOf} />
-            <StatTile icon={Wallet} label={t("tiles.value")} value={m.short(stats.data.live.totalValueInr)} countUp={false} />
-            <StatTile icon={AlarmClock} label={t("tiles.closing48")} value={m.num(closing48)} />
-            {stats.data.live.redFlaggedCount === null ? (
-              <StatTile icon={Flag} label={t("tiles.flagged")} value="—" sub={t("tiles.flaggedUnchecked")} countUp={false} />
-            ) : (
-              <StatTile icon={Flag} label={t("tiles.flagged")} value={m.num(stats.data.live.redFlaggedCount)} sub={t("tiles.flaggedSub")} />
-            )}
-          </StatStrip>
-        )}
-
-        <div style={{ marginTop: 12 }}>
-          <TenderDisclaimer variant="compact" locale={locale} stateSlug={stateSlug} districtSlug={districtSlug} />
-        </div>
-
-        {/* 3. The picture: of every 10 open tenders, how many are kept for small businesses. */}
-        {live && liveCount >= 2 && (
-          <Card padding={18}>
-            <IconPictogram
-              filled={mseOf10}
-              icon={Store}
-              label={live.mseReservedCount === 0 ? t("pictogramNone") : t("pictogram", { n: Math.round(mseOf10) })}
-            />
-          </Card>
-        )}
-
-        {/* 4. The list: every tender as a card; tap for the full story. */}
-        <Section title={t("list.title")}>
-          <div style={{ marginBottom: 12 }}>
-            <Chips
-              label={t("list.statusAria")}
-              items={TABS.map((x) => ({ value: x, label: t(`tabs.${x}`) }))}
-              value={tab}
-              onChange={(v) => {
-                setTab(v as Tab);
-                setPage(1);
-              }}
-            />
-          </div>
-
-          {/* Filter ribbon */}
-          <Card padding={12} style={{ marginBottom: 12 }}>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "flex-end" }}>
-              <div style={{ flex: "1 1 160px", minWidth: 0 }}>
-                <label htmlFor="tender-value" className="ftp-label" style={{ display: "block", marginBottom: 4 }}>{t("filters.value")}</label>
-                <select id="tender-value" value={valuePreset} onChange={(e) => { setValuePreset(Number(e.target.value)); setPage(1); }} style={filterControl}>
-                  {VALUE_PRESETS.map((p, i) => <option key={p.key} value={i}>{t(`filters.values.${p.key}`)}</option>)}
-                </select>
-              </div>
-              <div style={{ flex: "1 1 160px", minWidth: 0 }}>
-                <label htmlFor="tender-category" className="ftp-label" style={{ display: "block", marginBottom: 4 }}>{t("filters.category")}</label>
-                <select id="tender-category" value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} style={filterControl}>
-                  <option value="">{t("filters.all")}</option>
-                  {stats.data?.categoryDistribution.filter((c) => c.category).map((c) => (
-                    <option key={c.category!.slug} value={c.category!.slug}>{c.category!.name} ({m.num(c.count)})</option>
-                  ))}
-                </select>
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-                <label style={checkboxLabel}>
-                  <input type="checkbox" checked={onlyMse} onChange={(e) => setOnlyMse(e.target.checked)} style={{ accentColor: "var(--hue)", width: 18, height: 18 }} /> {t("filters.mseOnly")}
-                </label>
-                {/* No "flagged only" filter until the red-flag check has run. */}
-                {stats.data?.live.redFlaggedCount != null && (
-                  <label style={checkboxLabel}>
-                    <input type="checkbox" checked={onlyFlagged} onChange={(e) => setOnlyFlagged(e.target.checked)} style={{ accentColor: "var(--hue)", width: 18, height: 18 }} /> {t("filters.flaggedOnly")}
-                  </label>
-                )}
-              </div>
-              <div style={{ flex: "2 1 220px", minWidth: 0 }}>
-                <label htmlFor="tender-search" className="ftp-label" style={{ display: "block", marginBottom: 4 }}>{t("filters.search")}</label>
-                <div style={{ position: "relative" }}>
-                  <Search size={16} aria-hidden style={{ position: "absolute", insetInlineStart: 10, top: 14, color: "var(--hue)" }} />
-                  <input
-                    id="tender-search"
-                    type="search"
-                    placeholder={t("filters.searchPlaceholder")}
-                    value={search}
-                    onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-                    style={{ ...filterControl, paddingInlineStart: 32 }}
-                  />
-                </div>
-              </div>
+        {hasList && (
+          <section aria-label={t("list.title")}>
+            <div style={{ display: "grid", gap: 12, marginBottom: 12 }}>
+              {openCount > 0 && closedCount > 0 && (
+                <Chips
+                  label={t("list.statusAria")}
+                  value={tab}
+                  onChange={(v) => setTab(v as "open" | "closed")}
+                  items={[
+                    { value: "open", label: t("list.open"), count: openCount },
+                    { value: "closed", label: t("list.closed"), count: closedCount },
+                  ]}
+                />
+              )}
+              {(tab === "open" ? openCount : closedCount) > SEARCH_FROM && (
+                <SearchBox id="tender-search" label={t("list.search")} value={search} onChange={setSearch} />
+              )}
             </div>
-          </Card>
-
-          {/* Guides about tenders */}
-          <Toolbar label={t("guides.label")}>
-            <ToolbarButton href={`${tendersBase}/apply-guide`} icon={ShieldCheck}>{t("guides.apply")}</ToolbarButton>
-            <ToolbarButton href={`${tendersBase}/transparency`} icon={AlertTriangle}>{t("guides.transparency")}</ToolbarButton>
-            <ToolbarButton href={`${tendersBase}/how-it-works`} icon={BookOpen}>{t("guides.how")}</ToolbarButton>
-          </Toolbar>
-
-          <div style={{ marginTop: 16 }}>
-            {listQuery.isLoading && <LoadingShell rows={3} />}
-            {listQuery.error && <ErrorBlock message={t("list.error")} />}
-            {!listQuery.isLoading && !listQuery.error && tenders.length === 0 && (
-              <EmptyState
-                title={t("list.empty")}
-                // Honest cadence: no refresh interval is promised. Where only central-government
-                // bodies are covered the empty state says so (no state or city tenders are read).
-                body={
-                  tab !== "LIVE"
-                    ? t("list.emptyOther")
-                    : tenderCoverageFor(stateSlug, districtSlug) === "central"
-                      ? t("sources.emptyCentral", { state: place.state(stateSlug, access.data?.stateName ?? "") })
-                      : t("list.emptyLive")
-                }
-              />
+            {shown && shown.tenders.length === 0 && (
+              <EmptyState title={t("list.empty")} action={<ToolbarButton onClick={() => setSearch("")}>{t("list.clear")}</ToolbarButton>} />
             )}
-            {tenders.length > 0 && (
-              <div className="ftp-grid" style={{ ["--ftp-grid-min" as string]: "300px" } as React.CSSProperties}>
-                {tenders.map((x) => (
-                  <TenderTapCard key={x.id} tender={x} onOpen={() => setOpenId(x.id)} />
-                ))}
-              </div>
+            {shown && shown.tenders.length > 0 && <TenderRows key={`${tab}${q}`} tenders={shown.tenders} base={base} label={t("list.title")} closed={tab === "closed" || openCount === 0} />}
+            {shown && shown.total > shown.tenders.length && (
+              <p className="ftp-body" style={{ marginTop: 12, color: "var(--ftp-text-2)" }}>{t("list.first", { shown: shown.tenders.length, total: shown.total })}</p>
             )}
-          </div>
+          </section>
+        )}
 
-          {/* Pagination */}
-          {listQuery.data && listQuery.data.total > TENDERS_PAGE && (
-            <nav aria-label={t("pages.aria")} style={{ display: "flex", gap: 8, justifyContent: "center", alignItems: "center", marginTop: 24, flexWrap: "wrap" }}>
-              <ToolbarButton icon={ChevronLeft} disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>{t("pages.prev")}</ToolbarButton>
-              <span style={{ fontSize: 13, color: "var(--ftp-text-2)" }}>
-                {t.rich("pages.of", {
-                  page,
-                  total: totalPages,
-                  cur: (c) => <span className="ftp-num" style={{ color: "var(--hue-deep)" }}>{c}</span>,
-                  all: (c) => <span className="ftp-num">{c}</span>,
-                })}
-              </span>
-              <ToolbarButton disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>
-                {t("pages.next")} <ChevronRight size={14} aria-hidden />
-              </ToolbarButton>
-            </nav>
-          )}
+        {access.data && <TenderPortals stateSlug={stateSlug} stateName={stateName} districtSlug={districtSlug} districtName={districtName} covered={hasList} />}
+
+        <Section title={t("guides.title")}>
+          <Rows label={t("guides.title")}>
+            <Row href={`${base}/how-it-works`} title={t("guides.how")} />
+            <Row href={`${base}/apply-guide`} title={t("guides.apply")} />
+            {marked && <Row href={`${base}/transparency`} title={t("guides.transparency")} />}
+          </Rows>
         </Section>
 
-        {/* Where the list comes from, and what it does not cover. */}
-        <TenderSources stateSlug={stateSlug} stateName={place.state(stateSlug, access.data?.stateName ?? "")} districtSlug={districtSlug} districtName={districtName || access.data?.districtName || ""} />
+        {hasList && <TenderDisclaimer href={`${base}/disclaimer`} />}
 
-        {/* 5. Charts: kind of work, who is buying, when they close. */}
-        {hasCharts && (
-          <div className="ftp-grid" style={{ marginTop: 28, alignItems: "start", ["--ftp-grid-min" as string]: "340px" } as React.CSSProperties}>
-            {workSlices.length >= 2 && topWork && (
-              <ChartCard
-                title={t("work.title")}
-                units={t("work.units")}
-                simple={t.rich("work.simple", { name: topWork.row.label, n: topWork.count, total: liveCount, b })}
-                source={{ label: t("sourceLabel") }}
-                asOf={statsAsOf}
-                table={workSlices.map((x) => ({ label: x.label, value: `${x.display} (${m.pct(x.value / liveCount)})` }))}
-              >
-                <ShareDonut
-                  slices={workSlices}
-                  centerValue={m.num(liveCount)}
-                  centerLabel={t("work.center")}
-                  ariaLabel={t("work.aria", { list: workSlices.map((x) => `${x.label} ${x.display}`).join(", ") })}
-                  formatPct={(p) => m.pct(p)}
-                  size={160}
-                />
-              </ChartCard>
-            )}
-            {buyers.length >= 2 && (
-              <ChartCard
-                title={t("buyers.title")}
-                units={t("buyers.units")}
-                simple={t.rich("buyers.simple", { name: buyers[0].authority.name, n: buyers[0].count, b })}
-                source={{ label: t("sourceLabel") }}
-                asOf={statsAsOf}
-                table={buyers.map((x) => ({ label: x.authority.name, value: m.num(x.count) }))}
-              >
-                <TopBarList
-                  rows={buyers.map((x) => ({
-                    key: x.authority.shortCode + x.authority.name,
-                    label: x.authority.name,
-                    sub: x.authority.shortCode,
-                    value: x.count,
-                    display: t("buyers.value", { n: x.count }),
-                  }))}
-                />
-              </ChartCard>
-            )}
-            {deadlineChart.length > 1 && (
-              <ChartCard
-                title={t("deadline.title")}
-                units={t("deadline.units")}
-                simple={t.rich("deadline.simple", { week: closingInWeek, total: liveCount, num: (c) => <span className="ftp-num">{c}</span> })}
-                legend={[{ label: t("deadline.legend"), swatch: "var(--hue)" }]}
-                source={{ label: t("sourceLabel") }}
-                asOf={statsAsOf}
-                table={deadlineChart.map((r) => ({ label: r.bucket, value: m.num(r.count) }))}
-              >
-                <ResponsiveContainer width="100%" height={220}>
-                  <BarChart data={deadlineChart} margin={{ top: 5, right: 10, bottom: 5, left: 0 }}>
-                    <ChartGradients />
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--ftp-surface-2)" vertical={false} />
-                    <XAxis dataKey="bucket" tick={CHART_AXIS} interval={0} />
-                    <YAxis tick={CHART_AXIS} allowDecimals={false} width={36} tickFormatter={(v) => m.num(Number(v))} />
-                    <Tooltip formatter={(v) => [m.num(Number(v)), t("deadline.legend")]} contentStyle={chartTooltipStyle} cursor={{ fill: "var(--hue-tint)" }} />
-                    <Bar dataKey="count" fill="url(#ftpHueFill)" radius={[6, 6, 0, 0]} name={t("deadline.legend")} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </ChartCard>
-            )}
-          </div>
-        )}
-
-        <TenderDisclaimer variant="full" locale={locale} stateSlug={stateSlug} districtSlug={districtSlug} />
-
-        <MoneyToolbar shareTitle={mt.label("tenders")} compareHref={`/${locale}/compare?module=tenders&a=${districtSlug}`} />
-
-        <TenderSheet tender={open} onClose={closeSheet} districtSlug={districtSlug} stateSlug={stateSlug} locale={locale} />
+        <div style={{ marginTop: 24 }}>
+          <PageActions locale={locale} district={districtSlug} moduleSlug="tenders" shareText={t("share", { district: districtName })} compare={hasList} />
+        </div>
       </ModulePage>
     </ModuleErrorBoundary>
   );
 }
-
-// ── Local styles (tokens only) ──────────────────────────────────────────────
-
-/** Select / text input in the filter ribbon — 44 px tall for easy tapping. */
-const filterControl: React.CSSProperties = {
-  width: "100%",
-  minHeight: 44,
-  padding: "0 10px",
-  fontSize: 13,
-  fontFamily: "var(--ftp-font-sans)",
-  borderRadius: "var(--ftp-radius-tile)",
-  border: "1px solid color-mix(in srgb, var(--hue) 25%, var(--ftp-border))",
-  background: "var(--ftp-surface)",
-  color: "var(--ftp-text)",
-  boxSizing: "border-box",
-};
-
-/** Checkbox + label row, 44 px tall so the whole label is an easy target. */
-const checkboxLabel: React.CSSProperties = {
-  fontSize: 13,
-  color: "var(--ftp-text)",
-  display: "flex",
-  alignItems: "center",
-  gap: 6,
-  minHeight: 44,
-  cursor: "pointer",
-};

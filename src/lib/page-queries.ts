@@ -138,8 +138,35 @@ export function updateLogStart(district: string): PageQuery {
   return { url: updateLogUrl(district), part: "pages", pick: (body: unknown) => ({ pages: [body], pageParams: [null] }) };
 }
 
-export const TENDERS_PAGE = 20;
-export const openTendersUrl = (district: string) => tendersUrl(district, "", { status: "LIVE", page: 1, pageSize: TENDERS_PAGE });
+/** One tender of the list, with only the fields a row shows. */
+export interface TenderRowData {
+  id: string;
+  title: string;
+  authority: { name: string };
+  category: { name: string } | null;
+  estimatedValueInr: string | null;
+  status: string;
+  bidSubmissionEnd: string;
+  mseReserved: boolean;
+  startupExempt: boolean;
+  redFlags: { flagType: string }[];
+  lastCheckedAt?: string | null;
+}
+export type TenderRows = { total: number; tenders: TenderRowData[] };
+
+/** Tenders of a district: open for bids (first to close first), or closed. At most 100. */
+export function tenderList(district: string, status: "LIVE" | "ARCHIVE" = "LIVE", search = ""): PageQuery<TenderRows> {
+  return {
+    url: tendersUrl(district, "", { status, search, pageSize: 100, ...(status === "ARCHIVE" ? { sortBy: "published" } : {}) }),
+    part: "rows",
+    pick: (body: { total?: number; tenders?: TenderRowData[] | null }) => ({
+      total: body.total ?? 0,
+      tenders: rowsWith(body.tenders, [
+        "id", "title", "authority", "category", "estimatedValueInr", "status", "bidSubmissionEnd", "mseReserved", "startupExempt", "redFlags", "lastCheckedAt",
+      ]),
+    }),
+  };
+}
 
 export interface PagePlace {
   state: string;
@@ -202,8 +229,8 @@ const TOPICS: Record<string, TopicData> = {
   schemes: { modules: ["schemes", "scheme-coverage"], insight: "schemes", news: "schemes" },
   schools: { modules: ["schools"], insight: "schools" },
   services: { modules: ["services"], news: "services" },
-  taluk: { modules: ["taluks", "overview"] },
-  tenders: { more: (p) => [tendersUrl(p.district, "access"), tendersUrl(p.district, "stats"), openTendersUrl(p.district)] },
+  taluk: { modules: ["taluks", "police"] },
+  tenders: { more: (p) => [tendersUrl(p.district, "access"), tenderList(p.district)] },
   transport: { modules: ["transport"], insight: "transport" },
   "update-log": { more: (p) => [updateLogStart(p.district)] },
   water: { modules: ["water", "dam-history"], insight: "water", news: "water" },

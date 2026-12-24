@@ -4,43 +4,36 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// Tender transparency page — "Which tenders look unusual, and why?"
-// ModulePage → PageHeader → Explainer ("12 of 80 tenders carry an
-// indicator; an indicator is not an accusation") → one-line disclaimer →
-// a "which indicators come up most" list, then tenders grouped by factual
-// red-flag type, each group with its methodology. Flag logic and legal
-// sentences are unchanged; words live in "page_tenders" (flag names and
-// methodology included). Tender titles, authorities and the computed
-// factual statements stay exactly as published.
-
+// Marks on tenders — tenders whose published facts differ from what a
+// public rule expects, grouped by rule. Only facts, never accusations.
+// Data: /api/tenders/<district>/transparency.
 "use client";
 
-import type React from "react";
 import { use } from "react";
-import Link from "next/link";
-import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, Flag } from "lucide-react";
-import { ModulePage, PageHeader, Section, Card, Pill, LoadingShell, ErrorBlock, EmptyState } from "@/components/district/ui";
-import { ChartCard, Explainer } from "@/components/district/visuals";
-import TenderDisclaimer from "@/components/tenders/TenderDisclaimer";
-import MoneyToolbar from "@/components/money/MoneyToolbar";
-import { TopBarList } from "@/components/money/visuals";
+import { useTranslations } from "next-intl";
+import { ModulePage, PageHeader, Section, LoadingShell, ErrorBlock, EmptyState } from "@/components/district/ui";
+import { PageActions } from "@/components/district/page-kit";
+import { Row, Rows } from "@/components/services-2/rows";
+import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import { useMoney } from "@/components/money/useMoney";
 import { useDistrictName, useModuleText } from "@/i18n/client";
-import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import { apiQuery } from "@/lib/api-client";
 import { tendersUrl } from "@/lib/page-queries";
 
-type TransparencyResp = {
-  districtName: string;
-  flagGroups: Record<string, Array<{ tenderId: string; title: string; factualStatement: string; referenceRule: string | null; authority: string; value: string | null }>>;
+interface MarkedTender {
+  tenderId: string;
+  title: string;
+  factualStatement: string;
+  authority: string;
+  value: string | null;
+}
+interface TransparencyResponse {
+  flagGroups: Record<string, MarkedTender[]>;
   totalTenders: number;
-  /** False until the red-flag check has run: then no tender is marked either way. */
+  /** False until the check has run: then no tender is marked either way. */
   flagsChecked?: boolean;
-};
-
-const b = (c: React.ReactNode) => <strong>{c}</strong>;
+}
 
 export default function TransparencyPage({ params }: { params: Promise<{ locale: string; state: string; district: string }> }) {
   const { locale, state: stateSlug, district: districtSlug } = use(params);
@@ -48,116 +41,51 @@ export default function TransparencyPage({ params }: { params: Promise<{ locale:
   const mt = useModuleText();
   const m = useMoney();
   const districtName = useDistrictName(stateSlug, districtSlug);
+  const { data, isLoading, error } = useQuery(apiQuery<TransparencyResponse>(tendersUrl(districtSlug, "transparency")));
 
-  const { data, isLoading, error } = useQuery<TransparencyResp>({
-    ...apiQuery<TransparencyResp>(tendersUrl(districtSlug, "transparency")),
-  });
-
-  const tendersBase = `/${locale}/${stateSlug}/${districtSlug}/tenders`;
-  const flagName = (type: string) => (t.has(`flagTitle.${type}`) ? t(`flagTitle.${type}`) : type);
-  const groups = Object.entries(data?.flagGroups ?? {})
-    .map(([type, rows]) => ({ type, rows }))
-    .sort((a, b2) => b2.rows.length - a.rows.length);
-  // How many different tenders carry at least one indicator.
-  const flaggedTenders = new Set(groups.flatMap((g) => g.rows.map((r) => r.tenderId))).size;
+  const base = `/${locale}/${stateSlug}/${districtSlug}/tenders`;
+  const groups = Object.entries(data?.flagGroups ?? {}).sort((a, b) => b[1].length - a[1].length);
+  const marked = new Set(groups.flatMap(([, rows]) => rows.map((r) => r.tenderId))).size;
 
   return (
     <ModuleErrorBoundary moduleName={mt.label("tenders")}>
       <ModulePage>
         <PageHeader
-          icon={AlertTriangle}
           title={t("transparency.title")}
-          description={t("transparency.descriptionIn", { district: districtName })}
-          backHref={tendersBase}
+          description={marked > 0 ? t("transparency.answer", { n: marked, total: data?.totalTenders ?? 0, district: districtName }) : undefined}
+          backHref={base}
           backLabel={t("backToTenders")}
         />
-
-        {/* The answer in one sentence. */}
-        {data && flaggedTenders > 0 && (
-          <Explainer>{t.rich("transparency.explainer", { n: flaggedTenders, total: data.totalTenders, district: districtName, b })}</Explainer>
-        )}
-
-        <TenderDisclaimer variant="compact" locale={locale} stateSlug={stateSlug} districtSlug={districtSlug} />
-
         {isLoading && <LoadingShell rows={3} />}
         {error && <ErrorBlock message={t("transparency.loadError")} />}
-        {data && data.flagsChecked === false && (
-          // The check has never run: say so rather than "no flagged tenders".
-          <EmptyState title={t("transparency.uncheckedTitle")} body={t("transparency.uncheckedBody")} />
+        {data && groups.length === 0 && (
+          <EmptyState title={data.flagsChecked === false && data.totalTenders > 0 ? t("transparency.unchecked") : t("transparency.none", { district: districtName })} />
         )}
-        {data && data.flagsChecked !== false && data.totalTenders === 0 && (
-          // Honest cadence: no tender cron is scheduled, so no fixed interval is promised.
-          <EmptyState
-            title={t("transparency.emptyTitle", { district: data.districtName })}
-            body={t("transparency.emptyBody")}
-          />
-        )}
-
-        {/* Which indicators come up most — only when there are two or more kinds. */}
-        {groups.length >= 2 && (
-          <div style={{ marginBottom: 8 }}>
-            <ChartCard
-              title={t("transparency.chartTitle")}
-              units={t("transparency.chartUnits")}
-              simple={t.rich("transparency.chartSimple", { name: flagName(groups[0].type), n: groups[0].rows.length, b })}
-              source={{ label: t("sourceLabel") }}
-              table={groups.map((g) => ({ label: flagName(g.type), value: m.num(g.rows.length) }))}
-            >
-              <TopBarList
-                max={7}
-                rows={groups.map((g) => ({
-                  key: g.type,
-                  label: flagName(g.type),
-                  value: g.rows.length,
-                  display: t("transparency.count", { n: g.rows.length }),
-                }))}
-              />
-            </ChartCard>
-          </div>
-        )}
-
-        {groups.map(({ type, rows }) => (
-          <Section
-            key={type}
-            title={flagName(type)}
-            action={<Pill tone="warn" icon={Flag}>{t("transparency.count", { n: rows.length })}</Pill>}
-          >
-            <Card>
-              <details style={{ marginBottom: 12 }}>
-                <summary style={{ cursor: "pointer", color: "var(--hue-deep)", fontWeight: 600, fontSize: 13, lineHeight: "20px", minHeight: 44, display: "flex", alignItems: "center" }}>
-                  {t("transparency.methodology")}
-                </summary>
-                <p className="ftp-body" style={{ color: "var(--ftp-text-2)", marginTop: 4 }}>
-                  {t.has(`method.${type}`) ? t(`method.${type}`) : "—"}
-                </p>
-              </details>
-              <ol style={{ margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 12 }}>
+        {groups.map(([type, rows]) => {
+          const name = t.has(`flagTitle.${type}`) ? t(`flagTitle.${type}`) : type;
+          return (
+            <Section key={type} title={name}>
+              {t.has(`method.${type}`) && <p className="ftp-body" style={{ marginBottom: 12, maxWidth: "72ch" }}>{t(`method.${type}`)}</p>}
+              <Rows label={name}>
                 {rows.map((r) => (
-                  <li key={r.tenderId} className="ftp-body">
-                    <Link href={`${tendersBase}/${r.tenderId}`} style={{ color: "var(--ftp-text)", fontWeight: 500, textDecoration: "underline", textDecorationColor: "var(--ftp-border-strong)" }}>
-                      {r.title}
-                    </Link>
-                    <div style={{ color: "var(--ftp-text-2)", fontSize: 11, lineHeight: "16px", marginTop: 2, display: "flex", flexWrap: "wrap", columnGap: 10 }}>
-                      <span>{r.authority}</span>
-                      <span className="ftp-num">{m.short(r.value)}</span>
-                    </div>
-                    {/* The factual statement — plain text, rule reference in text-2. */}
-                    <div style={{ marginTop: 4, color: "var(--ftp-text)" }}>
-                      {r.factualStatement}
-                      {r.referenceRule && <span style={{ color: "var(--ftp-text-2)", marginLeft: 8 }}>({r.referenceRule})</span>}
-                    </div>
-                  </li>
+                  <Row
+                    key={r.tenderId}
+                    href={`${base}/${r.tenderId}`}
+                    title={r.title}
+                    titleLang="en"
+                    sub={`${r.authority} · ${r.factualStatement}`}
+                    subLang="en"
+                    aside={Number(r.value) > 0 ? m.short(r.value) : undefined}
+                  />
                 ))}
-              </ol>
-            </Card>
-          </Section>
-        ))}
-
-        <div style={{ marginTop: 32 }}>
-          <TenderDisclaimer variant="full" locale={locale} stateSlug={stateSlug} districtSlug={districtSlug} />
+              </Rows>
+            </Section>
+          );
+        })}
+        <p className="ftp-body" style={{ marginTop: 24, maxWidth: "72ch", color: "var(--ftp-text-2)" }}>{t("detail.flagsIntro")}</p>
+        <div style={{ marginTop: 24 }}>
+          <PageActions locale={locale} district={districtSlug} moduleSlug="tenders" compare={false} />
         </div>
-
-        <MoneyToolbar shareTitle={mt.label("tenders")} />
       </ModulePage>
     </ModuleErrorBoundary>
   );

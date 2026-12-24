@@ -73,6 +73,7 @@ export function answer(pathname, search, body, now) {
       if (q.get("mseReserved") === "true" && !t.mseReserved) return false;
       return !text || String(t.title).toLowerCase().indexOf(text) >= 0;
     });
+    if (q.get("sortBy") === "published") rows.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
     const page = Math.max(1, Number(q.get("page")) || 1);
     return Object.assign({}, body, { tenders: rows.slice((page - 1) * limit, page * limit), total: rows.length, page, pageSize: limit });
   }
