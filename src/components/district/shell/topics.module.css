@@ -67,6 +67,7 @@
 .grid .topic[aria-current] { color: var(--ftp-text); background: var(--ftp-brand-tint); }
 .missing { grid-column: 1 / -1; padding-top: 16px; border-top: 1px solid var(--ftp-border); }
 .missing .topic { color: var(--ftp-text-2); }
+.fold { grid-column: 1 / -1; margin-top: 0; }
 .note {
   margin: 2px 0 0;
   font-size: 14px;

@@ -16,7 +16,9 @@
     "searchPlaceholder": "School name or place",
     "typeAria": "Kind of school",
     "allTypes": "All kinds",
-    "noMatch": "No school matches “{query}”",
+    "noMatch": "“{query}” is not among the {n} schools we list by name.",
+    "notHere": "Looking for another school?",
+    "searchAll": "Search every school in India on Know Your School (Ministry of Education)",
     "udiseNote": "Only some of the district's schools are listed here by name.",
     "directionsTo": "Directions to {name}"
   },

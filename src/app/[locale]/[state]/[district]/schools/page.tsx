@@ -38,6 +38,8 @@ import { schoolKind, schoolStage, splitSchools, type SchoolKind } from "@/lib/sc
 import type { DistrictSnapshot } from "@/scraper/lib/district-snapshot";
 import type { UdiseSnapshotData } from "@/scraper/lib/udise";
 
+/** The education ministry's own search, over every school in the country. */
+const ALL_SCHOOLS = "https://kys.udiseplus.gov.in/";
 const UDISE = { label: "UDISE+", href: "https://udiseplus.gov.in" };
 
 /** One school as the API returns it. */
@@ -161,7 +163,7 @@ function SchoolsPageInner({ params }: { params: Promise<{ locale: string; state:
                 </div>
               )}
               {listed.length === 0 ? (
-                <p className="ftp-body" role="status">{t("list.noMatch", { query })}</p>
+                <p className="ftp-body" role="status">{t("list.noMatch", { query, n: schools.length })}</p>
               ) : (
                 <Rows label={t("list.title")}>
                   {list.rows.map((sc) => {
@@ -180,6 +182,13 @@ function SchoolsPageInner({ params }: { params: Promise<{ locale: string; state:
                 </Rows>
               )}
               {list.button}
+              {/* Our list is short: never leave "not here" as the last word. */}
+              <p className="ftp-body" style={{ marginTop: 12 }}>
+                {t("list.notHere")}{" "}
+                <a href={ALL_SCHOOLS} target="_blank" rel="noopener noreferrer" className="ftp-stale-link">
+                  {t("list.searchAll")}
+                </a>
+              </p>
             </Section>
           )}
 

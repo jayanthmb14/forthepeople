@@ -5,6 +5,7 @@
     "all": "सभी विषय",
     "allFor": "{district} के सभी विषय",
     "missing": "अभी इकट्ठा नहीं किया",
+    "missingCount": "अभी इकट्ठा नहीं किया: {n} विषय",
     "missingNote": "इन विषयों पर {district} का डेटा हमारे पास अभी नहीं है।"
   },
   "notice": {

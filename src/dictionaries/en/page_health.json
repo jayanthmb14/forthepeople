@@ -28,7 +28,9 @@
   },
   "list": {
     "title": "Hospitals and health centres",
-    "empty": "No hospitals are listed here for {district}",
+    "empty": "We have no list of hospitals for {district} yet",
+    "mapQuery": "government hospital {district}",
+    "onMap": "Find hospitals on a map",
     "searchLabel": "Find a hospital",
     "searchPlaceholder": "Name, place or service",
     "noMatch": "Nothing matches “{query}”. Try the name of the town, or a service such as maternity.",

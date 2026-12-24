@@ -20,7 +20,8 @@
 import { use, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useDistrictData } from "@/hooks/useDistrictData";
-import { ModulePage, PageHeader, Section, EmptyState, LoadingShell, useShowAll } from "@/components/district/ui";
+import { ExternalLink } from "lucide-react";
+import { ModulePage, PageHeader, Section, EmptyState, LoadingShell, ToolbarButton, useShowAll } from "@/components/district/ui";
 import { HowItWorks } from "@/components/district/visuals";
 import { DetailSheet, DetailList } from "@/components/district/DetailSheet";
 import { ambulanceNumber } from "@/lib/civic/ambulance";
@@ -190,7 +191,14 @@ function HealthPageInner({ params }: { params: Promise<{ locale: string; state: 
         {officesLoading ? (
           <LoadingShell rows={3} />
         ) : places.length === 0 ? (
-          <EmptyState title={t("list.empty", { district: districtName })} />
+          <EmptyState
+            title={t("list.empty", { district: districtName })}
+            action={
+              <ToolbarButton icon={ExternalLink} href={mapsUrl(t("list.mapQuery", { district: districtName }))} external>
+                {t("list.onMap")}
+              </ToolbarButton>
+            }
+          />
         ) : (
           <>
             {places.length > SEARCH_FROM && (

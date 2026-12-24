@@ -45,6 +45,7 @@
   "csvModal": "Typical price (₹/quintal)",
   "csvMax": "Highest price (₹/quintal)",
   "csvButton": "Download prices (CSV)",
+  "todayElsewhere": "See today's prices on AGMARKNET",
   "earlierTitle": "Older prices",
   "inQuintal": "{price} a quintal (100 kg)",
   "inKg": "{price} a kg"

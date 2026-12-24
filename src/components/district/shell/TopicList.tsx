@@ -5,7 +5,7 @@
 
 // TopicList — every topic of a district under its group, then one list of
 // the topics we have not collected here. Used by "All topics" (DistrictBar)
-// and, without that last list, by the overview.
+// and by the overview, where that last list is closed.
 "use client";
 
 import Link from "next/link";
@@ -25,7 +25,7 @@ interface Props {
   onCurrent?: () => void;
   /** Prefix for the heading ids; two lists can be on one page. */
   id: string;
-  /** On the overview: the other topics with something to show; "All topics" lists the rest. */
+  /** On the overview: without the overview itself, and the last list closed. */
   onOverview?: boolean;
 }
 
@@ -66,6 +66,17 @@ export default function TopicList({ base, stateSlug, districtSlug, current, onCu
           <p className={s.note}>{t("missingNote", { district })}</p>
           {list(missing)}
         </section>
+      )}
+      {/* Closed, but there: a visitor who looks for hospitals must see that
+          we have none, not wonder where the topic is. */}
+      {onOverview && missing.length > 0 && (
+        <details className={`ftp-fold ${s.fold}`}>
+          <summary>{t("missingCount", { n: missing.length })}</summary>
+          <div className="ftp-fold-body">
+            <p className={s.note}>{t("missingNote", { district })}</p>
+            {list(missing)}
+          </div>
+        </details>
       )}
     </div>
   );

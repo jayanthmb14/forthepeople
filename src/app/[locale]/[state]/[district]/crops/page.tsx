@@ -25,6 +25,7 @@ import { MOVES_MAX_AGE_DAYS, byMarketDay, commodityKey, dayOf, latestPerCrop, pr
 import PageEnd from "@/components/services-1/PageEnd";
 import { SearchBox } from "@/components/services-2/kit";
 import { Row, Rows } from "@/components/services-2/rows";
+import { useFreshness } from "@/hooks/useFreshness";
 import { useCropPrices, type CropPrice } from "@/hooks/useRealtimeData";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 import { downloadCSV, todayISO } from "@/lib/csv";
@@ -50,6 +51,7 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
   const [search, setSearch] = useState("");
   const closeSheet = useCallback(() => setOpenKey(null), []);
   const now = useClientNow();
+  const isLate = useFreshness(state, district).primary("crops")?.status === "late";
 
   // ₹/quintal → the unit the reader picked.
   const dp = (price: number) => Math.round(unit === "kg" ? price / 100 : price);
@@ -154,9 +156,8 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
 
       {day && (
         <>
-          <Section
-            title={t("latestTitle", { date: fullDay(day) })}
-            action={
+          <Section title={t("latestTitle", { date: fullDay(day) })}>
+            <div style={{ marginBottom: 12 }}>
               <Chips
                 label={t("unitGroup")}
                 value={unit}
@@ -166,8 +167,7 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
                   { value: "quintal", label: t("perQuintal") },
                 ]}
               />
-            }
-          >
+            </div>
             {onDay.length > SEARCH_FROM && (
               <div style={{ marginBottom: 12 }}>
                 <SearchBox id="crop-search" label={t("searchLabel")} placeholder={t("searchPlaceholder")} value={search} onChange={setSearch} />
@@ -189,6 +189,12 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
               </Rows>
             )}
             {list.button}
+            {/* Ours are old: say where today's price is. */}
+            {isLate && (
+              <a href={AGMARKNET.href} target="_blank" rel="noopener noreferrer" className="ftp-link">
+                {t("todayElsewhere")}
+              </a>
+            )}
           </Section>
 
           {earlier.length > 0 && (

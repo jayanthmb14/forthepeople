@@ -5,6 +5,7 @@
     "all": "All topics",
     "allFor": "All topics for {district}",
     "missing": "Not collected yet",
+    "missingCount": "Not collected yet: {n, plural, one {# topic} other {# topics}}",
     "missingNote": "We have no data for {district} on these topics yet."
   },
   "notice": {
