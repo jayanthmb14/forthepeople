@@ -14,6 +14,7 @@ import type { useTranslations } from "next-intl";
 import { Building, Building2, Landmark, Map as MapIcon, Scale, Users, Vote } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { Leader } from "@/hooks/useRealtimeData";
+import type { Person } from "@/lib/leader-people";
 import { getRoleDescriptionId, getRoleDescriptionIdForText } from "@/lib/constants/role-descriptions";
 import { scriptLang } from "@/lib/utils/script-lang";
 import { localRoleFits } from "@/lib/government-checks";
@@ -84,7 +85,12 @@ export function roleDescription(l: Leader, t: T): string {
 /** The role in the reader's language when the record has it (ಜಿಲ್ಲಾಧಿಕಾರಿ on /kn/),
  *  and only while it still fits the English role (localRoleFits: a stale
  *  "(Chief Minister)" in the local role is not shown). */
-export function roleText(l: Leader, locale: string, roleLocal?: string | null): { text: string; lang?: string } {
+export function roleText(l: Person<Leader>, locale: string, roleLocal?: string | null): { text: string; lang?: string } {
+  if (l.also) {
+    // One person, two offices: both on the same card.
+    const [a, b] = [roleText({ ...l, also: undefined }, locale, roleLocal), roleText(l.also, locale)];
+    return { text: `${a.text}; ${b.text}`, lang: a.lang === b.lang ? a.lang : undefined };
+  }
   const local = roleLocal ?? l.roleLocal;
   if (local && scriptLang(local) === locale && localRoleFits(l.role, local)) return { text: local, lang: scriptLang(local) };
   return { text: l.role };

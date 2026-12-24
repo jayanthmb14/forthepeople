@@ -36,7 +36,7 @@
 import { use, useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, Building2, ChevronRight, Info, Layers, Users, Vote } from "lucide-react";
+import { AlertTriangle, ChevronRight, Info, Users, Vote } from "lucide-react";
 import { KeyPeople, LeaderRows, pickKeyPeople } from "@/components/district/civic/LeaderDirectory";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import AIInsightCard from "@/components/common/AIInsightCard";
@@ -51,8 +51,6 @@ import {
   ModulePage,
   PageHeader,
   Section,
-  StatStrip,
-  StatTile,
 } from "@/components/district/ui";
 import MoneyToolbar, { downloadCsv } from "@/components/money/MoneyToolbar";
 import { ChartCard, Explainer } from "@/components/district/visuals";
@@ -61,6 +59,7 @@ import { LeaderLadder } from "@/components/district/civic/LeaderLadder";
 import { LeaderSheet } from "@/components/district/civic/LeaderSheet";
 import { orderTiers, tierMeta } from "@/components/district/civic/leader-shared";
 import { isHeadquartersMla } from "@/lib/leader-roles";
+import { onePerPerson } from "@/lib/leader-people";
 import { COURTS_TIER, ladderTier } from "@/lib/civic/leader-level";
 import { daysUntil, findActiveElection, findNextElection, type ElectionEvent } from "@/components/district/ElectionSection";
 import { getPartyColor } from "@/lib/constants/party-colors";
@@ -215,11 +214,9 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
   const liveElection = findActiveElection(electionsData?.data);
   const nextElection = findNextElection(electionsData?.data, state);
 
-  // One card per person: drop role-only names and repeats within a level
-  // ("Narendra Modi / Prime Minister" vs "… / Prime Minister of India").
-  const people = leaders
-    .filter((l) => !ROLE_WORDS.test(l.name.trim()) || (l.name.includes(" ") && l.name.split(/\s+/).length > 2))
-    .filter((l, i, arr) => arr.findIndex((x) => x.name.toLowerCase() === l.name.toLowerCase() && x.tier === l.tier) === i);
+  // One card per person, with both offices when someone holds two; rows
+  // whose name is only a role are left out.
+  const people = onePerPerson(leaders.filter((l) => !ROLE_WORDS.test(l.name.trim()) || (l.name.includes(" ") && l.name.split(/\s+/).length > 2)));
 
   // A judge is listed with the courts whatever tier the record carries.
   const byTier = people.reduce((acc: Record<number, Leader[]>, l) => {
@@ -241,9 +238,11 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
     null,
   );
   const titleLocal = state === "karnataka" ? knDict.modules.leadership : undefined;
-  const electedCount = byTier[4]?.length ?? 0;
+  // The MP and MLAs, wherever their card stands (a chief minister's is with the state).
+  const elected = people.filter((l) => l.tier === 4 || l.also?.tier === 4);
+  const electedCount = elected.length;
   // The party ring needs two or more MPs/MLAs and at least one party on record.
-  const hasPartyRing = electedCount >= 2 && (byTier[4] ?? []).some((l) => l.party?.trim());
+  const hasPartyRing = electedCount >= 2 && elected.some((l) => l.party?.trim());
   const officerCount = byTier[3]?.length ?? 0;
   const b = (c: React.ReactNode) => <strong className="ftp-num">{c}</strong>;
   const resultDate =
@@ -263,7 +262,7 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
       people.map((l) => ({
         level: tierMeta(ladderTier(l), t).label,
         name: l.name,
-        role: l.role,
+        role: [l.role, l.also?.role].filter(Boolean).join("; "),
         party: l.party ?? "",
         constituency: l.constituency ?? "",
         since: l.since ?? "",
@@ -284,7 +283,7 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
 
       {people.length > 0 && (
         <Explainer>
-          {t.rich("simple", { n: govPeople, levels: govTiers.length, name: districtName, b })}
+          {t.rich("simple", { n: govPeople, name: districtName, b })}
           {electedCount > 0 && <> {t.rich("simpleElected", { n: electedCount, b })}</>}
           {officerCount > 0 && <> {t.rich("simpleOfficers", { n: officerCount, b })}</>}
         </Explainer>
@@ -310,15 +309,6 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
       {isLoading && <LoadingShell rows={4} />}
       {error && <ErrorBlock />}
       {!isLoading && !error && people.length === 0 && <EmptyState title={t("emptyTitle")} body={t("emptyBody")} />}
-
-      {people.length > 0 && (
-        <StatStrip cols={4}>
-          <StatTile icon={Users} label={t("tilePeople")} value={f.number(people.length)} asOf={asOf} />
-          <StatTile icon={Vote} label={t("tileElected")} value={f.number(electedCount)} sub={t("tileElectedSub")} />
-          <StatTile icon={Building2} label={t("tileOfficers")} value={f.number(officerCount)} sub={t("tileOfficersSub")} />
-          <StatTile icon={Layers} label={t("tileLevels")} value={f.number(govTiers.length)} sub={t("tileLevelsSub")} />
-        </StatStrip>
-      )}
 
       {/* Key people: whom most citizens need first. */}
       {keyPeople.length > 0 && (
@@ -365,7 +355,7 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
       {/* Chart + the notes that explain it, side by side on wide screens. */}
       {people.length > 0 && (
         <div className={hasPartyRing ? "ftp-picture-row" : undefined} style={{ marginTop: 28 }}>
-          {hasPartyRing && <PartyRing reps={byTier[4] ?? []} asOf={asOf} />}
+          {hasPartyRing && <PartyRing reps={elected} asOf={asOf} />}
           <Card>
             <p className="ftp-body" style={{ display: "flex", gap: 8, alignItems: "flex-start", color: "var(--ftp-text-2)", fontSize: 14, lineHeight: "21px" }}>
               <Info size={16} aria-hidden style={{ color: "var(--hue-deep)", flexShrink: 0, marginTop: 2 }} />

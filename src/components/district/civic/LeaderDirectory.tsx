@@ -26,6 +26,7 @@
 import { useTranslations } from "next-intl";
 import { ChevronRight } from "lucide-react";
 import type { Leader } from "@/hooks/useRealtimeData";
+import type { Person } from "@/lib/leader-people";
 import { getPartyColor } from "@/lib/constants/party-colors";
 import { useFormat } from "@/i18n/client";
 import { scriptLang } from "@/lib/utils/script-lang";
@@ -44,15 +45,14 @@ import s from "./LeaderDirectory.module.css";
 const isMP = (l: Leader) => /\bmp\b|member of parliament/i.test(l.role);
 
 /**
- * The key people, in the order citizens look for them. A person listed at
- * two levels (a minister who is also an MLA) appears once.
+ * The key people, in the order citizens look for them.
  */
-export function pickKeyPeople(people: Leader[], district: string): Leader[] {
+export function pickKeyPeople(people: Person<Leader>[], district: string): Leader[] {
   const picks: Leader[] = [
     ...people.filter((l) => isCollectorRole(l.role)),
     ...people.filter((l) => isSPRole(l.role)),
     ...people.filter((l) => isPoliceCommissionerRole(l.role)),
-    ...people.filter((l) => isInChargeMinisterRole(l.role)),
+    ...people.filter((l) => isInChargeMinisterRole(l.role) || isInChargeMinisterRole(l.also?.role ?? "")),
     ...people.filter(isMP),
     ...people.filter((l) => isHeadquartersMla(l, district)),
   ];
