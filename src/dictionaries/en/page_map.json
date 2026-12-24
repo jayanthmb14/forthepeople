@@ -1,8 +1,8 @@
 {
   "title": "District map",
   "zonesWord": "{n, plural, one {zone} other {zones}}",
-  "simple": "{place} has {n} {units}. Pick one to open its page.",
-  "simpleArea": "{place} has {n} {units} and covers {area} km². Pick one to open its page.",
+  "simple": "{place} has {n} {units}.",
+  "simpleArea": "{place} has {n} {units} and covers {area} km².",
   "mapSectionUrban": "Urban zones",
   "people": "{n} people",
   "areaKm": "{n} km²",

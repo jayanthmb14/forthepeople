@@ -1,8 +1,8 @@
 {
   "title": "जिले का नक्शा",
   "zonesWord": "{n, plural, =1 {क्षेत्र} other {क्षेत्र}}",
-  "simple": "{place} में {n} {units} हैं। उसका पेज खोलने के लिए कोई एक चुनें।",
-  "simpleArea": "{place} में {n} {units} हैं और यह {area} वर्ग किमी में फैला है। उसका पेज खोलने के लिए कोई एक चुनें।",
+  "simple": "{place} में {n} {units} हैं।",
+  "simpleArea": "{place} में {n} {units} हैं और यह {area} वर्ग किमी में फैला है।",
   "mapSectionUrban": "शहरी क्षेत्र",
   "people": "{n} लोग",
   "areaKm": "{n} वर्ग किमी",
