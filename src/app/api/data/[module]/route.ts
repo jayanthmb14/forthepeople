@@ -38,6 +38,7 @@ import {
   VERIFIED_SUGAR_SEASON,
   bySeverity,
   shownCropPrices,
+  SHOWN_SCHOOL,
   shownIndustries,
   taluksForDisplay,
   villagesForDisplay,
@@ -542,7 +543,7 @@ async function fetchModule(module: string, districtSlug: string, stateSlug: stri
       // figures come from it whenever it exists, never from adding up the list.
       const [rows, snapshot] = await Promise.all([
         prisma.school.findMany({
-          where: { districtId: did },
+          where: { districtId: did, ...SHOWN_SCHOOL },
           include: { results: { orderBy: { year: "desc" }, take: 3 } },
           orderBy: { name: "asc" },
           take: 200,

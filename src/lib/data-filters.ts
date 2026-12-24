@@ -386,3 +386,6 @@ export function shownIndustries(districtSlug: string): { active: true; name?: { 
   const outside = OUTSIDE_DISTRICT_INDUSTRIES[districtSlug];
   return outside ? { active: true, name: { notIn: [...outside] } } : { active: true };
 }
+
+/** School rows a page may show: places, not the education departments seeded among them. */
+export const SHOWN_SCHOOL = { type: { not: "AGGREGATE" } };

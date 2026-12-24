@@ -58,11 +58,12 @@ import AIInsightCard from "@/components/common/AIInsightCard";
 import NoDataCard from "@/components/common/NoDataCard";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import StaffingSection from "@/components/district/daily-services/StaffingSection";
-import { HueDonut, MiniRing, topWithOther } from "@/components/district/daily-services/BreakdownVisuals";
+import { MiniRing } from "@/components/district/daily-services/BreakdownVisuals";
 import { fitGrid, TapCard, CardBar, SearchBox, MoreButton, ActionLink, SheetNote, SheetHeading, matches, mapsUrl, usePlaceName } from "@/components/services-1/kit";
 import PageEnd from "@/components/services-1/PageEnd";
 import { hueClass } from "@/lib/design/hues";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
+import { schoolKind, schoolStage, splitSchools, type SchoolKind } from "@/lib/school-kinds";
 import type { DistrictSnapshot } from "@/scraper/lib/district-snapshot";
 import type { UdiseSnapshotData } from "@/scraper/lib/udise";
 
@@ -85,7 +86,6 @@ interface SchoolRow {
   hasLab?: boolean | null;
   latitude?: number | null;
   longitude?: number | null;
-  updatedAt?: string | null;
   results: Array<{
     id: string;
     year: number;
@@ -103,6 +103,8 @@ interface SchoolRow {
 const CLASS_SHOWN_MAX = 40;
 /** Cards shown before "Show all". */
 const FIRST_SHOWN = 24;
+/** Fewer names than this are read faster than searched. */
+const FIND_MIN_ROWS = 10;
 
 /** Students per teacher → how it reads. ≤ 20 good, ≤ 30 all right, above 30 crowded. */
 function ratioBand(ratio: number): "good" | "ok" | "high" {
@@ -161,7 +163,6 @@ function SchoolsPageInner({ params }: { params: Promise<{ locale: string; state:
 
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
-  const [levelFilter, setLevelFilter] = useState("all");
   const [limit, setLimit] = useState(FIRST_SHOWN);
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -169,12 +170,19 @@ function SchoolsPageInner({ params }: { params: Promise<{ locale: string; state:
   const b = (c: React.ReactNode) => <strong>{c}</strong>;
   const bNum = (c: React.ReactNode) => <strong className="ftp-num">{c}</strong>;
 
-  const schools = data?.data ?? [];
+  const { schools, colleges } = splitSchools(data?.data ?? []);
   // The district's UDISE+ totals (collector), or null.
   const udise = (data?.snapshot ?? null) as DistrictSnapshot<UdiseSnapshotData> | null;
   const ut = udise?.data.totals ?? null;
-  const types = Array.from(new Set(schools.map((s) => s.type).filter(Boolean)));
-  const levels = Array.from(new Set(schools.map((s) => s.level).filter(Boolean)));
+  const kindCount = (k: SchoolKind) => schools.filter((s) => schoolKind(s.type) === k).length;
+  const kinds = [...new Set(schools.map((s) => schoolKind(s.type)))].filter((k) => k !== null);
+  // "Government · Classes 11 and 12", in the reader's language.
+  const kindLine = (s: SchoolRow) => {
+    const k = schoolKind(s.type);
+    const g = schoolStage(s.level);
+    return [k && t(`kinds.${k}`), g && t(`stages.${g}`)].filter(Boolean).join(" · ");
+  };
+  const showFind = schools.length >= FIND_MIN_ROWS;
 
   // Students and teachers: UDISE+ for the whole district only. The schools
   // listed by name carry no checked counts (Sept 2026 audit), so they are
@@ -183,7 +191,7 @@ function SchoolsPageInner({ params }: { params: Promise<{ locale: string; state:
   const totalTeachers = ut ? ut.teachers : 0;
   const avgRatio = totalTeachers > 0 ? totalStudents / totalTeachers : 0;
   const hasRatio = totalTeachers > 0 && totalStudents > 0;
-  const hasAny = schools.length > 0 || ut !== null;
+  const hasAny = schools.length > 0 || colleges.length > 0 || ut !== null;
 
   // Pass rates by year, all schools together.
   const passByYear: Record<number, { total: number; passed: number }> = {};
@@ -202,28 +210,10 @@ function SchoolsPageInner({ params }: { params: Promise<{ locale: string; state:
   const latestPassPct = latestTotals && latestTotals.total > 0 ? (latestTotals.passed / latestTotals.total) * 100 : null;
   const firstPoint = passChart[0];
   const lastPoint = passChart[passChart.length - 1];
-  // Honest "as of" line for the tiles (yearly data).
-  const tileSub = ut && udise
-    ? t("tileSubUdise", { year: udise.data.year })
-    : latestYear
-      ? t("tileSub", { year: latestYear })
-      : t("tileSubNoYear");
-
-  // Kinds of schools (types are data, shown as published).
-  const typeItems = topWithOther(
-    types.map((type) => ({ key: type, label: type, value: schools.filter((s) => s.type === type).length })),
-    4,
-    t("types.other"),
-  );
-  const typedTotal = typeItems.reduce((s, i) => s + i.value, 0);
-  const topType = typeItems[0];
-  const listFormat = new Intl.ListFormat(f.intl, { type: "conjunction" });
-
   // The list.
   const listed = schools
-    .filter((s) => typeFilter === "all" || s.type === typeFilter)
-    .filter((s) => levelFilter === "all" || s.level === levelFilter)
-    .filter((s) => matches(query, s.name, s.nameLocal, s.address, s.type, s.level, s.udiseCode));
+    .filter((s) => typeFilter === "all" || schoolKind(s.type) === typeFilter)
+    .filter((s) => matches(query, s.name, s.nameLocal, s.address, s.udiseCode));
   const shown = listed.slice(0, limit);
   const open = schools.find((s) => s.id === openId) ?? null;
   const openRatio = open ? ratioOf(open) : null;
@@ -242,43 +232,25 @@ function SchoolsPageInner({ params }: { params: Promise<{ locale: string; state:
           {/* 1. The answer in one sentence. */}
           <Explainer>
             {ut && udise
-              ? t.rich(hasRatio ? "answer.udise" : "answer.udiseNoRatio", {
-                  n: f.number(ut.schools),
-                  district: districtName,
-                  students: f.number(ut.students),
-                  teachers: f.number(ut.teachers),
-                  ratio: f.number(Math.round(avgRatio)),
-                  year: udise.data.year,
-                  b: bNum,
-                })
-              : hasRatio
-              ? t.rich("answer.main", {
-                  count: schools.length,
-                  n: f.number(schools.length),
-                  district: districtName,
-                  students: f.number(totalStudents),
-                  teachers: f.number(totalTeachers),
-                  ratio: f.number(Math.round(avgRatio)),
-                  b: bNum,
-                })
-              : t.rich("answer.noRatio", { count: schools.length, n: f.number(schools.length), district: districtName, b: bNum })}
+              ? t.rich("answer.udise", { n: f.number(ut.schools), district: districtName, year: udise.data.year, b: bNum })
+              : schools.length > 0
+                ? t.rich("answer.noRatio", { count: schools.length, n: f.number(schools.length), district: districtName, b: bNum })
+                : null}
             {latestPassPct !== null && latestYear && (
               <> {t.rich(ut ? "answer.passListed" : "answer.pass", { year: latestYear, tenths: f.number(Math.round(Math.min(100, latestPassPct) / 10)), b: bNum })}</>
             )}
           </Explainer>
 
-          {/* 2. Four big numbers. */}
-          <StatStrip cols={4}>
-            <StatTile label={t(ut ? "tiles.schoolsUdise" : "tiles.schools")} value={f.number(ut ? ut.schools : schools.length)} sub={tileSub} />
-            <StatTile label={t("tiles.students")} value={ut ? f.number(totalStudents) : "—"} sub={tileSub} />
-            <StatTile label={t("tiles.teachers")} value={ut ? f.number(totalTeachers) : "—"} sub={tileSub} />
-            <StatTile
-              label={t("tiles.ratio")}
-              value={hasRatio ? t("ratioValue", { n: f.number(Math.round(avgRatio)) }) : "—"}
-              sub={hasRatio ? t(`band.${ratioBand(avgRatio)}`) : tileSub}
-              countUp={false}
-            />
-          </StatStrip>
+          {/* 2. The district's figures (UDISE+); nothing without them. */}
+          {ut && (
+            <StatStrip cols={3}>
+              <StatTile label={t("tiles.students")} value={f.number(totalStudents)} />
+              <StatTile label={t("tiles.teachers")} value={f.number(totalTeachers)} />
+              {hasRatio && (
+                <StatTile label={t("tiles.ratio")} value={t("ratioValue", { n: f.number(Math.round(avgRatio)) })} sub={t(`band.${ratioBand(avgRatio)}`)} countUp={false} />
+              )}
+            </StatStrip>
+          )}
 
           {/* 3. One picture: pass share as ten caps, and one teacher's class. */}
           {(latestPassPct !== null || hasRatio) && (
@@ -310,24 +282,24 @@ function SchoolsPageInner({ params }: { params: Promise<{ locale: string; state:
           {schools.length > 0 && (
             <Section title={t("list.title")}>
               {ut && (
-                <p style={{ margin: "0 0 12px", fontSize: 13, lineHeight: 1.55, color: "var(--ftp-text-2)" }}>
-                  {t("list.udiseNote", { n: f.number(schools.length), total: f.number(ut.schools) })}
-                </p>
+                <p style={{ margin: "0 0 12px", fontSize: 13, lineHeight: 1.55, color: "var(--ftp-text-2)" }}>{t("list.udiseNote")}</p>
               )}
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "flex-end", marginBottom: 12 }}>
-                <SearchBox
-                  id="schools-search"
-                  label={t("list.searchLabel")}
-                  placeholder={t("list.searchPlaceholder")}
-                  value={query}
-                  onChange={(v) => {
-                    setQuery(v);
-                    setLimit(FIRST_SHOWN);
-                  }}
-                />
-              </div>
-              {types.length >= 2 && (
-                <div style={{ marginBottom: 10 }}>
+              {showFind && (
+                <div style={{ marginBottom: 12 }}>
+                  <SearchBox
+                    id="schools-search"
+                    label={t("list.searchLabel")}
+                    placeholder={t("list.searchPlaceholder")}
+                    value={query}
+                    onChange={(v) => {
+                      setQuery(v);
+                      setLimit(FIRST_SHOWN);
+                    }}
+                  />
+                </div>
+              )}
+              {showFind && kinds.length >= 2 && (
+                <div style={{ marginBottom: 12 }}>
                   <Chips
                     label={t("list.typeAria")}
                     value={typeFilter}
@@ -337,21 +309,8 @@ function SchoolsPageInner({ params }: { params: Promise<{ locale: string; state:
                     }}
                     items={[
                       { value: "all", label: t("list.allTypes"), count: schools.length },
-                      ...types.map((type) => ({ value: type, label: type, count: schools.filter((s) => s.type === type).length })),
+                      ...kinds.map((k) => ({ value: k, label: t(`kinds.${k}`), count: kindCount(k) })),
                     ]}
-                  />
-                </div>
-              )}
-              {levels.length >= 2 && (
-                <div style={{ marginBottom: 12 }}>
-                  <Chips
-                    label={t("list.levelAria")}
-                    value={levelFilter}
-                    onChange={(v) => {
-                      setLevelFilter(v);
-                      setLimit(FIRST_SHOWN);
-                    }}
-                    items={[{ value: "all", label: t("list.allLevels") }, ...levels.map((lv) => ({ value: lv, label: lv }))]}
                   />
                 </div>
               )}
@@ -369,7 +328,7 @@ function SchoolsPageInner({ params }: { params: Promise<{ locale: string; state:
                           key={sc.id}
                           title={nm.text}
                           titleLang={nm.lang}
-                          subtitle={t("list.typeLevel", { type: sc.type, level: sc.level })}
+                          subtitle={kindLine(sc)}
                           aside={
                             latest ? (
                               <MiniRing
@@ -413,28 +372,27 @@ function SchoolsPageInner({ params }: { params: Promise<{ locale: string; state:
             </Section>
           )}
 
-          {/* 5. Charts, two to a row on wide screens. */}
-          {((typeItems.length >= 2 && topType) || (passChart.length > 1 && firstPoint && lastPoint)) && (
+          {/* 5. Universities and colleges, by name. */}
+          {colleges.length > 0 && (
+            <Section title={t("colleges.title")}>
+              <Card padding={0}>
+                <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+                  {colleges.map((c, i) => {
+                    const nm = place(c.name, c.nameLocal);
+                    return (
+                      <li key={c.id} lang={nm.lang} style={{ padding: "12px 16px", fontSize: 16, lineHeight: "24px", color: "var(--ftp-text)", borderTop: i > 0 ? "1px solid var(--ftp-border)" : undefined }}>
+                        {nm.text}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Card>
+            </Section>
+          )}
+
+          {/* 6. Pass rate by year — only with two or more years (never a chart from one point). */}
+          {passChart.length > 1 && firstPoint && lastPoint && (
             <div style={fitGrid(340, 28)}>
-              {typeItems.length >= 2 && topType && (
-                <ChartCard
-                  title={t("types.title")}
-                  units={t("types.units")}
-                  simple={t.rich("types.simple", { type: topType.label, count: f.number(topType.value), total: f.number(typedTotal), b })}
-                  source={UDISE}
-                  asOfPeriod={latestYear ?? undefined}
-                  table={typeItems.map((i) => ({ label: i.label, value: f.number(i.value) }))}
-                >
-                  <HueDonut
-                    items={typeItems}
-                    centerValue={f.number(typedTotal)}
-                    centerLabel={t("types.center", { count: typedTotal })}
-                    ariaLabel={t("types.aria", { list: listFormat.format(typeItems.map((i) => `${i.label} ${f.number(i.value)}`)) })}
-                  />
-                </ChartCard>
-              )}
-              {/* Pass rate by year — only with two or more years (never a chart from one point). */}
-              {passChart.length > 1 && firstPoint && lastPoint && (
                 <ChartCard
                   title={t("chart.title")}
                   units={t("chart.units")}
@@ -465,11 +423,10 @@ function SchoolsPageInner({ params }: { params: Promise<{ locale: string; state:
                     </BarChart>
                   </ResponsiveContainer>
                 </ChartCard>
-              )}
             </div>
           )}
 
-          {/* 6. Are the teachers' posts filled? (nothing without rows) */}
+          {/* 7. Are the teachers' posts filled? (nothing without rows) */}
           <StaffingSection module="schools" district={district} state={state} />
 
           <div style={{ marginTop: 24 }}>
@@ -485,11 +442,7 @@ function SchoolsPageInner({ params }: { params: Promise<{ locale: string; state:
         state={state}
         district={district}
         shareText={
-          schools.length === 0
-            ? t("end.shareNoData", { district: districtName })
-            : hasRatio
-              ? t("end.shareWithData", { district: districtName, n: f.number(schools.length), ratio: f.number(Math.round(avgRatio)) })
-              : t("end.shareNoRatio", { district: districtName, n: f.number(schools.length) })
+          ut && udise ? t("end.shareUdise", { district: districtName, n: f.number(ut.schools), year: udise.data.year }) : t("end.shareNoData", { district: districtName })
         }
       />
 
@@ -500,7 +453,7 @@ function SchoolsPageInner({ params }: { params: Promise<{ locale: string; state:
         hueClassName={hueClass("schools")}
         title={open ? place(open.name, open.nameLocal).text : ""}
         titleLang={open ? place(open.name, open.nameLocal).lang : undefined}
-        subtitle={open ? t("list.typeLevel", { type: open.type, level: open.level }) : undefined}
+        subtitle={open ? kindLine(open) : undefined}
         footer={
           open ? (
             <>
@@ -576,8 +529,6 @@ function SchoolsPageInner({ params }: { params: Promise<{ locale: string; state:
             <SheetHeading>{t("sheet.about")}</SheetHeading>
             <DetailList
               rows={[
-                { label: t("sheet.type"), value: open.type },
-                { label: t("sheet.level"), value: open.level },
                 { label: t("sheet.students"), value: open.students ? f.number(open.students) : null },
                 { label: t("sheet.teachers"), value: open.teachers ? f.number(open.teachers) : null },
                 {
@@ -589,7 +540,6 @@ function SchoolsPageInner({ params }: { params: Promise<{ locale: string; state:
                 },
                 { label: t("sheet.udiseCode"), value: open.udiseCode ? <span className="ftp-num">{open.udiseCode}</span> : null },
                 { label: t("sheet.address"), value: open.address },
-                { label: t("sheet.updated"), value: open.updatedAt ? f.date(open.updatedAt, { day: "numeric", month: "short", year: "numeric" }) : null },
               ]}
             />
             <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: "var(--ftp-text-2)" }}>{t("sheet.note")}</p>

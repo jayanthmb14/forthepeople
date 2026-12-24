@@ -28,6 +28,7 @@ import {
   VERIFIED_PANCHAYAT,
   electionResultsWithheld,
   shownCropPrices,
+  SHOWN_SCHOOL,
   shownIndustries,
 } from "@/lib/data-filters";
 import { readDistrictSnapshot } from "@/scraper/lib/district-snapshot";
@@ -116,7 +117,7 @@ export async function collectDatasetDates(
     prisma.powerOutage.aggregate({ where: { ...d, ...NOT_FROM_NEWS }, _count: { _all: true }, _max: { createdAt: true } }),
     prisma.busRoute.count({ where: { ...d, ...ACTIVE_TRANSPORT } }),
     prisma.trainSchedule.count({ where: { ...d, ...ACTIVE_TRANSPORT } }),
-    prisma.school.count({ where: d }),
+    prisma.school.count({ where: { ...d, ...SHOWN_SCHOOL } }),
     prisma.cropPrice.aggregate({ where: { ...d, ...shownCropPrices(districtSlug) }, _count: { _all: true }, _max: { date: true } }),
     prisma.soilHealth.aggregate({ where: d, _count: { _all: true }, _max: { testedAt: true } }),
     prisma.agriAdvisory.aggregate({ where: d, _count: { _all: true }, _max: { weekOf: true } }),
