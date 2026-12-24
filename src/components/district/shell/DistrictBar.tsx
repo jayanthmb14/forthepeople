@@ -32,7 +32,7 @@ import { DetailSheet } from "@/components/district/DetailSheet";
 import { useFreshness } from "@/hooks/useFreshness";
 import { useDistrictName, useModuleText } from "@/i18n/client";
 import { getModuleGroup } from "@/lib/constants/sidebar-modules";
-import { districtTopics, topicHref } from "@/lib/topics";
+import { districtTopics, rowTopics, topicHref } from "@/lib/topics";
 import { districtRoute } from "./path";
 import TopicList from "./TopicList";
 import s from "./topics.module.css";
@@ -61,8 +61,7 @@ export default function DistrictBar({ locale, stateSlug, districtSlug }: Props) 
 
   const group = getModuleGroup(route.module)?.key;
   const listed = groups.find((g) => g.key === group)?.topics ?? [];
-  // A page without data is not offered, but someone on it sees where they are.
-  const topics = route.module && listed.length > 0 && !listed.some((m) => m.slug === route.module) ? [...listed, { slug: route.module }] : listed;
+  const topics = rowTopics(listed, route.module);
   useEffect(() => centreCurrent(rowRef.current), [route.module, topics.length]);
 
   return (

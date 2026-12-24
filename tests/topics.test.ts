@@ -4,7 +4,7 @@
  */
 import { topicApplies } from "@/lib/constants/state-config";
 import { describe, expect, it } from "vitest";
-import { districtTopics, topicHref } from "@/lib/topics";
+import { districtTopics, rowTopics, topicHref } from "@/lib/topics";
 import { SIDEBAR_MODULES } from "@/lib/constants/sidebar-modules";
 import { DATASETS } from "@/lib/freshness";
 
@@ -29,6 +29,18 @@ describe("districtTopics", () => {
 
   it("shows everything until the facts have loaded", () => {
     expect(districtTopics([]).missing).toEqual([]);
+  });
+});
+
+describe("rowTopics", () => {
+  const listed = [{ slug: "water" }, { slug: "schools" }];
+  it("adds the open topic when it has no data, once and last", () => {
+    expect(rowTopics(listed, "power").map((m) => m.slug)).toEqual(["water", "schools", "power"]);
+    expect(rowTopics(listed, "water")).toBe(listed);
+  });
+  it("adds nothing outside a topic or to an empty group", () => {
+    expect(rowTopics(listed, null)).toBe(listed);
+    expect(rowTopics([], "power")).toEqual([]);
   });
 });
 

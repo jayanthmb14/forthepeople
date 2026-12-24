@@ -35,6 +35,12 @@ export function districtTopics(datasets: readonly Pick<DatasetFreshness, "module
   return { groups: groups.filter((g) => g.topics.length > 0), missing };
 }
 
+/** The topics of the open group for the row under the tabs, with the page you
+ *  are on even when it has nothing to show yet: the row always says where you are. */
+export function rowTopics(listed: readonly { slug: string }[], current: string | null | undefined): readonly { slug: string }[] {
+  return current && listed.length > 0 && !listed.some((m) => m.slug === current) ? [...listed, { slug: current }] : listed;
+}
+
 /** A topic's address; the overview is the district page itself. */
 export function topicHref(districtBase: string, slug: string): string {
   return slug === "overview" ? districtBase : `${districtBase}/${slug}`;
