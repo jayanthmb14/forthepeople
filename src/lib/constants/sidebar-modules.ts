@@ -189,7 +189,7 @@ export const MODULE_FRESHNESS: Readonly<Record<string, FreshnessRule>> = {
   leadership:             { maxAgeHours: 90 * DAY,  every: "onChange", method: "manual" },
   elections:              { maxAgeHours: 6 * YEAR,  every: "election", method: "manual",    portal: "https://results.eci.gov.in" },
   // District MGNREGA figures, read daily by /api/cron/scrape-mgnrega (PORTAL_COLLECTORS).
-  "gram-panchayat":       { maxAgeHours: 3 * DAY,   every: "daily",    method: "auto",      portal: "https://nrega.dord.gov.in/MGNREGA_new/Nrega_home.aspx" },
+  "gram-panchayat":       { maxAgeHours: 3 * DAY,   every: "daily",    method: "auto",      portal: "https://nrega.dord.gov.in" },
   // Read from NJDG twice a day by /api/cron/scrape-courts (each district at least daily).
   courts:                 { maxAgeHours: 3 * DAY,   every: "daily",    method: "auto",      portal: "https://njdg.ecourts.gov.in/njdg_v3/" },
   // No "check it yourself" link: the station list is typed in from each
@@ -201,7 +201,7 @@ export const MODULE_FRESHNESS: Readonly<Record<string, FreshnessRule>> = {
   tenders:                { maxAgeHours: 7 * DAY,   every: "daily",    method: "auto" },
   industries:             { maxAgeHours: YEAR,      every: "yearly",   method: "manual" },
   schemes:                { maxAgeHours: 180 * DAY, every: "onChange", method: "manual",    portal: "https://www.myscheme.gov.in" },
-  housing:                { maxAgeHours: 400 * DAY, every: "monthly",  method: "manual",    portal: "https://pmayg.nic.in" },
+  housing:                { maxAgeHours: 400 * DAY, every: "monthly",  method: "manual",    portal: "https://pmayg.dord.gov.in" },
   services:               { maxAgeHours: YEAR,      every: "onChange", method: "manual" },
   offices:                { maxAgeHours: YEAR,      every: "onChange", method: "manual" },
   exams:                  { maxAgeHours: 14 * DAY,  every: "daily",    method: "auto" },

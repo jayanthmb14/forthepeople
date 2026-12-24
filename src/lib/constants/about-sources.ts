@@ -28,7 +28,7 @@ export interface AboutSource {
 
 export const ABOUT_DATA_SOURCES: AboutSource[] = [
   { name: "AGMARKNET", key: "agmarknet", url: "https://agmarknet.gov.in" },
-  { name: "Karnataka Water Resources Department", key: "kwrd", url: "https://water.karnataka.gov.in" },
+  { name: "Karnataka Water Resources Department", key: "kwrd", url: "https://waterresources.karnataka.gov.in" },
   { name: "OpenWeatherMap", key: "owm", url: "https://openweathermap.org" },
   { name: "Open-Meteo", key: "openmeteo", url: "https://open-meteo.com" },
   { name: "NDMA SACHET", key: "sachet", url: "https://sachet.ndma.gov.in" },

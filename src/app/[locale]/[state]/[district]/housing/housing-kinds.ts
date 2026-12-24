@@ -77,7 +77,7 @@ export function whereOfLevel(level: string | null | undefined): Where | null {
 
 /** Official website per family, for "check your name / apply" (it wins over the link in the scheme list). */
 export const FAMILY_SITE: Partial<Record<Family, string>> = {
-  pmayg: "https://pmayg.nic.in",
+  pmayg: "https://pmayg.dord.gov.in",
   pmayu: "https://pmay-urban.gov.in",
 };
 

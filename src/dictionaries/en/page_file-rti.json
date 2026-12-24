@@ -24,6 +24,7 @@
   "tl3Body": "No reply, or not happy with it? Appeal to the First Appellate Authority, a senior officer in the same office.",
   "tl4Title": "90 days after that: second appeal",
   "tl4Body": "Still no answer? Appeal to the <b>{commission}</b>, or to the Central Information Commission for central government offices.",
+  "tl4BodyCentral": "Still no answer? Appeal to the <b>Central Information Commission</b>, for Delhi and central government offices alike.",
   "sentOnLabel": "When did you send it?",
   "sentOnHint": "Pick the date to see when the reply is due. We do not save or send this date.",
   "replyBy": "The reply is due by {date}",

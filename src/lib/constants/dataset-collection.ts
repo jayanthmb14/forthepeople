@@ -116,7 +116,7 @@ export const DATASETS: readonly DatasetInfo[] = [
     fallback: "hand",
     dateKind: "reading",
     maxAgeHours: 3 * DAY,
-    url: "https://nrega.dord.gov.in/MGNREGA_new/Nrega_home.aspx",
+    url: "https://nrega.dord.gov.in",
   },
   // Read from NJDG's public district dashboards (src/scraper/jobs/courts-njdg.ts);
   // the date is when the collector last read NJDG. Hand-typed CourtStat rows
@@ -142,7 +142,7 @@ export const DATASETS: readonly DatasetInfo[] = [
   { key: "industries", slug: "industries", collection: "hand", dateKind: "none" },
   // Help for you
   { key: "schemes", slug: "schemes", collection: "hand", dateKind: "none", url: "https://www.myscheme.gov.in" },
-  { key: "housing", slug: "housing", collection: "hand", dateKind: "period", url: "https://pmayg.nic.in" },
+  { key: "housing", slug: "housing", collection: "hand", dateKind: "period", url: "https://pmayg.dord.gov.in" },
   { key: "services", slug: "services", collection: "hand", dateKind: "checked" },
   { key: "offices", slug: "offices", collection: "hand", dateKind: "checked" },
   { key: "exams", slug: "exams", collection: "hand", dateKind: "checked", maxAgeHours: 14 * DAY },

@@ -9,6 +9,7 @@
 // Query params: ?district=mandya&state=karnataka&taluk=...
 // Response: { data: T, meta: { district, module, updatedAt, fromCache } }
 // ═══════════════════════════════════════════════════════════
+import { workingLink } from "@/lib/working-link";
 import { cropName } from "@/lib/crop-names";
 import { NextRequest, NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
@@ -408,7 +409,7 @@ async function fetchModule(module: string, districtSlug: string, stateSlug: stri
         where: { districtId: did, ...SHOWN_SCHEME },
         orderBy: [{ category: "asc" }, { name: "asc" }],
       });
-      return { data, meta };
+      return { data: data.map((s) => ({ ...s, applyUrl: workingLink(s.applyUrl) })), meta };
     }
 
     // ══════════════════════════════════════════════════
@@ -779,7 +780,7 @@ async function fetchModule(module: string, districtSlug: string, stateSlug: stri
         where: { districtId: did, ...BORN_HERE_PERSONALITY },
         orderBy: [{ category: "asc" }, { name: "asc" }],
       });
-      return { data: rows.map((p) => ({ ...p, bio: lastingBio(p.bio) })), meta };
+      return { data: rows.map((p) => ({ ...p, bio: lastingBio(p.bio), wikiUrl: workingLink(p.wikiUrl) })), meta };
     }
 
     default:

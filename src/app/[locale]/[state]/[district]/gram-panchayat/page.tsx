@@ -191,7 +191,7 @@ function GramPanchayatInner({ params }: { params: Promise<{ locale: string; stat
         <Section title={t("ownTitle")}>
           <Rows label={t("ownTitle")}>
             <Row title="eGramSwaraj" titleLang="en" sub={t("ownEgs")} href={EGRAMSWARAJ} />
-            <Row title="NREGA.nic.in" titleLang="en" sub={t("ownNrega")} href={NREGA} />
+            <Row title="nrega.dord.gov.in" titleLang="en" sub={t("ownNrega")} href={NREGA} />
           </Rows>
         </Section>
       )}

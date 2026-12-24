@@ -20,7 +20,7 @@ import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { namePair } from "./visuals";
 
 export const EGRAMSWARAJ = "https://egramswaraj.gov.in";
-export const NREGA = "https://nrega.nic.in";
+export const NREGA = "https://nrega.dord.gov.in";
 
 /** The API row carries a few more columns than the shared type lists. */
 export type PanchayatRow = GramPanchayat & { talukId?: string | null; source?: string | null; updatedAt?: string | null };

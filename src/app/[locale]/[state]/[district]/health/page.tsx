@@ -101,7 +101,7 @@ const NATIONAL_SCHEMES: HealthScheme[] = [
 ];
 
 const STATE_HEALTH_SCHEMES: Record<string, HealthScheme> = {
-  karnataka: { id: "karnataka", name: "Arogya Karnataka", url: "https://arogyakarnataka.gov.in" },
+  karnataka: { id: "karnataka", name: "Arogya Karnataka" },
   telangana: { id: "telangana", name: "Aarogyasri", url: "https://aarogyasri.telangana.gov.in" },
   "tamil-nadu": { id: "tamil-nadu", name: "CMCHIS", url: "https://www.cmchistn.com" },
   delhi: { id: "delhi", name: "Delhi Arogya Kosh" },

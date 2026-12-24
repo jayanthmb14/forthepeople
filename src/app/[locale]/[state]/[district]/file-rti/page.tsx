@@ -121,7 +121,7 @@ export default function FileRTIPage({ params }: { params: Promise<{ locale: stri
           steps={[
             { title: t("tl2Title"), body: t("tl2Body") },
             { title: t("tl3Title"), body: t("tl3Body") },
-            { title: t("tl4Title"), body: t.rich("tl4Body", { commission, b: bold }) },
+            { title: t("tl4Title"), body: t.rich(commission === "Central Information Commission" ? "tl4BodyCentral" : "tl4Body", { commission, b: bold }) },
           ]}
         />
         <div className="ftp-card" style={{ padding: 16, marginTop: 16 }}>
