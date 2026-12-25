@@ -4,8 +4,112 @@
     "description": "{answer} With date and source, on a free, independent citizen platform.",
     "descriptionNone": "What we know about {module} in India, and where to find the official figures."
   },
-  "about": "{n, plural, one {One figure} other {# figures}} for the whole country, with date and source.",
+  "about": "{n, plural, one {One figure} other {# figures}} about India, with date and source.",
   "answer": "{label}: {value}.",
+  "simple": {
+    "economy-gdp": {
+      "gdp_nominal_usd_trillion": "The value of everything the country makes in a year."
+    },
+    "economy-inflation": {
+      "cpi_inflation": "How much more everyday things cost than a year ago."
+    },
+    "demographics-population": {
+      "population_total": "How many people live in India."
+    },
+    "budget-union": {
+      "total_outlay_inr_lakh_crore": "What the central government plans to spend in the year."
+    },
+    "budget-gst": {
+      "monthly_collection_inr_lakh_crore": "Tax on goods and services that came in during one month."
+    },
+    "national-snapshot": {
+      "states_count": "India is made up of states and union territories."
+    },
+    "know-india-geography-physical": {
+      "area_total_million_km2": "How big India is."
+    },
+    "know-india-parliament": {
+      "lok_sabha_seats": "Parliament has two houses. The people elect the members of the Lok Sabha."
+    },
+    "health-overview": {
+      "life_expectancy_years": "How long a baby born now can expect to live, on average."
+    },
+    "health-pmjay": {
+      "cards_issued_crore": "The card is for free hospital treatment under the Ayushman Bharat scheme."
+    },
+    "education-higher": {
+      "higher_ed_enrolment_crore": "Students in colleges and universities."
+    },
+    "wildlife-forests": {
+      "forest_cover_pct": "The share of India's land that is under forest."
+    },
+    "wildlife-tigers": {
+      "tiger_population_total": "An estimate from the count made every four years."
+    },
+    "agriculture-production": {
+      "foodgrain_output_million_tonnes": "Rice, wheat, other cereals and pulses grown in a year."
+    },
+    "agriculture-pmkisan": {
+      "farmers_count_crore": "Farmers who get money from the PM-KISAN scheme."
+    },
+    "livestock-fisheries": {
+      "fish_production_lakh_tonnes": "Fish caught or farmed in a year, at sea and inland."
+    },
+    "energy-power": {
+      "installed_capacity_gw": "The most power that all plants together can make at one time."
+    },
+    "energy-renewables": {
+      "renewable_installed_gw": "The most power that solar, wind and other renewable plants can make at one time. Large hydro is counted separately."
+    },
+    "infra-roads": {
+      "nh_length_km": "The length of all national highways together."
+    },
+    "infra-aviation": {
+      "airports_operational_count": "Airports that are open and in use."
+    },
+    "infra-telecom": {
+      "subscribers_crore": "These are connections, not people: one person can have two."
+    },
+    "justice-pendency": {
+      "total_pending_crore_cases": "Cases that still wait for a decision."
+    },
+    "defence-budget": {
+      "defence_allocation_lakh_cr": "What the central government sets aside for defence in the year."
+    },
+    "defence-exports": {
+      "defence_exports_thousand_cr": "Defence goods sold to other countries in a year."
+    },
+    "defence-dpsu": {
+      "dpsu_count": "Companies owned by the government that make things for defence."
+    },
+    "elections-loksabha": {
+      "loksabha_seats_total": "The lower house of Parliament. The people elect its members."
+    },
+    "elections-rajyasabha": {
+      "rajyasabha_seats_total": "The upper house of Parliament. State legislators elect most of its members."
+    },
+    "science-startups": {
+      "dpiit_recognised_lakh": "Young companies that the government has recognised as startups."
+    },
+    "science-digital": {
+      "upi_txn_per_month_billion": "How many times people paid with UPI in one month."
+    },
+    "science-rd": {
+      "rd_pct_gdp": "How much of the country's economy goes into research."
+    },
+    "trade-diaspora": {
+      "remittances_annual_billion_usd": "Money that people abroad sent home to India."
+    },
+    "tourism-heritage": {
+      "unesco_sites_count": "Places in India that UNESCO lists as important to the whole world."
+    },
+    "sports-olympics": {
+      "olympic_medals_total": "All medals India has won at the Olympic Games."
+    },
+    "tourism-gi-tags": {
+      "gi_tags_count": "The tag protects a product known by its place, such as Darjeeling tea."
+    }
+  },
   "dateCap": "Checked {date}",
   "old": "{year}, the newest figure we have",
   "topicsIn": "Topics in {group}",

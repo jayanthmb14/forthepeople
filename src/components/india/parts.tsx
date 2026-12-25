@@ -54,14 +54,15 @@ export function PageCard({ back, icon, emoji, title, lead, facts }: { back?: Rea
   );
 }
 
-/** "In simple words": the main figure, large, and what it is. */
-export function Answer({ title, value, label, labelLang }: { title: string; value: string; label: string; labelLang?: "en" }) {
+/** "In simple words": the main figure, large, what it is, and one sentence that explains it. */
+export function Answer({ title, value, label, labelLang, simple }: { title: string; value: string; label: string; labelLang?: "en"; simple?: string }) {
   return (
     <div role="note" className="ftp-card ftp-edge-left ftp-answer">
       <span className="ftp-icon-chip" aria-hidden><Lightbulb size={18} /></span>
       <p className="ftp-answer-title">{title}</p>
       <p className="ftp-answer-text">
-        <strong className={s.big}>{value}</strong> <span lang={labelLang}>{label}</span>
+        <strong className={s.big}>{value}</strong> <b lang={labelLang}>{label}</b>
+        {simple && <span className={s.simple}>{simple}</span>}
       </p>
     </div>
   );
@@ -127,10 +128,10 @@ export interface TopicCardData {
   note?: string;
 }
 
-/** Topics as cards, three across on a computer, one under the other on a phone. The whole card is the link. */
-export function TopicCards({ topics }: { topics: readonly TopicCardData[] }) {
+/** Topics as cards, three across on a computer, one under the other on a phone. The whole card is the link; `children` are PictureCardLinks. */
+export function TopicCards({ topics, children }: { topics: readonly TopicCardData[]; children?: ReactNode }) {
   return (
-    <ul className={s.cards}>
+    <ul className={s.cards} data-four={(!children && topics.length === 4) || undefined}>
       {topics.map((c) => (
         <li key={c.key}>
           <Link href={c.href} className={`ftp-card ftp-card-link ${s.topic}`}>
@@ -144,6 +145,7 @@ export function TopicCards({ topics }: { topics: readonly TopicCardData[] }) {
           </Link>
         </li>
       ))}
+      {children}
     </ul>
   );
 }
@@ -256,6 +258,8 @@ export interface Bar {
   value: number;
   text: string;
   icon?: LucideIcon;
+  /** Only where each bar has a colour of its own. */
+  hue?: Hue;
   /** The comparison: drawn in the light tone. */
   light?: boolean;
 }
@@ -279,7 +283,7 @@ export function BarTable({ title, columns, bars, max }: { title: string; columns
       </thead>
       <tbody role="rowgroup">
         {bars.map(({ icon: Icon, ...b }) => (
-          <tr key={b.key} role="row">
+          <tr key={b.key} role="row" className={b.hue && hueClass(b.hue)}>
             <th scope="row" role="rowheader">
               {Icon && <Icon size={16} aria-hidden />}
               {b.name}
@@ -292,6 +296,54 @@ export function BarTable({ title, columns, bars, max }: { title: string; columns
         ))}
       </tbody>
     </table>
+  );
+}
+
+/** A small picture that stands beside the topic cards; the whole card opens the topic. */
+export function PictureCardLink({ href, icon, title, note, children }: { href: string; icon: LucideIcon; title: string; note: string; children: ReactNode }) {
+  return (
+    <li>
+      <Link href={href} className={`ftp-card ftp-card-link ${s.topic}`}>
+        <Chip icon={icon} />
+        <span className={s.topicName}>{title}</span>
+        <span className={s.topicBody}>
+          {children}
+          <span className={s.note}>{note}</span>
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+/** Shares of a whole as one bar, each part with its colour, name and share under it. */
+export function MixStrip({ parts }: { parts: readonly { key: string; name: string; value: number; text: string; hue: Hue }[] }) {
+  return (
+    <>
+      <span aria-hidden className={s.mix}>
+        {parts.map((p) => <span key={p.key} className={hueClass(p.hue)} style={{ flexGrow: p.value }} />)}
+      </span>
+      <span className={s.mixNames}>
+        {parts.map((p) => (
+          <span key={p.key} className={hueClass(p.hue)}><i aria-hidden />{p.name} <b>{p.text}</b></span>
+        ))}
+      </span>
+    </>
+  );
+}
+
+/** One figure at several dates as standing bars, the newest in the full colour. */
+export function YearColumns({ points }: { points: readonly { key: string; year: string; value: number; text: string }[] }) {
+  const top = Math.max(...points.map((p) => p.value));
+  return (
+    <span className={s.years}>
+      {points.map((p) => (
+        <span key={p.key}>
+          <b>{p.text}</b>
+          <i aria-hidden style={{ height: Math.round((p.value / top) * 48) }} />
+          <span>{p.year}</span>{" "}
+        </span>
+      ))}
+    </span>
   );
 }
 

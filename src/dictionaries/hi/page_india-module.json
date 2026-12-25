@@ -4,8 +4,112 @@
     "description": "{answer} तारीख़ और स्रोत के साथ, एक मुफ़्त और स्वतंत्र नागरिक मंच पर।",
     "descriptionNone": "भारत में {module} के बारे में हमें क्या पता है, और आधिकारिक आँकड़े कहाँ मिलेंगे।"
   },
-  "about": "पूरे देश {n, plural, =1 {का एक आँकड़ा} other {के # आँकड़े}}, तारीख़ और स्रोत के साथ।",
+  "about": "भारत के बारे में {n, plural, =1 {एक आँकड़ा} other {# आँकड़े}}, तारीख़ और स्रोत के साथ।",
   "answer": "{label}: {value}।",
+  "simple": {
+    "economy-gdp": {
+      "gdp_nominal_usd_trillion": "देश में एक साल में बनी सभी चीज़ों और सेवाओं का मूल्य।"
+    },
+    "economy-inflation": {
+      "cpi_inflation": "रोज़मर्रा की चीज़ें एक साल पहले से कितनी महँगी हैं।"
+    },
+    "demographics-population": {
+      "population_total": "भारत में कितने लोग रहते हैं।"
+    },
+    "budget-union": {
+      "total_outlay_inr_lakh_crore": "केंद्र सरकार साल भर में कितना खर्च करने की योजना रखती है।"
+    },
+    "budget-gst": {
+      "monthly_collection_inr_lakh_crore": "एक महीने में वस्तुओं और सेवाओं पर जमा हुआ टैक्स।"
+    },
+    "national-snapshot": {
+      "states_count": "भारत राज्यों और केंद्र शासित प्रदेशों से मिलकर बना है।"
+    },
+    "know-india-geography-physical": {
+      "area_total_million_km2": "भारत कितना बड़ा है।"
+    },
+    "know-india-parliament": {
+      "lok_sabha_seats": "संसद के दो सदन हैं। लोक सभा के सदस्यों को जनता चुनती है।"
+    },
+    "health-overview": {
+      "life_expectancy_years": "आज जन्मा बच्चा औसतन कितने साल जी सकता है।"
+    },
+    "health-pmjay": {
+      "cards_issued_crore": "यह कार्ड आयुष्मान भारत योजना में अस्पताल के मुफ़्त इलाज के लिए है।"
+    },
+    "education-higher": {
+      "higher_ed_enrolment_crore": "कॉलेजों और विश्वविद्यालयों में पढ़ने वाले छात्र।"
+    },
+    "wildlife-forests": {
+      "forest_cover_pct": "भारत की ज़मीन का वह हिस्सा जिस पर वन है।"
+    },
+    "wildlife-tigers": {
+      "tiger_population_total": "यह अनुमान हर चार साल में होने वाली गिनती से है।"
+    },
+    "agriculture-production": {
+      "foodgrain_output_million_tonnes": "एक साल में उगे चावल, गेहूँ, दूसरे अनाज और दालें।"
+    },
+    "agriculture-pmkisan": {
+      "farmers_count_crore": "पीएम-किसान योजना से पैसा पाने वाले किसान।"
+    },
+    "livestock-fisheries": {
+      "fish_production_lakh_tonnes": "एक साल में समुद्र और अंदरूनी जल से पकड़ी या पाली गई मछली।"
+    },
+    "energy-power": {
+      "installed_capacity_gw": "सभी बिजलीघर मिलकर एक समय में ज़्यादा से ज़्यादा इतनी बिजली बना सकते हैं।"
+    },
+    "energy-renewables": {
+      "renewable_installed_gw": "सौर, पवन और दूसरे नवीकरणीय बिजलीघर एक समय में ज़्यादा से ज़्यादा इतनी बिजली बना सकते हैं। बड़ी जल बिजली अलग गिनी जाती है।"
+    },
+    "infra-roads": {
+      "nh_length_km": "सभी राष्ट्रीय राजमार्गों की कुल लंबाई।"
+    },
+    "infra-aviation": {
+      "airports_operational_count": "चालू हवाई अड्डे, जिनका इस्तेमाल हो रहा है।"
+    },
+    "infra-telecom": {
+      "subscribers_crore": "ये कनेक्शन हैं, लोग नहीं: एक व्यक्ति के पास दो हो सकते हैं।"
+    },
+    "justice-pendency": {
+      "total_pending_crore_cases": "वे मामले जिन पर फ़ैसला अभी बाकी है।"
+    },
+    "defence-budget": {
+      "defence_allocation_lakh_cr": "केंद्र सरकार साल भर में रक्षा के लिए कितना पैसा रखती है।"
+    },
+    "defence-exports": {
+      "defence_exports_thousand_cr": "एक साल में दूसरे देशों को बेचा गया रक्षा का सामान।"
+    },
+    "defence-dpsu": {
+      "dpsu_count": "सरकार की कंपनियाँ जो रक्षा का सामान बनाती हैं।"
+    },
+    "elections-loksabha": {
+      "loksabha_seats_total": "संसद का निचला सदन। इसके सदस्यों को जनता चुनती है।"
+    },
+    "elections-rajyasabha": {
+      "rajyasabha_seats_total": "संसद का ऊपरी सदन। इसके ज़्यादातर सदस्यों को राज्यों के विधायक चुनते हैं।"
+    },
+    "science-startups": {
+      "dpiit_recognised_lakh": "नई कंपनियाँ जिन्हें सरकार ने स्टार्टअप की मान्यता दी है।"
+    },
+    "science-digital": {
+      "upi_txn_per_month_billion": "एक महीने में लोगों ने कितनी बार यूपीआई से भुगतान किया।"
+    },
+    "science-rd": {
+      "rd_pct_gdp": "देश की अर्थव्यवस्था का कितना हिस्सा शोध पर खर्च होता है।"
+    },
+    "trade-diaspora": {
+      "remittances_annual_billion_usd": "विदेश में रहने वाले लोगों का भारत में घर भेजा पैसा।"
+    },
+    "tourism-heritage": {
+      "unesco_sites_count": "भारत की वे जगहें जिन्हें यूनेस्को पूरी दुनिया के लिए अहम मानता है।"
+    },
+    "sports-olympics": {
+      "olympic_medals_total": "ओलंपिक खेलों में भारत के जीते सभी पदक।"
+    },
+    "tourism-gi-tags": {
+      "gi_tags_count": "यह टैग उस चीज़ को बचाता है जो अपनी जगह के नाम से जानी जाती है, जैसे दार्जिलिंग चाय।"
+    }
+  },
   "dateCap": "{date} को जाँचा गया",
   "old": "{year}, हमारे पास सबसे नया आँकड़ा",
   "topicsIn": "विषय: {group}",

@@ -4,8 +4,112 @@
     "description": "{answer} ದಿನಾಂಕ ಮತ್ತು ಮೂಲದೊಂದಿಗೆ, ಉಚಿತ ಮತ್ತು ಸ್ವತಂತ್ರ ನಾಗರಿಕ ವೇದಿಕೆಯಲ್ಲಿ.",
     "descriptionNone": "ಭಾರತದಲ್ಲಿ {module} ಬಗ್ಗೆ ನಮಗೆ ತಿಳಿದಿರುವುದು, ಮತ್ತು ಅಧಿಕೃತ ಅಂಕಿಗಳು ಎಲ್ಲಿ ಸಿಗುತ್ತವೆ."
   },
-  "about": "ಇಡೀ ದೇಶದ {n, plural, =1 {ಒಂದು ಅಂಕಿ} other {# ಅಂಕಿಗಳು}}, ದಿನಾಂಕ ಮತ್ತು ಮೂಲದೊಂದಿಗೆ.",
+  "about": "ಭಾರತದ ಬಗ್ಗೆ {n, plural, =1 {ಒಂದು ಅಂಕಿ} other {# ಅಂಕಿಗಳು}}, ದಿನಾಂಕ ಮತ್ತು ಮೂಲದೊಂದಿಗೆ.",
   "answer": "{label}: {value}.",
+  "simple": {
+    "economy-gdp": {
+      "gdp_nominal_usd_trillion": "ದೇಶದಲ್ಲಿ ಒಂದು ವರ್ಷದಲ್ಲಿ ತಯಾರಾದ ಎಲ್ಲ ಸರಕು ಮತ್ತು ಸೇವೆಗಳ ಮೌಲ್ಯ."
+    },
+    "economy-inflation": {
+      "cpi_inflation": "ದಿನಬಳಕೆಯ ವಸ್ತುಗಳು ಒಂದು ವರ್ಷದ ಹಿಂದಿಗಿಂತ ಎಷ್ಟು ದುಬಾರಿಯಾಗಿವೆ."
+    },
+    "demographics-population": {
+      "population_total": "ಭಾರತದಲ್ಲಿ ಎಷ್ಟು ಜನ ವಾಸಿಸುತ್ತಾರೆ."
+    },
+    "budget-union": {
+      "total_outlay_inr_lakh_crore": "ಕೇಂದ್ರ ಸರ್ಕಾರ ಒಂದು ವರ್ಷದಲ್ಲಿ ಎಷ್ಟು ಖರ್ಚು ಮಾಡಲು ಯೋಜಿಸಿದೆ."
+    },
+    "budget-gst": {
+      "monthly_collection_inr_lakh_crore": "ಒಂದು ತಿಂಗಳಲ್ಲಿ ಸರಕು ಮತ್ತು ಸೇವೆಗಳ ಮೇಲೆ ಸಂಗ್ರಹವಾದ ತೆರಿಗೆ."
+    },
+    "national-snapshot": {
+      "states_count": "ಭಾರತವು ರಾಜ್ಯಗಳು ಮತ್ತು ಕೇಂದ್ರಾಡಳಿತ ಪ್ರದೇಶಗಳಿಂದ ಕೂಡಿದೆ."
+    },
+    "know-india-geography-physical": {
+      "area_total_million_km2": "ಭಾರತ ಎಷ್ಟು ದೊಡ್ಡದು."
+    },
+    "know-india-parliament": {
+      "lok_sabha_seats": "ಸಂಸತ್ತಿನಲ್ಲಿ ಎರಡು ಸದನಗಳಿವೆ. ಲೋಕಸಭೆಯ ಸದಸ್ಯರನ್ನು ಜನರು ಆಯ್ಕೆ ಮಾಡುತ್ತಾರೆ."
+    },
+    "health-overview": {
+      "life_expectancy_years": "ಈಗ ಹುಟ್ಟಿದ ಮಗು ಸರಾಸರಿ ಎಷ್ಟು ವರ್ಷ ಬದುಕಬಹುದು."
+    },
+    "health-pmjay": {
+      "cards_issued_crore": "ಈ ಕಾರ್ಡ್ ಆಯುಷ್ಮಾನ್ ಭಾರತ್ ಯೋಜನೆಯಡಿ ಆಸ್ಪತ್ರೆಯಲ್ಲಿ ಉಚಿತ ಚಿಕಿತ್ಸೆಗಾಗಿ."
+    },
+    "education-higher": {
+      "higher_ed_enrolment_crore": "ಕಾಲೇಜು ಮತ್ತು ವಿಶ್ವವಿದ್ಯಾಲಯಗಳಲ್ಲಿ ಓದುವ ವಿದ್ಯಾರ್ಥಿಗಳು."
+    },
+    "wildlife-forests": {
+      "forest_cover_pct": "ಭಾರತದ ಭೂಮಿಯಲ್ಲಿ ಅರಣ್ಯವಿರುವ ಪಾಲು."
+    },
+    "wildlife-tigers": {
+      "tiger_population_total": "ನಾಲ್ಕು ವರ್ಷಕ್ಕೊಮ್ಮೆ ನಡೆಯುವ ಗಣತಿಯ ಅಂದಾಜು."
+    },
+    "agriculture-production": {
+      "foodgrain_output_million_tonnes": "ಒಂದು ವರ್ಷದಲ್ಲಿ ಬೆಳೆದ ಅಕ್ಕಿ, ಗೋಧಿ, ಇತರ ಧಾನ್ಯ ಮತ್ತು ಬೇಳೆಕಾಳುಗಳು."
+    },
+    "agriculture-pmkisan": {
+      "farmers_count_crore": "ಪಿಎಂ-ಕಿಸಾನ್ ಯೋಜನೆಯಿಂದ ಹಣ ಪಡೆಯುವ ರೈತರು."
+    },
+    "livestock-fisheries": {
+      "fish_production_lakh_tonnes": "ಒಂದು ವರ್ಷದಲ್ಲಿ ಸಮುದ್ರ ಮತ್ತು ಒಳನಾಡಿನಲ್ಲಿ ಹಿಡಿದ ಅಥವಾ ಸಾಕಿದ ಮೀನು."
+    },
+    "energy-power": {
+      "installed_capacity_gw": "ಎಲ್ಲ ವಿದ್ಯುತ್ ಸ್ಥಾವರಗಳು ಒಟ್ಟಾಗಿ ಒಂದು ಸಮಯದಲ್ಲಿ ಗರಿಷ್ಠ ಇಷ್ಟು ವಿದ್ಯುತ್ ತಯಾರಿಸಬಲ್ಲವು."
+    },
+    "energy-renewables": {
+      "renewable_installed_gw": "ಸೌರ, ಪವನ ಮತ್ತು ಇತರ ನವೀಕರಿಸಬಹುದಾದ ಸ್ಥಾವರಗಳು ಒಂದು ಸಮಯದಲ್ಲಿ ಗರಿಷ್ಠ ಇಷ್ಟು ವಿದ್ಯುತ್ ತಯಾರಿಸಬಲ್ಲವು. ದೊಡ್ಡ ಜಲವಿದ್ಯುತ್ ಅನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ ಎಣಿಸಲಾಗುತ್ತದೆ."
+    },
+    "infra-roads": {
+      "nh_length_km": "ಎಲ್ಲ ರಾಷ್ಟ್ರೀಯ ಹೆದ್ದಾರಿಗಳ ಒಟ್ಟು ಉದ್ದ."
+    },
+    "infra-aviation": {
+      "airports_operational_count": "ತೆರೆದಿರುವ ಮತ್ತು ಬಳಕೆಯಲ್ಲಿರುವ ವಿಮಾನ ನಿಲ್ದಾಣಗಳು."
+    },
+    "infra-telecom": {
+      "subscribers_crore": "ಇವು ಸಂಪರ್ಕಗಳು, ಜನರಲ್ಲ: ಒಬ್ಬರ ಬಳಿ ಎರಡು ಇರಬಹುದು."
+    },
+    "justice-pendency": {
+      "total_pending_crore_cases": "ಇನ್ನೂ ತೀರ್ಪಿಗಾಗಿ ಕಾಯುತ್ತಿರುವ ಪ್ರಕರಣಗಳು."
+    },
+    "defence-budget": {
+      "defence_allocation_lakh_cr": "ಕೇಂದ್ರ ಸರ್ಕಾರ ಒಂದು ವರ್ಷದಲ್ಲಿ ರಕ್ಷಣೆಗಾಗಿ ಮೀಸಲಿಡುವ ಹಣ."
+    },
+    "defence-exports": {
+      "defence_exports_thousand_cr": "ಒಂದು ವರ್ಷದಲ್ಲಿ ಇತರ ದೇಶಗಳಿಗೆ ಮಾರಿದ ರಕ್ಷಣಾ ಸಾಮಗ್ರಿ."
+    },
+    "defence-dpsu": {
+      "dpsu_count": "ರಕ್ಷಣಾ ಸಾಮಗ್ರಿ ತಯಾರಿಸುವ ಸರ್ಕಾರಿ ಕಂಪನಿಗಳು."
+    },
+    "elections-loksabha": {
+      "loksabha_seats_total": "ಸಂಸತ್ತಿನ ಕೆಳಮನೆ. ಇದರ ಸದಸ್ಯರನ್ನು ಜನರು ಆಯ್ಕೆ ಮಾಡುತ್ತಾರೆ."
+    },
+    "elections-rajyasabha": {
+      "rajyasabha_seats_total": "ಸಂಸತ್ತಿನ ಮೇಲ್ಮನೆ. ಇದರ ಹೆಚ್ಚಿನ ಸದಸ್ಯರನ್ನು ರಾಜ್ಯಗಳ ಶಾಸಕರು ಆಯ್ಕೆ ಮಾಡುತ್ತಾರೆ."
+    },
+    "science-startups": {
+      "dpiit_recognised_lakh": "ಸರ್ಕಾರ ಸ್ಟಾರ್ಟ್‌ಅಪ್ ಎಂದು ಮಾನ್ಯ ಮಾಡಿದ ಹೊಸ ಕಂಪನಿಗಳು."
+    },
+    "science-digital": {
+      "upi_txn_per_month_billion": "ಒಂದು ತಿಂಗಳಲ್ಲಿ ಜನರು ಎಷ್ಟು ಬಾರಿ ಯುಪಿಐ ಮೂಲಕ ಪಾವತಿಸಿದರು."
+    },
+    "science-rd": {
+      "rd_pct_gdp": "ದೇಶದ ಆರ್ಥಿಕತೆಯ ಎಷ್ಟು ಪಾಲು ಸಂಶೋಧನೆಗೆ ಖರ್ಚಾಗುತ್ತದೆ."
+    },
+    "trade-diaspora": {
+      "remittances_annual_billion_usd": "ವಿದೇಶದಲ್ಲಿರುವವರು ಭಾರತದಲ್ಲಿನ ಮನೆಗೆ ಕಳುಹಿಸಿದ ಹಣ."
+    },
+    "tourism-heritage": {
+      "unesco_sites_count": "ಇಡೀ ಜಗತ್ತಿಗೆ ಮಹತ್ವದ್ದೆಂದು ಯುನೆಸ್ಕೊ ಪಟ್ಟಿ ಮಾಡಿದ ಭಾರತದ ಸ್ಥಳಗಳು."
+    },
+    "sports-olympics": {
+      "olympic_medals_total": "ಒಲಿಂಪಿಕ್ ಕ್ರೀಡಾಕೂಟಗಳಲ್ಲಿ ಭಾರತ ಗೆದ್ದ ಎಲ್ಲ ಪದಕಗಳು."
+    },
+    "tourism-gi-tags": {
+      "gi_tags_count": "ತನ್ನ ಊರಿನ ಹೆಸರಿನಿಂದ ಪ್ರಸಿದ್ಧವಾದ ವಸ್ತುವನ್ನು ಈ ಟ್ಯಾಗ್ ರಕ್ಷಿಸುತ್ತದೆ, ಉದಾಹರಣೆಗೆ ಡಾರ್ಜಿಲಿಂಗ್ ಚಹಾ."
+    }
+  },
   "dateCap": "ಪರಿಶೀಲನೆ {date}",
   "old": "{year}, ನಮ್ಮ ಬಳಿ ಇರುವ ಇತ್ತೀಚಿನ ಅಂಕಿ",
   "topicsIn": "{group}: ವಿಷಯಗಳು",

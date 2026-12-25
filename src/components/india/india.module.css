@@ -15,6 +15,9 @@
 }
 @media (min-width: 1024px) { .stacked :global([data-section-tabs]) ul { justify-content: space-between; } }
 
+/* A topic page has few tabs: they stay together at the start of the bar. */
+@media (max-width: 639px) { .main:not(.stacked) :global([data-section-tabs]) ul { justify-content: flex-start; gap: 6px; } }
+
 /* ── Text ── */
 .note { display: block; font-size: 13px; line-height: 18px; color: var(--ftp-text-2); overflow-wrap: anywhere; }
 .text { margin: 0; max-width: 72ch; font-size: 14px; line-height: 21px; color: var(--ftp-text-2); }
@@ -33,7 +36,7 @@
 /* ── Top of the page ── */
 .header { margin-bottom: 12px; padding-top: 16px; }
 .back { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin-top: -8px; color: var(--ftp-text-2); }
-.back > a { margin-bottom: 0; }
+.back > a { min-width: 44px; margin-bottom: 0; }
 
 /* India's own card: the three colours of the flag at its edge. */
 .hero { position: relative; overflow: hidden; display: flex; align-items: center; gap: 24px; margin: 20px 0 12px; padding: 20px 24px 20px 28px; }
@@ -57,8 +60,18 @@
 
 /* The main figure in "In simple words", large. */
 .big { display: block; margin-top: 2px; font-size: 32px; line-height: 40px; letter-spacing: -0.015em; font-variant-numeric: tabular-nums lining-nums; color: var(--hue-deep); }
-.big + span { color: var(--ftp-text); }
+.big + b { font-weight: 600; }
+.simple { display: block; margin-top: 2px; color: var(--ftp-text-2); }
 @media (max-width: 639px) { .big { font-size: 26px; line-height: 34px; } }
+
+/* One or two more figures stand beside the main one, not under it. */
+.lead > :global(.ftp-answer) { margin-bottom: 12px; }
+@media (min-width: 900px) {
+  .lead[data-tiles="1"], .lead[data-tiles="2"] { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; }
+  .lead[data-tiles="2"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .lead[data-tiles="1"] > *, .lead[data-tiles="2"] > * { margin-bottom: 0 !important; }
+  .lead[data-tiles="1"] .figures { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* ── Key figures ── */
 .figures { margin: 0; }
@@ -71,11 +84,13 @@
 /* ── A section ── */
 .section { margin-top: 32px; }
 .head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.section > .head > .chipM { border: 1px solid var(--hue-pop); background: var(--ftp-surface); }
 .gap { height: 20px; }
 @media (max-width: 639px) { .section { margin-top: 28px; } }
 
 /* ── Topics as cards ── */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 1200px) { .cards[data-four] { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .topic { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; align-content: start; align-items: center; height: 100%; padding: 14px 16px; color: var(--ftp-text); text-decoration: none; }
 .topicName { font-size: 16px; line-height: 22px; font-weight: 600; overflow-wrap: anywhere; }
 .topic:hover .topicName { text-decoration: underline; text-underline-offset: 3px; }
@@ -91,6 +106,19 @@
   .topicLabel { font-size: 14px; line-height: 19px; }
 }
 
+/* The energy mix as one bar, and the names of its parts. */
+.mix { display: flex; gap: 2px; height: 14px; margin: 4px 0 8px; border-radius: 7px; overflow: hidden; }
+.mix > span { flex: 0 0 0; min-width: 4px; background: var(--hue); }
+.mixNames { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; margin-bottom: 4px; font-size: 13px; line-height: 20px; }
+.mixNames i { display: inline-block; width: 10px; height: 10px; margin-inline-end: 6px; border-radius: 3px; background: var(--hue); }
+.mixNames b { font-weight: 600; }
+/* A count at several dates. */
+.years { display: flex; align-items: flex-end; gap: 8px; margin-bottom: 4px; }
+.years > span { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; font-size: 13px; line-height: 18px; }
+.years b { font-weight: 600; color: var(--hue-deep); }
+.years i { width: 100%; max-width: 44px; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--hue) 45%, var(--hue-pop)); }
+.years > span:last-child i { background: var(--hue); }
+
 /* ── A list of figures; a whole row is the link when it opens a page ── */
 .card { border: 1px solid var(--ftp-border); border-radius: 12px; background: var(--ftp-surface); }
 .pad { padding: 16px; }
@@ -104,12 +132,12 @@
 .rowName { display: block; font-size: 16px; line-height: 22px; font-weight: 500; overflow-wrap: anywhere; }
 a.row:hover { background: var(--ftp-surface-2); }
 a.row:hover .rowName { text-decoration: underline; text-underline-offset: 3px; }
-.rowValue { flex: 0 1 auto; max-width: 42%; text-align: end; font-size: 18px; line-height: 24px; font-weight: 700; font-variant-numeric: tabular-nums lining-nums; color: var(--hue-deep); }
+.rowValue { flex: 0 0 auto; max-width: 45%; text-align: end; font-size: 18px; line-height: 24px; font-weight: 700; font-variant-numeric: tabular-nums lining-nums; color: var(--hue-deep); }
 @media (max-width: 639px) { .row { padding: 10px 12px; } .rowValue { font-size: 16px; line-height: 22px; } }
 
 /* ── The national symbols and the articles: small cards with an icon ── */
 .minis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(168px, 100%), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
-.minis > * { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; align-items: center; padding: 12px 14px; }
+.minis > * { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; align-items: center; align-content: center; padding: 12px 14px; }
 .minis > * > :first-child { grid-row: 1 / span 2; }
 .minis dt { font-size: 13px; line-height: 18px; color: var(--ftp-text-2); }
 .minis dd { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; }
@@ -128,6 +156,13 @@ a.row:hover .rowName { text-decoration: underline; text-underline-offset: 3px; }
 .steps b { display: block; font-size: 14px; line-height: 20px; color: var(--hue-deep); }
 .steps span { font-size: 16px; line-height: 22px; }
 
+@media (min-width: 900px) {
+  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 16px; }
+  .steps li { padding: 24px 16px 0 0; }
+  .steps li::before { inset-inline-start: 0; inset-block-start: 2px; }
+  .steps li:not(:last-child)::after { inset-inline: 12px 0; inset-block: 7px auto; width: auto; height: 2px; }
+}
+
 /* ── Something the reader opens ── */
 .names { columns: 260px; column-gap: 24px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 28px; }
 .names li { break-inside: avoid; }
@@ -140,6 +175,8 @@ a.row:hover .rowName { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ── Pictures: a chart that is also its own table ── */
 .pictures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 12px; margin-top: 12px; }
+.pictures:empty { display: none; }
+@media (min-width: 900px) { .pictures > :first-child:nth-last-child(odd) { grid-column: 1 / -1; } }   /* no hole beside the last one */
 .picture { min-width: 0; padding: 16px; }
 .picture .head { margin-bottom: 8px; }
 .takeaway { margin: 0 0 10px; max-width: 72ch; font-size: 16px; line-height: 24px; }

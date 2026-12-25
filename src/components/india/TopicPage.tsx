@@ -24,7 +24,7 @@ import { figuresOf, headlineOf, listTopics, mixRest, periodOf, topicFigures, yea
 import TopicActions from "./TopicActions";
 import { sourceText, whenText } from "./figure-text";
 import { fmtDate, fmtDecimal, formatIndicatorText } from "./format";
-import { ARTICLE_ICON, metricIcon, PART_ICON } from "./icons";
+import { ARTICLE_ICON, metricIcon, PART_HUE, PART_ICON } from "./icons";
 import { indiaPage } from "./page-text";
 import { Answer, BarTable, Chip, FactChip, Fold, GoalRing, IndiaSection, KeyFigures, PageCard, PictureBox, RowList, TopicCards } from "./parts";
 import s from "./india.module.css";
@@ -176,6 +176,11 @@ export default async function TopicPage({ locale, module: mod }: { locale: strin
   const derived = labelled("derived");
   const estimated = labelled("estimated");
 
+  const simple = `simple.${mod.slug}.${headline.metricKey}`;
+  const tiles = rest.slice(0, 4).map((r) => {
+    const f = text(r);
+    return { label: f.label, labelLang: f.labelLang, value: f.value, note: `${f.when}, ${f.source}`, icon: metricIcon(r.metricKey) };
+  });
   const more = rest.slice(4);
 
   return shell(
@@ -185,13 +190,10 @@ export default async function TopicPage({ locale, module: mod }: { locale: strin
       <FactChip kind="source" href={headline.sourceUrl} title={headline.source}>{answer.source}</FactChip>
     </>,
     <>
-      <Answer title={tk("inSimpleWords")} value={answer.value} label={answer.label} labelLang={answer.labelLang} />
-      <KeyFigures
-        items={rest.slice(0, 4).map((r) => {
-          const f = text(r);
-          return { label: f.label, labelLang: f.labelLang, value: f.value, note: `${f.when}, ${f.source}`, icon: metricIcon(r.metricKey) };
-        })}
-      />
+      <div className={s.lead} data-tiles={tiles.length}>
+        <Answer title={tk("inSimpleWords")} value={answer.value} label={answer.label} labelLang={answer.labelLang} simple={tm.has(simple) ? tm(simple) : undefined} />
+        <KeyFigures items={tiles} />
+      </div>
 
       <div className={s.pictures}>
         {goals.map((g) => {
@@ -223,8 +225,8 @@ export default async function TopicPage({ locale, module: mod }: { locale: strin
               title={tm("mix.title")}
               columns={{ name: tm("mix.name"), value: tm("mix.value") }}
               bars={[
-                ...mix.map((m) => ({ key: m.part, icon: PART_ICON[m.part], name: tm(`parts.${m.part}`), value: m.row.value, text: m.size ? `${share(m.row.value)}, ${show(m.size.value, m.size.unit)}` : share(m.row.value) })),
-                ...(other ? [{ key: "other", icon: PART_ICON.other, name: tm("mix.other"), value: other, text: share(other), light: true }] : []),
+                ...mix.map((m) => ({ key: m.part, icon: PART_ICON[m.part], hue: PART_HUE[m.part], name: tm(`parts.${m.part}`), value: m.row.value, text: m.size ? `${share(m.row.value)}, ${show(m.size.value, m.size.unit)}` : share(m.row.value) })),
+                ...(other ? [{ key: "other", icon: PART_ICON.other, hue: PART_HUE.other, name: tm("mix.other"), value: other, text: share(other) }] : []),
               ]}
             />
           </PictureBox>

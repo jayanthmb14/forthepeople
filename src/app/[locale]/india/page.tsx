@@ -9,21 +9,23 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BookOpenText, IndianRupee, Landmark, Languages, Map, Users, type LucideIcon } from "lucide-react";
+import { ArrowRight, BookOpenText, ChartColumn, IndianRupee, Landmark, Languages, Map, Users, Zap, type LucideIcon } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import SectionTabs from "@/components/common/SectionTabs";
 import DistrictLandmark from "@/components/district/DistrictLandmark";
-import { fmtDate } from "@/components/india/format";
+import { sourceText, whenText } from "@/components/india/figure-text";
+import { fmtDate, fmtDecimal } from "@/components/india/format";
 import { INDIA_NS } from "@/components/india/i18n";
-import { GROUP_ICON, SYMBOL_ICON } from "@/components/india/icons";
+import { GROUP_ICON, PART_HUE, SYMBOL_ICON } from "@/components/india/icons";
 import s from "@/components/india/india.module.css";
 import { indiaPage } from "@/components/india/page-text";
-import { Chip, FactChip, IndiaSection, KeyFigures, NotCollected, TopicCards, type KeyFigure } from "@/components/india/parts";
+import { Chip, FactChip, IndiaSection, KeyFigures, MixStrip, NotCollected, PictureCardLink, TopicCards, YearColumns, type KeyFigure } from "@/components/india/parts";
 import type { Hue } from "@/lib/design/hues";
 import { sharePreview } from "@/lib/share-preview";
+import { getSeries } from "@/lib/india/indicators";
 import { INDIA_MODULES } from "@/lib/india/india-modules";
 import { getModulesForSuperCategory, INDIA_SUPER_CATEGORIES } from "@/lib/india/india-super-categories";
-import { figuresOf, listTopics, newestFigures, type Figure } from "@/lib/india/topics";
+import { figuresOf, listTopics, mixRest, newestFigures, topicFigures, yearOf, type Figure } from "@/lib/india/topics";
 
 export const revalidate = 3600; // 1 hour
 
@@ -42,7 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function IndiaPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { t, rows, names, text, topicCard, groupTabs } = await indiaPage(locale);
+  const [{ t, tm, rows, names, text, topicCard, groupTabs }, tigers] = await Promise.all([indiaPage(locale), getSeries("wildlife-tigers")]);
 
   // The five figures at the top, each with its icon and its colour.
   const find = (slug: string, key: string) => figuresOf(rows[slug] ?? []).find((r) => r.metricKey === key);
@@ -75,6 +77,22 @@ export default async function IndiaPage({ params }: { params: Promise<{ locale: 
 
   const newest = newestFigures(rows, 1)[0];
 
+  // Two groups have a picture beside their cards: what the power comes from, and the tiger counts.
+  const { mix } = topicFigures(rows["energy-power"] ?? []);
+  const share = (key: string, name: string, value: number) => ({ key, name, value, text: `${fmtDecimal(locale, value)}%`, hue: PART_HUE[key] });
+  const pictures: Record<string, React.ReactNode> = {
+    "natural-resources-energy": mix.length > 0 && (
+      <PictureCardLink href={`/${locale}/india/energy-power`} icon={Zap} title={tm("mix.title")} note={`${whenText(locale, mix[0].row)}, ${sourceText(t, mix[0].row.source)}`}>
+        <MixStrip parts={[...mix.map((m) => share(m.part, tm(`parts.${m.part}`), m.row.value)), ...(mixRest(mix) ? [share("other", tm("mix.other"), mixRest(mix))] : [])]} />
+      </PictureCardLink>
+    ),
+    "wildlife-forests": tigers && (
+      <PictureCardLink href={`/${locale}/india/wildlife-tigers`} icon={ChartColumn} title={`${tm("metric.wildlife-tigers.tiger_population_total")}: ${tm("trend.title")}`} note={tm("trend.note", { source: sourceText(t, tigers.source) })}>
+        <YearColumns points={tigers.points.map((p) => ({ key: p.date, year: yearOf(p.date), value: p.value, text: fmtDecimal(locale, p.value) }))} />
+      </PictureCardLink>
+    ),
+  };
+
   return (
     <main id="main-content" tabIndex={-1} className={`${s.main} ${s.stacked}`}>
       <div className={s.wrap}>
@@ -99,7 +117,7 @@ export default async function IndiaPage({ params }: { params: Promise<{ locale: 
       <div className={s.wrap}>
         {groups.map(({ group, rows: list }) => (
           <IndiaSection key={group.slug} id={group.slug} title={names.group(group)} icon={GROUP_ICON[group.slug]} hue={group.hue}>
-            <TopicCards topics={list.map(topicCard)} />
+            <TopicCards topics={list.map(topicCard)}>{pictures[group.slug]}</TopicCards>
             {group.slug === "know-india" && (
               <div className={`${s.card} ${s.pad} ${s.symbols}`}>
                 <h3 className={s.h3}>{t("symbols")}</h3>

@@ -49,6 +49,7 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
+import type { Hue } from "@/lib/design/hues";
 
 /** Group slug → icon (every group in INDIA_SUPER_CATEGORIES; tests/india-look.test.ts). */
 export const GROUP_ICON: Record<string, LucideIcon> = {
@@ -75,6 +76,9 @@ export const SYMBOL_ICON = {
 
 /** Sources of power in the energy mix. */
 export const PART_ICON: Record<string, LucideIcon> = { coal: Factory, renewables: Sun, hydro: Waves, nuclear: Atom, other: Layers };
+
+/** Their colours: coal grey, sun yellow, water blue. */
+export const PART_HUE: Record<string, Hue> = { coal: "slate", renewables: "yellow", hydro: "sky", nuclear: "violet", other: "pink" };
 
 export const ARTICLE_ICON = { "14": Scale, "19": Megaphone, "21": HeartPulse, "32": Landmark, "370": MapPin } as const;
 
