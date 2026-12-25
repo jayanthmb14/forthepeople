@@ -27,7 +27,7 @@
 import { use, useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ExternalLink } from "lucide-react";
-import { topShare } from "@/lib/top-share";
+import { newsSubject, type NewsSubject } from "@/lib/news-subject";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import { useNews, type NewsItem } from "@/hooks/useRealtimeData";
 import { useFreshness } from "@/hooks/useFreshness";
@@ -37,7 +37,7 @@ import { cleanText } from "@/components/community/pageTools";
 import { PageActions } from "@/components/district/page-kit";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import { CategoryGlyph } from "@/components/graphics/CategoryGlyph";
-import { newsStoryGlyph, newsTopicGlyph } from "@/components/graphics/category-map";
+import { newsSubjectGlyph } from "@/components/graphics/category-map";
 import NewsList, { type NewsRowItem } from "@/components/news/NewsList";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 
@@ -74,20 +74,16 @@ const TAG_ROUTE: Record<string, string> = {
 
 /** Publishers named under the list. */
 const TOP_PUBLISHERS = 5;
-/** The topic of a story we could not sort. */
-const UNSORTED = "general";
+/** The topic of a story we could not sort; the filter also puts the small topics here. */
+const UNSORTED: NewsSubject = "general";
+/** Topics in the filter, with "Other" the eighth. */
+const FILTER_TOPICS = 7;
+/** Topics named in the simple words. */
+const NAMED_TOPICS = 3;
 
-function topicOf(n: Story): string {
-  return n.category || UNSORTED;
-}
-
-/** Translated topic name; an unknown category is shown in sentence case. */
-function topicLabel(t: T, category: string): string {
-  const key = `topics.${category}`;
-  if (t.has(key)) return t(key);
-  const s = category.replace(/[-_]/g, " ").trim();
-  return s ? s.charAt(0).toUpperCase() + s.slice(1) : category;
-}
+/** What the story is about, from its headline (src/lib/news-subject.ts). */
+const topicOf = (n: Story): NewsSubject => newsSubject(n);
+const topicLabel = (t: T, topic: NewsSubject): string => t(`subjects.${topic}`);
 
 function publisherOf(n: Story): string {
   return (n.publisher ?? n.source ?? "").trim();
@@ -186,21 +182,23 @@ function NewsPageInner({ params }: { params: Promise<{ locale: string; state: st
   const { data, isLoading, error } = useNews(district, state);
   const freshness = useFreshness(state, district).forModule("news");
   const districtName = useDistrictName(state, district);
-  const [topic, setTopic] = useState("all");
+  const [topic, setTopic] = useState<NewsSubject | "all">("all");
   const [selected, setSelected] = useState<Story | null>(null);
   const close = useCallback(() => setSelected(null), []);
 
   const news = newestFirstOnce((data?.data ?? []) as Story[]);
 
   // Topics, biggest first (counted from the same list shown below).
-  const topicCounts = Array.from(
-    news.reduce((m, n) => m.set(topicOf(n), (m.get(topicOf(n)) ?? 0) + 1), new Map<string, number>()),
-    ([category, count]) => ({ category, count }),
-  ).sort((a, b) => Number(a.category === UNSORTED) - Number(b.category === UNSORTED) || b.count - a.count);
-  // A story we could not sort says nothing about the news, so that group is never named as the biggest.
-  const topTopic = topShare(topicCounts, (c) => c.count, (c) => c.category === UNSORTED);
+  const counts = new Map<NewsSubject, number>();
+  for (const n of news) counts.set(topicOf(n), (counts.get(topicOf(n)) ?? 0) + 1);
+  const ranked = [...counts].filter(([c]) => c !== UNSORTED).sort((a, b) => b[1] - a[1]);
+  const named = new Set(ranked.filter(([, n]) => n > 1).slice(0, FILTER_TOPICS).map(([c]) => c));
+  /** The filter group of a story: its topic, or "Other" for a small one. */
+  const groupOf = (n: Story): NewsSubject => (named.has(topicOf(n)) ? topicOf(n) : UNSORTED);
+  const others = news.filter((n) => groupOf(n) === UNSORTED).length;
+  const topicCounts = [...ranked.filter(([c]) => named.has(c)), ...(others ? [[UNSORTED, others] as const] : [])].map(([category, count]) => ({ category, count }));
   const activeTopic = topic === "all" || topicCounts.some((c) => c.category === topic) ? topic : "all";
-  const shown = activeTopic === "all" ? news : news.filter((n) => topicOf(n) === activeTopic);
+  const shown = activeTopic === "all" ? news : news.filter((n) => groupOf(n) === activeTopic);
   const rows: NewsRowItem[] = shown.map((n) => {
     const topicName = topicOf(n) === UNSORTED ? null : topicLabel(t, topicOf(n));
     const pageLabel = linksToPage(n.targetModule) ? moduleTagLabel(t, n.targetModule) : null;
@@ -208,7 +206,7 @@ function NewsPageInner({ params }: { params: Promise<{ locale: string; state: st
       id: n.id,
       headline: cleanText(n.headline),
       lang: n.lang,
-      pick: newsStoryGlyph(n),
+      pick: newsSubjectGlyph(topicOf(n)),
       href: n.url,
       onOpen: () => setSelected(n),
       meta: [
@@ -236,12 +234,9 @@ function NewsPageInner({ params }: { params: Promise<{ locale: string; state: st
 
   const answer =
     news.length > 0
-      ? t("simple", {
-          count: news.length,
+      ? t(ranked.length > 0 ? "simple" : "simpleNone", {
           district: districtName,
-          share: topTopic?.share ?? "none",
-          topic: topTopic ? topicLabel(t, topTopic.row.category) : "",
-          topicCount: topTopic?.count ?? 0,
+          topics: new Intl.ListFormat(f.intl, { type: "conjunction" }).format(ranked.slice(0, NAMED_TOPICS).map(([c]) => topicLabel(t, c).toLocaleLowerCase(f.intl))),
         })
       : undefined;
 
@@ -267,10 +262,10 @@ function NewsPageInner({ params }: { params: Promise<{ locale: string; state: st
                 <Chips
                   label={t("filterLabel")}
                   value={activeTopic}
-                  onChange={setTopic}
+                  onChange={(v) => setTopic(v as NewsSubject | "all")}
                   items={[
-                    { value: "all", label: t("all"), count: news.length },
-                    ...topicCounts.map((c) => ({ value: c.category, label: topicLabel(t, c.category), count: c.count, media: <CategoryGlyph pick={newsTopicGlyph(c.category)} size={24} /> })),
+                    { value: "all", label: t("all") },
+                    ...topicCounts.map((c) => ({ value: c.category, label: topicLabel(t, c.category), count: c.count, media: <CategoryGlyph pick={newsSubjectGlyph(c.category)} size={24} /> })),
                   ]}
                 />
               </div>
@@ -280,7 +275,7 @@ function NewsPageInner({ params }: { params: Promise<{ locale: string; state: st
               items={rows}
               label={activeTopic === "all" ? t("all") : topicLabel(t, activeTopic)}
               newTabLabel={t("opensNewTab")}
-              openOriginalLabel={t("openStory")}
+              openOriginalLabel={(headline) => t("openStoryNamed", { headline })}
             />
             {publisherCounts.length > 1 && (
               <p className="ftp-body ftp-prose" style={{ marginTop: 12, color: "var(--ftp-text-2)" }}>

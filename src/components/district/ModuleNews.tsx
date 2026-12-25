@@ -18,7 +18,7 @@
 //  src/components/news): one row per story, the headline on one line, then
 //  "publisher · when" in small grey text. The whole row is the link to the
 //  original article when we have one (big touch target on phones). No
-//  emoji, no colours other than tokens.
+//  emoji, no colours other than tokens; the small picture is the story's subject.
 //
 "use client";
 
@@ -30,6 +30,12 @@ import NewsList from "@/components/news/NewsList";
 import { useQuery } from "@tanstack/react-query";
 import { apiQuery } from "@/lib/api-client";
 import { relatedNews } from "@/lib/page-queries";
+import { newsStoryGlyph } from "@/components/graphics/category-map";
+import { newsSubject } from "@/lib/news-subject";
+import { useClientNow } from "@/hooks/useClientNow";
+
+/** An accident report older than this is no help on a topic page; it stays on the news page. */
+const OLD_ACCIDENT_DAYS = 7;
 
 /** News feeds sometimes leave HTML entities in headlines — tidy them up. */
 function cleanHtml(text: string): string {
@@ -48,14 +54,17 @@ interface ModuleNewsProps {
   locale: string;
   /** Module slug, e.g. "crops". Only articles tagged for it are shown. */
   module: string;
-  /** Maximum number of articles (default 5). */
+  /** Maximum number of articles (default 3). */
   limit?: number;
 }
 
-export default function ModuleNews({ district, state, locale, module, limit = 5 }: ModuleNewsProps) {
+export default function ModuleNews({ district, state, locale, module, limit = 3 }: ModuleNewsProps) {
   const t = useTranslations("moduleNews");
   const f = useFormat();
-  const { data: news } = useQuery(apiQuery(relatedNews(module, state, district, locale, limit)));
+  const now = useClientNow();
+  const { data } = useQuery(apiQuery(relatedNews(module, state, district, locale, limit)));
+
+  const news = data?.filter((n) => !(newsSubject(n) === "accident" && now - Date.parse(n.publishedAt) > OLD_ACCIDENT_DAYS * 86_400_000));
 
   // Nothing tagged for this module (or still loading) → render nothing.
   if (!news || news.length === 0) return null;
@@ -77,6 +86,7 @@ export default function ModuleNews({ district, state, locale, module, limit = 5 
           id: n.id,
           headline: cleanHtml(n.headline),
           lang: n.lang ?? "en",
+          pick: newsStoryGlyph({ headline: n.headline, targetModule: module }),
           href: n.url,
           meta: [
             (n.publisher || n.source || "").trim(),

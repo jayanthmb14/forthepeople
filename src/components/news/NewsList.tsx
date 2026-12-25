@@ -56,8 +56,8 @@ export default function NewsList({
   items: NewsRowItem[];
   /** Screen-reader note on external links: "(opens the original article in a new tab)". */
   newTabLabel: string;
-  /** Accessible name of the side "open the original" button (rows with `onOpen`). */
-  openOriginalLabel?: string;
+  /** Accessible name of the side "open the original" button (rows with `onOpen`): "Open the story: <headline>". */
+  openOriginalLabel?: (headline: string) => string;
   /** No own frame: the list sits inside a Card. */
   flush?: boolean;
   /** Accessible name of the list. */
@@ -106,7 +106,7 @@ function RowBody({ n, externalIcon }: { n: NewsRowItem; externalIcon: boolean })
   );
 }
 
-function NewsRow({ n, newTabLabel, openOriginalLabel }: { n: NewsRowItem; newTabLabel: string; openOriginalLabel?: string }) {
+function NewsRow({ n, newTabLabel, openOriginalLabel }: { n: NewsRowItem; newTabLabel: string; openOriginalLabel?: (headline: string) => string }) {
   const external = Boolean(n.href) && !n.internal;
 
   // Opens the sheet; the original story sits on its own button beside it.
@@ -122,8 +122,7 @@ function NewsRow({ n, newTabLabel, openOriginalLabel }: { n: NewsRowItem; newTab
             target="_blank"
             rel="noopener noreferrer"
             className={s.ext}
-            title={openOriginalLabel}
-            aria-label={`${openOriginalLabel ?? ""} ${newTabLabel}`.trim()}
+            aria-label={`${openOriginalLabel?.(n.headline) ?? n.headline} ${newTabLabel}`}
           >
             <ExternalLink size={16} aria-hidden />
           </a>

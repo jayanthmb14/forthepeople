@@ -1,14 +1,23 @@
 {
   "title": "Local news",
-  "topics": {
+  "subjects": {
     "politics": "Politics",
-    "development": "Development",
-    "agriculture": "Farming",
+    "protest": "Protests",
+    "government": "Government",
     "crime": "Crime",
+    "accident": "Accidents",
+    "courts": "Courts",
+    "weather": "Weather",
+    "water": "Water",
+    "farming": "Farming",
     "health": "Health",
     "education": "Education",
+    "transport": "Transport",
     "infrastructure": "Infrastructure",
-    "weather": "Weather",
+    "business": "Business",
+    "sport": "Sport",
+    "nature": "Nature",
+    "culture": "Culture",
     "general": "Other"
   },
   "moduleTags": {
@@ -40,13 +49,15 @@
     "population": "Population",
     "exams": "Exams and jobs"
   },
-  "simple": "{count} {count, plural, one {story} other {stories}} about {district}, newest first.{share, select, none {} most { Most are about {topic} ({topicCount}).} other { The largest group is about {topic} ({topicCount}).}}",
+  "simple": "Many of the stories about {district} now are about {topics}.",
+  "simpleNone": "The newest stories about {district}.",
   "filterLabel": "Show stories about",
   "listTitle": "Latest stories",
   "all": "All stories",
   "unknownPublisher": "Publisher not given",
-  "opensNewTab": "(opens the original story in a new tab)",
+  "opensNewTab": "(opens in a new tab)",
   "openStory": "Open the story",
+  "openStoryNamed": "Open the story: {headline}",
   "seePage": "See {page}",
   "sheet": {
     "published": "When",

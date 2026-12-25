@@ -1,14 +1,23 @@
 {
   "title": "ಸ್ಥಳೀಯ ಸುದ್ದಿ",
-  "topics": {
+  "subjects": {
     "politics": "ರಾಜಕೀಯ",
-    "development": "ಅಭಿವೃದ್ಧಿ",
-    "agriculture": "ಕೃಷಿ",
+    "protest": "ಪ್ರತಿಭಟನೆ",
+    "government": "ಸರ್ಕಾರ",
     "crime": "ಅಪರಾಧ",
+    "accident": "ಅಪಘಾತ",
+    "courts": "ನ್ಯಾಯಾಲಯ",
+    "weather": "ಹವಾಮಾನ",
+    "water": "ನೀರು",
+    "farming": "ಕೃಷಿ",
     "health": "ಆರೋಗ್ಯ",
     "education": "ಶಿಕ್ಷಣ",
+    "transport": "ಸಾರಿಗೆ",
     "infrastructure": "ಮೂಲಸೌಕರ್ಯ",
-    "weather": "ಹವಾಮಾನ",
+    "business": "ವ್ಯಾಪಾರ",
+    "sport": "ಕ್ರೀಡೆ",
+    "nature": "ಪ್ರಕೃತಿ",
+    "culture": "ಸಂಸ್ಕೃತಿ",
     "general": "ಇತರೆ"
   },
   "moduleTags": {
@@ -40,13 +49,15 @@
     "population": "ಜನಸಂಖ್ಯೆ",
     "exams": "ಪರೀಕ್ಷೆಗಳು ಮತ್ತು ಉದ್ಯೋಗಗಳು"
   },
-  "simple": "{district} ಕುರಿತು {count} ಸುದ್ದಿಗಳು, ಹೊಸದು ಮೊದಲು.{share, select, none {} most { ಹೆಚ್ಚಿನವು {topic} ಕುರಿತು ({topicCount}).} other { ಅತಿ ದೊಡ್ಡ ಗುಂಪು {topic} ಕುರಿತು ({topicCount}).}}",
+  "simple": "{district} ಕುರಿತ ಹಲವು ಇತ್ತೀಚಿನ ಸುದ್ದಿಗಳ ವಿಷಯ: {topics}.",
+  "simpleNone": "{district} ಕುರಿತ ಹೊಸ ಸುದ್ದಿಗಳು.",
   "filterLabel": "ಈ ವಿಷಯದ ಸುದ್ದಿಗಳನ್ನು ತೋರಿಸಿ",
   "listTitle": "ಇತ್ತೀಚಿನ ಸುದ್ದಿಗಳು",
   "all": "ಎಲ್ಲಾ ಸುದ್ದಿಗಳು",
   "unknownPublisher": "ಪ್ರಕಾಶಕರ ಹೆಸರು ಇಲ್ಲ",
-  "opensNewTab": "(ಮೂಲ ಸುದ್ದಿ ಹೊಸ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ತೆರೆಯುತ್ತದೆ)",
+  "opensNewTab": "(ಹೊಸ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ತೆರೆಯುತ್ತದೆ)",
   "openStory": "ಸುದ್ದಿಯನ್ನು ತೆರೆಯಿರಿ",
+  "openStoryNamed": "ಸುದ್ದಿ ತೆರೆಯಿರಿ: {headline}",
   "seePage": "{page} ನೋಡಿ",
   "sheet": {
     "published": "ಯಾವಾಗ",

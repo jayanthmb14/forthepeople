@@ -1,14 +1,23 @@
 {
   "title": "स्थानीय ख़बरें",
-  "topics": {
+  "subjects": {
     "politics": "राजनीति",
-    "development": "विकास",
-    "agriculture": "खेती",
+    "protest": "विरोध प्रदर्शन",
+    "government": "सरकार",
     "crime": "अपराध",
+    "accident": "दुर्घटनाएँ",
+    "courts": "अदालतें",
+    "weather": "मौसम",
+    "water": "पानी",
+    "farming": "खेती",
     "health": "स्वास्थ्य",
     "education": "शिक्षा",
+    "transport": "परिवहन",
     "infrastructure": "बुनियादी ढाँचा",
-    "weather": "मौसम",
+    "business": "कारोबार",
+    "sport": "खेल",
+    "nature": "प्रकृति",
+    "culture": "संस्कृति",
     "general": "अन्य"
   },
   "moduleTags": {
@@ -40,13 +49,15 @@
     "population": "जनसंख्या",
     "exams": "परीक्षाएँ और नौकरियाँ"
   },
-  "simple": "{district} के बारे में {count} {count, plural, =1 {ख़बर} other {ख़बरें}}, सबसे नई पहले।{share, select, none {} most { ज़्यादातर {topic} पर हैं ({topicCount})।} other { सबसे बड़ा समूह {topic} पर है ({topicCount})।}}",
+  "simple": "{district} की कई ताज़ा ख़बरें इन विषयों पर हैं: {topics}।",
+  "simpleNone": "{district} की सबसे नई ख़बरें।",
   "filterLabel": "इस विषय की ख़बरें दिखाएँ",
   "listTitle": "ताज़ा ख़बरें",
   "all": "सभी ख़बरें",
   "unknownPublisher": "प्रकाशक का नाम नहीं दिया",
-  "opensNewTab": "(मूल ख़बर नए टैब में खुलती है)",
+  "opensNewTab": "(नए टैब में खुलती है)",
   "openStory": "ख़बर खोलें",
+  "openStoryNamed": "ख़बर खोलें: {headline}",
   "seePage": "{page} देखें",
   "sheet": {
     "published": "कब",

@@ -65,7 +65,7 @@ export interface StoredStory {
 }
 
 /** The few stories a topic page lists under "Related news" (src/lib/related-news.ts). */
-export function relatedNews(module: string, state: string, district: string, locale: string, limit = 5): PageQuery<StoredStory[]> {
+export function relatedNews(module: string, state: string, district: string, locale: string, limit = 3): PageQuery<StoredStory[]> {
   return {
     url: moduleUrl("news", state, district, locale),
     part: `related:${module}:${limit}`,
