@@ -13,10 +13,12 @@
 
 import React from "react";
 import { useTranslations } from "next-intl";
+import { FileCheck, FlaskConical, Leaf, Sprout, Wheat } from "lucide-react";
 import type { AgriAdvisory, SoilHealth } from "@/hooks/useRealtimeData";
 import { useFormat } from "@/i18n/client";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { ActionLink, SheetBlock, SheetNote, SheetSmall, telHref } from "@/components/services-2/kit";
+import { cropIcon } from "@/components/land-water/crop-icon";
 import { AUTO_NPK_LINE, PH_ACIDIC_BELOW, PH_ALKALINE_ABOVE, nutrientLevel, phBand } from "@/lib/civic/soil";
 import { scriptLang } from "@/lib/utils/script-lang";
 
@@ -49,6 +51,7 @@ export function AdvisorySheet({
     <DetailSheet
       open
       onClose={onClose}
+      icon={cropIcon(a.crop)}
       title={a.crop}
       subtitle={t("adviceSub", { date: week, topic: topicLabel(a.category) })}
       footer={<ActionLink href={telHref(KCC_NUMBER)} primary>{t("callKcc")}</ActionLink>}
@@ -79,6 +82,7 @@ export function SoilSheet({ soil: s, onClose }: { soil: SoilHealth; onClose: () 
     <DetailSheet
       open
       onClose={onClose}
+      icon={FlaskConical}
       title={village}
       subtitle={s.testedAt ? t("testedOn", { date: f.date(s.testedAt, { day: "numeric", month: "long", year: "numeric" }) }) : t("soilSubNoDate")}
       footer={<ActionLink href={SHC_URL} primary newTab>{t("openShc")}</ActionLink>}
@@ -95,11 +99,11 @@ export function SoilSheet({ soil: s, onClose }: { soil: SoilHealth; onClose: () 
       )}
       <DetailList
         rows={[
-          { label: t("nutrient.nitrogen"), value: level(s.nitrogen) },
-          { label: t("nutrient.phosphorus"), value: level(s.phosphorus) },
-          { label: t("nutrient.potassium"), value: level(s.potassium) },
-          { label: t("organicCarbon"), value: level(s.organicCarbon) },
-          { label: t("rowSource"), value: s.source },
+          { icon: Leaf, label: t("nutrient.nitrogen"), value: level(s.nitrogen) },
+          { icon: Sprout, label: t("nutrient.phosphorus"), value: level(s.phosphorus) },
+          { icon: Wheat, label: t("nutrient.potassium"), value: level(s.potassium) },
+          { icon: FlaskConical, label: t("organicCarbon"), value: level(s.organicCarbon) },
+          { icon: FileCheck, label: t("rowSource"), value: s.source },
         ]}
       />
       {s.recommendation && !AUTO_NPK_LINE.test(s.recommendation) && (

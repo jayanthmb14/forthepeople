@@ -5,21 +5,28 @@
  */
 
 // Farm & soil: what should I do in my field this week, and how is the soil?
-//   one sentence → crop advice, newest first → soil reports by village →
+//   one sentence → crop advice, newest first → how the soil is, as one bar →
+//   soil reports by village →
 //   who to ask (always shown: it is the answer where we hold no reports).
 // Data: useSoil() → soil reports and KVK / ICAR crop advisories.
 "use client";
 
 import { use, useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Bug, CloudRain, Droplets, FileCheck, FlaskConical, MapPin, Phone, Sprout, type LucideIcon } from "lucide-react";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
-import { ErrorBlock, LoadingShell, ModulePage, PageHeader, Section, useShowAll } from "@/components/district/ui";
+import { ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, PictureCard, Pill, Section, useShowAll } from "@/components/district/ui";
+import { ShareBar } from "@/components/district/pictures";
+import { cropIcon } from "@/components/land-water/crop-icon";
 import { AdvisorySheet, KCC_NUMBER, SHC_URL, SoilSheet } from "@/components/land-water/FarmSheets";
 import PageEnd from "@/components/services-1/PageEnd";
 import { PhoneRow, Row, Rows } from "@/components/services-2/rows";
 import { useSoil } from "@/hooks/useRealtimeData";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
-import { advisoryTopic, mostOftenLow, phBand } from "@/lib/civic/soil";
+import { advisoryTopic, mostOftenLow, phBand, type AdvisoryTopic } from "@/lib/civic/soil";
+
+/** What a piece of advice is about, as a picture. */
+const TOPIC_ICON: Record<AdvisoryTopic, LucideIcon> = { pest: Bug, weather: CloudRain, nutrients: FlaskConical, water: Droplets, sowing: Sprout };
 
 const FIRST_SHOWN = 8;
 
@@ -49,6 +56,10 @@ function FarmPageInner({ params }: { params: Promise<{ locale: string; state: st
     const topic = advisoryTopic(category);
     return topic ? t(`topic.${topic}`) : sentenceCase(category);
   };
+  const topicIcon = (category: string) => {
+    const topic = advisoryTopic(category);
+    return topic ? TOPIC_ICON[topic] : undefined;
+  };
   const bold = (c: React.ReactNode) => <strong>{c}</strong>;
 
   const readings = soil.flatMap((s) => (s.pH === null || s.pH === undefined ? [] : [s.pH]));
@@ -76,7 +87,7 @@ function FarmPageInner({ params }: { params: Promise<{ locale: string; state: st
                   date: day(advice[0].weekOf),
                 })}{" "}
               {readings.length > 0 &&
-                t.rich("answerSoil", { b: bold, total: readings.length, neutral: readings.filter((ph) => phBand(ph) === "neutral").length })}
+                t.rich("answerSoil", { b: bold, total: readings.length })}
             </>
           )
         }
@@ -93,8 +104,11 @@ function FarmPageInner({ params }: { params: Promise<{ locale: string; state: st
             {adviceList.rows.map((a) => (
               <Row
                 key={a.id}
+                longTitle
+                media={<IconChip icon={cropIcon(a.crop)} size={36} />}
                 title={a.crop}
-                sub={`${topicLabel(a.category)} · ${t("weekOf", { date: day(a.weekOf) })}`}
+                sub={t("weekOf", { date: day(a.weekOf) })}
+                aside={<Pill tone="brand" icon={topicIcon(a.category)}>{topicLabel(a.category)}</Pill>}
                 onOpen={() => setOpen(a.id)}
               />
             ))}
@@ -104,22 +118,40 @@ function FarmPageInner({ params }: { params: Promise<{ locale: string; state: st
       )}
 
       {soil.length > 0 && (
-        <Section title={t("soilTitle", { n: soil.length })}>
-          {low && (
-            <p className="ftp-body ftp-prose" style={{ marginBottom: 12 }}>
-              {t.rich("nutrientsSimple", { b: bold, nutrient: t(`nutrient.${low.key}`), n: low.low, total: low.rated })}
-            </p>
+        <Section title={t("soilTitle")}>
+          {readings.length > 0 && (
+            <div style={{ marginBottom: 12 }}>
+              <PictureCard icon={FlaskConical} title={t("bandsTitle")}>
+                <ShareBar
+                  label={t("bandsTitle")}
+                  parts={(["neutral", "acidic", "alkaline"] as const).map((k, i) => {
+                    const count = readings.filter((ph) => phBand(ph) === k).length;
+                    return { key: k, label: t(`band.${k}`), value: count, text: f.number(count), tone: (["main", "light", "stopped"] as const)[i] };
+                  })}
+                />
+                {low && (
+                  <p className="ftp-body ftp-prose" style={{ marginTop: 12 }}>
+                    {t.rich("nutrientsSimple", { b: bold, nutrient: t(`nutrient.${low.key}`), n: low.low, total: low.rated })}
+                  </p>
+                )}
+              </PictureCard>
+            </div>
           )}
-          <Rows label={t("soilTitle", { n: soil.length })}>
+          <Rows label={t("soilTitle")}>
             {soilList.rows.map((s) => (
               <Row
                 key={s.id}
+                media={<IconChip icon={MapPin} size={36} />}
                 title={s.villageName ?? t("villageUnnamed")}
                 sub={s.testedAt ? t("testedOn", { date: day(s.testedAt) }) : undefined}
                 aside={
                   s.pH === null || s.pH === undefined
                     ? undefined
-                    : t("phAside", { ph: f.number(s.pH, { minimumFractionDigits: 1, maximumFractionDigits: 1 }), band: phBand(s.pH) })
+                    : (
+                      <Pill tone={phBand(s.pH) === "neutral" ? "live" : "warn"} icon={null}>
+                        {t(`band.${phBand(s.pH)}`)} · {t("phAside", { ph: f.number(s.pH, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })}
+                      </Pill>
+                    )
                 }
                 onOpen={() => setOpen(s.id)}
               />
@@ -131,8 +163,8 @@ function FarmPageInner({ params }: { params: Promise<{ locale: string; state: st
 
       <Section title={t("helpTitle")}>
         <Rows label={t("helpTitle")}>
-          <PhoneRow name={t("kccName")} sub={t("kccSub")} number={KCC_NUMBER} ariaLabel={t("callKcc")} />
-          <Row title={t("shcLabel")} sub={t("shcSub")} href={SHC_URL} />
+          <PhoneRow media={<IconChip icon={Phone} size={36} />} name={t("kccName")} sub={t("kccSub")} number={KCC_NUMBER} ariaLabel={t("callKcc")} />
+          <Row media={<IconChip icon={FileCheck} size={36} />} title={t("shcLabel")} sub={t("shcSub")} href={SHC_URL} />
         </Rows>
       </Section>
 

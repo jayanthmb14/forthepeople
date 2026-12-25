@@ -1,6 +1,6 @@
 {
   "answerAdvice": "There {n, plural, one {is <b>#</b> crop advisory} other {are <b>#</b> crop advisories}} for {crops, plural, one {# crop} other {# crops}}, the newest for the week of {date}.",
-  "answerSoil": "Soil was tested in <b>{total}</b> {total, plural, one {village} other {villages}}; in {neutral} of them it is neutral.",
+  "answerSoil": "Soil was tested in <b>{total}</b> {total, plural, one {village} other {villages}}.",
   "phBandsHelp": "pH below {low} is acidic, {low} to {high} is neutral and above {high} is alkaline. Most crops grow well in neutral soil.",
   "advisoriesTitle": "Crop advice",
   "weekOf": "Week of {date}",
@@ -8,7 +8,7 @@
   "callKcc": "Call Kisan Call Centre (free)",
   "rowCrop": "Crop",
   "rowSource": "Source",
-  "soilTitle": "Soil test reports ({n, plural, one {# village} other {# villages}})",
+  "soilTitle": "Soil test reports",
   "villageUnnamed": "Village not named",
   "testedOn": "Tested on {date}",
   "soilSubNoDate": "Test date not given",
@@ -37,9 +37,15 @@
     "potassium": "Potassium"
   },
   "answerNone": "Ask the Kisan Call Centre about crops and pests, free. Your soil test report is on the Soil Health Card portal.",
-  "phAside": "pH {ph}, {band, select, acidic {acidic} alkaline {alkaline} other {neutral}}",
+  "phAside": "pH {ph}",
   "helpTitle": "Who to ask",
   "kccName": "Kisan Call Centre",
   "kccSub": "Crops, pests, weather. Free, in your language",
-  "shcSub": "Find your soil test report, or a lab"
+  "shcSub": "Find your soil test report, or a lab",
+  "bandsTitle": "How the soil is, by village",
+  "band": {
+    "acidic": "Acidic",
+    "neutral": "Neutral",
+    "alkaline": "Alkaline"
+  }
 }
