@@ -2,11 +2,17 @@
 
 ## The frame
 
-- **Header, 56 px, one bar:** logo, place switcher, search, language, "Vote on
-  features", "Support". The last two are in the menu on a phone.
+- **Header, 56 px, one bar:** logo, place switcher, "Explore India", search,
+  language, "Vote on features", "Support", menu. What does not fit is in the
+  menu: "Vote on features" below 1240 px, "Explore India" and "Support" below
+  1024 px. The menu always has prices, compare, vote for a district and about.
+- **One width for the whole page:** `--ftp-page-max` on `<html>` (1120 px;
+  Explore India 1240 px; beside a side menu 1320 px). The footer and "Report a
+  problem" use it too, and start beside the side menu (`--ftp-side-menu`).
 - **Laptop and PC, from 1024 px, in a district:** a side menu, 232 px, sticky,
   with its own scroll. Six groups; each topic with its emoji and name. The
-  open topic has a tinted background and a coloured edge. It folds to icons.
+  open topic has a tinted background and a coloured edge, and is scrolled into
+  view. The list fades out while there is more below. It folds to icons.
   No tab bar.
 - **Phone and tablet:** a sticky tab bar with the six groups and "All". The
   topics of the open group are icon pills under it; they scroll away.
@@ -20,7 +26,7 @@ India pages and in every footer.
 |---|---|---|---|---|
 | Phone | under 640 px | 16 px | 2 per row | 1 per row |
 | Tablet | 640–1023 px | 16 px, 24 px from 768 px | 2 per row | 2 per row |
-| Laptop, PC | 1024 px and up | content at most 1120 px | 4 per row | 3 per row, charts 2 |
+| Laptop, PC | 1024 px and up | content at most `--ftp-page-max` | 4 per row | 3 per row, charts 2 |
 
 ## A topic page, in this order
 

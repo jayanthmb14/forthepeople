@@ -8,8 +8,12 @@
  * src/components/layout/side-menu.module.css.
  * ============================================================ */
 
-/* ---------- The page: beside the side menu, at most 1320 px ---------- */
-.ftp-dshell { --ftp-page-max: 1320px; }
+/* ---------- The page: beside the side menu, at most 1320 px ----------
+   Said for the whole document, so that the footer and "Report a problem"
+   (site layout) start and end where the page does. A district that is not
+   open yet has no side menu and keeps the site's 1120 px. */
+html:has([data-side-menu]) { --ftp-page-max: 1320px; --ftp-side-menu: 232px; }
+html:has([data-side-menu="folded"]) { --ftp-side-menu: 61px; }
 .ftp-dshell-main { outline: none; }
 /* The pills stand close above the title. */
 @media (max-width: 1023px) { .ftp-dshell .ftp-module-page { padding-top: 14px; } }
@@ -21,8 +25,7 @@
   /* "Report a problem", drawn by the site layout, stands in the page's
      last 76 px, so that the menu's white column runs to the footer. */
   .ftp-dshell:has([data-side-menu]) .ftp-dshell-main { padding-bottom: 76px; }
-  .ftp-dshell:has([data-side-menu]) + * { position: relative; max-width: none; margin-top: -76px; margin-inline-start: 232px; }
-  .ftp-dshell:has([data-side-menu="folded"]) + * { margin-inline-start: 61px; }
+  .ftp-dshell:has([data-side-menu]) + * { position: relative; margin-top: -76px; margin-inline-start: calc(var(--ftp-side-menu) + max(0px, (100% - var(--ftp-side-menu) - var(--ftp-page-max)) / 2)); }
 }
 
 /* ---------- End of a topic page: "See also", then "How we know this".

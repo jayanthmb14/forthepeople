@@ -64,6 +64,14 @@ export default function Footer({ locale, githubStars = null }: FooterProps) {
               {link("features", t("voteFeatures"))}
               {link("contribute", t("contribute"))}
               {link("feedback", t("feedback"))}
+            </ul>
+          </div>
+          <div>
+            <h2 className={styles.footerColTitle}>{t("about")}</h2>
+            <ul>
+              {link("about", t("aboutUs"))}
+              {link("privacy", t("privacy"))}
+              {link("disclaimer", t("disclaimer"))}
               <li>
                 <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
                   {t("github")}
@@ -78,14 +86,6 @@ export default function Footer({ locale, githubStars = null }: FooterProps) {
                   )}
                 </a>
               </li>
-            </ul>
-          </div>
-          <div>
-            <h2 className={styles.footerColTitle}>{t("about")}</h2>
-            <ul>
-              {link("about", t("aboutUs"))}
-              {link("privacy", t("privacy"))}
-              {link("disclaimer", t("disclaimer"))}
               <li>
                 <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
                   {tp("onInstagram")}

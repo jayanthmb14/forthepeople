@@ -4,10 +4,10 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// The header's menu on phones and tablets: the pages that are not about one
-// place, each with a small icon in its colour. From 1024 px the header shows
-// the two main ones itself and the footer has them all. Escape, a click outside or a tap on a
-// link closes it.
+// The header's menu, last in the bar at every size: the pages that are not
+// about one place, each with a small icon in its colour. A page that the bar
+// itself shows on a wider screen (`inBar`) is left out of the menu there.
+// Escape, a click outside or a tap on a link closes it.
 "use client";
 
 import Link from "next/link";
@@ -19,12 +19,12 @@ import { focusFirstItem, onMenuKeyDown, usePopover } from "./use-popover";
 import styles from "./chrome.module.css";
 
 const LINKS = [
-  ["india", "indiaDashboard", Landmark, "indigo"],
+  ["india", "indiaDashboard", Landmark, "indigo", "laptop"],
   ["prices", "pricesToday", IndianRupee, "amber"],
   ["compare", "compare", ArrowLeftRight, "teal"],
   ["vote-district", "voteDistrict", MapPin, "blue"],
-  ["features", "voteFeatures", Lightbulb, "yellow"],
-  ["support", "supportProject", Heart, "rose"],
+  ["features", "voteFeatures", Lightbulb, "yellow", "wide"],
+  ["support", "supportProject", Heart, "rose", "laptop"],
   ["about", "aboutUs", Info, "slate"],
 ] as const;
 
@@ -64,8 +64,8 @@ export default function HeaderMenu() {
       {open && (
         <div ref={panel} id={panelId} className={styles.menuPanel} onKeyDown={onMenuKeyDown}>
           <ul>
-            {LINKS.map(([path, key, Icon, hue]) => (
-              <li key={path}>
+            {LINKS.map(([path, key, Icon, hue, inBar]) => (
+              <li key={path} data-in-bar={inBar}>
                 <Link href={`/${locale}/${path}`} onClick={close} data-menu-item>
                   <span aria-hidden className={`${hueClass(hue)} ${styles.menuIcon}`}>
                     <Icon size={18} />

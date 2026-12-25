@@ -7,7 +7,8 @@
  * and its menu, and the footer. White, thin
  * grey rules; colour only on the logo, the pin, the bulb and the rose
  * Support pill. Controls are 44 px on touch. The header has the full width
- * (the logo stands over a district's side menu), the footer 1120 px.
+ * (the logo stands over a district's side menu); the footer has the width of
+ * the page above it, and starts beside the side menu where there is one.
  */
 
 /* ── Header ── */
@@ -81,6 +82,7 @@
 .placePin { flex-shrink: 0; color: var(--ftp-brand); }
 .placeCaret { flex-shrink: 0; color: var(--ftp-text-2); }
 .spacer { flex: 1 1 0; }
+.india,
 .vote,
 .support {
   display: none;
@@ -94,6 +96,10 @@
   white-space: nowrap;
   text-decoration: none;
 }
+.india { padding: 0 12px; border-radius: 999px; color: var(--ftp-text); }
+.india > svg { flex-shrink: 0; color: var(--hue); }
+.india:hover { background: var(--ftp-surface-2); }
+.india[aria-current] { background: var(--hue-tint); color: var(--hue-deep); }
 .vote { padding: 0 10px; border-radius: 8px; color: var(--ftp-text-2); }
 .vote > svg { color: var(--ftp-warn); }
 .vote:hover { background: var(--ftp-surface-2); color: var(--ftp-text); }
@@ -131,6 +137,7 @@
 .wordmark:focus-visible,
 .place:focus-visible,
 .search:focus-visible,
+.india:focus-visible,
 .vote:focus-visible,
 .menuBtn:focus-visible {
   outline: 2px solid var(--ftp-brand);
@@ -151,13 +158,15 @@
   .place { margin-inline-start: 8px; padding-inline: 13px 12px; }
 }
 @media (min-width: 1024px) {
-  .headerRow { padding: 0 24px 0 18px; }
-  .place { flex-shrink: 0; height: 40px; }
-  .vote,
+  .headerRow { padding: 0 16px 0 18px; }
+  .place { flex-shrink: 0; max-width: 240px; height: 40px; }
+  .india,
   .support { display: inline-flex; }
+  .menuBtn { min-width: 40px; height: 40px; }
   .search {
     justify-content: flex-start;
     flex: 0 1 280px;
+    min-width: 130px;
     height: 40px;
     padding: 0 16px 0 12px;
     border: 1px solid var(--ftp-border-strong);
@@ -167,9 +176,19 @@
   .searchText { display: inline; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 28px; }
 }
 
+@media (min-width: 1240px) { .vote { display: inline-flex; } }
+/* A taluk without its district, until there is room for both. */
+@media (min-width: 1024px) and (max-width: 1439px) { .placeIn { display: none; } }
+@media (min-width: 1440px) { .place { max-width: 320px; } }
+/* A tablet held sideways is pressed with a finger. */
+@media (min-width: 1024px) and (pointer: coarse) {
+  .place, .india, .vote, .support, .search, .menuBtn { min-width: 44px; height: 44px; }
+}
+
 /* ── Menu ── */
 .menu { position: relative; flex-shrink: 0; }
-@media (min-width: 1024px) { .menu { display: none; } }
+@media (min-width: 1024px) { .menuPanel [data-in-bar="laptop"] { display: none; } }
+@media (min-width: 1240px) { .menuPanel [data-in-bar="wide"] { display: none; } }
 .menuPanel {
   position: absolute;
   top: calc(100% + 8px);
@@ -232,7 +251,7 @@
 .footerInner,
 .footerBottom {
   box-sizing: border-box;
-  max-width: 1120px;
+  max-width: var(--ftp-page-max, 1120px);
   margin: 0 auto;
   padding: 0 16px;
 }
@@ -259,7 +278,8 @@
 .footerCols ul { margin: 0; padding: 0; list-style: none; }
 /* On a phone the third list has the whole width: two links to a line. */
 @media (max-width: 511px) {
-  .footerCols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer { padding-top: 24px; }
+  .footerCols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
   .footerCols > :last-child { grid-column: 1 / -1; }
   .footerCols > :last-child ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
 }
@@ -293,13 +313,14 @@
 .stars { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }
 .footerBottom { font-size: 13px; line-height: 18px; }
 .footerBottom p { margin: 0; padding-top: 4px; }
-.footerBottom p:first-child { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--ftp-border); }
+.footerBottom p:first-child { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--ftp-border); }
 .footerBottom a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 @media (min-width: 640px) {
-  .strip, .footerInner, .footerBottom { padding-inline: 20px; }
+  .footerInner, .footerBottom { padding-inline: 20px; }
 }
 @media (min-width: 1024px) {
-  .strip, .footerInner, .footerBottom { padding-inline: 28px; }
+  .footer { padding-inline-start: var(--ftp-side-menu, 0px); }
+  .footerInner, .footerBottom { padding-inline: 28px; }
   .footerInner { display: grid; grid-template-columns: 1fr 2fr; gap: 48px; }
   .footerCols { margin-top: 0; }
 }

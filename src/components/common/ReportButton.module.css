@@ -9,7 +9,7 @@
 
 /* ── The link ── */
 .end {
-  max-width: 1120px;
+  max-width: var(--ftp-page-max, 1120px);
   margin: 0 auto;
   box-sizing: border-box;
   padding: 8px 16px 24px;

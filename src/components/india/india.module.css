@@ -2,7 +2,9 @@
    and the latest figures (docs/DESIGN-SYSTEM.md v7). White cards on the grey
    page; the colour of the group (--hue) marks icons, figures, edges and bars. */
 
-.main { --ftp-page-max: 1240px; padding-bottom: 24px; color: var(--ftp-text); }
+/* For the whole document: the footer and "Report a problem" follow. */
+:global(html):has(.main) { --ftp-page-max: 1240px; }
+.main { padding-bottom: 24px; color: var(--ftp-text); }
 .main:focus { outline: none; }
 .wrap { max-width: var(--ftp-page-max); margin: 0 auto; padding: 0 16px; }
 @media (min-width: 640px) { .wrap { padding: 0 20px; } }

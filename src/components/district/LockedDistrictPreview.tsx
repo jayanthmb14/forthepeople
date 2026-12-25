@@ -48,7 +48,7 @@ export default function LockedDistrictPreview({ state, district, nameLocal, stat
   const { data: supporters } = useQuery(apiQuery<{ contributors: NamedSupporter[] }>(supportersUrl(state, district)));
 
   return (
-    <ModulePage className={s.narrow}>
+    <ModulePage>
       <div className={s.stack}>
         <PlaceHero
           hue={getDistrictHue(district)}

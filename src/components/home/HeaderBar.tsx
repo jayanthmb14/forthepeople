@@ -6,11 +6,13 @@
 
 // The site header: exactly 56 px (--ftp-header-h), one row on every page.
 //
-//   PC      [logo] (⌖ Mandya ▾)   [search]   [language] Vote on features (♥ Support)
+//   PC      [logo] (⌖ Mandya ▾) Explore India   [search] [language] Vote on features (♥ Support) [menu]
 //   phone   [logo] (⌖ Mandya ▾)            [search] [language] [menu]
 //
 // Full width: the logo in the left corner, over the side menu of a district.
-// Below 1024 px "Vote on features" and "Support" are in the menu.
+// "Explore India" and "Support" are links from 1024 px and "Vote on features"
+// from 1240 px; on a narrower screen they are in the menu, which always holds
+// the other pages (prices, compare, vote for a district, about).
 // The place button names where you are (taluk, district or state) and opens
 // the one place switcher (src/components/layout/PlaceSwitcher.tsx). Search
 // opens the same dialog with the cursor in its search box. Under the header
@@ -22,10 +24,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ChevronDown, Heart, Lightbulb, MapPin, Search, Users } from "lucide-react";
+import { ChevronDown, Heart, Landmark, Lightbulb, MapPin, Search, Users } from "lucide-react";
 import LanguageMenu from "@/components/common/LanguageMenu";
 import { DetailSheet } from "@/components/district/DetailSheet";
 import { districtRoute } from "@/components/district/shell/path";
+import { hueClass } from "@/lib/design/hues";
 import { getDistrict, getState, shownSubUnits } from "@/lib/constants/districts";
 import { placeName } from "@/i18n/place-name";
 import { usePlaceText } from "@/i18n/client";
@@ -68,9 +71,10 @@ export default function HeaderBar({ locale }: { locale: string }) {
   const district = state && route.district ? getDistrict(state.slug, route.district) : undefined;
   const taluk = state && district && route.taluk ? shownSubUnits(state.slug, district).taluks.find((x) => x.slug === route.taluk) : undefined;
   const districtName = district && placeName(district, pageLocale);
+  const inIndia = pathname.split("/")[2] === "india";
   const here = taluk
     ? placeName(taluk, pageLocale)
-    : (districtName ?? (state ? place.state(state.slug, state.name) : pathname.split("/")[2] === "india" ? t("india") : null));
+    : (districtName ?? (state ? place.state(state.slug, state.name) : inIndia ? t("india") : null));
   // A taluk is followed by its district; on a phone there is only room for the taluk.
   const inDistrict = taluk && districtName ? `, ${districtName}` : "";
 
@@ -103,6 +107,15 @@ export default function HeaderBar({ locale }: { locale: string }) {
             </span>
             <ChevronDown size={16} aria-hidden className={styles.placeCaret} />
           </button>
+
+          <Link
+            href={`/${locale}/india`}
+            className={`${hueClass("indigo")} ${styles.india}`}
+            aria-current={inIndia ? (pathname === `/${locale}/india` ? "page" : "true") : undefined}
+          >
+            <Landmark size={17} aria-hidden />
+            {tf("indiaDashboard")}
+          </Link>
 
           <span className={styles.spacer} />
 
