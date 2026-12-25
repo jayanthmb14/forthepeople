@@ -4,12 +4,12 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// Police and safety (design v6): "How do I reach the police, and what do I
+// Police and safety (design v7): "How do I reach the police, and what do I
 // do when something happens?"
 //
 //    PageHeader (how many stations, how many can be called; 112 as the one
-//    button) → the stations, one row each, a tap opens phone, address and
-//    directions → how to report a crime, and the helplines → recorded crime,
+//    button) → the stations as cards: the number calls, the name opens the
+//    sheet → how to report a crime, and the helplines → recorded crime,
 //    traffic fines and police posts, only where we hold figures → AI insight
 //    → news → Share / Compare.
 //
@@ -21,12 +21,12 @@
 
 import { use, useCallback, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Baby, BookUser, HeartHandshake, Laptop, Mail, MapPin, Phone } from "lucide-react";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import ModuleNews from "@/components/district/ModuleNews";
 import { usePolice, type PoliceStation } from "@/hooks/useRealtimeData";
-import { EmptyState, ErrorBlock, LoadingShell, ModulePage, PageHeader, PrimaryButton, Section, ToolbarButton, useShowAll } from "@/components/district/ui";
+import { Card, EmptyState, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, PrimaryButton, Section, ToolbarButton, useShowAll } from "@/components/district/ui";
 import { HowItWorks } from "@/components/district/visuals";
 import { DetailSheet, DetailList } from "@/components/district/DetailSheet";
 import { mapsHref, telHref } from "@/components/accountability/AccountabilityKit";
@@ -34,9 +34,14 @@ import PoliceStaffing from "@/components/accountability/PoliceStaffing";
 import { SearchBox } from "@/components/district/calm-parts";
 import { PageActions } from "@/components/district/page-kit";
 import { PhoneRow, Row, RowFold, Rows } from "@/components/services-2/rows";
+import { GlyphBarList } from "@/components/graphics/GlyphBarList";
+import { CategoryGlyph } from "@/components/graphics/CategoryGlyph";
+import { crimeGlyph } from "@/components/graphics/category-map";
 import { crimeSummary, isEstimate } from "@/lib/civic/crime-rows";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 import { scriptLang } from "@/lib/utils/script-lang";
+import { StationCard } from "./_parts/StationCard";
+import { stationIcon } from "./_parts/station-icon";
 
 /** Stations as stored: the API also sends the map point when we have it. */
 type Station = PoliceStation & { lat?: number | null; lng?: number | null };
@@ -53,9 +58,9 @@ const NCRB = { label: "NCRB", href: "https://ncrb.gov.in" };
  * Checked 27 Sep 2026 — docs/DATA-FIXES-2026-09.md.
  */
 const HELPLINES = [
-  { key: "helpCyber", number: "1930" },
-  { key: "helpWomen", number: "181" },
-  { key: "helpChild", number: "1098" },
+  { key: "helpCyber", number: "1930", icon: Laptop },
+  { key: "helpWomen", number: "181", icon: HeartHandshake },
+  { key: "helpChild", number: "1098", icon: Baby },
 ] as const;
 
 /**
@@ -136,6 +141,7 @@ function PolicePageInner({ params }: { params: Promise<{ locale: string; state: 
         t("answerCall"),
       ].join(" ");
 
+  const mapsOf = (s: Station) => mapsHref({ lat: s.lat, lng: s.lng, query: [s.name, s.address ?? districtName].join(", ") });
   const openTel = open ? telHref(open.phone) : null;
 
   return (
@@ -156,11 +162,11 @@ function PolicePageInner({ params }: { params: Promise<{ locale: string; state: 
           {matches.length === 0 ? (
             <EmptyState title={t("noMatch", { q: query.trim() })} />
           ) : (
-            <Rows label={t("stationsTitle")}>
+            <ul className="ftp-grid" aria-label={t("stationsTitle")} style={{ listStyle: "none", margin: 0, padding: 0 }}>
               {stationList.rows.map((s) => (
-                <Row key={s.id} title={s.name} titleLang="en" sub={s.address} subLang="en" aside={s.phone ?? undefined} onOpen={() => setOpen(s)} />
+                <StationCard key={s.id} name={s.name} address={s.address} phone={s.phone} maps={mapsOf(s)} onOpen={() => setOpen(s)} />
               ))}
-            </Rows>
+            </ul>
           )}
           {stationList.button}
         </Section>
@@ -181,9 +187,9 @@ function PolicePageInner({ params }: { params: Promise<{ locale: string; state: 
       <Section title={t("helplinesTitle")}>
         <Rows label={t("helplinesTitle")}>
           {HELPLINES.map((h) => (
-            <PhoneRow key={h.number} name={t(h.key)} number={h.number} ariaLabel={t("helpCallAria", { name: t(h.key), number: h.number })} />
+            <PhoneRow key={h.number} media={<IconChip icon={h.icon} size={36} />} name={t(h.key)} number={h.number} ariaLabel={t("helpCallAria", { name: t(h.key), number: h.number })} />
           ))}
-          <Row title={t("helpMore")} href={`/${locale}/${state}/${district}/citizen-corner`} />
+          <Row media={<IconChip icon={BookUser} size={36} />} title={t("helpMore")} href={`/${locale}/${state}/${district}/citizen-corner`} />
         </Rows>
       </Section>
 
@@ -192,20 +198,23 @@ function PolicePageInner({ params }: { params: Promise<{ locale: string; state: 
           {crimeLine && <p className="ftp-body ftp-prose" style={{ marginBottom: 12 }}>{crimeLine} {t("crimeNote")}</p>}
           {crime.types.length > 0 && (
             <>
-              <Rows>
-                {typeList.rows.map(({ row, before }) => {
-                  const name = crimeName(row.category);
-                  return (
-                    <Row
-                      key={row.id}
-                      title={name.text}
-                      titleLang={name.lang}
-                      sub={before ? `${t("yearValue", { year: String(prevYear), value: num(before) })} · ${change(before, row.count)}` : undefined}
-                      aside={num(row.count)}
-                    />
-                  );
-                })}
-              </Rows>
+              <Card>
+                <GlyphBarList
+                  outOf={Math.max(...crime.types.map((x) => x.row.count))}
+                  rows={typeList.rows.map(({ row, before }) => {
+                    const name = crimeName(row.category);
+                    return {
+                      key: row.id,
+                      label: name.text,
+                      labelLang: name.lang,
+                      sub: before ? `${t("yearValue", { year: String(prevYear), value: num(before) })} · ${change(before, row.count)}` : undefined,
+                      value: row.count,
+                      display: num(row.count),
+                      pick: crimeGlyph(row.category),
+                    };
+                  })}
+                />
+              </Card>
               {typeList.button}
             </>
           )}
@@ -219,7 +228,7 @@ function PolicePageInner({ params }: { params: Promise<{ locale: string; state: 
               <RowFold title={t("otherFigures", { n: crime.rest.length })} note={estimates > 0 ? t("estimatesHidden", { n: estimates }) : undefined}>
                 {crime.rest.map((c) => {
                   const name = crimeName(c.category);
-                  return <Row key={c.id} title={`${name.text}, ${c.year}`} titleLang={name.lang} sub={[isEstimate(c.source) ? t("estimateTag") : null, t("sourceLabel", { source: c.source })].filter(Boolean).join(" · ")} aside={num(c.count)} />;
+                  return <Row key={c.id} media={<CategoryGlyph pick={crimeGlyph(c.category)} size={36} chip />} title={`${name.text}, ${c.year}`} titleLang={name.lang} sub={[isEstimate(c.source) ? t("estimateTag") : null, t("sourceLabel", { source: c.source })].filter(Boolean).join(" · ")} aside={num(c.count)} />;
                 })}
               </RowFold>
             </div>
@@ -229,16 +238,19 @@ function PolicePageInner({ params }: { params: Promise<{ locale: string; state: 
 
       {traffic.length > 0 && (
         <Section title={t("trafficTitle")}>
-          <Rows label={t("trafficTitle")}>
-            {trafficList.rows.map((tr) => (
-              <Row
-                key={tr.id}
-                title={f.date(tr.date, { month: "long", year: "numeric" })}
-                sub={[tr.monthlyTarget ? t("trafficTarget", { amount: rupees(tr.monthlyTarget) }) : null, tr.source ? t("sourceLabel", { source: tr.source }) : null].filter(Boolean).join(" · ")}
-                aside={rupees(tr.amount)}
-              />
-            ))}
-          </Rows>
+          <Card>
+            <GlyphBarList
+              ariaLabel={t("trafficTitle")}
+              outOf={Math.max(...traffic.map((tr) => tr.amount))}
+              rows={trafficList.rows.map((tr) => ({
+                key: tr.id,
+                label: f.date(tr.date, { month: "long", year: "numeric" }),
+                sub: [tr.monthlyTarget ? t("trafficTarget", { amount: rupees(tr.monthlyTarget) }) : null, tr.source ? t("sourceLabel", { source: tr.source }) : null].filter(Boolean).join(" · "),
+                value: tr.amount,
+                display: rupees(tr.amount),
+              }))}
+            />
+          </Card>
           {trafficList.button}
         </Section>
       )}
@@ -257,12 +269,13 @@ function PolicePageInner({ params }: { params: Promise<{ locale: string; state: 
         onClose={closeSheet}
         title={open?.name ?? ""}
         titleLang="en"
+        icon={open ? stationIcon(open.name) : undefined}
         subtitle={open?.nameLocal && open.nameLocal !== open.name ? <span lang={scriptLang(open.nameLocal)}>{open.nameLocal}</span> : undefined}
         footer={
           open ? (
             <>
               {openTel && <PrimaryButton icon={Phone} href={openTel}>{t("call")}</PrimaryButton>}
-              <ToolbarButton icon={MapPin} href={mapsHref({ lat: open.lat, lng: open.lng, query: [open.name, open.address ?? districtName].join(", ") })} external>
+              <ToolbarButton icon={MapPin} href={mapsOf(open)} external>
                 {t("directions")}
               </ToolbarButton>
               {open.email && <ToolbarButton icon={Mail} href={`mailto:${open.email}`}>{t("email")}</ToolbarButton>}

@@ -66,5 +66,6 @@
   "crimeNote": "मामले बढ़ने का मतलब यह भी हो सकता है कि ज़्यादा लोग शिकायत दर्ज कराने आगे आए।",
   "otherFigures": "पुराने सालों और दूसरे स्रोतों के {n, plural, =1 {# आँकड़ा} other {# आँकड़े}}",
   "trafficTarget": "लक्ष्य {amount}",
-  "answerAllPhones": "हमारी सूची में {district} के {n, plural, =1 {# पुलिस थाना} other {# पुलिस थाने}} हैं, फ़ोन नंबर के साथ।"
+  "answerAllPhones": "हमारी सूची में {district} के {n, plural, =1 {# पुलिस थाना} other {# पुलिस थाने}} हैं, फ़ोन नंबर के साथ।",
+  "directionsTo": "{name} का रास्ता देखें"
 }

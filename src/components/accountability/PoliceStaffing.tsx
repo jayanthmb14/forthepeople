@@ -5,7 +5,7 @@
  */
 
 // PoliceStaffing: "Police posts: filled or empty?" on the police page. A ring
-// with the share that is filled and one sentence, then one row per role, most posts first. Same data as the exams
+// with the share that is filled and one sentence, then one bar per role, most posts first. Same data as the exams
 // module (its `staffing` array, rows for module "police"). Renders nothing
 // while loading or when there are no rows, so the page never shows a fake zero.
 "use client";
@@ -15,7 +15,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useFormat } from "@/i18n/client";
 import { AsOfText, Card, Section, useShowAll } from "@/components/district/ui";
 import { Ring } from "@/components/district/visuals";
-import { Row, Rows } from "@/components/services-2/rows";
+import { GlyphBarList } from "@/components/graphics/GlyphBarList";
 import { apiQuery } from "@/lib/api-client";
 import { staffing } from "@/lib/page-queries";
 
@@ -42,11 +42,19 @@ export default function PoliceStaffing({ district, state }: { district: string; 
           label={t("staffExplain", { working: f.number(working), sanctioned: f.number(sanctioned), vacant: f.number(Math.max(0, sanctioned - working)) })}
         />
       </Card>
-      <Rows label={t("staffTitle")}>
-        {list.rows.map((r) => (
-          <Row key={r.id} title={r.roleName} titleLang="en" aside={t("staffRole", { working: f.number(r.workingStrength), sanctioned: f.number(r.sanctionedPosts) })} />
-        ))}
-      </Rows>
+      <Card>
+        <GlyphBarList
+          ariaLabel={t("staffTitle")}
+          outOf={100}
+          rows={list.rows.map((r) => ({
+            key: r.id,
+            label: r.roleName,
+            labelLang: "en",
+            value: (r.workingStrength / r.sanctionedPosts) * 100,
+            display: t("staffRole", { working: f.number(r.workingStrength), sanctioned: f.number(r.sanctionedPosts) }),
+          }))}
+        />
+      </Card>
       {list.button}
       <p className="ftp-source" style={{ marginTop: 8 }}>
         <AsOfText asOf={asOf} />

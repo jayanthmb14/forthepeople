@@ -66,5 +66,6 @@
   "crimeNote": "More cases can also mean that more people came forward to report.",
   "otherFigures": "{n, plural, one {# figure} other {# figures}} from older years and other sources",
   "trafficTarget": "Target {amount}",
-  "answerAllPhones": "{district} has {n, plural, one {# police station} other {# police stations}} on our list, {n, plural, one {with a phone number} other {all with a phone number}}."
+  "answerAllPhones": "{district} has {n, plural, one {# police station} other {# police stations}} on our list, {n, plural, one {with a phone number} other {all with a phone number}}.",
+  "directionsTo": "Directions to {name}"
 }

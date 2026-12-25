@@ -1,0 +1,26 @@
+/* One police station: name and address (opens the sheet), then one button. */
+.card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+.head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  flex: 1;
+  padding: 14px 16px 10px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ftp-text);
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background-color var(--ftp-dur-fast) ease;
+}
+.head:hover { background: var(--ftp-surface-2); }
+.head:focus-visible { outline-offset: -2px; }
+.text { min-width: 0; }
+.text > :first-child { display: block; }
+.address { display: block; font-size: var(--ftp-fs-14); line-height: 20px; color: var(--ftp-text-2); }
+.end { align-self: center; color: var(--ftp-text-2); }
+.action { display: block; padding: 0 16px 14px 68px; }
+@media (prefers-reduced-motion: reduce) { .head { transition: none; } }
