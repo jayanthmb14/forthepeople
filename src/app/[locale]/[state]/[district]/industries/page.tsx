@@ -159,7 +159,7 @@ function SugarFactories(place: Props) {
                 onOpen={() => setOpenId(f.id)}
               >
                 {where && <span className={s.place}><MapPin size={16} aria-hidden /><span>{where}</span></span>}
-                {f.capacity > 0 && (
+                {f.capacity != null && f.capacity > 0 && (
                   <span className={s.figure}>
                     <span className="ftp-body">{t("sugar.sheet.capacity")}</span>
                     <span className={`ftp-body ${s.value}`}>{t("sugar.sheet.capacityValue", { n: m.num(f.capacity) })}</span>
