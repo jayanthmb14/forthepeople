@@ -15,7 +15,7 @@
 //  On the overview the checks are one summary line; the "All sources" page
 //  has every topic in full. The page's own report link is right below.
 //
-//  Anchor #verify: "How we check" in the notice above and the home page
+//  Anchor #verify: "How we check" on a page and the home page
 //  link here. The panel opens itself when the reader arrives by that link.
 "use client";
 

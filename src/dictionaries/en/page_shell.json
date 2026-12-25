@@ -13,12 +13,10 @@
     "missingShort": "Not collected yet ({n})"
   },
   "notice": {
-    "lateDays": "This data is {n, plural, one {# day} other {# days}} old.",
-    "lateHours": "This data is {n, plural, one {# hour} other {# hours}} old.",
-    "latePeriod": "This data is for {period}, the newest we have.",
+    "lateDays": "{n, plural, one {# day} other {# days}} old",
+    "lateHours": "{n, plural, one {# hour} other {# hours}} old",
+    "latePeriod": "For {period}, the newest we have",
     "notCollected": "We have no figures for {district} itself on this topic yet.",
-    "howWeCheck": "How we check",
-    "lastChecked": "We last checked on {date}.",
     "unknown": "The source gives no date for this data."
   }
 }

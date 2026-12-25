@@ -4,17 +4,17 @@
  */
 
 // ═══════════════════════════════════════════════════════════════════════
-//  StaleDataNotice — one calm line under a topic's title when its main
-//  dataset is old, undated or not collected for this district.
+//  StaleDataNotice — a small chip beside a topic's date and source when its
+//  main dataset is old, undated or not collected for this district.
 // ═══════════════════════════════════════════════════════════════════════
 //
-//   late           "This data is 160 days old. We last checked on 23 Dec 2026."
-//   period, late   "This data is for FY 2024-25, the newest we have. We last
-//                   checked on 23 Dec 2026."
-//   unknown        "The source does not say how old this data is."
+//   late           "160 days old" (amber)
+//   period, late   "For FY 2024-25, the newest we have" (amber)
+//   unknown        "The source gives no date for this data."
 //   not collected  "We have no figures for Pune itself on this topic yet.
 //                   Official portal"
 //
+//  When we last checked is in "How we know this" at the end of the page.
 //  Current data shows nothing: the header already gives its date. Drawn by
 //  PageHeader (src/components/district/ui.tsx), so the title always comes
 //  first and the age is said once. Facts: /api/data/freshness.
@@ -23,7 +23,7 @@
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useFreshness } from "@/hooks/useFreshness";
-import { useDistrictName, useFormat } from "@/i18n/client";
+import { useDistrictName } from "@/i18n/client";
 import { topicHasContent } from "@/lib/freshness";
 import { topicApplies } from "@/lib/constants/state-config";
 import { districtRoute } from "./path";
@@ -33,7 +33,6 @@ import { modulePortal } from "./sources";
 export default function StaleDataNotice() {
   const t = useTranslations("page_shell.notice");
   const tv = useTranslations("page_verify");
-  const f = useFormat();
   const route = districtRoute(usePathname());
   const { state, district, module: topic } = route;
   const districtName = useDistrictName(state ?? "", district ?? "");
@@ -59,28 +58,22 @@ export default function StaleDataNotice() {
     );
   }
 
-  const how = <a href="#verify" className="ftp-stale-link">{t("howWeCheck")}</a>;
   if (d.status === "unknown") {
-    return (
-      <span className="ftp-stale" role="note">
-        {t("unknown")} {how}
-      </span>
-    );
+    return <span className="ftp-stale" role="note">{t("unknown")}</span>;
   }
   if (d.status !== "late") return null;
 
   const hours = d.ageHours ?? 0;
   const period = periodText(d, tv);
-  const age = period
-    ? t("latePeriod", { period })
-    : hours < 48
-      ? t("lateHours", { n: Math.round(hours) })
-      : t("lateDays", { n: d.ageDays ?? 0 });
   return (
     <span className="ftp-stale" data-tone="late" role="note">
-      <strong>{age}</strong>{" "}
-      {d.lastChecked && `${t("lastChecked", { date: f.date(d.lastChecked, { day: "numeric", month: "short", year: "numeric" }) })} `}
-      {how}
+      <strong>
+        {period
+          ? t("latePeriod", { period })
+          : hours < 48
+            ? t("lateHours", { n: Math.round(hours) })
+            : t("lateDays", { n: d.ageDays ?? 0 })}
+      </strong>
     </span>
   );
 }

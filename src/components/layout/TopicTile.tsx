@@ -4,7 +4,7 @@
  */
 
 // A topic, drawn the same way everywhere: its one emoji in a chip tinted
-// with its own hue, then its name (docs/DESIGN-SYSTEM.md, v7).
+// with its own hue, then its name (docs/DESIGN-SYSTEM.md).
 //
 //   TopicIcon  the chip alone: side menu, page title, search result
 //   TopicChip  a pill link: the row under the tabs, "See also"

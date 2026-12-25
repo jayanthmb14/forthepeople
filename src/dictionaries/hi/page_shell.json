@@ -13,12 +13,10 @@
     "missingShort": "अभी इकट्ठा नहीं किया ({n})"
   },
   "notice": {
-    "lateDays": "यह जानकारी {n, plural, other {# दिन}} पुरानी है।",
-    "lateHours": "यह जानकारी {n, plural, =1 {# घंटा} other {# घंटे}} पुरानी है।",
-    "latePeriod": "यह जानकारी {period} की है। हमारे पास यही सबसे नई है।",
+    "lateDays": "{n, plural, other {# दिन}} पुरानी जानकारी",
+    "lateHours": "{n, plural, =1 {# घंटा} other {# घंटे}} पुरानी जानकारी",
+    "latePeriod": "{period} की जानकारी, हमारे पास सबसे नई",
     "notCollected": "इस विषय पर {district} के अपने आँकड़े अभी हमारे पास नहीं हैं।",
-    "howWeCheck": "हम कैसे जाँचते हैं",
-    "lastChecked": "हमने आख़िरी बार {date} को जाँचा।",
     "unknown": "स्रोत ने इस जानकारी की तारीख़ नहीं दी है।"
   }
 }
