@@ -17,3 +17,6 @@
 .help dt { font-weight: 600; }
 .help dd { margin: 0 0 12px; }
 @media (max-width: 639px) { .place { flex-direction: column; align-items: flex-end; gap: 4px; } .table th, .table td { padding-inline: 12px; } .table th:first-child { padding-inline-end: 4px; } .table th + td, .table td + td { padding-inline-start: 4px; } }
+
+.answer { margin-bottom: 16px; }
+.note { margin: 12px 0 0; font-size: 13px; line-height: 18px; color: var(--ftp-text-2); }

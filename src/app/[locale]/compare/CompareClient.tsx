@@ -22,7 +22,7 @@ import { useTranslations } from "next-intl";
 import { Scale } from "lucide-react";
 import DistrictLandmark from "@/components/district/DistrictLandmark";
 import { TopicIcon } from "@/components/layout/TopicTile";
-import { LoadingShell, ErrorBlock, Toolbar, ToolbarButton } from "@/components/district/ui";
+import { LoadingShell, ErrorBlock, SimpleWords, Toolbar, ToolbarButton } from "@/components/district/ui";
 import SiteHeader from "@/components/site/SiteHeader";
 import SitePage from "@/components/site/SitePage";
 import siteStyles from "@/components/site/site.module.css";
@@ -174,10 +174,10 @@ function CompareContent({ locale }: { locale: string }) {
   }
 
   /** The answer: how the two populations compare (Census 2011). */
-  function answer(): React.ReactNode {
+  function answer(): string | null {
     const pA = a?.population;
     const pB = b?.population;
-    if (!pA || !pB) return t("description");
+    if (!pA || !pB) return null;
     const [big, small, popBig, popSmall] = pA >= pB ? [nameA, nameB, pA, pB] : [nameB, nameA, pB, pA];
     const ratio = popBig / popSmall;
     return ratio < 1.05
@@ -206,12 +206,14 @@ function CompareContent({ locale }: { locale: string }) {
   return (
     <main id="main-content" tabIndex={-1}>
       <SitePage hue="indigo">
-        <SiteHeader icon={Scale} title={t("title")} description={answer()} meta={ready ? t("legendNote") : undefined} />
+        <SiteHeader icon={Scale} title={t("title")} description={t("description")} />
 
         <div className={`${siteStyles.fields} ${styles.pickers}`}>
           <Picker label={t("districtA")} value={slugA} locale={locale} onChange={(s) => choose(s, s === slugB ? slugA : slugB)} />
           <Picker label={t("districtB")} value={slugB} locale={locale} onChange={(s) => choose(s === slugA ? slugB : slugA, s)} />
         </div>
+
+        {ready && answer() && <SimpleWords className={styles.answer}>{answer()}</SimpleWords>}
 
         {allLoaded && fromModule && !focusShown && (
           <p role="note" className="ftp-body" style={{ marginBottom: 16 }}>
@@ -281,6 +283,7 @@ function CompareContent({ locale }: { locale: string }) {
                 ))}
               </table>
             </div>
+            <p className={styles.note}>{t("legendNote")}</p>
 
             <details className="ftp-fold">
               <summary>{t("helpTitle")}</summary>
