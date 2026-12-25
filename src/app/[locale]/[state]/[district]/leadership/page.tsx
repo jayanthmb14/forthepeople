@@ -90,6 +90,9 @@ function rank(role: string): number {
 /** A name that is only a role ("Prime Minister") is not a person. */
 const ROLE_WORDS = /^(prime minister|president|governor|chief minister|minister|mla|mp|speaker|collector|commissioner|mayor|judge|officer|secretary|chairman|director)/i;
 
+/** "due by May 2028" at the start of a line. */
+const upperFirst = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
+
 /** The next election, named and dated as on the Elections page, and the way there. */
 function NextElectionRow({ row, href }: { row: ElectionRow<ElectionEvent>; href: string }) {
   const t = useTranslations("page_leadership");
@@ -98,7 +101,7 @@ function NextElectionRow({ row, href }: { row: ElectionRow<ElectionEvent>; href:
   return (
     <Section title={t("next.title")}>
       <Rows>
-        <Row media={<IconChip icon={Vote} size={36} />} title={words.name(row)} sub={`${words.when(row, now)} · ${t("next.link")}`} href={href} />
+        <Row media={<IconChip icon={Vote} size={36} />} title={words.name(row)} sub={`${upperFirst(words.when(row, now))} · ${t("next.link")}`} href={href} />
       </Rows>
     </Section>
   );
