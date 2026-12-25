@@ -4,12 +4,12 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// Courts (design v6): "How many cases are waiting in my district's courts,
+// Courts (design v7): "How many cases are waiting in my district's courts,
 // how long have they waited, and are the courts keeping up?"
 //
 //    PageHeader (the answer, the date NJDG was read) → 4 figures → notes on
-//    unusual jumps and missing courts → how old the waiting cases are, how
-//    long decided ones took → new and decided cases by year → the courts
+//    unusual jumps and missing courts → came in against decided, how old the
+//    waiting cases are, how long decided ones took, year by year → the courts
 //    (and the state's High Court, never added in) → find your own case.
 //
 //  Data: /api/data/court-pendency — the NJDG snapshot written twice a day
@@ -24,14 +24,16 @@
 
 import { use, useCallback, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, ExternalLink, Info } from "lucide-react";
+import {
+  AlertTriangle, BarChart3, CalendarClock, ExternalLink, FilePlus2, Gavel, Hourglass, Info, Scale, Timer,
+} from "lucide-react";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import {
   ModulePage, PageHeader, StatStrip, StatTile, Section, LoadingShell, ErrorBlock, EmptyState,
   PrimaryButton, ToolbarButton, useShowAll,
 } from "@/components/district/ui";
-import { ChartCard, HowItWorks, CHART_MUTED } from "@/components/district/visuals";
+import { ChartCard, CompareBars, HowItWorks, CHART_MUTED } from "@/components/district/visuals";
 import { PairBars } from "@/components/district/drawings";
 import { CalmNote } from "@/components/district/calm-parts";
 import { PageActions } from "@/components/district/page-kit";
@@ -42,6 +44,7 @@ import { downloadCSV } from "@/lib/csv";
 import { istYear, summarise } from "@/lib/courts/snapshot";
 import { NJDG_DISTRICT_BASE, njdgUnitsFor, njdgUnitUrl } from "@/lib/courts/sources";
 import { useCourtPendency } from "./_parts/data";
+import { courtIcon } from "./_parts/court-icon";
 import { AgeList, ChecksList, TookList, UnitDetails, UnitRow, useCourtName } from "./_parts/CourtParts";
 
 const ECOURTS = "https://services.ecourts.gov.in/";
@@ -156,9 +159,9 @@ function CourtsPageInner({ params }: { params: Promise<{ locale: string; state: 
       {loaded && !summary && fbRows.length > 0 && fbYear !== null && (
         <>
           <StatStrip>
-            <StatTile label={t("tileWaiting")} value={num(fbPending)} />
-            <StatTile label={t("tileNewSoFar", { year: String(fbYear) })} value={num(fbRows.reduce((s, r) => s + r.filed, 0))} />
-            <StatTile label={t("tileDecidedSoFar", { year: String(fbYear) })} value={num(fbRows.reduce((s, r) => s + r.disposed, 0))} />
+            <StatTile icon={Hourglass} label={t("tileWaiting")} value={num(fbPending)} />
+            <StatTile icon={FilePlus2} label={t("tileNewSoFar", { year: String(fbYear) })} value={num(fbRows.reduce((s, r) => s + r.filed, 0))} />
+            <StatTile icon={Gavel} label={t("tileDecidedSoFar", { year: String(fbYear) })} value={num(fbRows.reduce((s, r) => s + r.disposed, 0))} />
           </StatStrip>
           <CalmNote tone="quiet" icon={Info} style={{ marginTop: 12 }}>{t("fallbackNote")}</CalmNote>
         </>
@@ -168,30 +171,24 @@ function CourtsPageInner({ params }: { params: Promise<{ locale: string; state: 
         <>
           <StatStrip>
             <StatTile
+              icon={Hourglass}
               label={t("tileWaiting")}
               value={num(pending)}
               sub={t("tileWaitingSub", { civil: num(summary.pending.civil), criminal: num(summary.pending.criminal) })}
             />
             {summary.olderThan5 !== null && (
               <StatTile
+                icon={CalendarClock}
                 label={t("tileOld")}
                 value={num(summary.olderThan5)}
                 sub={t("tileOldSub", { pct: num(Math.round((summary.olderThan5 / Math.max(pending, 1)) * 100)) })}
               />
             )}
-            {lastYear && (
-              <StatTile
-                label={t("tileDecidedYear", { year: String(lastYear.year) })}
-                value={num(lastYear.disposed)}
-                sub={t("tileDecidedYearSub", { filed: num(lastYear.instituted) })}
-              />
+            {summary.lastMonth.instituted !== null && (
+              <StatTile icon={FilePlus2} label={t("sheetNewLastMonth")} value={num(summary.lastMonth.instituted)} />
             )}
             {summary.lastMonth.disposed !== null && (
-              <StatTile
-                label={t("tileLastMonth")}
-                value={num(summary.lastMonth.disposed)}
-                sub={summary.lastMonth.instituted !== null ? t("tileLastMonthSub", { filed: num(summary.lastMonth.instituted) }) : undefined}
-              />
+              <StatTile icon={Gavel} label={t("tileLastMonth")} value={num(summary.lastMonth.disposed)} />
             )}
           </StatStrip>
 
@@ -219,10 +216,36 @@ function CourtsPageInner({ params }: { params: Promise<{ locale: string; state: 
             </div>
           )}
 
-          {(summary.age || summary.decided) && (
-            <div className="ftp-grid" style={{ marginTop: 24, "--ftp-grid-min": "400px" } as React.CSSProperties}>
+          {(summary.age || summary.decided || lastYear || trend.length > 1) && (
+            <div className="ftp-grid" style={{ marginTop: 16, "--ftp-grid-min": "min(400px, 100%)" } as React.CSSProperties}>
+              {/* Last full year: did the courts keep up with what came in? */}
+              {lastYear && (
+                <ChartCard
+                  icon={Scale}
+                  title={t("flowTitle")}
+                  simple={
+                    summary.perTenLastYear !== null
+                      ? [
+                          t("yearsPerTen", { year: String(lastYear.year), n: f.number(summary.perTenLastYear, { maximumFractionDigits: 1 }) }),
+                          summary.yearsToClear !== null
+                            ? t("yearsClear", { years: f.number(summary.yearsToClear, { maximumFractionDigits: 1 }) })
+                            : null,
+                        ].filter(Boolean).join(" ")
+                      : undefined
+                  }
+                >
+                  <CompareBars
+                    label={t("flowTitle")}
+                    rows={[
+                      { label: t("sheetNewYear", { year: String(lastYear.year) }), value: lastYear.instituted, text: num(lastYear.instituted), light: true },
+                      { label: t("tileDecidedYear", { year: String(lastYear.year) }), value: lastYear.disposed, text: num(lastYear.disposed), light: false },
+                    ]}
+                  />
+                </ChartCard>
+              )}
               {summary.age && (
                 <ChartCard
+                  icon={Hourglass}
                   title={t("ageTitle")}
                   simple={
                     summary.ageLong
@@ -237,30 +260,18 @@ function CourtsPageInner({ params }: { params: Promise<{ locale: string; state: 
               )}
               {summary.decided && (
                 <ChartCard
+                  icon={Timer}
                   title={t("tookTitle")}
-                  simple={t("tookSimple", { total: num(summary.decided.total), year: String(summary.decided.year) })}
+                  simple={t("tookSimple", { year: String(summary.decided.year) })}
                 >
                   <TookList bands={summary.decided.took} />
                 </ChartCard>
               )}
-            </div>
-          )}
-
-          {trend.length > 1 && (
-            <div style={{ marginTop: 12 }}>
+              {trend.length > 1 && (
               <ChartCard
+                icon={BarChart3}
                 title={t("yearsTitle")}
                 onCsv={() => downloadCSV(trend.map((r) => ({ year: r.label, filed: r.filed, disposed: r.disposed })), `${district}-court-cases.csv`)}
-                simple={
-                  lastYear && summary.perTenLastYear !== null
-                    ? [
-                        t("yearsPerTen", { year: String(lastYear.year), n: f.number(summary.perTenLastYear, { maximumFractionDigits: 1 }) }),
-                        summary.yearsToClear !== null
-                          ? t("yearsClear", { years: f.number(summary.yearsToClear, { maximumFractionDigits: 1 }) })
-                          : null,
-                      ].filter(Boolean).join(" ")
-                    : undefined
-                }
                 legend={[
                   { label: t("legendFiled"), swatch: CHART_MUTED },
                   { label: t("legendDisposed"), swatch: "var(--hue)" },
@@ -278,6 +289,7 @@ function CourtsPageInner({ params }: { params: Promise<{ locale: string; state: 
                   yWidth={64}
                 />
               </ChartCard>
+              )}
             </div>
           )}
 
@@ -285,7 +297,7 @@ function CourtsPageInner({ params }: { params: Promise<{ locale: string; state: 
           <Section title={t("courtsTitle")}>
             <Rows label={t("courtsTitle")}>
               {unitRows.map((u) => (
-                <UnitRow key={u.name} unit={u} lastYear={lastYear?.year ?? null} onOpen={() => setOpen(u.name)} />
+                <UnitRow key={u.name} unit={u} only={units.length === 1} lastYear={lastYear?.year ?? null} onOpen={() => setOpen(u.name)} />
               ))}
               {hc && <UnitRow unit={hc} lastYear={null} onOpen={() => setOpen(HIGH_COURT)} />}
             </Rows>
@@ -338,6 +350,7 @@ function CourtsPageInner({ params }: { params: Promise<{ locale: string; state: 
       <DetailSheet
         open={openUnit !== null}
         onClose={closeSheet}
+        icon={openUnit ? courtIcon(openUnit) : undefined}
         title={openUnit ? courtName(openUnit.name) : ""}
         subtitle={openUnit ? t(openUnit.kind === "high-court" ? "sheetSubHigh" : "sheetSubDistrict") : undefined}
         footer={

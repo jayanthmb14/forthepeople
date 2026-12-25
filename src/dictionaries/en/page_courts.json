@@ -11,9 +11,7 @@
   "tileOld": "Waiting over 5 years",
   "tileOldSub": "{pct} of every 100 waiting cases",
   "tileDecidedYear": "Decided in {year}",
-  "tileDecidedYearSub": "{filed} new cases came in",
   "tileLastMonth": "Decided last month",
-  "tileLastMonthSub": "{filed} new cases came in",
   "tileNewSoFar": "New in {year} so far",
   "tileDecidedSoFar": "Decided in {year} so far",
   "ageTitle": "How long have the cases been waiting?",
@@ -32,7 +30,7 @@
   "legendFiled": "New cases",
   "legendDisposed": "Decided",
   "tookTitle": "How long did decided cases take?",
-  "tookSimple": "The {total} cases decided in {year}, by the time from filing to decision.",
+  "tookSimple": "Cases decided in {year}, by the time from filing to decision.",
   "took0": "Within a year",
   "took1": "1 to 3 years",
   "took2": "3 to 5 years",
@@ -102,5 +100,6 @@
     "high-court-for-the-state-of-telangana": "High Court for the State of Telangana",
     "allahabad-high-court": "Allahabad High Court",
     "calcutta-high-court": "Calcutta High Court"
-  }
+  },
+  "flowTitle": "Is the number waiting going up or down?"
 }

@@ -4,7 +4,7 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// Pieces of the courts page (design v6): plain lists, one blue bar a row.
+// Pieces of the courts page (design v7): one bar a row, one icon a court.
 //    AgeList       how long the waiting cases have waited, youngest first
 //    TookList      how long the cases decided in a year took
 //    UnitRow       one court in the list; opens its sheet
@@ -12,13 +12,16 @@
 //    ChecksList    NJDG's own counts compared, in sentences
 "use client";
 
+import { CircleAlert, CircleCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { GlyphBarList } from "@/components/graphics/GlyphBarList";
 import { DetailList } from "@/components/district/DetailSheet";
+import { IconChip } from "@/components/district/ui";
 import { Row } from "@/components/services-2/rows";
 import { useFormat } from "@/i18n/client";
 import { nameKey } from "@/lib/name-key";
 import { checkTextKey, mergeChecks, type CourtCheck, type CourtUnitSnapshot } from "@/lib/courts/snapshot";
+import { courtIcon } from "./court-icon";
 
 type Bands = NonNullable<CourtUnitSnapshot["age"]>;
 
@@ -63,8 +66,8 @@ export function TookList({ bands }: { bands: Bands }) {
   return <BandList bands={bands} prefix="took" />;
 }
 
-/** One court: its name, how old its cases are, and how many are waiting. */
-export function UnitRow({ unit, lastYear, onOpen }: { unit: CourtUnitSnapshot; lastYear: number | null; onOpen: () => void }) {
+/** One court: its name, how old its cases are, and how many are waiting. `only`: the page above already gives its figures. */
+export function UnitRow({ unit, lastYear, only, onOpen }: { unit: CourtUnitSnapshot; lastYear: number | null; only?: boolean; onOpen: () => void }) {
   const t = useTranslations("page_courts");
   const f = useFormat();
   const courtName = useCourtName();
@@ -80,9 +83,10 @@ export function UnitRow({ unit, lastYear, onOpen }: { unit: CourtUnitSnapshot; l
   ].filter(Boolean);
   return (
     <Row
+      media={<IconChip icon={courtIcon(unit)} size={36} />}
       title={courtName(unit.name)}
-      sub={facts.join(" · ")}
-      aside={t("cardWaiting", { count: f.number(unit.pending.total) })}
+      sub={only ? t("sheetSubDistrict") : facts.join(" · ")}
+      aside={only ? undefined : t("cardWaiting", { count: f.number(unit.pending.total) })}
       onOpen={onOpen}
     />
   );
@@ -146,10 +150,16 @@ export function ChecksList({ checks, decidedYear }: { checks: CourtCheck[]; deci
     });
   };
   return (
-    <ul className="ftp-body" style={{ margin: "8px 0", paddingInlineStart: 20, display: "grid", gap: 6 }}>
-      {mergeChecks(checks).map((c, i) => (
-        <li key={i}>{text(c)}</li>
-      ))}
+    <ul className="ftp-body" style={{ listStyle: "none", margin: "8px 0", padding: 0, display: "grid", gap: 8 }}>
+      {mergeChecks(checks).map((c, i) => {
+        const Icon = c.ok ? CircleCheck : CircleAlert;
+        return (
+          <li key={i} style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+            <Icon size={18} aria-hidden style={{ flexShrink: 0, marginTop: 2, color: c.ok ? "var(--ftp-live)" : "var(--ftp-warn)" }} />
+            <span>{text(c)}</span>
+          </li>
+        );
+      })}
     </ul>
   );
 }

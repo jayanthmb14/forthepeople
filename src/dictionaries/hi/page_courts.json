@@ -11,9 +11,7 @@
   "tileOld": "5 साल से ज़्यादा से लंबित",
   "tileOldSub": "हर 100 लंबित मामलों में {pct}",
   "tileDecidedYear": "{year} में निपटाए गए",
-  "tileDecidedYearSub": "{filed} नए मामले आए",
   "tileLastMonth": "पिछले महीने निपटाए गए",
-  "tileLastMonthSub": "{filed} नए मामले आए",
   "tileNewSoFar": "{year} में अब तक नए",
   "tileDecidedSoFar": "{year} में अब तक निपटाए गए",
   "ageTitle": "मामले कितने समय से लंबित हैं?",
@@ -32,7 +30,7 @@
   "legendFiled": "नए मामले",
   "legendDisposed": "निपटाए गए",
   "tookTitle": "निपटाए गए मामलों में कितना समय लगा?",
-  "tookSimple": "{year} में निपटाए गए {total} मामले, दर्ज होने से फ़ैसले तक लगे समय के हिसाब से।",
+  "tookSimple": "{year} में निपटाए गए मामले, दर्ज होने से फ़ैसले तक लगे समय के हिसाब से।",
   "took0": "एक साल के भीतर",
   "took1": "1 से 3 साल",
   "took2": "3 से 5 साल",
@@ -102,5 +100,6 @@
     "high-court-for-the-state-of-telangana": "तेलंगाना हाई कोर्ट",
     "allahabad-high-court": "इलाहाबाद हाई कोर्ट",
     "calcutta-high-court": "कलकत्ता हाई कोर्ट"
-  }
+  },
+  "flowTitle": "लंबित मामले बढ़ रहे हैं या घट रहे हैं?"
 }
