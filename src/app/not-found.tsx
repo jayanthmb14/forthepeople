@@ -6,6 +6,7 @@
 // 404 outside a language: nobody knows which one the reader wants, so it says
 // it in English and then, shorter, in Hindi and Kannada.
 import type { Metadata } from "next";
+import { House, MapPinOff, Vote } from "lucide-react";
 import ErrorScreen from "@/components/common/ErrorScreen";
 import en from "@/dictionaries/en.json";
 import { ERROR_TEXT } from "@/i18n/error-text";
@@ -15,11 +16,12 @@ export const metadata: Metadata = { title: ERROR_TEXT.en.notFoundTitle, robots: 
 export default function NotFound() {
   return (
     <ErrorScreen
+      icon={MapPinOff}
       title={ERROR_TEXT.en.notFoundTitle}
       body={en.errors.notFoundBody}
       links={[
-        { href: "/en", label: ERROR_TEXT.en.home },
-        { href: "/en/vote-district", label: en.errors.vote },
+        { href: "/en", label: ERROR_TEXT.en.home, icon: House },
+        { href: "/en/vote-district", label: en.errors.vote, icon: Vote },
       ]}
     >
       <ul style={{ listStyle: "none", margin: "24px 0 0", padding: 0 }}>

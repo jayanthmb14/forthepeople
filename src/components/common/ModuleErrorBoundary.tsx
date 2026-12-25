@@ -8,17 +8,12 @@
 // ═══════════════════════════════════════════════════════════
 // ForThePeople.in — Module-level Error Boundary
 // Wraps any district module page to catch render errors.
-//
-// Design v3 (2026-09-27): a calm token-only card (no red fill, no left
-// stripe; the danger colour appears only on the icon), honest copy that
-// does not promise cached data, and the kit's secondary "Try again"
-// button. Behaviour is unchanged: "Try again" clears the error state so
-// React renders the children again.
+// "Try again" clears the error, so React draws the children again.
 // ═══════════════════════════════════════════════════════════
 import { useTranslations } from "next-intl";
 import React from "react";
-import { AlertCircle, RefreshCw } from "lucide-react";
-import { ToolbarButton } from "@/components/district/ui";
+import { RefreshCw, TriangleAlert } from "lucide-react";
+import { IconChip, ToolbarButton } from "@/components/district/ui";
 
 interface Props {
   children: React.ReactNode;
@@ -64,19 +59,11 @@ function ModuleErrorFallback({ moduleName, onRetry }: { moduleName?: string; onR
     <div
       role="alert"
       aria-live="assertive"
-      style={{
-        margin: 24,
-        padding: 16,
-        background: "var(--ftp-surface)",
-        border: "1px solid var(--ftp-border)",
-        borderRadius: "var(--ftp-radius-card)",
-        display: "flex",
-        flexDirection: "column",
-        gap: 12,
-      }}
+      className="ftp-card ftp-hue-amber"
+      style={{ margin: 24, padding: 16, display: "flex", flexDirection: "column", gap: 12 }}
     >
-      <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
-        <AlertCircle size={18} style={{ color: "var(--ftp-danger)", flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
+      <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
+        <IconChip icon={TriangleAlert} />
         <div>
           <p className="ftp-title">{moduleName ? t("sectionFailed", { name: moduleName }) : t("sectionFailedGeneric")}</p>
           <p className="ftp-body" style={{ color: "var(--ftp-text-2)", marginTop: 2 }}>

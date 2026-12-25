@@ -9,6 +9,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect } from "react";
+import { House } from "lucide-react";
 import ErrorScreen from "@/components/common/ErrorScreen";
 import { reportError } from "@/lib/report-error";
 
@@ -24,7 +25,7 @@ export default function LocaleError({ error, reset }: { error: Error & { digest?
       body={t("errorBody")}
       note={error.digest ? t("errorId", { id: error.digest }) : undefined}
       retry={{ label: tk("tryAgain"), onClick: reset }}
-      links={[{ href: `/${locale}`, label: t("home") }]}
+      links={[{ href: `/${locale}`, label: t("home"), icon: House }]}
     />
   );
 }

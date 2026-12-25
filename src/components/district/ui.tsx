@@ -32,7 +32,7 @@ import { calendarDaysAgoIST } from "@/lib/utils/timeAgo";
 import { useTranslations } from "next-intl";
 import { useFormat, useModuleText } from "@/i18n/client";
 import { formatDate } from "@/i18n/format-date";
-import { AlertCircle, AlertTriangle, ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, ChevronRight, Clock, ExternalLink, Info, Lightbulb, Minus, RefreshCw } from "lucide-react";
+import { AlertTriangle, ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, ChevronRight, Clock, ExternalLink, Info, Lightbulb, Minus, RefreshCw } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { FIRST_ROWS, firstRows, hasFigure, headerAge, initialsOf, splitFigures } from "./kit-logic";
 import StaleDataNotice from "./shell/StaleDataNotice";
@@ -993,13 +993,19 @@ export function ProgressBar({
 
 // ─── LoadingShell · ErrorBlock · EmptyState ──────────────────────────
 
-/** LoadingShell — still grey rows while data loads. */
+/** LoadingShell — while data loads: white cards with the grey shape of an icon and two lines. Still. */
 export function LoadingShell({ rows = 4 }: { rows?: number }) {
   const tk = useTranslations("kit");
   return (
     <div role="status" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="ftp-skeleton" aria-hidden style={{ height: 48, borderRadius: "var(--ftp-radius-tile)" }} />
+        <div key={i} className="ftp-card" aria-hidden style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px" }}>
+          <span className="ftp-skeleton" style={{ flexShrink: 0, width: 36, height: 36, borderRadius: 11 }} />
+          <span style={{ display: "grid", flex: "1 1 auto", gap: 8 }}>
+            <span className="ftp-skeleton" style={{ height: 12, width: "min(240px, 60%)", borderRadius: 6 }} />
+            <span className="ftp-skeleton" style={{ height: 10, width: "min(380px, 90%)", borderRadius: 5 }} />
+          </span>
+        </div>
       ))}
       <span className="sr-only">{tk("loading")}</span>
     </div>
@@ -1010,8 +1016,8 @@ export function LoadingShell({ rows = 4 }: { rows?: number }) {
 export function ErrorBlock({ message, onRetry }: { message?: string; onRetry?: () => void }) {
   const tk = useTranslations("kit");
   return (
-    <div role="alert" className="ftp-card ftp-body" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, padding: 16 }}>
-      <AlertCircle size={16} aria-hidden style={{ color: "var(--ftp-danger)", flexShrink: 0 }} />
+    <div role="alert" className="ftp-card ftp-body" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 12, padding: 16 }}>
+      <IconChip icon={AlertTriangle} hue="amber" />
       <span style={{ flex: "1 1 200px" }}>{message ?? tk("loadError")}</span>
       {onRetry && (
         <ToolbarButton icon={RefreshCw} onClick={onRetry}>

@@ -8,6 +8,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { House, MapPinOff, Vote } from "lucide-react";
 import ErrorScreen from "@/components/common/ErrorScreen";
 
 export default function LocaleNotFound() {
@@ -15,11 +16,12 @@ export default function LocaleNotFound() {
   const locale = useLocale();
   return (
     <ErrorScreen
+      icon={MapPinOff}
       title={t("notFoundTitle")}
       body={t("notFoundBody")}
       links={[
-        { href: `/${locale}`, label: t("home") },
-        { href: `/${locale}/vote-district`, label: t("vote") },
+        { href: `/${locale}`, label: t("home"), icon: House },
+        { href: `/${locale}/vote-district`, label: t("vote"), icon: Vote },
       ]}
     />
   );

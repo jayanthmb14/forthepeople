@@ -9,6 +9,7 @@
 
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { House, WifiOff } from "lucide-react";
 import ErrorScreen from "@/components/common/ErrorScreen";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -24,5 +25,5 @@ export default async function OfflinePage({ params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "page_offline" });
   const te = await getTranslations({ locale, namespace: "errors" });
-  return <ErrorScreen title={t("title")} body={t("body")} links={[{ href: `/${locale}`, label: te("home") }]} />;
+  return <ErrorScreen icon={WifiOff} title={t("title")} body={t("body")} links={[{ href: `/${locale}`, label: te("home"), icon: House }]} />;
 }
