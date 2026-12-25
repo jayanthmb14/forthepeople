@@ -365,7 +365,8 @@ export const BORN_HERE_PERSONALITY = { active: true, bornInDistrict: true };
  */
 export function lastingBio(bio: string | null): string | null {
   if (!bio) return bio;
-  return bio.split(/(?<=[.!?])\s+(?=[A-Z])/).filter((sentence) => !/[–-]\s*present\b|\bincumbent\b/i.test(sentence)).join(" ") || null;
+  // No lookbehind: Safari before 16.4 cannot read it.
+  return bio.replace(/([.!?])\s+(?=[A-Z])/g, "$1\n").split("\n").filter((sentence) => !/[–-]\s*present\b|\bincumbent\b/i.test(sentence)).join(" ") || null;
 }
 
 /**
