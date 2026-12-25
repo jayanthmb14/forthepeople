@@ -239,9 +239,6 @@
   },
   "footer2": {
     "note": "The data comes from government portals, research institutions and other reputed sources. Each figure shows its source and date. Check the source before you rely on a figure.",
-    "explore": "Explore",
-    "involved": "Get involved",
-    "about": "About",
     "indiaDashboard": "Explore India",
     "voteDistrict": "Vote for a district",
     "compare": "Compare districts",
@@ -250,7 +247,6 @@
     "voteFeatures": "Vote on features",
     "feedback": "Feedback",
     "supportProject": "Support the project",
-    "github": "Code on GitHub",
     "aboutUs": "About",
     "privacy": "Privacy",
     "disclaimer": "Disclaimer",

@@ -69,9 +69,10 @@ const SOURCE_PICTURE: Record<string, typeof GoldCoin> = { ibja: GoldCoin, fuel: 
 export default async function AboutPage({ params }: Props) {
   const locale = (await params).locale ?? "en";
   setRequestLocale(locale);
-  const [t, tStates] = await Promise.all([
+  const [t, tStates, tf] = await Promise.all([
     getTranslations({ locale, namespace: "page_about" }),
     getTranslations({ locale, namespace: "states" }),
+    getTranslations({ locale, namespace: "footer2" }),
   ]);
   const b = (c: React.ReactNode) => <strong>{c}</strong>;
   const { activeDistricts: d, activeStates: s, totalIndiaDistricts: total } = FACTS;
@@ -156,6 +157,7 @@ export default async function AboutPage({ params }: Props) {
                 <br />
                 {t("builderBio")}
               </p>
+              <p>{tf("connect")}</p>
             </div>
           </div>
         </Section>
@@ -165,6 +167,8 @@ export default async function AboutPage({ params }: Props) {
             <HueIcon icon={Scale} size={44} />
             <div className={styles.prose}>
               <p>{t.rich("disclaimerBody", { b })}</p>
+              <p>{tf("note")}</p>
+              <p>{tf("article")}.</p>
             </div>
           </div>
           <div className="ftp-page-actions">
