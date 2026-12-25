@@ -6,7 +6,8 @@
 
 // Hospitals & health: whom do I call, and where do I go?
 //   title and whom to call → numbers to call → hospitals and health centres
-//   → doctors' and nurses' posts → where to go for care → schemes → news.
+//   → doctors' and nurses' posts → where to go for care, as stairs → schemes
+//   → news.
 //
 // Hospitals are the health rows of the "offices" response; a row opens the
 // place in a sheet. Staff posts show only when there are official rows.
@@ -20,15 +21,15 @@
 import { use, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useDistrictData } from "@/hooks/useDistrictData";
-import { ExternalLink } from "lucide-react";
-import { ModulePage, PageHeader, Section, EmptyState, LoadingShell, ToolbarButton, useShowAll } from "@/components/district/ui";
-import { HowItWorks } from "@/components/district/visuals";
+import { Ambulance, Baby, Brain, Building2, ExternalLink, FlaskConical, HeartHandshake, HeartPulse, Hospital, House, Landmark, ShieldCheck, Siren, Stethoscope, type LucideIcon } from "lucide-react";
+import { ModulePage, PageHeader, Section, EmptyState, IconChip, LoadingShell, Pill, ToolbarButton, useShowAll } from "@/components/district/ui";
 import { DetailSheet, DetailList } from "@/components/district/DetailSheet";
 import { ambulanceNumber } from "@/lib/civic/ambulance";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import StaffingSection from "@/components/district/daily-services/StaffingSection";
 import { SearchBox, ActionLink, SheetNote, SheetHeading, TagList, matches, mapsUrl, telHref, useNow, usePlaceName } from "@/components/services-1/kit";
 import { PhoneRow, Row, Rows } from "@/components/services-2/rows";
+import { Stairs } from "@/components/services-1/pictures";
 import PageEnd from "@/components/services-1/PageEnd";
 import { getStateConfig } from "@/lib/constants/state-config";
 import { useDistrictName, useFormat, useModuleText, usePlaceText } from "@/i18n/client";
@@ -73,6 +74,14 @@ function isHealthPlace(o: Office): boolean {
   return HEALTH_RE.test(text) && !NOT_HEALTH_RE.test(text);
 }
 
+/** The picture of a place: a health centre, a government department, else a hospital. */
+function placeIcon(o: Office): LucideIcon {
+  const text = `${o.type} ${o.name}`;
+  if (/hospital|medical college/i.test(text)) return Hospital;
+  if (/directorate|department|dept|\boffice/i.test(text)) return Building2;
+  return Stethoscope;
+}
+
 /** Opening hours, Monday first, from the row's day fields. */
 const DAY_FIELDS = ["mondayHours", "tuesdayHours", "wednesdayHours", "thursdayHours", "fridayHours", "saturdayHours", "sundayHours"] as const;
 /** A date on each weekday (1 Jan 2024 was a Monday), for Intl day names. */
@@ -81,24 +90,25 @@ const WEEKDAY_IST = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kolkata",
 const WEEKDAY_INDEX: Record<string, number> = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
 
 /** National health lines after the state's ambulance, the emergency one first. Verified or hidden (docs/DATA-FIXES-2026-09.md). */
-const HELPLINES = [
-  { id: "emergency", number: "112" },
-  { id: "icall", number: "9152987821" },
-  { id: "poison", number: "1800-116-117" },
-  { id: "ayushman", number: "14555" },
+const HELPLINES: { id: string; number: string; icon: LucideIcon }[] = [
+  { id: "emergency", number: "112", icon: Siren },
+  { id: "icall", number: "9152987821", icon: Brain },
+  { id: "poison", number: "1800-116-117", icon: FlaskConical },
+  { id: "ayushman", number: "14555", icon: ShieldCheck },
 ];
 
 /** A scheme: `name` is the official name (not translated), `id` keys its description. */
 interface HealthScheme {
   id: string;
   name: string;
+  icon?: LucideIcon;
   url?: string;
 }
 
 const NATIONAL_SCHEMES: HealthScheme[] = [
-  { id: "pmjay", name: "Ayushman Bharat PM-JAY", url: "https://pmjay.gov.in" },
-  { id: "jsy", name: "Janani Suraksha Yojana", url: "https://nhm.gov.in/index1.php?lang=1&level=3&lid=309&sublinkid=841" },
-  { id: "rbsk", name: "Rashtriya Bal Swasthya Karyakram (RBSK)", url: "https://nhm.gov.in/index4.php?lang=1&level=0&linkid=499&lid=773" },
+  { id: "pmjay", name: "Ayushman Bharat PM-JAY", icon: ShieldCheck, url: "https://pmjay.gov.in" },
+  { id: "jsy", name: "Janani Suraksha Yojana", icon: Baby, url: "https://nhm.gov.in/index1.php?lang=1&level=3&lid=309&sublinkid=841" },
+  { id: "rbsk", name: "Rashtriya Bal Swasthya Karyakram (RBSK)", icon: HeartPulse, url: "https://nhm.gov.in/index4.php?lang=1&level=0&linkid=499&lid=773" },
 ];
 
 const STATE_HEALTH_SCHEMES: Record<string, HealthScheme> = {
@@ -168,10 +178,10 @@ function HealthPageInner({ params }: { params: Promise<{ locale: string; state: 
   const unit = tUnit.has(unitEn) ? tUnit(unitEn) : unitEn;
   const ambulance = ambulanceNumber(state);
   const steps = [
-    { title: t("care.subCentre"), body: t("care.subCentreDesc") },
-    { title: t("care.phc"), body: t("care.phcDesc") },
-    { title: subKey ? t(`care.sub.${subKey}`) : subLabelEn, body: t("care.subDesc", { unit: unit.toLowerCase() }) },
-    { title: t("care.district"), body: t("care.districtDesc") },
+    { icon: House, title: t("care.subCentre"), body: t("care.subCentreDesc") },
+    { icon: Stethoscope, title: t("care.phc"), body: t("care.phcDesc") },
+    { icon: Building2, title: subKey ? t(`care.sub.${subKey}`) : subLabelEn, body: t("care.subDesc", { unit: unit.toLowerCase() }) },
+    { icon: Hospital, title: t("care.district"), body: t("care.districtDesc") },
   ];
 
   return (
@@ -180,9 +190,9 @@ function HealthPageInner({ params }: { params: Promise<{ locale: string; state: 
 
       <Section title={t("helplines.title")}>
         <Rows label={t("helplines.title")}>
-          {[{ id: "ambulance", number: ambulance }, ...HELPLINES].map((h) => {
+          {[{ id: "ambulance", number: ambulance, icon: Ambulance }, ...HELPLINES].map((h) => {
             const name = t(`helplines.${h.id}`);
-            return <PhoneRow key={h.id} name={name} number={h.number} ariaLabel={t("helplines.call", { name, number: h.number })} />;
+            return <PhoneRow key={h.id} media={<IconChip icon={h.icon} size={36} />} name={name} number={h.number} ariaLabel={t("helplines.call", { name, number: h.number })} />;
           })}
         </Rows>
       </Section>
@@ -215,6 +225,7 @@ function HealthPageInner({ params }: { params: Promise<{ locale: string; state: 
                   return (
                     <Row
                       key={p.id}
+                      media={<IconChip icon={placeIcon(p)} size={36} />}
                       title={nm.text}
                       titleLang={nm.lang}
                       sub={[p.address, p.phone, todayHours(p) && t("list.today", { hours: todayHours(p) ?? "" })].filter(Boolean).join(" · ")}
@@ -233,13 +244,21 @@ function HealthPageInner({ params }: { params: Promise<{ locale: string; state: 
       <StaffingSection module="health" district={district} state={state} />
 
       <Section title={t("care.title")}>
-        <HowItWorks steps={steps} />
+        <Stairs steps={steps} />
       </Section>
 
       <Section title={t("schemes.title")}>
         <Rows label={t("schemes.title")}>
           {schemes.map((s) => (
-            <Row key={s.id} title={s.name} sub={`${s.tag} · ${t(`schemes.desc.${s.id}`)}`} href={s.url} />
+            <Row
+              key={s.id}
+              longTitle
+              media={<IconChip icon={s.icon ?? HeartHandshake} size={36} />}
+              title={s.name}
+              sub={t(`schemes.desc.${s.id}`)}
+              aside={<Pill icon={Landmark}>{s.tag}</Pill>}
+              href={s.url}
+            />
           ))}
         </Rows>
       </Section>
@@ -250,6 +269,7 @@ function HealthPageInner({ params }: { params: Promise<{ locale: string; state: 
       <DetailSheet
         open={open !== null}
         onClose={() => setOpenId(null)}
+        icon={open ? placeIcon(open) : undefined}
         title={open ? place(open.name, open.nameLocal).text : ""}
         titleLang={open ? place(open.name, open.nameLocal).lang : undefined}
         subtitle={open?.type}

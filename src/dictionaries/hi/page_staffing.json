@@ -8,5 +8,6 @@
     "simple": "सरकार ने यहाँ शिक्षकों के <b>{sanctioned}</b> पद स्वीकृत किए हैं, जिनमें से <b>{working}</b> पदों पर शिक्षक काम कर रहे हैं।"
   },
   "official": "आधिकारिक डेटा",
-  "row": "{sanctioned} में से {working} भरे, {vacant} खाली"
+  "row": "{sanctioned} में से {working} भरे, {vacant} खाली",
+  "ring": "पद भरे हुए हैं"
 }

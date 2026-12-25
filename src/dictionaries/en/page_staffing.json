@@ -8,5 +8,6 @@
     "simple": "Of the <b>{sanctioned}</b> teaching posts the government has sanctioned here, <b>{working}</b> have someone working in them."
   },
   "official": "Official data",
-  "row": "{working} of {sanctioned} filled, {vacant} empty"
+  "row": "{working} of {sanctioned} filled, {vacant} empty",
+  "ring": "of the posts are filled"
 }
