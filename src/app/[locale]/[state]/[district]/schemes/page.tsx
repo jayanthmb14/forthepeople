@@ -5,30 +5,33 @@
  */
 
 // Government schemes: what can I get, and how do I apply?
-//   one sentence (how many, how many online) → one list: the scheme and what
-//   it gives; a row opens who can get it, the usual steps and papers, and
-//   the official site → news, share.
+//   one sentence (how many, how many online) → the schemes as cards: an
+//   icon for the kind of help, the name, what it gives, where it runs; a card
+//   opens who can get it, the usual steps and papers, and the official site
+//   → how it usually works, in four steps → news, share.
 // Scheme names and eligibility stay as published. The usual steps and papers
 // are shown as "usually", with a pointer to the official site.
 "use client";
 
 import { use, useCallback, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
+import { BookOpen, Laptop, MapPin, PenLine, ScrollText, Tag, UserCheck, UsersRound } from "lucide-react";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import NoDataCard from "@/components/common/NoDataCard";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
-import { ErrorBlock, LoadingShell, ModulePage, PageHeader, useShowAll } from "@/components/district/ui";
+import { CardGrid, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Pill, Section, useShowAll } from "@/components/district/ui";
+import { TapPicture } from "@/components/district/pictures";
 import { HowItWorks } from "@/components/district/visuals";
 import PageEnd from "@/components/services-1/PageEnd";
 import { ActionLink, SheetBlock, SheetNote, SheetSmall, TagList, extUrl, firstUrl, hostOf } from "@/components/services-2/kit";
-import { Row, Rows } from "@/components/services-2/rows";
+import { CARD_COLS } from "@/components/services-2/cards";
 import { useSchemes, type Scheme } from "@/hooks/useRealtimeData";
 import { useDistrictName, useFormat, useModuleText, usePlaceText } from "@/i18n/client";
 import { downloadCSV, todayISO } from "@/lib/csv";
 import { amountBasis } from "@/lib/schemes/amount-basis";
-import { audiences, catKey, docsFor, levelKey, schemeKind, splitEligibility, stepsFor, type LevelKey, type SchemeKind } from "./scheme-kinds";
+import { KIND_ICON, audiences, catKey, docsFor, levelKey, schemeKind, splitEligibility, stepsFor, type LevelKey, type SchemeKind } from "./scheme-kinds";
 
-const FIRST_SHOWN = 8;
+const FIRST_SHOWN = 6;
 const FINDER = "https://www.myscheme.gov.in";
 
 /** Everything the list and the sheet need about one scheme, worked out once. */
@@ -118,21 +121,26 @@ function SchemesPageInner({ params }: { params: Promise<{ locale: string; state:
 
       {list.rows.length > 0 && (
         <div style={{ marginTop: 24 }}>
-          <Rows label={mt.label("schemes")}>
+          <CardGrid cols={CARD_COLS}>
             {list.rows.map((v) => {
               const get = whatYouGet(v);
               return (
-                <Row
+                <TapPicture
                   key={v.s.id}
+                  media={<IconChip icon={KIND_ICON[v.kind]} size={40} />}
                   title={v.s.name}
-                  sub={get.text}
-                  subLang={get.lang}
-                  aside={v.level ? t(`level.${v.level}`, { state: stateName, district: districtName }) : undefined}
+                  titleLang="en"
                   onOpen={() => setOpenId(v.s.id)}
-                />
+                >
+                  <span lang={get.lang} style={{ fontWeight: 600, color: "var(--hue-deep)" }}>{get.text}</span>
+                  <span style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                    {v.level && <Pill tone="neutral" icon={MapPin}>{t(`level.${v.level}`, { state: stateName, district: districtName })}</Pill>}
+                    {v.apply && online < views.length && <Pill tone="brand" icon={Laptop}>{t("sheet.apply")}</Pill>}
+                  </span>
+                </TapPicture>
               );
             })}
-          </Rows>
+          </CardGrid>
           {list.button}
           <p className="ftp-body" style={{ marginTop: 12, color: "var(--ftp-text-2)" }}>
             {t.rich("finder", {
@@ -144,6 +152,12 @@ function SchemesPageInner({ params }: { params: Promise<{ locale: string; state:
             })}
           </p>
         </div>
+      )}
+
+      {views.length > 0 && (
+        <Section title={t("sheet.how")}>
+          <HowItWorks steps={stepsFor("other").map((st) => ({ title: t(`step.${st.key}`) }))} />
+        </Section>
       )}
 
       <PageEnd module="schemes" locale={locale} state={state} district={district} onCsv={views.length > 0 ? onCsv : undefined} />
@@ -177,6 +191,7 @@ function SchemeSheet({
     <DetailSheet
       open
       onClose={onClose}
+      icon={KIND_ICON[kind]}
       title={s.name}
       footer={
         apply || sourceUrl ? (
@@ -190,13 +205,13 @@ function SchemeSheet({
       <SheetNote lang={get.lang}>{get.text}</SheetNote>
       <DetailList
         rows={[
-          { label: t("sheet.who"), value: groups.join(", ") },
-          { label: t("sheet.whoNote"), value: s.eligibility ? <span lang="en">{what && get.lang ? who : s.eligibility}</span> : null },
-          { label: t("sheet.where"), value: level ? t(`where.${level}`, { state: stateName, district: districtName }) : null },
-          { label: t("sheet.category"), value: category },
-          { label: t("sheet.people"), value: s.beneficiaryCount ? f.number(s.beneficiaryCount) : null },
-          { label: t("sheet.howApply"), value: apply ? t("sheet.applyOnlineAt", { site: hostOf(apply) }) : t("sheet.applyOffice") },
-          { label: t("sheet.source"), value: sourceName },
+          { icon: UserCheck, label: t("sheet.who"), value: groups.join(", ") },
+          { icon: ScrollText, label: t("sheet.whoNote"), value: s.eligibility ? <span lang="en">{what && get.lang ? who : s.eligibility}</span> : null },
+          { icon: MapPin, label: t("sheet.where"), value: level ? t(`where.${level}`, { state: stateName, district: districtName }) : null },
+          { icon: Tag, label: t("sheet.category"), value: category },
+          { icon: UsersRound, label: t("sheet.people"), value: s.beneficiaryCount ? f.number(s.beneficiaryCount) : null },
+          { icon: PenLine, label: t("sheet.howApply"), value: apply ? t("sheet.applyOnlineAt", { site: hostOf(apply) }) : t("sheet.applyOffice") },
+          { icon: BookOpen, label: t("sheet.source"), value: sourceName },
         ]}
       />
       <SheetBlock title={t("sheet.how")}>

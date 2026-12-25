@@ -4,6 +4,11 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
+import type { LucideIcon } from "lucide-react";
+import {
+  Briefcase, Bus, ClipboardList, Droplets, Flame, GraduationCap, HandHeart, HeartPulse, House, Landmark, Sprout, Users, Wheat,
+} from "lucide-react";
+
 // Plain helpers for the schemes page: which KIND of help a scheme is
 // (from its category and name), who it is for (keywords in the published
 // eligibility text), the usual steps and documents for that kind, and
@@ -52,6 +57,23 @@ export function schemeKind(category: string | null | undefined, name?: string | 
   for (const [k, re] of KIND_RULES) if (re.test(n)) return k;
   return "other";
 }
+
+/** The line icon of each kind of help. */
+export const KIND_ICON: Record<SchemeKind, LucideIcon> = {
+  health: HeartPulse,
+  housing: House,
+  education: GraduationCap,
+  farm: Sprout,
+  women: Users,
+  jobs: Briefcase,
+  food: Wheat,
+  water: Droplets,
+  energy: Flame,
+  pension: HandHeart,
+  business: Landmark,
+  transport: Bus,
+  other: ClipboardList,
+};
 
 /** "Women & Child Development" → "womenandchilddevelopment" (message key for a category word). */
 export function catKey(category: string): string {
