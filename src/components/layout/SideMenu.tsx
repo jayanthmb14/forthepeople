@@ -10,8 +10,9 @@
 //
 //  • From 1024 px, 232 px wide, under the header, with its own scroll.
 //    Narrower screens have the tab bar and the pills (DistrictBar).
-//  • The six groups as small headings; each topic with its emoji in a chip
-//    of its own hue. The open topic has a tinted ground and a hue edge.
+//  • The six groups open and close, each with its icon and how many topics
+//    it has; the group of the open page is open. Each topic has its emoji in
+//    a chip of its own hue. The open topic has a tinted ground and a hue edge.
 //  • Only topics with something to show (districtTopics). The others stand
 //    in one closed list at the end, so nobody wonders where hospitals are.
 //  • Folds to a strip of icons; the browser remembers it. Then the name of
@@ -28,10 +29,13 @@ import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { districtRoute } from "@/components/district/shell/path";
 import { useFreshness } from "@/hooks/useFreshness";
 import { useModuleText } from "@/i18n/client";
+import { MODULE_GROUPS, type ModuleGroup, type ModuleGroupKey } from "@/lib/constants/sidebar-modules";
 import { hueClass } from "@/lib/design/hues";
 import { districtTopics, topicHref } from "@/lib/topics";
 import { TopicIcon } from "./TopicTile";
 import s from "./side-menu.module.css";
+
+const GROUP = Object.fromEntries(MODULE_GROUPS.map((g) => [g.key, g])) as Record<ModuleGroupKey, ModuleGroup>;
 
 // The folded flag. The page as published is unfolded; useSyncExternalStore
 // reads the browser's own choice after that without a mismatch.
@@ -123,12 +127,24 @@ export default function SideMenu({ base, stateSlug, districtSlug }: { base: stri
         <button type="button" className={s.fold} aria-label={fold} title={folded ? undefined : fold} {...named(fold)} aria-expanded={!folded} onClick={() => { setTip(null); writeFolded(!folded); }}>
           <Fold size={18} aria-hidden />
         </button>
-        {groups.map((g) => (
-          <div role="group" key={g.key} aria-labelledby={folded ? undefined : `menu-${g.key}`} aria-label={folded ? mt.group(g.key) : undefined}>
-            {!folded && <p id={`menu-${g.key}`} className={s.group}>{mt.group(g.key)}</p>}
-            <ul className={s.list}>{g.topics.map((m) => row(m.slug))}</ul>
-          </div>
-        ))}
+        {groups.map((g) => {
+          const list = <ul className={s.list}>{g.topics.map((m) => row(m.slug))}</ul>;
+          if (folded) return <div role="group" key={g.key} aria-label={mt.group(g.key)}>{list}</div>;
+          // Open: the group of the page you are on, and Today. A new key when
+          // the page moves to another group, so that one opens too.
+          const here = g.topics.some((m) => m.slug === current);
+          const { icon: Icon, hue } = GROUP[g.key];
+          return (
+            <details key={`${g.key}${here ? "-here" : ""}`} className={s.section} open={here || g.key === "today"}>
+              <summary className={hueClass(hue)}>
+                <Icon size={18} aria-hidden />
+                <span>{mt.group(g.key)}</span>
+                <span className={s.count}>{g.topics.length}</span>
+              </summary>
+              {list}
+            </details>
+          );
+        })}
         {folded && current && inMissing && (
           <div role="group" aria-label={t("missingShort", { n: missing.length })}>
             <ul className={s.list}>{row(current, true)}</ul>

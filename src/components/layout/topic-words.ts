@@ -35,6 +35,18 @@ export const TOPIC_WORDS: Readonly<Record<string, readonly string[]>> = {
   exams: ["job", "vacancy", "recruitment", "नौकरी", "परीक्षा", "ಉದ್ಯೋಗ", "ಪರೀಕ್ಷೆ"],
   "file-rti": ["right to information", "सूचना का अधिकार", "ಮಾಹಿತಿ ಹಕ್ಕು"],
   population: ["census", "literacy", "जनसंख्या", "जनगणना", "ಜನಸಂಖ್ಯೆ", "ಜನಗಣತಿ"],
+  holidays: ["holiday", "bank holiday", "festival", "leave", "calendar", "Diwali", "Dasara", "छुट्टी", "त्योहार", "ರಜೆ", "ಹಬ್ಬ"],
+  scorecard: ["compare", "ranking", "score", "report card", "better or worse", "तुलना", "ಹೋಲಿಕೆ"],
+  income: ["salary", "per capita income", "rich", "poor", "bank", "deposit", "savings", "loan", "farmer loan", "आमदनी", "बैंक", "कर्ज़", "लोन", "ಆದಾಯ", "ಬ್ಯಾಂಕ್", "ಸಾಲ"],
+  "made-here": ["ODOP", "one district one product", "GI tag", "silk", "sandalwood", "handicraft", "famous for", "sugarcane", "jaggery", "शिल्प", "गुड़", "गन्ना", "ಬೆಲ್ಲ", "ರೇಷ್ಮೆ", "ಕಬ್ಬು"],
+  groundwater: ["borewell", "bore well", "groundwater", "ground water", "well", "भूजल", "बोरवेल", "ಅಂತರ್ಜಲ", "ಬೋರ್‌ವೆಲ್", "ಕೊಳವೆ ಬಾವಿ"],
+  "family-health": ["vaccine", "vaccination", "children", "mother", "pregnant", "anaemia", "malnutrition", "nutrition", "toilet", "health insurance", "टीका", "बच्चे", "कुपोषण", "ಲಸಿಕೆ", "ಮಕ್ಕಳು", "ಅಪೌಷ್ಟಿಕತೆ"],
+  "road-safety": ["accident", "road accident", "helmet", "traffic", "दुर्घटना", "हेलमेट", "ಅಪಘಾತ", "ಹೆಲ್ಮೆಟ್"],
+  "find-work": ["jobs near me", "employment", "unemployment", "skill", "training", "apprentice", "रोज़गार", "बेरोज़गारी", "ಉದ್ಯೋಗ", "ನಿರುದ್ಯೋಗ", "ಕೌಶಲ್ಯ"],
+  trees: ["forest", "tree", "green cover", "environment", "जंगल", "पेड़", "ಕಾಡು", "ಅರಣ್ಯ", "ಮರ"],
+  climate: ["climate", "climate change", "heat", "hot days", "global warming", "गर्मी", "जलवायु", "ಬಿಸಿಲು", "ಹವಾಮಾನ ಬದಲಾವಣೆ"],
+  places: ["monument", "temple", "fort", "tourist", "tourism", "places to visit", "heritage", "मंदिर", "किला", "घूमने की जगह", "ದೇವಾಲಯ", "ಕೋಟೆ", "ಪ್ರವಾಸ"],
+  quiz: ["game", "play", "test yourself", "children", "खेल", "ಆಟ"],
 };
 
 /** Words that lead to the India pages. */

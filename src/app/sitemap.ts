@@ -29,6 +29,7 @@ const DISTRICT_MODULES = [
   "services", "elections", "transport", "jjm", "housing", "power",
   "schools", "farm", "rti", "gram-panchayat", "courts", "health",
   "alerts", "offices", "citizen-corner", "news", "map",
+  "holidays", "scorecard", "income", "made-here", "groundwater", "family-health", "road-safety", "find-work", "trees", "climate", "places", "quiz",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

@@ -23,6 +23,7 @@ import {
   AlertTriangle, Building2, Handshake, Newspaper,
   Database, Flame, Star, BookOpen, History, HardHat, Gavel,
   CalendarDays, IndianRupee, Landmark, LifeBuoy, MapPinned,
+  CalendarHeart, Gauge, Coins, ShoppingBasket, Droplet, Baby, TrafficCone, BriefcaseBusiness, TreePine, Thermometer, Castle, Puzzle,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { Hue } from "@/lib/design/hues";
@@ -127,6 +128,7 @@ const MODULES: readonly ModuleEntry[] = [
   { group: "today", slug: "news",       label: "News",              emoji: "📰", icon: Newspaper,       description: "What the local papers are saying", related: ["alerts"] },
   { group: "today", slug: "alerts",     label: "Alerts & warnings", emoji: "⚠️", icon: AlertTriangle,   description: "Official warnings to act on", related: ["news", "weather"] },
   { group: "today", slug: "weather",    label: "Weather & rain",    emoji: "🌦️", icon: Cloud,           description: "Today's weather and the days ahead" },
+  { group: "today", slug: "holidays", label: "Holidays 2027", emoji: "📅", icon: CalendarHeart, description: "Days when government offices are closed", related: ["find-work"] },
 
   // Who runs it
   { group: "whoRuns", slug: "leadership",     label: "Leaders & officers", emoji: "👥", icon: Users,    description: "Your MP, MLAs and district officers", related: ["elections"] },
@@ -134,19 +136,25 @@ const MODULES: readonly ModuleEntry[] = [
   { group: "whoRuns", slug: "gram-panchayat", label: "Village councils",   emoji: "🏘️", icon: Building, description: "Gram panchayats, their money and MGNREGA work" },
   { group: "whoRuns", slug: "courts",         label: "Courts",             emoji: "⚖️", icon: Scale,    description: "How many cases are waiting, and how fast they close" },
   { group: "whoRuns", slug: "police",         label: "Police & safety",    emoji: "👮", icon: Shield,   description: "Police stations, and how to report a crime" },
+  { group: "whoRuns", slug: "scorecard", label: "How is my district doing?", emoji: "🧭", icon: Gauge, description: "Your district next to the state and India", related: ["family-health", "income"] },
 
   // Money
   { group: "money", slug: "finance",        label: "Budget",                   emoji: "💰", icon: PiggyBank, description: "Government money for the district" },
   { group: "money", slug: "infrastructure", label: "Government projects",      emoji: "🏗️", icon: HardHat,   description: "Roads, bridges and buildings, and how far along they are" },
   { group: "money", slug: "tenders",        label: "Govt contracts (tenders)", emoji: "📑", icon: Gavel,     description: "Where to find government contracts, and how to bid" },
   { group: "money", slug: "industries",     label: "Local industries",         emoji: "🏭", icon: Factory,   description: "The main industry here, and the companies in it" },
+  { group: "money", slug: "income", label: "Income & banks", emoji: "🪙", icon: Coins, description: "What people earn on average, and what banks lend here", related: ["find-work", "finance"] },
+  { group: "money", slug: "made-here", label: "Made here", emoji: "🧺", icon: ShoppingBasket, description: "What your district is known for making and growing", related: ["industries", "places"] },
 
   // Daily life
   { group: "dailyLife", slug: "jjm",       label: "Tap water (JJM)",    emoji: "🚰", icon: Droplets,      description: "How many homes have a tap connection", related: ["water"] },
   { group: "dailyLife", slug: "water",     label: "Dams & rivers",      emoji: "🌊", icon: Waves,        description: "How full the dams are", related: ["jjm", "weather"] },
+  { group: "dailyLife", slug: "groundwater", label: "Water under the ground", emoji: "💧", icon: Droplet, description: "Is more taken out than the rain puts back?", related: ["water", "jjm"] },
   { group: "dailyLife", slug: "power",     label: "Power cuts",         emoji: "⚡", icon: Zap,           description: "Planned power cuts and who to call" },
   { group: "dailyLife", slug: "transport", label: "Buses & trains",     emoji: "🚌", icon: Bus,           description: "Bus routes and trains" },
+  { group: "dailyLife", slug: "road-safety", label: "Road safety", emoji: "🚦", icon: TrafficCone, description: "How many people die on our roads", related: ["transport", "police"] },
   { group: "dailyLife", slug: "health",    label: "Hospitals & health", emoji: "🏥", icon: Heart,         description: "Hospitals, health centres and numbers to call" },
+  { group: "dailyLife", slug: "family-health", label: "Family health", emoji: "👶", icon: Baby, description: "How mothers, children and homes are doing", related: ["health", "schools"] },
   { group: "dailyLife", slug: "schools",   label: "Schools",            emoji: "🎓", icon: GraduationCap, description: "Schools, students and teachers" },
   { group: "dailyLife", slug: "crops", label: "Crop prices",         emoji: "🌾", icon: Wheat,   description: "Mandi prices for your crops, with dates", related: ["farm"] },
   { group: "dailyLife", slug: "farm",  label: "Farm & soil advice",  emoji: "🚜", icon: Tractor, description: "Soil health and advice to grow better crops", related: ["crops", "weather"] },
@@ -158,14 +166,19 @@ const MODULES: readonly ModuleEntry[] = [
   { group: "getHelp", slug: "schemes",  label: "Govt schemes",            emoji: "📋", icon: ScrollText, description: "Schemes you may get, and how to apply", related: ["housing", "services"] },
   { group: "getHelp", slug: "housing",  label: "Housing schemes",         emoji: "🏠", icon: Home,       description: "Government homes (PMAY), and how to apply", related: ["schemes"] },
   { group: "getHelp", slug: "exams",    label: "Exams & jobs",            emoji: "📝", icon: BookOpen,   description: "Government exams and jobs you can apply for" },
+  { group: "getHelp", slug: "find-work", label: "Find work", emoji: "💼", icon: BriefcaseBusiness, description: "Free government sites for jobs and skills", related: ["exams", "income"] },
   { group: "getHelp", slug: "responsibility", label: "What you can do",           emoji: "🌱", icon: Flame,         description: "Small things you can do for your district", related: ["citizen-corner"] },
   { group: "getHelp", slug: "file-rti",       label: "Ask the government (RTI)",  emoji: "📜", icon: FilePen,       description: "Write an RTI request, step by step", related: ["rti"] },
   { group: "getHelp", slug: "rti",            label: "RTI replies tracker",       emoji: "🏛️", icon: ClipboardList, description: "How many RTI requests get answered, and how fast", related: ["file-rti"] },
 
   // About
   { group: "about", slug: "population",           label: "People (census)", emoji: "📈", icon: BarChart3, description: "How many people live here, and who they are" },
+  { group: "about", slug: "trees", label: "Trees & forest", emoji: "🌳", icon: TreePine, description: "How much of your district is green", related: ["climate", "groundwater"] },
+  { group: "about", slug: "climate", label: "Is it getting hotter?", emoji: "🌡️", icon: Thermometer, description: "Heat and rain since the 1960s", related: ["trees", "weather"] },
   { group: "about", slug: "map",                  label: "Map",             emoji: "🗺️", icon: Map,       description: "Where the district is, and its taluks" },
+  { group: "about", slug: "places", label: "Old places to see", emoji: "🏰", icon: Castle, description: "Forts, temples and tombs the country protects", related: ["made-here", "famous-personalities"] },
   { group: "about", slug: "famous-personalities", label: "Famous people",   emoji: "🌟", icon: Star,      description: "Well-known people from this district" },
+  { group: "about", slug: "quiz", label: "Quiz: know your district", emoji: "🧩", icon: Puzzle, description: "A few quick questions, with the answers", related: ["scorecard", "places"] },
   { group: "about", slug: "contributors",         label: "Supporters",      emoji: "🤝", icon: Heart,     description: "People who support this district's page" },
   { group: "about", slug: "data-sources", label: "Where our data comes from", emoji: "🔗", icon: Database, description: "Every official source, and when it was last updated" },
   { group: "about", slug: "update-log",   label: "What changed and when",     emoji: "🕒", icon: History,  description: "Every data change, with its date" },
@@ -223,6 +236,19 @@ export const MODULE_FRESHNESS: Readonly<Record<string, FreshnessRule>> = {
   farm:                   { maxAgeHours: 30 * DAY,  every: "weekly",   method: "manual",    portal: "https://soilhealth.dac.gov.in" },
   population:             { maxAgeHours: 20 * YEAR, every: "census",   method: "manual",    portal: "https://censusindia.gov.in" },
   map:                    { maxAgeHours: null,      every: "onChange", method: "reference" },
+  // Checked facts kept in the repository (src/lib/facts); each page gives its own period.
+  holidays:                { maxAgeHours: null,      every: "yearly",   method: "reference" },
+  scorecard:               { maxAgeHours: null,      every: "yearly",   method: "reference" },
+  income:                  { maxAgeHours: null,      every: "yearly",   method: "reference" },
+  "made-here":             { maxAgeHours: null,      every: "yearly",   method: "reference", portal: "https://www.investindia.gov.in/one-district-one-product" },
+  groundwater:             { maxAgeHours: null,      every: "yearly",   method: "reference", portal: "https://cgwb.gov.in/en/ground-water-resource-assessment-0" },
+  "family-health":         { maxAgeHours: null,      every: "yearly",   method: "reference", portal: "https://nfhsiips.in/nfhsuser/index.php" },
+  "road-safety":           { maxAgeHours: null,      every: "yearly",   method: "reference" },
+  "find-work":             { maxAgeHours: null,      every: "yearly",   method: "reference", portal: "https://www.ncs.gov.in" },
+  trees:                   { maxAgeHours: null,      every: "yearly",   method: "reference", portal: "https://fsi.nic.in/forest-report-2023" },
+  climate:                 { maxAgeHours: null,      every: "yearly",   method: "reference", portal: "https://open-meteo.com/en/docs/historical-weather-api" },
+  places:                  { maxAgeHours: null,      every: "yearly",   method: "reference", portal: "https://asi.nic.in" },
+  quiz:                    { maxAgeHours: null,      every: "yearly",   method: "reference" },
   "famous-personalities": { maxAgeHours: null,      every: "onChange", method: "reference" },
 };
 
@@ -250,6 +276,16 @@ export function getModuleGroup(slug: string | null | undefined): ModuleGroup | n
 export function getFreshnessRule(slug: string | null | undefined): FreshnessRule | null {
   return (slug && MODULE_FRESHNESS[slug]) || null;
 }
+
+/**
+ * Topics made from checked facts in the repository (src/lib/facts). Each page
+ * says itself where its figures come from (FactNotes), so the district layout
+ * adds no "How we know this" under it.
+ */
+export const FACT_TOPICS: ReadonlySet<string> = new Set([
+  "holidays", "scorecard", "income", "made-here", "groundwater", "family-health",
+  "road-safety", "find-work", "trees", "climate", "places", "quiz",
+]);
 
 /** Related modules ("See also") for a slug, in the order listed. */
 export function getRelatedModules(slug: string | null | undefined): SidebarModule[] {

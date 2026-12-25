@@ -67,6 +67,8 @@ export const MODULE_HUE: Record<string, Hue> = {
   crops: "green", farm: "lime",
   // 📚 Know your district
   population: "teal", map: "green", "famous-personalities": "amber", contributors: "pink",
+  // 🧾 Checked facts (src/lib/facts)
+  holidays: "orange", scorecard: "teal", income: "amber", "made-here": "lime", groundwater: "sky", "family-health": "pink", "road-safety": "orange", "find-work": "teal", trees: "green", climate: "rose", places: "violet", quiz: "indigo",
   // 🔍 Check our work
   "data-sources": "blue", "update-log": "teal",
 };

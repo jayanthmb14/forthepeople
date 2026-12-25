@@ -170,6 +170,19 @@ interface TopicData {
 
 // The overview keeps a little of many topics: overviewQueries in src/lib/overview.ts.
 const TOPICS: Record<string, TopicData> = {
+  // Pages made from checked facts (src/lib/facts): their figures come with the page itself.
+  holidays: {},
+  scorecard: {},
+  income: {},
+  "made-here": {},
+  groundwater: {},
+  "family-health": {},
+  "road-safety": {},
+  "find-work": {},
+  trees: {},
+  climate: {},
+  places: {},
+  quiz: {},
   alerts: { modules: ["alerts"], insight: "alerts", news: "alerts" },
   "citizen-corner": { news: "citizen-corner", more: (p) => [citizenTipsUrl(p.state, p.district)] },
   contributors: { more: (p) => [supportersUrl(p.state, p.district)] },

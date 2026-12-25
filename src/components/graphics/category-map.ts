@@ -208,6 +208,18 @@ export const MODULE_GLYPH: Record<string, GlyphName> = {
   farm: "farming",
   soil: "farming",
   population: "city",
+  holidays: "civic",
+  scorecard: "growth",
+  income: "money",
+  "made-here": "industry",
+  groundwater: "water",
+  "family-health": "health",
+  "road-safety": "accident",
+  "find-work": "business",
+  trees: "parks",
+  climate: "weather",
+  places: "city",
+  quiz: "school",
 };
 
 export function moduleGlyph(slug: string | null | undefined): GlyphPick {

@@ -43,15 +43,41 @@
   pointer-events: none;
 }
 
-.group {
-  margin: 0;
-  padding: 14px 10px 4px;
-  color: var(--ftp-text-2);
-  font-size: 13px;
+/* A group: its icon, its name, how many topics, and an arrow. */
+.section { margin-top: 4px; }
+.section[open] { padding-bottom: 6px; }
+.section summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 12px 0 13px;
+  border-radius: 8px;
+  color: var(--ftp-text);
+  font-size: 14px;
   line-height: 18px;
   font-weight: 600;
+  cursor: pointer;
+  list-style: none;
 }
-.menu > [role="group"]:first-of-type > .group { padding-top: 7px; }
+.section summary::-webkit-details-marker { display: none; }
+.section summary > svg { flex: none; color: var(--hue); }
+.section summary > span:nth-of-type(1) { flex: 1; min-width: 0; }
+.section summary::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: solid var(--ftp-text-2);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.section[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.section summary:hover { background: var(--ftp-surface-2); }
+.count { color: var(--ftp-text-2); font-size: 13px; font-weight: 400; font-variant-numeric: tabular-nums; }
+/* Room for the button that folds the whole menu. */
+.section:first-of-type { margin-inline-end: 36px; }
+.section:first-of-type .list { margin-inline-end: -36px; }
 
 .list { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; }
 
@@ -128,6 +154,7 @@
 
 .row:focus-visible,
 .fold:focus-visible,
+.section summary:focus-visible,
 .missing summary:focus-visible { outline: 2px solid var(--ftp-brand); outline-offset: -2px; }
 
 /* The name beside a folded icon: fixed, so the menu's scroll box cannot cut it. */
@@ -154,6 +181,6 @@
 
 /* A tablet held sideways is pressed with a finger. */
 @media (pointer: coarse) {
-  .row, .missing summary { min-height: 44px; }
+  .row, .section summary, .missing summary { min-height: 44px; }
   .fold { width: 44px; height: 44px; top: 4px; }
 }

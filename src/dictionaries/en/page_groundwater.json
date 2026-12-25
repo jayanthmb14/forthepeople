@@ -1,0 +1,62 @@
+{
+  "answer": {
+    "under": "For every 100 litres that can safely be taken from the ground here in a year, about {n} are taken in {district}. That is within the safe limit.",
+    "over": "For every 100 litres that can safely be taken from the ground here in a year, about {n} are taken in {district}. That is more than the rain puts back.",
+    "two": "{a} takes about {x} of every 100 litres that can safely be taken from the ground in a year. {b} takes about {y}.",
+    "none": "The report gives no figure for {district}, because the ground water there is marked as salty. In {state}, about {n} of every 100 safe litres are taken."
+  },
+  "bar": {
+    "title": "How much is taken out",
+    "taken": "Taken out in a year",
+    "of": "{n} of 100",
+    "limit": "100 = all that is safe in a year"
+  },
+  "blocks": {
+    "title": "Area by area",
+    "intro": "{n, plural, one {# area was checked} other {# areas were checked}} in {place}.",
+    "safe": "Safe",
+    "semi-critical": "Getting low",
+    "critical": "Very low",
+    "over-exploited": "Taking too much",
+    "saline": "Salty water",
+    "explain": "Safe: up to 70 of 100 taken. Getting low: 70 to 90. Very low: 90 to 100. Taking too much: above 100."
+  },
+  "compare": "Next to the state and India",
+  "why": {
+    "title": "Why it matters",
+    "body": "Borewells and wells drink from water stored under the ground. Rain, lakes and rivers fill it again, slowly. When we take more than comes back, wells go dry and borewells must go deeper."
+  },
+  "ask": {
+    "q1": "Which areas in {district} are not marked Safe, and what is being done there?",
+    "q2": "How many lakes and tanks were cleaned last year so that rain can soak in?",
+    "q3": "Is rainwater harvesting working in our school and government offices?",
+    "who": "the ground water department of the state, or your village council or city corporation."
+  },
+  "next": {
+    "q": "How full are the dams?",
+    "a": "See today's dam levels"
+  },
+  "nextTap": {
+    "q": "Does every village home have a tap?",
+    "a": "See tap water"
+  },
+  "notes": {
+    "estimate": "This is an estimate made from rain, land and water-use figures. There is no meter on every borewell.",
+    "areas": "The board gives its marks (Safe, Critical …) to small areas such as taluks, not to a whole district.",
+    "mumbai": "Mumbai City and Mumbai Suburban are counted apart, so we show both.",
+    "delhi": "This is New Delhi district, not all of Delhi.",
+    "kolkata": "The report prints no percentage for Kolkata. It does not mean zero."
+  },
+  "source": "Ground water report of India, 2025",
+  "when": "Assessment year 2025",
+  "share": "{district}: about {n} of every 100 safe litres of ground water are taken out in a year.",
+  "nextRain": {
+    "q": "Is it raining less than before?",
+    "a": "See heat and rain since the 1960s"
+  },
+  "verdict": {
+    "better": "{place} takes out less than {base}.",
+    "same": "{place} takes out about as much as {base}.",
+    "behind": "{place} takes out more than {base}."
+  }
+}

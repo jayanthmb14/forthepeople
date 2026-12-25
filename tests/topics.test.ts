@@ -5,7 +5,7 @@
 import { topicApplies } from "@/lib/constants/state-config";
 import { describe, expect, it } from "vitest";
 import { districtTopics, rowTopics, topicHref } from "@/lib/topics";
-import { SIDEBAR_MODULES } from "@/lib/constants/sidebar-modules";
+import { FACT_TOPICS, SIDEBAR_MODULES } from "@/lib/constants/sidebar-modules";
 import { DATASETS } from "@/lib/freshness";
 
 const all = (status: "current" | "not_collected") => DATASETS.map((d) => ({ module: d.module, status }));
@@ -20,10 +20,11 @@ describe("districtTopics", () => {
     expect([...shown, ...missing.map((m) => m.slug)].sort()).toEqual(SIDEBAR_MODULES.map((m) => m.slug).sort());
   });
 
-  it("drops a group with nothing to show, and never a guide or a map", () => {
+  it("drops topics with nothing to show, and never a guide, a map or a checked fact", () => {
     const { groups } = districtTopics(all("not_collected"));
     const shown = groups.flatMap((g) => g.topics.map((m) => m.slug));
-    expect(groups.map((g) => g.key)).not.toContain("money");
+    // Money keeps only the topics made from checked facts, which every district has.
+    expect(groups.find((g) => g.key === "money")?.topics.every((m) => FACT_TOPICS.has(m.slug))).toBe(true);
     expect(shown).toEqual(expect.arrayContaining(["overview", "citizen-corner", "responsibility", "map", "data-sources"]));
   });
 

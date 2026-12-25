@@ -1,0 +1,46 @@
+/* Parts of the pages made from checked facts (parts.tsx). Tokens only. */
+
+.stack { display: grid; gap: 16px; min-width: 0; }
+.stack > * { margin-block: 0; min-width: 0; }
+.pair { display: grid; gap: 16px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); }
+.pair > * { margin-block: 0; min-width: 0; height: 100%; box-sizing: border-box; }
+
+.verdicts { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; }
+.verdict { display: inline-flex; align-items: flex-start; gap: 8px; font-size: 15px; line-height: 1.45; color: var(--ftp-text); }
+.verdict svg { flex: none; margin-top: 2px; color: var(--ftp-text-2); }
+.verdict[data-verdict="better"] svg { color: var(--ftp-live); }
+.verdict[data-verdict="behind"] svg { color: var(--ftp-warn); }
+.note { margin: 12px 0 0; font-size: 14px; line-height: 1.5; color: var(--ftp-text-2); }
+
+.limit { min-width: 0; }
+.limitHead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.limitValue { flex: none; font-size: 24px; font-weight: 700; color: var(--hue-deep); }
+.limitTrack { position: relative; height: 22px; margin-top: 8px; border-radius: 11px; background: var(--ftp-surface-2); }
+.limitFill, .limitOver { position: absolute; top: 0; bottom: 0; }
+.limitFill { left: 0; border-radius: 11px 0 0 11px; background: var(--hue); }
+.limitOver { background: var(--ftp-warn); border-radius: 0 11px 11px 0; }
+.limitMark { position: absolute; top: -5px; bottom: -5px; width: 3px; margin-left: -1px; border-radius: 2px; background: var(--ftp-text); }
+.limitText { margin: 8px 0 0; font-size: 14px; line-height: 1.4; color: var(--ftp-text-2); }
+
+.ask { padding: 16px; background: color-mix(in srgb, var(--hue-tint) 55%, var(--ftp-surface)); }
+.askHead { display: flex; align-items: center; gap: 10px; }
+.askHead h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
+.askList { margin: 10px 0 0; padding-left: 22px; list-style: disc; display: grid; gap: 8px; font-size: 16px; line-height: 1.5; }
+.askList li { display: list-item; }
+.askList li::marker { color: var(--hue); }
+.askWho { margin: 12px 0 0; font-size: 15px; line-height: 1.5; }
+.askLink { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 4px; font-size: 15px; font-weight: 600; color: var(--ftp-brand); }
+.askLink:hover { text-decoration: underline; }
+
+.next { display: flex; align-items: center; gap: 12px; padding: 14px 16px; text-decoration: none; color: inherit; background: var(--hue-tint); }
+.nextWords { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.nextLabel { font-size: 13px; font-weight: 600; color: var(--hue-deep); }
+.nextAction { font-size: 15px; line-height: 1.45; color: var(--ftp-text-2); }
+.nextArrow { flex: none; color: var(--hue-deep); }
+
+.notes summary h2 { display: inline; margin: 0; font-size: 16px; font-weight: 600; }
+.noteList { margin: 0; padding-left: 20px; list-style: disc; display: grid; gap: 6px; }
+.sources { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.sources li { display: grid; gap: 2px; }
+.sources a { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; color: var(--ftp-brand); font-weight: 600; }
+.sources span { font-size: 14px; color: var(--ftp-text-2); }

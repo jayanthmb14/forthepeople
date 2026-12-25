@@ -79,7 +79,19 @@
     "famous-personalities": "Famous people",
     "contributors": "Supporters",
     "data-sources": "Where our data comes from",
-    "update-log": "What changed and when"
+    "update-log": "What changed and when",
+    "holidays": "Holidays 2027",
+    "scorecard": "How is my district doing?",
+    "income": "Income & banks",
+    "made-here": "Made here",
+    "groundwater": "Water under the ground",
+    "family-health": "Family health",
+    "road-safety": "Road safety",
+    "find-work": "Find work",
+    "trees": "Trees & forest",
+    "climate": "Is it getting hotter?",
+    "places": "Old places to see",
+    "quiz": "Quiz: know your district"
   },
   "moduleDescriptions": {
     "overview": "Your district on one page",
@@ -117,7 +129,19 @@
     "famous-personalities": "Well-known people from this district",
     "contributors": "People who support this district's page",
     "data-sources": "Every official source, and when it was last updated",
-    "update-log": "Every data change, with its date"
+    "update-log": "Every data change, with its date",
+    "holidays": "Days when government offices are closed",
+    "scorecard": "Your district next to the state and India",
+    "income": "What people earn on average, and what banks lend here",
+    "made-here": "What your district is known for making and growing",
+    "groundwater": "Is more taken out than the rain puts back?",
+    "family-health": "How mothers, children and homes are doing",
+    "road-safety": "How many people die on our roads",
+    "find-work": "Free government sites for jobs and skills",
+    "trees": "How much of your district is green",
+    "climate": "Heat and rain since the 1960s",
+    "places": "Forts, temples and tombs the country protects",
+    "quiz": "A few quick questions, with the answers"
   },
   "seo": {
     "districtTitle": "{district} district, {state}: government data with its source",

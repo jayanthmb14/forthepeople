@@ -525,6 +525,19 @@ export function getModuleSources(moduleName: string, stateSlug: string, district
     "responsibility":  { sources: ["District Administration"], frequency: "Quarterly" },
     "update-log":      { sources: ["ForThePeople.in Admin & Data Refresh"], frequency: "When the source publishes" },
     services:          { sources: ["District NIC Portal", "State Government Directory", "MyScheme.gov.in"], frequency: "When the source publishes" },
+    // Checked facts kept in the repository (src/lib/facts).
+    holidays: { sources: ["State government holiday lists for 2027", "Department of Personnel and Training (DoPT)"], frequency: "When the source publishes" },
+    scorecard: { sources: ["National Family Health Survey 5 (2019-21)", "State Economic Surveys", "Central Ground Water Board", "Forest Survey of India"], frequency: "When the source publishes" },
+    income: { sources: ["State Economic Surveys", "State Level Bankers' Committee"], frequency: "When the source publishes" },
+    "made-here": { sources: ["DPIIT One District One Product list", "Geographical Indications Registry", "Ministry of Food Processing Industries"], frequency: "When the source publishes" },
+    groundwater: { sources: ["Central Ground Water Board"], frequency: "When the source publishes" },
+    "family-health": { sources: ["National Family Health Survey 5 (2019-21)", "National Family Health Survey 6 (2023-24)"], frequency: "When the source publishes" },
+    "road-safety": { sources: ["Ministry of Road Transport and Highways"], frequency: "When the source publishes" },
+    "find-work": { sources: ["National Career Service", "Periodic Labour Force Survey 2025"], frequency: "When the source publishes" },
+    trees: { sources: ["Forest Survey of India"], frequency: "When the source publishes" },
+    climate: { sources: ["Open-Meteo"], frequency: "When the source publishes" },
+    places: { sources: ["Archaeological Survey of India"], frequency: "When the source publishes" },
+    quiz: { sources: ["The same official sources as the pages it asks about"], frequency: "When the source publishes" },
     // Every Tender row comes from the state's GePNIC portal (Tender.sourcePortal
     // is its host); states without one have no tender collector, so no source
     // is named (Sept 2026: the list named six portals none of which supplied

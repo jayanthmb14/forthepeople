@@ -12,11 +12,12 @@
 import { usePathname } from "next/navigation";
 import ShareButton from "@/components/district/ShareButton";
 import RelatedModules from "@/components/layout/RelatedModules";
+import { FACT_TOPICS } from "@/lib/constants/sidebar-modules";
 import { districtRoute } from "./path";
 import VerifyPanel from "./VerifyPanel";
 
 export function ShellBottom({ base, stateSlug, districtSlug }: { base: string; stateSlug: string; districtSlug: string }) {
-  const { kind } = districtRoute(usePathname());
+  const { kind, module } = districtRoute(usePathname());
   return (
     <div className="ftp-dshell-end">
       {kind === "taluk" && (
@@ -25,7 +26,7 @@ export function ShellBottom({ base, stateSlug, districtSlug }: { base: string; s
         </div>
       )}
       <RelatedModules base={base} stateSlug={stateSlug} districtSlug={districtSlug} />
-      <VerifyPanel stateSlug={stateSlug} districtSlug={districtSlug} variant={kind === "overview" ? "overview" : undefined} />
+      {!(module && FACT_TOPICS.has(module)) && <VerifyPanel stateSlug={stateSlug} districtSlug={districtSlug} variant={kind === "overview" ? "overview" : undefined} />}
     </div>
   );
 }
