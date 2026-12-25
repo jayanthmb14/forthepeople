@@ -179,7 +179,7 @@ export default function ContributorsClient({ locale, stateSlug, districtSlug, di
       {list.button}
 
       <Section title={t("waysTitle")}>
-        <CardGrid cols="repeat(auto-fit, minmax(min(210px, 100%), 1fr))">
+        <CardGrid cols="repeat(auto-fit, minmax(min(240px, 100%), 1fr))">
           <Way icon={MapPin} title={t("ways.district", { name })} sub={t("ways.districtSub")} price={price("district")} href={`${support}?tier=district&state=${stateSlug}&district=${districtSlug}`} />
           <Way icon={MapIcon} title={t("ways.state", { name: stateName })} sub={t("ways.stateSub", { name: stateName })} price={price("state")} href={`${support}?tier=state&state=${stateSlug}`} />
           <Way icon={Flag} title={t("ways.india")} sub={t("ways.indiaSub")} price={price("patron")} href={`${support}?tier=patron`} />
