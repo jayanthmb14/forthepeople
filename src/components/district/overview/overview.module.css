@@ -94,6 +94,7 @@
 
 /* ── Leaders ── */
 .people { flex: 1 1 auto; display: grid; align-content: space-between; gap: 10px 24px; margin: 0; padding: 0; list-style: none; }
+.people:has(+ .said) { flex: 0 0 auto; }
 .people li { display: flex; align-items: center; gap: 12px; min-width: 0; }
 
 /* ── People ── */
