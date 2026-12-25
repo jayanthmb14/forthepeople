@@ -19,8 +19,12 @@
 import { useRouter } from "next/navigation";
 import { Fragment, Suspense, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
-import { LoadingShell, ErrorBlock, ModulePage, Toolbar, ToolbarButton } from "@/components/district/ui";
+import { Scale } from "lucide-react";
+import DistrictLandmark from "@/components/district/DistrictLandmark";
+import { TopicIcon } from "@/components/layout/TopicTile";
+import { LoadingShell, ErrorBlock, Toolbar, ToolbarButton } from "@/components/district/ui";
 import SiteHeader from "@/components/site/SiteHeader";
+import SitePage from "@/components/site/SitePage";
 import siteStyles from "@/components/site/site.module.css";
 import { INDIA_STATES } from "@/lib/constants/districts";
 import { SIDEBAR_MODULES } from "@/lib/constants/sidebar-modules";
@@ -28,11 +32,14 @@ import { useOverview, useBudget, useWeather } from "@/hooks/useRealtimeData";
 import { useUrlQuery } from "@/hooks/useUrlQuery";
 import { useFormat, useModuleText, usePlaceText } from "@/i18n/client";
 import { placeName } from "@/i18n/place-name";
+import { getDistrictHue, hueClass } from "@/lib/design/hues";
 import { groupForModule, latestBudget, shownRows, twoDistricts, type CompareGroup, type MetricRow } from "./compare-rows";
 import styles from "./compare.module.css";
 
 const DISTRICTS = INDIA_STATES.flatMap((state) => state.districts.filter((d) => d.active).map((district) => ({ state, district })));
 const find = (slug: string) => DISTRICTS.find((x) => x.district.slug === slug);
+/** The topic whose picture stands before a group. */
+const GROUP_TOPIC: Record<CompareGroup, string> = { people: "population", place: "map", finance: "finance", weather: "weather" };
 const groupId = (g: CompareGroup) => `compare-${g}`;
 
 function Picker({ label, value, locale, onChange }: { label: string; value: string; locale: string; onChange: (slug: string) => void }) {
@@ -67,6 +74,8 @@ function CompareContent({ locale }: { locale: string }) {
   const sideB = find(slugB)!;
   const nameA = placeName(sideA.district, locale);
   const nameB = placeName(sideB.district, locale);
+  const hueA = hueClass(getDistrictHue(slugA));
+  const hueB = hueClass(getDistrictHue(slugB));
 
   const overviewA = useOverview(slugA, sideA.state.slug);
   const overviewB = useOverview(slugB, sideB.state.slug);
@@ -176,16 +185,28 @@ function CompareContent({ locale }: { locale: string }) {
       : t("popRatio", { big, small, ratio: oneDp(ratio), popBig: number(popBig), popSmall: number(popSmall) });
   }
 
-  const cell = (row: MetricRow, side: "a" | "b") => {
+  /** The figure, and under it a bar beside the other district's (not for weather: 0° is not "nothing"). */
+  const cell = (row: MetricRow, side: "a" | "b", bars: boolean) => {
     const v = row[side];
-    return typeof v === "number" ? row.show(v) : <span className={styles.none}>{t("na")}</span>;
+    if (typeof v !== "number") return <span className={styles.none}>{t("na")}</span>;
+    const other = row[side === "a" ? "b" : "a"];
+    return (
+      <>
+        {row.show(v)}
+        {bars && typeof other === "number" && (
+          <span aria-hidden className={siteStyles.bar}>
+            <span style={{ width: `${(100 * v) / Math.max(v, other, 1e-9)}%` }} />
+          </span>
+        )}
+      </>
+    );
   };
   const topic = fromModule && fromModule !== "overview" ? fromModule : null;
 
   return (
     <main id="main-content" tabIndex={-1}>
-      <ModulePage>
-        <SiteHeader title={t("title")} description={answer()} meta={ready ? t("legendNote") : undefined} />
+      <SitePage hue="indigo">
+        <SiteHeader icon={Scale} title={t("title")} description={answer()} meta={ready ? t("legendNote") : undefined} />
 
         <div className={`${siteStyles.fields} ${styles.pickers}`}>
           <Picker label={t("districtA")} value={slugA} locale={locale} onChange={(s) => choose(s, s === slugB ? slugA : slugB)} />
@@ -217,20 +238,36 @@ function CompareContent({ locale }: { locale: string }) {
                     <th scope="col">
                       <span className="sr-only">{t("figure")}</span>
                     </th>
-                    <th scope="col">{nameA}</th>
-                    <th scope="col">{nameB}</th>
+                    {[
+                      { side: sideA, name: nameA, hue: hueA },
+                      { side: sideB, name: nameB, hue: hueB },
+                    ].map(({ side, name, hue }) => (
+                      <th key={side.district.slug} scope="col">
+                        <span className={`${styles.place} ${hue}`}>
+                          <span aria-hidden className="ftp-icon-chip">
+                            <DistrictLandmark slug={side.district.slug} />
+                          </span>
+                          {name}
+                        </span>
+                      </th>
+                    ))}
                   </tr>
                 </thead>
                 {groups.map((g) => (
                   <tbody key={g.key}>
                     <tr id={groupId(g.key)}>
-                      <th scope="rowgroup" colSpan={3} className={styles.group}>{g.title}</th>
+                      <th scope="rowgroup" colSpan={3} className={styles.group}>
+                        <span>
+                          <TopicIcon slug={GROUP_TOPIC[g.key]} size="s" />
+                          {g.title}
+                        </span>
+                      </th>
                     </tr>
                     {g.rows.map((r) => (
                       <tr key={r.key}>
                         <th scope="row">{t(`m_${r.key}`)}</th>
-                        <td>{cell(r, "a")}</td>
-                        <td>{cell(r, "b")}</td>
+                        <td className={hueA}>{cell(r, "a", g.key !== "weather")}</td>
+                        <td className={hueB}>{cell(r, "b", g.key !== "weather")}</td>
                       </tr>
                     ))}
                     {g.key === "weather" && (
@@ -269,7 +306,7 @@ function CompareContent({ locale }: { locale: string }) {
             </Toolbar>
           </>
         )}
-      </ModulePage>
+      </SitePage>
     </main>
   );
 }
@@ -278,9 +315,9 @@ export default function CompareClient({ locale }: { locale: string }) {
   return (
     <Suspense
       fallback={
-        <ModulePage>
+        <SitePage hue="indigo">
           <LoadingShell rows={6} />
-        </ModulePage>
+        </SitePage>
       }
     >
       <CompareContent locale={locale} />

@@ -77,7 +77,7 @@ export default async function DisclaimerPage({ params }: Props) {
   return (
     <main id="main-content" tabIndex={-1}>
       <ModulePage>
-        <LegalPageHeader title={t("title")} description={t("simple")} lastUpdated="2026-04-16" />
+        <LegalPageHeader icon="disclaimer" title={t("title")} description={t("simple")} lastUpdated="2026-04-16" />
         <LegalPoints label={t("glanceLabel")} items={[t("glance1"), t("glance2"), t("glance3"), t("glance4")]} />
         <LegalLayout clauses={CLAUSES.map((n) => ({ n, title: t(`s${n}`) }))}>
           <LegalEnglishNote />

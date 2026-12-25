@@ -5,7 +5,7 @@
  */
 
 // /support — "How can I help keep this free, and what does my money do?"
-// The five plans as one list with a button each, how to subscribe, the
+// The five plans as cards with a button each, how to subscribe, the
 // supporters, and (closed) where the money goes and why the site exists.
 //
 // The money flow lives in <SupportCheckout />: the English tier `label` is
@@ -15,13 +15,18 @@ import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Flag, HandHeart, Heart } from "lucide-react";
 import SupportCheckout from "@/components/support/SupportCheckout";
 import OurSupporters from "@/components/support/OurSupporters";
+import TierArt from "@/components/support/TierArt";
+import { TIER_HUE, type TierKey } from "@/components/support/tier-look";
 import { bioIssues, shownCosts } from "@/components/support/bio-check";
-import { ModulePage, Section } from "@/components/district/ui";
+import { Section } from "@/components/district/ui";
 import { HowItWorks } from "@/components/district/visuals";
-import PlainList from "@/components/site/PlainList";
+import HueCards from "@/components/site/HueCards";
+import HueIcon from "@/components/site/HueIcon";
 import SiteHeader from "@/components/site/SiteHeader";
+import SitePage from "@/components/site/SitePage";
 import siteStyles from "@/components/site/site.module.css";
 import { TIER_CONFIG, TIER_ORDER } from "@/lib/constants/razorpay-plans";
 import { getPlatformFacts } from "@/lib/platform-facts";
@@ -97,12 +102,15 @@ export default async function SupportPage({ params }: Props) {
     const tier = TIER_CONFIG[key];
     return {
       key,
+      hue: TIER_HUE[key as TierKey],
+      media: <TierArt tier={key as TierKey} />,
+      tag: t(tier.isRecurring ? "tagMonthly" : "tagOnce"),
       title: t.has(`tier_${key}_name`) ? t(`tier_${key}_name`) : tier.name,
       text: [t.has(`tier_${key}_desc`) ? t(`tier_${key}_desc`) : tier.description, !tier.isRecurring && t("noteOnce", { min: inr(tier.minAmount) })]
         .filter(Boolean)
         .join(" "),
-      aside: (
-        <Suspense fallback={<div aria-hidden style={{ minHeight: 44 }} />}>
+      foot: (
+        <Suspense fallback={<div aria-hidden style={{ minHeight: 48 }} />}>
           <SupportCheckout
             tier={{
               label: tier.name,
@@ -124,11 +132,11 @@ export default async function SupportPage({ params }: Props) {
 
   return (
     <main id="main-content" tabIndex={-1}>
-      <ModulePage>
-        <SiteHeader title={t("title")} description={t("lead")} />
+      <SitePage hue="rose">
+        <SiteHeader icon={Heart} title={t("title")} description={t("lead")} />
 
         <Section id="tiers" title={t("tiersTitle")}>
-          <PlainList rows={plans} label={t("tiersTitle")} />
+          <HueCards cards={plans} label={t("tiersTitle")} />
         </Section>
 
         <Section title={t("howTitle")}>
@@ -175,16 +183,15 @@ export default async function SupportPage({ params }: Props) {
         )}
 
         <Section title={t("helpTitle")}>
-          <p className={siteStyles.links}>
-            <Link href={`/${locale}/contribute`} className="ftp-link">
-              {t("contributeLink")}
-            </Link>
-            <Link href={`/${locale}/feedback?type=wrong_data`} className="ftp-link">
-              {t("reportLink")}
-            </Link>
-          </p>
+          <HueCards
+            label={t("helpTitle")}
+            cards={[
+              { key: "contribute", hue: "green", media: <HueIcon icon={HandHeart} />, title: t("contributeLink"), href: `/${locale}/contribute` },
+              { key: "report", hue: "orange", media: <HueIcon icon={Flag} />, title: t("reportLink"), href: `/${locale}/feedback?type=wrong_data` },
+            ]}
+          />
         </Section>
-      </ModulePage>
+      </SitePage>
     </main>
   );
 }

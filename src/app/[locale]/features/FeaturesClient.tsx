@@ -13,11 +13,12 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
-import { ThumbsUp } from "lucide-react";
+import { Lightbulb, ThumbsUp } from "lucide-react";
 import SuggestionForm from "@/components/features/SuggestionForm";
-import { EmptyState, ErrorBlock, LoadingShell, ModulePage, Section, ToolbarButton } from "@/components/district/ui";
+import { EmptyState, ErrorBlock, LoadingShell, Section, ToolbarButton } from "@/components/district/ui";
 import PlainList from "@/components/site/PlainList";
 import SiteHeader from "@/components/site/SiteHeader";
+import SitePage from "@/components/site/SitePage";
 import styles from "@/components/site/site.module.css";
 import { useFormat } from "@/i18n/client";
 import { apiQuery } from "@/lib/api-client";
@@ -28,6 +29,8 @@ interface Feature {
   id: string;
   title: string;
   description: string;
+  /** One emoji, as stored with the idea. */
+  icon?: string | null;
   votes: number;
   status: "proposed" | "in-progress" | "completed";
 }
@@ -54,6 +57,7 @@ export default function FeaturesClient() {
   const [refused, setRefused] = useState<{ id: string; text: string } | null>(null);
 
   const ideas = (data?.features ?? []).map((f) => ({ ...f, votes: counts[f.id] ?? f.votes }));
+  const most = Math.max(1, ...ideas.map((f) => f.votes));
   const votes = ideas.reduce((sum, f) => sum + f.votes, 0);
 
   async function vote(id: string) {
@@ -80,8 +84,9 @@ export default function FeaturesClient() {
 
   return (
     <main id="main-content" tabIndex={-1}>
-      <ModulePage>
+      <SitePage hue="violet">
         <SiteHeader
+          icon={Lightbulb}
           title={t("title")}
           description={t("description")}
           meta={votes > 0 ? t("summary", { votes: number(votes), ideas: ideas.length }) : undefined}
@@ -101,11 +106,21 @@ export default function FeaturesClient() {
               const mine = voted.has(f.id);
               return {
                 key: f.id,
+                media: (
+                  <span aria-hidden className="ftp-icon-chip ftp-emoji" style={{ width: 40, height: 40, fontSize: 21, lineHeight: 1 }}>
+                    {f.icon || <Lightbulb size={20} />}
+                  </span>
+                ),
                 title: f.title,
                 text: (
                   <>
                     {f.status !== "proposed" && <strong>{t(`status_${f.status}`)}. </strong>}
                     {f.description}
+                    {f.votes > 0 && (
+                      <span aria-hidden className={styles.bar}>
+                        <span style={{ width: `${(100 * f.votes) / most}%` }} />
+                      </span>
+                    )}
                     {refused?.id === f.id && <p role="alert" className={styles.error}>{refused.text}</p>}
                   </>
                 ),
@@ -126,10 +141,12 @@ export default function FeaturesClient() {
         )}
 
         <Section id="share-idea" title={t("shareTitle")}>
-          <p className="ftp-body" style={{ marginBottom: 16 }}>{t("shareBody")}</p>
-          <SuggestionForm />
+          <div className={`ftp-card ${styles.panel}`}>
+            <p className="ftp-body" style={{ marginBottom: 16 }}>{t("shareBody")}</p>
+            <SuggestionForm />
+          </div>
         </Section>
-      </ModulePage>
+      </SitePage>
     </main>
   );
 }

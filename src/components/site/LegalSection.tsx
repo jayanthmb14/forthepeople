@@ -18,6 +18,7 @@
 
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+import { Scale, ShieldCheck } from "lucide-react";
 import SiteHeader from "@/components/site/SiteHeader";
 import { intlLocale } from "@/i18n/languages";
 import { formatDate } from "@/i18n/format-date";
@@ -27,7 +28,7 @@ import styles from "./legal.module.css";
 const clauseId = (n: number) => `clause-${n}`;
 
 /** @prop lastUpdated  ISO day of the last change, e.g. "2026-04-16". */
-export function LegalPageHeader({ title, description, lastUpdated }: { title: string; description: string; lastUpdated: string }) {
+export function LegalPageHeader({ icon, title, description, lastUpdated }: { icon: "disclaimer" | "privacy"; title: string; description: string; lastUpdated: string }) {
   const locale = useLocale();
   const t = useTranslations("page_site");
   const date = formatDate(new Date(`${lastUpdated}T00:00:00+05:30`), intlLocale(locale), {
@@ -36,7 +37,7 @@ export function LegalPageHeader({ title, description, lastUpdated }: { title: st
     year: "numeric",
     timeZone: "Asia/Kolkata",
   });
-  return <SiteHeader title={title} description={description} meta={t("lastUpdated", { date })} />;
+  return <SiteHeader icon={icon === "privacy" ? ShieldCheck : Scale} hue={icon === "privacy" ? "green" : "amber"} title={title} description={description} meta={t("lastUpdated", { date })} />;
 }
 
 /** The page's main points, before the full text. */

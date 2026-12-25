@@ -23,3 +23,24 @@
 /* A search box and a menu above a list. */
 .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; max-width: 640px; margin-bottom: 12px; }
 .filters > label { margin: 0 !important; max-width: none !important; }
+
+/* A form or a text in a white card. */
+.panel { padding: 20px; }
+@media (max-width: 767px) { .panel { padding: 16px; } }
+
+/* How much, as a bar in the page's colour. The figure stands beside it. */
+.bar { display: block; height: 8px; margin-top: 6px; border-radius: 4px; background: var(--hue-tint); overflow: hidden; }
+.bar > span { display: block; height: 100%; min-width: 4px; border-radius: 4px; background: var(--hue); }
+
+/* A place with its landmark, as a pill. */
+.places { display: flex; flex-wrap: wrap; gap: 8px; }
+.place { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 5px 14px 5px 6px; border: 1px solid var(--ftp-border); border-radius: 999px; background: var(--ftp-surface); color: var(--ftp-text); font-size: var(--ftp-fs-14); line-height: 20px; font-weight: 600; text-decoration: none; }
+.place:hover { border-color: var(--hue); color: var(--hue-deep); }
+.place > :first-child { width: 32px; height: 32px; border-radius: 50%; }
+
+/* The place of a row in an order: 1, 2, 3. */
+.rank { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--hue-tint); color: var(--hue-deep); font-size: var(--ftp-fs-14); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* A picture beside a text. */
+.person { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: start; }
+.formWide { max-width: 760px; }

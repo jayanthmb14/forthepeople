@@ -107,6 +107,7 @@ export function makePriceViewBuilder(t: PricesT, locale: string, nowMs: number =
         value: money(item, latest.v),
         unit: t(`unit_${key}`),
         sincePrevious,
+        direction: lw.change?.direction ?? null,
         stale: isStale(latest.d, nowMs) ? t("stale", { date: dayLong.format(asDate(latest.d)) }) : null,
         chart,
         before: rows.map((r) => ({

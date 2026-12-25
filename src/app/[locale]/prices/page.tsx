@@ -11,20 +11,22 @@
 // (src/lib/markets/fuel.ts). A price whose source failed says so; it is never
 // an old or invented number. Text: "page_prices".
 import type { Metadata } from "next";
-import { unstable_cache } from "next/cache";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { EmptyState, ModulePage, Section } from "@/components/district/ui";
+import { Coins } from "lucide-react";
+import { EmptyState, Section } from "@/components/district/ui";
+import { FuelPump } from "@/components/home/HomeGlyphs";
 import PriceRow from "@/components/prices/PriceRow";
 import { makePriceViewBuilder } from "@/components/prices/price-view";
 import styles from "@/components/prices/prices.module.css";
 import PlainList from "@/components/site/PlainList";
 import SiteHeader from "@/components/site/SiteHeader";
+import SitePage from "@/components/site/SitePage";
 import siteStyles from "@/components/site/site.module.css";
 import PageData from "@/components/providers/PageData";
 import NationalSupporters from "@/components/support/NationalSupporters";
 import { dateFormatter } from "@/i18n/format-date";
 import { NUMBER_LOCALE, intlLocale } from "@/i18n/languages";
-import { readFuelSnapshot } from "@/lib/markets/fuel";
+import { fuelForPages } from "@/lib/markets/fuel-cached";
 import { getPricesSnapshot, PRICE_ITEMS, type PriceGroup } from "@/lib/markets/prices";
 import { topSupportersUrl } from "@/lib/page-queries";
 import { sharePreview } from "@/lib/share-preview";
@@ -47,15 +49,12 @@ const GROUPS: Array<{ key: PriceGroup; title: string }> = [
   { key: "shares", title: "groupShares" },
 ];
 
-// Through Next's data cache, so the page stays statically generated.
-const readFuel = unstable_cache(readFuelSnapshot, ["prices-fuel-v1"], { revalidate: 900 });
-
 export default async function PricesPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "page_prices" });
   // Next's data cache, not Redis, so this page stays statically generated.
-  const [snap, fuel] = await Promise.all([getPricesSnapshot(), readFuel().catch(() => null)]);
+  const [snap, fuel] = await Promise.all([getPricesSnapshot(), fuelForPages()]);
   const build = makePriceViewBuilder(t, locale);
   const anyData = Object.keys(snap.series).length > 0;
   const rupees = new Intl.NumberFormat(NUMBER_LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -64,8 +63,8 @@ export default async function PricesPage({ params }: Props) {
 
   return (
     <main id="main-content" tabIndex={-1}>
-      <ModulePage>
-        <SiteHeader title={t("title")} description={t("description")} meta={t("notAdvice")} />
+      <SitePage hue="amber">
+        <SiteHeader icon={Coins} title={t("title")} description={t("description")} meta={t("notAdvice")} />
 
         {anyData ? (
           GROUPS.map((g) => (
@@ -88,6 +87,8 @@ export default async function PricesPage({ params }: Props) {
               label={t("groupFuel")}
               rows={fuel.cities.map((c) => ({
                 key: c.city,
+                hue: "green" as const,
+                media: <FuelPump size={32} />,
                 title: t(`city_${c.city}`),
                 text: t("fuelRow", { petrol: `₹${rupees.format(c.petrol)}`, diesel: `₹${rupees.format(c.diesel)}` }),
               }))}
@@ -117,7 +118,7 @@ export default async function PricesPage({ params }: Props) {
         <PageData queries={[{ url: topSupportersUrl }]}>
           <NationalSupporters />
         </PageData>
-      </ModulePage>
+      </SitePage>
     </main>
   );
 }

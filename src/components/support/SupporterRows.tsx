@@ -7,11 +7,12 @@
 "use client";
 
 // SupporterRows — supporters as one plain list (/support and /contributors):
-// the name, what they support and since when, their message, their link.
+// the first letters in the colour of their plan (TierArt.tsx), the name, what they support and since when, their message, their link.
 // Names, messages and links are shown as each supporter gave them; a phone
 // number or an e-mail stored as a name never is (public-name.ts). People
 // without a name are counted in one line under the list.
 import { useTranslations } from "next-intl";
+import { Initials } from "@/components/district/ui";
 import PlainList from "@/components/site/PlainList";
 import { useFormat, usePlaceText } from "@/i18n/client";
 import { placeName } from "@/i18n/place-name";
@@ -19,6 +20,7 @@ import { getDistrict } from "@/lib/constants/districts";
 import { normalizeSocialLink } from "@/lib/social-link";
 import { isFoundingBuilder, placementLevel } from "./placement";
 import { publicName } from "./public-name";
+import { TIER_HUE, tierOf } from "./tier-look";
 
 export interface SupporterRow {
   id: string;
@@ -78,6 +80,8 @@ export default function SupporterRows({ list, first = 8, label }: { list: Suppor
             const link = normalizeSocialLink(c.socialLink);
             return {
               key: c.id,
+              hue: TIER_HUE[tierOf(c)],
+              media: <Initials name={publicName(c.name) ?? ""} size={40} />,
               title: publicName(c.name),
               text: (
                 <>

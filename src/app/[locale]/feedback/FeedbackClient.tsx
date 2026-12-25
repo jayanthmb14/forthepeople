@@ -12,13 +12,25 @@
 // not sent: "page_site.send".
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Chips, ModulePage, PrimaryButton, ToolbarButton } from "@/components/district/ui";
+import { Bug, CheckCircle2, Database, Flag, Heart, Languages, Lightbulb, MessageCircle, MessageSquare, type LucideIcon } from "lucide-react";
+import { Chips, PrimaryButton, ToolbarButton } from "@/components/district/ui";
 import SendProblem from "@/components/site/SendProblem";
 import SiteHeader from "@/components/site/SiteHeader";
+import SitePage from "@/components/site/SitePage";
 import styles from "@/components/site/site.module.css";
 import { formProblem, type FormProblem } from "@/lib/form-problem";
 import { checkEmail } from "@/lib/validators/email";
 import { MESSAGE_MAX, FEEDBACK_TYPES, feedbackType } from "./feedback-types";
+
+const TYPE_ICON: Record<(typeof FEEDBACK_TYPES)[number], LucideIcon> = {
+  wrong_data: Flag,
+  bug: Bug,
+  suggestion: Lightbulb,
+  data_source: Database,
+  translation: Languages,
+  praise: Heart,
+  other: MessageCircle,
+};
 
 const noChange = () => () => {};
 const typeInAddress = () => new URLSearchParams(window.location.search).get("type");
@@ -70,9 +82,9 @@ export default function FeedbackPage() {
   if (submitted) {
     return (
       <main id="main-content" tabIndex={-1} ref={thanks} style={{ outline: "none" }}>
-        <ModulePage>
+        <SitePage hue="teal">
           <div role="status">
-            <SiteHeader title={t("thanksTitle")} description={t("thanksBody")}>
+            <SiteHeader icon={CheckCircle2} hue="green" title={t("thanksTitle")} description={t("thanksBody")}>
               <PrimaryButton href={`/${locale}`}>{t("backHome")}</PrimaryButton>
               <ToolbarButton
                 onClick={() => {
@@ -85,22 +97,22 @@ export default function FeedbackPage() {
               </ToolbarButton>
             </SiteHeader>
           </div>
-        </ModulePage>
+        </SitePage>
       </main>
     );
   }
 
   return (
     <main id="main-content" tabIndex={-1}>
-      <ModulePage>
-        <SiteHeader title={t("title")} description={t("description")} />
+      <SitePage hue="teal">
+        <SiteHeader icon={MessageSquare} title={t("title")} description={t("description")} />
 
-        <form onSubmit={handleSubmit} className={styles.form}>
+        <form onSubmit={handleSubmit} className={`ftp-card ${styles.panel} ${styles.form} ${styles.formWide}`}>
           <div className={styles.field}>
             <p aria-hidden className={styles.label}>{t("kindLegend")}</p>
             <Chips
               label={t("kindLegend")}
-              items={FEEDBACK_TYPES.map((value) => ({ value, label: t(`type_${value}`) }))}
+              items={FEEDBACK_TYPES.map((value) => ({ value, icon: TYPE_ICON[value], label: t(`type_${value}`) }))}
               value={type}
               onChange={setChosen}
             />
@@ -143,7 +155,7 @@ export default function FeedbackPage() {
             <PrimaryButton type="submit" disabled={submitting}>{submitting ? t("submitting") : t("submit")}</PrimaryButton>
           </div>
         </form>
-      </ModulePage>
+      </SitePage>
     </main>
   );
 }

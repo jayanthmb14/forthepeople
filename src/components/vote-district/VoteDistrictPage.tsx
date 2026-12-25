@@ -15,11 +15,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
-import { ThumbsUp } from "lucide-react";
+import { MapPin, ThumbsUp, Vote } from "lucide-react";
 import { SearchBox } from "@/components/district/calm-parts";
-import { EmptyState, ModulePage, ToolbarButton } from "@/components/district/ui";
+import { EmptyState, ToolbarButton } from "@/components/district/ui";
+import HueIcon from "@/components/site/HueIcon";
 import PlainList from "@/components/site/PlainList";
 import SiteHeader from "@/components/site/SiteHeader";
+import SitePage from "@/components/site/SitePage";
 import styles from "@/components/site/site.module.css";
 import { useFormat, usePlaceText } from "@/i18n/client";
 import { placeName } from "@/i18n/place-name";
@@ -103,8 +105,9 @@ export default function VoteDistrictPage({ locale }: { locale: string }) {
 
   return (
     <main id="main-content" tabIndex={-1}>
-      <ModulePage>
+      <SitePage hue="amber">
         <SiteHeader
+          icon={Vote}
           title={t("title")}
           description={
             counted && total > 0
@@ -136,12 +139,19 @@ export default function VoteDistrictPage({ locale }: { locale: string }) {
               const key = voteKey(d);
               return {
                 key,
+                // Its place among all districts, whatever the filter shows.
+                media: d.votes > 0 ? <span className={styles.rank}>{number(1 + everyRow.filter((x) => x.votes > d.votes).length)}</span> : <HueIcon icon={MapPin} size={32} />,
                 title: placeName(d, locale),
                 href: `/${locale}/${d.stateSlug}/${d.slug}`,
                 text: (
                   <>
                     {stateName(d)}
                     {d.votes > 0 && ` · ${t("votes", { n: d.votes })}`}
+                    {d.votes > 0 && (
+                      <span aria-hidden className={styles.bar}>
+                        <span style={{ width: `${(100 * d.votes) / leader.votes}%` }} />
+                      </span>
+                    )}
                     {thanked === key && <p role="status" style={{ margin: 0, fontWeight: 600, color: "var(--ftp-text)" }}>{t("thanks")}</p>}
                     {refused?.key === key && <p role="alert" className={styles.error}>{refused.text}</p>}
                   </>
@@ -163,7 +173,7 @@ export default function VoteDistrictPage({ locale }: { locale: string }) {
         <p className="ftp-source">
           {t("why")} <Link href={`/${locale}/support?tier=district`}>{t("sponsor")}</Link>
         </p>
-      </ModulePage>
+      </SitePage>
     </main>
   );
 }

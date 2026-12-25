@@ -7,10 +7,13 @@
 .table th:not(:first-child), .table td { width: 28%; text-align: end; }
 .table td { font-size: var(--ftp-fs-16); font-weight: 600; font-variant-numeric: tabular-nums; }
 .table thead th { font-size: var(--ftp-fs-16); line-height: 24px; font-weight: 600; }
+.place { display: inline-flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.place > :first-child { width: 40px; height: 40px; }
 .table tbody tr { border-top: 1px solid var(--ftp-border); }
+.table .group > span { display: flex; align-items: center; gap: 10px; }
 .table .group { padding-top: 20px; font-size: var(--ftp-fs-16); line-height: 24px; font-weight: 600; }
 .table .when, .none { font-size: var(--ftp-fs-14); font-weight: 400; color: var(--ftp-text-2); }
 .help { margin: 0; max-width: 72ch; font-size: var(--ftp-fs-14); line-height: 21px; color: var(--ftp-text); }
 .help dt { font-weight: 600; }
 .help dd { margin: 0 0 12px; }
-@media (max-width: 639px) { .table th, .table td { padding-inline: 12px; } .table th:first-child { padding-inline-end: 4px; } .table th + td, .table td + td { padding-inline-start: 4px; } }
+@media (max-width: 639px) { .place { flex-direction: column; align-items: flex-end; gap: 4px; } .table th, .table td { padding-inline: 12px; } .table th:first-child { padding-inline-end: 4px; } .table th + td, .table td + td { padding-inline-start: 4px; } }
