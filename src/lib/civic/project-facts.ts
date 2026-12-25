@@ -448,6 +448,9 @@ export function realProjects<T extends ProjectLike>(rows: readonly T[]): T[] {
   return out;
 }
 
+/** The order of the stages in every bar and legend: what is done, then what is on its way. */
+export const STAGE_BAR = ["completed", "building", "stalled", "planned", "cancelled"] as const;
+
 /** How many projects stand where. Every row is in exactly one of the first five. */
 export function stageCounts(projects: ReadonlyArray<Pick<ProjectLike, "status">>): {
   building: number;

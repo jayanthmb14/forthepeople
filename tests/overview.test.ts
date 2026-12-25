@@ -38,7 +38,7 @@ describe("pickContacts", () => {
     expect(mps).toBe(2);
   });
 
-  it("keeps two collectors apart by the area each covers, five people at most, no placeholders", () => {
+  it("keeps two collectors apart by the area each covers, six people at most, no placeholders", () => {
     const { people } = pickContacts(
       [
         leader("Collector, Mumbai City (IAS)", "A"),
@@ -52,6 +52,24 @@ describe("pickContacts", () => {
     );
     expect(people.map((p) => p.name)).toEqual(["A", "B", "C", "E", "D"]);
     expect(people.map((p) => p.area)).toEqual(["Mumbai City", "Mumbai Suburban", null, "BMC", "BMC"]);
+  });
+
+  it("names every post once before a second holder, the district's own city first", () => {
+    const { people } = pickContacts(
+      [
+        leader("District Collector, Pune", "Collector"),
+        leader("Superintendent of Police, Pune Rural", "SP"),
+        leader("Commissioner of Police, Pimpri-Chinchwad", "CP other"),
+        leader("Commissioner of Police, Pune City", "CP"),
+        leader("Deputy Chief Minister of Maharashtra (Guardian Minister, Pune)", "Minister"),
+        leader("Municipal Commissioner, Pimpri-Chinchwad Municipal Corporation", "MC other"),
+        leader("Municipal Commissioner, Pune Municipal Corporation", "MC"),
+        leader("Mayor, Pimpri-Chinchwad Municipal Corporation", "Mayor other"),
+        leader("Mayor, Pune Municipal Corporation", "Mayor"),
+      ],
+      { slug: "pune", name: "Pune" },
+    );
+    expect(people.map((p) => p.name)).toEqual(["Collector", "SP", "CP", "Minister", "MC", "Mayor"]);
   });
 });
 

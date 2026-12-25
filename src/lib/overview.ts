@@ -98,7 +98,7 @@ export interface Contacts {
   checkedAt: string | null;
 }
 
-const CONTACTS = 5;
+const CONTACTS = 6;
 const isMP = (role: string) => /\bmp\b|member of parliament/i.test(role) && !/rajya/i.test(role);
 
 function headPost(role: string): ContactPost {
@@ -118,17 +118,23 @@ const unlessDistrict = (area: string, districtName: string) =>
 const seatOf = (l: Leader, districtName: string) => unlessDistrict((l.constituency ?? "").split(/\s+[—–-]\s+/)[0], districtName);
 
 /**
- * The five people most readers need, in this order: the head of the district,
+ * The six people most readers need, in this order: the head of the district,
  * the head of the police, the minister in charge, the MP (only when there is
  * one: a reader must not take one of six for their own), the MLA for the
- * district town, then the city's commissioner and mayor.
+ * district town, then the city's commissioner and mayor. Every post is named
+ * once before a second holder of it, and the office of the district's own city
+ * stands before a neighbour's ("Pune", then "Pimpri-Chinchwad").
  */
 export function pickContacts(leaders: readonly Leader[], district: { slug: string; name: string }): Contacts {
   const usable = leaders.filter((l) => l.active !== false && l.name.trim() && !l.name.trim().startsWith("["));
   const mps = usable.filter((l) => isMP(l.role));
   const mpCount = new Set(mps.map((l) => l.name.trim())).size;
+  const elsewhere = (area: string | null) => (area && !area.toLowerCase().startsWith(district.name.toLowerCase()) ? 1 : 0);
   const office = (post: ContactPost, test: (role: string) => boolean): [Leader, ContactPost, string | null][] =>
-    usable.filter((l) => test(l.role)).map((l) => [l, post, areaOf(l.role, district.name)]);
+    usable
+      .filter((l) => test(l.role))
+      .map((l): [Leader, ContactPost, string | null] => [l, post, areaOf(l.role, district.name)])
+      .sort((x, y) => elsewhere(x[2]) - elsewhere(y[2]));
 
   const rows: [Leader, ContactPost, string | null][] = [
     ...usable.filter((l) => isCollectorRole(l.role)).map((l): [Leader, ContactPost, string | null] => [l, headPost(l.role), areaOf(l.role, district.name)]),
@@ -141,7 +147,10 @@ export function pickContacts(leaders: readonly Leader[], district: { slug: strin
     ...office("mayor", (r) => /^mayor\b/i.test(r.trim())),
   ];
   const seen = new Set<string>();
-  const shown = rows.filter(([l]) => !seen.has(l.name.trim()) && Boolean(seen.add(l.name.trim()))).slice(0, CONTACTS);
+  const once = rows.filter(([l]) => !seen.has(l.name.trim()) && Boolean(seen.add(l.name.trim())));
+  const first = once.filter(([, post], i) => once.findIndex((r) => r[1] === post) === i);
+  const chosen = [...first, ...once.filter((r) => !first.includes(r))].slice(0, CONTACTS);
+  const shown = once.filter((r) => chosen.includes(r));
   const dates = shown.map(([l]) => l.lastVerifiedAt).filter((d): d is string => Boolean(d));
   return {
     people: shown.map(([l, post, area]) => ({

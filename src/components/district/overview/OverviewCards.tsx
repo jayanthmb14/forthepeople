@@ -16,7 +16,9 @@ import { CategoryGlyph } from "@/components/graphics/CategoryGlyph";
 import { projectKindGlyph } from "@/components/graphics/category-map";
 import { useFormat } from "@/i18n/client";
 import { apiQuery } from "@/lib/api-client";
+import { STAGE_BAR } from "@/lib/civic/project-facts";
 import { getPartyColor, partyName } from "@/lib/constants/party-colors";
+import { useCensusCompare } from "@/components/demographics/useCensusCompare";
 import { scriptLang } from "@/lib/utils/script-lang";
 import { DAY, useCensusText, useOverviewQueries, type Place } from "./use-overview";
 import s from "./overview.module.css";
@@ -81,13 +83,16 @@ function LeadersCard({ base, ...place }: Place & { base: string }) {
 
 function PeopleCard({ base, ...place }: Place & { base: string }) {
   const t = useTranslations("page_overview.people");
+  const tf = useTranslations("page_overview.figures");
   const f = useFormat();
   const { census } = useCensusText();
   const { data } = useQuery(apiQuery(useOverviewQueries(place).people));
+  const compare = useCensusCompare(place.state);
   if (!data) return null;
   const { literacy, literacyMen, literacyWomen, sexRatio } = data;
   const byGroup = literacy === null && literacyMen !== null && literacyWomen !== null;
   if (literacy === null && !byGroup && sexRatio === null) return null;
+  const beside = data.dataset === "Census 2011" ? compare("literacy", literacy) : undefined;
   const b = (c: React.ReactNode) => <strong>{c}</strong>;
   const pct = (n: number) => `${f.number(n, { maximumFractionDigits: 1 })}%`;
   return (
@@ -109,12 +114,10 @@ function PeopleCard({ base, ...place }: Place & { base: string }) {
           <CompareBars label={t("womenPerMen", { n: f.number(sexRatio) })} rows={[{ label: t("women"), value: sexRatio, text: f.number(sexRatio) }, { label: t("men"), value: 1000, text: f.number(1000) }]} />
         </div>
       )}
-      <p className={s.small}>{census(data.dataset)}</p>
+      <p className={s.small}>{[census(data.dataset), beside && `${tf("literacy")}: ${beside}`].filter(Boolean).join(". ")}</p>
     </PictureCard>
   );
 }
-
-const STAGES = ["building", "stalled", "planned", "completed", "cancelled"] as const;
 
 function ProjectsCard({ base, ...place }: Place & { base: string }) {
   const t = useTranslations("page_overview.projects");
@@ -122,7 +125,7 @@ function ProjectsCard({ base, ...place }: Place & { base: string }) {
   const locale = useLocale();
   const { data } = useQuery(apiQuery(useOverviewQueries(place).projects));
   if (!data) return null;
-  const stages = STAGES.filter((k) => data.counts[k] > 0);
+  const stages = STAGE_BAR.filter((k) => data.counts[k] > 0);
   return (
     <PictureCard topic="infrastructure" title={t("title")} href={`${base}/infrastructure`}>
       <div>
