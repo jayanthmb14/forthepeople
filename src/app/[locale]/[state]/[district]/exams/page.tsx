@@ -5,11 +5,11 @@
  */
 
 // Exams & jobs: which government exams can I apply for, and when?
-//   title, how many are open and the next date → "Coming up" (confirmed
-//   exams, soonest first) → "Next date not announced yet" → two closed lists:
-//   exams whose dates we could not confirm, and finished ones → government
-//   posts filled in the district → news, share. A row opens the exam in a
-//   sheet: its dates, who can apply, news, sources and the official links.
+//   title, how many are open and the next date → "Coming up"
+//   (confirmed exams as cards, soonest first) → "Next date not announced
+//   yet" → one bar: how many dates are confirmed → exams whose dates we could not
+//   confirm → finished ones, closed → government posts filled in the
+//   district → news, share. A card or row opens the exam in a sheet: its dates, who can apply, news, sources and the official links.
 //
 // Honesty: an exam shows as open, or with "in 12 days", only when its dates
 // were re-checked in the last 30 days AND trace to an official link
@@ -19,11 +19,16 @@
 
 import { use, useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
-import { AlertTriangle } from "lucide-react";
+import {
+  AlertTriangle, Banknote, Cake, CalendarClock, CalendarX, CircleCheckBig, CircleHelp, GraduationCap, IdCard, ListChecks, MapPin, Megaphone, NotebookPen,
+  SquarePen, Trophy, UsersRound, Wallet, type LucideIcon,
+} from "lucide-react";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import NoDataCard from "@/components/common/NoDataCard";
-import { ModulePage, PageHeader, Section, Pill, LoadingShell, ErrorBlock, AsOfText, SourcePill, useShowAll } from "@/components/district/ui";
+import { Card, CardGrid, IconChip, ModulePage, PageHeader, Section, Pill, LoadingShell, ErrorBlock, AsOfText, SourcePill, useShowAll } from "@/components/district/ui";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
+import { LevelTitle, ShareBar, TapPicture } from "@/components/district/pictures";
+import { Ring } from "@/components/district/visuals";
 import { CalmNote } from "@/components/district/calm-parts";
 import { cleanText, useNow, withScheme } from "@/components/community/pageTools";
 import {
@@ -32,6 +37,8 @@ import {
 } from "@/components/community/examTimeline";
 import PageEnd from "@/components/services-1/PageEnd";
 import { ActionLink, SheetBlock, SheetNote, SheetSmall, hostOf } from "@/components/services-2/kit";
+import { CARD_COLS, Lines } from "@/components/services-2/cards";
+import { examIcon, officeIcon } from "@/components/services-2/kind-icons";
 import { Row, RowFold, Rows } from "@/components/services-2/rows";
 import { useDistrictData } from "@/hooks/useDistrictData";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
@@ -127,6 +134,21 @@ function lastKnownDate(e: GovernmentExam): string {
   return newest([e.resultDate, e.examDate, e.admitCardDate, e.endDate, e.startDate, e.notificationDate, e.announcedDate]) ?? "";
 }
 
+/** The line icon of each date in an exam's life. */
+const STEP_ICON: Record<ExamStep["key"], LucideIcon> = {
+  notification: Megaphone,
+  applyOpen: SquarePen,
+  lastDate: CalendarX,
+  admitCard: IdCard,
+  exam: NotebookPen,
+  result: Trophy,
+};
+
+/** Cards or rows before "Show all". */
+const FIRST_SHOWN = 6;
+
+const iconOf = (e: GovernmentExam) => examIcon(e.title, e.organizingBody ?? e.department);
+
 // ── The sheet ─────────────────────────────────────────────
 
 /** The announced dates in order, then the steps with no date in one line. */
@@ -142,6 +164,7 @@ function ExamDates({ exam, now, relative }: { exam: GovernmentExam; now: number;
         rows={steps
           .filter((s) => s.date)
           .map((s) => ({
+            icon: STEP_ICON[s.key],
             label: t(`stepper.${s.key}`),
             value: [f.date(s.date as string, { day: "numeric", month: "short", year: "numeric" }), when(s)].filter(Boolean).join(" · "),
           }))}
@@ -179,6 +202,7 @@ function ExamSheet({
     <DetailSheet
       open
       onClose={onClose}
+      icon={iconOf(e)}
       title={e.title}
       subtitle={e.organizingBody ?? e.department}
       footer={
@@ -221,13 +245,13 @@ function ExamSheet({
       <SheetBlock title={t("sheet.facts")}>
         <DetailList
           rows={[
-            { label: t("facts.vacancies"), value: confirmed && e.vacancies ? f.number(e.vacancies) : null },
-            { label: t("facts.qualification"), value: e.qualification },
-            { label: t("facts.ageLimit"), value: e.ageLimit },
-            { label: t("facts.fee"), value: e.applicationFee },
-            { label: t("facts.pay"), value: e.payScale },
-            { label: t("facts.selection"), value: e.selectionProcess },
-            { label: t("facts.reach"), value: t(`reach.${examReach(e)}`) },
+            { icon: UsersRound, label: t("facts.vacancies"), value: confirmed && e.vacancies ? f.number(e.vacancies) : null },
+            { icon: GraduationCap, label: t("facts.qualification"), value: e.qualification },
+            { icon: Cake, label: t("facts.ageLimit"), value: e.ageLimit },
+            { icon: Banknote, label: t("facts.fee"), value: e.applicationFee },
+            { icon: Wallet, label: t("facts.pay"), value: e.payScale },
+            { icon: ListChecks, label: t("facts.selection"), value: e.selectionProcess },
+            { icon: MapPin, label: t("facts.reach"), value: t(`reach.${examReach(e)}`) },
           ]}
         />
       </SheetBlock>
@@ -315,12 +339,13 @@ function ExamsPageInner({ params }: { params: Promise<{ locale: string; state: s
   const sum = (pick: (r: DepartmentStaffing) => number) => staffing.reduce((n, r) => n + pick(r), 0);
   const staffingSource = staffing.find((r) => r.sourceUrl)?.sourceUrl ?? null;
 
-  const coming = useShowAll(comingUp, 8);
-  const posts = useShowAll(staffing, 8);
+  const coming = useShowAll(comingUp, FIRST_SHOWN);
+  const unsure = useShowAll(unconfirmed, FIRST_SHOWN);
+  const posts = useShowAll(staffing, FIRST_SHOWN);
   const bold = (c: React.ReactNode) => <strong>{c}</strong>;
 
   const nameRow = (v: ExamView) => (
-    <Row key={v.exam.id} title={v.exam.title} sub={v.exam.organizingBody ?? v.exam.department} onOpen={() => setSelected(v)} />
+    <Row key={v.exam.id} media={<IconChip icon={iconOf(v.exam)} size={36} />} title={v.exam.title} sub={v.exam.organizingBody ?? v.exam.department} onOpen={() => setSelected(v)} />
   );
 
   const answer =
@@ -353,26 +378,37 @@ function ExamsPageInner({ params }: { params: Promise<{ locale: string; state: s
 
       {comingUp.length > 0 && (
         <Section title={t("comingTitle")}>
-          <Rows label={t("comingTitle")}>
-            {coming.rows.map((v) => (
-              <Row
-                key={v.exam.id}
-                title={v.exam.title}
-                sub={
-                  <>
-                    <span suppressHydrationWarning style={{ display: "block", color: "var(--ftp-text)" }}>
-                      {v.next?.date &&
-                        `${t(`countdownShort.${v.next.key}`, { when: t("whenLower", { n: v.next.days ?? 0 }) })} · ${f.date(v.next.date, { day: "numeric", month: "short", year: "numeric" })}`}
-                    </span>
-                    {v.exam.organizingBody ?? v.exam.department}
-                    {v.exam.vacancies ? <> · {t("postsLine", { n: v.exam.vacancies, count: f.number(v.exam.vacancies) })}</> : null}
-                  </>
-                }
-                aside={v.phase === "applyOpen" && <Pill tone="live">{t("openPill")}</Pill>}
-                onOpen={() => setSelected(v)}
-              />
-            ))}
-          </Rows>
+          <CardGrid cols={CARD_COLS}>
+            {coming.rows.map((v) => {
+              const body = v.exam.organizingBody ?? v.exam.department;
+              return (
+                <TapPicture
+                  key={v.exam.id}
+                  media={<IconChip icon={iconOf(v.exam)} size={40} />}
+                  title={v.exam.title}
+                  local={body}
+                  badge={v.phase === "applyOpen" && <Pill tone="live">{t("openPill")}</Pill>}
+                  onOpen={() => setSelected(v)}
+                >
+                  <Lines
+                    rows={[
+                      {
+                        icon: CalendarClock,
+                        text: v.next?.date && (
+                          <span suppressHydrationWarning style={{ color: "var(--ftp-text)" }}>
+                            {t(`countdownShort.${v.next.key}`, { when: t("whenLower", { n: v.next.days ?? 0 }) })}
+                            {" · "}
+                            {f.date(v.next.date, { day: "numeric", month: "short", year: "numeric" })}
+                          </span>
+                        ),
+                      },
+                      { icon: UsersRound, text: v.exam.vacancies ? t("postsLine", { n: v.exam.vacancies, count: f.number(v.exam.vacancies) }) : null },
+                    ]}
+                  />
+                </TapPicture>
+              );
+            })}
+          </CardGrid>
           {coming.button}
         </Section>
       )}
@@ -383,19 +419,43 @@ function ExamsPageInner({ params }: { params: Promise<{ locale: string; state: s
         </Section>
       )}
 
-      {(unconfirmed.length > 0 || finished.length > 0) && (
-        <Section title={t("otherTitle")}>
-          <div>
-            {unconfirmed.length > 0 && (
-              <RowFold title={t("unconfirmedFold", { n: unconfirmed.length })} note={t("v5.unconfirmedIntro")}>{unconfirmed.map(nameRow)}</RowFold>
-            )}
-            {finished.length > 0 && <RowFold title={t("finishedFold", { n: finished.length })}>{finished.map(nameRow)}</RowFold>}
-          </div>
+      {views.length > 0 && (
+        <Section title={t("v5.bar.title")}>
+          <Card>
+            <ShareBar
+              label={t("v5.bar.title")}
+              parts={[
+                { key: "confirmed", label: t("v5.bar.confirmed"), value: confirmed.length, text: f.number(confirmed.length), tone: "main" },
+                { key: "unconfirmed", label: t("v5.bar.unconfirmed"), value: unconfirmed.length, text: f.number(unconfirmed.length), tone: "stopped" },
+                { key: "finished", label: t("v5.bar.finished"), value: finished.length, text: f.number(finished.length), tone: "light" },
+              ]}
+            />
+          </Card>
         </Section>
+      )}
+
+      {unconfirmed.length > 0 && (
+        <Section title={<LevelTitle icon={CircleHelp}>{t("v5.notConfirmed")}</LevelTitle>}>
+          {/* The simple words already say this when no exam is confirmed. */}
+          {confirmed.length > 0 && <p className="ftp-body ftp-prose" style={{ marginBottom: 12, color: "var(--ftp-text-2)" }}>{t("v5.unconfirmedIntro")}</p>}
+          <Rows label={t("v5.notConfirmed")}>{unsure.rows.map(nameRow)}</Rows>
+          {unsure.button}
+        </Section>
+      )}
+
+      {finished.length > 0 && (
+        <div style={{ marginTop: 24 }}>
+          <RowFold title={<LevelTitle icon={CircleCheckBig}>{t("finishedTitle")}</LevelTitle>}>{finished.map(nameRow)}</RowFold>
+        </div>
       )}
 
       {staffing.length > 0 && (
         <Section title={t("staffingTitle", { name: districtName })}>
+          {sum((r) => r.sanctionedPosts) > 0 && (
+            <Card style={{ marginBottom: 12 }}>
+              <Ring beside size={88} pct={(sum((r) => r.workingStrength) / sum((r) => r.sanctionedPosts)) * 100} label={t("staffingShare")} />
+            </Card>
+          )}
           <p className="ftp-body ftp-prose" style={{ marginBottom: 12 }}>
             {t.rich("staffingSentence", {
               sanctioned: f.number(sum((r) => r.sanctionedPosts)),
@@ -410,6 +470,7 @@ function ExamsPageInner({ params }: { params: Promise<{ locale: string; state: s
             {posts.rows.map((r) => (
               <Row
                 key={r.id}
+                media={<IconChip icon={officeIcon({ name: r.department })} size={36} />}
                 title={r.roleName}
                 sub={r.department}
                 aside={t("tableFilled", { working: f.number(r.workingStrength), sanctioned: f.number(r.sanctionedPosts) })}

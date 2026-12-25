@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
-  Baby, Briefcase, Building2, CarFront, Castle, Droplets, FileText, Gavel, HardHat, Hospital, House, IdCard, Landmark, NotebookPen,
+  Baby, Briefcase, Building2, CarFront, Castle, Droplets, FileText, Gavel, GraduationCap, HardHat, Hospital, House, IdCard, Landmark, NotebookPen,
   ReceiptIndianRupee, ScrollText, ShieldCheck, Sprout, TrafficCone, TrainFront, UsersRound, Waves, Wheat,
 } from "lucide-react";
 import { examIcon, letterIcon, officeIcon, serviceIcon } from "@/components/services-2/kind-icons";
@@ -53,6 +53,9 @@ describe("kind icons", () => {
     ["Maharashtra Police Constable Recruitment 2026", "Maharashtra Police", ShieldCheck],
     ["MPSC Engineering Services 2026", "Maharashtra Public Service Commission (MPSC)", HardHat],
     ["KPSC Group-A & B 319 posts Gazetted Probationers", "KPSC", Briefcase],
+    ["DSSSB TGT / PGT / PRT Recruitment 2026", "Delhi Subordinate Services Selection Board (DSSSB)", GraduationCap],
+    ["DSSSB Junior Clerk / LDC / Steno / Patwari 2026", "Delhi Subordinate Services Selection Board (DSSSB)", Briefcase],
+    ["Delhi Jal Board JE / AE Recruitment 2026", "Delhi Jal Board (DJB)", HardHat],
     ["A test nobody knows", null, NotebookPen],
   ])("exam: %s", (title, body, icon) => expect(examIcon(title, body)).toBe(icon));
 });

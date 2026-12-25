@@ -75,10 +75,15 @@
     "noticeLink": "Notice (not an official site)",
     "datesAsStored": "These are the dates we last saw. We could not re-check them in the last 30 days, so we show no countdown. Check the official notice before you apply or pay a fee.",
     "unconfirmedIntro": "These exams are on our list, but we could not re-check their dates against an official notice in the last 30 days. So we do not show them as open and we show no countdown. Check the board's website before you apply.",
-    "explainerNone": "We list <b>{total}</b> {total, plural, one {exam} other {exams}}. None of the ones still running was re-checked against an official notice in the last 30 days, so we do not show any as open. Check the board's website before you apply."
+    "explainerNone": "We list <b>{total}</b> {total, plural, one {exam} other {exams}}. None of the ones still running was re-checked against an official notice in the last 30 days, so we do not show any as open. Check the board's website before you apply.",
+    "bar": {
+      "title": "How sure are these dates?",
+      "confirmed": "confirmed in the last 30 days",
+      "unconfirmed": "not confirmed",
+      "finished": "finished"
+    }
   },
   "openPill": "Open",
-  "otherTitle": "Other exams on our list",
-  "unconfirmedFold": "{n, plural, one {# exam} other {# exams}} with dates we could not confirm",
-  "finishedFold": "{n, plural, one {# finished exam} other {# finished exams}}"
+  "finishedTitle": "Finished exams",
+  "staffingShare": "of the posts are filled"
 }

@@ -112,13 +112,13 @@ const EXAM: Rules = [
   [/police|constable|sub-inspector|defence|\bnda\b|naval|army|forces/, ShieldCheck],
   [/\bneet\b|medical|nurs|health|veterin/, Stethoscope],
   [/sslc|\bpuc\b|\bcbse\b|class 1[02]/, BookOpen],
-  [/teacher|\btet\b|\bnet\b|entrance|\bcet\b|pgcet|jee\b|school service/, GraduationCap],
-  [/engineer|technician/, HardHat],
+  [/teacher|\b[tp]gt\b|\bprt\b|\btet\b|\bnet\b|entrance|\bcet\b|pgcet|jee\b|school service/, GraduationCap],
+  [/engineer|technician|\bje\b/, HardHat],
   [/judicial|court/, Gavel],
   [/panchayat|talathi|village/, UsersRound],
   [/municipal|\bbmc\b|\bkmc\b/, Building2],
   [/accounts|audit|tax/, ReceiptIndianRupee],
-  [/public service|\b[a-z]{0,2}psc\b|staff selection|\bssc\b|civil service/, Briefcase],
+  [/clerk|steno|public service|\b[a-z]{0,2}psc\b|staff selection|\bssc\b|civil service/, Briefcase],
 ];
 
 /** An exam, from its title and who holds it. */
