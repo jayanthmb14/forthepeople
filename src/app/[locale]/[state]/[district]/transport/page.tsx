@@ -9,6 +9,8 @@
 //   header   the answer: how many routes and trains are listed here
 //   lists    buses, then trains, one row each: where it goes, how often, when
 //            it leaves; a row opens the stops, the fare and the official site
+//   check    the bus company and the railway's live train status, always: they
+//            are the answer where we hold no routes
 //
 // Rows carry no date and are not a full timetable; the page says so and
 // links to the live train status. Operators, bus types, places and train
@@ -18,9 +20,10 @@
 
 import { use, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Bus, TrainFront } from "lucide-react";
 import { useTransport } from "@/hooks/useRealtimeData";
 import type { BusRoute, TrainSchedule } from "@/hooks/useRealtimeData";
-import { ModulePage, PageHeader, Section, LoadingShell, ErrorBlock, EmptyState, useShowAll } from "@/components/district/ui";
+import { ModulePage, PageHeader, Section, LoadingShell, ErrorBlock, EmptyState, IconChip, useShowAll } from "@/components/district/ui";
 import { DetailSheet, DetailList } from "@/components/district/DetailSheet";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
@@ -120,6 +123,7 @@ function TransportPageInner({ params }: { params: Promise<{ locale: string; stat
                 {busList.rows.map((r) => (
                   <Row
                     key={r.id}
+                    media={<IconChip icon={Bus} size={36} />}
                     title={route(r)}
                     titleLang={place(r.origin).lang}
                     sub={list([r.routeNumber, r.operator, r.via && t("via", { via: r.via }), r.frequency && every(r.frequency), r.fare ? rupees(r.fare) : null])}
@@ -138,6 +142,7 @@ function TransportPageInner({ params }: { params: Promise<{ locale: string; stat
                 {trainList.rows.map((r) => (
                   <Row
                     key={r.id}
+                    media={<IconChip icon={TrainFront} size={36} />}
                     title={r.trainName}
                     sub={list([r.trainNumber, route(r), days(r)])}
                     aside={leaves(r.departureTime) ?? arrives(r.arrivalTime)}
@@ -149,13 +154,21 @@ function TransportPageInner({ params }: { params: Promise<{ locale: string; stat
             </Section>
           )}
 
-          <p className="ftp-body" style={{ margin: "16px 0 12px" }}>{t("checkNote")}</p>
-          <ActionLink href={NTES} newTab>{t("ntes")}</ActionLink>
-
           <div style={{ marginTop: 24 }}>
             <AIInsightCard module="transport" district={district} />
           </div>
         </>
+      )}
+
+      {!isLoading && (
+        <Section title={t("look.title")}>
+          <Rows label={t("look.title")}>
+            {sc?.stateTransportUrl && (
+              <Row media={<IconChip icon={Bus} size={36} />} title={sc.stateTransportFullName} titleLang={place(sc.stateTransportFullName).lang} sub={t("look.bus")} href={sc.stateTransportUrl} />
+            )}
+            <Row media={<IconChip icon={TrainFront} size={36} />} title={t("ntes")} sub={t("look.train")} href={NTES} />
+          </Rows>
+        </Section>
       )}
 
       {!isLoading && (
@@ -172,6 +185,7 @@ function TransportPageInner({ params }: { params: Promise<{ locale: string; stat
       <DetailSheet
         open={open !== null}
         onClose={() => setOpen(null)}
+        icon={train ? TrainFront : Bus}
         title={bus ? route(bus) : train?.trainName ?? ""}
         titleLang={bus ? place(bus.origin).lang : undefined}
         subtitle={train ? route(train) : undefined}

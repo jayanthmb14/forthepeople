@@ -40,7 +40,11 @@
   "everyDay": "every day",
   "leaves": "Leaves {time}",
   "arrives": "Arrives {time}",
-  "checkNote": "Times can change. Check before you travel.",
   "ntes": "Train running status (NTES)",
-  "share": "Buses and trains in {district}"
+  "share": "Buses and trains in {district}",
+  "look": {
+    "title": "Check before you travel",
+    "bus": "Buses: official website",
+    "train": "Indian Railways: where your train is now"
+  }
 }
