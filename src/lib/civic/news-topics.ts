@@ -111,7 +111,7 @@ export const NEWS_TOPICS: NewsTopicRule[] = [
   {
     id: "traffic",
     keywords: ["accident*", "traffic", "helmet*", "drunk driving", "speeding", "road safety", "collision*", "hit-and-run", "overturn*", "ಅಪಘಾತ", "दुर्घटना"],
-    modules: ["transport"],
+    // No module fallback: "transport" stories (new trains, bus fares) are not road accidents.
     module: "transport",
     helpline: "112",
   },

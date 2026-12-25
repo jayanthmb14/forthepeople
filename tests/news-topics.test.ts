@@ -33,6 +33,11 @@ describe("topicOf", () => {
     expect(topicOf({ title: "Officials review progress", targetModule: "news", category: "general" })).toBeNull();
   });
 
+  it("does not call every transport story a road accident", () => {
+    expect(topicOf({ title: "Land acquisition for the new double railway line begins", targetModule: "transport" })).toBeNull();
+    expect(topicOf({ title: "Two hurt in road accident on the ring road", targetModule: "transport" })).toBe("traffic");
+  });
+
   it("matches Indian-script keywords anywhere in the text", () => {
     expect(topicOf({ title: "ಮಂಡ್ಯದಲ್ಲಿ ಡೆಂಗ್ಯೂ ಪ್ರಕರಣಗಳು ಹೆಚ್ಚಳ" })).toBe("dengue");
     expect(topicOf({ title: "शहर में डेंगू के मामले बढ़े" })).toBe("dengue");
