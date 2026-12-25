@@ -154,6 +154,7 @@ function FinancePageInner({ params }: { params: Promise<{ locale: string; state:
   return (
     <ModulePage>
       <PageHeader
+        about={missing ? null : undefined}
         title={mt.label("finance")}
         description={answer}
         freshness={asOf ? { asOf } : undefined}

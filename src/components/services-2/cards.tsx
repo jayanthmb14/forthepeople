@@ -26,10 +26,10 @@ import s from "./cards.module.css";
 /** Three cards in a row on a wide page, one on a phone. */
 export const CARD_COLS = "repeat(auto-fill, minmax(min(300px, 100%), 1fr))";
 
-/** PhoneCard — icon, name, the number in large digits, and when to call it. */
-export function PhoneCard({ icon, name, number, when, hint, ariaLabel }: { icon: LucideIcon; name: React.ReactNode; number: string; when?: React.ReactNode; hint: string; ariaLabel: string }) {
+/** PhoneCard — icon, name, the number in large digits, and when to call it; `pair` where two stand in a row on a phone. */
+export function PhoneCard({ icon, name, number, when, hint, ariaLabel, pair = false }: { icon: LucideIcon; name: React.ReactNode; number: string; when?: React.ReactNode; hint: string; ariaLabel: string; pair?: boolean }) {
   return (
-    <a href={telHref(number)} aria-label={ariaLabel} className={`ftp-card ftp-card-link ftp-edge-top ${s.phone}`}>
+    <a href={telHref(number)} aria-label={ariaLabel} className={`ftp-card ftp-card-link ftp-edge-top ${s.phone} ${pair ? s.pair : ""}`}>
       <span className={s.phoneIcon}><IconChip icon={icon} size={40} /></span>
       <span className={`ftp-title ${s.phoneName}`}>{name}</span>
       <span className={s.phoneNumber}>{number}</span>

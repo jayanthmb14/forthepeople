@@ -45,6 +45,7 @@ import { istYear, summarise } from "@/lib/courts/snapshot";
 import { NJDG_DISTRICT_BASE, njdgUnitsFor, njdgUnitUrl } from "@/lib/courts/sources";
 import { useCourtPendency } from "./_parts/data";
 import { courtIcon } from "./_parts/court-icon";
+import css from "./courts.module.css";
 import { AgeList, ChecksList, TookList, UnitDetails, UnitRow, useCourtName } from "./_parts/CourtParts";
 
 const ECOURTS = "https://services.ecourts.gov.in/";
@@ -109,13 +110,9 @@ function CourtsPageInner({ params }: { params: Promise<{ locale: string; state: 
   const paceKey = Math.abs(pace) < 0.02 ? "Even" : pace > 0 ? "Down" : "Up";
   const fbPending = fbRows.reduce((s, r) => s + r.pending, 0);
   const waiting = summary ? pending : fbPending;
+  // The number itself stands in the first tile: the words say where it is going.
   const answer =
-    waiting > 0
-      ? [
-          t("answerWaiting", { pending: num(waiting), district: districtName }),
-          lastYear ? t(`answer${paceKey}`, { year: String(lastYear.year) }) : null,
-        ].filter(Boolean).join(" ")
-      : undefined;
+    waiting === 0 ? undefined : lastYear ? t(`answer${paceKey}`, { year: String(lastYear.year) }) : t("answerWaiting", { pending: num(waiting), district: districtName });
 
   const openUnit = open === HIGH_COURT ? hc : units.find((u) => u.name === open) ?? null;
 
@@ -217,7 +214,8 @@ function CourtsPageInner({ params }: { params: Promise<{ locale: string; state: 
           )}
 
           {(summary.age || summary.decided || lastYear || trend.length > 1) && (
-            <div className="ftp-grid" style={{ marginTop: 16, "--ftp-grid-min": "min(400px, 100%)" } as React.CSSProperties}>
+            // Two columns that fill from the top, so cards of different height leave no holes.
+            <div className={css.columns}>
               {/* Last full year: did the courts keep up with what came in? */}
               {lastYear && (
                 <ChartCard

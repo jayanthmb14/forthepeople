@@ -85,6 +85,7 @@ export default function FamousPersonalitiesPage({ params }: { params: Promise<{ 
   return (
     <ModulePage>
       <PageHeader
+        about={!isLoading && !error && people.length === 0 ? null : undefined}
         title={t("title")}
         description={people.length > 0 ? t("answer", { count: people.length, born: born === people.length ? "all" : born === 0 ? "none" : "some", n: born, name }) : isLoading || error ? undefined : why}
         backHref={`/${locale}/${state}/${district}`}

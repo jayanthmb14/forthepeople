@@ -8,7 +8,7 @@
     "statusAria": "Filter projects by status",
     "all": "All",
     "planned": "Announced or approved",
-    "late": "Late or stalled",
+    "late": "Late or stopped",
     "isLate": "Late"
   },
   "scope": {
@@ -64,9 +64,9 @@
     "stage": {
       "announced": "Announced",
       "approved": "Approved",
-      "building": "Under construction",
+      "building": "Being built",
       "completed": "Completed",
-      "stalled": "Stalled",
+      "stalled": "Stopped",
       "cancelled": "Cancelled"
     },
     "kind": {
@@ -103,19 +103,26 @@
       "wasDue": "Was due {date}"
     },
     "explainer": "We follow <num>{total}</num> {total, plural, one {project} other {projects}} in {district}: {stages}.",
-    "explainerLate": "<num>{late}</num> {late, plural, one {is} other {are}} late or stalled.",
+    "explainerLate": "<num>{late}</num> {late, plural, one {is} other {are}} late or stopped.",
     "hidden": "Not counted here: {n, plural, one {# row that is a news item (for example a road renaming) or a project already listed.} other {# rows that are news items (for example a road renaming) or projects already listed.}}",
     "pointsTitle": "Our notes",
     "legalSummary": "Legal notice (how this page is compiled)",
     "count": {
-      "building": "{n} under construction",
+      "building": "{n} being built",
       "planned": "{n} announced or approved",
       "completed": "{n} completed",
       "cancelled": "{n} cancelled"
     },
     "noLink": "{n, plural, one {# project has} other {# projects have}} no link to a source page yet.",
     "answer": "We follow <num>{total}</num> {total, plural, one {project} other {projects}} in {district}.",
-    "stagesTitle": "How far the projects are"
+    "stagesTitle": "How far the projects are",
+    "now": "{n, plural, =0 {None is being built now.} one {<num>#</num> is being built now.} other {<num>#</num> are being built now.}}",
+    "rest": {
+      "planned": "{n, plural, one {# is} other {# are}} announced or approved",
+      "completed": "{n, plural, one {# is} other {# are}} finished",
+      "cancelled": "{n, plural, one {# is} other {# are}} cancelled"
+    },
+    "restLine": "{list}."
   },
   "end": {
     "share": "Government projects in {district}: stage, budget and dates."

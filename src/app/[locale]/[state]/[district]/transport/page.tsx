@@ -94,6 +94,7 @@ function TransportPageInner({ params }: { params: Promise<{ locale: string; stat
   return (
     <ModulePage>
       <PageHeader
+        about={missing ? null : undefined}
         title={mt.label("transport")}
         description={
           any

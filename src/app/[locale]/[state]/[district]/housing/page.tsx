@@ -149,7 +149,7 @@ function HousingPageInner({ params }: { params: Promise<{ locale: string; state:
 
   return (
     <ModulePage>
-      <PageHeader title={mt.label("housing")} description={answer} freshness={updated ? { asOf: updated, thresholdHours: 24 * 35 } : undefined} />
+      <PageHeader about={missing ? null : undefined} title={mt.label("housing")} description={answer} freshness={updated ? { asOf: updated, thresholdHours: 24 * 35 } : undefined} />
 
       {isLoading && <LoadingShell rows={4} />}
       {error && <ErrorBlock />}

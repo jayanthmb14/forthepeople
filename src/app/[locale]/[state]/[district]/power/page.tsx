@@ -101,6 +101,7 @@ function PowerPageInner({ params }: { params: Promise<{ locale: string; state: s
   return (
     <ModulePage>
       <PageHeader
+        about={missing ? null : undefined}
         title={mt.label("power")}
         description={answer}
         freshness={newest ? { asOf: newest } : undefined}

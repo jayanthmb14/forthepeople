@@ -8,9 +8,10 @@
 
 import type { InfraProject } from "@/hooks/useRealtimeData";
 import { lastUpdateAt } from "@/lib/civic/project-facts";
+import { MODULE_FRESHNESS } from "@/lib/constants/sidebar-modules";
 
-/** Project news should move at least every two months. */
-export const NEWS_MAX_DAYS = 60;
+/** The same limit as in "How we know this": two months without news is late. */
+export const NEWS_MAX_DAYS = (MODULE_FRESHNESS.infrastructure.maxAgeHours ?? 60 * 24) / 24;
 
 /** The newest update across a list of projects, as an ISO string (or null). */
 export function newestUpdate(projects: InfraProject[]): string | null {

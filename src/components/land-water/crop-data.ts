@@ -28,6 +28,20 @@ export function daysBetween(a: string, b: string): number {
   return Math.round((Date.parse(dayOf(b)) - Date.parse(dayOf(a))) / 86_400_000);
 }
 
+/** What most kitchens buy, then what most farmers sell: shown first, in this order. */
+const EVERYDAY = ["Onion", "Tomato", "Potato", "Rice", "Paddy", "Ragi", "Wheat", "Gur"];
+
+/** A crop's place among the everyday ones ("Paddy (Common)" is Paddy), -1 for the others. */
+export function everydayRank(commodity: string): number {
+  return EVERYDAY.findIndex((c) => commodity === c || commodity.startsWith(`${c} (`));
+}
+
+/** The everyday crops first, the rest in the order they came. */
+export function everydayFirst<T extends { commodity: string }>(rows: readonly T[]): T[] {
+  const known = rows.filter((r) => everydayRank(r.commodity) >= 0).sort((a, b) => everydayRank(a.commodity) - everydayRank(b.commodity));
+  return [...known, ...rows.filter((r) => everydayRank(r.commodity) < 0)];
+}
+
 /** Newest row per commodity, in the API order (newest day first, then name). */
 export function latestPerCrop(prices: CropPrice[]): CropPrice[] {
   const seen = new Map<string, CropPrice>();

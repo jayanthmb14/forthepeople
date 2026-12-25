@@ -46,7 +46,7 @@ import {
 } from "@/components/services-2/kit";
 import { useServiceName } from "@/hooks/useServiceName";
 import { useUrlQuery } from "@/hooks/useUrlQuery";
-import { plainFact } from "@/lib/service-facts";
+import { plainFact, shortFee } from "@/lib/service-facts";
 
 /** The API sends every column; the shared type leaves a few out. */
 type Guide = ServiceGuide & { officeLocal?: string | null; onlinePortal?: string | null };
@@ -55,8 +55,6 @@ type Guide = ServiceGuide & { officeLocal?: string | null; onlinePortal?: string
 const SEARCH_FROM = 8;
 /** Cards before "Show all". */
 const FIRST_SHOWN = 6;
-/** A fee longer than this is a sentence: it is shown in the sheet only. */
-const SHORT_FEE = 24;
 
 const bold = (c: React.ReactNode) => <strong>{c}</strong>;
 
@@ -104,6 +102,7 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
   return (
     <ModulePage>
       <PageHeader
+        about={missing ? null : undefined}
         title={mt.label("services")}
         description={
           guides.length > 0
@@ -134,7 +133,8 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
                 const other = name.text === s.serviceName ? s.serviceNameLocal : s.serviceName;
                 const office = localName(s.office, s.officeLocal);
                 const time = fact(s.timeline);
-                const fee = fact(s.fees && s.fees.length <= SHORT_FEE ? s.fees : null);
+                const fee = shortFee(s.fees);
+                const feeText = fact(fee?.text);
                 return (
                   <TapPicture
                     key={s.id}
@@ -148,7 +148,7 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
                     <Lines
                       rows={[
                         { icon: Building2, text: office.text, lang: office.lang ?? dataLang(office.text, locale) },
-                        { icon: Banknote, ...fee },
+                        { icon: Banknote, text: feeText.text && <><span lang={feeText.lang}>{feeText.text}</span>{fee?.more && ` ${t("facts.more")}`}</> },
                         { icon: Clock, ...time },
                       ]}
                     />

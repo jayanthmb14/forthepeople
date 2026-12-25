@@ -138,7 +138,7 @@ export const DATASETS: readonly DatasetInfo[] = [
   { key: "police", slug: "police", collection: "hand", dateKind: "period" },
   // Money & projects
   { key: "budget", slug: "finance", collection: "hand", dateKind: "period" },
-  { key: "infrastructure", slug: "infrastructure", collection: "hand", dateKind: "checked", maxAgeHours: 90 * DAY },
+  { key: "infrastructure", slug: "infrastructure", collection: "hand", dateKind: "checked", maxAgeHours: 60 * DAY },
   { key: "industries", slug: "industries", collection: "hand", dateKind: "none" },
   // Help for you
   { key: "schemes", slug: "schemes", collection: "hand", dateKind: "none", url: "https://www.myscheme.gov.in" },

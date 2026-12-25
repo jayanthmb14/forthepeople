@@ -132,6 +132,7 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
   return (
     <ModulePage>
       <PageHeader
+        about={missing ? null : undefined}
         title={mt.label("water")}
         description={answer}
         freshness={newest ? { asOf: newest, maxAgeDays: MAX_AGE_DAYS } : undefined}

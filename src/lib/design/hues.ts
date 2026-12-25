@@ -58,9 +58,9 @@ export const MODULE_HUE: Record<string, Hue> = {
   // 👥 Who runs it
   leadership: "indigo", elections: "violet", "gram-panchayat": "teal", courts: "violet", police: "blue",
   // 💰 Money & projects
-  finance: "amber", infrastructure: "orange", tenders: "indigo", industries: "slate",
+  finance: "amber", infrastructure: "orange", tenders: "indigo", industries: "amber",
   // 🤲 Help for you
-  schemes: "violet", housing: "orange", services: "teal", offices: "slate", exams: "violet",
+  schemes: "violet", housing: "orange", services: "teal", offices: "sky", exams: "violet",
   // 🚰 Daily needs
   jjm: "sky", water: "cyan", power: "yellow", transport: "indigo", health: "rose", schools: "violet",
   // 🌾 Farming
@@ -68,7 +68,7 @@ export const MODULE_HUE: Record<string, Hue> = {
   // 📚 Know your district
   population: "teal", map: "green", "famous-personalities": "amber", contributors: "pink",
   // 🔍 Check our work
-  "data-sources": "slate", "update-log": "slate",
+  "data-sources": "blue", "update-log": "teal",
 };
 
 export function getModuleHue(slug: string | null | undefined): Hue {

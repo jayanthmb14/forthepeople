@@ -135,14 +135,20 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
 
   const open = openId ? projects.find((p) => p.id === openId) ?? null : null;
   const asOf = newestUpdate(projects);
+  const joined = (list: string[]) => new Intl.ListFormat(f.intl, { type: "conjunction" }).format(list);
+  // After "none is being built now": "4 are announced or approved and 1 is finished".
+  const rest = (["planned", "completed", "cancelled"] as const).filter((k) => counts[k] > 0).map((k) => t(`v5.rest.${k}`, { n: counts[k] }));
   // "5 announced or approved and 1 completed": only the stages that have projects.
-  const stages = new Intl.ListFormat(f.intl, { type: "conjunction" }).format(
+  const stages = joined(
     (["building", "planned", "completed", "cancelled"] as const).filter((k) => counts[k] > 0).map((k) => t(`v5.count.${k}`, { n: m.num(counts[k]) })),
   );
   const answer =
     projects.length > 0 ? (
       <>
         {t.rich("v5.answer", { district: districtName, total: projects.length, num })}
+{" "}
+        {t.rich("v5.now", { n: counts.building, num })}
+        {rest.length > 0 && <> {t("v5.restLine", { list: joined(rest) })}</>}
         {late.size > 0 && <> {t.rich("v5.explainerLate", { late: late.size, num })}</>}
       </>
     ) : undefined;

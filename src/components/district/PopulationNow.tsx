@@ -76,9 +76,9 @@ export default function PopulationNow({
       {/* Official notices only: no guessed days. */}
       <PictureCard icon={CalendarDays} title={t("nextLabel")}>
         <p className="ftp-body">{plan === "advanced" ? t("nextAdvanced", { state: stateName }) : t("nextFeb")}</p>
-        <p className="ftp-label" style={{ marginTop: 4, fontWeight: 400, display: "flex", flexWrap: "wrap", gap: "10px 12px" }}>
+        <p style={{ marginBottom: -12, display: "flex", flexWrap: "wrap", columnGap: 16 }}>
           {NEXT_CENSUS_SOURCES[plan].map((s) => (
-            <SourcePill key={s.href} label={s.label} href={s.href} />
+            <a key={s.href} href={s.href} target="_blank" rel="noopener noreferrer" className="ftp-link">{s.label}</a>
           ))}
         </p>
       </PictureCard>

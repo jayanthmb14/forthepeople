@@ -1,0 +1,3 @@
+/* On a phone the rights stand two in a row by name; what each one says is in
+   its sheet. */
+@media (max-width: 639px) { .desc { display: none; } }

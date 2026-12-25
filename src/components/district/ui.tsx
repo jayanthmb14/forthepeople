@@ -391,6 +391,7 @@ export function PageHeader({
   freshness,
   source,
   actions,
+  about: aboutLine,
   children,
 }: {
   icon?: LucideIcon;
@@ -402,6 +403,8 @@ export function PageHeader({
   freshness?: { asOf?: string | Date | null; status?: FreshnessStatus; thresholdHours?: number; maxAgeDays?: number };
   source?: { label: string; href?: string };
   actions?: React.ReactNode;
+  /** null: no line about the topic, where the page has nothing of what it names. */
+  about?: null;
   accent?: ModuleAccent;
   emoji?: string;
   children?: React.ReactNode;
@@ -421,7 +424,7 @@ export function PageHeader({
   const shownLocal = titleLocal && titleLocal !== shownTitle ? titleLocal : undefined;
   const about = meta ? mt.description(slug) : undefined;
   const general = !description || description === meta?.description || description === about;
-  const line = ownPage || (general && description) ? about : description;
+  const line = aboutLine === null ? undefined : ownPage || (general && description) ? about : description;
   const answer = ownPage && !general ? description : null;
   const chip = emoji ?? meta?.emoji;
   const hue = meta ? hueClass(slug) : "";

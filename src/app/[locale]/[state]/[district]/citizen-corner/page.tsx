@@ -20,18 +20,22 @@ import { Lightbulb, Scale } from "lucide-react";
 import { CardGrid, IconChip, ModulePage, PageHeader, Section, useShowAll } from "@/components/district/ui";
 import { HELPLINE_ICON, KINDS, KIND_ICON, RIGHT_ICON, RightSheet, getHelplines, getRights, tipIcon, type Right } from "@/components/district/civic/CitizenParts";
 import { LevelTitle, TapPicture } from "@/components/district/pictures";
-import { CARD_COLS, PhoneCard } from "@/components/services-2/cards";
+import { PhoneCard } from "@/components/services-2/cards";
 import { Row, Rows } from "@/components/services-2/rows";
 import PageEnd from "@/components/services-1/PageEnd";
 import { useFormat, useModuleText } from "@/i18n/client";
 import { apiQuery } from "@/lib/api-client";
 import { citizenTipsUrl } from "@/lib/page-queries";
+import s from "./citizen.module.css";
 
 interface CitizenTip {
   category: string;
   title: string;
   description: string;
 }
+
+/** Three in a row, or four when that leaves no hole; two on a phone, one on the narrowest. */
+const colsFor = (n: number) => `repeat(auto-fill, minmax(max(150px, min(${n % 4 === 0 ? 240 : 300}px, 40vw)), 1fr))`;
 
 /** Tips shown before "Show all". */
 const TIPS_SHOWN = 5;
@@ -60,13 +64,14 @@ export default function CitizenCornerPage({ params }: { params: Promise<{ locale
 
       {KINDS.map((kind) => (
         <Section key={kind} title={<LevelTitle icon={KIND_ICON[kind]}>{t(`kinds.${kind}`)}</LevelTitle>}>
-          <CardGrid cols="repeat(auto-fill, minmax(min(240px, 100%), 1fr))">
+          <CardGrid cols={colsFor(helplines.filter((h) => h.kind === kind).length)}>
             {helplines
               .filter((h) => h.kind === kind)
               .map((h) => {
                 const name = t(`helplines.${h.key}.name`);
                 return (
                   <PhoneCard
+                    pair
                     key={h.key}
                     icon={HELPLINE_ICON[h.key]}
                     name={name}
@@ -85,10 +90,10 @@ export default function CitizenCornerPage({ params }: { params: Promise<{ locale
       ))}
 
       <Section title={<LevelTitle icon={Scale}>{t("rightsTitle")}</LevelTitle>}>
-        <CardGrid cols={CARD_COLS}>
+        <CardGrid cols={colsFor(rights.length)}>
           {rights.map((r) => (
             <TapPicture key={r.id} media={<IconChip icon={RIGHT_ICON[r.id]} size={40} />} title={t(`rights.${r.id}.title`)} onOpen={() => setRight(r)}>
-              <span className="ftp-body" style={{ color: "var(--ftp-text-2)" }}>{t(`rights.${r.id}.desc`, { body: r.body ?? "" })}</span>
+              <span className={`ftp-body ${s.desc}`} style={{ color: "var(--ftp-text-2)" }}>{t(`rights.${r.id}.desc`, { body: r.body ?? "" })}</span>
             </TapPicture>
           ))}
         </CardGrid>

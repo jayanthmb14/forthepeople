@@ -12,7 +12,7 @@
     "budget": "Budget given to the district",
     "fy": "FY {fy}",
     "fyOld": "FY {fy}, an old year",
-    "projects": "Public projects on our list",
+    "projects": "Government projects",
     "projectsBuilding": "{n, plural, =0 {None being built} other {# being built}}",
     "vote": {
       "lokSabha": "Next Lok Sabha election",

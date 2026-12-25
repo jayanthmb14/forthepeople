@@ -126,28 +126,28 @@ const MODULES: readonly ModuleEntry[] = [
   { group: "today", slug: "overview",   label: "Overview",          emoji: "📊", icon: LayoutDashboard, description: "Your district on one page" },
   { group: "today", slug: "news",       label: "News",              emoji: "📰", icon: Newspaper,       description: "What the local papers are saying", related: ["alerts"] },
   { group: "today", slug: "alerts",     label: "Alerts & warnings", emoji: "⚠️", icon: AlertTriangle,   description: "Official warnings to act on", related: ["news", "weather"] },
-  { group: "today", slug: "weather",    label: "Weather & rain",    emoji: "🌦️", icon: Cloud,           description: "Today's weather and this year's rain" },
+  { group: "today", slug: "weather",    label: "Weather & rain",    emoji: "🌦️", icon: Cloud,           description: "Today's weather and the days ahead" },
 
   // Who runs it
-  { group: "whoRuns", slug: "leadership",     label: "Leaders & officers", emoji: "👥", icon: Users,    description: "Your MP, MLAs, district officers and judges", related: ["elections"] },
+  { group: "whoRuns", slug: "leadership",     label: "Leaders & officers", emoji: "👥", icon: Users,    description: "Your MP, MLAs and district officers", related: ["elections"] },
   { group: "whoRuns", slug: "elections",      label: "Elections",          emoji: "🗳️", icon: Vote,     description: "When you vote next, and where your polling booth is", related: ["leadership"] },
   { group: "whoRuns", slug: "gram-panchayat", label: "Village councils",   emoji: "🏘️", icon: Building, description: "Gram panchayats, their money and MGNREGA work" },
   { group: "whoRuns", slug: "courts",         label: "Courts",             emoji: "⚖️", icon: Scale,    description: "How many cases are waiting, and how fast they close" },
-  { group: "whoRuns", slug: "police",         label: "Police & safety",    emoji: "👮", icon: Shield,   description: "Police stations, crime numbers and traffic fines" },
+  { group: "whoRuns", slug: "police",         label: "Police & safety",    emoji: "👮", icon: Shield,   description: "Police stations, and how to report a crime" },
 
   // Money
-  { group: "money", slug: "finance",        label: "Budget",                   emoji: "💰", icon: PiggyBank, description: "Money given to the district, and how much was spent" },
-  { group: "money", slug: "infrastructure", label: "Projects being built",     emoji: "🏗️", icon: HardHat,   description: "Roads, bridges and buildings, and how far along they are" },
-  { group: "money", slug: "tenders",        label: "Govt contracts (tenders)", emoji: "📑", icon: Gavel,     description: "Work the government is paying for, and who can bid" },
-  { group: "money", slug: "industries",     label: "Local industries",         emoji: "🏭", icon: Factory,   description: "Factories and big employers in the district" },
+  { group: "money", slug: "finance",        label: "Budget",                   emoji: "💰", icon: PiggyBank, description: "Government money for the district" },
+  { group: "money", slug: "infrastructure", label: "Government projects",      emoji: "🏗️", icon: HardHat,   description: "Roads, bridges and buildings, and how far along they are" },
+  { group: "money", slug: "tenders",        label: "Govt contracts (tenders)", emoji: "📑", icon: Gavel,     description: "Where to find government contracts, and how to bid" },
+  { group: "money", slug: "industries",     label: "Local industries",         emoji: "🏭", icon: Factory,   description: "The main industry here, and the companies in it" },
 
   // Daily life
   { group: "dailyLife", slug: "jjm",       label: "Tap water (JJM)",    emoji: "🚰", icon: Droplets,      description: "How many homes have a tap connection", related: ["water"] },
-  { group: "dailyLife", slug: "water",     label: "Dams & rivers",      emoji: "🌊", icon: Waves,        description: "How full the dams are, and canal water", related: ["jjm", "weather"] },
+  { group: "dailyLife", slug: "water",     label: "Dams & rivers",      emoji: "🌊", icon: Waves,        description: "How full the dams are", related: ["jjm", "weather"] },
   { group: "dailyLife", slug: "power",     label: "Power cuts",         emoji: "⚡", icon: Zap,           description: "Planned power cuts and who to call" },
-  { group: "dailyLife", slug: "transport", label: "Buses & trains",     emoji: "🚌", icon: Bus,           description: "Bus routes, trains and auto fares" },
-  { group: "dailyLife", slug: "health",    label: "Hospitals & health", emoji: "🏥", icon: Heart,         description: "Hospitals, beds and doctors" },
-  { group: "dailyLife", slug: "schools",   label: "Schools",            emoji: "🎓", icon: GraduationCap, description: "Schools, exam results and teachers" },
+  { group: "dailyLife", slug: "transport", label: "Buses & trains",     emoji: "🚌", icon: Bus,           description: "Bus routes and trains" },
+  { group: "dailyLife", slug: "health",    label: "Hospitals & health", emoji: "🏥", icon: Heart,         description: "Hospitals, health centres and numbers to call" },
+  { group: "dailyLife", slug: "schools",   label: "Schools",            emoji: "🎓", icon: GraduationCap, description: "Schools, students and teachers" },
   { group: "dailyLife", slug: "crops", label: "Crop prices",         emoji: "🌾", icon: Wheat,   description: "Mandi prices for your crops, with dates", related: ["farm"] },
   { group: "dailyLife", slug: "farm",  label: "Farm & soil advice",  emoji: "🚜", icon: Tractor, description: "Soil health and advice to grow better crops", related: ["crops", "weather"] },
 
@@ -156,7 +156,7 @@ const MODULES: readonly ModuleEntry[] = [
   { group: "getHelp", slug: "services", label: "How to get certificates", emoji: "🧾", icon: FileText,   description: "Steps and documents for certificates and land records", related: ["offices", "schemes"] },
   { group: "getHelp", slug: "offices",  label: "Govt offices near you",   emoji: "🏢", icon: Building2,  description: "Where each office is, and when it is open", related: ["services"] },
   { group: "getHelp", slug: "schemes",  label: "Govt schemes",            emoji: "📋", icon: ScrollText, description: "Schemes you may get, and how to apply", related: ["housing", "services"] },
-  { group: "getHelp", slug: "housing",  label: "Housing schemes",         emoji: "🏠", icon: Home,       description: "Government homes (PMAY): how many are built", related: ["schemes"] },
+  { group: "getHelp", slug: "housing",  label: "Housing schemes",         emoji: "🏠", icon: Home,       description: "Government homes (PMAY), and how to apply", related: ["schemes"] },
   { group: "getHelp", slug: "exams",    label: "Exams & jobs",            emoji: "📝", icon: BookOpen,   description: "Government exams and jobs you can apply for" },
   { group: "getHelp", slug: "responsibility", label: "What you can do",           emoji: "🌱", icon: Flame,         description: "Small things you can do for your district", related: ["citizen-corner"] },
   { group: "getHelp", slug: "file-rti",       label: "Ask the government (RTI)",  emoji: "📜", icon: FilePen,       description: "Write an RTI request, step by step", related: ["rti"] },
@@ -201,7 +201,8 @@ export const MODULE_FRESHNESS: Readonly<Record<string, FreshnessRule>> = {
   // state's police website, not NCRB (which publishes crime counts only).
   police:                 { maxAgeHours: 2 * YEAR,  every: "yearly",   method: "manual" },
   finance:                { maxAgeHours: 400 * DAY, every: "yearly",   method: "manual" },
-  infrastructure:         { maxAgeHours: 90 * DAY,  every: "monthly",  method: "news" },
+  // A month between updates, and one more before it counts as late.
+  infrastructure:         { maxAgeHours: 60 * DAY,  every: "monthly",  method: "news" },
   // Portal link per state: modulePortal() in components/district/shell/sources.ts.
   tenders:                { maxAgeHours: 7 * DAY,   every: "daily",    method: "auto" },
   industries:             { maxAgeHours: YEAR,      every: "yearly",   method: "manual" },

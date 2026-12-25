@@ -24,7 +24,7 @@ import { TapPicture } from "@/components/district/pictures";
 import { HowItWorks } from "@/components/district/visuals";
 import PageEnd from "@/components/services-1/PageEnd";
 import { ActionLink, SheetBlock, SheetNote, SheetSmall, TagList, extUrl, firstUrl, hostOf } from "@/components/services-2/kit";
-import { CARD_COLS } from "@/components/services-2/cards";
+import { CARD_COLS, Lines } from "@/components/services-2/cards";
 import { useSchemes, type Scheme } from "@/hooks/useRealtimeData";
 import { useDistrictName, useFormat, useModuleText, usePlaceText } from "@/i18n/client";
 import { downloadCSV, todayISO } from "@/lib/csv";
@@ -124,6 +124,7 @@ function SchemesPageInner({ params }: { params: Promise<{ locale: string; state:
           <CardGrid cols={CARD_COLS}>
             {list.rows.map((v) => {
               const get = whatYouGet(v);
+              const who = audiences(v.who ?? v.s.eligibility).map((a) => t(`aud.${a}`)).join(", ");
               return (
                 <TapPicture
                   key={v.s.id}
@@ -133,6 +134,7 @@ function SchemesPageInner({ params }: { params: Promise<{ locale: string; state:
                   onOpen={() => setOpenId(v.s.id)}
                 >
                   <span lang={get.lang} style={{ fontWeight: 600, color: "var(--hue-deep)" }}>{get.text}</span>
+                  <Lines rows={[{ icon: UserCheck, text: who && t("forWho", { who }) }]} />
                   <span style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                     {v.level && <Pill tone="neutral" icon={MapPin}>{t(`level.${v.level}`, { state: stateName, district: districtName })}</Pill>}
                     {v.apply && online < views.length && <Pill tone="brand" icon={Laptop}>{t("sheet.apply")}</Pill>}

@@ -25,7 +25,7 @@ import { TapPicture } from "@/components/district/pictures";
 import s from "@/components/district/pictures.module.css";
 import { cropIcon } from "@/components/land-water/crop-icon";
 import { CropSheet } from "@/components/land-water/CropSheet";
-import { MOVES_MAX_AGE_DAYS, byMarketDay, commodityKey, dayOf, latestPerCrop, previousDay } from "@/components/land-water/crop-data";
+import { MOVES_MAX_AGE_DAYS, byMarketDay, commodityKey, dayOf, everydayFirst, latestPerCrop, previousDay, weekBefore } from "@/components/land-water/crop-data";
 import NotCollected, { useNotCollected } from "@/components/district/NotCollected";
 import PageEnd from "@/components/services-1/PageEnd";
 import { SearchBox } from "@/components/services-2/kit";
@@ -73,7 +73,10 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
 
   const prices = useMemo(() => data?.data ?? [], [data]);
   const latestByCrop = useMemo(() => latestPerCrop(prices), [prices]);
-  const { onDay, earlier } = useMemo(() => byMarketDay(latestByCrop), [latestByCrop]);
+  const { onDay, earlier } = useMemo(() => {
+    const byDay = byMarketDay(latestByCrop);
+    return { ...byDay, onDay: everydayFirst(byDay.onDay) };
+  }, [latestByCrop]);
   const openCrop = openKey ? latestByCrop.find((p) => commodityKey(p.commodity) === openKey) ?? null : null;
   const day = onDay[0]?.date ?? null;
   const markets = day ? new Set(prices.filter((p) => dayOf(p.date) === dayOf(day)).map((p) => p.market)).size : 0;
@@ -88,9 +91,9 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
   const up = compared.filter((d) => d > 0).length;
   const down = compared.filter((d) => d < 0).length;
 
-  /** The change since the market day before, or the day's range; neither when the price stood alone. */
+  /** The change since the market day before, or since about a week before (the date is said), else the day's range; none when the price stood alone. */
   const change = (p: CropPrice): { icon?: LucideIcon; text: string } | null => {
-    const prev = before(p);
+    const prev = before(p) ?? (canCompare ? weekBefore(prices, p) : undefined);
     if (prev) {
       const by = dp(Math.abs(p.modalPrice - prev.modalPrice));
       if (by === 0) return { icon: Equal, text: t("cardSame", { date: shortDay(prev.date) }) };
@@ -134,6 +137,7 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
   return (
     <ModulePage>
       <PageHeader
+        about={missing ? null : undefined}
         title={mt.label("crops")}
         description={
           day

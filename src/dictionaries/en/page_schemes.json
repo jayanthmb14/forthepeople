@@ -164,5 +164,6 @@
     "skilldevelopment": "Skill development"
   },
   "answer": "{district} has <b>{total}</b> government {total, plural, one {scheme} other {schemes}} listed here. {online, plural, =0 {} other {You can apply for <b>{online}</b> of them online.}}",
-  "finder": "Looking for something else? The government's <a>myScheme site</a> finds schemes by your age, income and work."
+  "finder": "Looking for something else? The government's <a>myScheme site</a> finds schemes by your age, income and work.",
+  "forWho": "For: {who}"
 }

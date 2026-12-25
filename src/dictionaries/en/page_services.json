@@ -31,7 +31,8 @@
     "day": "1 day",
     "daysPlus": "More than {range} days",
     "free": "Free",
-    "varies": "Varies"
+    "varies": "Varies",
+    "more": "and other fees"
   },
   "usual": {
     "title": "Getting any certificate",

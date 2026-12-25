@@ -95,6 +95,7 @@ function JJMPageInner({ params }: { params: Promise<{ locale: string; state: str
   return (
     <ModulePage>
       <PageHeader
+        about={missing ? null : undefined}
         title={mt.label("jjm")}
         description={answer}
         freshness={asOf ? { asOf, thresholdHours: 24 * 7 } : undefined}
@@ -114,9 +115,9 @@ function JJMPageInner({ params }: { params: Promise<{ locale: string; state: str
         <PictureCard icon={House} title={t("picture.title", { per: share.per })}>
           <Pair
             picture={
-              // Five in a row, so ten homes read as ten at a glance; a hundred are thin blocks.
+              // Five in a row, so ten homes read as ten at a glance, the last one filled in part; a hundred are small squares.
               <div style={{ width: share.per === 10 ? 242 : 300, maxWidth: "100%" }}>
-                <Pictogram filled={share.n} total={share.per} icon={House} size={32} label={t("picture.all", { homes: f.number(homes) })} />
+                <Pictogram filled={share.per === 10 ? (taps / homes) * 10 : share.n} total={share.per} icon={House} size={32} label={t("picture.all", { homes: f.number(homes) })} />
               </div>
             }
           >
@@ -124,7 +125,7 @@ function JJMPageInner({ params }: { params: Promise<{ locale: string; state: str
               max={homes}
               label={t("picture.title", { per: share.per })}
               rows={[
-                { label: t("sheet.taps"), value: taps, text: f.number(taps) },
+                { label: t("sheet.taps"), value: taps, text: `${f.number(taps)} (${f.number(taps / homes, { style: "percent", maximumFractionDigits: 1 })})` },
                 { label: t("picture.waiting"), value: waiting, text: f.number(waiting) },
               ]}
             />

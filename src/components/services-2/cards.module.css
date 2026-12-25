@@ -35,3 +35,8 @@
 .line { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 8px; }
 .line > svg { margin-top: 2.5px; color: var(--hue-deep); }
 .line > span { min-width: 0; overflow-wrap: anywhere; }
+/* Two in a row on a phone: the number beside the icon, the name under it. */
+@media (max-width: 639px) {
+  .pair { grid-template: "icon number" auto "name name" auto "when when" 1fr / auto minmax(0, 1fr); gap: 6px 10px; padding: 14px 12px; }
+  .pair .phoneNumber { font-size: 20px; line-height: 26px; justify-self: end; }
+}

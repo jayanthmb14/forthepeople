@@ -55,7 +55,6 @@ import { datasetDatesUrl } from "@/lib/page-queries";
 const SOURCE_MODULE: Record<string, string> = { dams: "water", soil: "farm", budget: "budget" };
 /** Publisher names for datasets whose page lists more sources than this dataset uses. */
 const OWN_SOURCES: Record<string, string[]> = {
-  weather: ["OpenWeatherMap"],
   rainfall: ["India Meteorological Department (IMD)", "State rain monitoring centres (e.g. KSNDMC)"],
 };
 

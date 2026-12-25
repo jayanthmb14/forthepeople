@@ -227,13 +227,14 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
                     )}
                   </PictureCard>
                 ))}
+                {/* Under the shorter column. */}
+                {missing.length > 0 && (
+                  <p className="ftp-body" style={{ breakInside: "avoid", color: "var(--ftp-text-2)" }}>
+                    {t("missingLine", { list: new Intl.ListFormat(f.intl, { style: "long", type: "conjunction" }).format(missing) })}
+                  </p>
+                )}
               </div>
               {cards.button}
-              {missing.length > 0 && (
-                <p className="ftp-body ftp-prose" style={{ marginTop: 12, color: "var(--ftp-text-2)" }}>
-                  {t("missingLine", { list: new Intl.ListFormat(f.intl, { style: "long", type: "conjunction" }).format(missing) })}
-                </p>
-              )}
             </Section>
           )}
 

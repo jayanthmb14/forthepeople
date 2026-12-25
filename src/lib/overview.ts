@@ -9,6 +9,7 @@
 // tests/overview.test.ts.
 import type { GlanceData } from "@/components/district/shell/glance-types";
 import type { CropPrice, ExamsData, Leader, LocalAlert, WeatherReading } from "@/hooks/useRealtimeData";
+import { everydayFirst, everydayRank } from "@/components/land-water/crop-data";
 import { apiUrl, type PageQuery } from "./api-client";
 import { cropName } from "./crop-names";
 import {
@@ -176,9 +177,6 @@ export interface PriceLine {
   crops: { name: string; perKg: number }[];
 }
 
-// What most kitchens buy, then what most farmers sell.
-const EVERYDAY = ["Onion", "Tomato", "Potato", "Rice", "Paddy", "Ragi", "Wheat", "Gur"];
-
 /** Up to three everyday crops of the newest market day, else its first three. An old day comes without crops: only its date is shown. */
 export function pickPrices(rows: readonly CropPrice[], now: number): PriceLine | null {
   const day = (r: CropPrice) => r.date.slice(0, 10);
@@ -186,7 +184,7 @@ export function pickPrices(rows: readonly CropPrice[], now: number): PriceLine |
   if (!newest) return null;
   if (now - Date.parse(newest) > (PRICE_MAX_DAYS + 1) * DAY_MS) return { date: newest, source: "", markets: [], crops: [] };
   const today = rows.filter((r) => day(r) === newest && r.modalPrice > 0);
-  const known = EVERYDAY.map((c) => today.find((r) => r.commodity === c || r.commodity.startsWith(`${c} (`))).filter((r) => r !== undefined);
+  const known = everydayFirst(today).filter((r, i, all) => everydayRank(r.commodity) >= 0 && all.findIndex((x) => everydayRank(x.commodity) === everydayRank(r.commodity)) === i);
   const rest = today.filter((r, i) => today.findIndex((x) => x.commodity === r.commodity) === i);
   const shown = (known.length > 0 ? known : rest).slice(0, 3);
   if (shown.length === 0) return null;
