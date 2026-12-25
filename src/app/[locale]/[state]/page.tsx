@@ -27,8 +27,11 @@ import { hasStateMap } from "@/lib/geo/aliases";
 import StateMapSection from "@/components/map/StateMapSection";
 import { DistrictsToCome, StateSupporters } from "@/components/district/overview/StateParts";
 import s from "@/components/district/overview/overview.module.css";
-import { Card, ModulePage, PageHeader, Section, SourcesFooter } from "@/components/district/ui";
-import { Row, Rows } from "@/components/services-2/rows";
+import Link from "next/link";
+import DistrictLandmark from "@/components/district/DistrictLandmark";
+import PlaceHero from "@/components/district/overview/PlaceHero";
+import { Card, ModulePage, Pill, Section, SourcesFooter } from "@/components/district/ui";
+import { getDistrictHue, hueClass } from "@/lib/design/hues";
 import PageData from "@/components/providers/PageData";
 import ScopedMessages from "@/i18n/ScopedMessages";
 
@@ -117,73 +120,74 @@ async function StatePageContent({ params }: Props) {
   return (
     <main id="main-content" tabIndex={-1} style={{ outline: "none" }}>
       <ModulePage>
-        <PageHeader
-          title={stateName}
-          titleLocal={stateData.nameLocal ?? undefined}
+        <PlaceHero
+          hue="blue"
+          name={stateName}
+          nameLocal={stateData.nameLocal ?? undefined}
+          parent={{ label: t("backIndia"), href: `/${locale}/india` }}
           description={
             live.length === 0
               ? t.rich("simpleNone", { total: totalDistricts, state: stateName, b })
               : t.rich("simpleSome", { live: live.length, total: totalDistricts, coming: coming.length, state: stateName, b })
           }
-          backHref={`/${locale}/india`}
-          backLabel={t("backIndia")}
         />
 
-        {/* In a grid the margins of the header and the section add up. */}
-        <div className={hasMap ? s.pair : undefined} style={hasMap ? { marginTop: -24 } : undefined}>
-          <div>
-            {live.length > 0 && (
-              <Section title={t("sectionLive")}>
-                <Rows>
-                  {live.map((d) => {
-                    const names = placeNamePair(d, locale);
-                    const people = census.get(d.slug);
-                    const parts = shownSubUnits(stateSlug, d).count;
-                    const facts = [
-                      isNew(d.slug) && t("pillNew"),
-                      people && t("peopleCensus", { n: fmt(people) }),
-                      parts && `${fmt(parts)} ${subUnits(d.slug)}`,
-                    ].filter(Boolean);
-                    return (
-                      <Row
-                        key={d.slug}
-                        href={`/${locale}/${stateSlug}/${d.slug}`}
-                        title={
-                          <>
-                            <span lang={names.primaryLang}>{names.primary}</span>
-                            {names.secondary && <span lang={names.secondaryLang} style={{ fontWeight: 400, fontSize: 14, color: "var(--ftp-text-2)" }}> {names.secondary}</span>}
-                          </>
-                        }
-                        sub={facts.join(" · ")}
-                      />
-                    );
-                  })}
-                </Rows>
-              </Section>
-            )}
-            {coming.length > 0 && (
-              <Section title={t("sectionComing")}>
-                <DistrictsToCome
-                  stateSlug={stateSlug}
-                  stateName={stateData.name}
-                  places={coming.map((d) => {
-                    const names = placeNamePair(d, locale);
-                    return { slug: d.slug, nameEn: d.name, name: names.primary, lang: names.primaryLang };
-                  })}
-                />
+        <div className={s.fit}>
+          <div className={hasMap ? s.pair : undefined}>
+            <div>
+              {live.length > 0 && (
+                <Section title={t("sectionLive")}>
+                  <ul className={s.open}>
+                    {live.map((d) => {
+                      const names = placeNamePair(d, locale);
+                      const people = census.get(d.slug);
+                      const parts = shownSubUnits(stateSlug, d).count;
+                      return (
+                        <li key={d.slug}>
+                          <Link href={`/${locale}/${stateSlug}/${d.slug}`} className={`ftp-card ftp-card-link ftp-edge-top ${hueClass(getDistrictHue(d.slug))} ${s.openCard}`}>
+                            <span className={s.openMark} aria-hidden><DistrictLandmark slug={d.slug} size={44} /></span>
+                            <span className={s.who}>
+                              <span className={s.nameLine}>
+                                <span lang={names.primaryLang} className={s.name}>{names.primary}</span>
+                                {names.secondary && <span lang={names.secondaryLang} className={s.openLocal}>{names.secondary}</span>}
+                                {isNew(d.slug) && <Pill tone="brand">{t("pillNew")}</Pill>}
+                              </span>
+                              {people && <span className={s.small}>{t("peopleCensus", { n: fmt(people) })}</span>}
+                              {parts && <span className={s.small}>{fmt(parts)} {subUnits(d.slug)}</span>}
+                            </span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </Section>
+              )}
+              {coming.length > 0 && (
+                <Section title={t("sectionComing")}>
+                  <DistrictsToCome
+                    stateSlug={stateSlug}
+                    stateName={stateData.name}
+                    places={coming.map((d) => {
+                      const names = placeNamePair(d, locale);
+                      return { slug: d.slug, nameEn: d.name, name: names.primary, lang: names.primaryLang };
+                    })}
+                  />
+                </Section>
+              )}
+            </div>
+            {hasMap && (
+              <Section title={t("sectionMap")}>
+                <Card padding={0} style={{ overflow: "hidden" }}>
+                  <StateMapSection locale={locale} stateSlug={stateSlug} activeDistrictSlugs={live.map((d) => d.slug)} />
+                </Card>
               </Section>
             )}
           </div>
-          {hasMap && (
-            <Section title={t("sectionMap")}>
-              <Card padding={0} style={{ overflow: "hidden" }}>
-                <StateMapSection locale={locale} stateSlug={stateSlug} activeDistrictSlugs={live.map((d) => d.slug)} />
-              </Card>
-            </Section>
-          )}
         </div>
 
-        <StateSupporters stateSlug={stateSlug} />
+        <div className={s.last}>
+          <StateSupporters stateSlug={stateSlug} />
+        </div>
 
         <SourcesFooter
           sources={[

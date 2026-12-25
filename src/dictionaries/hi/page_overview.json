@@ -1,8 +1,7 @@
 {
   "intro": {
     "place": "{name}, {state} का एक जिला है।",
-    "units": "{name}, {state} का एक जिला है। इसमें {n} {units} हैं।",
-    "known": "इसे {tagline} कहा जाता है।"
+    "units": "{name}, {state} का एक जिला है। इसमें {n} {units} हैं।"
   },
   "figures": {
     "people": "आबादी",
@@ -30,6 +29,32 @@
     "voting": "मतदान {date} को।",
     "results": "नतीजे {date} को।"
   },
+  "people": {
+    "title": "जनसंख्या और लोग",
+    "readWrite": "हर 100 में से <b>{n} लोग</b> पढ़-लिख सकते हैं",
+    "canRead": "कौन पढ़-लिख सकता है",
+    "womenPerMen": "हर 1,000 पुरुषों पर {n} महिलाएँ",
+    "women": "महिलाएँ",
+    "men": "पुरुष"
+  },
+  "projects": {
+    "title": "सरकारी परियोजनाएँ",
+    "count": {
+      "building": "{n} बन रही हैं",
+      "stalled": "{n} रुकी हुई",
+      "planned": "{n} घोषित या मंज़ूर",
+      "completed": "{n} पूरी",
+      "cancelled": "{n} रद्द"
+    },
+    "stage": {
+      "announced": "घोषित",
+      "approved": "मंज़ूर",
+      "building": "बन रही है",
+      "completed": "पूरी हुई",
+      "stalled": "रुकी हुई",
+      "cancelled": "रद्द"
+    }
+  },
   "news": {
     "title": "नया क्या है",
     "all": "सारी ख़बरें",
@@ -38,20 +63,20 @@
     "newTab": "(नए टैब में खुलता है)"
   },
   "daily": {
-    "title": "मौसम और भाव",
     "day": "{day}: अधिकतम {max}, न्यूनतम {min}, बारिश की संभावना {chance}",
     "dayDry": "{day}: अधिकतम {max}, न्यूनतम {min}",
     "prices": "मंडी में फसलों के भाव",
-    "perKg": "{list} प्रति किलो",
+    "perKg": "{price} प्रति किलो",
     "oldPrice": "{date} के बाद नए भाव नहीं आए",
     "exam": "अगली परीक्षा",
     "apply": "आवेदन की आख़िरी तारीख़",
     "tenders": "{n, plural, =1 {# टेंडर खुला है} other {# टेंडर खुले हैं}}",
     "closing": "{n, plural, =1 {# टेंडर 48 घंटों में बंद होगा।} other {# टेंडर 48 घंटों में बंद होंगे।}}",
-    "checked": "जाँच की तारीख़: {date}।"
+    "checked": "जाँच की तारीख़: {date}।",
+    "rain": "बारिश की संभावना: {chance}"
   },
   "contact": {
-    "title": "किससे संपर्क करें",
+    "title": "जिले के नेता और अधिकारी",
     "all": "सभी नेता",
     "post": {
       "collector": "कलेक्टर",

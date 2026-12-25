@@ -10,6 +10,7 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import { FORMER_TALUKS, getDistrict, getTaluk, shownSubUnits } from "@/lib/constants/districts";
 import { placeNamePair } from "@/i18n/place-name";
+import DistrictLandmark from "@/components/district/DistrictLandmark";
 import TalukClient from "./TalukClient";
 
 export default async function TalukPage({ params }: { params: Promise<{ locale: string; state: string; district: string; taluk: string }> }) {
@@ -35,6 +36,7 @@ export default async function TalukPage({ params }: { params: Promise<{ locale: 
           const names = placeNamePair(u, locale);
           return { slug: u.slug, name: names.primary, lang: names.primaryLang, note: names.secondary, noteLang: names.secondaryLang };
         })}
+      mark={<DistrictLandmark slug={district} size={96} />}
     />
   );
 }

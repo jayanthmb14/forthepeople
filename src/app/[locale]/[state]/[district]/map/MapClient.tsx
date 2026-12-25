@@ -60,7 +60,8 @@ export default function MapClient({ locale, state, district, count, units }: Pro
         backHref={base}
       />
       {/* The list beside the map; the names alone where there is no list. */}
-      <div className={units.length > 0 ? s.pair : undefined} style={{ marginTop: units.length > 0 ? -24 : 0 }}>
+      <div className={s.fit}>
+      <div className={units.length > 0 ? s.pair : undefined}>
       {units.length > 0 && (
         <Section title={unitMany}>
           <SubUnitNote district={district} />
@@ -69,6 +70,7 @@ export default function MapClient({ locale, state, district, count, units }: Pro
       )}
       <div style={{ marginTop: 24, maxWidth: 560 }}>
         <DistrictLocator stateSlug={state} districtSlug={district} label={t("where", { place, state: tStates.has(state) ? tStates(state) : state })} />
+      </div>
       </div>
       </div>
       <div style={{ marginTop: 24 }}>

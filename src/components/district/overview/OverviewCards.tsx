@@ -1,0 +1,161 @@
+/**
+ * ForThePeople.in — Your District. Your Data. Your Right.
+ * © 2026 Jayanth M B. MIT License.
+ */
+
+// The three picture cards of a district's overview: who runs it, who lives
+// there, what is being built. Each reads one line of src/lib/overview.ts and
+// is left out when that has nothing.
+"use client";
+
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import { useQuery } from "@tanstack/react-query";
+import { Initials, PictureCard } from "@/components/district/ui";
+import { CompareBars, Ring } from "@/components/district/visuals";
+import { CategoryGlyph } from "@/components/graphics/CategoryGlyph";
+import { projectKindGlyph } from "@/components/graphics/category-map";
+import { useFormat, useModuleText } from "@/i18n/client";
+import { apiQuery } from "@/lib/api-client";
+import { getPartyColor, partyName } from "@/lib/constants/party-colors";
+import { scriptLang } from "@/lib/utils/script-lang";
+import { DAY, useCensusText, useOverviewQueries, type Place } from "./use-overview";
+import s from "./overview.module.css";
+
+/** Leaders, people and projects beside each other, as many columns as fit. */
+export function SummaryCards(place: Place & { base: string }) {
+  return (
+    <div className={s.fit}>
+      <div className={s.cards}>
+        <LeadersCard {...place} />
+        <PeopleCard {...place} />
+        <ProjectsCard {...place} />
+      </div>
+    </div>
+  );
+}
+
+function LeadersCard({ base, ...place }: Place & { base: string }) {
+  const t = useTranslations("page_overview.contact");
+  const mt = useModuleText();
+  const f = useFormat();
+  const { data } = useQuery(apiQuery(useOverviewQueries(place).contacts));
+  if (!data || (data.people.length === 0 && data.mps === 0)) return null;
+  const hasHead = data.people.some((p) => p.post === "collector" || p.post === "dc" || p.post === "dm");
+  const notes = [
+    !hasHead && t("noHead"),
+    data.mps > 1 && t("mps", { n: data.mps }),
+    data.checkedAt && t("checked", { date: f.date(data.checkedAt, DAY) }),
+  ].filter(Boolean);
+  return (
+    <PictureCard topic="leadership" title={t("title")} href={`${base}/leadership`} more={t("all")} className={s.leaders}>
+      <ul className={s.people}>
+        {data.people.map((p) => (
+          <li key={p.id}>
+            <Initials name={p.name} size={40} />
+            <span className={s.who}>
+              <span className={s.small}>{t(`post.${p.post}`)}</span>
+              <span className={s.nameLine} lang="en">
+                <span className={s.name}>{p.name}</span>
+                {p.party && (
+                  <span className={s.small}>
+                    <span aria-hidden className={s.dot} style={{ background: getPartyColor(partyName(p.party)).border }} />
+                    {partyName(p.party)}
+                  </span>
+                )}
+                {p.area && <span className={s.small}>{p.area}</span>}
+              </span>
+              {(p.phone || p.email) && (
+                <span className={s.contact}>
+                  {p.phone && <a href={`tel:${p.phone.replace(/[^\d+]/g, "")}`} className="ftp-link">{p.phone}</a>}
+                  {p.email && <a href={`mailto:${p.email}`} className="ftp-link">{p.email}</a>}
+                </span>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <div className={s.foot}>
+        <p className={s.small}>{notes.join(" ")}</p>
+        <Link href={`${base}/citizen-corner`} className="ftp-link">{mt.label("citizen-corner")}</Link>
+      </div>
+    </PictureCard>
+  );
+}
+
+function PeopleCard({ base, ...place }: Place & { base: string }) {
+  const t = useTranslations("page_overview.people");
+  const f = useFormat();
+  const { census } = useCensusText();
+  const { data } = useQuery(apiQuery(useOverviewQueries(place).people));
+  if (!data) return null;
+  const { literacy, literacyMen, literacyWomen, sexRatio } = data;
+  const byGroup = literacy === null && literacyMen !== null && literacyWomen !== null;
+  if (literacy === null && !byGroup && sexRatio === null) return null;
+  const b = (c: React.ReactNode) => <strong>{c}</strong>;
+  const pct = (n: number) => `${f.number(n, { maximumFractionDigits: 1 })}%`;
+  return (
+    <PictureCard topic="population" title={t("title")} href={`${base}/population`}>
+      {literacy !== null && (
+        <div className={s.panel}>
+          <Ring pct={literacy} size={92} beside label={t.rich("readWrite", { n: f.number(Math.round(literacy)), b })} />
+        </div>
+      )}
+      {byGroup && (
+        <div className={s.panel}>
+          <p className={s.panelTitle}>{t("canRead")}</p>
+          <CompareBars label={t("canRead")} max={100} rows={[{ label: t("women"), value: literacyWomen, text: pct(literacyWomen) }, { label: t("men"), value: literacyMen, text: pct(literacyMen) }]} />
+        </div>
+      )}
+      {sexRatio !== null && (
+        <div className={s.panel}>
+          <p className={s.panelTitle}>{t("womenPerMen", { n: f.number(sexRatio) })}</p>
+          <CompareBars label={t("womenPerMen", { n: f.number(sexRatio) })} rows={[{ label: t("women"), value: sexRatio, text: f.number(sexRatio) }, { label: t("men"), value: 1000, text: f.number(1000) }]} />
+        </div>
+      )}
+      <p className={s.small}>{census(data.dataset)}</p>
+    </PictureCard>
+  );
+}
+
+const STAGES = ["building", "stalled", "planned", "completed", "cancelled"] as const;
+
+function ProjectsCard({ base, ...place }: Place & { base: string }) {
+  const t = useTranslations("page_overview.projects");
+  const f = useFormat();
+  const locale = useLocale();
+  const { data } = useQuery(apiQuery(useOverviewQueries(place).projects));
+  if (!data) return null;
+  const stages = STAGES.filter((k) => data.counts[k] > 0);
+  return (
+    <PictureCard topic="infrastructure" title={t("title")} href={`${base}/infrastructure`}>
+      <div>
+        <div className={s.bar} aria-hidden>
+          {stages.map((k) => <span key={k} data-stage={k} style={{ flexGrow: data.counts[k] }} />)}
+        </div>
+        <ul className={s.legend}>
+          {stages.map((k) => (
+            <li key={k}>
+              <span aria-hidden data-stage={k} />
+              {t(`count.${k}`, { n: f.number(data.counts[k]) })}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <ul className={s.works}>
+        {data.top.map((p) => {
+          const own = p.nameLocal && scriptLang(p.nameLocal) === locale ? p.nameLocal : null;
+          return (
+            <li key={p.id}>
+              <CategoryGlyph pick={projectKindGlyph(p.kind)} size={36} chip />
+              <span className={s.who}>
+                <span className={s.work} lang={own ? undefined : "en"}>{own ?? p.name}</span>
+                <span className={s.small}>{t(`stage.${p.stage}`)}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </PictureCard>
+  );
+}

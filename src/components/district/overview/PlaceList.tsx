@@ -3,9 +3,10 @@
  * © 2026 Jayanth M B. MIT License.
  */
 
-// Taluks, districts or villages as a plain list of links in columns. A place
-// without a page of its own is plain text.
+// Taluks, districts or villages as pills with a map pin. A place without a
+// page of its own is the same pill without a frame.
 import Link from "next/link";
+import { MapPin } from "lucide-react";
 import { useTranslations } from "next-intl";
 import s from "./overview.module.css";
 
@@ -24,6 +25,7 @@ export default function PlaceList({ places, base }: { places: readonly ListedPla
       {places.map((p) => {
         const text = (
           <>
+            <MapPin size={16} aria-hidden />
             <span lang={p.lang}>{p.name}</span>
             {p.note && <small lang={p.noteLang}>{p.note}</small>}
           </>

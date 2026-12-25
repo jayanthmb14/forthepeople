@@ -27,5 +27,7 @@ export function useIntro(stateSlug: string, districtSlug: string, unitCount: num
   const sentence = unitCount
     ? t("units", { name, state, n: f.number(unitCount), units: (unitCount === 1 ? unit : units).toLocaleLowerCase() })
     : t("place", { name, state });
-  return { name, state, units, unit, sentence };
+  /** "7 taluks", or null when we have no checked count. */
+  const count = unitCount ? `${f.number(unitCount)} ${(unitCount === 1 ? unit : units).toLocaleLowerCase()}` : null;
+  return { name, state, units, unit, count, sentence };
 }

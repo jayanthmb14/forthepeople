@@ -36,7 +36,7 @@ export function DistrictsToCome({ stateSlug, stateName, places }: { stateSlug: s
   const { rows, button } = useShowAll(sorted, 12);
   return (
     <>
-      <p className="ftp-body">{t("comingNote")}</p>
+      <p className={`ftp-body ${s.lead}`}>{t("comingNote")}</p>
       <PlaceList places={rows} base={`/${locale}/${stateSlug}`} />
       {button}
       <p className={s.links}>

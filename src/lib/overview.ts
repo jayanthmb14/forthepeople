@@ -19,6 +19,7 @@ import {
   isSPRole,
 } from "./leader-roles";
 import { isExamDateTrusted } from "./next-exam";
+import { STAGE_ORDER, projectKind, projectName, projectStage, realProjects, stageCounts, type ProjectKind, type ProjectLike, type ProjectStage } from "./civic/project-facts";
 import { electionEventsUrl, moduleUrl, supportersUrl, tendersUrl, type PagePlace, type StoredStory } from "./page-queries";
 import type { ForecastPayload } from "./weather/forecast";
 
@@ -188,9 +189,37 @@ export function pickPrices(rows: readonly CropPrice[], now: number): PriceLine |
   };
 }
 
+// ── Projects ───────────────────────────────────────────────
+
+export interface ProjectMix {
+  counts: ReturnType<typeof stageCounts>;
+  /** Three to name: what is being built first, then the stalled and the planned. */
+  top: { id: string; name: string; nameLocal: string | null; kind: ProjectKind; stage: ProjectStage }[];
+}
+
+/** Every project once, counted by stage as on the Projects page. */
+export function pickProjects(rows: readonly (ProjectLike & { id: string; nameLocal?: string | null })[]): ProjectMix | null {
+  const all = realProjects(rows);
+  if (all.length === 0) return null;
+  const order = (p: ProjectLike) => STAGE_ORDER[projectStage(p.status)];
+  return {
+    counts: stageCounts(all),
+    top: [...all]
+      .sort((a, b) => order(a) - order(b) || (b.progressPct ?? 0) - (a.progressPct ?? 0))
+      .slice(0, 3)
+      .map((p) => ({
+        id: p.id,
+        name: projectName(p.name ?? ""),
+        nameLocal: p.nameLocal?.trim() || null,
+        kind: projectKind(p.category, p.name),
+        stage: projectStage(p.status),
+      })),
+  };
+}
+
 // ── The addresses ──────────────────────────────────────────
 
-export type Headline = StoredStory;
+export type Headline = StoredStory & { category?: string | null };
 export type Reading = Pick<WeatherReading, "temperature" | "conditions" | "recordedAt">;
 type ExamRow = ExamsData["stateExams"][number];
 export type UpcomingExams = { districtExams: ExamRow[]; stateExams: ExamRow[] };
@@ -199,9 +228,15 @@ export interface OpenTenders {
   closing48h: number;
   checkedAt: string | null;
 }
-export interface Literacy {
-  pct: number;
+/** The Census answers the overview draws; a figure the source does not give is null. */
+export interface People {
   dataset: string;
+  /** Per cent of people aged 7 and over who can read and write. */
+  literacy: number | null;
+  literacyMen: number | null;
+  literacyWomen: number | null;
+  /** Women for every 1,000 men. */
+  sexRatio: number | null;
 }
 export interface OverviewSponsor {
   id: string;
@@ -219,13 +254,18 @@ export function overviewQueries({ state, district, locale, name }: PagePlace & {
     (rows ?? []).filter((e) => isExamDateTrusted(e) && [e.examDate, e.endDate].some((d) => d && Date.parse(d) >= Date.now()));
   return {
     glance: { url: apiUrl("/api/data/glance", { district, state }) } as PageQuery<GlanceData>,
-    literacy: own(moduleUrl("population/profile", state, district), (b: { data: { literacyTotal: number | null; dataset: string | null } | null }): Literacy | null =>
-      b.data?.literacyTotal && b.data.dataset ? { pct: b.data.literacyTotal, dataset: b.data.dataset } : null,
+    people: own(
+      moduleUrl("population/profile", state, district),
+      (b: { data: { dataset: string | null; literacyTotal: number | null; literacyMale: number | null; literacyFemale: number | null; sexRatio: number | null } | null }): People | null =>
+        b.data?.dataset
+          ? { dataset: b.data.dataset, literacy: b.data.literacyTotal, literacyMen: b.data.literacyMale, literacyWomen: b.data.literacyFemale, sexRatio: b.data.sexRatio }
+          : null,
     ),
+    projects: own(moduleUrl("infrastructure", state, district), (b: { data: Parameters<typeof pickProjects>[0] }) => pickProjects(b.data)),
     warning: own(moduleUrl("alerts", state, district), (b: { data: LocalAlert[] }) => pickWarning(b.data, Date.now())),
     election: own(electionEventsUrl(state), (b: { data: Parameters<typeof pickElection>[0] }) => pickElection(b.data, state, Date.now())),
     news: own(moduleUrl("news", state, district, locale), (b: { data: Headline[] }) =>
-      b.data.slice(0, 3).map((n): Headline => ({ id: n.id, headline: n.headline, lang: n.lang, source: n.source, publisher: n.publisher, url: n.url, publishedAt: n.publishedAt })),
+      b.data.slice(0, 3).map((n): Headline => ({ id: n.id, headline: n.headline, lang: n.lang, source: n.source, publisher: n.publisher, url: n.url, publishedAt: n.publishedAt, category: n.category, targetModule: n.targetModule })),
     ),
     forecast: own(apiUrl("/api/data/forecast", { district, state }), (b: ForecastPayload) => ({ fetchedAt: b.fetchedAt, primary: b.primary })),
     reading: own(moduleUrl("weather", state, district), (b: { data: WeatherReading[] }): Reading | null => {

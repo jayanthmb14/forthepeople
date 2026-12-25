@@ -12,6 +12,7 @@ import { notFound } from "next/navigation";
 import { getDistrict, getState, shownSubUnits } from "@/lib/constants/districts";
 import { stateRequests, supportersUrl } from "@/lib/page-queries";
 import OverviewClient from "./OverviewClient";
+import DistrictLandmark from "@/components/district/DistrictLandmark";
 import LockedDistrictPreview from "@/components/district/LockedDistrictPreview";
 import { listedSubUnits } from "@/components/district/overview/sub-units";
 import PageData from "@/components/providers/PageData";
@@ -60,6 +61,7 @@ async function DistrictPageContent({
         nameLocal={names.secondary}
         unitCount={subUnits.count}
         units={listedSubUnits(stateSlug, districtData, locale)}
+        mark={<DistrictLandmark slug={districtSlug} size={96} />}
       />
     </PageData>
   );

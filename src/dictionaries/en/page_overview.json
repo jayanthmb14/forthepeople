@@ -1,8 +1,7 @@
 {
   "intro": {
     "place": "{name} is a district in {state}.",
-    "units": "{name} is a district in {state} with {n} {units}.",
-    "known": "Known as the {tagline}."
+    "units": "{name} is a district in {state} with {n} {units}."
   },
   "figures": {
     "people": "People",
@@ -30,6 +29,32 @@
     "voting": "Voting on {date}.",
     "results": "Results on {date}."
   },
+  "people": {
+    "title": "Population and people",
+    "readWrite": "<b>{n} of every 100</b> people can read and write",
+    "canRead": "Who can read and write",
+    "womenPerMen": "{n} women for every 1,000 men",
+    "women": "Women",
+    "men": "Men"
+  },
+  "projects": {
+    "title": "Government projects",
+    "count": {
+      "building": "{n} being built",
+      "stalled": "{n} stopped",
+      "planned": "{n} announced or approved",
+      "completed": "{n} completed",
+      "cancelled": "{n} cancelled"
+    },
+    "stage": {
+      "announced": "Announced",
+      "approved": "Approved",
+      "building": "Being built",
+      "completed": "Completed",
+      "stalled": "Stopped",
+      "cancelled": "Cancelled"
+    }
+  },
   "news": {
     "title": "What is new",
     "all": "All news",
@@ -38,20 +63,20 @@
     "newTab": "(opens in a new tab)"
   },
   "daily": {
-    "title": "Weather and prices",
     "day": "{day}: {max} high, {min} low, {chance} chance of rain",
     "dayDry": "{day}: {max} high, {min} low",
     "prices": "Crop prices at the market",
-    "perKg": "{list} a kg",
+    "perKg": "{price} a kg",
     "oldPrice": "No new prices since {date}",
     "exam": "Next exam",
     "apply": "Last day to apply",
     "tenders": "{n, plural, one {# tender} other {# tenders}} open for bids",
     "closing": "{n, plural, one {# closes in 48 hours.} other {# close in 48 hours.}}",
-    "checked": "Checked on {date}."
+    "checked": "Checked on {date}.",
+    "rain": "Chance of rain: {chance}"
   },
   "contact": {
-    "title": "Who to contact",
+    "title": "District leaders",
     "all": "All leaders",
     "post": {
       "collector": "Collector",

@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { CropPrice, Leader, LocalAlert } from "@/hooks/useRealtimeData";
-import { pickContacts, pickElection, pickPrices, pickWarning, requestCounts } from "@/lib/overview";
+import { pickContacts, pickElection, pickPrices, pickProjects, pickWarning, requestCounts } from "@/lib/overview";
 
 const NOW = Date.parse("2026-12-25T06:00:00Z");
 
@@ -96,5 +96,17 @@ describe("requestCounts", () => {
       { stateName: "Bihar", districtName: "Patna", requestCount: 9 },
     ];
     expect([...requestCounts(rows, "karnataka")]).toEqual([["hassan", 4]]);
+  });
+});
+
+describe("pickProjects", () => {
+  const row = (id: string, status: string, progressPct: number | null = null) => ({ id, name: `${id} flyover`, category: "Roads", status, progressPct });
+  it("counts by stage and names three, what is being built first", () => {
+    const mix = pickProjects([row("a", "COMPLETED"), row("b", "PROPOSED"), row("c", "UNDER_CONSTRUCTION", 10), row("d", "UNDER_CONSTRUCTION", 60), row("e", "TENDER_ISSUED")]);
+    expect(mix?.counts).toEqual({ building: 2, stalled: 0, planned: 2, completed: 1, cancelled: 0 });
+    expect(mix?.top.map((p) => [p.id, p.stage])).toEqual([["d", "building"], ["c", "building"], ["e", "approved"]]);
+  });
+  it("is nothing where there is no project", () => {
+    expect(pickProjects([])).toBeNull();
   });
 });

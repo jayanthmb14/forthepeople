@@ -4,21 +4,24 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// District overview (docs/DESIGN-SYSTEM.md): the name, one sentence and four
-// figures; what is new; weather and prices; who to contact; topics; taluks;
-// and who supports the district (ShellBottom adds how we know this). What each part shows is
-// decided in src/lib/overview.ts, and the page carries its answers
-// (page.tsx), so nothing here waits on the network.
+// District overview (docs/DESIGN-SYSTEM.md): the place card with its
+// landmark and four figures; leaders, people and projects; news beside
+// weather and prices; every topic; taluks; who supports the district
+// (ShellBottom adds how we know this). What each part shows is decided in
+// src/lib/overview.ts, and the page carries its answers (page.tsx), so
+// nothing here waits on the network.
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { ModulePage, PageHeader, Section } from "@/components/district/ui";
-import { DailyFacts, KeyFigures, Notices, ShareDistrict, Supporters, WhatIsNew, WhoToContact } from "@/components/district/overview/OverviewParts";
+import { ModulePage, Section } from "@/components/district/ui";
+import { SummaryCards } from "@/components/district/overview/OverviewCards";
+import { AlsoHere, KeyFigures, NewsCard, Notices, PricesCard, ShareDistrict, Supporters, WeatherCard } from "@/components/district/overview/OverviewParts";
+import PlaceHero from "@/components/district/overview/PlaceHero";
 import PlaceList, { SubUnitNote, type ListedPlace } from "@/components/district/overview/PlaceList";
 import { useIntro } from "@/components/district/overview/useIntro";
 import s from "@/components/district/overview/overview.module.css";
 import TopicList from "@/components/district/shell/TopicList";
-import DisclaimerLine from "@/components/home/DisclaimerLine";
+import { getDistrictHue } from "@/lib/design/hues";
 
 interface Props {
   state: string;
@@ -28,34 +31,45 @@ interface Props {
   /** Taluks checked against the district website, or null when we have no count. */
   unitCount: number | null;
   units: ListedPlace[];
+  /** The landmark, drawn by the server so that only this one drawing is sent. */
+  mark: React.ReactNode;
 }
 
-export default function OverviewClient({ state, district, nameLocal, unitCount, units }: Props) {
+export default function OverviewClient({ state, district, nameLocal, unitCount, units, mark }: Props) {
   const t = useTranslations("page_overview");
   const tt = useTranslations("page_shell.topics");
   const to = useTranslations("overview");
   const intro = useIntro(state, district, unitCount);
   const nickname = `taglines.${district}`;
-  const base = `/${useLocale()}/${state}/${district}`;
+  const stateHref = `/${useLocale()}/${state}`;
+  const base = `${stateHref}/${district}`;
   const place = { state, district };
 
   return (
     <ModulePage>
-      <PageHeader
-        title={intro.name}
-        titleLocal={nameLocal}
-        description={t.has(nickname) ? `${intro.sentence} ${t("intro.known", { tagline: t(nickname) })}` : intro.sentence}
-        actions={<ShareDistrict {...place} sentence={intro.sentence} />}
-      >
-        <DisclaimerLine />
-      </PageHeader>
-      <KeyFigures {...place} />
-      <Notices {...place} base={base} />
-      <div className={s.pair}>
-        <WhatIsNew {...place} base={base} />
-        <DailyFacts {...place} base={base} />
+      <div className={s.stack}>
+        <PlaceHero
+          hue={getDistrictHue(district)}
+          name={intro.name}
+          nameLocal={nameLocal}
+          parent={{ label: intro.state, href: stateHref }}
+          facts={[intro.count]}
+          tagline={t.has(nickname) ? t(nickname) : undefined}
+          mark={mark}
+          actions={<ShareDistrict {...place} sentence={intro.sentence} />}
+        />
+        <KeyFigures {...place} />
+        <Notices {...place} base={base} />
+        <SummaryCards {...place} base={base} />
+        <div className={s.fit}>
+          <div className={s.pair}>
+            <NewsCard {...place} base={base} />
+            <WeatherCard {...place} base={base} />
+          </div>
+        </div>
+        <PricesCard {...place} base={base} />
+        <AlsoHere {...place} base={base} />
       </div>
-      <WhoToContact {...place} base={base} />
       <Section title={tt("groups")}>
         <TopicList id="overview-topics" base={base} stateSlug={state} districtSlug={district} onOverview />
       </Section>
@@ -65,7 +79,9 @@ export default function OverviewClient({ state, district, nameLocal, unitCount, 
           <PlaceList places={units} base={base} />
         </Section>
       )}
-      <Supporters {...place} base={base} />
+      <div className={s.last}>
+        <Supporters {...place} base={base} />
+      </div>
     </ModulePage>
   );
 }
