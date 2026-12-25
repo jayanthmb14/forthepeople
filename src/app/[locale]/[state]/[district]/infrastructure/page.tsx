@@ -27,6 +27,7 @@ import { useInfrastructure, useOverview } from "@/hooks/useRealtimeData";
 import type { InfraProject } from "@/hooks/useRealtimeData";
 import { ModulePage, PageHeader, Chips, LoadingShell, ErrorBlock, EmptyState, PictureCard, Pill, useShowAll } from "@/components/district/ui";
 import { ShareBar } from "@/components/district/pictures";
+import css from "@/components/district/pictures.module.css";
 import { CategoryGlyph, projectKindGlyph } from "@/components/graphics";
 import { PageActions } from "@/components/district/page-kit";
 import { Row, Rows } from "@/components/services-2/rows";
@@ -231,8 +232,8 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
                   titleLang={locale === "en" || ownName(p) ? undefined : "en"}
                   sub={facts.join(" · ")}
                   aside={
-                    <span style={{ display: "inline-flex", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: "4px 8px" }}>
-                      {budget !== null && <strong className="ftp-num" style={{ marginInlineEnd: 4 }}>{inr(budget)}</strong>}
+                    <span className={css.tags}>
+                      {budget !== null && <strong className="ftp-num">{inr(budget)}</strong>}
                       {late.has(p.id) && stageOf(p) !== "stalled" && <Pill tone="warn">{t("list.isLate")}</Pill>}
                       <Pill {...STAGE_PILL[stageOf(p)]}>{stage(stageOf(p))}</Pill>
                     </span>
