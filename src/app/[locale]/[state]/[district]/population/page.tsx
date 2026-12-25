@@ -165,7 +165,7 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
             {profile && (Boolean(profile.literacyTotal) || readBySex.length > 0) && (
               <PictureCard icon={BookOpen} title={t("readTitle")}>
                 {profile.literacyTotal ? (
-                  <Beside picture={<Ring pct={profile.literacyTotal} text={pct(profile.literacyTotal)} label={<span className="sr-only">{t("statLiteracy")}</span>} />}>
+                  <Beside picture={<Ring pct={profile.literacyTotal} text={`${f.number(profile.literacyTotal, oneDigit)}%`} label={<span className="sr-only">{t("statLiteracy")}</span>} />}>
                     <p className="ftp-body" style={{ marginBottom: readBars.length > 0 ? 12 : 0 }}>{t("statLiteracySub")}</p>
                     <CompareBars label={t("lists.literacy.title")} max={100} rows={readBars} />
                   </Beside>

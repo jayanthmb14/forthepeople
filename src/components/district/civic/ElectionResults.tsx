@@ -66,7 +66,7 @@ export function ElectionResults({ results, district, leadersHref }: { results: E
             label={t("chipsLabel")}
             value={group.key}
             onChange={setChosen}
-            items={groups.map((g) => ({ value: g.key, label: electionName(g), count: g.rows.length }))}
+            items={groups.map((g) => ({ value: g.key, label: electionName(g) }))}
           />
         </div>
       )}
