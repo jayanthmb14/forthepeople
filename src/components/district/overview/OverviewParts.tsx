@@ -9,8 +9,8 @@
 //    Notices      an official warning, an election in the next 30 days
 //    NewsCard     three headlines
 //    WeatherCard  today and tomorrow
-//    PricesCard   what three crops fetched at the mandi
-//    AlsoHere     one line each: next exam, open tenders, since when no prices
+//    PricesCard   what three crops fetched at the mandi, or since when we have none
+//    AlsoHere     one line each: next exam, open tenders
 //    Supporters   who pays for the site
 // The cards for leaders, people and projects: OverviewCards.tsx.
 "use client";
@@ -199,13 +199,6 @@ function TopicLine({ slug, href, label, value, note }: { slug: string; href: str
   );
 }
 
-/** Prices of the last days; older ones are only a date (AlsoHere). */
-function usePrices(place: Place) {
-  const now = useClientNow();
-  const { data } = useQuery(apiQuery(useOverviewQueries(place).prices));
-  return { prices: data, priced: Boolean(data && data.crops.length > 0 && (!now || (ageInDays(data.date, now) ?? Infinity) <= PRICE_MAX_DAYS)) };
-}
-
 export function AlsoHere({ base, ...place }: Place & { base: string }) {
   const t = useTranslations("page_overview.daily");
   const mt = useModuleText();
@@ -215,9 +208,7 @@ export function AlsoHere({ base, ...place }: Place & { base: string }) {
   const { data: exams } = useQuery(apiQuery(q.exams));
   const { data: tenders } = useQuery(apiQuery(q.tenders));
   const exam = pickNextExam(exams ?? undefined, now || undefined);
-  const { prices, priced } = usePrices(place);
-  const oldPrices = prices && !priced ? prices : null;
-  if (!exam && !tenders && !oldPrices) return null;
+  if (!exam && !tenders) return null;
   return (
     <ul className={s.lines}>
       {exam && <TopicLine slug="exams" href={`${base}/exams`} label={t(exam.kind === "exam" ? "exam" : "apply")} value={f.date(exam.date, DAY)} note={exam.exam.title} />}
@@ -230,7 +221,6 @@ export function AlsoHere({ base, ...place }: Place & { base: string }) {
           note={[tenders.closing48h > 0 && t("closing", { n: tenders.closing48h }), tenders.checkedAt && t("checked", { date: f.date(tenders.checkedAt, DAY) })].filter(Boolean).join(" ")}
         />
       )}
-      {oldPrices && <TopicLine slug="crops" href={`${base}/crops`} label={t("prices")} value={t("oldPrice", { date: f.date(oldPrices.date, DAY) })} />}
     </ul>
   );
 }
@@ -294,12 +284,21 @@ export function WeatherCard({ base, ...place }: Place & { base: string }) {
   );
 }
 
+/** Prices of the last days; older ones are only a date. */
 export function PricesCard({ base, ...place }: Place & { base: string }) {
   const t = useTranslations("page_overview.daily");
   const f = useFormat();
   const crop = useCropName();
-  const { prices, priced } = usePrices(place);
-  if (!prices || !priced) return null;
+  const now = useClientNow();
+  const { data: prices } = useQuery(apiQuery(useOverviewQueries(place).prices));
+  if (!prices) return null;
+  if (prices.crops.length === 0 || (now && (ageInDays(prices.date, now) ?? Infinity) > PRICE_MAX_DAYS)) {
+    return (
+      <ul className={s.lines}>
+        <TopicLine slug="crops" href={`${base}/crops`} label={t("prices")} value={t("oldPrice", { date: f.date(prices.date, DAY) })} />
+      </ul>
+    );
+  }
   return (
     <PictureCard topic="crops" title={t("prices")} href={`${base}/crops`}>
       <ul className={s.prices}>

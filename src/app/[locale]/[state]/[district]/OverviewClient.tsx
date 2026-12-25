@@ -63,12 +63,16 @@ export default function OverviewClient({ state, district, nameLocal, unitCount, 
         <SummaryCards {...place} base={base} />
         <div className={s.fit}>
           <div className={s.pair}>
-            <NewsCard {...place} base={base} />
-            <WeatherCard {...place} base={base} />
+            <div className={s.column}>
+              <NewsCard {...place} base={base} />
+              <AlsoHere {...place} base={base} />
+            </div>
+            <div className={s.column}>
+              <WeatherCard {...place} base={base} />
+              <PricesCard {...place} base={base} />
+            </div>
           </div>
         </div>
-        <PricesCard {...place} base={base} />
-        <AlsoHere {...place} base={base} />
       </div>
       <Section title={tt("groups")}>
         <TopicList id="overview-topics" base={base} stateSlug={state} districtSlug={district} onOverview />

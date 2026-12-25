@@ -8,14 +8,13 @@
 // is left out when that has nothing.
 "use client";
 
-import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import { Initials, PictureCard } from "@/components/district/ui";
 import { CompareBars, Ring } from "@/components/district/visuals";
 import { CategoryGlyph } from "@/components/graphics/CategoryGlyph";
 import { projectKindGlyph } from "@/components/graphics/category-map";
-import { useFormat, useModuleText } from "@/i18n/client";
+import { useFormat } from "@/i18n/client";
 import { apiQuery } from "@/lib/api-client";
 import { getPartyColor, partyName } from "@/lib/constants/party-colors";
 import { scriptLang } from "@/lib/utils/script-lang";
@@ -37,7 +36,6 @@ export function SummaryCards(place: Place & { base: string }) {
 
 function LeadersCard({ base, ...place }: Place & { base: string }) {
   const t = useTranslations("page_overview.contact");
-  const mt = useModuleText();
   const f = useFormat();
   const { data } = useQuery(apiQuery(useOverviewQueries(place).contacts));
   if (!data || (data.people.length === 0 && data.mps === 0)) return null;
@@ -75,10 +73,8 @@ function LeadersCard({ base, ...place }: Place & { base: string }) {
           </li>
         ))}
       </ul>
-      <div className={s.foot}>
-        <p className={s.small}>{notes.join(" ")}</p>
-        <Link href={`${base}/citizen-corner`} className="ftp-link">{mt.label("citizen-corner")}</Link>
-      </div>
+      {/* Few names: what is missing is said in the room they leave. */}
+      {notes.length > 0 && (data.people.length > 3 ? <p className={s.small}>{notes.join(" ")}</p> : <p className={`${s.panel} ${s.said}`}>{notes.join(" ")}</p>)}
     </PictureCard>
   );
 }
