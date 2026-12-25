@@ -7,10 +7,15 @@
 // The two sheets of "What you can do" (responsibility):
 //   TopicSheet   one thing to do: three steps, and the news behind it
 //   ActionSheet  one researched action: why here, whom to tell, the source
+// and the pictures of the page: TOPIC_ICON per thing to do, areaIcon per area.
 // Headlines and researched actions are data and are shown as written.
 "use client";
 
 import { useTranslations } from "next-intl";
+import {
+  BookOpen, Bug, CarFront, Droplets, Globe, GraduationCap, HandCoins, HeartPulse, Megaphone, Phone, ShieldAlert, ShieldCheck, Sprout,
+  ThermometerSun, TrafficCone, Trash2, TreePine, UserRound, Vote, Waves, Wind, Zap, type LucideIcon,
+} from "lucide-react";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { HowItWorks } from "@/components/district/visuals";
 import { ActionLink, SheetBlock, SheetNote, SheetSmall, hostOf, telHref } from "@/components/services-2/kit";
@@ -27,6 +32,46 @@ export interface ResearchItem {
   sourceNotes: string | null;
 }
 
+export const TOPIC_ICON: Record<NewsTopicId, LucideIcon> = {
+  dengue: Bug,
+  flood: Waves,
+  heat: ThermometerSun,
+  cyber: ShieldAlert,
+  water: Droplets,
+  air: Wind,
+  waste: Trash2,
+  roads: TrafficCone,
+  traffic: CarFront,
+  power: Zap,
+  farming: Sprout,
+  health: HeartPulse,
+  elections: Vote,
+  schemes: HandCoins,
+  schools: GraduationCap,
+  safety: ShieldCheck,
+  civic: Megaphone,
+};
+
+/** Researched areas come with their own English names; the first rule that fits gives the picture. */
+const AREA_RULES: Array<[RegExp, LucideIcon]> = [
+  [/flood|rain|drain/i, Waves],
+  [/water|lake|river/i, Droplets],
+  [/traffic|transport|parking/i, CarFront],
+  [/road|pothole/i, TrafficCone],
+  [/air|pollution|noise/i, Wind],
+  [/waste|garbage|clean|sanitation/i, Trash2],
+  [/tree|heritage|green|environment|forest|hill/i, TreePine],
+  [/health|hospital/i, HeartPulse],
+  [/school|education|youth/i, GraduationCap],
+  [/farm|agri|crop/i, Sprout],
+  [/power|electric|energy/i, Zap],
+  [/safety|crime|police|women/i, ShieldCheck],
+];
+
+export function areaIcon(name: string): LucideIcon {
+  return AREA_RULES.find(([re]) => re.test(name))?.[1] ?? Megaphone;
+}
+
 export function TopicSheet({ topic, news, onClose, base, state }: { topic: NewsTopicId | null; news?: NewsTopicCount; onClose: () => void; base: string; state: string }) {
   const t = useTranslations("page_responsibility");
   const f = useFormat();
@@ -39,6 +84,7 @@ export function TopicSheet({ topic, news, onClose, base, state }: { topic: NewsT
     <DetailSheet
       open
       onClose={onClose}
+      icon={TOPIC_ICON[topic]}
       title={t(`topics.${topic}.action`)}
       footer={
         helpline || rule?.site || rule?.module ? (
@@ -70,7 +116,7 @@ export function TopicSheet({ topic, news, onClose, base, state }: { topic: NewsT
   );
 }
 
-export function ActionSheet({ item, onClose }: { item: ResearchItem | null; onClose: () => void }) {
+export function ActionSheet({ item, icon, onClose }: { item: ResearchItem | null; icon?: LucideIcon; onClose: () => void }) {
   const t = useTranslations("page_responsibility");
   if (!item) return null;
   const { name, phone, url } = item.reportTo;
@@ -78,6 +124,7 @@ export function ActionSheet({ item, onClose }: { item: ResearchItem | null; onCl
     <DetailSheet
       open
       onClose={onClose}
+      icon={icon}
       title={item.action}
       titleLang="en"
       footer={
@@ -92,10 +139,10 @@ export function ActionSheet({ item, onClose }: { item: ResearchItem | null; onCl
       <SheetNote lang="en">{item.whyRelevant}</SheetNote>
       <DetailList
         rows={[
-          { label: t("sheet.who"), value: name },
-          { label: t("sheet.phone"), value: phone },
-          { label: t("sheet.website"), value: url ? hostOf(url) : null },
-          { label: t("sheet.source"), value: item.sourceNotes },
+          { icon: UserRound, label: t("sheet.who"), value: name },
+          { icon: Phone, label: t("sheet.phone"), value: phone },
+          { icon: Globe, label: t("sheet.website"), value: url ? hostOf(url) : null },
+          { icon: BookOpen, label: t("sheet.source"), value: item.sourceNotes },
         ]}
       />
       {(phone || url) && <SheetSmall>{t("sheet.checkNote")}</SheetSmall>}

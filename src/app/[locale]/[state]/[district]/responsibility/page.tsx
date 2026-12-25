@@ -5,8 +5,8 @@
  */
 
 // What you can do: what can I do for my district, right now?
-//   one sentence → six things to do, those in
-//   the news first; a row opens its three steps → for districts with
+//   one sentence → six things to do as cards with
+//   the first step, those in the news first; a card opens its three steps → for districts with
 //   researched actions, those too, one closed list per area.
 //
 // /api/data/responsibility-news counts the last 14 days of news by topic with
@@ -17,10 +17,13 @@
 
 import { use, useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Newspaper, type LucideIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { LoadingShell, ModulePage, PageHeader, Section } from "@/components/district/ui";
-import { ActionSheet, TopicSheet, type ResearchItem } from "@/components/district/civic/ResponsibilityParts";
-import { Row, RowFold, Rows } from "@/components/services-2/rows";
+import { CardGrid, IconChip, LoadingShell, ModulePage, PageHeader, Section } from "@/components/district/ui";
+import { LevelTitle, TapPicture } from "@/components/district/pictures";
+import { ActionSheet, TOPIC_ICON, TopicSheet, areaIcon, type ResearchItem } from "@/components/district/civic/ResponsibilityParts";
+import { CARD_COLS, Lines } from "@/components/services-2/cards";
+import { Row, RowFold } from "@/components/services-2/rows";
 import PageEnd from "@/components/services-1/PageEnd";
 import { useDistrictName, useModuleText } from "@/i18n/client";
 import { apiQuery } from "@/lib/api-client";
@@ -40,7 +43,7 @@ export default function ResponsibilityPage({ params }: { params: Promise<{ local
   const mt = useModuleText();
   const name = useDistrictName(state, district);
   const [topicOpen, setTopicOpen] = useState<NewsTopicId | null>(null);
-  const [actionOpen, setActionOpen] = useState<ResearchItem | null>(null);
+  const [actionOpen, setActionOpen] = useState<{ item: ResearchItem; icon: LucideIcon } | null>(null);
   const closeTopic = useCallback(() => setTopicOpen(null), []);
   const closeAction = useCallback(() => setActionOpen(null), []);
 
@@ -67,19 +70,22 @@ export default function ResponsibilityPage({ params }: { params: Promise<{ local
         <LoadingShell rows={3} />
       ) : (
         <div style={{ marginTop: 24 }}>
-          <Rows label={mt.label("responsibility")}>
+          <CardGrid cols={CARD_COLS}>
             {actions.map((id) => {
               const x = inNews(id);
               return (
-                <Row
+                <TapPicture
                   key={id}
+                  media={<IconChip icon={TOPIC_ICON[id]} size={40} />}
                   title={t(`topics.${id}.action`)}
-                  sub={x ? t("whyNow", { n: x.count, topic: t(`topics.${id}.label`) }) : t(`topics.${id}.step1`)}
                   onOpen={() => setTopicOpen(id)}
-                />
+                >
+                  <span className="ftp-body">{t(`topics.${id}.step1`)}</span>
+                  {x && <Lines rows={[{ icon: Newspaper, text: t("whyNow", { n: x.count, topic: t(`topics.${id}.label`) }) }]} />}
+                </TapPicture>
               );
             })}
-          </Rows>
+          </CardGrid>
         </div>
       )}
 
@@ -87,9 +93,9 @@ export default function ResponsibilityPage({ params }: { params: Promise<{ local
         <Section title={t("researchedTitle", { name })}>
           <div>
             {areas.map((a) => (
-              <RowFold key={a.section} title={`${a.section} (${a.items.length})`}>
+              <RowFold key={a.section} title={<LevelTitle icon={areaIcon(a.section)} count={String(a.items.length)}>{a.section}</LevelTitle>}>
                 {a.items.map((item) => (
-                  <Row key={item.action} title={item.action} titleLang="en" sub={item.reportTo.name ?? undefined} onOpen={() => setActionOpen(item)} />
+                  <Row key={item.action} title={item.action} titleLang="en" sub={item.reportTo.name ?? undefined} onOpen={() => setActionOpen({ item, icon: areaIcon(a.section) })} />
                 ))}
               </RowFold>
             ))}
@@ -100,7 +106,7 @@ export default function ResponsibilityPage({ params }: { params: Promise<{ local
       <PageEnd module="responsibility" locale={locale} state={state} district={district} />
 
       <TopicSheet topic={topicOpen} news={topicOpen ? inNews(topicOpen) : undefined} onClose={closeTopic} base={`/${locale}/${state}/${district}`} state={state} />
-      <ActionSheet item={actionOpen} onClose={closeAction} />
+      <ActionSheet item={actionOpen?.item ?? null} icon={actionOpen?.icon} onClose={closeAction} />
     </ModulePage>
   );
 }
