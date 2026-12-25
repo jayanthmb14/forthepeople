@@ -4,7 +4,7 @@
 .pair > :first-child { flex: 0 1 auto; min-width: 0; max-width: 100%; }
 .pair > :last-child { flex: 1 1 260px; min-width: 0; }
 
-/* ── One teacher's class ── */
+/* ── Students for each teacher ── */
 .class { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; margin: 0; }
 .kids { display: flex; flex-wrap: wrap; gap: 6px; max-width: 640px; margin-bottom: 8px; color: var(--hue); }
 

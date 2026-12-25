@@ -35,7 +35,7 @@ import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import StaffingSection from "@/components/district/daily-services/StaffingSection";
 import { SearchBox, matches, mapsUrl, usePlaceName } from "@/components/services-1/kit";
 import { Row, Rows } from "@/components/services-2/rows";
-import { ClassRoom } from "@/components/services-1/pictures";
+import { PerTeacher } from "@/components/services-1/pictures";
 import PageEnd from "@/components/services-1/PageEnd";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 import { schoolKind, schoolStage, splitSchools, type SchoolStage } from "@/lib/school-kinds";
@@ -139,8 +139,8 @@ function SchoolsPageInner({ params }: { params: Promise<{ locale: string; state:
           )}
           {perTeacher > 0 && (
             <div style={{ marginTop: 12 }}>
-              <PictureCard icon={School} title={t("class.title")}>
-                <ClassRoom students={perTeacher}>{t.rich("class.line", { n: f.number(perTeacher), b: bNum })}</ClassRoom>
+              <PictureCard icon={Users} title={t("class.title")}>
+                <PerTeacher students={perTeacher}>{t.rich("class.line", { n: f.number(perTeacher), b: bNum })}</PerTeacher>
               </PictureCard>
             </div>
           )}

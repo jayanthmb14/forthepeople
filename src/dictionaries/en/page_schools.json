@@ -39,7 +39,7 @@
     "title": "Colleges and universities"
   },
   "class": {
-    "title": "One teacher's class",
+    "title": "Students for each teacher",
     "line": "There is one teacher for every <b>{n}</b> students in the district's schools."
   }
 }
