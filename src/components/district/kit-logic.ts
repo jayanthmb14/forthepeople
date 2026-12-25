@@ -11,11 +11,11 @@ import type { ReactElement, ReactNode } from "react";
 export const FIRST_ROWS = 6;
 
 /**
- * The rows to draw now. A list that is only one row longer than `first` is
- * shown whole: a button that reveals a single row is not worth pressing.
+ * The rows to draw now. A list with up to three rows more than `first` is
+ * shown whole: a button that reveals two or three rows is not worth pressing.
  */
 export function firstRows<T>(rows: readonly T[], expanded: boolean, first = FIRST_ROWS): { shown: readonly T[]; folds: boolean } {
-  const folds = rows.length > first + 1;
+  const folds = rows.length > first + 3;
   return { shown: folds && !expanded ? rows.slice(0, first) : rows, folds };
 }
 
@@ -31,9 +31,11 @@ export function hasFigure(value: string | number | null | undefined): boolean {
 const MONTH =
   "(?:(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?|मई|ಮೇ)(?![\\p{L}\\p{M}])|जनव|फ़र|फर|मार्च|अप्रै|जून|जुल|अगस्|सितं|सितम्|अक्तू|अक्टू|नवं|नवम्|दिसं|दिसम्|ಜನವ|ಫೆಬ್ರ|ಮಾರ್ಚ್|ಏಪ್ರಿ|ಜೂನ್|ಜುಲೈ|ಆಗಸ್|ಸೆಪ್ಟೆಂ|ಅಕ್ಟೋ|ನವೆಂ|ಡಿಸೆಂ)";
 const MONTH_AFTER = new RegExp(`^\\s?${MONTH}`, "u");
-const MONTH_BEFORE = new RegExp(`(?<![\\p{L}\\p{M}])${MONTH}[\\p{L}\\p{M}]*\\s?$`, "u");
+// No lookbehind in these two: Safari before 16.4 cannot read a script that has one.
+const MONTH_BEFORE = new RegExp(`(?:^|[^\\p{L}\\p{M}])${MONTH}[\\p{L}\\p{M}]*\\s?$`, "u");
 // A number with its sign and unit: "₹ 34,000", "62%", "₹12.5 Cr", "1:27".
-const FIGURE = /(?:₹\s?)?(?<![\p{L}\p{N}\-/])\d+(?:[.,:]\d+)*(?![\p{L}\p{N}\-/])(?:\s?(?:%|°C?|lakh|crore|Cr|L|km|mm|लाख|करोड़|ಲಕ್ಷ|ಕೋಟಿ)(?![\p{L}\p{M}]))?/gu;
+// The first group is what may stand before it: with "₹" anything, else no letter, digit, "-" or "/".
+const FIGURE = /(^|₹\s?|[^\p{L}\p{N}\-/])\d+(?:[.,:]\d+)*(?![\p{L}\p{N}\-/])(?:\s?(?:%|°C?|lakh|crore|Cr|L|km|mm|लाख|करोड़|ಲಕ್ಷ|ಕೋಟಿ)(?![\p{L}\p{M}]))?/gu;
 
 /**
  * Cuts a sentence into plain text and its figures, so "In simple words" can
@@ -44,12 +46,14 @@ export function splitFigures(text: string): { text: string; figure: boolean }[] 
   const out: { text: string; figure: boolean }[] = [];
   let at = 0;
   for (const m of text.matchAll(FIGURE)) {
-    const start = m.index;
-    const end = start + m[0].length;
-    const isYear = /^(?:19|20)\d\d$/.test(m[0]);
+    const before = m[1].startsWith("₹") ? "" : m[1];
+    const start = m.index + before.length;
+    const figure = m[0].slice(before.length);
+    const end = start + figure.length;
+    const isYear = /^(?:19|20)\d\d$/.test(figure);
     if (isYear || MONTH_AFTER.test(text.slice(end)) || MONTH_BEFORE.test(text.slice(0, start))) continue;
     if (start > at) out.push({ text: text.slice(at, start), figure: false });
-    out.push({ text: m[0], figure: true });
+    out.push({ text: figure, figure: true });
     at = end;
   }
   if (at < text.length) out.push({ text: text.slice(at), figure: false });

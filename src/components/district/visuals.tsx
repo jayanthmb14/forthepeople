@@ -34,7 +34,8 @@ export function Explainer({ children, title, icon }: { children: React.ReactNode
 
 /**
  * Pictogram — a share as a row of icons, the first `filled` in the topic
- * colour (8.2 colours a fifth of the ninth), with the sentence under it.
+ * colour (8.2 colours a fifth of the ninth), with the sentence under it. Of
+ * 100 it is a field of ten rows of ten small squares.
  *
  * @prop icon   The thing that is counted (House, Users). Without it: blocks.
  * @prop emoji  Accepted from older pages, not drawn.
@@ -65,6 +66,12 @@ export function Pictogram({
               <Icon size={size} />
               {lit(i) > 0 && <Icon size={size} style={{ position: "absolute", inset: 5, color: "var(--hue)", clipPath: `inset(0 ${Math.round((1 - lit(i)) * 100)}% 0 0)` }} />}
             </span>
+          ))}
+        </div>
+      ) : count === 100 ? (
+        <div aria-hidden style={{ display: "grid", gridTemplateColumns: "repeat(10, 14px)", gap: 4 }}>
+          {Array.from({ length: count }).map((_, i) => (
+            <span key={i} style={{ height: 14, borderRadius: 3, background: lit(i) > 0.5 ? "var(--hue)" : "var(--ftp-surface)", boxShadow: lit(i) > 0.5 ? undefined : "inset 0 0 0 1px var(--ftp-border-strong)" }} />
           ))}
         </div>
       ) : (
@@ -258,7 +265,8 @@ function ChartTable({ caption, rows }: { caption: string; rows: ChartRow[] }) {
  * @prop table   [{ label, value }] for "Table view" and the text version.
  *               Every drawn chart needs it.
  * @prop onCsv   Downloads the same rows; its button stands under the table view.
- * @prop legend  [{ label, swatch }] when there are two series.
+ * @prop legend  [{ label, swatch }] when there are two series; `dash` (the
+ *                line's strokeDasharray, "" for solid) draws a piece of the line.
  */
 export function ChartCard({
   title,
@@ -283,7 +291,7 @@ export function ChartCard({
   asOfPeriod?: string;
   table?: ChartRow[] | React.ReactNode;
   onCsv?: () => void;
-  legend?: Array<{ label: string; swatch: string }>;
+  legend?: Array<{ label: string; swatch: string; dash?: string }>;
   children: React.ReactNode;
 }) {
   const tk = useTranslations("kit");
@@ -336,7 +344,11 @@ export function ChartCard({
         <ul className="ftp-label" style={{ listStyle: "none", padding: 0, display: "flex", gap: "4px 16px", flexWrap: "wrap", marginTop: 8, fontWeight: 400 }}>
           {legend.map((l) => (
             <li key={l.label} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <span aria-hidden style={{ width: 12, height: 12, borderRadius: 2, background: l.swatch, flexShrink: 0 }} />
+              {l.dash === undefined ? (
+                <span aria-hidden style={{ width: 12, height: 12, borderRadius: 2, background: l.swatch, flexShrink: 0 }} />
+              ) : (
+                <svg aria-hidden focusable="false" width={24} height={12} style={{ flexShrink: 0 }}><line x1={0} x2={24} y1={6} y2={6} stroke={l.swatch} strokeWidth={3} strokeDasharray={l.dash || undefined} /></svg>
+              )}
               {l.label}
             </li>
           ))}
@@ -402,7 +414,7 @@ export function HowItWorks({
 
 /**
  * CountdownBar — how much of a wait (exam, election, deadline) has passed.
- * The words come from the page, already translated.
+ * The words come from the page, already translated; the bar only draws them.
  *
  * @prop start   When the wait began, such as the notification date.
  * @prop target  The day it ends.
@@ -427,11 +439,7 @@ export function CountdownBar({
       <div className="ftp-countdown-label">{label}</div>
       <div
         className="ftp-countdown-track"
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={pct}
-        aria-label={typeof label === "string" ? label : undefined}
+        aria-hidden
       >
         <div className="ftp-countdown-fill" style={{ width: `${pct}%` }} />
       </div>

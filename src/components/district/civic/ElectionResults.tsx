@@ -27,7 +27,7 @@ import { PartyName } from "@/components/district/civic/LeaderDirectory";
 import { Row, Rows } from "@/components/services-2/rows";
 import { electionGroups, resultSource, seatName } from "@/lib/civic/election-results";
 import { SEAT_CHANGES_CHECKED, seatChange, type SeatChange } from "@/lib/civic/seat-changes";
-import { getPartyColor } from "@/lib/constants/party-colors";
+import { getPartyColor, inkOn } from "@/lib/constants/party-colors";
 import { useFormat } from "@/i18n/client";
 
 export function ElectionResults({ results, district, leadersHref }: { results: ElectionResult[]; district: string; leadersHref: string }) {
@@ -73,7 +73,7 @@ export function ElectionResults({ results, district, leadersHref }: { results: E
       <div className="ftp-picture-row" style={{ marginBottom: 12 }}>
         {group.rows.length > 1 && (
           <PictureCard icon={Armchair} title={t("seatsTitle")}>
-            <ShareBar label={t("seatsTitle")} parts={group.parties.map((p) => ({ key: p.party, label: p.party, value: p.n, text: f.number(p.n), color: getPartyColor(p.party).border }))} />
+            <ShareBar label={t("seatsTitle")} parts={group.parties.map((p) => ({ key: p.party, label: p.party, value: p.n, text: f.number(p.n), color: getPartyColor(p.party).border, ink: inkOn(getPartyColor(p.party).border) }))} />
           </PictureCard>
         )}
         {group.turnout !== null && (

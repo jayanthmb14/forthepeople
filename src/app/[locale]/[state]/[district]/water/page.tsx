@@ -22,7 +22,7 @@
 
 import { use, useMemo, useState } from "react";
 import type React from "react";
-import { CalendarDays, LineChart } from "lucide-react";
+import { CalendarDays, LineChart, Waves } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useWater } from "@/hooks/useRealtimeData";
 import type { CanalRelease, DamReading } from "@/hooks/useRealtimeData";
@@ -35,6 +35,7 @@ import { TimeLines } from "@/components/district/drawings";
 import { useClientNow } from "@/components/district/page-kit";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
+import NotCollected, { useNotCollected } from "@/components/district/NotCollected";
 import PageEnd from "@/components/services-1/PageEnd";
 import { Row, Rows } from "@/components/services-2/rows";
 import { DamCard } from "@/components/land-water/DamCard";
@@ -68,6 +69,7 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
   const f = useFormat();
   const mt = useModuleText();
   const districtName = useDistrictName(state, district);
+  const { missing, why } = useNotCollected("water", state, district);
   const sc = getStateConfig(state, district);
   const portal = sc?.waterPortalUrl ? { name: sc.waterPortalName, href: sc.waterPortalUrl } : null;
   const { data, isLoading, error } = useWater(district, state);
@@ -123,7 +125,9 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
         ? t.rich("answer.one", { num, dam: nameOf(dams[0]).primary, pct: pct(dams[0].storagePct), flow: flowState(dams[0]) })
         : canals.length > 0
           ? t("answer.canals", { n: upcoming.length })
-          : undefined;
+          : missing
+            ? why
+            : undefined;
 
   return (
     <ModulePage>
@@ -136,6 +140,15 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
 
       {isLoading && <LoadingShell rows={4} />}
       {error && <ErrorBlock />}
+
+      {missing && (
+        <NotCollected
+          topic="water"
+          state={state}
+          district={district}
+          portals={portal ? [{ icon: Waves, title: portal.name, titleLang: "en", href: portal.href }] : []}
+        />
+      )}
 
       {dams.length > 0 && (
         <CardGrid cols="repeat(auto-fit, minmax(min(320px, 100%), 1fr))">
@@ -164,7 +177,7 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
             }
             units={t("trendUnits")}
             simple={change}
-            legend={dams.length > 1 ? dams.map((d, i) => ({ label: nameOf(d).primary, swatch: LINES[i % LINES.length].stroke })) : undefined}
+            legend={dams.length > 1 ? dams.map((d, i) => ({ label: nameOf(d).primary, swatch: LINES[i % LINES.length].stroke, dash: LINES[i % LINES.length].strokeDasharray ?? "" })) : undefined}
             table={trend.map((r) => ({
               label: fullDay(r.day),
               value: dams
@@ -214,7 +227,7 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
         </Section>
       )}
 
-      {answer && (
+      {answer && !missing && (
         <div style={{ marginTop: 24 }}>
           <AIInsightCard module="water" district={district} />
         </div>

@@ -12,10 +12,11 @@ describe("firstRows (Show all N)", () => {
     expect(firstRows([], false)).toEqual({ shown: [], folds: false });
     expect(firstRows(list(FIRST_ROWS), false).folds).toBe(false);
   });
-  it("does not hide a single row behind a button", () => {
-    const r = firstRows(list(FIRST_ROWS + 1), false);
+  it("does not hide three or fewer rows behind a button", () => {
+    const r = firstRows(list(FIRST_ROWS + 3), false);
     expect(r.folds).toBe(false);
-    expect(r.shown).toHaveLength(FIRST_ROWS + 1);
+    expect(r.shown).toHaveLength(FIRST_ROWS + 3);
+    expect(firstRows(list(FIRST_ROWS + 4), false)).toMatchObject({ folds: true, shown: list(FIRST_ROWS) });
   });
   it("shortens a long list until it is opened", () => {
     expect(firstRows(list(30), false)).toMatchObject({ folds: true, shown: list(FIRST_ROWS) });

@@ -19,7 +19,7 @@
     "today": "Today",
     "done": "Done"
   },
-  "trendUnits": "Per cent of each dam's full capacity, one point per day",
+  "trendUnits": "Per cent of each dam's full capacity, one point for each day with a reading; a gap means no reading",
   "trendTitle": "Water stored over time",
   "trendSame": "From {from} to {to}, {dam} stayed at about <b>{end}</b> full.",
   "trendChange": "From {from} to {to}, {dam} went from <b>{start}</b> to <b>{end}</b> full.",
