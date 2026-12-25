@@ -12,7 +12,7 @@
 import { use } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { ModulePage, PageHeader, Section, LoadingShell, EmptyState } from "@/components/district/ui";
+import { Card, ModulePage, PageHeader, Section, LoadingShell, EmptyState } from "@/components/district/ui";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import Markdown from "@/components/tenders/markdown";
 import { useModuleText, usePlaceText } from "@/i18n/client";
@@ -59,6 +59,7 @@ export default function TenderDisclaimerPage({ params }: { params: Promise<{ loc
         {data && groups.length === 0 && <EmptyState title={t("legalPage.empty")} />}
         {groups.map((g) => (
           <Section key={g.title} title={g.title}>
+            <Card>
             <div lang="en" style={{ display: "grid", gap: 16 }}>
               {g.clauses.map((c) => (
                 <article key={c.slug}>
@@ -67,6 +68,7 @@ export default function TenderDisclaimerPage({ params }: { params: Promise<{ loc
                 </article>
               ))}
             </div>
+            </Card>
           </Section>
         ))}
         <p className="ftp-body" style={{ marginTop: 24, maxWidth: "72ch" }}>

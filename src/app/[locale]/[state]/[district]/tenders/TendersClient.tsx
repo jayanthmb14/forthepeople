@@ -7,6 +7,7 @@
 // Tenders — what a district's government bodies are buying.
 //
 //   header   the answer: how many tenders are open, when the next one closes
+//   buyers   which government bodies are buying, as bars
 //   list     one row per tender, first to close first; a row opens its page
 //   portals  where the list comes from and what it leaves out
 //   guides   how to bid, how tenders work
@@ -17,9 +18,11 @@
 "use client";
 
 import { use, useState } from "react";
+import { Building2, ClipboardCheck, Flag, ListOrdered } from "lucide-react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { ModulePage, PageHeader, Section, Chips, LoadingShell, ErrorBlock, EmptyState, ToolbarButton } from "@/components/district/ui";
+import { IconChip, ModulePage, PageHeader, Section, Chips, LoadingShell, ErrorBlock, EmptyState, ToolbarButton } from "@/components/district/ui";
+import { ChartCard, CompareBars } from "@/components/district/visuals";
 import { PageActions } from "@/components/district/page-kit";
 import { SearchBox } from "@/components/services-2/kit";
 import { Row, Rows } from "@/components/services-2/rows";
@@ -41,6 +44,8 @@ interface AccessResponse {
 
 /** A longer list than this also gets a search box. */
 const SEARCH_FROM = 10;
+/** This many of the biggest buyers are drawn. */
+const BUYERS = 6;
 /** The collector runs daily; older than this the page says how old the list is. */
 const MAX_AGE_DAYS = 7;
 
@@ -79,6 +84,11 @@ export default function TendersPage({ params }: { params: Promise<{ locale: stri
   const value = openCount === openRows.length ? statedValue(openRows) : null;
   const checked = openRows.reduce<string | null>((max, x) => (x.lastCheckedAt && (!max || x.lastCheckedAt > max) ? x.lastCheckedAt : max), null);
   const marked = openRows.some((x) => x.redFlags.length > 0);
+
+  // Who is buying: only when the whole list is here, and more than one body buys.
+  const byBuyer = new Map<string, number>();
+  for (const x of openRows) byBuyer.set(x.authority.name, (byBuyer.get(x.authority.name) ?? 0) + 1);
+  const buyers = openCount === openRows.length && byBuyer.size > 1 ? [...byBuyer].sort((a, b) => b[1] - a[1]).slice(0, BUYERS) : [];
 
   const next = openRows[0] && {
     n: openCount,
@@ -123,6 +133,14 @@ export default function TendersPage({ params }: { params: Promise<{ locale: stri
         {(access.isLoading || (collected && live.isLoading)) && <LoadingShell rows={3} />}
         {collected && live.error && <ErrorBlock message={t("list.error")} />}
 
+        {hasList && buyers.length > 0 && (
+          <div style={{ marginBottom: 16 }}>
+            <ChartCard icon={Building2} title={t("buyers")}>
+              <CompareBars label={t("buyers")} rows={buyers.map(([name, n]) => ({ label: <span lang="en">{name}</span>, value: n, text: f.number(n), light: false }))} />
+            </ChartCard>
+          </div>
+        )}
+
         {hasList && (
           <section aria-label={t("list.title")}>
             <div style={{ display: "grid", gap: 12, marginBottom: 12 }}>
@@ -155,9 +173,9 @@ export default function TendersPage({ params }: { params: Promise<{ locale: stri
 
         <Section title={t("guides.title")}>
           <Rows label={t("guides.title")}>
-            <Row href={`${base}/how-it-works`} title={t("guides.how")} />
-            <Row href={`${base}/apply-guide`} title={t("guides.apply")} />
-            {marked && <Row href={`${base}/transparency`} title={t("guides.transparency")} />}
+            <Row href={`${base}/how-it-works`} media={<IconChip icon={ListOrdered} size={36} />} title={t("guides.how")} />
+            <Row href={`${base}/apply-guide`} media={<IconChip icon={ClipboardCheck} size={36} />} title={t("guides.apply")} />
+            {marked && <Row href={`${base}/transparency`} media={<IconChip icon={Flag} size={36} />} title={t("guides.transparency")} />}
           </Rows>
         </Section>
 

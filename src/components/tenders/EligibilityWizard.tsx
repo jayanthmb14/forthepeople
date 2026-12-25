@@ -12,6 +12,7 @@
 
 import type React from "react";
 import { useMemo, useState } from "react";
+import { CircleAlert, CircleCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Card } from "@/components/district/ui";
 import { useMoney } from "@/components/money/useMoney";
@@ -178,7 +179,7 @@ export default function EligibilityWizard({ eligibility, tenderMseReserved, tend
       <div role="status" style={{ marginTop: 20, paddingTop: 14, borderTop: "1px solid var(--ftp-border)" }}>
         <p className="ftp-title">{t(`wizard.result.${RESULT[matches.status]}`)}</p>
         {"passes" in matches && matches.passes && matches.passes.length > 0 && (
-          <Lines title={t("wizard.met")} lines={matches.passes.map((p) => t(`wizard.line.${p.key}`, p.values))} />
+          <Lines met title={t("wizard.met")} lines={matches.passes.map((p) => t(`wizard.line.${p.key}`, p.values))} />
         )}
         {"issues" in matches && matches.issues && matches.issues.length > 0 && (
           <Lines title={t("wizard.notMet")} lines={matches.issues.map((p) => t(`wizard.line.${p.key}`, p.values))} />
@@ -195,13 +196,17 @@ export default function EligibilityWizard({ eligibility, tenderMseReserved, tend
   );
 }
 
-function Lines({ title, lines }: { title: string; lines: string[] }) {
+function Lines({ title, lines, met }: { title: string; lines: string[]; met?: boolean }) {
+  const Icon = met ? CircleCheck : CircleAlert;
   return (
     <div className="ftp-body" style={{ marginTop: 8 }}>
       <p style={{ fontWeight: 600 }}>{title}</p>
-      <ul style={{ margin: 0, paddingInlineStart: 20, listStyle: "disc" }}>
+      <ul style={{ listStyle: "none", margin: "4px 0 0", padding: 0, display: "grid", gap: 6 }}>
         {lines.map((l) => (
-          <li key={l}>{l}</li>
+          <li key={l} style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+            <Icon size={18} aria-hidden style={{ flexShrink: 0, marginTop: 2, color: met ? "var(--ftp-live)" : "var(--ftp-warn)" }} />
+            <span>{l}</span>
+          </li>
         ))}
       </ul>
     </div>

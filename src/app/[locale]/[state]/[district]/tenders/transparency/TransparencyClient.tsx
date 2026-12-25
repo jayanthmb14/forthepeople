@@ -12,10 +12,12 @@
 import { use } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { ModulePage, PageHeader, Section, LoadingShell, ErrorBlock } from "@/components/district/ui";
+import { IconChip, ModulePage, PageHeader, Section, LoadingShell, ErrorBlock } from "@/components/district/ui";
+import { LevelTitle } from "@/components/district/pictures";
 import { PageActions } from "@/components/district/page-kit";
 import { Row, Rows } from "@/components/services-2/rows";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
+import { flagIcon, purchaseIcon } from "@/components/tenders/icons";
 import { useMoney } from "@/components/money/useMoney";
 import { useDistrictName, useModuleText } from "@/i18n/client";
 import { apiQuery } from "@/lib/api-client";
@@ -64,12 +66,13 @@ export default function TransparencyPage({ params }: { params: Promise<{ locale:
         {groups.map(([type, rows]) => {
           const name = t.has(`flagTitle.${type}`) ? t(`flagTitle.${type}`) : type;
           return (
-            <Section key={type} title={name}>
+            <Section key={type} title={<LevelTitle icon={flagIcon(type)}>{name}</LevelTitle>}>
               {t.has(`method.${type}`) && <p className="ftp-body" style={{ marginBottom: 12, maxWidth: "72ch" }}>{t(`method.${type}`)}</p>}
               <Rows label={name}>
                 {rows.map((r) => (
                   <Row
                     key={r.tenderId}
+                    media={<IconChip icon={purchaseIcon(r.title)} size={36} />}
                     href={`${base}/${r.tenderId}`}
                     title={r.title}
                     titleLang="en"

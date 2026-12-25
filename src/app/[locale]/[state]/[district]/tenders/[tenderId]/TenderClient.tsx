@@ -12,14 +12,16 @@
 "use client";
 
 import { use } from "react";
+import { Award, Banknote, CalendarClock, CircleDot, HandHeart, IndianRupee, MapPin, Tag, Users, type LucideIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { ModulePage, PageHeader, Section, Card, LoadingShell, ErrorBlock, formatIST } from "@/components/district/ui";
-import { DetailList } from "@/components/district/DetailSheet";
+import { Card, IconChip, ModulePage, PageHeader, Section, LoadingShell, ErrorBlock, formatIST } from "@/components/district/ui";
+import { Facts } from "@/components/district/pictures";
 import { PageActions } from "@/components/district/page-kit";
 import { ActionLink } from "@/components/services-2/kit";
 import { Row, Rows } from "@/components/services-2/rows";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
+import { changeIcon, documentIcon, eventIcon, flagIcon, purchaseIcon } from "@/components/tenders/icons";
 import EligibilityWizard from "@/components/tenders/EligibilityWizard";
 import TenderDisclaimer from "@/components/tenders/TenderDisclaimer";
 import { useTenderStatus, useTimeLeft } from "@/components/tenders/TenderRows";
@@ -104,15 +106,17 @@ export default function TenderDetailPage({ params }: { params: Promise<{ locale:
 
         {(td.description || bullets) && (
           <Section title={t("detail.plainTitle")}>
-            {bullets && (bullets.what || bullets.whoCanApply || bullets.deadline) ? (
-              <ul className="ftp-body" style={LIST}>
-                {bullets.what && <li>{t.rich("detail.what", { text: bullets.what, s: b })}</li>}
-                {bullets.whoCanApply && <li>{t.rich("detail.who", { text: bullets.whoCanApply, s: b })}</li>}
-                {bullets.deadline && <li>{t.rich("detail.deadline", { text: bullets.deadline, s: b })}</li>}
-              </ul>
-            ) : (
-              <p className="ftp-body" lang="en" style={{ maxWidth: "72ch" }}>{td.description}</p>
-            )}
+            <Card>
+              {bullets && (bullets.what || bullets.whoCanApply || bullets.deadline) ? (
+                <ul className="ftp-body" style={LIST}>
+                  {bullets.what && <Line icon={purchaseIcon(td.title, td.category?.name)}>{t.rich("detail.what", { text: bullets.what, s: b })}</Line>}
+                  {bullets.whoCanApply && <Line icon={Users}>{t.rich("detail.who", { text: bullets.whoCanApply, s: b })}</Line>}
+                  {bullets.deadline && <Line icon={CalendarClock}>{t.rich("detail.deadline", { text: bullets.deadline, s: b })}</Line>}
+                </ul>
+              ) : (
+                <p className="ftp-body" lang="en" style={{ maxWidth: "72ch" }}>{td.description}</p>
+              )}
+            </Card>
             {td.aiSummary?.plainEnglishSummary && (
               <details className="ftp-fold">
                 <summary>{t("detail.fullTitle")}</summary>
@@ -129,19 +133,27 @@ export default function TenderDetailPage({ params }: { params: Promise<{ locale:
 
         <Section title={t("detail.facts")}>
           <Card>
-            <DetailList
+            <Facts
+              label={t("detail.facts")}
               rows={[
-                { label: t("sheet.status"), value: status(td.status) },
-                { label: t("sheet.place"), value: place },
-                { label: t("sheet.category"), value: td.category?.name },
-                { label: t("sheet.emd"), value: money(td.emdAmountInr) ?? (keptFor ? t("detail.exempt") : null) },
-                { label: t("sheet.fee"), value: money(td.tenderFeeInr) },
-                { label: t("sheet.keptFor"), value: keptFor || null },
-                ...data.timeline.map((e) => ({ label: eventName(e), value: when(e.at) })),
+                { icon: CircleDot, label: t("sheet.status"), value: status(td.status) },
+                { icon: MapPin, label: t("sheet.place"), value: place },
+                { icon: Tag, label: t("sheet.category"), value: td.category?.name },
+                { icon: Banknote, label: t("sheet.emd"), value: money(td.emdAmountInr) ?? (keptFor ? t("detail.exempt") : null) },
+                { icon: IndianRupee, label: t("sheet.fee"), value: money(td.tenderFeeInr) },
+                { icon: HandHeart, label: t("sheet.keptFor"), value: keptFor || null },
               ]}
             />
           </Card>
         </Section>
+
+        {data.timeline.length > 0 && (
+          <Section title={t("detail.dates")}>
+            <Card>
+              <Facts label={t("detail.dates")} rows={data.timeline.map((e) => ({ icon: eventIcon(e.type), label: eventName(e), value: when(e.at) }))} />
+            </Card>
+          </Section>
+        )}
 
         {td.redFlags.length > 0 && (
           <Section title={t("detail.flagsTitle")}>
@@ -150,6 +162,7 @@ export default function TenderDetailPage({ params }: { params: Promise<{ locale:
               {td.redFlags.map((x) => (
                 <Row
                   key={x.flagType}
+                  media={<IconChip icon={flagIcon(x.flagType)} size={36} />}
                   title={t.has(`flagTitle.${x.flagType}`) ? t(`flagTitle.${x.flagType}`) : x.flagType}
                   sub={x.referenceRule ? `${x.factualStatement} (${x.referenceRule})` : x.factualStatement}
                   subLang="en"
@@ -165,6 +178,7 @@ export default function TenderDetailPage({ params }: { params: Promise<{ locale:
               {td.corrigenda.map((c) => (
                 <Row
                   key={c.id}
+                  media={<IconChip icon={changeIcon(c.changeType)} size={36} />}
                   title={t.has(`changeType.${c.changeType}`) ? t(`changeType.${c.changeType}`) : c.changeType.replace(/_/g, " ")}
                   sub={c.summaryPlain}
                   subLang="en"
@@ -181,6 +195,7 @@ export default function TenderDetailPage({ params }: { params: Promise<{ locale:
               {td.awards.map((a) => (
                 <Row
                   key={a.id}
+                  media={<IconChip icon={Award} size={36} />}
                   title={a.winnerName}
                   titleLang="en"
                   sub={a.priceHitRatePct !== null ? t("detail.ofEstimate", { pct: f.number(a.priceHitRatePct, { maximumFractionDigits: 1 }), date: date(a.awardedAt) }) : date(a.awardedAt)}
@@ -195,7 +210,7 @@ export default function TenderDetailPage({ params }: { params: Promise<{ locale:
           <Section title={t("detail.documents")}>
             <Rows label={t("detail.documents")}>
               {td.documents.map((d) => (
-                <Row key={d.id} href={safeUrl(d.sourceUrl) ?? undefined} title={d.displayName} titleLang="en" sub={d.docType} />
+                <Row key={d.id} media={<IconChip icon={documentIcon(d.docType)} size={36} />} href={safeUrl(d.sourceUrl) ?? undefined} title={d.displayName} titleLang="en" sub={d.docType} />
               ))}
             </Rows>
           </Section>
@@ -224,4 +239,13 @@ export default function TenderDetailPage({ params }: { params: Promise<{ locale:
   );
 }
 
-const LIST: React.CSSProperties = { margin: 0, paddingInlineStart: 20, listStyle: "disc", display: "grid", gap: 4, maxWidth: "72ch" };
+function Line({ icon: Icon, children }: { icon: LucideIcon; children: React.ReactNode }) {
+  return (
+    <li style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+      <Icon size={18} aria-hidden style={{ flexShrink: 0, marginTop: 2, color: "var(--hue)" }} />
+      <span>{children}</span>
+    </li>
+  );
+}
+
+const LIST: React.CSSProperties = { listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 10, maxWidth: "72ch" };

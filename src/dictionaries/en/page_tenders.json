@@ -184,7 +184,8 @@
     "answer": "{authority} is asking firms to bid for this work{hasValue, select, yes {, worth about <b>{value}</b>} other {}}. {closed, select, yes {Bids closed on <b>{date}</b>.} other {Bids close on <b>{date}</b>.}}",
     "facts": "About this tender",
     "exempt": "Not needed for these bidders",
-    "checkPortal": "Before you bid, read the full notice on the source portal. ForThePeople.in only shows what the portal published."
+    "checkPortal": "Before you bid, read the full notice on the source portal. ForThePeople.in only shows what the portal published.",
+    "dates": "Dates"
   },
   "apply": {
     "title": "What you need to bid",
@@ -255,5 +256,6 @@
     "full": "Tenders of {district}'s city and state bodies from the state portal, plus central-government bodies located in {district}. Each tender names its source portal.",
     "central": "Only central-government bodies and institutions located in {district} are covered. City, district and state-department tenders in {state} are published on a portal we cannot read yet, so they are not here. Nothing is estimated or filled in."
   },
-  "share": "Government tenders in {district}: what is open and when bids close."
+  "share": "Government tenders in {district}: what is open and when bids close.",
+  "buyers": "Who is buying"
 }
