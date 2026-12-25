@@ -1,9 +1,9 @@
-// Weather & rain (design v6): "What will the weather be, and are we
+// Weather & rain: "What will the weather be, and are we
 // getting enough rain?"
 //
-//    PageHeader (the answer: today and tomorrow) → the latest reading, four
-//    figures at most → the next 7 days, one row per day, a tap opens the
-//    day → rain this year against normal, one chart → the stored readings,
+//    PageHeader (the answer: today and tomorrow) → the latest reading with a
+//    picture of the sky → the next 7 days, a picture for each, a tap opens
+//    the day → rain this year against normal, one chart → the stored readings,
 //    closed → AI insight → news → Share / CSV.
 //
 //  Honesty rules on this page:
@@ -31,6 +31,7 @@
 "use client";
 
 import { use, useMemo, useState } from "react";
+import { CloudRain } from "lucide-react";
 import { useTranslations } from "next-intl";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import AIInsightCard from "@/components/common/AIInsightCard";
@@ -39,17 +40,18 @@ import ModuleNews from "@/components/district/ModuleNews";
 import { useWeather, useRainfall } from "@/hooks/useRealtimeData";
 import type { WeatherReading } from "@/hooks/useRealtimeData";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
-import { LoadingShell, ModulePage, PageHeader, Section, StatStrip, StatTile } from "@/components/district/ui";
+import { LoadingShell, ModulePage, PageHeader, Section } from "@/components/district/ui";
 import { ChartCard, CHART_MUTED } from "@/components/district/visuals";
 import { PairBars } from "@/components/district/drawings";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { PageActions, ReadingAge, useClientNow } from "@/components/district/page-kit";
-import { Row, RowFold, Rows } from "@/components/services-2/rows";
+import { Row, RowFold } from "@/components/services-2/rows";
 import { downloadCSV, todayISO } from "@/lib/csv";
-import { kindFromText } from "@/lib/weather/codes";
+import { kindFromText, type WeatherKind } from "@/lib/weather/codes";
 import { AGREE_TOLERANCE_C, FORECAST_SOURCES, STORED_FRESH_HOURS, aboutSameTime, chooseCurrent, todayOf, tomorrowOf, upcomingDays, wholeDays, type ForecastDay } from "@/lib/weather/forecast";
 import { useForecast } from "@/lib/weather/use-forecast";
 import { ForecastDaySheet, SourceLine } from "@/components/weather/ForecastDaySheet";
+import { NowCard, WeekDays } from "@/components/weather/WeatherPictures";
 import { useWeatherText } from "@/components/weather/useWeatherText";
 
 /** How many stored readings the closed list holds. */
@@ -77,6 +79,9 @@ interface NowView {
   windKmh: number | null;
   windDir: string | null;
   sky: string | null;
+  /** The picture of the sky; null when the feed gave no words for it. */
+  kind: WeatherKind | null;
+  night: boolean;
   source: { label: string; href?: string };
 }
 
@@ -201,6 +206,8 @@ function WeatherPageInner({ params }: { params: Promise<{ locale: string; state:
       windKmh: live.windKmh,
       windDir: live.windDir,
       sky: w.kindLabel(live.kind, live.isDay === false),
+      kind: live.kind,
+      night: live.isDay === false,
       source: { label: src.label, href: src.url },
     };
   } else if ((choice === "stored" || (choice === "storedOld" && !waitingForLive)) && latest) {
@@ -213,6 +220,8 @@ function WeatherPageInner({ params }: { params: Promise<{ locale: string; state:
       windKmh: windKmh(latest),
       windDir: latest.windDir ?? null,
       sky: latest.conditions ? w.kindLabel(kindFromText(latest.conditions), isNight(latest.recordedAt)) : null,
+      kind: latest.conditions ? kindFromText(latest.conditions) : null,
+      night: isNight(latest.recordedAt),
       source: sourceOf(latest.source) ?? { label: latest.source },
     };
   }
@@ -320,12 +329,16 @@ function WeatherPageInner({ params }: { params: Promise<{ locale: string; state:
 
       {nowView && nowView.temp !== null && (
         <Section title={nowView.origin === "storedOld" ? t("now.old") : t("now.title")}>
-          <StatStrip>
-            <StatTile label={t("sheet.temp")} value={deg(nowView.temp)} sub={nowView.sky ?? undefined} />
-            {nowView.feels !== null && <StatTile label={t("tiles.feels")} value={deg(nowView.feels)} />}
-            {nowView.humidity !== null && <StatTile label={t("tiles.humidity")} value={w.pct(nowView.humidity)} />}
-            {nowView.windKmh !== null && <StatTile label={t("tiles.wind")} value={w.kmh(nowView.windKmh)} sub={nowView.windDir ? t("now.from", { dir: w.dir(nowView.windDir) }) : undefined} />}
-          </StatStrip>
+          <NowCard
+            kind={nowView.kind}
+            night={nowView.night}
+            temp={deg(nowView.temp)}
+            sky={nowView.sky}
+            feels={nowView.feels === null ? null : deg(nowView.feels)}
+            humidity={nowView.humidity}
+            windKmh={nowView.windKmh}
+            windDir={nowView.windDir}
+          />
           {nowView.origin === "storedOld" ? (
             <div style={{ marginTop: 8 }}>
               <ReadingAge at={nowView.time} maxAgeHours={STORED_FRESH_HOURS} withTime now={now} />
@@ -345,17 +358,7 @@ function WeatherPageInner({ params }: { params: Promise<{ locale: string; state:
       {/* The next 7 days: tap a day for every detail. */}
       {primary && forecast && days.length > 0 && (
         <Section title={t("forecast.title")}>
-          <Rows label={t("forecast.title")}>
-            {days.map((d) => (
-              <Row
-                key={d.date}
-                title={<span suppressHydrationWarning>{`${w.dayName(d.date, now, "long")}, ${w.dateShort(d.date)}`}</span>}
-                sub={[w.kindLabel(d.kind), d.rainChance !== null ? t("forecast.chance", { pct: w.pct(d.rainChance) }) : null].filter(Boolean).join(" · ")}
-                aside={d.tMax !== null && d.tMin !== null ? <span className="ftp-num" style={{ whiteSpace: "nowrap" }}>{t("forecast.highLow", { max: w.deg(d.tMax), min: w.deg(d.tMin) })}</span> : undefined}
-                onOpen={() => setOpened({ kind: "day", date: d.date })}
-              />
-            ))}
-          </Rows>
+          <WeekDays days={days} now={now} label={t("forecast.title")} onOpen={(date) => setOpened({ kind: "day", date })} />
           <SourceLine source={primary.source} fetchedAt={forecast.fetchedAt} />
         </Section>
       )}
@@ -373,6 +376,7 @@ function WeatherPageInner({ params }: { params: Promise<{ locale: string; state:
           {chartData.length > 1 && (
             <ChartCard
               title={t("monthly.title")}
+              icon={CloudRain}
               onCsv={handleDownload}
               units={t("monthly.units")}
               simple={t.rich("monthly.simple", { below: f.number(belowNormal), total: f.number(chartData.length), b: bold })}
