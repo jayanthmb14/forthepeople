@@ -26,6 +26,7 @@ import s from "@/components/district/pictures.module.css";
 import { cropIcon } from "@/components/land-water/crop-icon";
 import { CropSheet } from "@/components/land-water/CropSheet";
 import { MOVES_MAX_AGE_DAYS, byMarketDay, commodityKey, dayOf, latestPerCrop, previousDay } from "@/components/land-water/crop-data";
+import NotCollected, { useNotCollected } from "@/components/district/NotCollected";
 import PageEnd from "@/components/services-1/PageEnd";
 import { SearchBox } from "@/components/services-2/kit";
 import { Row, Rows } from "@/components/services-2/rows";
@@ -54,6 +55,7 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
   const crop = useCropName();
   const mt = useModuleText();
   const districtName = useDistrictName(state, district);
+  const { missing, why } = useNotCollected("crops", state, district);
   const { data, isLoading, error } = useCropPrices(district, state);
   const [unit, setUnit] = useState<Unit>("kg");
   const [openKey, setOpenKey] = useState<string | null>(null);
@@ -145,19 +147,22 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
                 down,
                 b: (c) => <strong>{c}</strong>,
               })
-            : undefined
+            : isLoading
+              ? undefined
+              : noMandiHere
+                ? t("emptyNoMandiBody")
+                : missing
+                  ? why
+                  : undefined
         }
-        freshness={{ asOf: day, maxAgeDays: MAX_AGE_DAYS }}
-        source={AGMARKNET}
+        freshness={day ? { asOf: day, maxAgeDays: MAX_AGE_DAYS } : undefined}
+        source={day ? AGMARKNET : undefined}
       />
 
       {isLoading && <LoadingShell rows={5} />}
       {error && <ErrorBlock />}
       {!isLoading && !error && !day && (
-        <EmptyState
-          title={t(noMandiHere ? "emptyNoMandiTitle" : "emptyTitle", { district: districtName })}
-          body={noMandiHere ? t("emptyNoMandiBody") : undefined}
-        />
+        <NotCollected topic="crops" state={state} district={district} rti={false} />
       )}
 
       {day && (

@@ -29,6 +29,7 @@ import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import { ActionLink, SearchBox, SheetSmall, useNow } from "@/components/services-2/kit";
 import { Row, Rows } from "@/components/services-2/rows";
 import { matches, usePlaceName } from "@/components/services-1/kit";
+import NotCollected, { useNotCollected } from "@/components/district/NotCollected";
 import PageEnd from "@/components/services-1/PageEnd";
 import { getStateConfig } from "@/lib/constants/state-config";
 import { hoursOf, kindOf, sortOutages, type Outage } from "@/lib/civic/outages";
@@ -54,6 +55,7 @@ function PowerPageInner({ params }: { params: Promise<{ locale: string; state: s
   const mt = useModuleText();
   const place = usePlaceName();
   const districtName = useDistrictName(state, district);
+  const { missing, why } = useNotCollected("power", state, district);
   const now = useNow();
   const { data, isLoading, error } = useDistrictData<Outage[]>("power", district, state);
   const [query, setQuery] = useState("");
@@ -92,6 +94,8 @@ function PowerPageInner({ params }: { params: Promise<{ locale: string; state: s
         {onNow.length > 0 ? t.rich("answer.now", { count: onNow.length, n: f.number(onNow.length), district: districtName, num }) : t("answer.noneNow", { district: districtName })}
         {soon.length > 0 && <> {t("answer.next", { count: soon.length, n: f.number(soon.length), area: soon[0].o.area, day: day(soon[0].o.startTime) })}</>}
       </>
+    ) : missing ? (
+      why
     ) : undefined;
 
   return (
@@ -141,7 +145,15 @@ function PowerPageInner({ params }: { params: Promise<{ locale: string; state: s
         </>
       )}
 
-      {!isLoading && company && (
+      {missing && all.length === 0 && (
+        <NotCollected
+          topic="power"
+          state={state}
+          district={district}
+          portals={company ? [{ icon: PlugZap, title: company.fullName, titleLang: place(company.fullName).lang, sub: t("who.sub", { district: districtName }), href: company.href }] : []}
+        />
+      )}
+      {!isLoading && all.length > 0 && company && (
         <Section title={t("who.title")}>
           <Rows label={t("who.title")}>
             <Row media={<IconChip icon={PlugZap} size={36} />} title={company.fullName} titleLang={place(company.fullName).lang} sub={t("who.sub", { district: districtName })} href={company.href} />

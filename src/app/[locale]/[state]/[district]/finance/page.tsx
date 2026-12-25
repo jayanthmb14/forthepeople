@@ -26,6 +26,7 @@ import { Card, Chips, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader
 import AIInsightCard from "@/components/common/AIInsightCard";
 import { Ring } from "@/components/district/visuals";
 import { DetailSheet, DetailList } from "@/components/district/DetailSheet";
+import NotCollected, { useNotCollected } from "@/components/district/NotCollected";
 import ModuleNews from "@/components/district/ModuleNews";
 import { PageActions } from "@/components/district/page-kit";
 import { ActionLink } from "@/components/services-2/kit";
@@ -74,6 +75,7 @@ function FinancePageInner({ params }: { params: Promise<{ locale: string; state:
   const m = useMoney();
   const place = usePlaceName();
   const districtName = useDistrictName(state, district);
+  const { missing, why } = useNotCollected("finance", state, district);
   const { data: budget, isLoading, error } = useBudget(district, state);
   const { data: revenue } = useRevenue(district, state);
   const [pickedYear, setPickedYear] = useState<string | null>(null);
@@ -133,6 +135,8 @@ function FinancePageInner({ params }: { params: Promise<{ locale: string; state:
         {totals.published === 0 && <> {t("answer.notPublished")}</>}
         {lapsed > 0 && <> {t("answer.lapsed", { amount: m.short(lapsed, 1) })}</>}
       </>
+    ) : missing ? (
+      why
     ) : undefined;
   // The same answer for the share sheet, with the publisher when there is one.
   const shareText =
@@ -158,6 +162,8 @@ function FinancePageInner({ params }: { params: Promise<{ locale: string; state:
 
       {isLoading && <LoadingShell rows={4} />}
       {error && <ErrorBlock />}
+
+      {missing && !any && <NotCollected topic="finance" state={state} district={district} />}
 
       {totals.given > 0 && totals.published === totals.rows && (
         <Card>

@@ -1,6 +1,6 @@
 {
   "title": "Famous personalities",
-  "answer": "{count, plural, one {# well-known person} other {# well-known people}} linked to {name}{born, select, all {, {count, plural, one {born} other {all born}} here} none {} other {; {n, plural, one {# was} other {# were}} born here}}.",
+  "answer": "{count, plural, one {We list one person so far{born, select, all {, born in {name}} other {}}. Know someone who should be here? Tell us with “Report a problem” below.} other {{count} well-known people linked to {name}{born, select, all {, all born here} none {} other {; {n, plural, one {# was} other {# were}} born here}}.}}",
   "fields": {
     "Politician": "Politics",
     "Scientist": "Science",
@@ -19,7 +19,5 @@
   "yearsLived": "{from}–{to}",
   "yearsBorn": "Born {from}",
   "readWiki": "Read on Wikipedia",
-  "readWikiAbout": "Read about {name} on Wikipedia",
-  "noneListed": "No personalities listed for {name} yet.",
-  "noneListedBody": "People appear here once they are added from Wikipedia."
+  "readWikiAbout": "Read about {name} on Wikipedia"
 }

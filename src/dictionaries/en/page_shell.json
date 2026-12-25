@@ -16,7 +16,7 @@
     "lateDays": "{n, plural, one {# day} other {# days}} old",
     "lateHours": "{n, plural, one {# hour} other {# hours}} old",
     "latePeriod": "For {period}, the newest we have",
-    "notCollected": "We have no figures for {district} itself on this topic yet.",
+    "notCollected": "Not collected for {district} yet",
     "unknown": "The source gives no date for this data."
   }
 }

@@ -15,7 +15,9 @@
 
 import React from "react";
 import Link from "next/link";
+import { useLocale } from "next-intl";
 import { ChevronRight, ExternalLink } from "lucide-react";
+import { nameLang } from "@/lib/utils/script-lang";
 import s from "./rows.module.css";
 
 /** A phone number as a tel: link target (spaces and dashes removed). */
@@ -66,14 +68,15 @@ export function Row({
   href?: string;
   ariaLabel?: string;
 }) {
+  const locale = useLocale();
   const external = href ? /^https?:/.test(href) : false;
   const phone = href?.startsWith("tel:") ?? false;
   const inner = (
     <>
       {media && <span className={s.media}>{media}</span>}
       <span className={s.main}>
-        <span lang={titleLang} className="ftp-title">{title}</span>
-        {sub && <span lang={subLang} className={s.sub}>{sub}</span>}
+        <span lang={titleLang ?? nameLang(title, locale)} className="ftp-title">{title}</span>
+        {sub && <span lang={subLang ?? nameLang(sub, locale)} className={s.sub}>{sub}</span>}
       </span>
       {aside && <span className={s.aside}>{aside}</span>}
       {external ? (

@@ -19,7 +19,6 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Banknote, Building2, Clock, Globe, Laptop, MapPinned } from "lucide-react";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
-import NoDataCard from "@/components/common/NoDataCard";
 import { useServices } from "@/hooks/useRealtimeData";
 import type { ServiceGuide } from "@/hooks/useRealtimeData";
 import { useDistrictName, useModuleText } from "@/i18n/client";
@@ -27,6 +26,7 @@ import { CardGrid, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, P
 import { HowItWorks } from "@/components/district/visuals";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { TapPicture } from "@/components/district/pictures";
+import NotCollected, { useNotCollected } from "@/components/district/NotCollected";
 import PageEnd from "@/components/services-1/PageEnd";
 import { usePlaceName } from "@/components/services-1/kit";
 import { CARD_COLS, Lines } from "@/components/services-2/cards";
@@ -68,6 +68,7 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
   const localName = usePlaceName();
   const serviceName = useServiceName();
   const districtName = useDistrictName(state, district);
+  const { missing, why } = useNotCollected("services", state, district);
   const pathname = usePathname();
   const asked = useUrlQuery().get("open");
   const { data, isLoading, error } = useServices(district, state);
@@ -107,13 +108,15 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
         description={
           guides.length > 0
             ? t.rich(online === 0 ? "explainerNone" : online === guides.length ? "explainerAll" : "explainer", { total: guides.length, online, district: districtName, b: bold })
-            : t("description")
+            : missing
+              ? why
+              : t("description")
         }
       />
 
       {isLoading && <LoadingShell rows={4} />}
       {error && <ErrorBlock />}
-      {!isLoading && !error && guides.length === 0 && <NoDataCard module="services" district={district} state={state} />}
+      {!isLoading && !error && guides.length === 0 && <NotCollected topic="services" state={state} district={district} rti={false} />}
 
       {!isLoading && !error && guides.length > 0 && (
         <Section title={t("list.title")}>

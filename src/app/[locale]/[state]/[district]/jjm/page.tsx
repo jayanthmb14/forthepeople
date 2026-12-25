@@ -30,6 +30,7 @@ import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import { SearchBox } from "@/components/services-2/kit";
 import { Row, Rows } from "@/components/services-2/rows";
 import { Pair } from "@/components/services-1/pictures";
+import NotCollected, { useNotCollected } from "@/components/district/NotCollected";
 import PageEnd from "@/components/services-1/PageEnd";
 import { matches, usePlaceName } from "@/components/services-1/kit";
 import { getStateConfig } from "@/lib/constants/state-config";
@@ -50,6 +51,7 @@ function JJMPageInner({ params }: { params: Promise<{ locale: string; state: str
   const mt = useModuleText();
   const place = usePlaceName();
   const districtName = useDistrictName(state, district);
+  const { missing, why } = useNotCollected("jjm", state, district);
   const { data, isLoading, error } = useJJM(district, state);
   const { data: talukData } = useTaluks(district, state);
   const [query, setQuery] = useState("");
@@ -86,7 +88,9 @@ function JJMPageInner({ params }: { params: Promise<{ locale: string; state: str
       ? t("urban.body", { district: districtName, board })
       : homes > 0
         ? t.rich(total ? "answer.district" : "answer.areas", { per: share.per, n: f.number(share.n), district: districtName, num })
-        : undefined;
+        : missing
+          ? why
+          : undefined;
 
   return (
     <ModulePage>
@@ -103,6 +107,8 @@ function JJMPageInner({ params }: { params: Promise<{ locale: string; state: str
       {none && board && (
         <EmptyState icon={Droplets} title={t("urban.title")} body={t("urban.contact", { board, body: sc?.municipalBody ?? t("urban.fallbackBody") })} />
       )}
+
+      {missing && none && <NotCollected topic="jjm" state={state} district={district} />}
 
       {homes > 0 && (
         <PictureCard icon={House} title={t("picture.title", { per: share.per })}>

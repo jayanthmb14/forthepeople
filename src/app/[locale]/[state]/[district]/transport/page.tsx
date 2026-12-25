@@ -30,6 +30,7 @@ import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import { ActionLink, SearchBox, SheetSmall, mapsUrl } from "@/components/services-2/kit";
 import { Row, Rows } from "@/components/services-2/rows";
 import { matches, usePlaceName } from "@/components/services-1/kit";
+import NotCollected, { useNotCollected } from "@/components/district/NotCollected";
 import PageEnd from "@/components/services-1/PageEnd";
 import { getStateConfig } from "@/lib/constants/state-config";
 import { amountOf, givenTime, runningDays } from "@/lib/civic/timetable";
@@ -51,6 +52,7 @@ function TransportPageInner({ params }: { params: Promise<{ locale: string; stat
   const mt = useModuleText();
   const place = usePlaceName();
   const districtName = useDistrictName(state, district);
+  const { missing, why } = useNotCollected("transport", state, district);
   const { data, isLoading, error } = useTransport(district, state);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<Open>(null);
@@ -103,7 +105,9 @@ function TransportPageInner({ params }: { params: Promise<{ locale: string; stat
                 district: districtName,
                 num,
               })
-            : undefined
+            : missing
+              ? why
+              : undefined
         }
       />
 
@@ -160,7 +164,19 @@ function TransportPageInner({ params }: { params: Promise<{ locale: string; stat
         </>
       )}
 
-      {!isLoading && (
+      {missing && !any && (
+        <NotCollected
+          topic="transport"
+          state={state}
+          district={district}
+          rti={false}
+          portals={[
+            ...(sc?.stateTransportUrl ? [{ icon: Bus, title: sc.stateTransportFullName, titleLang: place(sc.stateTransportFullName).lang, sub: t("look.bus"), href: sc.stateTransportUrl }] : []),
+            { icon: TrainFront, title: t("ntes"), sub: t("look.train"), href: NTES },
+          ]}
+        />
+      )}
+      {!isLoading && any && (
         <Section title={t("look.title")}>
           <Rows label={t("look.title")}>
             {sc?.stateTransportUrl && (

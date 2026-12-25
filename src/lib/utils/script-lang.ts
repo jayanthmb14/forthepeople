@@ -26,3 +26,15 @@ export function scriptLang(text: string | null | undefined): string | undefined 
   }
   return undefined;
 }
+
+/**
+ * lang for a name from the data on a page in `locale`: a name in Latin
+ * script stays English on a Hindi or Kannada page. Used once, in the shared
+ * row and card titles, for a name whose page said nothing.
+ */
+export function nameLang(name: unknown, locale: string): string | undefined {
+  if (typeof name !== "string") return undefined;
+  const lang = scriptLang(name);
+  if (lang) return lang === locale ? undefined : lang;
+  return locale !== "en" && /[A-Za-z]{2}/.test(name) ? "en" : undefined;
+}

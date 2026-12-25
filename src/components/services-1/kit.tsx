@@ -15,7 +15,7 @@
 
 import React from "react";
 import { useLocale } from "next-intl";
-import { scriptLang } from "@/lib/utils/script-lang";
+import { nameLang, scriptLang } from "@/lib/utils/script-lang";
 
 export { TapCard, SearchBox, ActionLink, SheetNote, TagList, mapsUrl, telHref, useNow } from "@/components/services-2/kit";
 
@@ -40,6 +40,6 @@ export function usePlaceName() {
   const locale = useLocale();
   return (name: string, nameLocal?: string | null): { text: string; lang?: string } => {
     if (nameLocal && nameLocal !== name && scriptLang(nameLocal) === locale) return { text: nameLocal, lang: locale };
-    return { text: name, lang: scriptLang(name) };
+    return { text: name, lang: nameLang(name, locale) };
   };
 }

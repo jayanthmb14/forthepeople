@@ -16,7 +16,8 @@
 
 import type React from "react";
 import type { LucideIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { nameLang } from "@/lib/utils/script-lang";
 import { IconChip } from "./ui";
 import s from "./pictures.module.css";
 
@@ -48,13 +49,14 @@ export function TapPicture({
   children?: React.ReactNode;
 }) {
   const t = useTranslations("page_kit");
+  const locale = useLocale();
   return (
     <button type="button" onClick={onOpen} aria-haspopup="dialog" className={`ftp-card ftp-card-link ftp-edge-top ${s.tap}`}>
       <span className={s.tapHead}>
         {media}
         <span className={s.tapName}>
-          <span lang={titleLang} className="ftp-title">{title}</span>
-          {local && <span lang={localLang} className={s.tapLocal}>{local}</span>}
+          <span lang={titleLang ?? nameLang(title, locale)} className="ftp-title">{title}</span>
+          {local && <span lang={localLang ?? nameLang(local, locale)} className={s.tapLocal}>{local}</span>}
         </span>
         {badge}
       </span>
@@ -104,17 +106,18 @@ const SHARE_FILL: Record<ShareTone, string> = {
  * ShareBar — a whole in parts: one bar, and under it each part with its
  * number and its name. A part of zero is left out.
  *
- * @prop parts  [{ key, label, value, text?, tone?, color? }]; `text` is the
- *              number as shown, `color` replaces the tone (a party's colour).
+ * @prop parts  [{ key, label, value, text?, tone?, color?, ink? }]; `text` is
+ *              the number as shown, `color` replaces the tone (a party's
+ *              colour). With `ink`, the number also stands on its part.
  */
-export function ShareBar({ parts, label }: { parts: { key: string; label: React.ReactNode; value: number; text?: string; tone?: ShareTone; color?: string }[]; label?: string }) {
+export function ShareBar({ parts, label }: { parts: { key: string; label: React.ReactNode; value: number; text?: string; tone?: ShareTone; color?: string; ink?: string }[]; label?: string }) {
   const shown = parts.filter((p) => p.value > 0);
   if (shown.length === 0) return null;
   const fill = (p: (typeof parts)[number]) => p.color ?? SHARE_FILL[p.tone ?? "main"];
   return (
     <div>
-      <div aria-hidden className={s.bar}>
-        {shown.map((p) => <span key={p.key} className={s.part} style={{ flex: `${p.value} 1 0`, background: fill(p) }} />)}
+      <div aria-hidden className={shown.some((p) => p.ink) ? `${s.bar} ${s.marked}` : s.bar}>
+        {shown.map((p) => <span key={p.key} className={s.part} style={{ flex: `${p.value} 1 0`, background: fill(p) }}>{p.ink && <span className={s.mark} style={{ color: p.ink }}>{p.text ?? p.value}</span>}</span>)}
       </div>
       <ul className={s.legend} aria-label={label}>
         {shown.map((p) => (

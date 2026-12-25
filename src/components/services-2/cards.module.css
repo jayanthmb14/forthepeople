@@ -24,6 +24,12 @@
   .phoneHint { display: none; }
 }
 
+/* A place to go next. */
+.link { display: grid; grid-template: "icon text" 1fr "hint hint" auto / auto minmax(0, 1fr); gap: 0 12px; height: 100%; box-sizing: border-box; padding: 16px; color: var(--ftp-text); text-decoration: none; }
+.linkText { grid-area: text; display: grid; align-content: start; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.link .phoneHint { margin-top: 10px; }
+.linkText > .phoneWhen { grid-area: auto; }
+
 /* Short lines with an icon each. */
 .lines { display: grid; gap: 6px; font-size: var(--ftp-fs-14); line-height: 21px; color: var(--ftp-text-2); }
 .line { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 8px; }

@@ -12,13 +12,17 @@
 // a page does not repeat its sources. Words: page_pagekit.json (en, hi, kn).
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Clock, Download, GitCompare } from "lucide-react";
 import { Toolbar, ToolbarButton } from "@/components/district/ui";
 import ShareButton from "@/components/district/ShareButton";
 import { CalmNote } from "@/components/district/calm-parts";
+import { districtRoute } from "@/components/district/shell/path";
 import { useClientNow } from "@/hooks/useClientNow";
+import { useFreshness } from "@/hooks/useFreshness";
 import { useFormat } from "@/i18n/client";
+import { topicHasContent } from "@/lib/freshness";
 import { calendarDaysAgoIST } from "@/lib/utils/timeAgo";
 
 export { IconPictogram } from "@/components/district/calm-parts";
@@ -120,6 +124,10 @@ export function PageActions({
   compare?: boolean;
 }) {
   const t = useTranslations("page_pagekit");
+  const { state } = districtRoute(usePathname());
+  const { datasets } = useFreshness(state ?? "", district);
+  // Nothing to share or compare yet. Health still has its numbers to call.
+  if (!onCsv && moduleSlug !== "health" && !topicHasContent(moduleSlug, datasets)) return null;
   const compareHref = `/${locale}/compare?module=${encodeURIComponent(moduleSlug)}&a=${encodeURIComponent(district)}`;
   return (
     <Toolbar label={t("actions")}>

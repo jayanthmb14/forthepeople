@@ -18,11 +18,11 @@ import { use, useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Building, Building2, Hammer, HandHeart, House, Landmark, MapPin, type LucideIcon } from "lucide-react";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
-import NoDataCard from "@/components/common/NoDataCard";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { Card, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, PictureCard, Pill, Section } from "@/components/district/ui";
 import { CompareBars, HowItWorks, Ring } from "@/components/district/visuals";
 import { Pair } from "@/components/services-1/pictures";
+import NotCollected, { useNotCollected } from "@/components/district/NotCollected";
 import PageEnd from "@/components/services-1/PageEnd";
 import { ActionLink, SheetBlock, SheetNote, SheetSmall, dataLang, extUrl, firstUrl } from "@/components/services-2/kit";
 import { Row, Rows } from "@/components/services-2/rows";
@@ -62,6 +62,7 @@ function HousingPageInner({ params }: { params: Promise<{ locale: string; state:
   const mt = useModuleText();
   const place = usePlaceText();
   const districtName = useDistrictName(state, district);
+  const { missing, why } = useNotCollected("housing", state, district);
   const stateName = place.state(state, state);
   const { data, isLoading, error } = useHousing(district, state);
   const { data: schemeData } = useSchemes(district, state);
@@ -114,7 +115,9 @@ function HousingPageInner({ params }: { params: Promise<{ locale: string; state:
       ? t.rich(countsKey, { ...counts, b: bold })
       : items.length > 0
         ? t.rich("answerNoRows", { district: districtName, count: items.length, b: bold })
-        : undefined;
+        : missing
+          ? why
+          : undefined;
 
   /** The one line under a scheme's name. */
   const line = ({ row, family }: Item): string =>
@@ -150,7 +153,7 @@ function HousingPageInner({ params }: { params: Promise<{ locale: string; state:
 
       {isLoading && <LoadingShell rows={4} />}
       {error && <ErrorBlock />}
-      {!isLoading && !error && items.length === 0 && <NoDataCard module="housing" district={district} state={state} />}
+      {!isLoading && !error && items.length === 0 && <NotCollected topic="housing" state={state} district={district} />}
 
       {!isLoading && !error && items.length > 0 && (
         <>

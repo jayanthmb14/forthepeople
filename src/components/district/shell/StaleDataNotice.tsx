@@ -28,7 +28,6 @@ import { topicHasContent } from "@/lib/freshness";
 import { topicApplies } from "@/lib/constants/state-config";
 import { districtRoute } from "./path";
 import { periodText } from "./period";
-import { modulePortal } from "./sources";
 
 export default function StaleDataNotice() {
   const t = useTranslations("page_shell.notice");
@@ -45,17 +44,8 @@ export default function StaleDataNotice() {
   if (d.status === "not_collected") {
     if (topicHasContent(topic, fresh.datasets)) return null;
     if (!topicApplies(topic, state, district)) return null;
-    const portal = modulePortal(topic, state, district);
-    return (
-      <span className="ftp-stale" role="note" data-only>
-        {t("notCollected", { district: districtName })}{" "}
-        {portal && (
-          <a href={portal} target="_blank" rel="noopener noreferrer" className="ftp-stale-link" aria-label={tv("portalAria")}>
-            {tv("portal")}
-          </a>
-        )}
-      </span>
-    );
+    // Where to look instead is on the page itself (NotCollected.tsx).
+    return <span className="ftp-stale" role="note" data-only>{t("notCollected", { district: districtName })}</span>;
   }
 
   if (d.status === "unknown") {

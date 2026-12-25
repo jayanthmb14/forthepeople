@@ -17,9 +17,10 @@ import { use } from "react";
 import { useTranslations } from "next-intl";
 import { ExternalLink, MapPin } from "lucide-react";
 import { useFamousPersonalities, type FamousPersonality } from "@/hooks/useRealtimeData";
-import { Card, CardGrid, EmptyState, ErrorBlock, Initials, LoadingShell, ModulePage, PageHeader, Pill, useShowAll } from "@/components/district/ui";
+import { Card, CardGrid, ErrorBlock, Initials, LoadingShell, ModulePage, PageHeader, Pill, useShowAll } from "@/components/district/ui";
 import { PageActions } from "@/components/district/page-kit";
 import AIInsightCard from "@/components/common/AIInsightCard";
+import NotCollected, { useNotCollected } from "@/components/district/NotCollected";
 import ModuleNews from "@/components/district/ModuleNews";
 import { FIELD_ICON } from "@/components/community/field-icon";
 import { personField } from "@/components/community/person-field";
@@ -75,6 +76,7 @@ export default function FamousPersonalitiesPage({ params }: { params: Promise<{ 
   const t = useTranslations("page_famous-personalities");
   const { data, isLoading, error } = useFamousPersonalities(district, state);
   const name = useDistrictName(state, district);
+  const { why } = useNotCollected("famous-personalities", state, district);
   const saved = (data?.data ?? []) as Person[];
   const people = [...saved].sort((a, b) => Number(b.bornInDistrict === true) - Number(a.bornInDistrict === true));
   const born = people.filter((p) => p.bornInDistrict === true).length;
@@ -84,15 +86,15 @@ export default function FamousPersonalitiesPage({ params }: { params: Promise<{ 
     <ModulePage>
       <PageHeader
         title={t("title")}
-        description={people.length > 0 ? t("answer", { count: people.length, born: born === people.length ? "all" : born === 0 ? "none" : "some", n: born, name }) : undefined}
+        description={people.length > 0 ? t("answer", { count: people.length, born: born === people.length ? "all" : born === 0 ? "none" : "some", n: born, name }) : isLoading || error ? undefined : why}
         backHref={`/${locale}/${state}/${district}`}
         // The data date of the list (not the time the page was served).
         freshness={data?.meta?.lastUpdated ? { asOf: data.meta.lastUpdated, thresholdHours: 24 * 90 } : undefined}
-        source={{ label: "Wikipedia (CC-BY-SA)", href: "https://en.wikipedia.org" }}
+        source={people.length > 0 ? { label: "Wikipedia (CC-BY-SA)", href: "https://en.wikipedia.org" } : undefined}
       />
       {isLoading && <LoadingShell rows={4} />}
       {error && <ErrorBlock />}
-      {!isLoading && !error && people.length === 0 && <EmptyState title={t("noneListed", { name })} body={t("noneListedBody")} />}
+      {!isLoading && !error && people.length === 0 && <NotCollected topic="famous-personalities" state={state} district={district} portals={[]} rti={false} />}
 
       {!isLoading && !error && people.length > 0 && (
         <>

@@ -21,11 +21,11 @@ import { use, useState } from "react";
 import { Building2, ClipboardCheck, Flag, ListOrdered } from "lucide-react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { IconChip, ModulePage, PageHeader, Section, Chips, LoadingShell, ErrorBlock, EmptyState, ToolbarButton } from "@/components/district/ui";
+import { CardGrid, ModulePage, PageHeader, Section, Chips, LoadingShell, ErrorBlock, EmptyState, ToolbarButton } from "@/components/district/ui";
 import { ChartCard, CompareBars } from "@/components/district/visuals";
 import { PageActions } from "@/components/district/page-kit";
 import { SearchBox } from "@/components/services-2/kit";
-import { Row, Rows } from "@/components/services-2/rows";
+import { CARD_COLS, LinkCard } from "@/components/services-2/cards";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import TenderDisclaimer from "@/components/tenders/TenderDisclaimer";
 import TenderPortals from "@/components/tenders/TenderPortals";
@@ -35,6 +35,7 @@ import { useDistrictName, useFormat, useModuleText, usePlaceText } from "@/i18n/
 import { apiQuery } from "@/lib/api-client";
 import { downloadCSV } from "@/lib/csv";
 import { tenderList, tendersUrl } from "@/lib/page-queries";
+import { tenderSourcesFor } from "@/lib/constants/tender-portals";
 import { statedValue } from "@/lib/tenders/view";
 
 interface AccessResponse {
@@ -90,12 +91,16 @@ export default function TendersPage({ params }: { params: Promise<{ locale: stri
   for (const x of openRows) byBuyer.set(x.authority.name, (byBuyer.get(x.authority.name) ?? 0) + 1);
   const buyers = openCount === openRows.length && byBuyer.size > 1 ? [...byBuyer].sort((a, b) => b[1] - a[1]).slice(0, BUYERS) : [];
 
+  // The websites named on the page: only central ones, or the state's own too.
+  const portals = tenderSourcesFor(stateSlug, districtSlug);
+  const centralOnly = portals.length > 0 && portals.every((p) => p.kind === "central");
+
   const next = openRows[0] && {
     n: openCount,
     district: districtName,
     date: f.date(openRows[0].bidSubmissionEnd, { day: "numeric", month: "short", year: "numeric" }),
   };
-  const answer = !hasList ? undefined : !next ? (
+  const answer = !hasList ? (access.isLoading ? undefined : t(centralOnly ? "answer.notListed" : "answer.notListedPortals", { district: districtName })) : !next ? (
     t("answer.none", { district: districtName })
   ) : (
     <>
@@ -172,11 +177,11 @@ export default function TendersPage({ params }: { params: Promise<{ locale: stri
         {access.data && <TenderPortals stateSlug={stateSlug} stateName={stateName} districtSlug={districtSlug} districtName={districtName} covered={hasList} />}
 
         <Section title={t("guides.title")}>
-          <Rows label={t("guides.title")}>
-            <Row href={`${base}/how-it-works`} media={<IconChip icon={ListOrdered} size={36} />} title={t("guides.how")} />
-            <Row href={`${base}/apply-guide`} media={<IconChip icon={ClipboardCheck} size={36} />} title={t("guides.apply")} />
-            {marked && <Row href={`${base}/transparency`} media={<IconChip icon={Flag} size={36} />} title={t("guides.transparency")} />}
-          </Rows>
+          <CardGrid cols={CARD_COLS}>
+            <LinkCard href={`${base}/how-it-works`} icon={ListOrdered} title={t("guides.how")} hint={t("guides.read")} />
+            <LinkCard href={`${base}/apply-guide`} icon={ClipboardCheck} title={t("guides.apply")} hint={t("guides.read")} />
+            {marked && <LinkCard href={`${base}/transparency`} icon={Flag} title={t("guides.transparency")} hint={t("guides.read")} />}
+          </CardGrid>
         </Section>
 
         {hasList && <TenderDisclaimer href={`${base}/disclaimer`} />}

@@ -155,7 +155,8 @@
     "apply": "What you need to bid",
     "transparency": "Tenders that differ from the usual rules",
     "how": "How government tenders work",
-    "title": "Guides"
+    "title": "Guides",
+    "read": "Read the guide"
   },
   "changeType": {
     "DEADLINE_EXTENSION": "Deadline extension",
@@ -243,18 +244,20 @@
   "answer": {
     "open": "{n, plural, one {<num>#</num> tender is} other {<num>#</num> tenders are}} open for bids in {district}. The next to close is on {date}.",
     "value": "{n, plural, one {The one that states a value is worth {value}.} other {The {n} that state a value add up to {value}.}}",
-    "none": "No tender in our list is open for bids in {district} now."
+    "none": "No tender in our list is open for bids in {district} now.",
+    "notListed": "We do not list tenders for {district} yet. These central websites list open ones; state and city tenders are not in them.",
+    "notListedPortals": "We do not list tenders for {district} yet. The official websites have the open ones."
   },
   "portals": {
     "title": "Official tender portals",
-    "look": "Government bodies publish their tenders here.",
     "kind": {
       "state": "State portal",
       "central": "Central portal",
       "institution": "Institution's own page"
     },
     "full": "Tenders of {district}'s city and state bodies from the state portal, plus central-government bodies located in {district}. Each tender names its source portal.",
-    "central": "Only central-government bodies and institutions located in {district} are covered. City, district and state-department tenders in {state} are published on a portal we cannot read yet, so they are not here. Nothing is estimated or filled in."
+    "central": "Only central-government bodies and institutions located in {district} are covered. City, district and state-department tenders in {state} are published on a portal we cannot read yet, so they are not here. Nothing is estimated or filled in.",
+    "open": "Open the website"
   },
   "share": "Government tenders in {district}: what is open and when bids close.",
   "buyers": "Who is buying"

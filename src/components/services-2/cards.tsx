@@ -7,14 +7,19 @@
 // Cards of the "Get help" pages (design v7, docs/DESIGN-SYSTEM.md).
 //    CARD_COLS   the columns of a grid of these cards
 //    PhoneCard   a number to call: the whole card dials it
+//    LinkCard    a page or an official website: the whole card opens it
 //    Lines       short lines with an icon each, inside a card
 // Callers pass translated text.
 "use client";
 
 import type React from "react";
+import Link from "next/link";
+import { useLocale } from "next-intl";
 import type { LucideIcon } from "lucide-react";
-import { Phone } from "lucide-react";
+import { ChevronRight, ExternalLink, Phone } from "lucide-react";
 import { IconChip } from "@/components/district/ui";
+import { hueClass } from "@/lib/design/hues";
+import { nameLang } from "@/lib/utils/script-lang";
 import { telHref } from "./rows";
 import s from "./cards.module.css";
 
@@ -22,16 +27,40 @@ import s from "./cards.module.css";
 export const CARD_COLS = "repeat(auto-fill, minmax(min(300px, 100%), 1fr))";
 
 /** PhoneCard — icon, name, the number in large digits, and when to call it. */
-export function PhoneCard({ icon, name, number, when, hint, ariaLabel }: { icon: LucideIcon; name: React.ReactNode; number: string; when: React.ReactNode; hint: string; ariaLabel: string }) {
+export function PhoneCard({ icon, name, number, when, hint, ariaLabel }: { icon: LucideIcon; name: React.ReactNode; number: string; when?: React.ReactNode; hint: string; ariaLabel: string }) {
   return (
     <a href={telHref(number)} aria-label={ariaLabel} className={`ftp-card ftp-card-link ftp-edge-top ${s.phone}`}>
       <span className={s.phoneIcon}><IconChip icon={icon} size={40} /></span>
       <span className={`ftp-title ${s.phoneName}`}>{name}</span>
       <span className={s.phoneNumber}>{number}</span>
-      <span className={s.phoneWhen}>{when}</span>
+      {when && <span className={s.phoneWhen}>{when}</span>}
       <span className={`ftp-tap-hint ${s.phoneHint}`}><Phone size={16} aria-hidden /> {hint}</span>
     </a>
   );
+}
+
+/**
+ * LinkCard — one place to go next: icon, name, one line, and what a tap does.
+ *
+ * @prop topic  Draw the card in another topic's colour, with its `emoji`.
+ * @prop href   A page of this site, or another website (opens a new tab).
+ */
+export function LinkCard({ icon, emoji, topic, title, titleLang, sub, hint, href }: { icon?: LucideIcon; emoji?: string; topic?: string; title: React.ReactNode; titleLang?: string; sub?: React.ReactNode; hint: string; href: string }) {
+  const locale = useLocale();
+  const external = /^https?:/.test(href);
+  const End = external ? ExternalLink : ChevronRight;
+  const look = `ftp-card ftp-card-link ftp-edge-top ${topic ? `${hueClass(topic)} ` : ""}${s.link}`;
+  const inner = (
+    <>
+      <span className={s.phoneIcon}><IconChip icon={icon} emoji={emoji} size={40} /></span>
+      <span className={s.linkText}>
+        <span lang={titleLang ?? nameLang(title, locale)} className="ftp-title">{title}</span>
+        {sub && <span className={s.phoneWhen}>{sub}</span>}
+      </span>
+      <span className={`ftp-tap-hint ${s.phoneHint}`}>{hint} <End size={16} aria-hidden /></span>
+    </>
+  );
+  return external ? <a href={href} target="_blank" rel="noopener noreferrer" className={look}>{inner}</a> : <Link href={href} className={look}>{inner}</Link>;
 }
 
 /** Lines — an address, a fee, a time: one icon and a few words each. Spans only, so it can stand in a button. */

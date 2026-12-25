@@ -15,12 +15,12 @@ import { use, useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import { BookOpen, CircleCheck, Clock, Hourglass, Landmark, PenLine, Send } from "lucide-react";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
-import { Card, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Pill, Section, useShowAll } from "@/components/district/ui";
+import { Card, CardGrid, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Pill, Section, useShowAll } from "@/components/district/ui";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { Ring } from "@/components/district/visuals";
-import RtiTimeline from "@/components/district/civic/RtiTimeline";
 import PageEnd from "@/components/services-1/PageEnd";
 import { ActionLink, SheetBlock, SheetSmall } from "@/components/services-2/kit";
+import { CARD_COLS, LinkCard } from "@/components/services-2/cards";
 import { officeIcon } from "@/components/services-2/kind-icons";
 import { Row, Rows } from "@/components/services-2/rows";
 import { useSourceName } from "@/hooks/useSourceName";
@@ -116,17 +116,13 @@ function RTIPageInner({ params }: { params: Promise<{ locale: string; state: str
         </Section>
       )}
 
-      <Section title={t("afterTitle")}>
-        <RtiTimeline state={state} district={district} />
-      </Section>
-
       <Section title={t("askTitle")}>
-        <Rows label={t("askTitle")}>
-          <Row media={<IconChip icon={PenLine} size={36} />} title={t("fileRti")} sub={t("fileRtiSub")} href={askHref} />
+        <CardGrid cols={CARD_COLS}>
+          <LinkCard icon={PenLine} title={t("fileRti")} sub={t("fileRtiSub")} hint={t("fileRtiHint")} href={askHref} />
           {config?.rtiPortalUrl && (
-            <Row media={<IconChip icon={Landmark} size={36} />} title={sourceName(config.stateInformationCommission)} sub={t("commissionSub")} href={config.rtiPortalUrl} />
+            <LinkCard icon={Landmark} title={sourceName(config.stateInformationCommission)} sub={t("commissionSub")} hint={t("openSite")} href={config.rtiPortalUrl} />
           )}
-        </Rows>
+        </CardGrid>
       </Section>
 
       <PageEnd module="rti" locale={locale} state={state} district={district} />

@@ -1,0 +1,46 @@
+{
+  "title": "Where to look until then",
+  "open": "Open the website",
+  "see": "See this topic",
+  "why": {
+    "finance": "We have no budget for {district} itself yet. We show amounts only from an official source for this district, and add them with their date.",
+    "water": "We have no dam or canal readings for {district} yet. We add them, with their date, when an official source gives them for this district.",
+    "jjm": "We have no tap water figures for {district} yet. We add them, with their date, when the official dashboard gives them for this district.",
+    "power": "We have no power cut notices for {district} yet. The electricity company has the newest ones.",
+    "transport": "We have no bus or train times for {district} yet. The official websites have the newest ones.",
+    "crops": "We have no mandi prices for {district} yet. The official website has today's prices from other mandis.",
+    "housing": "We have no housing figures for {district} yet. We add them, with their date, when an official source gives them for this district.",
+    "services": "We have no step-by-step guides for {district} yet.",
+    "famous-personalities": "We list no well-known people for {district} yet. We add them from Wikipedia.",
+    "other": "We have no figures on this topic for {district} yet. We add them, with their date, when an official source gives them for this district."
+  },
+  "portal": {
+    "other": "The official website for this topic",
+    "finance": {
+      "title": "{state} finance department",
+      "sub": "The state's budget papers"
+    },
+    "jjm": {
+      "title": "eJalShakti",
+      "sub": "The official tap water dashboard"
+    },
+    "crops": {
+      "title": "AGMARKNET",
+      "sub": "Official prices from mandis across India"
+    },
+    "housing": {
+      "title": "PMAY-G",
+      "sub": "The central scheme for village houses"
+    }
+  },
+  "rti": {
+    "title": "Ask for the figures by RTI",
+    "finance": "Ask for the budget by RTI",
+    "sub": "The office must reply within 30 days",
+    "hint": "Write the letter"
+  },
+  "beside": {
+    "finance": "Where public money is being spent",
+    "other": "A topic close to this one that we do have"
+  }
+}
