@@ -4,21 +4,38 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// District map: one sentence, the taluks as links, and where the district lies
-// in its state. The taluks are the ones checked against the district's own
+// District map: one sentence, where the district lies in its state, and its
+// taluks as cards with a pin. The taluks are the ones checked against the district's own
 // website (shownSubUnits), as on the overview; where none is checked there is
 // no list. No taluk shapes: we hold no official outlines.
 "use client";
 
+import Link from "next/link";
+import { ChevronRight, Map as MapIcon, MapPin } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useOverview } from "@/hooks/useRealtimeData";
-import { ModulePage, PageHeader, Section } from "@/components/district/ui";
+import { IconChip, ModulePage, PageHeader, PictureCard } from "@/components/district/ui";
 import { PageActions } from "@/components/district/page-kit";
-import PlaceList, { SubUnitNote, type ListedPlace } from "@/components/district/overview/PlaceList";
-import s from "@/components/district/overview/overview.module.css";
+import { SubUnitNote, type ListedPlace } from "@/components/district/overview/PlaceList";
 import DistrictLocator from "@/components/map/DistrictLocator";
 import { getStateConfig } from "@/lib/constants/state-config";
 import { useDistrictName, useFormat } from "@/i18n/client";
+import s from "./map.module.css";
+
+/** A taluk: pin, name, the name in the other script. A link when it has a page. */
+function PlaceCard({ place, base }: { place: ListedPlace; base: string }) {
+  const inner = (
+    <>
+      <IconChip icon={MapPin} />
+      <span className={s.names}>
+        <span lang={place.lang} className="ftp-title">{place.name}</span>
+        {place.note && <span lang={place.noteLang} className={s.note}>{place.note}</span>}
+      </span>
+      {place.slug && <ChevronRight size={16} aria-hidden className={s.end} />}
+    </>
+  );
+  return <li>{place.slug ? <Link href={`${base}/${place.slug}`} className={`ftp-card ftp-card-link ${s.place}`}>{inner}</Link> : <span className={s.place}>{inner}</span>}</li>;
+}
 
 /**
  * Districts whose borders moved after the Census: the stored area (175 and
@@ -59,19 +76,19 @@ export default function MapClient({ locale, state, district, count, units }: Pro
         description={words ? (area ? t("simpleArea", { ...words, area }) : t("simple", words)) : area ? t("areaOnly", { place, area }) : undefined}
         backHref={base}
       />
-      {/* The list beside the map; the names alone where there is no list. */}
+      {/* The map beside the list; the map alone where no list is checked. */}
       <div className={s.fit}>
-      <div className={units.length > 0 ? s.pair : undefined}>
-      {units.length > 0 && (
-        <Section title={unitMany}>
-          <SubUnitNote district={district} />
-          <PlaceList places={units} base={base} />
-        </Section>
-      )}
-      <div style={{ marginTop: 24, maxWidth: 560 }}>
-        <DistrictLocator stateSlug={state} districtSlug={district} label={t("where", { place, state: tStates.has(state) ? tStates(state) : state })} />
-      </div>
-      </div>
+        <div className={s.pair}>
+          <DistrictLocator stateSlug={state} districtSlug={district} icon={MapIcon} label={t("where", { place, state: tStates.has(state) ? tStates(state) : state })} />
+          {units.length > 0 && (
+            <PictureCard icon={MapPin} title={unitMany}>
+              <SubUnitNote district={district} />
+              <ul className={s.places}>
+                {units.map((u) => <PlaceCard key={u.slug ?? u.name} place={u} base={base} />)}
+              </ul>
+            </PictureCard>
+          )}
+        </div>
       </div>
       <div style={{ marginTop: 24 }}>
         <PageActions locale={locale} district={district} moduleSlug="map" compare={false} />
