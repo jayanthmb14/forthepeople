@@ -36,7 +36,8 @@ import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { cleanText } from "@/components/community/pageTools";
 import { PageActions } from "@/components/district/page-kit";
 import AIInsightCard from "@/components/common/AIInsightCard";
-import { newsStoryGlyph } from "@/components/graphics/category-map";
+import { CategoryGlyph } from "@/components/graphics/CategoryGlyph";
+import { newsStoryGlyph, newsTopicGlyph } from "@/components/graphics/category-map";
 import NewsList, { type NewsRowItem } from "@/components/news/NewsList";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 
@@ -269,7 +270,7 @@ function NewsPageInner({ params }: { params: Promise<{ locale: string; state: st
                   onChange={setTopic}
                   items={[
                     { value: "all", label: t("all"), count: news.length },
-                    ...topicCounts.map((c) => ({ value: c.category, label: topicLabel(t, c.category), count: c.count })),
+                    ...topicCounts.map((c) => ({ value: c.category, label: topicLabel(t, c.category), count: c.count, media: <CategoryGlyph pick={newsTopicGlyph(c.category)} size={24} /> })),
                   ]}
                 />
               </div>
