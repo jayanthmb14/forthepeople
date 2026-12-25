@@ -23,7 +23,6 @@ import { PictureCard, StatStrip, StatTile } from "@/components/district/ui";
 import { WeatherGlyph } from "@/components/district/visuals";
 import { useClientNow } from "@/components/district/page-kit";
 import ShareButton from "@/components/district/ShareButton";
-import { useCensusCompare } from "@/components/demographics/useCensusCompare";
 import { newsStoryGlyph } from "@/components/graphics/category-map";
 import { TopicIcon } from "@/components/layout/TopicTile";
 import NewsList from "@/components/news/NewsList";
