@@ -3,13 +3,14 @@
  * © 2026 Jayanth M B. MIT License.
  */
 
-// Small shared pieces of the Leadership page: the level (tier) names, the
+// Small shared pieces of the Leadership page: the level (tier) names and icons, the
 // "how we checked" line, the plain-words role description and the photo.
 // Text comes from the "page_leadership" namespace.
 "use client";
 
 import { useState } from "react";
 import Image from "next/image";
+import { BriefcaseBusiness, Building2, Flag, Landmark, Scale, Vote, type LucideIcon } from "lucide-react";
 import type { useTranslations } from "next-intl";
 import type { Leader } from "@/hooks/useRealtimeData";
 import type { Person } from "@/lib/leader-people";
@@ -31,9 +32,11 @@ export function orderTiers(tiers: number[]): number[] {
   return [...known, ...rest];
 }
 
-export function tierMeta(tier: number, t: T): { label: string; hint: string } {
+const LEVEL_ICON: Record<number, LucideIcon> = { 1: Flag, 2: Landmark, 3: BriefcaseBusiness, 4: Vote, 5: Building2, 6: Scale };
+
+export function tierMeta(tier: number, t: T): { label: string; hint: string; icon: LucideIcon } {
   const known = LEVEL_ORDER.includes(tier) ? tier : 5;
-  return { label: t(`tiers.${known}.label`), hint: t(`tiers.${known}.hint`) };
+  return { icon: LEVEL_ICON[known], label: t(`tiers.${known}.label`), hint: t(`tiers.${known}.hint`) };
 }
 
 /** "Srirangapatna — 190" (the seat's number) as "Srirangapatna (190)". */

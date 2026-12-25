@@ -102,9 +102,10 @@ export function Row({
 }
 
 /** A phone line: its name, when to use it, and the number. The whole row calls it. */
-export function PhoneRow({ name, sub, number, ariaLabel }: { name: React.ReactNode; sub?: React.ReactNode; number: string; ariaLabel: string }) {
+export function PhoneRow({ name, sub, number, ariaLabel, media }: { media?: React.ReactNode; name: React.ReactNode; sub?: React.ReactNode; number: string; ariaLabel: string }) {
   return (
     <Row
+      media={media}
       title={name}
       sub={sub}
       href={telHref(number)}
@@ -115,7 +116,7 @@ export function PhoneRow({ name, sub, number, ariaLabel }: { name: React.ReactNo
 }
 
 /** Rows that stay closed until the reader asks for them. */
-export function RowFold({ title, note, open, children }: { title: string; note?: React.ReactNode; open?: boolean; children: React.ReactNode }) {
+export function RowFold({ title, note, open, children }: { title: React.ReactNode; note?: React.ReactNode; open?: boolean; children: React.ReactNode }) {
   return (
     <details className={`ftp-fold ${s.fold}`} open={open}>
       <summary>{title}</summary>

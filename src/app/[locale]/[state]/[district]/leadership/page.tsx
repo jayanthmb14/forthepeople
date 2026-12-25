@@ -4,12 +4,13 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// Leaders & officers (design v6): "Who runs my district?"
+// Leaders & officers: "Who runs my district?"
 //
 //    PageHeader (the answer: who heads the administration, how many you
-//    vote for) → key people → everyone by level, one closed list per level
-//    → a note on how far to trust the names → next election → news.
-//    A row opens LeaderSheet: the job in plain words, party, since when,
+//    vote for) → a card per person, by level: district officers, people you
+//    vote for, the state, with the people most citizens need first → the
+//    other levels, one closed list each → a note on how far to trust the
+//    names → next election → news. A card opens LeaderSheet: the job in plain words, party, since when,
 //    office contact when stored, how the record was checked, and the
 //    latest news that names the person.
 //
@@ -22,17 +23,19 @@
 
 import { partyName } from "@/lib/constants/party-colors";
 import { use, useCallback, useState } from "react";
+import type React from "react";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle } from "lucide-react";
-import { LeaderRow, pickKeyPeople, sortOfficers } from "@/components/district/civic/LeaderDirectory";
+import { AlertTriangle, Vote } from "lucide-react";
+import { LeaderCard, LeaderRow, PartyName, pickKeyPeople, sortOfficers } from "@/components/district/civic/LeaderDirectory";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import ModuleNews from "@/components/district/ModuleNews";
 import { useLeaders } from "@/hooks/useRealtimeData";
 import type { Leader } from "@/hooks/useRealtimeData";
-import { EmptyState, ErrorBlock, LoadingShell, ModulePage, PageHeader, Section } from "@/components/district/ui";
+import { CardGrid, EmptyState, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Section, useShowAll } from "@/components/district/ui";
 import { CalmNote } from "@/components/district/calm-parts";
+import { LevelTitle } from "@/components/district/pictures";
 import { PageActions } from "@/components/district/page-kit";
 import { Row, RowFold, Rows } from "@/components/services-2/rows";
 import { downloadCSV } from "@/lib/csv";
@@ -43,7 +46,7 @@ import { onePerPerson } from "@/lib/leader-people";
 import { ladderTier } from "@/lib/civic/leader-level";
 import { useClientNow } from "@/hooks/useClientNow";
 import { daysUntil, findActiveElection, findNextElection, type ElectionEvent } from "@/components/district/ElectionSection";
-import { useDistrictName, useFormat, useModuleText, usePlaceText } from "@/i18n/client";
+import { useFormat, useModuleText, usePlaceText } from "@/i18n/client";
 import { leaderSourceSummary } from "@/lib/government-checks";
 import { apiQuery } from "@/lib/api-client";
 import { electionEventsUrl } from "@/lib/page-queries";
@@ -111,8 +114,26 @@ function NextElectionRow({ event, href }: { event: ElectionEvent; href: string }
   return (
     <Section title={t("next.title")}>
       <Rows>
-        <Row title={body} sub={`${when} · ${t("next.link")}`} href={href} />
+        <Row media={<IconChip icon={Vote} size={36} />} title={body} sub={`${when} · ${t("next.link")}`} href={href} />
       </Rows>
+    </Section>
+  );
+}
+
+/** One level of government: its people as cards, the first six, then the rest on request. */
+function Level({ tier, people, district, onOpen, children }: { tier: number; people: Leader[]; district: string; onOpen: (l: Leader) => void; children?: React.ReactNode }) {
+  const t = useTranslations("page_leadership");
+  const f = useFormat();
+  const list = useShowAll(people, 6);
+  const meta = tierMeta(tier, t);
+  return (
+    <Section title={<LevelTitle icon={meta.icon} count={f.number(people.length)}>{meta.label}</LevelTitle>}>
+      <p className="ftp-body ftp-prose" style={{ marginBottom: 12, color: "var(--ftp-text-2)" }}>{meta.hint}</p>
+      {children}
+      <CardGrid cols="repeat(auto-fill, minmax(min(300px, 100%), 1fr))">
+        {list.rows.map((l) => <LeaderCard key={l.id} l={l} district={district} onOpen={onOpen} />)}
+      </CardGrid>
+      {list.button}
     </Section>
   );
 }
@@ -122,7 +143,6 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
   const t = useTranslations("page_leadership");
   const mt = useModuleText();
   const f = useFormat();
-  const districtName = useDistrictName(state, district);
   const base = `/${locale}/${state}/${district}`;
   const { data, isLoading, error } = useLeaders(district, state);
   const leaders: Leader[] = data?.data ?? [];
@@ -166,13 +186,17 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
       heads.length > 0 ? t("answerHead", { m: heads.length, people: new Intl.ListFormat(f.intl).format(heads) }) : null,
       elected.length > 0 ? t("answerVote", { m: elected.length, n: f.number(people.length) }) : null,
     ].filter(Boolean).join(" ") || undefined;
-  // "INC 5, JD(S) 2, BJP 1": the elected representatives by party, as last reported.
+  // The elected representatives by party, as last reported: "INC 5, JD(S) 2".
   const parties = new Map<string, number>();
   for (const l of elected) if (l.party?.trim()) parties.set(partyName(l.party), (parties.get(partyName(l.party)) ?? 0) + 1);
-  const partyLine =
-    parties.size > 0 && elected.length > 1
-      ? t("partyLine", { list: [...parties.entries()].sort((a, b) => b[1] - a[1]).map(([p, n]) => `${p} ${f.number(n)}`).join(", ") })
-      : null;
+  const byParty = elected.length > 1 ? [...parties.entries()].sort((a, b) => b[1] - a[1]) : [];
+  // The levels whom most citizens need first stand open as cards, the key people
+  // at their start; the others are one closed list each. Nobody is shown twice.
+  const isKey = (l: Leader) => keyPeople.some((k) => k.id === l.id);
+  const openTiers = [3, 4, 2, 5, 1, 6].filter((tier) => byTier[tier]?.some(isKey));
+  if (openTiers.length === 0 && tiers.length > 0) openTiers.push(tiers[0]);
+  const closedTiers = tiers.filter((tier) => !openTiers.includes(tier));
+  const keyFirst = (rows: Leader[]) => [...keyPeople.filter((k) => rows.some((l) => l.id === k.id)), ...rows.filter((l) => !isKey(l))];
   const resultDate =
     liveElection?.resultDate && !Number.isNaN(new Date(liveElection.resultDate).getTime())
       ? f.date(liveElection.resultDate, { day: "numeric", month: "long", year: "numeric" })
@@ -191,8 +215,6 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
       })),
       `${district}-leadership.csv`,
     );
-
-  const row = (l: Leader) => <LeaderRow key={l.id} l={l} district={district} onOpen={setSelected} />;
 
   return (
     <ModulePage>
@@ -217,34 +239,33 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
       {error && <ErrorBlock />}
       {!isLoading && !error && people.length === 0 && <EmptyState title={t("emptyTitle")} body={t("emptyBody")} />}
 
-      {/* Whom most citizens need first. */}
-      {keyPeople.length > 0 && (
-        <Section title={t("key.title", { name: districtName })}>
-          <Rows label={t("key.title", { name: districtName })}>{keyPeople.map(row)}</Rows>
+      {openTiers.map((tier) => (
+        <Level key={tier} tier={tier} people={keyFirst(byTier[tier])} district={district} onOpen={setSelected}>
+          {tier === 4 && byParty.length > 0 && (
+            <p className="ftp-body" style={{ display: "flex", flexWrap: "wrap", gap: "2px 16px", marginBottom: 12 }}>
+              <span>{t("partyLine")}</span>
+              {byParty.map(([party, n]) => (
+                <span key={party} style={{ display: "inline-flex", gap: 6 }}>
+                  <PartyName party={party} /> <strong>{f.number(n)}</strong>
+                </span>
+              ))}
+            </p>
+          )}
+        </Level>
+      ))}
+      {closedTiers.length > 0 && (
+        <Section title={t("othersTitle")}>
+          {closedTiers.map((tier) => {
+            const meta = tierMeta(tier, t);
+            return (
+              <RowFold key={tier} title={<LevelTitle icon={meta.icon} count={f.number(byTier[tier].length)}>{meta.label}</LevelTitle>} note={meta.hint}>
+                {byTier[tier].map((l) => <LeaderRow key={l.id} l={l} district={district} onOpen={setSelected} />)}
+              </RowFold>
+            );
+          })}
         </Section>
       )}
-
-      {/* Everyone, one list per level of government. */}
-      {people.length > 0 && (
-        <Section title={t("everyoneTitle")}>
-          <div>
-            {tiers.map((tier, i) => {
-              const meta = tierMeta(tier, t);
-              return (
-                <RowFold
-                  key={tier}
-                  title={t("levelCount", { level: meta.label, n: f.number(byTier[tier].length) })}
-                  note={[meta.hint, tier === 4 ? partyLine : null].filter(Boolean).join(" ") || undefined}
-                  open={keyPeople.length === 0 && i === 0}
-                >
-                  {byTier[tier].map(row)}
-                </RowFold>
-              );
-            })}
-          </div>
-          <p className="ftp-body ftp-prose" style={{ marginTop: 12, color: "var(--ftp-text-2)" }}>{t("trustNote")}</p>
-        </Section>
-      )}
+      {people.length > 0 && <p className="ftp-body ftp-prose" style={{ marginTop: 16, color: "var(--ftp-text-2)" }}>{t("trustNote")}</p>}
 
       {nextElection && <NextElectionRow event={nextElection} href={`${base}/elections`} />}
 

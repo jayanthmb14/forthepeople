@@ -35,7 +35,7 @@ button.tap { cursor: pointer; }
 /* ── ShareBar: one bar in parts, and what each part is ── */
 .bar { display: flex; gap: 2px; height: 20px; border-radius: 10px; overflow: hidden; background: var(--ftp-surface-2); }
 .part { min-width: 6px; }
-.legend { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px 20px; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); }
+.legend { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px 20px; grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr)); }
 .legendItem { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; align-items: center; min-width: 0; }
 .swatch { grid-row: 1 / span 2; align-self: stretch; width: 6px; border-radius: 3px; }
 .legendValue { font-size: var(--ftp-fs-20); line-height: 26px; font-weight: 700; color: var(--ftp-text); font-variant-numeric: tabular-nums; }
@@ -43,6 +43,7 @@ button.tap { cursor: pointer; }
 
 /* ── LevelHead: icon, heading and count over a group of cards ── */
 .level { display: inline-flex; align-items: center; gap: 10px; }
+.level > :first-child { box-sizing: border-box; border: 1px solid var(--hue-pop); }
 .count { font-size: var(--ftp-fs-16); font-weight: 600; color: var(--ftp-text-2); font-variant-numeric: tabular-nums; }
 
 /* ── Forecast: one tile per day ── */
@@ -94,3 +95,7 @@ button.tap { cursor: pointer; }
 /* ── Crop card ── */
 .price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 6px; }
 .priceValue { font-size: 24px; line-height: 30px; font-weight: 700; color: var(--hue-deep); font-variant-numeric: tabular-nums; }
+
+/* ── Election card: "due by May 2028" as the first words of a line ── */
+.sentence { display: block; }
+.sentence::first-letter { text-transform: uppercase; }

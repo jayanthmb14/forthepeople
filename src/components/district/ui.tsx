@@ -32,7 +32,7 @@ import { calendarDaysAgoIST } from "@/lib/utils/timeAgo";
 import { useTranslations } from "next-intl";
 import { useFormat, useModuleText } from "@/i18n/client";
 import { formatDate } from "@/i18n/format-date";
-import { AlertCircle, AlertTriangle, ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, Clock, ExternalLink, Info, Lightbulb, Minus, RefreshCw } from "lucide-react";
+import { AlertCircle, AlertTriangle, ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, ChevronRight, Clock, ExternalLink, Info, Lightbulb, Minus, RefreshCw } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { FIRST_ROWS, firstRows, hasFigure, headerAge, initialsOf, splitFigures } from "./kit-logic";
 import StaleDataNotice from "./shell/StaleDataNotice";
@@ -793,7 +793,8 @@ export function Initials({ name, size = 44 }: { name: string; size?: number }) {
  * @prop role     What the person is, first, as people look for it ("MLA, Mandya").
  * @prop line     One line under the name: party, constituency, since when.
  * @prop onOpen   Opens the person's DetailSheet; `href` makes it a link instead.
- * @prop hint     "See details", already translated, with `onOpen`.
+ * @prop hint     "See details", already translated; without it a card that
+ *                opens something ends in an arrow.
  */
 export function PersonCard({
   name,
@@ -817,12 +818,13 @@ export function PersonCard({
   const inner = (
     <>
       <Initials name={name} />
-      <span>
+      <span style={{ display: "flex", flexDirection: "column", flex: "1 1 auto", minWidth: 0, gap: 2 }}>
         {role && <span lang={roleLang} className="ftp-label">{role}</span>}
         <span lang={nameLang} className="ftp-title">{name}</span>
         {line && <span className="ftp-body" style={{ color: "var(--ftp-text-2)" }}>{line}</span>}
         {hint && <span className="ftp-tap-hint">{hint}</span>}
       </span>
+      {!hint && (onOpen || href) && <ChevronRight size={16} aria-hidden style={{ flexShrink: 0, alignSelf: "center", color: "var(--ftp-text-2)" }} />}
     </>
   );
   if (onOpen) return <button type="button" onClick={onOpen} aria-haspopup="dialog" className="ftp-card ftp-card-link ftp-person">{inner}</button>;

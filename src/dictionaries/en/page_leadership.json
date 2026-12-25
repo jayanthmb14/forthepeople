@@ -101,13 +101,9 @@
     "tahsildar": "Sub-district revenue officer. Handles land records, mutations and revenue collection at the taluk level."
   },
   "hqBadge": "District headquarters seat",
-  "key": {
-    "title": "Key people for {name}"
-  },
   "answerHead": "{people} {m, plural, one {heads} other {head}} the district administration.",
   "answerVote": "{m, plural, one {Voters elect # of the {n} people listed here.} other {Voters elect # of the {n} people listed here: MPs and MLAs.}}",
-  "partyLine": "By party, as last reported: {list}.",
-  "everyoneTitle": "Everyone, by level",
-  "levelCount": "{level} ({n})",
-  "trustNote": "We collect these names by hand from public sources, so they can lag behind. Officers are transferred often and party links change: check the official district website before you rely on a name. ForThePeople.in does not support or oppose any party or person."
+  "partyLine": "By party, as last reported:",
+  "trustNote": "We collect these names by hand from public sources, so they can lag behind. Officers are transferred often and party links change: check the official district website before you rely on a name. ForThePeople.in does not support or oppose any party or person.",
+  "othersTitle": "Other levels"
 }
