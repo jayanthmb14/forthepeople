@@ -2,7 +2,7 @@
   "fy": "FY {year}",
   "fyRange": "FY {from} to {to}",
   "crore": "₹{n} Cr",
-  "answer": "In {district}, <b>{done}</b> of the <b>{target}</b> houses planned in {fy} are finished, and <b>{building}</b> more are being built.",
+  "answer": "In {district}, <b>{done}</b> of the <b>{target}</b> houses planned in {fy} are finished.",
   "answerNoRows": "You can ask about <b>{count}</b> housing {count, plural, one {scheme} other {schemes}} in {district}.",
   "tiles": {
     "target": "Houses planned",
@@ -70,7 +70,9 @@
     "money": {
       "title": "Money released",
       "body": "Paid into your bank account after each stage"
-    }
+    },
+    "title": "How a housing scheme reaches you",
+    "pmaygNote": "In villages (PMAY-G) there is no form: names come from the Awaas+ list, and the Gram Sabha checks it."
   },
   "details": {
     "allocated": "Set aside",
@@ -94,5 +96,10 @@
   "card": {
     "progress": "{done} built of {sanctioned} sanctioned",
     "progressPlanned": "{target} houses planned in {fy}"
-  }
+  },
+  "picture": {
+    "title": "How many houses are built",
+    "ring": "of the planned houses are finished"
+  },
+  "list": "Schemes you can ask about"
 }

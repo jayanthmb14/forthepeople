@@ -6,8 +6,9 @@
 
 // Housing schemes: can I get help for a house, and are the houses built?
 //   one sentence (houses planned, finished, being built, or that we have no
-//   count) → four figures when they are reported → one list of schemes; a row
-//   opens who can get it, the steps, how to apply and the money → news, share.
+//   count) → a ring and bars when the houses are counted → one list of schemes;
+//   a row opens who can get it, the steps, how to apply and the money → the
+//   steps from the form to the money → news, share.
 // Data: useHousing() (counts and money per scheme and year) matched to the
 // housing rows of useSchemes() by housing-kinds.ts. Scheme names and
 // eligibility stay as published. A 0 the source did not report is never shown.
@@ -15,11 +16,13 @@
 
 import { use, useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Building, Building2, Hammer, HandHeart, House, Landmark, MapPin, type LucideIcon } from "lucide-react";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import NoDataCard from "@/components/common/NoDataCard";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
-import { ErrorBlock, LoadingShell, ModulePage, PageHeader, StatStrip, StatTile } from "@/components/district/ui";
-import { HowItWorks } from "@/components/district/visuals";
+import { Card, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, PictureCard, Pill, Section } from "@/components/district/ui";
+import { CompareBars, HowItWorks, Ring } from "@/components/district/visuals";
+import { Pair } from "@/components/services-1/pictures";
 import PageEnd from "@/components/services-1/PageEnd";
 import { ActionLink, SheetBlock, SheetNote, SheetSmall, dataLang, extUrl, firstUrl } from "@/components/services-2/kit";
 import { Row, Rows } from "@/components/services-2/rows";
@@ -44,6 +47,9 @@ interface Item {
   row: HousingRow | null;
   applyUrl: string | null;
 }
+
+/** The picture of each family: a village house, a town, the state, the city. */
+const FAMILY_ICON: Record<Family, LucideIcon> = { pmayg: House, pmayu: Building2, state: Landmark, city: Building, other: HandHeart };
 
 /** Has the source counted anything beyond the plan? */
 const started = (h: HousingRow) => h.sanctioned > 0 || h.completed > 0 || h.inProgress > 0;
@@ -101,7 +107,7 @@ function HousingPageInner({ params }: { params: Promise<{ locale: string; state:
   const updated = rows.reduce<string | null>((m, r) => (r.updatedAt && (!m || r.updatedAt > m) ? r.updatedAt : m), null);
 
   const bold = (c: React.ReactNode) => <strong>{c}</strong>;
-  const counts = { district: districtName, done: n(sum("completed")), target: n(sum("targetHouses")), building: n(sum("inProgress")), fy: period };
+  const counts = { district: districtName, done: n(sum("completed")), target: n(sum("targetHouses")), fy: period };
   const countsKey = counted ? "answer" : "answerPlanned";
   const answer =
     rows.length > 0
@@ -149,20 +155,42 @@ function HousingPageInner({ params }: { params: Promise<{ locale: string; state:
       {!isLoading && !error && items.length > 0 && (
         <>
           {counted && (
-            <StatStrip cols={4}>
-              <StatTile label={t("tiles.target")} value={n(sum("targetHouses"))} />
-              <StatTile label={t("tiles.sanctioned")} value={n(sum("sanctioned"))} />
-              <StatTile label={t("tiles.completed")} value={n(sum("completed"))} />
-              <StatTile label={t("tiles.inProgress")} value={n(sum("inProgress"))} />
-            </StatStrip>
+            <PictureCard icon={Hammer} title={t("picture.title")}>
+              <Pair picture={sum("targetHouses") > 0 && <Ring pct={(sum("completed") / sum("targetHouses")) * 100} label={t("picture.ring")} />}>
+                <CompareBars
+                  max={Math.max(sum("targetHouses"), sum("sanctioned"))}
+                  label={t("picture.title")}
+                  rows={[
+                    { label: t("tiles.sanctioned"), value: sum("sanctioned"), text: n(sum("sanctioned")) },
+                    { label: t("tiles.inProgress"), value: sum("inProgress"), text: n(sum("inProgress")) },
+                  ]}
+                />
+              </Pair>
+            </PictureCard>
           )}
-          <div style={{ marginTop: 24 }}>
-            <Rows label={mt.label("housing")}>
+          <Section title={t("list")}>
+            <Rows label={t("list")}>
               {items.map((it) => (
-                <Row key={it.id} title={it.name} titleLang={dataLang(it.name, locale)} sub={line(it)} onOpen={() => setOpenId(it.id)} />
+                <Row
+                  key={it.id}
+                  longTitle
+                  media={<IconChip icon={FAMILY_ICON[it.family]} size={36} />}
+                  title={it.name}
+                  titleLang={dataLang(it.name, locale)}
+                  sub={line(it)}
+                  aside={it.where ? <Pill tone="brand" icon={MapPin}>{whereText(it.where)}</Pill> : undefined}
+                  onOpen={() => setOpenId(it.id)}
+                />
               ))}
             </Rows>
-          </div>
+          </Section>
+
+          <Section title={t("how.title")}>
+            <Card>
+              <HowItWorks steps={stepsOf("other").map((k) => ({ title: t(`how.${k}.title`), body: t(`how.${k}.body`) }))} />
+            </Card>
+            {items.some((x) => x.family === "pmayg") && <p className="ftp-body ftp-prose" style={{ marginTop: 12, color: "var(--ftp-text-2)" }}>{t("how.pmaygNote")}</p>}
+          </Section>
         </>
       )}
 
@@ -172,6 +200,7 @@ function HousingPageInner({ params }: { params: Promise<{ locale: string; state:
         <DetailSheet
           open
           onClose={closeSheet}
+          icon={FAMILY_ICON[open.family]}
           title={open.name}
           titleLang={dataLang(open.name, locale)}
           footer={
