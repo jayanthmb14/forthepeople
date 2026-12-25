@@ -20,7 +20,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { HeadingLevel } from "./ui";
+import { HeadingLevel, IconChip, useTopicHue } from "./ui";
 import { hasFigure } from "./kit-logic";
 
 export function DetailSheet({
@@ -29,6 +29,8 @@ export function DetailSheet({
   title,
   subtitle,
   media,
+  icon,
+  hueClassName,
   titleLang,
   children,
   footer,
@@ -40,9 +42,11 @@ export function DetailSheet({
   subtitle?: React.ReactNode;
   /** Accepted from older pages, not drawn. */
   emoji?: string;
+  /** A line icon before the title. */
   icon?: LucideIcon;
+  /** Another colour than the page's (`hueClass("water")`). */
   hueClassName?: string;
-  /** A photo beside the title. */
+  /** Before the title instead of the icon: `<Initials>` for a person. */
   media?: React.ReactNode;
   /** lang of the title text when it is not in the page language. */
   titleLang?: string;
@@ -51,6 +55,8 @@ export function DetailSheet({
   footer?: React.ReactNode;
 }) {
   const t = useTranslations("kit");
+  // The sheet hangs on <body>, outside the page that sets the colour.
+  const topicHue = useTopicHue();
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   // The latest onClose, so a page that passes a new function on every render
@@ -107,11 +113,11 @@ export function DetailSheet({
   if (!open || typeof document === "undefined") return null;
 
   return createPortal(
-    <div className="ftp-sheet-root">
+    <div className={`ftp-sheet-root ${hueClassName ?? topicHue}`}>
       <div className="ftp-sheet-backdrop" onClick={onClose} aria-hidden />
       <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="ftp-sheet">
         <div className="ftp-sheet-head">
-          {media}
+          {media ?? (icon && <IconChip icon={icon} size={40} />)}
           <div style={{ minWidth: 0, flex: 1 }}>
             <h2 id={titleId} data-sheet-title tabIndex={-1} lang={titleLang} className="ftp-sheet-title">
               {title}
@@ -145,7 +151,10 @@ export function DetailList({
     <dl className="ftp-detail-list">
       {shown.map((r, i) => (
         <div key={i} className="ftp-detail-row">
-          <dt>{r.label}</dt>
+          <dt>
+            {r.icon && <r.icon size={16} aria-hidden />}
+            {r.label}
+          </dt>
           <dd lang={r.lang}>{r.value}</dd>
         </div>
       ))}

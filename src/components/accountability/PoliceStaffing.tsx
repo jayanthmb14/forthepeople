@@ -4,8 +4,8 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// PoliceStaffing: "Police posts: filled or empty?" on the police page. One
-// sentence, then one row per role, most posts first. Same data as the exams
+// PoliceStaffing: "Police posts: filled or empty?" on the police page. A ring
+// with the share that is filled and one sentence, then one row per role, most posts first. Same data as the exams
 // module (its `staffing` array, rows for module "police"). Renders nothing
 // while loading or when there are no rows, so the page never shows a fake zero.
 "use client";
@@ -13,7 +13,8 @@
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import { useFormat } from "@/i18n/client";
-import { AsOfText, Section, useShowAll } from "@/components/district/ui";
+import { AsOfText, Card, Section, useShowAll } from "@/components/district/ui";
+import { Ring } from "@/components/district/visuals";
 import { Row, Rows } from "@/components/services-2/rows";
 import { apiQuery } from "@/lib/api-client";
 import { staffing } from "@/lib/page-queries";
@@ -33,9 +34,14 @@ export default function PoliceStaffing({ district, state }: { district: string; 
 
   return (
     <Section title={t("staffTitle")}>
-      <p className="ftp-body ftp-prose" style={{ marginBottom: 12 }}>
-        {t("staffExplain", { working: f.number(working), sanctioned: f.number(sanctioned), vacant: f.number(Math.max(0, sanctioned - working)) })}
-      </p>
+      <Card style={{ marginBottom: 12 }}>
+        <Ring
+          beside
+          size={88}
+          pct={sanctioned > 0 ? (working / sanctioned) * 100 : 0}
+          label={t("staffExplain", { working: f.number(working), sanctioned: f.number(sanctioned), vacant: f.number(Math.max(0, sanctioned - working)) })}
+        />
+      </Card>
       <Rows label={t("staffTitle")}>
         {list.rows.map((r) => (
           <Row key={r.id} title={r.roleName} titleLang="en" aside={t("staffRole", { working: f.number(r.workingStrength), sanctioned: f.number(r.sanctionedPosts) })} />

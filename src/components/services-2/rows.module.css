@@ -25,6 +25,11 @@
 .list > li:first-child > .press { border-start-start-radius: var(--ftp-radius-tile); border-start-end-radius: var(--ftp-radius-tile); }
 .list > li:last-child > .press { border-end-start-radius: var(--ftp-radius-tile); border-end-end-radius: var(--ftp-radius-tile); }
 
+/* The icon stands in the row's own margin, so the text columns stay as they are. */
+.withMedia { position: relative; padding-inline-start: 64px; }
+.media { position: absolute; inset-inline-start: 16px; top: 50%; display: flex; width: 36px; justify-content: center; transform: translateY(-50%); }
+@media (max-width: 639px) { .media { top: 12px; transform: none; } }
+
 .main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .sub { font-size: var(--ftp-fs-14); line-height: 20px; color: var(--ftp-text-2); }
 .aside { flex-shrink: 0; max-width: 45%; text-align: end; font-size: var(--ftp-fs-14); line-height: 20px; }

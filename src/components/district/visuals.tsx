@@ -3,13 +3,16 @@
  * © 2026 Jayanth M B. MIT License.
  */
 
-// Charts and simple figures of the district UI kit (design v6,
-// docs/DESIGN-SYSTEM.md). One blue, grey for the comparison, nothing moves.
-// Every picture has its meaning in words beside it.
+// Pictures of the district UI kit (design v7, docs/DESIGN-SYSTEM.md). They
+// draw in the colour of the topic; grey or the light colour is the comparison.
+// Nothing moves, and every picture has its meaning in words beside it.
 //
-//    Explainer    the answer in one or two plain sentences
-//    Pictogram    "8 of every 10" as a row of blocks, with the sentence
-//    Gauge              a per cent, its bar and its name
+//    Explainer    "In simple words" (SimpleWords in ui.tsx)
+//    Ring         a share as a ring with the per cent inside (Gauge: older name)
+//    CompareBars  two or more values under each other, longest = full width
+//    WaterTank    how full a dam is
+//    Pictogram    "8 of every 10" as a row of small icons
+//    WeatherGlyph the sky as an icon
 //    ChartCard    the frame of every chart: title, takeaway, table view,
 //                 text version, date and source
 //    ChartGradients / chartTooltipStyle / CHART_AXIS — the Recharts look
@@ -19,34 +22,29 @@
 
 import React from "react";
 import { useTranslations } from "next-intl";
-import { Download, type LucideIcon } from "lucide-react";
-import { AsOfText, HeadingLevel, SourcePill, ToolbarButton } from "@/components/district/ui";
+import { Cloud, CloudFog, CloudLightning, CloudRain, CloudSun, Download, Moon, Snowflake, Sun, type LucideIcon } from "lucide-react";
+import { AsOfText, HeadingLevel, IconChip, SimpleWords, SourcePill, ToolbarButton } from "@/components/district/ui";
 import { useClientNow } from "@/hooks/useClientNow";
 import { calmChart, readsAsText } from "./kit-logic";
 
-/** Explainer — the answer in plain words. A `title` other than the old
- *  default "In simple words" is shown in bold above it. */
-export function Explainer({ children, title }: { children: React.ReactNode; emoji?: string; icon?: LucideIcon; title?: string }) {
-  const tk = useTranslations("kit");
-  const heading = title && title !== "In simple words" && title !== tk("inSimpleWords") ? title : null;
-  return (
-    <div className="ftp-answer" style={{ margin: "0 0 24px", maxWidth: "72ch" }}>
-      {heading && <p className="ftp-title">{heading}</p>}
-      <p style={{ margin: 0, fontSize: "var(--ftp-fs-16)", lineHeight: "24px", color: "var(--ftp-text)" }}>{children}</p>
-    </div>
-  );
+/** Explainer — "In simple words" (SimpleWords) under its older name. */
+export function Explainer({ children, title, icon }: { children: React.ReactNode; emoji?: string; icon?: LucideIcon; title?: string }) {
+  return <SimpleWords title={title === "In simple words" ? undefined : title} icon={icon}>{children}</SimpleWords>;
 }
 
 /**
- * Pictogram — a share as a row of equal blocks, the first `filled` in blue
- * (8.2 fills a fifth of the ninth), with the sentence under it.
+ * Pictogram — a share as a row of icons, the first `filled` in the topic
+ * colour (8.2 colours a fifth of the ninth), with the sentence under it.
  *
- * @prop icon / emoji / size  Accepted from older pages, not drawn.
+ * @prop icon   The thing that is counted (House, Users). Without it: blocks.
+ * @prop emoji  Accepted from older pages, not drawn.
  */
 export function Pictogram({
   filled,
   total = 10,
+  icon: Icon,
   label,
+  size = 22,
 }: {
   filled: number;
   total?: number;
@@ -57,41 +55,133 @@ export function Pictogram({
 }) {
   const count = Math.max(1, Math.round(total));
   const f = Math.max(0, Math.min(count, filled));
+  const lit = (i: number) => Math.max(0, Math.min(1, f - i));
   return (
     <figure style={{ margin: 0 }}>
-      <div aria-hidden style={{ display: "flex", gap: count > 20 ? 1 : 3, maxWidth: 360 }}>
-        {Array.from({ length: count }).map((_, i) => (
-          <span key={i} style={{ flex: 1, minWidth: 0, height: 16, borderRadius: 2, background: "var(--ftp-border)", overflow: "hidden" }}>
-            <span style={{ display: "block", height: "100%", width: `${Math.max(0, Math.min(1, f - i)) * 100}%`, background: "var(--ftp-brand)" }} />
-          </span>
-        ))}
-      </div>
+      {Icon && count <= 20 ? (
+        <div aria-hidden style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+          {Array.from({ length: count }).map((_, i) => (
+            <span key={i} style={{ position: "relative", display: "inline-flex", padding: 5, borderRadius: 8, background: lit(i) > 0 ? "var(--hue-tint)" : "var(--ftp-surface-2)", color: "var(--ftp-border-strong)" }}>
+              <Icon size={size} />
+              {lit(i) > 0 && <Icon size={size} style={{ position: "absolute", inset: 5, color: "var(--hue)", clipPath: `inset(0 ${Math.round((1 - lit(i)) * 100)}% 0 0)` }} />}
+            </span>
+          ))}
+        </div>
+      ) : (
+        <div aria-hidden style={{ display: "flex", gap: count > 20 ? 1 : 3, maxWidth: 360 }}>
+          {Array.from({ length: count }).map((_, i) => (
+            <span key={i} style={{ flex: 1, minWidth: 0, height: 16, borderRadius: 2, background: "var(--hue-pop)", overflow: "hidden" }}>
+              <span style={{ display: "block", height: "100%", width: `${lit(i) * 100}%`, background: "var(--hue)" }} />
+            </span>
+          ))}
+        </div>
+      )}
       <figcaption className="ftp-body" style={{ marginTop: 8 }}>{label}</figcaption>
     </figure>
   );
 }
 
-/** A per cent: the figure, its bar, its name. */
-function PercentFigure({ pct, label, width, spoken }: { pct: number; label: string; width?: number; spoken?: string }) {
+/**
+ * Ring — a share of a whole as a ring with the per cent inside.
+ *
+ * @prop pct    0 to 100.
+ * @prop label  What it is a share of, under the ring ("can read and write").
+ * @prop text   Another text in the middle than the rounded per cent; short.
+ * @prop size   Diameter in px (default 112).
+ * @prop beside The label stands beside the ring instead of under it.
+ */
+export function Ring({ pct, label, text, size = 112, beside = false }: { pct: number; label: React.ReactNode; text?: string; size?: number; beside?: boolean }) {
   const p = Math.max(0, Math.min(100, pct));
+  const stroke = Math.max(6, Math.round(size / 10));
+  const rad = (size - stroke) / 2;
+  const round = 2 * Math.PI * rad;
+  const c = size / 2;
   return (
-    <figure style={{ margin: 0, width: "100%", maxWidth: width ?? 320, minWidth: 0 }}>
-      <p className="ftp-stat-value" style={{ margin: 0 }}>{Math.round(p)}%</p>
-      <div aria-hidden style={{ height: 8, margin: "4px 0 6px", borderRadius: 4, background: "var(--ftp-border)", overflow: "hidden" }}>
-        <div style={{ height: "100%", width: `${p}%`, background: "var(--ftp-brand)" }} />
-      </div>
-      <figcaption className="ftp-label" style={{ fontWeight: 400 }}>
-        {label}
-        {spoken && <span className="sr-only">: {spoken}</span>}
-      </figcaption>
+    <figure style={{ margin: 0, minWidth: 0, display: "flex", flexDirection: beside ? "row" : "column", alignItems: "center", gap: beside ? 14 : 8, textAlign: beside ? "start" : "center" }}>
+      <span style={{ position: "relative", width: size, height: size, flexShrink: 0 }}>
+        <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden focusable="false">
+          <circle cx={c} cy={c} r={rad} fill="none" stroke="var(--hue-pop)" strokeOpacity={0.55} strokeWidth={stroke} />
+          {p > 0 && <circle cx={c} cy={c} r={rad} fill="none" stroke="var(--hue)" strokeWidth={stroke} strokeDasharray={`${(round * p) / 100} ${round}`} transform={`rotate(-90 ${c} ${c})`} />}
+        </svg>
+        <span className="ftp-num" style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: Math.max(13, Math.round(size * 0.22)), color: "var(--hue-deep)" }}>
+          {text ?? `${Math.round(p)}%`}
+        </span>
+      </span>
+      <figcaption className="ftp-body" style={{ minWidth: 0, maxWidth: beside ? undefined : 220 }}>{label}</figcaption>
     </figure>
   );
 }
 
-/** Gauge — a value from 0 to 100 with its name. `size` is accepted, not used. */
-export function Gauge({ value, label, caption }: { value: number; label: string; caption?: string; size?: number }) {
-  const tKit = useTranslations("kit");
-  return <PercentFigure pct={value} label={caption ?? label} spoken={tKit("outOf100", { n: Math.round(Math.max(0, Math.min(100, value))) })} />;
+/** Gauge — a value from 0 to 100 as a Ring. */
+export function Gauge({ value, label, caption, size }: { value: number; label: string; caption?: string; size?: number }) {
+  return <Ring pct={value} label={caption ?? label} size={size && size < 160 ? size : undefined} />;
+}
+
+/**
+ * CompareBars — values under each other as bars, each with its name and its
+ * number. The first is the topic colour, the others its light tone, unless a
+ * row says otherwise.
+ *
+ * @prop rows  [{ label, value, text, light? }]; `text` is the value as shown.
+ * @prop max   What a full bar stands for (default: the biggest value).
+ */
+export function CompareBars({ rows, max, label }: { rows: { label: React.ReactNode; value: number; text: React.ReactNode; light?: boolean }[]; max?: number; label?: string }) {
+  const top = max ?? Math.max(0, ...rows.map((x) => x.value));
+  if (top <= 0) return null;
+  return (
+    <ul aria-label={label} style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 10, minWidth: 0 }}>
+      {rows.map((x, i) => (
+        <li key={i} style={{ minWidth: 0 }}>
+          <div className="ftp-body" style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
+            <span style={{ minWidth: 0 }}>{x.label}</span>
+            <span className="ftp-num" style={{ color: "var(--hue-deep)" }}>{x.text}</span>
+          </div>
+          <div aria-hidden style={{ height: 10, marginTop: 3, borderRadius: 5, background: "var(--ftp-surface-2)", overflow: "hidden" }}>
+            <div style={{ height: "100%", width: x.value > 0 ? `${Math.min(100, Math.max(1, (x.value / top) * 100))}%` : 0, borderRadius: 5, background: (x.light ?? i > 0) ? "color-mix(in srgb, var(--hue) 45%, var(--hue-pop))" : "var(--hue)" }} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** WaterTank — a tank filled to `pct`: how full a dam is. The name stands under it. */
+export function WaterTank({ pct, label, width = 112, height = 132 }: { pct: number; label: string; width?: number; height?: number }) {
+  const tp = useTranslations("page_kit");
+  const p = Math.max(0, Math.min(100, pct));
+  return (
+    <figure style={{ margin: 0, display: "inline-flex", flexDirection: "column", alignItems: "center", minWidth: 0 }}>
+      <div role="img" aria-label={tp("percentFull", { label, n: Math.round(p) })} style={{ position: "relative", width, height, borderRadius: "10px 10px 18px 18px", border: "2px solid color-mix(in srgb, var(--hue) 45%, var(--ftp-border))", background: "var(--ftp-surface)", overflow: "hidden" }}>
+        <div style={{ position: "absolute", insetInline: 0, bottom: 0, height: `${p}%`, background: "color-mix(in srgb, var(--hue-pop) 75%, var(--hue))", borderTop: p > 0 && p < 100 ? "2px solid var(--hue)" : undefined }} />
+        {[25, 50, 75].map((n) => (
+          <span key={n} style={{ position: "absolute", insetInlineEnd: 0, bottom: `${n}%`, width: 10, height: 2, background: "var(--hue-deep)", opacity: 0.4 }} />
+        ))}
+        <span style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <span className="ftp-num" style={{ padding: "2px 10px", borderRadius: 14, background: "var(--ftp-surface)", fontSize: "var(--ftp-fs-20)", lineHeight: "26px", fontWeight: 700, color: "var(--hue-deep)" }}>{Math.round(p)}%</span>
+        </span>
+      </div>
+      <figcaption aria-hidden className="ftp-body" style={{ marginTop: 8, textAlign: "center", maxWidth: width + 60 }}>{label}</figcaption>
+    </figure>
+  );
+}
+
+/** The icon for a weather text ("light rain", "overcast clouds"); `hourIST` picks sun or moon. */
+export function weatherIcon(conditions?: string | null, hourIST?: number): LucideIcon {
+  const c = (conditions ?? "").toLowerCase();
+  const night = hourIST !== undefined && (hourIST < 6 || hourIST >= 19);
+  if (/thunder|storm/.test(c)) return CloudLightning;
+  if (/drizzle|rain|shower/.test(c)) return CloudRain;
+  if (/snow/.test(c)) return Snowflake;
+  if (/mist|fog|haze|smoke|dust/.test(c)) return CloudFog;
+  if (/overcast|broken/.test(c)) return Cloud;
+  if (/scattered|few|partly|cloud/.test(c)) return night ? Cloud : CloudSun;
+  if (/clear|sun/.test(c)) return night ? Moon : Sun;
+  return CloudSun;
+}
+
+/** WeatherGlyph — the sky as one icon in the topic colour; the words stand beside it. */
+export function WeatherGlyph({ conditions, size = 48, hourIST }: { conditions?: string | null; size?: number; hourIST?: number }) {
+  return <span aria-hidden style={{ display: "inline-flex", color: "var(--hue)" }}>{React.createElement(weatherIcon(conditions, hourIST), { size, strokeWidth: 1.6 })}</span>;
 }
 
 // ─── Charts ──────────────────────────────────────────────────────────
@@ -99,13 +189,10 @@ export function Gauge({ value, label, caption }: { value: number; label: string;
 /** Axis tick style for every Recharts chart. */
 export const CHART_AXIS = { fontSize: 13, fill: "var(--ftp-text-2)", fontFamily: "var(--ftp-font-sans)" } as const;
 
-/** Every chart draws in the one blue, whatever page it sits on. */
-export const CHART_HUE_CLASS = "ftp-hue-blue";
-
 /** Tooltip box for every Recharts chart. */
 export const chartTooltipStyle: React.CSSProperties = {
   background: "var(--ftp-surface)",
-  border: "1px solid var(--ftp-border-strong)",
+  border: "1px solid var(--hue)",
   borderRadius: "var(--ftp-radius-tile)",
   fontSize: 13,
   lineHeight: "18px",
@@ -165,6 +252,7 @@ function ChartTable({ caption, rows }: { caption: string; rows: ChartRow[] }) {
  * readable. The drawing is not a keyboard stop. The heading is an
  * h3 inside a Section and an h2 elsewhere, so no level is skipped.
  *
+ * @prop icon    A small line icon before the title.
  * @prop units   What the numbers are ("Lakh rupees").
  * @prop simple  The takeaway in one sentence.
  * @prop table   [{ label, value }] for "Table view" and the text version.
@@ -182,9 +270,11 @@ export function ChartCard({
   table,
   onCsv,
   legend,
+  icon,
   children,
 }: {
   title: string;
+  icon?: LucideIcon;
   emoji?: string;
   units?: string;
   simple?: React.ReactNode;
@@ -228,8 +318,9 @@ export function ChartCard({
   const rows = Array.isArray(table) ? (table as ChartRow[]) : null;
   const hasTable = rows ? rows.length > 0 : Boolean(table);
   return (
-    <figure className={`ftp-card ${CHART_HUE_CLASS}`} aria-labelledby={`${id}t`} style={{ margin: 0, padding: 16, minWidth: 0 }}>
+    <figure className="ftp-card ftp-edge-top" aria-labelledby={`${id}t`} style={{ margin: 0, padding: 16, minWidth: 0 }}>
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+        {icon && <IconChip icon={icon} />}
         <div style={{ minWidth: 0, flex: "1 1 200px" }}>
           <Heading id={`${id}t`} className="ftp-title">{title}</Heading>
           {simple && <p id={`${id}s`} className="ftp-body" style={{ marginTop: 2 }}>{simple}</p>}
@@ -284,7 +375,7 @@ export function ChartCard({
 
 // ─── HowItWorks · CountdownBar ───────────────────────────────────────
 
-/** HowItWorks — three to five numbered steps. `icon` and `emoji` are not drawn. */
+/** HowItWorks — three to five steps, each with its number in a circle. `icon` and `emoji` are not drawn. */
 export function HowItWorks({
   title,
   steps,
@@ -299,7 +390,7 @@ export function HowItWorks({
       <ol className="ftp-how-steps">
         {steps.map((s, i) => (
           <li key={i} className="ftp-how-step">
-            <span className="ftp-how-num" aria-hidden>{i + 1}.</span>
+            <span className="ftp-how-num" aria-hidden>{i + 1}</span>
             <span className="ftp-how-step-title">{s.title}</span>
             {s.body && <span className="ftp-how-step-body">{s.body}</span>}
           </li>

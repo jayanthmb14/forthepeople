@@ -26,6 +26,45 @@ export function hasFigure(value: string | number | null | undefined): boolean {
   return !/^[\s\u2010-\u2015-]*$/.test(value);
 }
 
+// The first letters of the month names, in the three languages.
+const MONTH = "(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|जन|फ़र|फर|मार्च|अप्रै|मई|जून|जुल|अग|सित|अक्तू|अक्टू|नव|दिस|ಜನ|ಫೆಬ್ರ|ಮಾರ್ಚ್|ಏಪ್ರಿ|ಮೇ|ಜೂನ್|ಜುಲೈ|ಆಗ|ಸೆಪ್ಟೆಂ|ಅಕ್ಟೋ|ನವೆಂ|ಡಿಸೆಂ)";
+const MONTH_AFTER = new RegExp(`^\\s?${MONTH}`, "u");
+const MONTH_BEFORE = new RegExp(`${MONTH}[\\p{L}\\p{M}]*\\s?$`, "u");
+// A number with its sign and unit: "₹ 34,000", "62%", "₹12.5 Cr", "1:27".
+const FIGURE = /(?:₹\s?)?(?<![\p{L}\p{N}\-/])\d+(?:[.,:]\d+)*(?![\p{L}\p{N}\-/])(?:\s?(?:%|°C?|lakh|crore|Cr|L|km|mm|लाख|करोड़|ಲಕ್ಷ|ಕೋಟಿ)(?![\p{L}\p{M}]))?/gu;
+
+/**
+ * Cuts a sentence into plain text and its figures, so "In simple words" can
+ * show the figures in bold. Dates and years are not figures: "24 Dec", "2011"
+ * and "2024-25" stay plain.
+ */
+export function splitFigures(text: string): { text: string; figure: boolean }[] {
+  const out: { text: string; figure: boolean }[] = [];
+  let at = 0;
+  for (const m of text.matchAll(FIGURE)) {
+    const start = m.index;
+    const end = start + m[0].length;
+    const isYear = /^(?:19|20)\d\d$/.test(m[0]);
+    if (isYear || MONTH_AFTER.test(text.slice(end)) || MONTH_BEFORE.test(text.slice(0, start))) continue;
+    if (start > at) out.push({ text: text.slice(at, start), figure: false });
+    out.push({ text: m[0], figure: true });
+    at = end;
+  }
+  if (at < text.length) out.push({ text: text.slice(at), figure: false });
+  return out;
+}
+
+/** "Dr. Kumara M" → "KM": the first letters of the first and last word, without titles. */
+export function initialsOf(name: string): string {
+  const words = name
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/[^\p{L}\p{M}\s]/gu, " ")
+    .split(/\s+/)
+    .filter((w) => w && !/^(?:dr|mr|mrs|ms|shri|sri|smt|prof|justice|ias|ips|kas|kps)$/i.test(w));
+  const first = (w: string | undefined) => (w ? [...new Intl.Segmenter().segment(w)][0].segment : "");
+  return (first(words[0]) + (words.length > 1 ? first(words[words.length - 1]) : "")).toUpperCase();
+}
+
 /**
  * Who says how old the data is, so the header never gives two ages.
  * `old` / `unknown`: the page's own notice. `fresh`: the page checked its date

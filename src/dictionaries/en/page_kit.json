@@ -1,8 +1,9 @@
 {
-  "staleTitle": "This data is {days, plural, one {# day} other {# days}} old.",
   "unknownDate": "The source gives no date for this data.",
   "showAll": "Show all {n}",
   "showLess": "Show fewer",
   "pageActions": "Page actions",
-  "howWeCheck": "How we check"
+  "viewAll": "View all",
+  "daysOld": "{days, plural, one {# day} other {# days}} old",
+  "percentFull": "{label}: {n}% full"
 }

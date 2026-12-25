@@ -4,10 +4,11 @@
  */
 
 // GlyphBarList: "how many of each kind" as a ranked list for a ChartCard.
-// Each row has its name, its number and a bar for its share of the biggest
-// row, all in the one chart blue. Real text, so it needs no picture name.
+// Each row has its picture (when it has one), its name, its number and a bar
+// for its share of the biggest row. Real text, so it needs no picture name.
 
 import type React from "react";
+import { CategoryGlyph } from "./CategoryGlyph";
 import type { GlyphPick } from "./category-map";
 
 export interface GlyphBarRow {
@@ -19,13 +20,14 @@ export interface GlyphBarRow {
   value: number;
   /** The value as shown ("4,500", "₹120 Cr"). */
   display: string;
-  /** The category's icon; the list itself does not draw it. */
+  /** The category's picture; its colour is also the colour of the bar. */
   pick?: GlyphPick;
 }
 
 export function GlyphBarList({
   rows,
   max,
+  colour = "page",
   dense = false,
   outOf,
   ariaLabel,
@@ -33,7 +35,7 @@ export function GlyphBarList({
   rows: GlyphBarRow[];
   /** Show only the first N rows. */
   max?: number;
-  /** Accepted from older pages: every bar is blue. */
+  /** "row": each bar in the colour of its picture. "page" (default): all in the topic colour. */
   colour?: "row" | "page";
   /** Less space between the rows, for long lists. */
   dense?: boolean;
@@ -47,16 +49,19 @@ export function GlyphBarList({
   return (
     <ol aria-label={ariaLabel} style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: dense ? 10 : 14 }}>
       {list.map((r) => (
-        <li key={r.key} style={{ minWidth: 0 }}>
-          <div className="ftp-body" style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
-            <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>
-              <span lang={r.labelLang}>{r.label}</span>
-              {r.sub && <span style={{ color: "var(--ftp-text-2)" }}> · {r.sub}</span>}
-            </span>
-            <span className="ftp-num" style={{ whiteSpace: "nowrap" }}>{r.display}</span>
-          </div>
-          <div aria-hidden style={{ height: 8, marginTop: 4, borderRadius: 2, background: "var(--ftp-surface-2)" }}>
-            <div style={{ width: r.value > 0 ? `${Math.max(1, (r.value / top) * 100)}%` : 0, height: "100%", borderRadius: 2, background: "var(--ftp-brand)" }} />
+        <li key={r.key} className={colour === "row" && r.pick ? `ftp-hue-${r.pick.hue}` : undefined} style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
+          {r.pick && <CategoryGlyph pick={r.pick} size={dense ? 32 : 36} chip />}
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div className="ftp-body" style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
+              <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+                <span lang={r.labelLang}>{r.label}</span>
+                {r.sub && <span style={{ color: "var(--ftp-text-2)" }}> · {r.sub}</span>}
+              </span>
+              <span className="ftp-num" style={{ whiteSpace: "nowrap", color: "var(--hue-deep)" }}>{r.display}</span>
+            </div>
+            <div aria-hidden style={{ height: 8, marginTop: 4, borderRadius: 4, background: "var(--ftp-surface-2)", overflow: "hidden" }}>
+              <div style={{ width: r.value > 0 ? `${Math.max(1, (r.value / top) * 100)}%` : 0, height: "100%", borderRadius: 4, background: "var(--hue)" }} />
+            </div>
           </div>
         </li>
       ))}

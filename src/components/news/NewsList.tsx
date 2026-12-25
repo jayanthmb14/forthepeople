@@ -17,6 +17,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
 import { useShowAll } from "@/components/district/ui";
+import { CategoryGlyph } from "@/components/graphics/CategoryGlyph";
+import type { GlyphPick } from "@/components/graphics/category-map";
 import s from "./NewsList.module.css";
 
 /** Headlines shown before "Show all N". */
@@ -34,6 +36,8 @@ export interface NewsRowItem {
   meta: ReactNode[];
   /** What it is about (e.g. the topic page), at the end of the meta line. */
   tag?: ReactNode;
+  /** A small picture of the topic before the headline (`newsStoryGlyph(story)`), in lists with mixed topics. */
+  pick?: GlyphPick;
   /** The original story (or, with `internal`, a page on this site). */
   href?: string | null;
   /** `href` is a page on this site (no new tab). */
@@ -76,6 +80,7 @@ function RowBody({ n, externalIcon }: { n: NewsRowItem; externalIcon: boolean })
   const meta = [...n.meta, n.tag].filter((m) => m !== null && m !== undefined && m !== false && m !== "");
   return (
     <>
+      {n.pick && <CategoryGlyph pick={n.pick} size={36} chip className={s.pic} />}
       <span className={s.titleLine}>
         <span className={s.title} lang={n.lang}>
           {n.headline}
@@ -108,7 +113,7 @@ function NewsRow({ n, newTabLabel, openOriginalLabel }: { n: NewsRowItem; newTab
   if (n.onOpen) {
     return (
       <li className={s.row}>
-        <button type="button" className={s.main} onClick={n.onOpen} aria-haspopup="dialog">
+        <button type="button" className={n.pick ? `${s.main} ${s.withPic}` : s.main} onClick={n.onOpen} aria-haspopup="dialog">
           <RowBody n={n} externalIcon={false} />
         </button>
         {n.href && (
@@ -130,7 +135,7 @@ function NewsRow({ n, newTabLabel, openOriginalLabel }: { n: NewsRowItem; newTab
   if (n.href && n.internal) {
     return (
       <li className={s.row}>
-        <Link href={n.href} className={s.main}>
+        <Link href={n.href} className={n.pick ? `${s.main} ${s.withPic}` : s.main}>
           <RowBody n={n} externalIcon={false} />
         </Link>
       </li>
@@ -140,7 +145,7 @@ function NewsRow({ n, newTabLabel, openOriginalLabel }: { n: NewsRowItem; newTab
   if (n.href && external) {
     return (
       <li className={s.row}>
-        <a href={n.href} target="_blank" rel="noopener noreferrer" className={s.main}>
+        <a href={n.href} target="_blank" rel="noopener noreferrer" className={n.pick ? `${s.main} ${s.withPic}` : s.main}>
           <RowBody n={n} externalIcon />
           <span className="sr-only"> {newTabLabel}</span>
         </a>
@@ -150,7 +155,7 @@ function NewsRow({ n, newTabLabel, openOriginalLabel }: { n: NewsRowItem; newTab
 
   return (
     <li className={s.row}>
-      <div className={s.main}>
+      <div className={n.pick ? `${s.main} ${s.withPic}` : s.main}>
         <RowBody n={n} externalIcon={false} />
       </div>
     </li>

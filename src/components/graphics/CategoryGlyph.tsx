@@ -3,22 +3,46 @@
  * © 2026 Jayanth M B. MIT License.
  */
 
-// Glyph and CategoryGlyph: one line icon per category, in the colour of the
-// text around it (design v6: no tiles, no fills, no colour per category).
-// Decorative by default; pass `title` only when the icon stands alone.
+// Glyph and CategoryGlyph: one small picture per category (news topic, crime
+// type, kind of project), in the colour of its topic.
+//    <Glyph name="metro" size={24} />            in the colour around it
+//    <CategoryGlyph pick={…} size={36} chip />   in its own colour, on a tile
+// Decorative by default; pass `title` only when the picture stands alone.
 // No hooks and no words of its own, so server components can use it.
 
 import type React from "react";
 import type { Hue } from "@/lib/design/hues";
-import { glyphParts, type GlyphName } from "./glyph-data";
+import { glyphParts, type GlyphName, type GlyphPart } from "./glyph-data";
 import { categoryGlyph, GLYPH_HUE, type GlyphDomain, type GlyphPick } from "./category-map";
 
-/** Outline width in units of the 24 grid: about 1.5 px on screen at every size. */
+/** Outline width in grid units: about 1.4 px at 16 px, 2 px at 32 px, 2.6 px at 48 px. */
 export function glyphStroke(size: number): number {
-  return Math.round(Math.min(2.2, Math.max(1, 36 / Math.max(1, size))) * 100) / 100;
+  if (size <= 18) return 2;
+  if (size <= 26) return 1.75;
+  if (size <= 36) return 1.5;
+  return 1.3;
 }
 
-/** The bare drawing (24 × 24 grid), as lines. */
+const FILL: Record<GlyphPart[0], string> = {
+  b: "var(--hue-pop)",
+  s: "none",
+  f: "var(--hue-pop)",
+  i: "var(--hue-deep)",
+  a: "var(--hue)",
+  p: "var(--ftp-surface)",
+  w: "none",
+};
+const STROKE: Record<GlyphPart[0], string | undefined> = {
+  b: "var(--hue-deep)",
+  s: "var(--hue-deep)",
+  f: undefined,
+  i: undefined,
+  a: undefined,
+  p: "var(--hue-deep)",
+  w: "var(--ftp-surface)",
+};
+
+/** The bare drawing (24 × 24 grid) at any size. */
 export function Glyph({
   name,
   size = 24,
@@ -28,20 +52,19 @@ export function Glyph({
 }: {
   name: GlyphName;
   size?: number;
-  /** Accessible name; leave it out when the text beside the icon says it. */
+  /** Accessible name; leave it out when text beside the glyph says the same. */
   title?: string;
   className?: string;
   style?: React.CSSProperties;
 }) {
+  const parts = glyphParts(name);
   return (
     <svg
       viewBox="0 0 24 24"
       width={size}
       height={size}
       className={className}
-      style={{ display: "block", flexShrink: 0, color: "var(--ftp-text-2)", ...style }}
-      fill="none"
-      stroke="currentColor"
+      style={{ display: "block", flexShrink: 0, overflow: "visible", ...style }}
       strokeWidth={glyphStroke(size)}
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -50,21 +73,43 @@ export function Glyph({
       aria-hidden={title ? undefined : true}
       aria-label={title}
     >
-      {glyphParts(name).map(([tone, d], i) =>
-        // Soft fills and white highlights only made sense in colour.
-        tone === "f" || tone === "w" ? null : <path key={i} d={d} fill={tone === "i" || tone === "a" ? "currentColor" : undefined} stroke={tone === "i" || tone === "a" ? "none" : undefined} />,
-      )}
+      {title && <title>{title}</title>}
+      {parts.map(([tone, d, hue], i) => (
+        <path
+          key={i}
+          d={d}
+          className={hue ? `ftp-hue-${hue}` : undefined}
+          fill={FILL[tone]}
+          stroke={STROKE[tone]}
+        />
+      ))}
     </svg>
   );
 }
 
+/** Tile look for a chip of `size` px. */
+export function glyphChipStyle(size: number): React.CSSProperties {
+  return {
+    width: size,
+    height: size,
+    borderRadius: Math.round(size * 0.3),
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+    background: "var(--hue-tint)",
+    border: "1px solid color-mix(in srgb, var(--hue) 14%, transparent)",
+  };
+}
+
 /**
- * The icon of a category: give it a `glyph`, a ready `pick`, or a
- * `category` text (+ `domain`). With `chip` the icon is about half of
- * `size`, as it was inside its old tile. `hue` is accepted, not drawn.
+ * A glyph in its category colour, optionally on a pastel tile.
+ * Give it a `glyph` (+ optional `hue`), a ready `pick`, or a `category`
+ * text (+ `domain`) and it chooses the picture itself.
  */
 export function CategoryGlyph({
   glyph,
+  hue,
   pick,
   category,
   domain,
@@ -79,6 +124,7 @@ export function CategoryGlyph({
   pick?: GlyphPick;
   category?: string | null;
   domain?: GlyphDomain;
+  /** Outer size in px (the tile when `chip`, else the drawing). */
   size?: number;
   chip?: boolean;
   title?: string;
@@ -86,5 +132,21 @@ export function CategoryGlyph({
   style?: React.CSSProperties;
 }) {
   const chosen: GlyphPick = pick ?? (glyph ? { glyph, hue: GLYPH_HUE[glyph] } : categoryGlyph(category, domain));
-  return <Glyph name={chosen.glyph} size={chip ? Math.max(20, Math.round(size * 0.55)) : size} title={title} className={className} style={style} />;
+  const h = hue ?? chosen.hue;
+  const hueCls = `ftp-hue-${h}`;
+  if (!chip) {
+    return <Glyph name={chosen.glyph} size={size} title={title} className={[hueCls, className].filter(Boolean).join(" ")} style={style} />;
+  }
+  const inner = Math.round(size * 0.62);
+  return (
+    <span
+      className={[hueCls, className].filter(Boolean).join(" ")}
+      role={title ? "img" : undefined}
+      aria-label={title}
+      aria-hidden={title ? undefined : true}
+      style={{ ...glyphChipStyle(size), ...style }}
+    >
+      <Glyph name={chosen.glyph} size={inner} />
+    </span>
+  );
 }

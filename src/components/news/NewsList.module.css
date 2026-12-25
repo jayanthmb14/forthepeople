@@ -44,6 +44,18 @@
   text-decoration: none;
 }
 
+/* A picture of the topic at the start; the lines of text beside it. */
+.withPic {
+  position: relative;
+  padding-inline-start: 64px;
+}
+
+.pic {
+  position: absolute;
+  inset-inline-start: 16px;
+  top: 14px;
+}
+
 button.main {
   cursor: pointer;
 }

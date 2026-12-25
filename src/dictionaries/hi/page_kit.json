@@ -1,8 +1,9 @@
 {
-  "staleTitle": "यह जानकारी {days, plural, other {# दिन}} पुरानी है।",
   "unknownDate": "स्रोत ने इस जानकारी की तारीख़ नहीं दी है।",
   "showAll": "सभी {n} दिखाएँ",
   "showLess": "कम दिखाएँ",
   "pageActions": "पेज के विकल्प",
-  "howWeCheck": "हम कैसे जाँचते हैं"
+  "viewAll": "सभी देखें",
+  "daysOld": "{days, plural, other {# दिन}} पुरानी जानकारी",
+  "percentFull": "{label}: {n}% भरा"
 }

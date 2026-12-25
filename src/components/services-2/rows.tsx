@@ -36,12 +36,15 @@ export function Rows({ children, label }: { children: React.ReactNode; label?: s
 /**
  * Row — one item of a list.
  *
+ * @prop media   Something small before the name: `<IconChip icon={School} />`,
+ *               `<Initials name={…} />`. For every row of a list or for none.
  * @prop aside   One short value at the end: a price, a status word, a number.
  * @prop longTitle  The name is a sentence: on a phone it takes the full width.
  * @prop onOpen  Opens the item's DetailSheet.
  * @prop href    A page of this site, another site (new tab) or a tel: link.
  */
 export function Row({
+  media,
   title,
   titleLang,
   sub,
@@ -52,6 +55,7 @@ export function Row({
   href,
   ariaLabel,
 }: {
+  media?: React.ReactNode;
   title: React.ReactNode;
   titleLang?: string;
   sub?: React.ReactNode;
@@ -66,6 +70,7 @@ export function Row({
   const phone = href?.startsWith("tel:") ?? false;
   const inner = (
     <>
+      {media && <span className={s.media}>{media}</span>}
       <span className={s.main}>
         <span lang={titleLang} className="ftp-title">{title}</span>
         {sub && <span lang={subLang} className={s.sub}>{sub}</span>}
@@ -78,7 +83,8 @@ export function Row({
       ) : null}
     </>
   );
-  const row = longTitle ? `${s.row} ${s.long}` : s.row;
+  const text = longTitle ? `${s.row} ${s.long}` : s.row;
+  const row = media ? `${text} ${s.withMedia}` : text;
   const press = `${row} ${s.press}`;
   return (
     <li>

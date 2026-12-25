@@ -3,13 +3,15 @@
  * © 2026 Jayanth M B. MIT License.
  */
 
-// The drawings of the category icons (data only, no React), on a 24 × 24
+// The drawings of the category pictures (data only, no React), on a 24 × 24
 // grid with round caps and joins. Each part has a tone:
 //
-//    b, s, p  outline
-//    i, a     small solid shape (wheels, dots)
-//    f, w     soft fill or highlight; the line icons of design v6 skip it
+//    b  light fill (--hue-pop) with an outline (--hue-deep)
+//    s  outline only          f  light fill only
+//    i  solid, dark           a  solid, --hue
+//    p  white fill with an outline            w  white line, a highlight
 //
+// A part may name another colour ("yellow" for the sun, "cyan" for water).
 // Drawn by CategoryGlyph.tsx, chosen for a category by category-map.ts.
 
 import type { Hue } from "@/lib/design/hues";

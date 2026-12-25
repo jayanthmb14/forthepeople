@@ -3,10 +3,10 @@
  * © 2026 Jayanth M B. MIT License.
  */
 
-// One line icon per category: news topics, crime types, kinds of project,
-// India topics. Design v6: icons take the colour of the text around them.
+// One small picture per category, in the colour of its topic: news topics,
+// crime types, kinds of project, India topics (docs/DESIGN-SYSTEM.md).
 //
-//    <CategoryGlyph pick={newsTopicGlyph(topic)} size={20} />
+//    <CategoryGlyph pick={newsTopicGlyph(topic)} size={36} chip />
 //    <GlyphBarList rows={…} />   "how many of each kind"
 //    <GlyphChips items={…} />    filter chips
 //
@@ -24,11 +24,12 @@ export {
   glyphPick,
   isGlyphName,
   moduleGlyph,
+  newsStoryGlyph,
   newsTopicGlyph,
   projectKindGlyph,
   type GlyphDomain,
   type GlyphPick,
 } from "./category-map";
-export { CategoryGlyph, Glyph, glyphStroke } from "./CategoryGlyph";
+export { CategoryGlyph, Glyph, glyphChipStyle, glyphStroke } from "./CategoryGlyph";
 export { GlyphChips, type GlyphChipItem } from "./GlyphChips";
 export { GlyphBarList, type GlyphBarRow } from "./GlyphBarList";

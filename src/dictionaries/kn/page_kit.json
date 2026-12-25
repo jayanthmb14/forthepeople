@@ -1,8 +1,9 @@
 {
-  "staleTitle": "ಈ ಮಾಹಿತಿ {days, plural, =1 {# ದಿನ} other {# ದಿನಗಳಷ್ಟು}} ಹಳೆಯದು.",
   "unknownDate": "ಈ ಮಾಹಿತಿಯ ದಿನಾಂಕವನ್ನು ಮೂಲವು ನೀಡಿಲ್ಲ.",
   "showAll": "ಎಲ್ಲಾ {n} ತೋರಿಸಿ",
   "showLess": "ಕಡಿಮೆ ತೋರಿಸಿ",
   "pageActions": "ಪುಟದ ಆಯ್ಕೆಗಳು",
-  "howWeCheck": "ನಾವು ಹೇಗೆ ಪರಿಶೀಲಿಸುತ್ತೇವೆ"
+  "viewAll": "ಎಲ್ಲವನ್ನೂ ನೋಡಿ",
+  "daysOld": "{days, plural, =1 {# ದಿನ} other {# ದಿನಗಳಷ್ಟು}} ಹಳೆಯ ಮಾಹಿತಿ",
+  "percentFull": "{label}: {n}% ತುಂಬಿದೆ"
 }

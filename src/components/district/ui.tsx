@@ -5,34 +5,36 @@
  */
 
 // ═══════════════════════════════════════════════════════════════════════
-//  District UI kit — design v6 "Organised" (docs/DESIGN-SYSTEM.md)
+//  District UI kit — design v7 "Hybrid" (docs/DESIGN-SYSTEM.md)
 //
 //  The shared pieces of every topic page. In short:
 //    • White cards, one thin border, 12 px corners, no shadow.
-//    • Five text sizes (28, 20, 16, 14, 13) from the --ftp-fs-* tokens.
-//    • Blue means "you can press this". Green, amber and red are for a
-//      status only, always with a word.
-//    • No emoji, no icon tiles, no movement, no counting numbers.
+//    • Every topic has one emoji and one colour (src/lib/design/hues.ts).
+//      ModulePage sets the colour; the pieces read --hue, --hue-deep,
+//      --hue-pop and --hue-tint. It marks icons, key numbers, edges, bars.
+//    • Blue is for buttons and plain links. Green, amber and red are for a
+//      status, always with an icon and a word.
+//    • Nothing moves. Emoji mark topics only, never a heading or a sentence.
 //    • Every figure carries its date or period. A missing figure is left
 //      out: no "—", no made-up zero.
 //
-//  Props from older designs (emoji, accent, countUp, tinted, …) are still
-//  accepted so pages keep compiling; they change nothing on screen.
+//  Props from older designs (accent, countUp, tinted, …) are still accepted
+//  so pages keep compiling; they change nothing on screen.
 // ═══════════════════════════════════════════════════════════════════════
 "use client";
 
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { getModuleMeta, moduleFromPath } from "@/lib/design/hues";
+import { getModuleMeta, hueClass, moduleFromPath } from "@/lib/design/hues";
 import { scriptLang } from "@/lib/utils/script-lang";
 import { calendarDaysAgoIST } from "@/lib/utils/timeAgo";
 import { useTranslations } from "next-intl";
 import { useFormat, useModuleText } from "@/i18n/client";
 import { formatDate } from "@/i18n/format-date";
-import { AlertCircle, ArrowDownRight, ArrowLeft, ArrowUpRight, Minus, RefreshCw } from "lucide-react";
+import { AlertCircle, AlertTriangle, ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, Clock, ExternalLink, Info, Lightbulb, Minus, RefreshCw } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { FIRST_ROWS, firstRows, hasFigure, headerAge } from "./kit-logic";
+import { FIRST_ROWS, firstRows, hasFigure, headerAge, initialsOf, splitFigures } from "./kit-logic";
 import StaleDataNotice from "./shell/StaleDataNotice";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useClientNow } from "@/hooks/useClientNow";
@@ -42,7 +44,7 @@ import { useClientNow } from "@/hooks/useClientNow";
 /** Status words. Only live, warn and danger have a colour. */
 export type Tone = "brand" | "live" | "warn" | "danger" | "features" | "support" | "neutral";
 
-/** Older pages name an accent; v6 has one accent, so it changes nothing. */
+/** Older pages name an accent; the topic decides the colour, so it changes nothing. */
 export type ModuleAccent =
   | "brand" | "blue" | "teal" | "wheat" | "amber" | "purple"
   | "coral" | "pink" | "forest-green" | "slate" | "indigo";
@@ -50,17 +52,18 @@ export type ModuleAccent =
 /** Freshness status as returned by /api/data/freshness. */
 export type FreshnessStatus = "green" | "amber" | "red" | "unknown";
 
-const TONE_TEXT: Record<Tone, string> = {
-  live: "var(--ftp-live-text)",
-  warn: "var(--ftp-warn)",
-  danger: "var(--ftp-danger)",
-  brand: "var(--ftp-text)",
-  features: "var(--ftp-text)",
-  support: "var(--ftp-text)",
-  neutral: "var(--ftp-text-2)",
+/** A status chip: words on a light tint of the same colour, with an icon. */
+const TONE_CHIP: Record<Tone, { bg: string; border: string; text: string; icon?: LucideIcon }> = {
+  live: { bg: "var(--ftp-live-tint)", border: "color-mix(in srgb, var(--ftp-live) 30%, transparent)", text: "var(--ftp-live-text)", icon: CheckCircle2 },
+  warn: { bg: "var(--ftp-warn-tint)", border: "var(--ftp-warn-border)", text: "var(--ftp-warn-text)", icon: Clock },
+  danger: { bg: "var(--ftp-danger-tint)", border: "color-mix(in srgb, var(--ftp-danger) 30%, transparent)", text: "var(--ftp-danger)", icon: AlertTriangle },
+  brand: { bg: "var(--hue-tint)", border: "color-mix(in srgb, var(--hue) 25%, transparent)", text: "var(--hue-deep)" },
+  features: { bg: "var(--hue-tint)", border: "color-mix(in srgb, var(--hue) 25%, transparent)", text: "var(--hue-deep)" },
+  support: { bg: "var(--ftp-support-tint)", border: "var(--ftp-support-border)", text: "var(--ftp-support)" },
+  neutral: { bg: "var(--ftp-surface-2)", border: "var(--ftp-border)", text: "var(--ftp-text-2)" },
 };
 
-/** Fill of a bar: one blue, or the status colour when it shows a status. */
+/** Fill of a bar: the topic colour, or the status colour when it shows a status. */
 const TONE_FILL: Partial<Record<string, string>> = {
   live: "var(--ftp-live)",
   warn: "var(--ftp-warn)",
@@ -185,43 +188,47 @@ function useFreshnessLabel(info: FreshnessInfo | null, asOf: string | Date | nul
 // ─── Pill · FreshnessPill · SourcePill · AsOfText ────────────────────
 
 /**
- * Pill — a short status word or tag in a thin border.
+ * Pill — a short status word or tag on a light tint.
  *
- * @prop tone  live, warn and danger colour the word; every other tone is plain.
- * @prop icon  Optional Lucide icon before the word.
+ * @prop tone  live (green), warn (amber) and danger (red) bring their own icon;
+ *             brand is the topic colour; neutral is grey.
+ * @prop icon  Lucide icon before the word; `null` for none.
  * @prop dot / pulse  Accepted from older pages, not drawn.
  */
 export function Pill({
   tone = "neutral",
-  icon: Icon,
+  icon,
   title,
   children,
   style,
 }: {
   tone?: Tone;
-  icon?: LucideIcon;
+  icon?: LucideIcon | null;
   dot?: boolean;
   pulse?: boolean;
   title?: string;
   children: React.ReactNode;
   style?: React.CSSProperties;
 }) {
+  const look = TONE_CHIP[tone];
+  const Icon = icon === undefined ? look.icon : icon;
   return (
     <span
       title={title}
       style={{
         display: "inline-flex",
         alignItems: "center",
-        gap: 4,
+        gap: 5,
         maxWidth: "100%",
-        padding: "2px 8px",
-        borderRadius: "var(--ftp-radius-pill)",
-        border: "1px solid var(--ftp-border)",
-        background: "var(--ftp-surface)",
-        color: TONE_TEXT[tone],
+        padding: "3px 9px",
+        borderRadius: 14,
+        border: `1px solid ${look.border}`,
+        background: look.bg,
+        color: look.text,
         fontSize: "var(--ftp-fs-13)",
         lineHeight: "18px",
-        fontWeight: 500,
+        fontWeight: 600,
+        textAlign: "start",
         ...style,
       }}
     >
@@ -251,7 +258,7 @@ export function FreshnessPill({
   if (!info || !text) return null;
   if (!hydrated) return <AsOfText asOf={asOf} />;
   return (
-    <span title={text.exact} style={{ fontSize: "inherit", color: "var(--ftp-text-2)" }}>
+    <span title={text.exact} style={{ fontSize: "inherit" }}>
       {text.label}
     </span>
   );
@@ -284,7 +291,7 @@ export function AsOfText({ asOf, period, prefix }: { asOf?: string | Date | null
   const label = period?.trim();
   if (label) {
     return (
-      <span title={d ? t("fetched", { time: formatIST(d, f.intl) ?? "" }) : undefined} style={{ fontSize: "var(--ftp-fs-13)", lineHeight: "18px", color: "var(--ftp-text-2)" }}>
+      <span title={d ? t("fetched", { time: formatIST(d, f.intl) ?? "" }) : undefined} style={{ fontSize: "var(--ftp-fs-13)", lineHeight: "18px", color: "inherit" }}>
         {pre ? `${pre} ` : ""}
         {label}
       </span>
@@ -292,7 +299,7 @@ export function AsOfText({ asOf, period, prefix }: { asOf?: string | Date | null
   }
   if (!d) return null;
   return (
-    <span title={t("exact", { time: formatIST(d, f.intl) ?? "" })} suppressHydrationWarning style={{ fontSize: "var(--ftp-fs-13)", lineHeight: "18px", color: "var(--ftp-text-2)" }}>
+    <span title={t("exact", { time: formatIST(d, f.intl) ?? "" })} suppressHydrationWarning style={{ fontSize: "var(--ftp-fs-13)", lineHeight: "18px", color: "inherit" }}>
       {pre} {shortDate(d, f.intl)}
     </span>
   );
@@ -303,57 +310,78 @@ export function AsOfPeriod({ period, prefix = "As of" }: { period: string; prefi
   return <AsOfText period={period} prefix={prefix} />;
 }
 
-/** CountUp — shows the number. The name is old: v6 never counts up. */
+/** CountUp — shows the number. The name is old: nothing counts up. */
 export function CountUp({ value }: { value: string | number }) {
   return <>{value}</>;
 }
 
-// ─── ModulePage · StaleNotice · PageHeader ───────────────────────────
+// ─── ModulePage · PageHeader · SimpleWords ───────────────────────────
 
-/** The frame of every topic page: centred, at most 1120 px (docs/LAYOUT.md). */
+/** The topic of the open page and the class that sets its colour. */
+export function useTopicHue(): string {
+  return hueClass(moduleFromPath(usePathname()));
+}
+
+/** The frame of every topic page: centred, at most 1120 px, in the topic's colour (docs/LAYOUT.md). */
 export function ModulePage({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={`module-page ftp-module-page${className ? ` ${className}` : ""}`}>{children}</div>;
+  const hue = useTopicHue();
+  return <div className={`module-page ftp-module-page ${hue}${className ? ` ${className}` : ""}`}>{children}</div>;
+}
+
+/** A sentence with its key figures in bold. Text that a page already marked up is left as it is. */
+function withFigures(node: React.ReactNode): React.ReactNode {
+  if (typeof node === "string") {
+    return splitFigures(node).map((part, i) => (part.figure ? <strong key={i}>{part.text}</strong> : part.text));
+  }
+  if (Array.isArray(node) && node.every((n) => typeof n === "string" || typeof n === "number")) return withFigures(node.join(""));
+  return node;
 }
 
 /**
- * StaleNotice — the age of the data in the header's one line: "This data is
- * 62 days old." or (`unknown`) that the source gives no date. The date itself
- * and the source stand before it. PageHeader draws it when
- * `freshness.maxAgeDays` is passed.
+ * SimpleWords — "In simple words": the answer of the page in one to three
+ * short sentences, a light bulb before it. PageHeader draws it from
+ * `description` on a topic's own page; other pages may use it directly.
+ *
+ * @prop title  Another heading than "In simple words".
+ * @prop icon   Another icon than the light bulb.
  */
-function StaleNotice({ asOf, unknown, checkLink }: { asOf?: string | Date | null; unknown?: boolean; checkLink?: boolean }) {
-  const tp = useTranslations("page_kit");
-  const now = useClientNow();
-  const days = asOf && now ? calendarDaysAgoIST(asOf, now) : null;
-  if (!unknown && days === null) return null;
+export function SimpleWords({ children, title, icon: Icon = Lightbulb, className }: { children: React.ReactNode; title?: React.ReactNode; icon?: LucideIcon; className?: string }) {
+  const tk = useTranslations("kit");
   return (
-    <span className="ftp-stale" data-tone={unknown ? undefined : "late"} role="note">
-      {unknown ? tp("unknownDate") : <strong>{tp("staleTitle", { days: days ?? 0 })}</strong>}
-      {checkLink && <> <a href="#verify" className="ftp-stale-link">{tp("howWeCheck")}</a></>}
-    </span>
+    <div role="note" className={`ftp-card ftp-edge-left ftp-answer${className ? ` ${className}` : ""}`}>
+      <span className="ftp-icon-chip" aria-hidden>
+        <Icon size={18} />
+      </span>
+      <p className="ftp-answer-title">{title ?? tk("inSimpleWords")}</p>
+      <p className="ftp-answer-text">{withFigures(children)}</p>
+    </div>
   );
 }
 
 /**
- * PageHeader — title, one sentence, then one line with the date and source.
+ * PageHeader — a white card with the topic's colour at its left edge: emoji,
+ * title, one line that says what the page shows, then the date and the source.
  *
- * On a topic's own page the title is always the topic's name from the
- * dictionary, so the tab, the title and the browser title match. The back
- * link shows on nested pages only (a tender inside Tenders).
+ * On a topic's own page the title and that line come from the dictionary, so
+ * the menu, the title and the browser title match; `description`, the answer
+ * of the page, stands under the card in "In simple words". On every other
+ * page `description` is the line under the title.
  *
  * @prop title       Page title (the one h1).
  * @prop titleLocal  Name in the local script, from the dictionary.
- * @prop description The answer in one sentence. While a page still passes its
- *                   general description, it gives way to the page's Explainer
- *                   (`.ftp-answer`), so the title is followed by one text.
- * @prop freshness   { asOf, maxAgeDays? }. Older than `maxAgeDays`: the line
- *                   also says in words how old it is. `asOf: null`: it says that
- *                   the source gives no date. `undefined`: still loading.
- * @prop source      { label, href? } — the source link on the same line.
- * @prop actions     Buttons, under the line.
- * @prop icon / emoji / accent  Accepted from older pages, not drawn.
+ * @prop description The answer in one to three short sentences. Figures in a
+ *                   plain string become bold; <strong> in marked-up text stays.
+ * @prop freshness   { asOf, maxAgeDays? }. Older than `maxAgeDays`: the date
+ *                   chip turns amber and says how old. `asOf: null`: it says
+ *                   that the source gives no date. `undefined`: still loading.
+ * @prop source      { label, href? } — the source chip.
+ * @prop actions     Buttons, under the chips.
+ * @prop icon / emoji  The chip before the title; default the topic's emoji.
+ * @prop accent      Accepted from older pages, not used.
  */
 export function PageHeader({
+  icon: Icon,
+  emoji,
   title,
   titleLocal,
   description,
@@ -378,66 +406,115 @@ export function PageHeader({
   children?: React.ReactNode;
 }) {
   const t = useTranslations("kit");
+  const tp = useTranslations("page_kit");
   const mt = useModuleText();
   const pathname = usePathname();
   const slug = moduleFromPath(pathname);
-  const meta = getModuleMeta(slug);
   // /<locale>/<state>/<district>/<topic> is a topic's own page.
   const depth = (pathname ?? "").split("/").filter(Boolean).length;
-  const ownPage = depth === 4 && Boolean(meta) && slug !== "overview";
-  const showBack = Boolean(backHref) && !(depth === 4 && slug !== "overview");
+  const meta = slug === "overview" ? null : getModuleMeta(slug);
+  const ownPage = depth === 4 && Boolean(meta);
+  const showBack = Boolean(backHref) && !ownPage;
   const back = !backLabel || backLabel === "Back to overview" || backLabel === "Back to Overview" ? t("backToOverview") : backLabel;
   const shownTitle = ownPage || (meta && title === meta.label) ? mt.label(slug) : title;
-  const shownDesc = meta && description === meta.description ? mt.description(slug) : description;
   const shownLocal = titleLocal && titleLocal !== shownTitle ? titleLocal : undefined;
+  const about = meta ? mt.description(slug) : undefined;
+  const general = !description || description === meta?.description || description === about;
+  const line = ownPage || (general && description) ? about : description;
+  const answer = ownPage && !general ? description : null;
+  const chip = emoji ?? meta?.emoji;
+  const hue = meta ? hueClass(slug) : "";
 
   const now = useClientNow();
   const asOf = toDate(freshness?.asOf);
-  const age = headerAge({ given: freshness?.asOf, daysOld: asOf && (now ? calendarDaysAgoIST(asOf, now) : 0), maxAgeDays: freshness?.maxAgeDays });
-  const old = age === "old";
-  const unknownDate = age === "unknown";
+  const daysOld = asOf && (now ? calendarDaysAgoIST(asOf, now) : 0);
+  const age = headerAge({ given: freshness?.asOf, daysOld, maxAgeDays: freshness?.maxAgeDays });
 
   return (
-    <header className="ftp-page-header" data-topic={ownPage ? "" : undefined}>
-      {showBack && backHref && (
-        <Link href={backHref} className="ftp-page-back">
-          <ArrowLeft size={16} aria-hidden />
-          {back}
-        </Link>
-      )}
-      <h1 className="ftp-page-title">
-        {shownTitle}
-        {shownLocal && (
-          <>
-            {" "}
-            <span lang={scriptLang(shownLocal)} className="ftp-page-local">{shownLocal}</span>
-          </>
+    <>
+      <header className={`ftp-page-header ${hue}`} data-topic={ownPage ? "" : undefined}>
+        {showBack && backHref && (
+          <Link href={backHref} className="ftp-page-back">
+            <ArrowLeft size={16} aria-hidden />
+            {back}
+          </Link>
         )}
-      </h1>
-      {shownDesc && <p className="ftp-page-desc">{shownDesc}</p>}
-      {/* One line: date, source and, when the data is old or undated, that.
-          The age is said once: by the page, or else by its freshness record. */}
-      <div className="ftp-page-meta">
-        {asOf && (old ? <AsOfText asOf={asOf} /> : <FreshnessPill asOf={asOf} status={freshness?.status} thresholdHours={freshness?.thresholdHours} />)}
-        {asOf && source && <span aria-hidden> · </span>}
-        {source && <SourcePill label={source.label} href={source.href} />}
-        {(old || unknownDate) && <StaleNotice asOf={asOf} unknown={unknownDate} checkLink={ownPage} />}
-        {ownPage && age === "record" && <StaleDataNotice />}
-      </div>
-      {(actions || children) && (
-        <div className="ftp-page-actions">
-          {actions}
-          {children}
+        <div className="ftp-card ftp-edge-left ftp-page-card">
+          {(chip || Icon) && (
+            <span className="ftp-icon-chip ftp-page-chip" aria-hidden>
+              {chip ? <span className="ftp-emoji">{chip}</span> : Icon ? <Icon size={22} /> : null}
+            </span>
+          )}
+          <h1 className="ftp-page-title">
+            {shownTitle}
+            {shownLocal && (
+              <>
+                {" "}
+                <span lang={scriptLang(shownLocal)} className="ftp-page-local">{shownLocal}</span>
+              </>
+            )}
+          </h1>
+          {line && <p className="ftp-page-desc">{line}</p>}
+          {/* The age is said once: by the date chip, or else by the topic's freshness record. */}
+          <div className="ftp-page-meta">
+            {asOf && (
+              <span className="ftp-fact" data-tone={age === "old" ? "late" : undefined}>
+                <Clock size={14} aria-hidden />
+                <span>
+                  {age === "old" ? (
+                    <>
+                      <AsOfText asOf={asOf} /> · <strong>{tp("daysOld", { days: daysOld ?? 0 })}</strong>
+                    </>
+                  ) : (
+                    <FreshnessPill asOf={asOf} status={freshness?.status} thresholdHours={freshness?.thresholdHours} />
+                  )}
+                </span>
+              </span>
+            )}
+            {age === "unknown" && (
+              <span className="ftp-fact">
+                <Info size={14} aria-hidden />
+                <span>{tp("unknownDate")}</span>
+              </span>
+            )}
+            {source && <SourceChip label={source.label} href={source.href} />}
+            {ownPage && age === "record" && <StaleDataNotice />}
+          </div>
+          {(actions || children) && (
+            <div className="ftp-page-actions">
+              {actions}
+              {children}
+            </div>
+          )}
         </div>
-      )}
-    </header>
+      </header>
+      {answer && <SimpleWords className={hue}>{answer}</SimpleWords>}
+    </>
+  );
+}
+
+/** The source of a page as a chip in its header; opens the source in a new tab. */
+function SourceChip({ label, href }: { label: string; href?: string }) {
+  const t = useTranslations("kit");
+  const chip = (
+    <span className="ftp-fact">
+      <span>{label}</span>
+      {href && <ExternalLink size={14} aria-hidden />}
+    </span>
+  );
+  if (!href) return chip;
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="ftp-fact-link" title={t("sourceTitle", { label })}>
+      {chip}
+    </a>
   );
 }
 
 // ─── StatTile · StatStrip ────────────────────────────────────────────
 
 /**
- * StatTile — one key figure: label, value with unit, then its date or period.
+ * StatTile — one key figure: icon and label, a big number in the topic
+ * colour with its unit, then one small note, its date or its period.
  * A tile without a figure ("—", empty) is not drawn.
  *
  * @prop label       Short name of the figure.
@@ -447,7 +524,9 @@ export function PageHeader({
  * @prop asOf / asOfPeriod  Date or period ("Census 2011").
  * @prop trend       up | down | neutral — an arrow with words for screen readers.
  * @prop source      { label, href? }.
- * @prop icon / emoji / countUp  Accepted from older pages, not used.
+ * @prop icon        Small line icon that says what is counted (Users, Droplets).
+ *                   Give it to every tile of a row or to none.
+ * @prop emoji / countUp  Accepted from older pages, not used.
  */
 export function StatTile({
   label,
@@ -458,6 +537,7 @@ export function StatTile({
   asOfPeriod,
   trend,
   source,
+  icon: Icon,
 }: {
   label: string;
   value: string | number;
@@ -475,9 +555,16 @@ export function StatTile({
   if (!hasFigure(value)) return null;
   const TrendIcon = trend === "up" ? ArrowUpRight : trend === "down" ? ArrowDownRight : trend === "neutral" ? Minus : null;
   return (
-    <div className="ftp-card" style={{ padding: "12px 16px", minWidth: 0 }}>
-      <p className="ftp-label">{label}</p>
-      <p style={{ margin: "2px 0 0", display: "flex", alignItems: "baseline", gap: "0 6px", flexWrap: "wrap" }}>
+    <div className="ftp-card" style={{ padding: "14px 16px", minWidth: 0 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, minHeight: Icon ? 28 : undefined }}>
+        {Icon && (
+          <span className="ftp-icon-chip" aria-hidden style={{ width: 28, height: 28, borderRadius: 8 }}>
+            <Icon size={16} />
+          </span>
+        )}
+        <p className="ftp-label">{label}</p>
+      </div>
+      <p style={{ margin: "4px 0 0", display: "flex", alignItems: "baseline", gap: "0 6px", flexWrap: "wrap" }}>
         <span className="ftp-stat-value">{value}{unit === "%" && "%"}</span>
         {unit && unit !== "%" && <span className="ftp-body" style={{ color: "var(--ftp-text-2)" }}>{unit}</span>}
       </p>
@@ -580,7 +667,7 @@ export function Section({
 
 /**
  * Card — a white box with one thin border. With `href` the whole card is a
- * link and its border turns blue under the pointer.
+ * link and its border takes the topic colour under the pointer.
  *
  * @prop padding  Inner padding in px (default 16).
  * @prop as       HTML tag when it is not a link.
@@ -620,6 +707,126 @@ export function Card({
 /** CardGrid — cards in columns. `cols` is any grid-template-columns value. */
 export function CardGrid({ children, cols = "repeat(auto-fill, minmax(min(200px, 100%), 1fr))" }: { children: React.ReactNode; cols?: string }) {
   return <div style={{ display: "grid", gridTemplateColumns: cols, gap: 12 }}>{children}</div>;
+}
+
+// ─── IconChip · PictureCard · Initials · PersonCard ──────────────────
+
+/** IconChip — a small line icon (or an emoji) on a tile in the topic colour. */
+export function IconChip({ icon: Icon, emoji, size = 32, hue }: { icon?: LucideIcon; emoji?: string; size?: number; hue?: string }) {
+  return (
+    <span className={`ftp-icon-chip${hue ? ` ${hueClass(hue)}` : ""}`} aria-hidden style={{ width: size, height: size, borderRadius: Math.round(size * 0.3), fontSize: Math.round(size * 0.52), lineHeight: 1 }}>
+      {emoji ? <span className="ftp-emoji">{emoji}</span> : Icon ? <Icon size={Math.round(size * 0.55)} /> : null}
+    </span>
+  );
+}
+
+/** MoreLink — "View all →" to the page behind a card. */
+export function MoreLink({ href, children, ariaLabel }: { href: string; children?: React.ReactNode; ariaLabel?: string }) {
+  const tp = useTranslations("page_kit");
+  return (
+    <Link href={href} className="ftp-more" aria-label={ariaLabel}>
+      {children ?? tp("viewAll")}
+      <ArrowRight size={16} aria-hidden />
+    </Link>
+  );
+}
+
+/**
+ * PictureCard — a white card with a line of the topic colour on top: icon,
+ * name, "View all", then one picture or a few rows.
+ *
+ * @prop topic   Topic slug ("water") or hue name: sets colour and emoji.
+ *               Without it the card takes the colour of the page.
+ * @prop icon    A line icon instead of the topic's emoji.
+ * @prop mark    A drawing instead of the icon.
+ * @prop href    Where "View all" goes; `more` replaces its words.
+ */
+export function PictureCard({
+  topic,
+  icon,
+  mark,
+  title,
+  href,
+  more,
+  children,
+  className,
+  style,
+}: {
+  topic?: string;
+  icon?: LucideIcon;
+  mark?: React.ReactNode;
+  title: string;
+  href?: string;
+  more?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
+  const tp = useTranslations("page_kit");
+  const Heading = React.useContext(HeadingLevel) === 3 ? "h3" : "h2";
+  const emoji = topic && !icon ? getModuleMeta(topic)?.emoji : undefined;
+  return (
+    <section className={["ftp-card ftp-edge-top ftp-pcard", topic && hueClass(topic), className].filter(Boolean).join(" ")} style={style}>
+      <div className="ftp-pcard-head">
+        {mark ?? ((icon || emoji) && <IconChip icon={icon} emoji={emoji} size={36} />)}
+        <Heading>{title}</Heading>
+        {href && <MoreLink href={href} ariaLabel={typeof more === "string" || !more ? `${more ?? tp("viewAll")}: ${title}` : undefined}>{more}</MoreLink>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** Initials — the first letters of a person's name in a circle; the name stands beside it. */
+export function Initials({ name, size = 44 }: { name: string; size?: number }) {
+  return (
+    <span className="ftp-initials" aria-hidden style={size === 44 ? undefined : { width: size, height: size, fontSize: Math.max(13, Math.round(size * 0.36)) }}>
+      {initialsOf(name)}
+    </span>
+  );
+}
+
+/**
+ * PersonCard — one person: initials, what they are, name, one line more.
+ *
+ * @prop role     What the person is, first, as people look for it ("MLA, Mandya").
+ * @prop line     One line under the name: party, constituency, since when.
+ * @prop onOpen   Opens the person's DetailSheet; `href` makes it a link instead.
+ * @prop hint     "See details", already translated, with `onOpen`.
+ */
+export function PersonCard({
+  name,
+  nameLang,
+  role,
+  roleLang,
+  line,
+  onOpen,
+  href,
+  hint,
+}: {
+  name: string;
+  nameLang?: string;
+  role?: React.ReactNode;
+  roleLang?: string;
+  line?: React.ReactNode;
+  onOpen?: () => void;
+  href?: string;
+  hint?: string;
+}) {
+  const inner = (
+    <>
+      <Initials name={name} />
+      <span>
+        {role && <span lang={roleLang} className="ftp-label">{role}</span>}
+        <span lang={nameLang} className="ftp-title">{name}</span>
+        {line && <span className="ftp-body" style={{ color: "var(--ftp-text-2)" }}>{line}</span>}
+        {hint && <span className="ftp-tap-hint">{hint}</span>}
+      </span>
+    </>
+  );
+  if (onOpen) return <button type="button" onClick={onOpen} aria-haspopup="dialog" className="ftp-card ftp-card-link ftp-person">{inner}</button>;
+  if (href) return <Link href={href} className="ftp-card ftp-card-link ftp-person">{inner}</Link>;
+  return <div className="ftp-card ftp-person">{inner}</div>;
 }
 
 // ─── Show all N ──────────────────────────────────────────────────────
@@ -735,7 +942,7 @@ export function DataTable({
 // ─── ProgressBar ─────────────────────────────────────────────────────
 
 /**
- * ProgressBar — a thin blue bar with its label and per cent.
+ * ProgressBar — a bar in the topic colour with its label and per cent.
  *
  * @prop value / max  Fill = value ÷ max. Or pass `pct` directly (0–100).
  * @prop tone         live | warn | danger when the bar shows a status.
@@ -773,9 +980,9 @@ export function ProgressBar({
         aria-valuemax={100}
         aria-valuenow={pct}
         aria-label={label ?? `${pct}%`}
-        style={{ background: "var(--ftp-surface-2)", borderRadius: 4, height, overflow: "hidden" }}
+        style={{ background: "var(--hue-tint)", borderRadius: 4, height, overflow: "hidden" }}
       >
-        <div style={{ background: TONE_FILL[tone] ?? "var(--ftp-brand)", height: "100%", width: `${pct}%` }} />
+        <div style={{ background: TONE_FILL[tone] ?? "var(--hue)", height: "100%", width: `${pct}%` }} />
       </div>
     </div>
   );
@@ -820,6 +1027,7 @@ export function EmptyState({
   title,
   body,
   action,
+  icon: Icon = Info,
 }: {
   title: string;
   body?: React.ReactNode;
@@ -828,10 +1036,13 @@ export function EmptyState({
   emoji?: string;
 }) {
   return (
-    <div className="ftp-card" style={{ padding: 16 }}>
-      <p className="ftp-title">{title}</p>
-      {body && <p className="ftp-body ftp-prose" style={{ color: "var(--ftp-text-2)", marginTop: 2 }}>{body}</p>}
-      {action && <div style={{ marginTop: 12 }}>{action}</div>}
+    <div className="ftp-card" style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: 16 }}>
+      <IconChip icon={Icon} />
+      <div style={{ minWidth: 0, paddingTop: 4 }}>
+        <p className="ftp-title">{title}</p>
+        {body && <p className="ftp-body ftp-prose" style={{ color: "var(--ftp-text-2)", marginTop: 2 }}>{body}</p>}
+        {action && <div style={{ marginTop: 12 }}>{action}</div>}
+      </div>
     </div>
   );
 }
@@ -843,9 +1054,12 @@ export interface ChipItem {
   value: string;
   label: string;
   count?: number;
+  icon?: LucideIcon;
+  /** A drawing before the word, instead of `icon`. */
+  media?: React.ReactNode;
 }
 
-/** Chips — filter buttons; the chosen one has a blue border and blue text. */
+/** Chips — filter buttons; the chosen one takes the topic colour. */
 export function Chips({
   items,
   value,
@@ -875,10 +1089,10 @@ export function Chips({
               gap: 6,
               padding: "4px 12px",
               borderRadius: "var(--ftp-radius-pill)",
-              border: `1px solid ${active ? "var(--ftp-brand)" : "var(--ftp-border-control)"}`,
-              boxShadow: active ? "inset 0 0 0 1px var(--ftp-brand)" : undefined,
-              background: "var(--ftp-surface)",
-              color: active ? "var(--ftp-brand-deep)" : "var(--ftp-text)",
+              border: `1px solid ${active ? "var(--hue)" : "var(--ftp-border-control)"}`,
+              boxShadow: active ? "inset 0 0 0 1px var(--hue)" : undefined,
+              background: active ? "var(--hue-tint)" : "var(--ftp-surface)",
+              color: active ? "var(--hue-deep)" : "var(--ftp-text)",
               font: "inherit",
               fontSize: "var(--ftp-fs-14)",
               lineHeight: "20px",
@@ -887,6 +1101,7 @@ export function Chips({
               cursor: "pointer",
             }}
           >
+            {item.media ?? (item.icon && <item.icon size={16} aria-hidden style={{ flexShrink: 0 }} />)}
             {item.label}
             {item.count !== undefined && <span className="tabular-nums" style={{ color: active ? "inherit" : "var(--ftp-text-2)" }}>{item.count}</span>}
           </button>
@@ -1132,6 +1347,7 @@ export function StatCard({
   trend,
   asOf,
   unit,
+  icon,
 }: {
   label: string;
   value: string | number;
@@ -1142,7 +1358,7 @@ export function StatCard({
   asOf?: string | Date | null;
   unit?: string;
 }) {
-  return <StatTile label={label} value={value} sub={sub} trend={trend} asOf={asOf} unit={unit} />;
+  return <StatTile label={label} value={value} sub={sub} trend={trend} asOf={asOf} unit={unit} icon={icon} />;
 }
 
 /** SectionLabel (old) → SectionHeader. */

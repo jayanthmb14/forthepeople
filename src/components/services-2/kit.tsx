@@ -4,9 +4,9 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// services-2 kit: small plain pieces shared by the Housing schemes, How to
-// get certificates, Govt offices, Weather and Alerts pages (design v6,
-// docs/DESIGN-SYSTEM.md). Callers pass translated text.
+// services-2 kit: small pieces shared by the Housing schemes, How to get
+// certificates, Govt offices, Weather and Alerts pages
+// (docs/DESIGN-SYSTEM.md). Callers pass translated text.
 //
 //    TapCard     a card that opens a DetailSheet
 //    ActionLink, SheetNote, SheetBlock, TagList, SheetSmall  inside a sheet
@@ -29,9 +29,11 @@ import { scriptLang } from "@/lib/utils/script-lang";
  *
  * @prop hint          "See details", already translated.
  * @prop aside         A short value or status beside the title.
- * @prop emoji / icon / tone  Accepted from older pages, not drawn.
+ * @prop icon          A line icon before the title.
+ * @prop emoji / tone  Accepted from older pages, not drawn.
  */
 export function TapCard({
+  icon,
   subtitle,
   subtitleLang,
   title,
@@ -56,7 +58,7 @@ export function TapCard({
   style?: React.CSSProperties;
 }) {
   return (
-    <CardButton title={title} titleLang={titleLang} sub={subtitle} subLang={subtitleLang} aside={aside} hint={hint} onOpen={onOpen} style={style}>
+    <CardButton icon={icon} title={title} titleLang={titleLang} sub={subtitle} subLang={subtitleLang} aside={aside} hint={hint} onOpen={onOpen} style={style}>
       {children}
     </CardButton>
   );
@@ -144,7 +146,7 @@ export function Checklist({ items, lang, status }: { items: string[]; lang?: str
         {items.map((item, i) => (
           <li key={`${item}-${i}`} style={{ borderTop: i ? "1px solid var(--ftp-border)" : undefined }}>
             <label className="ftp-body" style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 44, padding: "8px 0", cursor: "pointer" }}>
-              <input type="checkbox" checked={done.has(i)} onChange={() => toggle(i)} style={{ width: 20, height: 20, accentColor: "var(--ftp-brand)", flexShrink: 0, margin: 0 }} />
+              <input type="checkbox" checked={done.has(i)} onChange={() => toggle(i)} style={{ width: 20, height: 20, accentColor: "var(--hue)", flexShrink: 0, margin: 0 }} />
               <span lang={lang} style={{ minWidth: 0, overflowWrap: "anywhere" }}>{item}</span>
             </label>
           </li>

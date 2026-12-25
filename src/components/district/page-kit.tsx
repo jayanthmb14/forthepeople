@@ -4,8 +4,8 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// Small plain pieces for topic pages (design v6, docs/DESIGN-SYSTEM.md).
-//    IconPictogram  a share as a row of blocks (the kit Pictogram)
+// Small pieces for topic pages (docs/DESIGN-SYSTEM.md).
+//    IconPictogram  a share as a row of icons (the kit Pictogram)
 //    ReadingAge     the date under a reading; past its limit it says how old
 //    PageActions    the last row of a page: CSV, Share, Compare
 // The district layout adds "How we know this" at the end of every page, so

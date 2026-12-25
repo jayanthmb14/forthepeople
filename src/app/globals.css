@@ -803,6 +803,7 @@ a.ftp-source:hover { color: var(--ftp-brand-deep); }
 .ftp-sheet-foot { padding: 12px 16px; border-top: 1px solid var(--ftp-border); display: flex; gap: 8px; flex-wrap: wrap; }
 .ftp-detail-list { margin: 0; display: grid; gap: 10px; }
 .ftp-detail-row { display: grid; grid-template-columns: minmax(110px, 38%) 1fr; gap: 12px; align-items: baseline; }
+.ftp-detail-row dt > svg { display: inline-block; vertical-align: -3px; margin-inline-end: 6px; color: var(--hue); }
 .ftp-detail-row dt { font-size: var(--ftp-fs-14); line-height: 21px; color: var(--ftp-text-2); }
 .ftp-detail-row dd { margin: 0; font-size: var(--ftp-fs-14); line-height: 21px; color: var(--ftp-text); overflow-wrap: anywhere; }
 

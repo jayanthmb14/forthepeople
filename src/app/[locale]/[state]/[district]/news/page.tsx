@@ -36,6 +36,7 @@ import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { cleanText } from "@/components/community/pageTools";
 import { PageActions } from "@/components/district/page-kit";
 import AIInsightCard from "@/components/common/AIInsightCard";
+import { newsStoryGlyph } from "@/components/graphics/category-map";
 import NewsList, { type NewsRowItem } from "@/components/news/NewsList";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 
@@ -206,6 +207,7 @@ function NewsPageInner({ params }: { params: Promise<{ locale: string; state: st
       id: n.id,
       headline: cleanText(n.headline),
       lang: n.lang,
+      pick: newsStoryGlyph(n),
       href: n.url,
       onOpen: () => setSelected(n),
       meta: [
