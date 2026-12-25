@@ -64,7 +64,9 @@ Prefer existing tables or Redis keys over new columns when a fix allows it.
 - NEVER commit `.env.local` or any real secret; never print secret values.
 - NEVER hard-code citizen-facing text — every new string ships in en + hi + kn
   (`src/dictionaries/<locale>/page_<name>.json`, then `node scripts/gen-i18n-namespaces.mjs`).
-- No emoji or drawings; tokens only, no hex in components (`docs/DESIGN-SYSTEM.md`).
+- Emoji only as topic identity (menu, title chip, tile, search result), never in
+  sentences; icons, topic colours and pictures as in `docs/DESIGN-SYSTEM.md` (v7
+  Hybrid); tokens only, no hex in components.
 - Every dataset shows its own date; old data says how old in words; undated data
   says "date not published by the source". Sources are "government portals and
   other reputed sources" — never claim "official only".
