@@ -7,22 +7,27 @@
 // row was checked against ECI (ELECTION_RESULTS_VERIFIED in
 // src/lib/data-filters.ts; the API sends none for the others).
 //
-// One election at a time: a sentence with the turnout and the seats by party,
-// then one row per constituency; a tap opens the votes. A seat that changed
+// One election at a time: the seats by party as a bar, the turnout as ten
+// people, then one row per constituency; a tap opens the votes. A seat that changed
 // later (src/lib/civic/seat-changes.ts) says so in its row, and the page
-// points to Leaders for today's members. Party colour is only a small dot.
+// points to Leaders for today's members. Party colour marks
+// the party's part of the bar and a small dot beside its name.
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { Armchair, User, Users } from "lucide-react";
 import type { ElectionResult } from "@/hooks/useRealtimeData";
-import { Chips, Section, useShowAll } from "@/components/district/ui";
+import { Chips, Initials, PictureCard, Section, useShowAll } from "@/components/district/ui";
+import { ShareBar } from "@/components/district/pictures";
+import { Pictogram } from "@/components/district/visuals";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { PartyName } from "@/components/district/civic/LeaderDirectory";
 import { Row, Rows } from "@/components/services-2/rows";
 import { electionGroups, resultSource, seatName } from "@/lib/civic/election-results";
 import { SEAT_CHANGES_CHECKED, seatChange, type SeatChange } from "@/lib/civic/seat-changes";
+import { getPartyColor } from "@/lib/constants/party-colors";
 import { useFormat } from "@/i18n/client";
 
 export function ElectionResults({ results, district, leadersHref }: { results: ElectionResult[]; district: string; leadersHref: string }) {
@@ -65,18 +70,25 @@ export function ElectionResults({ results, district, leadersHref }: { results: E
           />
         </div>
       )}
-      <p className="ftp-body ftp-prose" style={{ marginBottom: 12 }}>
-        {[
-          group.turnout !== null ? t("simple", { pct: Math.round(group.turnout), count: group.rows.length, election: electionName(group) }) : null,
-          group.rows.length > 1 ? t("seatsLine", { list: group.parties.map((p) => `${p.party} ${f.number(p.n)}`).join(", ") }) : null,
-        ].filter(Boolean).join(" ")}
-      </p>
+      <div className="ftp-picture-row" style={{ marginBottom: 12 }}>
+        {group.rows.length > 1 && (
+          <PictureCard icon={Armchair} title={t("seatsTitle")}>
+            <ShareBar label={t("seatsTitle")} parts={group.parties.map((p) => ({ key: p.party, label: p.party, value: p.n, text: f.number(p.n), color: getPartyColor(p.party).border }))} />
+          </PictureCard>
+        )}
+        {group.turnout !== null && (
+          <PictureCard icon={Users} title={t("turnout")}>
+            <Pictogram icon={User} size={16} filled={group.turnout / 10} label={t("simple", { pct: Math.round(group.turnout), count: group.rows.length, election: electionName(group) })} />
+          </PictureCard>
+        )}
+      </div>
       <Rows label={electionName(group)}>
         {list.rows.map((r) => {
           const c = seatChange(district, r);
           return (
             <Row
               key={r.id}
+              media={<Initials name={r.winnerName} size={36} />}
               title={seatName(r.constituency).name}
               sub={
                 <>

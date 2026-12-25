@@ -3,7 +3,7 @@
  * © 2026 Jayanth M B. MIT License.
  */
 
-// The elections of the Elections page: one row per election, soonest first,
+// The elections of the Elections page: one card per election, soonest first,
 // each opening a sheet with every date we hold, why it is due, who runs it
 // and the sources. The rows come from src/lib/election-rows.ts, which pairs
 // the checked "due by" list with the calendar in the database, so an
@@ -20,14 +20,16 @@
 
 import { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ExternalLink } from "lucide-react";
-import { Section, ToolbarButton } from "@/components/district/ui";
+import { Building2, ExternalLink, Landmark, Trees, University, Vote, type LucideIcon } from "lucide-react";
+import { CardGrid, IconChip, Section, ToolbarButton } from "@/components/district/ui";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { useClientNow } from "@/hooks/useClientNow";
-import { Row, Rows } from "@/components/services-2/rows";
+import { TapPicture } from "@/components/district/pictures";
+import s from "@/components/district/pictures.module.css";
+import { CountdownBar } from "@/components/district/visuals";
 import { useFormat } from "@/i18n/client";
 import type { ElectionRow } from "@/lib/election-rows";
-import type { NextElectionItem } from "@/lib/next-elections";
+import type { NextElectionItem, NextElectionLevel } from "@/lib/next-elections";
 
 interface PollingPhase {
   phase: number;
@@ -131,10 +133,10 @@ function ElectionSheet({ row, onClose }: { row: EventRow | null; onClose: () => 
         <div>
           <p className="ftp-label">{t("next.sources")}</p>
           <ul style={{ listStyle: "none", margin: "4px 0 0", padding: 0 }}>
-            {sources.map((s) => (
-              <li key={s.href}>
-                <a href={s.href} target="_blank" rel="noopener noreferrer" className="ftp-source" style={{ display: "inline-flex", alignItems: "center", minHeight: 44 }}>
-                  {s.label}
+            {sources.map((x) => (
+              <li key={x.href}>
+                <a href={x.href} target="_blank" rel="noopener noreferrer" className="ftp-source" style={{ display: "inline-flex", alignItems: "center", minHeight: 44 }}>
+                  {x.label}
                 </a>
               </li>
             ))}
@@ -145,25 +147,43 @@ function ElectionSheet({ row, onClose }: { row: EventRow | null; onClose: () => 
   );
 }
 
-/** The list of elections and its sheet. */
+/** Parliament, state assembly, city council, village and district councils. */
+const LEVEL_ICON: Record<NextElectionLevel, LucideIcon> = { lokSabha: Landmark, assembly: University, urban: Building2, rural: Trees };
+
+/** One card per election, with the way from the last poll to the next as a bar, and its sheet. */
 export default function ElectionSection({ rows, title }: { rows: EventRow[]; title: string }) {
-  const { t, name, when } = useElectionText();
+  const { t, f, name, when } = useElectionText();
   const now = useClientNow();
   const [open, setOpen] = useState<EventRow | null>(null);
   const close = useCallback(() => setOpen(null), []);
   if (rows.length === 0) return null;
   return (
     <Section title={title}>
-      <Rows label={title}>
-        {rows.map((r) => (
-          <Row
-            key={r.key}
-            title={name(r)}
-            sub={[r.item ? t(`next.levels.${r.item.level}`) : r.event?.body, when(r, now)].filter(Boolean).join(" · ")}
-            onOpen={() => setOpen(r)}
-          />
-        ))}
-      </Rows>
+      <CardGrid cols="repeat(auto-fit, minmax(min(280px, 100%), 1fr))">
+        {rows.map((r) => {
+          const last = validDate(r.event?.lastHeld) ? r.event?.lastHeld : null;
+          return (
+            <TapPicture
+              key={r.key}
+              media={<IconChip icon={r.item ? LEVEL_ICON[r.item.level] : Vote} size={40} />}
+              title={name(r)}
+              local={r.item ? t(`next.levels.${r.item.level}`) : r.event?.body}
+              onOpen={() => setOpen(r)}
+            >
+              {last && r.at !== null && r.at > now ? (
+                <CountdownBar
+                  start={last}
+                  target={new Date(r.at)}
+                  label={<span className={s.sentence}>{when(r, now)}</span>}
+                  sub={`${t("calendar.lastHeld")}: ${f.date(last, { month: "long", year: "numeric" })}`}
+                />
+              ) : (
+                <strong className={`ftp-body ${s.sentence}`} style={{ fontWeight: 600 }}>{when(r, now)}</strong>
+              )}
+            </TapPicture>
+          );
+        })}
+      </CardGrid>
       <p className="ftp-body ftp-prose" style={{ marginTop: 12, color: "var(--ftp-text-2)" }}>{t("next.trust")}</p>
       <ElectionSheet row={open} onClose={close} />
     </Section>

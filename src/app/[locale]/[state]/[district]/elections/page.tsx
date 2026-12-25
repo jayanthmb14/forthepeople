@@ -21,13 +21,13 @@
 import { use, useCallback, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
-import { MapPin, Search } from "lucide-react";
+import { MapPin, Phone, Search } from "lucide-react";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import ModuleNews from "@/components/district/ModuleNews";
 import { useElections } from "@/hooks/useRealtimeData";
 import type { PollingBooth } from "@/hooks/useRealtimeData";
-import { EmptyState, ErrorBlock, LoadingShell, ModulePage, PageHeader, PrimaryButton, Section, ToolbarButton, useShowAll } from "@/components/district/ui";
+import { Card, EmptyState, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, PrimaryButton, Section, ToolbarButton, useShowAll } from "@/components/district/ui";
 import { HowItWorks } from "@/components/district/visuals";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { PageActions, useClientNow } from "@/components/district/page-kit";
@@ -172,17 +172,19 @@ function ElectionsPageInner({ params }: { params: Promise<{ locale: string; stat
       {calendarLoading ? <LoadingShell rows={3} /> : <ElectionSection rows={rows} title={t("next.title", { name: districtName })} />}
 
       <Section title={t("how.title")}>
-        <HowItWorks
-          steps={[
-            { title: t("how.register"), body: t.rich("how.registerBody", { link: extLink(VOTERS_PORTAL_URL) }) },
-            { title: t("how.check"), body: t.rich("how.checkBody", { link: extLink(ELECTORAL_SEARCH_URL) }) },
-            { title: t("how.booth"), body: t("how.boothBody") },
-            { title: t("how.vote"), body: t("how.voteBody") },
-          ]}
-        />
+        <Card>
+          <HowItWorks
+            steps={[
+              { title: t("how.register"), body: t.rich("how.registerBody", { link: extLink(VOTERS_PORTAL_URL) }) },
+              { title: t("how.check"), body: t.rich("how.checkBody", { link: extLink(ELECTORAL_SEARCH_URL) }) },
+              { title: t("how.booth"), body: t("how.boothBody") },
+              { title: t("how.vote"), body: t("how.voteBody") },
+            ]}
+          />
+        </Card>
         <div style={{ marginTop: 12 }}>
           <Rows>
-            <PhoneRow name={t("how.helplineName")} sub={t("how.helplineSub")} number={VOTER_HELPLINE} ariaLabel={t("how.helplineAria", { number: VOTER_HELPLINE })} />
+            <PhoneRow media={<IconChip icon={Phone} size={36} />} name={t("how.helplineName")} sub={t("how.helplineSub")} number={VOTER_HELPLINE} ariaLabel={t("how.helplineAria", { number: VOTER_HELPLINE })} />
           </Rows>
         </div>
       </Section>
@@ -193,6 +195,7 @@ function ElectionsPageInner({ params }: { params: Promise<{ locale: string; stat
             {boothList.rows.map((b) => (
               <Row
                 key={b.id}
+                media={<IconChip icon={MapPin} size={36} />}
                 title={b.name}
                 sub={[t("booth.number", { n: b.boothNumber }), b.location, b.constituency].filter(Boolean).join(" · ")}
                 onOpen={() => setBooth(b)}

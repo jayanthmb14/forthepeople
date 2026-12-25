@@ -176,7 +176,6 @@
   "runnerUp": "दूसरे स्थान पर",
   "margin": "जीत का अंतर",
   "votes": "{n} वोट",
-  "seatsLine": "जीती गई सीटें: {list}।",
   "electionName": "{type} {year}",
   "resultsNote": "ये पिछले आम चुनावों के विजेता हैं, आज के सदस्यों की सूची नहीं।",
   "resultsLeaders": "आज के विधायक और सांसद देखें",
@@ -188,5 +187,6 @@
     "died": "सीट खाली है: {name} का {when} को निधन हो गया।",
     "disqualified": "सीट खाली है: {name} को {when} को अयोग्य ठहराया गया।"
   },
-  "changedSource": "खबर: {source}। {date} को जाँचा गया।"
+  "changedSource": "खबर: {source}। {date} को जाँचा गया।",
+  "seatsTitle": "पार्टी के हिसाब से जीती सीटें"
 }

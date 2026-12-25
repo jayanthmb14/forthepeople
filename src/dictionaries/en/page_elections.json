@@ -176,7 +176,6 @@
   "runnerUp": "Second",
   "margin": "Won by",
   "votes": "{n} votes",
-  "seatsLine": "Seats won: {list}.",
   "electionName": "{type} {year}",
   "resultsNote": "These are the winners of the last general elections, not a list of today's members.",
   "resultsLeaders": "See today's MLAs and MPs",
@@ -188,5 +187,6 @@
     "died": "Seat vacant: {name} died on {when}.",
     "disqualified": "Seat vacant: {name} was disqualified on {when}."
   },
-  "changedSource": "Reported by {source}. Checked on {date}."
+  "changedSource": "Reported by {source}. Checked on {date}.",
+  "seatsTitle": "Seats won, by party"
 }
