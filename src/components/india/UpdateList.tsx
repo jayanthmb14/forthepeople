@@ -35,7 +35,7 @@ export default function UpdateList({ rows }: { rows: readonly UpdateRow[] }) {
           <RowList rows={g.rows} />
         </IndiaSection>
       ))}
-      <p className={`${s.small} ${s.count}`} aria-live="polite">{t("shown", { shown: shown.length, total: rows.length })}</p>
+      <p className={`${s.note} ${s.count}`} aria-live="polite">{t("shown", { shown: shown.length, total: rows.length })}</p>
       {count < rows.length && (
         <div style={{ marginTop: 12 }}>
           <ToolbarButton onClick={() => setCount((n) => n + STEP)}>{t("showMore")}</ToolbarButton>

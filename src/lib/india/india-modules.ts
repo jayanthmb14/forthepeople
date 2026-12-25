@@ -52,6 +52,8 @@ export interface IndiaModuleDef {
   /** Heading inside a group page (ALL CAPS), e.g. "JUSTICE". */
   subGroup?: string;
   title: string;
+  /** The topic's one picture, the same in the bar, on its card and in its title. */
+  emoji: string;
   /**
    * "live" only when the topic has at least one published figure. Check after
    * a data change: npx tsx scripts/check-india-module-status.ts (read-only).
@@ -68,6 +70,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   // ── Snapshot & Demographics ────────────────────────────────
   {
     slug: "national-snapshot",
+    emoji: "🇮🇳",
     category: "snapshot",
     superCategory: "macro-snapshot",
     contentType: "data",
@@ -83,6 +86,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "demographics-population",
+    emoji: "👥",
     category: "demographics",
     superCategory: "macro-snapshot",
     contentType: "data",
@@ -98,6 +102,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   // ── Economy ────────────────────────────────────────────────
   {
     slug: "economy-gdp",
+    emoji: "📈",
     category: "economy",
     superCategory: "macro-snapshot",
     contentType: "data",
@@ -111,6 +116,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "economy-inflation",
+    emoji: "🛒",
     category: "economy",
     superCategory: "macro-snapshot",
     contentType: "data",
@@ -124,6 +130,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "economy-employment",
+    emoji: "💼",
     category: "economy",
     superCategory: "macro-snapshot",
     contentType: "data",
@@ -136,6 +143,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   // ── Budget ────────────────────────────────────────────────
   {
     slug: "budget-union",
+    emoji: "💰",
     category: "budget",
     superCategory: "macro-snapshot",
     contentType: "data",
@@ -149,6 +157,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "budget-gst",
+    emoji: "🧾",
     category: "budget",
     superCategory: "macro-snapshot",
     contentType: "data",
@@ -161,6 +170,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   // ── Agriculture ───────────────────────────────────────────
   {
     slug: "agriculture-production",
+    emoji: "🌾",
     category: "agriculture",
     superCategory: "agriculture-livestock",
     contentType: "data",
@@ -175,6 +185,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "agriculture-plantation",
+    emoji: "🍃",
     category: "agriculture",
     superCategory: "agriculture-livestock",
     contentType: "data",
@@ -186,6 +197,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "agriculture-pmkisan",
+    emoji: "👨‍🌾",
     category: "agriculture",
     superCategory: "agriculture-livestock",
     contentType: "data",
@@ -199,6 +211,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   // ── Livestock ─────────────────────────────────────────────
   {
     slug: "livestock-census",
+    emoji: "🐄",
     category: "livestock",
     superCategory: "agriculture-livestock",
     contentType: "data",
@@ -210,6 +223,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "livestock-fisheries",
+    emoji: "🐟",
     category: "livestock",
     superCategory: "agriculture-livestock",
     contentType: "data",
@@ -223,6 +237,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   // ── Wildlife ──────────────────────────────────────────────
   {
     slug: "wildlife-forests",
+    emoji: "🌳",
     category: "wildlife",
     superCategory: "wildlife-forests",
     contentType: "data",
@@ -233,6 +248,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "wildlife-tigers",
+    emoji: "🐅",
     category: "wildlife",
     superCategory: "wildlife-forests",
     contentType: "data",
@@ -248,6 +264,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "wildlife-protected-areas",
+    emoji: "🦁",
     category: "wildlife",
     superCategory: "wildlife-forests",
     contentType: "data",
@@ -260,6 +277,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   // ── Infrastructure ────────────────────────────────────────
   {
     slug: "infra-roads",
+    emoji: "🛣️",
     category: "infrastructure",
     superCategory: "infrastructure",
     contentType: "data",
@@ -271,6 +289,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "infra-railways",
+    emoji: "🚆",
     category: "infrastructure",
     superCategory: "infrastructure",
     contentType: "data",
@@ -282,6 +301,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "infra-aviation",
+    emoji: "✈️",
     category: "infrastructure",
     superCategory: "infrastructure",
     contentType: "data",
@@ -293,6 +313,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "infra-ports",
+    emoji: "🚢",
     category: "infrastructure",
     superCategory: "infrastructure",
     contentType: "data",
@@ -304,6 +325,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "infra-telecom",
+    emoji: "📡",
     category: "infrastructure",
     superCategory: "infrastructure",
     contentType: "data",
@@ -315,6 +337,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "infra-smart-cities",
+    emoji: "🏙️",
     category: "infrastructure",
     superCategory: "infrastructure",
     contentType: "data",
@@ -328,6 +351,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   // ── Energy ────────────────────────────────────────────────
   {
     slug: "energy-power",
+    emoji: "⚡",
     category: "energy",
     superCategory: "natural-resources-energy",
     contentType: "data",
@@ -339,6 +363,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "energy-renewables",
+    emoji: "☀️",
     category: "energy",
     superCategory: "natural-resources-energy",
     contentType: "data",
@@ -350,6 +375,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "energy-fuels",
+    emoji: "🛢️",
     category: "energy",
     superCategory: "natural-resources-energy",
     contentType: "data",
@@ -360,6 +386,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "energy-coal",
+    emoji: "⛏️",
     category: "energy",
     superCategory: "natural-resources-energy",
     contentType: "data",
@@ -372,6 +399,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   // ── Health ────────────────────────────────────────────────
   {
     slug: "health-overview",
+    emoji: "🏥",
     category: "health",
     superCategory: "living-standards",
     contentType: "data",
@@ -387,6 +415,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "health-pmjay",
+    emoji: "🩺",
     category: "health",
     superCategory: "living-standards",
     contentType: "data",
@@ -399,6 +428,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "health-immunisation",
+    emoji: "💉",
     category: "health",
     superCategory: "living-standards",
     contentType: "data",
@@ -413,6 +443,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   // ── Education ─────────────────────────────────────────────
   {
     slug: "education-schools",
+    emoji: "🏫",
     category: "education",
     superCategory: "living-standards",
     contentType: "data",
@@ -424,6 +455,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "education-higher",
+    emoji: "🎓",
     category: "education",
     superCategory: "living-standards",
     contentType: "data",
@@ -439,6 +471,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "education-skills",
+    emoji: "🛠️",
     category: "education",
     superCategory: "living-standards",
     contentType: "data",
@@ -452,6 +485,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   // ── Defence ───────────────────────────────────────────────
   {
     slug: "defence-budget",
+    emoji: "🛡️",
     category: "defence",
     superCategory: "governance",
     contentType: "data",
@@ -467,6 +501,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "defence-exports",
+    emoji: "📦",
     category: "defence",
     superCategory: "governance",
     contentType: "data",
@@ -482,6 +517,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "defence-dpsu",
+    emoji: "🏭",
     category: "defence",
     superCategory: "governance",
     contentType: "data",
@@ -496,6 +532,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   // ── Justice ───────────────────────────────────────────────
   {
     slug: "justice-pendency",
+    emoji: "⚖️",
     category: "justice",
     superCategory: "governance",
     contentType: "data",
@@ -508,6 +545,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "justice-crime",
+    emoji: "🚔",
     category: "justice",
     superCategory: "governance",
     contentType: "data",
@@ -520,6 +558,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "justice-police",
+    emoji: "👮",
     category: "justice",
     superCategory: "governance",
     contentType: "data",
@@ -532,6 +571,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "justice-prisons",
+    emoji: "🔒",
     category: "justice",
     superCategory: "governance",
     contentType: "data",
@@ -546,6 +586,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   // ── Elections ─────────────────────────────────────────────
   {
     slug: "elections-loksabha",
+    emoji: "🗳️",
     category: "elections",
     superCategory: "governance",
     contentType: "data",
@@ -558,6 +599,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "elections-rajyasabha",
+    emoji: "🏛️",
     category: "elections",
     superCategory: "governance",
     contentType: "data",
@@ -572,6 +614,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "elections-turnout",
+    emoji: "📊",
     category: "elections",
     superCategory: "governance",
     contentType: "data",
@@ -586,6 +629,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   // ── Science ───────────────────────────────────────────────
   {
     slug: "science-isro",
+    emoji: "🚀",
     category: "science",
     superCategory: "innovation",
     contentType: "data",
@@ -597,6 +641,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "science-rd",
+    emoji: "🔬",
     category: "science",
     superCategory: "innovation",
     contentType: "data",
@@ -611,6 +656,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "science-startups",
+    emoji: "🦄",
     category: "science",
     superCategory: "innovation",
     contentType: "data",
@@ -625,6 +671,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "science-digital",
+    emoji: "📱",
     category: "science",
     superCategory: "innovation",
     contentType: "data",
@@ -641,6 +688,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   // ── Trade ─────────────────────────────────────────────────
   {
     slug: "trade-overview",
+    emoji: "🌐",
     category: "trade",
     superCategory: "innovation",
     contentType: "data",
@@ -655,6 +703,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "trade-fdi",
+    emoji: "🏦",
     category: "trade",
     superCategory: "innovation",
     contentType: "data",
@@ -666,6 +715,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "trade-diaspora",
+    emoji: "💸",
     category: "trade",
     superCategory: "innovation",
     contentType: "data",
@@ -679,6 +729,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   // ── Tourism ───────────────────────────────────────────────
   {
     slug: "tourism-overview",
+    emoji: "🧳",
     category: "tourism",
     superCategory: "culture",
     contentType: "data",
@@ -690,6 +741,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "tourism-heritage",
+    emoji: "🕌",
     category: "tourism",
     superCategory: "culture",
     contentType: "data",
@@ -701,6 +753,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "tourism-gi-tags",
+    emoji: "🏷️",
     category: "tourism",
     superCategory: "culture",
     contentType: "data",
@@ -714,6 +767,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   // ── Sports ────────────────────────────────────────────────
   {
     slug: "sports-olympics",
+    emoji: "🏅",
     category: "sports",
     superCategory: "culture",
     contentType: "data",
@@ -728,6 +782,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "sports-khelo-india",
+    emoji: "🏃",
     category: "sports",
     superCategory: "culture",
     contentType: "data",
@@ -741,6 +796,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   // ── Editorial seeds (Know About India, Phase 3A) ───────────
   {
     slug: "know-india-constitution",
+    emoji: "📜",
     category: "custom",
     superCategory: "know-india",
     contentType: "editorial",
@@ -754,6 +810,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "know-india-history-timeline",
+    emoji: "🏺",
     category: "custom",
     superCategory: "know-india",
     contentType: "editorial",
@@ -767,6 +824,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "know-india-geography-physical",
+    emoji: "🗺️",
     category: "custom",
     superCategory: "know-india",
     contentType: "editorial",
@@ -780,6 +838,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "know-india-parliament",
+    emoji: "🏛️",
     category: "custom",
     superCategory: "know-india",
     contentType: "editorial",
@@ -793,6 +852,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "know-india-elections",
+    emoji: "🗳️",
     category: "custom",
     superCategory: "know-india",
     contentType: "editorial",
@@ -806,6 +866,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
   },
   {
     slug: "know-india-budget",
+    emoji: "📒",
     category: "custom",
     superCategory: "know-india",
     contentType: "editorial",

@@ -1,62 +1,135 @@
 /* The India pages: one stylesheet for the India page, its groups, its topics
-   and the update log (docs/DESIGN-SYSTEM.md v6). Sizes: 28, 20, 16, 14, 13. */
+   and the latest figures (docs/DESIGN-SYSTEM.md v7). White cards on the grey
+   page; the colour of the group (--hue) marks icons, figures, edges and bars. */
 
-.main { padding-bottom: 24px; color: var(--ftp-text); }
-.wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+.main { --ftp-page-max: 1240px; padding-bottom: 24px; color: var(--ftp-text); }
+.main:focus { outline: none; }
+.wrap { max-width: var(--ftp-page-max); margin: 0 auto; padding: 0 16px; }
 @media (min-width: 640px) { .wrap { padding: 0 20px; } }
 @media (min-width: 1024px) { .wrap { padding: 0 28px; } }
+.main a:focus-visible, .main summary:focus-visible { outline: 2px solid var(--ftp-brand); outline-offset: -2px; border-radius: 12px; }
 
-/* ── Top of the page: the shared .ftp-page-header; the space above is .wrap's ── */
-.wrap > :global(.ftp-page-header) { margin-bottom: 24px; padding-top: 24px; }
-.main > nav + .wrap > :global(.ftp-page-header), .main > div + .wrap > :global(.ftp-page-header) { padding-top: 12px; }
-.small { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--ftp-text-2); }
+/* The ten groups fit on one screen of a computer with the icon above the name. */
+@media (min-width: 640px) {
+  .stacked :global([data-section-tabs]) a { flex-direction: column; justify-content: center; gap: 3px; min-height: 57px; padding: 5px 10px 3px; }
+}
+@media (min-width: 1024px) { .stacked :global([data-section-tabs]) ul { justify-content: space-between; } }
+
+/* ── Text ── */
+.note { display: block; font-size: 13px; line-height: 18px; color: var(--ftp-text-2); overflow-wrap: anywhere; }
 .text { margin: 0; max-width: 72ch; font-size: 14px; line-height: 21px; color: var(--ftp-text-2); }
 .text + .text { margin-top: 8px; }
 .link { color: var(--ftp-brand); text-decoration: underline; text-underline-offset: 2px; }
 .link:hover { text-decoration-thickness: 2px; }
+.h2 { margin: 0; font-size: 20px; line-height: 26px; font-weight: 700; }
+.h3 { margin: 0; font-size: 16px; line-height: 22px; font-weight: 700; }
+.h4 { margin: 16px 0 4px; font-size: 16px; line-height: 22px; font-weight: 700; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* "← India / At a glance": the way back in one line of 44 px targets. */
+/* ── The tile behind an icon ── */
+.chipM { width: 36px; height: 36px; font-size: 20px; line-height: 1; }
+.chipS { width: 28px; height: 28px; border-radius: 8px; }
+
+/* ── Top of the page ── */
+.header { margin-bottom: 12px; padding-top: 16px; }
 .back { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin-top: -8px; color: var(--ftp-text-2); }
-@media (max-width: 639px) { .wrap > :global(.ftp-page-header) { padding-top: 16px; } }
+.back > a { margin-bottom: 0; }
 
-/* ── One key figure (inside .ftp-stat-strip) ── */
-.figure { min-width: 0; padding: 12px 16px; }
+/* India's own card: the three colours of the flag at its edge. */
+.hero { position: relative; overflow: hidden; display: flex; align-items: center; gap: 24px; margin: 20px 0 12px; padding: 20px 24px 20px 28px; }
+.hero::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 6px; border-inline-end: 1px solid var(--ftp-border); background: linear-gradient(#FF9933 0 33.3%, #FFFFFF 33.3% 66.6%, #138808 66.6%); }
+.heroText { flex: 1 1 auto; min-width: 0; }
+.heroTitle { margin: 0; font-family: var(--ftp-font-h1); font-size: 40px; line-height: 46px; font-weight: 700; letter-spacing: -0.02em; }
+.heroLocal { margin-inline-start: 6px; font-family: var(--ftp-font-sans); font-size: 24px; font-weight: 600; letter-spacing: 0; color: var(--hue-deep); }
+.heroLead { max-width: 60ch; margin: 4px 0 0; font-size: 16px; line-height: 24px; color: var(--ftp-text-2); }
+.heroFacts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px; }
+.heroMark { flex: 0 0 auto; color: var(--hue); }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 14px; border-radius: 10px; font-size: 14px; line-height: 20px; font-weight: 600; text-decoration: none; }
+@media (max-width: 639px) {
+  .hero { margin-top: 12px; gap: 8px; padding: 14px 14px 14px 20px; }
+  .heroTitle { font-size: 32px; line-height: 38px; }
+  .heroLocal { font-size: 20px; }
+  .heroLead { font-size: 14px; line-height: 20px; }
+  .heroFacts { margin-top: 10px; }
+  .heroMark { position: absolute; inset-block-start: 10px; inset-inline-end: 12px; }
+  .heroMark svg { width: 48px; height: 48px; }
+}
+
+/* The main figure in "In simple words", large. */
+.big { display: block; margin-top: 2px; font-size: 32px; line-height: 40px; letter-spacing: -0.015em; font-variant-numeric: tabular-nums lining-nums; color: var(--hue-deep); }
+.big + span { color: var(--ftp-text); }
+@media (max-width: 639px) { .big { font-size: 26px; line-height: 34px; } }
+
+/* ── Key figures ── */
+.figures { margin: 0; }
+.figure { min-width: 0; padding: 14px 16px; }
+.figure dt { display: flex; align-items: center; gap: 8px; min-height: 28px; }
 .figure dd { margin: 2px 0 0; }
+@media (min-width: 1024px) and (max-width: 1279px) { .figures[data-many] :global(.ftp-stat-value) { font-size: 22px; line-height: 30px; } }
+@media (max-width: 639px) { .figure { padding: 10px 12px; } }
 
-/* ── A section: a heading and one white card ── */
+/* ── A section ── */
 .section { margin-top: 32px; }
-.h2 { margin: 0 0 12px; font-size: 20px; line-height: 26px; font-weight: 700; }
-.h3 { margin: 20px 0 8px; font-size: 16px; line-height: 22px; font-weight: 700; }
-.card { border: 1px solid var(--ftp-border); border-radius: 12px; background: var(--ftp-surface); }
-.pad { padding: 16px; }
+.head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.gap { height: 20px; }
+@media (max-width: 639px) { .section { margin-top: 28px; } }
+
+/* ── Topics as cards ── */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.topic { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; align-content: start; align-items: center; height: 100%; padding: 14px 16px; color: var(--ftp-text); text-decoration: none; }
+.topicName { font-size: 16px; line-height: 22px; font-weight: 600; overflow-wrap: anywhere; }
+.topic:hover .topicName { text-decoration: underline; text-underline-offset: 3px; }
+.topicBody { grid-column: 1 / -1; }
+.topicValue { display: block; font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -0.015em; font-variant-numeric: tabular-nums lining-nums; color: var(--hue-deep); }
+.topicLabel { display: block; font-size: 14px; line-height: 20px; }
+@media (max-width: 639px) {
+  .cards { gap: 8px; }
+  .topic { gap: 0 12px; align-items: start; padding: 10px 14px 10px 12px; }
+  .topic > :first-child { grid-row: 1 / span 2; }
+  .topicBody { grid-column: 2; }
+  .topicValue { font-size: 20px; line-height: 26px; }
+  .topicLabel { font-size: 14px; line-height: 19px; }
+}
 
 /* ── A list of figures; a whole row is the link when it opens a page ── */
+.card { border: 1px solid var(--ftp-border); border-radius: 12px; background: var(--ftp-surface); }
+.pad { padding: 16px; }
 .list { margin: 0; padding: 0; list-style: none; }
 .list > li + li { border-top: 1px solid var(--ftp-border); }
-.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; min-height: 44px; padding: 10px 16px; color: inherit; text-decoration: none; }
+.row { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 10px 16px; color: inherit; text-decoration: none; }
 .list > li:first-child > .row { border-radius: 11px 11px 0 0; }
 .list > li:last-child > .row { border-radius: 0 0 11px 11px; }
 .list > li:only-child > .row { border-radius: 11px; }
-.rowName { font-size: 16px; line-height: 24px; overflow-wrap: anywhere; }
-a.row .rowName { color: var(--ftp-brand); }
+.rowText { flex: 1 1 auto; min-width: 0; }
+.rowName { display: block; font-size: 16px; line-height: 22px; font-weight: 500; overflow-wrap: anywhere; }
 a.row:hover { background: var(--ftp-surface-2); }
-a.row:hover .rowName { text-decoration: underline; text-underline-offset: 2px; }
-.rowValue { max-width: 46vw; text-align: end; font-size: 16px; line-height: 24px; font-weight: 700; }
-.rowNote { grid-column: 1 / -1; font-size: 13px; line-height: 18px; color: var(--ftp-text-2); overflow-wrap: anywhere; }
-@media (min-width: 900px) {
-  .row { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) minmax(0, 3fr); }
-  .rowNote { grid-column: 2; grid-row: 1; }
-  .rowValue { grid-column: 3; max-width: none; }
-}
-.main a:focus-visible, .main summary:focus-visible { outline: 2px solid var(--ftp-brand); outline-offset: -2px; border-radius: 8px; }
+a.row:hover .rowName { text-decoration: underline; text-underline-offset: 3px; }
+.rowValue { flex: 0 1 auto; max-width: 42%; text-align: end; font-size: 18px; line-height: 24px; font-weight: 700; font-variant-numeric: tabular-nums lining-nums; color: var(--hue-deep); }
+@media (max-width: 639px) { .row { padding: 10px 12px; } .rowValue { font-size: 16px; line-height: 22px; } }
 
-/* ── Names with values, two to a line ── */
-.pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px 16px; margin: 0; }
-.pairs dt { font-size: 13px; line-height: 18px; color: var(--ftp-text-2); }
-.pairs dd { margin: 0; font-size: 16px; line-height: 22px; }
+/* ── The national symbols and the articles: small cards with an icon ── */
+.minis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(168px, 100%), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.minis > * { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; align-items: center; padding: 12px 14px; }
+.minis > * > :first-child { grid-row: 1 / span 2; }
+.minis dt { font-size: 13px; line-height: 18px; color: var(--ftp-text-2); }
+.minis dd { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; }
+.symbols { margin-top: 12px; }
+.symbols .h3 { margin-bottom: 12px; }
+.symbols .minis { gap: 12px 8px; }
+.symbols .minis > * { padding: 0; }
+.symbolsEnd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 14px; }
+@media (max-width: 639px) { .minis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .minis > * { padding: 10px; gap: 0 8px; } .minis dd { font-size: 14px; line-height: 20px; } }
+
+/* ── Dates in order, on a line ── */
+.steps { margin: 0; padding: 4px 16px; list-style: none; }
+.steps li { position: relative; padding: 10px 0 10px 32px; }
+.steps li::before { content: ""; position: absolute; inset-inline-start: 4px; inset-block-start: 15px; z-index: 1; width: 12px; height: 12px; border: 3px solid var(--hue); border-radius: 50%; background: var(--ftp-surface); box-sizing: border-box; }
+.steps li:not(:last-child)::after { content: ""; position: absolute; inset-inline-start: 9px; inset-block: 24px -14px; width: 2px; background: var(--hue-pop); }
+.steps b { display: block; font-size: 14px; line-height: 20px; color: var(--hue-deep); }
+.steps span { font-size: 16px; line-height: 22px; }
 
 /* ── Something the reader opens ── */
-.names { columns: 260px; column-gap: 24px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 24px; }
+.names { columns: 260px; column-gap: 24px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 28px; }
 .names li { break-inside: avoid; }
 .rest { margin: 0; border: 0; border-top: 1px solid var(--ftp-border); }
 .rest[open] > summary { border-bottom: 1px solid var(--ftp-border); }
@@ -65,15 +138,23 @@ a.row:hover .rowName { text-decoration: underline; text-underline-offset: 2px; }
 .sources { margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 21px; }
 .sources li { padding: 6px 0; overflow-wrap: anywhere; }
 
-/* ── A chart that is also its own table; one colour ── */
-.chart { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 14px; line-height: 20px; }
-.chart th, .chart td { padding: 8px 0; vertical-align: middle; font-weight: 400; text-align: start; }
-.chart th[scope="row"] { width: 34%; padding-inline-end: 12px; }
-.chart td:last-child { width: 1%; padding-inline-start: 12px; text-align: end; font-weight: 600; white-space: nowrap; }
-@media (max-width: 639px) { .chart td:last-child { white-space: normal; } }
-.bar { display: block; min-width: 2px; height: 12px; border-radius: 0 3px 3px 0; background: var(--ftp-brand); }
+/* ── Pictures: a chart that is also its own table ── */
+.pictures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 12px; margin-top: 12px; }
+.picture { min-width: 0; padding: 16px; }
+.picture .head { margin-bottom: 8px; }
+.takeaway { margin: 0 0 10px; max-width: 72ch; font-size: 16px; line-height: 24px; }
+.picture > .note { margin-top: 12px; }
+.chart { display: block; width: 100%; font-size: 14px; line-height: 20px; }
+.chart tbody { display: grid; gap: 10px; }
+.chart tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+.chart th { display: flex; align-items: center; gap: 8px; padding: 0; font-weight: 400; text-align: start; }
+.chart th > svg { flex-shrink: 0; color: var(--hue); }
+.chart td { padding: 0; text-align: end; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--hue-deep); }
+.track { grid-column: 1 / -1; height: 10px; border-radius: 5px; background: var(--ftp-surface-2); overflow: hidden; }
+.bar { display: block; min-width: 3px; height: 100%; border-radius: 5px; background: var(--hue); }
+.bar[data-light] { background: color-mix(in srgb, var(--hue) 45%, var(--hue-pop)); }
+.goal { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; }
+.ring { position: relative; display: inline-flex; }
+.ring strong { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--hue-deep); }
 
-.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.gap { height: 24px; }
-.count { margin-top: 16px; }
-.main:focus { outline: none; }
+.count { margin: 16px 0 0; }

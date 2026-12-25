@@ -6,14 +6,17 @@
  * names and every figure (loaded once per request).
  */
 
+import { createElement } from "react";
 import { getTranslations } from "next-intl/server";
+import type { SectionTab } from "@/components/common/SectionTabs";
 import { getAllIndicators } from "@/lib/india/indicators";
 import { INDIA_MODULES } from "@/lib/india/india-modules";
 import { getModulesForSuperCategory, INDIA_SUPER_CATEGORIES } from "@/lib/india/india-super-categories";
-import { listTopics, type Figure, type ListedTopic } from "@/lib/india/topics";
+import { figuresOf, listTopics, type Figure, type ListedTopic } from "@/lib/india/topics";
 import { figureText } from "./figure-text";
 import { INDIA_NS, indiaNames } from "./i18n";
-import type { ListRow } from "./parts";
+import { GROUP_ICON } from "./icons";
+import type { TopicCardData } from "./parts";
 
 export async function indiaPage(locale: string) {
   const [t, tm, rows] = await Promise.all([
@@ -30,19 +33,25 @@ export async function indiaPage(locale: string) {
     rows,
     names,
     text,
-    /** A topic as one row: its name, one figure, what the figure is, date and source. */
-    topicRow({ module, row }: ListedTopic): ListRow {
-      const base = { key: module.slug, name: names.topic(module), href: `/${locale}/india/${module.slug}` };
-      if (!row) return { ...base, note: module.contentType === "data" || rows[module.slug]?.some((r) => r.value !== null) ? t("alreadyShown") : t("constitutionRow") };
+    /**
+     * A topic as one card: its name, one figure, what the figure is, date and
+     * source. A topic whose figures are all on the page already says which
+     * ones it holds, without the numbers.
+     */
+    topicCard({ module, row }: ListedTopic): TopicCardData {
+      const base = { key: module.slug, name: names.topic(module), emoji: module.emoji, href: `/${locale}/india/${module.slug}` };
+      if (!row) return { ...base, label: figuresOf(rows[module.slug] ?? []).map((r) => text(r).label).join(", ") || t("constitutionRow") };
       const f = text(row);
-      return { ...base, value: f.value, note: `${f.label}, ${f.when}, ${f.source}` };
+      return { ...base, value: f.value, label: f.label, labelLang: f.labelLang, note: `${f.when}, ${f.source}` };
     },
     /** The groups that have something to show, as links for the sticky bar. */
-    groupTabs(href: (slug: string) => string) {
+    groupTabs(href: (slug: string) => string): SectionTab[] {
       return INDIA_SUPER_CATEGORIES.filter((g) => listTopics(getModulesForSuperCategory(g.slug, INDIA_MODULES), rows).topics.length > 0).map((g) => ({
         key: g.slug,
         href: href(g.slug),
         label: names.group(g),
+        icon: createElement(GROUP_ICON[g.slug], { size: 18 }),
+        hue: g.hue,
       }));
     },
   };

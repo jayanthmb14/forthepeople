@@ -9,15 +9,17 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, CalendarDays } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import SectionTabs from "@/components/common/SectionTabs";
 import { fmtDate, formatIndicatorText } from "@/components/india/format";
 import s from "@/components/india/india.module.css";
 import { indiaPage } from "@/components/india/page-text";
+import { PageCard } from "@/components/india/parts";
 import UpdateList, { type UpdateRow } from "@/components/india/UpdateList";
 import { sharePreview } from "@/lib/share-preview";
 import { getIndiaModuleBySlug } from "@/lib/india/india-modules";
+import { getSuperCategoryBySlug } from "@/lib/india/india-super-categories";
 import { monthKey, newestFigures, yearOf } from "@/lib/india/topics";
 
 export const revalidate = 1800; // 30 minutes
@@ -45,6 +47,8 @@ export default async function IndiaUpdatesPage({ params }: { params: Promise<{ l
     return [{
       key: `${row.moduleSlug}.${row.metricKey}`,
       href: `/${locale}/india/${row.moduleSlug}`,
+      emoji: mod.emoji,
+      hue: getSuperCategoryBySlug(mod.superCategory)?.hue,
       name: f.label,
       nameLang: f.labelLang,
       value: f.value,
@@ -55,14 +59,15 @@ export default async function IndiaUpdatesPage({ params }: { params: Promise<{ l
   });
 
   return (
-    <main id="main-content" tabIndex={-1} className={s.main}>
+    <main id="main-content" tabIndex={-1} className={`${s.main} ${s.stacked}`}>
       <SectionTabs mode="pages" label={t("groups")} items={groupTabs((slug) => `/${locale}/india/category/${slug}`)} />
       <div className={s.wrap}>
-        <header className="ftp-page-header">
-          <Link href={`/${locale}/india`} className="ftp-page-back"><ArrowLeft size={16} aria-hidden /> {t("name")}</Link>
-          <h1 className="ftp-page-title">{tu("title")}</h1>
-          <p className="ftp-page-desc">{list.length > 0 ? tu("lead") : tu("empty")}</p>
-        </header>
+        <PageCard
+          back={<Link href={`/${locale}/india`} className="ftp-page-back"><ArrowLeft size={16} aria-hidden /> {t("name")}</Link>}
+          icon={CalendarDays}
+          title={tu("title")}
+          lead={list.length > 0 ? tu("lead") : tu("empty")}
+        />
         {list.length > 0 && <UpdateList rows={list} />}
       </div>
     </main>

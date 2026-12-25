@@ -9,7 +9,7 @@
 .inner {
   display: flex;
   align-items: stretch;
-  max-width: 1120px;
+  max-width: var(--ftp-page-max, 1120px);
   margin: 0 auto;
 }
 .list {

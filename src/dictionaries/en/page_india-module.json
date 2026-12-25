@@ -4,10 +4,10 @@
     "description": "{answer} With date and source, on a free, independent citizen platform.",
     "descriptionNone": "What we know about {module} in India, and where to find the official figures."
   },
+  "about": "{n, plural, one {One figure} other {# figures}} for the whole country, with date and source.",
   "answer": "{label}: {value}.",
-  "dateLine": "{date}. Source: <a>{source}</a>.",
-  "dateCap": "Checked {date}. Source: <a>{source}</a>.",
-  "old": "This is from {year}. It is the newest figure we have.",
+  "dateCap": "Checked {date}",
+  "old": "{year}, the newest figure we have",
   "topicsIn": "Topics in {group}",
   "more": "More figures",
   "showAll": "Show all {n}",
@@ -63,7 +63,6 @@
     "timeline": "How it was written",
     "articles": "Well-known articles",
     "article": "Article {n}",
-    "source": "Source: <a>{source}</a>.",
     "steps": {
       "assembly": "Constituent Assembly meets",
       "drafting": "Drafting Committee set up",

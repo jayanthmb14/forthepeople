@@ -32,7 +32,7 @@ function row(moduleSlug: string, metricKey: string, value: number | null, unit =
   return { moduleSlug, metricKey, metricLabel: metricKey, value, unit, asOf, source: "test", sourceUrl: "", quality: "published", previousValue: null, previousAsOf: null };
 }
 const topic = (slug: string, contentType: "data" | "editorial" = "data", subGroup?: string): IndiaModuleDef => ({
-  slug, contentType, subGroup, category: "custom", superCategory: "x", title: slug, status: "live", displayOrder: 1, sources: [],
+  slug, contentType, subGroup, category: "custom", superCategory: "x", title: slug, emoji: "📍", status: "live", displayOrder: 1, sources: [],
 });
 
 describe("figuresOf", () => {

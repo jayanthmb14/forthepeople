@@ -2,20 +2,24 @@
  * ForThePeople.in — Your District. Your Data. Your Right.
  * © 2026 Jayanth M B. MIT License.
  *
- * /[locale]/india: five figures, then ten groups of topics as plain lists
- * (docs/DESIGN-SYSTEM.md v6 §6). One figure per topic, no figure twice, and
+ * /[locale]/india: India's card, five figures, then ten groups of topics as
+ * cards (docs/DESIGN-SYSTEM.md v7). One figure per topic, no figure twice, and
  * topics without figures only as names at the end (src/lib/india/topics.ts).
  */
 
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowRight, BookOpenText, IndianRupee, Landmark, Languages, Map, Users, type LucideIcon } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import SectionTabs from "@/components/common/SectionTabs";
+import DistrictLandmark from "@/components/district/DistrictLandmark";
 import { fmtDate } from "@/components/india/format";
 import { INDIA_NS } from "@/components/india/i18n";
+import { GROUP_ICON, SYMBOL_ICON } from "@/components/india/icons";
 import s from "@/components/india/india.module.css";
 import { indiaPage } from "@/components/india/page-text";
-import { IndiaSection, KeyFigures, NotCollected, RowList, type KeyFigure } from "@/components/india/parts";
+import { Chip, FactChip, IndiaSection, KeyFigures, NotCollected, TopicCards, type KeyFigure } from "@/components/india/parts";
+import type { Hue } from "@/lib/design/hues";
 import { sharePreview } from "@/lib/share-preview";
 import { INDIA_MODULES } from "@/lib/india/india-modules";
 import { getModulesForSuperCategory, INDIA_SUPER_CATEGORIES } from "@/lib/india/india-super-categories";
@@ -38,27 +42,29 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function IndiaPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { t, rows, names, text, topicRow, groupTabs } = await indiaPage(locale);
+  const { t, rows, names, text, topicCard, groupTabs } = await indiaPage(locale);
 
-  // The four figures at the top.
+  // The five figures at the top, each with its icon and its colour.
   const find = (slug: string, key: string) => figuresOf(rows[slug] ?? []).find((r) => r.metricKey === key);
   const states = find("national-snapshot", "states_count");
   const uts = find("national-snapshot", "uts_count");
-  const single = (row: Figure | undefined): KeyFigure[] => {
+  const single = (row: Figure | undefined, icon: LucideIcon, hue: Hue): KeyFigure[] => {
     if (!row) return [];
     const f = text(row);
-    return [{ label: f.label, labelLang: f.labelLang, value: f.value, note: `${f.when}, ${f.source}` }];
+    return [{ label: f.label, labelLang: f.labelLang, value: f.value, note: `${f.when}, ${f.source}`, icon, hue }];
   };
   const population = find("demographics-population", "population_total");
   const area = find("know-india-geography-physical", "area_total_million_km2");
   const gdp = find("economy-gdp", "gdp_nominal_usd_trillion");
+  const languages = find("national-snapshot", "scheduled_languages");
   const top: KeyFigure[] = [
-    ...single(population),
-    ...single(area),
-    ...single(gdp),
-    ...(states && uts ? [{ ...single(states)[0], label: t("statesAndUts"), labelLang: undefined, value: `${states.value} + ${uts.value}` }] : []),
+    ...single(population, Users, "blue"),
+    ...single(area, Map, "green"),
+    ...single(gdp, IndianRupee, "amber"),
+    ...(states && uts ? [{ ...single(states, Landmark, "indigo")[0], label: t("statesAndUts"), labelLang: undefined, value: `${states.value} + ${uts.value}` }] : []),
+    ...single(languages, Languages, "rose"),
   ];
-  const shown = [population, area, gdp, states, uts].filter((r) => r !== undefined);
+  const shown = [population, area, gdp, states, uts, languages].filter((r) => r !== undefined);
 
   // Every topic at once, so a figure is used by one topic only.
   const { topics, empty } = listTopics(INDIA_MODULES, rows, shown);
@@ -70,17 +76,21 @@ export default async function IndiaPage({ params }: { params: Promise<{ locale: 
   const newest = newestFigures(rows, 1)[0];
 
   return (
-    <main id="main-content" tabIndex={-1} className={s.main}>
+    <main id="main-content" tabIndex={-1} className={`${s.main} ${s.stacked}`}>
       <div className={s.wrap}>
-        <header className="ftp-page-header">
-          <h1 className="ftp-page-title">{t("name")}</h1>
-          <p className="ftp-page-desc">{t("lead", { n: topics.length })}</p>
-          <p className="ftp-page-meta">
-            {t("independent")}
-            <br />
-            {newest && <>{t("newest", { date: fmtDate(locale, newest.asOf) })} </>}
-            <Link className={s.link} href={`/${locale}/india/updates`}>{t("log")}</Link>
-          </p>
+        <header className={`ftp-card ${s.hero}`}>
+          <div className={s.heroText}>
+            <h1 className={s.heroTitle}>
+              {t("name")} <span className={s.heroLocal} lang={locale === "hi" ? "en" : "hi"}>{locale === "hi" ? "India" : "भारत"}</span>
+            </h1>
+            <p className={s.heroLead}>{t("lead", { n: topics.length })}</p>
+            <div className={s.heroFacts}>
+              <Link className={`ftp-btn ftp-btn-secondary ${s.button}`} href={`/${locale}/india/updates`}>{t("log")} <ArrowRight size={16} aria-hidden /></Link>
+              {newest && <FactChip>{t("newest", { date: fmtDate(locale, newest.asOf) })}</FactChip>}
+              <span className={s.note}>{t("independent")}</span>
+            </div>
+          </div>
+          <span className={s.heroMark} aria-hidden><DistrictLandmark slug="new-delhi" size={96} /></span>
         </header>
         <KeyFigures items={top} />
         <div className={s.gap} />
@@ -88,30 +98,31 @@ export default async function IndiaPage({ params }: { params: Promise<{ locale: 
       <SectionTabs mode="sections" label={t("groups")} items={groupTabs((slug) => `#${slug}`)} />
       <div className={s.wrap}>
         {groups.map(({ group, rows: list }) => (
-          <IndiaSection key={group.slug} id={group.slug} title={names.group(group)}>
-            <RowList rows={list.map(topicRow)} />
+          <IndiaSection key={group.slug} id={group.slug} title={names.group(group)} icon={GROUP_ICON[group.slug]} hue={group.hue}>
+            <TopicCards topics={list.map(topicCard)} />
             {group.slug === "know-india" && (
-              <>
+              <div className={`${s.card} ${s.pad} ${s.symbols}`}>
                 <h3 className={s.h3}>{t("symbols")}</h3>
-                <div className={`${s.card} ${s.pad}`}>
-                  <dl className={s.pairs}>
-                    {SYMBOLS.map((k) => (
-                      <div key={k}>
-                        <dt>{t(`symbol.${k}.label`)}</dt>
-                        <dd>{t(`symbol.${k}.value`)}</dd>
-                      </div>
-                    ))}
-                  </dl>
+                <dl className={s.minis}>
+                  {SYMBOLS.map((k) => (
+                    <div key={k}>
+                      <Chip icon={SYMBOL_ICON[k]} />
+                      <dt>{t(`symbol.${k}.label`)}</dt>
+                      <dd>{t(`symbol.${k}.value`)}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className={s.symbolsEnd}>
+                  <p className={s.note}>
+                    {t.rich("symbolsSource", { a: (chunks) => <a className={s.link} href={SYMBOLS_URL} target="_blank" rel="noopener noreferrer">{chunks}</a> })}
+                  </p>
+                  <a className={`ftp-btn ftp-btn-secondary ${s.button}`} href={PREAMBLE_URL} target="_blank" rel="noopener noreferrer"><BookOpenText size={16} aria-hidden /> {t("preamble")}</a>
                 </div>
-                <p className={s.small}>
-                  {t.rich("symbolsSource", { a: (chunks) => <a className={s.link} href={SYMBOLS_URL} target="_blank" rel="noopener noreferrer">{chunks}</a> })}
-                </p>
-                <a className="ftp-link" href={PREAMBLE_URL} target="_blank" rel="noopener noreferrer">{t("preamble")}</a>
-              </>
+              </div>
             )}
           </IndiaSection>
         ))}
-        <NotCollected title={t("notCollected.title", { n: empty.length })} body={t("notCollected.body")} names={empty.map(names.topic)} />
+        <NotCollected title={t("notCollected.title", { n: empty.length })} body={t("notCollected.body")} topics={empty.map((m) => ({ name: names.topic(m), emoji: m.emoji }))} />
       </div>
     </main>
   );

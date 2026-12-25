@@ -2,8 +2,8 @@
  * ForThePeople.in — Your District. Your Data. Your Right.
  * © 2026 Jayanth M B. MIT License.
  *
- * /[locale]/india/category/[superCategorySlug]: one group of topics as plain
- * lists, under the group's own small headings when it has them.
+ * /[locale]/india/category/[superCategorySlug]: one group of topics as
+ * cards, under the group's own small headings when it has them.
  */
 
 import type { Metadata } from "next";
@@ -13,9 +13,11 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import SectionTabs from "@/components/common/SectionTabs";
 import ElectionPeriodNotice from "@/components/india/ElectionPeriodNotice";
+import { GROUP_ICON } from "@/components/india/icons";
 import s from "@/components/india/india.module.css";
 import { indiaPage } from "@/components/india/page-text";
-import { IndiaSection, NotCollected, RowList } from "@/components/india/parts";
+import { IndiaSection, NotCollected, PageCard, TopicCards } from "@/components/india/parts";
+import { hueClass } from "@/lib/design/hues";
 import { routing } from "@/i18n/routing";
 import { sharePreview } from "@/lib/share-preview";
 import { INDIA_MODULES } from "@/lib/india/india-modules";
@@ -50,26 +52,27 @@ export default async function IndiaGroupPage({ params }: Params) {
   if (!group) notFound();
 
   const [tc, page] = await Promise.all([getTranslations({ locale, namespace: "page_india-category" }), indiaPage(locale)]);
-  const { t, rows, names, topicRow, groupTabs } = page;
+  const { t, rows, names, topicCard, groupTabs } = page;
   const { topics, empty } = listTopics(getModulesForSuperCategory(group.slug, INDIA_MODULES), rows);
   const parts = groupBySubGroup(topics);
 
   return (
-    <main id="main-content" tabIndex={-1} className={s.main}>
+    <main id="main-content" tabIndex={-1} className={`${s.main} ${s.stacked} ${hueClass(group.hue)}`}>
       <SectionTabs mode="pages" label={t("groups")} items={groupTabs((slug) => `/${locale}/india/category/${slug}`)} current={group.slug} />
       <div className={s.wrap}>
-        <header className="ftp-page-header">
-          <Link href={`/${locale}/india`} className="ftp-page-back"><ArrowLeft size={16} aria-hidden /> {t("name")}</Link>
-          <h1 className="ftp-page-title">{names.group(group)}</h1>
-          <p className="ftp-page-desc">{tc("lead", { n: topics.length })}</p>
-        </header>
+        <PageCard
+          back={<Link href={`/${locale}/india`} className="ftp-page-back"><ArrowLeft size={16} aria-hidden /> {t("name")}</Link>}
+          icon={GROUP_ICON[group.slug]}
+          title={names.group(group)}
+          lead={tc("lead", { n: topics.length })}
+        />
         {group.slug === "governance" && <ElectionPeriodNotice locale={locale} />}
         {parts.map(({ subGroup, topics: list }) => (
           <IndiaSection key={subGroup ?? "-"} title={subGroup ? names.subGroup(subGroup) : parts.length === 1 ? tc("topics") : tc("other")}>
-            <RowList rows={list.map(topicRow)} />
+            <TopicCards topics={list.map(topicCard)} />
           </IndiaSection>
         ))}
-        <NotCollected title={t("notCollected.title", { n: empty.length })} body={t("notCollected.body")} names={empty.map(names.topic)} />
+        <NotCollected title={t("notCollected.title", { n: empty.length })} body={t("notCollected.body")} topics={empty.map((m) => ({ name: names.topic(m), emoji: m.emoji }))} />
       </div>
     </main>
   );

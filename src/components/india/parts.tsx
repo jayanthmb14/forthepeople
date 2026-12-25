@@ -2,13 +2,72 @@
  * ForThePeople.in — Your District. Your Data. Your Right.
  * © 2026 Jayanth M B. MIT License.
  *
- * The few pieces every India page is made of. They take ready text, so a
- * page is data plus these parts and no page needs its own stylesheet.
+ * The few pieces every India page is made of (docs/DESIGN-SYSTEM.md v7). They
+ * take ready text and draw in the colour of the group around them (--hue), so
+ * a page is data plus these parts. Used by server pages and by UpdateList.
  */
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
+import { Clock, ExternalLink, Lightbulb } from "lucide-react";
+import { hueClass, type Hue } from "@/lib/design/hues";
 import s from "./india.module.css";
+
+/** An icon or an emoji on a tile in the group's colour; the words stand beside it. */
+export function Chip({ icon: Icon, emoji, size = "m" }: { icon?: LucideIcon; emoji?: string; size?: "s" | "m" }) {
+  return (
+    <span aria-hidden className={`ftp-icon-chip ${size === "s" ? s.chipS : s.chipM}`}>
+      {emoji ? <span className="ftp-emoji">{emoji}</span> : Icon ? <Icon size={size === "s" ? 16 : 20} /> : null}
+    </span>
+  );
+}
+
+// ── Top of a page ───────────────────────────────────────────────────
+
+/** A date or a source in the header card; amber when the data is old. */
+export function FactChip({ children, href, late, title, kind = "date" }: { children: ReactNode; href?: string; late?: boolean; title?: string; kind?: "date" | "source" }) {
+  const chip = (
+    <span className="ftp-fact" data-tone={late ? "late" : undefined}>
+      {kind === "date" && <Clock size={14} aria-hidden />}
+      <span>{children}</span>
+      {href && <ExternalLink size={14} aria-hidden />}
+    </span>
+  );
+  if (!href) return chip;
+  return <a href={href} target="_blank" rel="noopener noreferrer" className="ftp-fact-link" title={title}>{chip}</a>;
+}
+
+/** The white card at the top: picture, title, one line, then date and source. */
+export function PageCard({ back, icon, emoji, title, lead, facts }: { back?: ReactNode; icon?: LucideIcon; emoji?: string; title: string; lead: ReactNode; facts?: ReactNode }) {
+  const Icon = icon;
+  return (
+    <header className={s.header}>
+      {back && <div className={s.back}>{back}</div>}
+      <div className="ftp-card ftp-edge-left ftp-page-card">
+        <span aria-hidden className="ftp-icon-chip ftp-page-chip">{emoji ? <span className="ftp-emoji">{emoji}</span> : Icon ? <Icon size={24} /> : null}</span>
+        <h1 className="ftp-page-title">{title}</h1>
+        <p className="ftp-page-desc">{lead}</p>
+        {facts && <div className="ftp-page-meta">{facts}</div>}
+      </div>
+    </header>
+  );
+}
+
+/** "In simple words": the main figure, large, and what it is. */
+export function Answer({ title, value, label, labelLang }: { title: string; value: string; label: string; labelLang?: "en" }) {
+  return (
+    <div role="note" className="ftp-card ftp-edge-left ftp-answer">
+      <span className="ftp-icon-chip" aria-hidden><Lightbulb size={18} /></span>
+      <p className="ftp-answer-title">{title}</p>
+      <p className="ftp-answer-text">
+        <strong className={s.big}>{value}</strong> <span lang={labelLang}>{label}</span>
+      </p>
+    </div>
+  );
+}
+
+// ── Figures ─────────────────────────────────────────────────────────
 
 export interface KeyFigure {
   label: string;
@@ -16,33 +75,80 @@ export interface KeyFigure {
   value: string;
   /** Date and source. */
   note: string;
+  icon: LucideIcon;
+  /** Only where each tile has a colour of its own; else the page's. */
+  hue?: Hue;
 }
 
-/** At most four figures at the top of a page, as the tiles of the district pages. */
+/** Up to five figures in one row, each with its icon. */
 export function KeyFigures({ items }: { items: readonly KeyFigure[] }) {
   if (items.length === 0) return null;
   return (
-    <dl className="ftp-stat-strip">
+    <dl className={`ftp-stat-strip ${s.figures}`} data-many={items.length > 4 || undefined} style={{ "--ftp-strip-cols": Math.max(2, items.length) } as React.CSSProperties}>
       {items.map((f) => (
-        <div key={f.label} className={`ftp-card ${s.figure}`}>
-          <dt className="ftp-label" lang={f.labelLang}>{f.label}</dt>
+        <div key={f.label} className={`ftp-card ${f.hue ? `ftp-edge-top ${hueClass(f.hue)} ` : ""}${s.figure}`}>
+          <dt>
+            <Chip icon={f.icon} size="s" />
+            <span className="ftp-label" lang={f.labelLang}>{f.label}</span>
+          </dt>
           <dd className="ftp-stat-value">{f.value}</dd>
-          <dd className="ftp-label">{f.note}</dd>
+          <dd className={s.note}>{f.note}</dd>
         </div>
       ))}
     </dl>
   );
 }
 
-/** A heading and its content; `id` makes it a target of the sticky bar. */
-export function IndiaSection({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
+// ── Sections ────────────────────────────────────────────────────────
+
+/** A heading, with the group's icon and colour when it has one; `id` makes it a target of the sticky bar. */
+export function IndiaSection({ id, title, icon, hue, children }: { id?: string; title: string; icon?: LucideIcon; hue?: Hue; children: ReactNode }) {
   return (
-    <section id={id} data-section={id} className={s.section}>
-      <h2 className={s.h2}>{title}</h2>
+    <section id={id} data-section={id} className={hue ? `${s.section} ${hueClass(hue)}` : s.section}>
+      <div className={s.head}>
+        {icon && <Chip icon={icon} />}
+        <h2 className={s.h2}>{title}</h2>
+      </div>
       {children}
     </section>
   );
 }
+
+export interface TopicCardData {
+  key: string;
+  href: string;
+  emoji: string;
+  name: string;
+  value?: string;
+  /** What the figure is, or what the page holds when it has no figure here. */
+  label: string;
+  labelLang?: "en";
+  /** Date and source. */
+  note?: string;
+}
+
+/** Topics as cards, three across on a computer, one under the other on a phone. The whole card is the link. */
+export function TopicCards({ topics }: { topics: readonly TopicCardData[] }) {
+  return (
+    <ul className={s.cards}>
+      {topics.map((c) => (
+        <li key={c.key}>
+          <Link href={c.href} className={`ftp-card ftp-card-link ${s.topic}`}>
+            <Chip emoji={c.emoji} />
+            <span className={s.topicName}>{c.name}</span>
+            <span className={s.topicBody}>
+              {c.value && <strong className={s.topicValue}>{c.value}</strong>}
+              <span className={s.topicLabel} lang={c.labelLang}>{c.label}</span>
+              {c.note && <span className={s.note}>{c.note}</span>}
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// ── Lists ───────────────────────────────────────────────────────────
 
 export interface ListRow {
   key: string;
@@ -52,17 +158,25 @@ export interface ListRow {
   note?: string;
   /** Opens this page; without it the row is plain text. */
   href?: string;
+  /** The picture before the row, and its colour when it is not the page's. */
+  emoji?: string;
+  icon?: LucideIcon;
+  hue?: Hue;
 }
 
 function Row({ row }: { row: ListRow }) {
+  const look = `${s.row}${row.hue ? ` ${hueClass(row.hue)}` : ""}`;
   const body = (
     <>
-      <span className={s.rowName} lang={row.nameLang}>{row.name}</span>
+      {(row.emoji || row.icon) && <Chip emoji={row.emoji} icon={row.icon} />}
+      <span className={s.rowText}>
+        <span className={s.rowName} lang={row.nameLang}>{row.name}</span>
+        {row.note && <span className={s.note}>{row.note}</span>}
+      </span>
       {row.value && <span className={s.rowValue}>{row.value}</span>}
-      {row.note && <span className={s.rowNote}>{row.note}</span>}
     </>
   );
-  return <li>{row.href ? <Link href={row.href} className={s.row}>{body}</Link> : <div className={s.row}>{body}</div>}</li>;
+  return <li>{row.href ? <Link href={row.href} className={look}>{body}</Link> : <div className={look}>{body}</div>}</li>;
 }
 
 /**
@@ -105,17 +219,34 @@ export function Fold({ title, children }: { title: string; children: ReactNode }
 }
 
 /** Topics without figures, by name only: nothing to open, so no links. */
-export function NotCollected({ title, body, names }: { title: string; body: string; names: readonly string[] }) {
-  if (names.length === 0) return null;
+export function NotCollected({ title, body, topics }: { title: string; body: string; topics: readonly { name: string; emoji: string }[] }) {
+  if (topics.length === 0) return null;
   return (
     <Fold title={title}>
       <p className={s.text}>{body}</p>
       <ul className={s.names}>
-        {names.map((n) => (
-          <li key={n}>{n}</li>
+        {topics.map((x) => (
+          <li key={x.name}><span aria-hidden className="ftp-emoji">{x.emoji}</span> {x.name}</li>
         ))}
       </ul>
     </Fold>
+  );
+}
+
+// ── Pictures ────────────────────────────────────────────────────────
+
+/** A card with one picture: coloured line on top, icon, name, what it says. */
+export function PictureBox({ icon, title, takeaway, note, children }: { icon: LucideIcon; title: string; takeaway?: string; note?: string; children: ReactNode }) {
+  return (
+    <section className={`ftp-card ftp-edge-top ${s.picture}`}>
+      <div className={s.head}>
+        <Chip icon={icon} />
+        <h2 className={s.h3}>{title}</h2>
+      </div>
+      {takeaway && <p className={s.takeaway}>{takeaway}</p>}
+      {children}
+      {note && <p className={s.note}>{note}</p>}
+    </section>
   );
 }
 
@@ -124,42 +255,56 @@ export interface Bar {
   name: string;
   value: number;
   text: string;
+  icon?: LucideIcon;
+  /** The comparison: drawn in the light tone. */
+  light?: boolean;
 }
 
 /**
  * Bars that are also a real table, so the picture, the numbers and the
  * screen-reader text are one thing. Bars start at zero; `max` is the length
- * of the longest one.
+ * of the longest one. The roles are written out because rows laid out with
+ * CSS grid lose them in some browsers.
  */
-export function BarTable({ title, takeaway, columns, bars, note, max }: { title: string; takeaway: string; columns: { name: string; value: string }; bars: readonly Bar[]; note?: string; max?: number }) {
+export function BarTable({ title, columns, bars, max }: { title: string; columns: { name: string; value: string }; bars: readonly Bar[]; max?: number }) {
   const top = max ?? Math.max(...bars.map((b) => b.value));
   return (
-    <IndiaSection title={title}>
-      <div className={`${s.card} ${s.pad}`}>
-        <p className={s.text}>{takeaway}</p>
-        <table className={s.chart}>
-          <caption className={s.hidden}>{title}</caption>
-          <thead className={s.hidden}>
-            <tr>
-              <th scope="col">{columns.name}</th>
-              <td aria-hidden="true" />
-              <th scope="col">{columns.value}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {bars.map((b) => (
-              <tr key={b.key}>
-                <th scope="row">{b.name}</th>
-                <td aria-hidden="true">
-                  <span className={s.bar} style={{ width: `${(b.value / top) * 100}%` }} />
-                </td>
-                <td>{b.text}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {note && <p className={s.small}>{note}</p>}
-      </div>
-    </IndiaSection>
+    <table className={s.chart} role="table">
+      <caption className={s.hidden}>{title}</caption>
+      <thead className={s.hidden} role="rowgroup">
+        <tr role="row">
+          <th scope="col" role="columnheader">{columns.name}</th>
+          <th scope="col" role="columnheader">{columns.value}</th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        {bars.map(({ icon: Icon, ...b }) => (
+          <tr key={b.key} role="row">
+            <th scope="row" role="rowheader">
+              {Icon && <Icon size={16} aria-hidden />}
+              {b.name}
+            </th>
+            <td role="cell">{b.text}</td>
+            <td aria-hidden="true" className={s.track}>
+              <span className={s.bar} data-light={b.light || undefined} style={{ width: `${(b.value / top) * 100}%` }} />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+/** How much of a goal is reached, as a ring; the sentence beside it says the same. */
+export function GoalRing({ pct, text }: { pct: number; text: string }) {
+  const round = 2 * Math.PI * 42;
+  return (
+    <span className={s.ring} aria-hidden>
+      <svg viewBox="0 0 96 96" width="96" height="96" focusable="false">
+        <circle cx="48" cy="48" r="42" fill="none" stroke="var(--hue-pop)" strokeWidth="10" />
+        <circle cx="48" cy="48" r="42" fill="none" stroke="var(--hue)" strokeWidth="10" strokeDasharray={`${(round * Math.min(100, pct)) / 100} ${round}`} transform="rotate(-90 48 48)" />
+      </svg>
+      <strong>{text}</strong>
+    </span>
   );
 }
