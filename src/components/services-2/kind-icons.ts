@@ -61,10 +61,10 @@ export function officeIcon(o: { name: string; type?: string | null; department?:
 }
 
 const SERVICE: Rules = [
-  [/birth/, Baby],
+  [/\bbirth/, Baby],
   [/marriage/, HeartHandshake],
   [/domicile|niwas|residence/, MapPinHouse],
-  [/ration|food/, Wheat],
+  [/\bration\b|food/, Wheat],
   [/senior|pension/, HandHeart],
   [/driving|vehicle|\brto\b/, CarFront],
   [/trade licen[cs]e|shop/, Store],

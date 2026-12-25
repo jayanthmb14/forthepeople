@@ -5,9 +5,10 @@
  */
 
 // How to get certificates: which office, which papers, what it costs.
-//   title and the answer → the guides as a plain list (a search field only
-//   when there are more than SEARCH_FROM) → news, share.
-// A row opens the guide in a sheet: where to go, fee, time, steps, papers to
+//   title and the answer → the guides as cards (a search field only when
+//   there are more than SEARCH_FROM) → the four steps every certificate takes
+//   → where the offices are → news, share.
+// A card opens the guide in a sheet: where to go, fee, time, steps, papers to
 // tick, Apply online and Find the office. ?open=<guide id> opens it directly
 // (Govt offices links here).
 // Guide names, offices, fees and steps are data and stay as published.
@@ -16,16 +17,20 @@
 import { use, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Banknote, Building2, Clock, Globe, Laptop, MapPinned } from "lucide-react";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import NoDataCard from "@/components/common/NoDataCard";
 import { useServices } from "@/hooks/useRealtimeData";
 import type { ServiceGuide } from "@/hooks/useRealtimeData";
 import { useDistrictName, useModuleText } from "@/i18n/client";
-import { ErrorBlock, LoadingShell, ModulePage, PageHeader, Section, useShowAll } from "@/components/district/ui";
+import { CardGrid, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Pill, Section, useShowAll } from "@/components/district/ui";
 import { HowItWorks } from "@/components/district/visuals";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
+import { TapPicture } from "@/components/district/pictures";
 import PageEnd from "@/components/services-1/PageEnd";
 import { usePlaceName } from "@/components/services-1/kit";
+import { CARD_COLS, Lines } from "@/components/services-2/cards";
+import { serviceIcon } from "@/components/services-2/kind-icons";
 import { Row, Rows } from "@/components/services-2/rows";
 import {
   ActionLink,
@@ -48,6 +53,8 @@ type Guide = ServiceGuide & { officeLocal?: string | null; onlinePortal?: string
 
 /** A list longer than this gets a search field. */
 const SEARCH_FROM = 8;
+/** Cards before "Show all". */
+const FIRST_SHOWN = 6;
 /** A fee longer than this is a sentence: it is shown in the sheet only. */
 const SHORT_FEE = 24;
 
@@ -74,7 +81,7 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
   const guides: Guide[] = ((data?.data ?? []) as Guide[]).filter((s) => s.active);
   const online = guides.filter((s) => extUrl(s.onlineUrl)).length;
   const found = searchRows(guides, search, (s) => [s.serviceName, s.serviceNameLocal, serviceName(s.serviceName, s.serviceNameLocal), s.category, s.office, s.officeLocal]);
-  const list = useShowAll(found, SEARCH_FROM);
+  const list = useShowAll(found, FIRST_SHOWN);
 
   const open = guides.find((g) => g.id === openId) ?? null;
   const closeSheet = () => {
@@ -118,31 +125,51 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
           {found.length === 0 ? (
             <p className="ftp-body" role="status">{t("list.noMatch")}</p>
           ) : (
-            <Rows label={t("list.title")}>
+            <CardGrid cols={CARD_COLS}>
               {list.rows.map((s) => {
                 const name = localName(s.serviceName, serviceName(s.serviceName, s.serviceNameLocal));
+                const other = name.text === s.serviceName ? s.serviceNameLocal : s.serviceName;
                 const office = localName(s.office, s.officeLocal);
-                const facts = [s.timeline, s.fees && s.fees.length <= SHORT_FEE ? s.fees : null].map(fact).filter((x) => x.text);
+                const time = fact(s.timeline);
+                const fee = fact(s.fees && s.fees.length <= SHORT_FEE ? s.fees : null);
                 return (
-                  <Row
+                  <TapPicture
                     key={s.id}
+                    media={<IconChip icon={serviceIcon(s.serviceName, s.category)} size={40} />}
                     title={name.text}
                     titleLang={name.lang ?? dataLang(name.text, locale)}
-                    sub={
-                      <>
-                        <span lang={office.lang ?? dataLang(office.text, locale)}>{office.text}</span>
-                        {facts.map((x) => <span key={x.text} lang={x.lang}> · {x.text}</span>)}
-                      </>
-                    }
-                    aside={extUrl(s.onlineUrl) && online < guides.length ? t("list.online") : undefined}
+                    local={other}
+                    localLang={dataLang(other, locale)}
                     onOpen={() => setOpenId(s.id)}
-                  />
+                  >
+                    <Lines
+                      rows={[
+                        { icon: Building2, text: office.text, lang: office.lang ?? dataLang(office.text, locale) },
+                        { icon: Banknote, ...fee },
+                        { icon: Clock, ...time },
+                      ]}
+                    />
+                    {extUrl(s.onlineUrl) && online < guides.length && <span><Pill tone="brand" icon={Laptop}>{t("list.online")}</Pill></span>}
+                  </TapPicture>
                 );
               })}
-            </Rows>
+            </CardGrid>
           )}
           {list.button}
         </Section>
+      )}
+
+      {guides.length > 0 && (
+        <>
+          <Section title={t("usual.title")}>
+            <HowItWorks steps={(["docs", "apply", "pay", "collect"] as const).map((k) => ({ title: t(`usual.${k}`) }))} />
+          </Section>
+          <div style={{ marginTop: 12 }}>
+            <Rows>
+              <Row media={<IconChip icon={MapPinned} size={36} />} title={t("toOffices.title")} sub={t("toOffices.body")} href={`${base}/offices`} />
+            </Rows>
+          </div>
+        </>
       )}
 
       <PageEnd module="services" locale={locale} state={state} district={district} />
@@ -151,6 +178,7 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
       <DetailSheet
         open={!!open}
         onClose={closeSheet}
+        icon={open ? serviceIcon(open.serviceName, open.category) : undefined}
         title={openName?.text ?? ""}
         titleLang={openName ? openName.lang ?? dataLang(openName.text, locale) : undefined}
         subtitle={otherName ? <span lang={dataLang(otherName, locale)}>{otherName}</span> : undefined}
@@ -177,6 +205,7 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
             <DetailList
               rows={[
                 {
+                  icon: Building2,
                   label: t("sheet.where"),
                   value: open.officeLocal && open.officeLocal !== open.office ? (
                     <>
@@ -191,9 +220,10 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
                   ),
                   lang: dataLang(open.office, locale),
                 },
-                { label: t("sheet.fee"), value: fact(open.fees).text, lang: fact(open.fees).lang },
-                { label: t("sheet.time"), value: fact(open.timeline).text, lang: fact(open.timeline).lang },
+                { icon: Banknote, label: t("sheet.fee"), value: fact(open.fees).text, lang: fact(open.fees).lang },
+                { icon: Clock, label: t("sheet.time"), value: fact(open.timeline).text, lang: fact(open.timeline).lang },
                 {
+                  icon: Globe,
                   label: t("sheet.online"),
                   value: openUrl ? (open.onlinePortal?.trim() || hostOf(openUrl)) : t("sheet.onlineNo"),
                 },

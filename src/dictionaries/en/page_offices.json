@@ -48,5 +48,14 @@
     "services": "Services handled here",
     "guides": "Step-by-step guides for an office like this",
     "callFirst": "Hours and phone numbers can change: call before you go."
+  },
+  "week": {
+    "title": "A usual office week",
+    "open": "Open",
+    "some": "Some weeks",
+    "closed": "Closed",
+    "today": "today",
+    "hours": "Usually {hours}, India time.",
+    "note": "{some, select, yes {Open on some Saturdays only. } other {}}Closed on public holidays. The ringed day is today."
   }
 }

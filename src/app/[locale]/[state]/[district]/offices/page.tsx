@@ -6,8 +6,9 @@
 
 // Govt offices near you: where an office is, and whether to go now.
 //   title, how many offices we list and the usual hours right now → the
-//   offices as a plain list (a search field when there are more than
-//   SEARCH_FROM) → news, share. A row opens the office in a sheet: call,
+//   usual office week as seven days (states with checked hours) → the
+//   offices as cards (a search field when there are more than SEARCH_FROM)
+//   → news, share. A card opens the office in a sheet: call,
 //   directions, address, hours, services and the guides that send you there.
 //
 // Opening hours, honestly:
@@ -26,18 +27,22 @@
 import { use, useState } from "react";
 import { useServiceName } from "@/hooks/useServiceName";
 import { useTranslations } from "next-intl";
+import { Building2, CalendarOff, Globe, Mail, MapPin, Phone, StickyNote, Tag, UserRound } from "lucide-react";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import NoDataCard from "@/components/common/NoDataCard";
 import { useOffices, useServices } from "@/hooks/useRealtimeData";
 import type { GovOffice, ServiceGuide } from "@/hooks/useRealtimeData";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 import { clockText } from "@/i18n/format-date";
-import { ErrorBlock, LoadingShell, ModulePage, PageHeader, Pill, Section, useShowAll } from "@/components/district/ui";
+import { CardGrid, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Pill, Section, useShowAll } from "@/components/district/ui";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { getStateConfig } from "@/lib/constants/state-config";
+import { TapPicture } from "@/components/district/pictures";
 import PageEnd from "@/components/services-1/PageEnd";
 import { usePlaceName } from "@/components/services-1/kit";
-import { Row, Rows } from "@/components/services-2/rows";
+import { CARD_COLS, Lines } from "@/components/services-2/cards";
+import { officeIcon } from "@/components/services-2/kind-icons";
+import OfficeWeek from "@/components/services-2/OfficeWeek";
 import {
   ActionLink,
   SearchBox,
@@ -59,6 +64,8 @@ import { useUrlQuery } from "@/hooks/useUrlQuery";
 
 /** A list longer than this gets a search field. */
 const SEARCH_FROM = 8;
+/** Cards before "Show all". */
+const FIRST_SHOWN = 6;
 
 // ─── Hours (all times IST, 24-hour "HH:MM") ───
 
@@ -184,11 +191,12 @@ function OfficesPageInner({ params }: { params: Promise<{ locale: string; state:
   const rangeText = (r: [number, number]) => t("range", { open: clockOf(r[0], f.intl), close: clockOf(r[1], f.intl) });
   // The state's usual office hours, only where an official order was checked.
   const usualCfg: UsualHours | null = getStateConfig(state, district)?.officeHours ?? null;
+  const usualRange = usualCfg ? rangeText([toMinutes(usualCfg.open) ?? 0, toMinutes(usualCfg.close) ?? 0]) : "";
   const usualHours = usualCfg
     ? t("usualHours", {
         from: dayName(usualCfg.days[0]),
         to: dayName(usualCfg.days[usualCfg.days.length - 1]),
-        hours: rangeText([toMinutes(usualCfg.open) ?? 0, toMinutes(usualCfg.close) ?? 0]),
+        hours: usualRange,
       })
     : null;
 
@@ -200,7 +208,7 @@ function OfficesPageInner({ params }: { params: Promise<{ locale: string; state:
   const today = now > 0 ? inIST(now).day : null;
 
   const found = searchRows(offices, search, (o) => [o.name, o.nameLocal, o.department, o.type, o.address, ...o.services]);
-  const list = useShowAll(found, SEARCH_FROM);
+  const list = useShowAll(found, FIRST_SHOWN);
 
   const open = offices.find((o) => o.id === openId) ?? null;
   const openStatus = open && now > 0 ? ownStatus(open, now) : null;
@@ -230,6 +238,18 @@ function OfficesPageInner({ params }: { params: Promise<{ locale: string; state:
       {error && <ErrorBlock />}
       {!isLoading && !error && offices.length === 0 && <NoDataCard module="offices" district={district} state={state} />}
 
+      {offices.length > 0 && usualCfg && (
+        <Section title={t("week.title")}>
+          <OfficeWeek
+            days={usualCfg.days}
+            someDays={usualCfg.someDays}
+            today={today}
+            dayName={(d, style) => weekdayName(d, f.intl, style)}
+            hours={usual === "open" || usual === "closed" ? null : usualRange}
+          />
+        </Section>
+      )}
+
       {!isLoading && !error && offices.length > 0 && (
         <Section title={t("list.title")}>
           {(offices.length > SEARCH_FROM || search !== "") && (
@@ -240,29 +260,31 @@ function OfficesPageInner({ params }: { params: Promise<{ locale: string; state:
           {found.length === 0 ? (
             <p className="ftp-body" role="status">{t("list.noMatch")}</p>
           ) : (
-            <Rows label={t("list.title")}>
+            <CardGrid cols={CARD_COLS}>
               {list.rows.map((o) => {
                 const status = now > 0 ? ownStatus(o, now) : null;
                 const name = localName(o.name, o.nameLocal);
-                const phones = phoneList(o.phone);
                 return (
-                  <Row
+                  <TapPicture
                     key={o.id}
+                    media={<IconChip icon={officeIcon(o)} size={40} />}
                     title={name.text}
                     titleLang={name.lang ?? dataLang(name.text, locale)}
-                    sub={
-                      <>
-                        {status && <Pill tone={status.state === "open" ? "live" : status.state === "lunch" ? "warn" : "neutral"}>{t(`status.${status.state}`)}</Pill>}
-                        {status && " · "}
-                        <span lang={dataLang(o.address, locale)}>{o.address}</span>
-                      </>
-                    }
-                    aside={phones[0]}
+                    local={o.department}
+                    localLang={dataLang(o.department, locale)}
+                    badge={status && <Pill tone={status.state === "open" ? "live" : status.state === "lunch" ? "warn" : "neutral"}>{t(`status.${status.state}`)}</Pill>}
                     onOpen={() => setOpenId(o.id)}
-                  />
+                  >
+                    <Lines
+                      rows={[
+                        { icon: MapPin, text: o.address, lang: dataLang(o.address, locale) },
+                        { icon: Phone, text: phoneList(o.phone)[0] },
+                      ]}
+                    />
+                  </TapPicture>
                 );
               })}
-            </Rows>
+            </CardGrid>
           )}
           {list.button}
         </Section>
@@ -274,6 +296,7 @@ function OfficesPageInner({ params }: { params: Promise<{ locale: string; state:
       <DetailSheet
         open={!!open}
         onClose={() => setOpenId(null)}
+        icon={open ? officeIcon(open) : undefined}
         title={open?.name ?? ""}
         titleLang={open ? dataLang(open.name, locale) : undefined}
         subtitle={open?.nameLocal ? <span lang={dataLang(open.nameLocal, locale)}>{open.nameLocal}</span> : open?.department}
@@ -314,15 +337,17 @@ function OfficesPageInner({ params }: { params: Promise<{ locale: string; state:
 
             <DetailList
               rows={[
-                { label: t("sheet.department"), value: open.department, lang: dataLang(open.department, locale) },
-                { label: t("sheet.type"), value: open.type && open.type !== open.department ? open.type : null, lang: dataLang(open.type, locale) },
+                { icon: Building2, label: t("sheet.department"), value: open.department, lang: dataLang(open.department, locale) },
+                { icon: Tag, label: t("sheet.type"), value: open.type && open.type !== open.department ? open.type : null, lang: dataLang(open.type, locale) },
                 {
+                  icon: UserRound,
                   label: t("sheet.head"),
                   value: open.headName ? (open.headDesignation ? `${open.headName} (${open.headDesignation})` : open.headName) : null,
                   lang: dataLang(open.headName, locale),
                 },
-                { label: t("sheet.address"), value: open.address, lang: dataLang(open.address, locale) },
+                { icon: MapPin, label: t("sheet.address"), value: open.address, lang: dataLang(open.address, locale) },
                 {
+                  icon: Phone,
                   label: t("sheet.phone"),
                   value:
                     openPhones.length > 0 ? (
@@ -336,6 +361,7 @@ function OfficesPageInner({ params }: { params: Promise<{ locale: string; state:
                     ) : null,
                 },
                 {
+                  icon: Mail,
                   label: t("sheet.email"),
                   value: open.email ? (
                     <a href={`mailto:${open.email}`} style={{ color: "var(--ftp-brand)" }}>
@@ -344,6 +370,7 @@ function OfficesPageInner({ params }: { params: Promise<{ locale: string; state:
                   ) : null,
                 },
                 {
+                  icon: Globe,
                   label: t("sheet.website"),
                   value: openSite ? (
                     <a href={openSite} target="_blank" rel="noopener noreferrer" style={{ color: "var(--ftp-brand)" }}>
@@ -351,8 +378,8 @@ function OfficesPageInner({ params }: { params: Promise<{ locale: string; state:
                     </a>
                   ) : null,
                 },
-                { label: t("sheet.holidays"), value: open.holidays, lang: dataLang(open.holidays, locale) },
-                { label: t("sheet.notes"), value: open.notes, lang: dataLang(open.notes, locale) },
+                { icon: CalendarOff, label: t("sheet.holidays"), value: open.holidays, lang: dataLang(open.holidays, locale) },
+                { icon: StickyNote, label: t("sheet.notes"), value: open.notes, lang: dataLang(open.notes, locale) },
               ]}
             />
 
