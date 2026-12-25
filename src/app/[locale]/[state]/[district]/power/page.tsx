@@ -9,6 +9,8 @@
 //   header   the answer: how many cuts are on now, and where the next one is
 //   list     one row per notice: area, when, why; on now first, then coming
 //            up, then past ones; a row opens the notice with its source
+//   ask      the electricity company, always: it is the answer where we hold
+//            no notices
 //
 // Data: the 30 newest notices of the electricity company (/api/data/power).
 // The status is worked out against the reader's clock (src/lib/civic/
@@ -18,8 +20,9 @@
 
 import { use, useState } from "react";
 import { useTranslations } from "next-intl";
+import { CalendarClock, Check, CircleHelp, PlugZap, ZapOff, type LucideIcon } from "lucide-react";
 import { useDistrictData } from "@/hooks/useDistrictData";
-import { ModulePage, PageHeader, Section, LoadingShell, ErrorBlock, EmptyState, useShowAll } from "@/components/district/ui";
+import { ModulePage, PageHeader, Section, LoadingShell, ErrorBlock, EmptyState, IconChip, Pill, useShowAll, type Tone } from "@/components/district/ui";
 import { DetailSheet, DetailList } from "@/components/district/DetailSheet";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
@@ -33,6 +36,14 @@ import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 
 /** A longer list than this also gets a search box. */
 const SEARCH_FROM = 10;
+
+/** Each state of a notice: its picture and its colour. */
+const STATUS_LOOK: Record<"now" | "soon" | "over" | "unclear", { icon: LucideIcon; tone: Tone }> = {
+  now: { icon: ZapOff, tone: "danger" },
+  soon: { icon: CalendarClock, tone: "warn" },
+  over: { icon: Check, tone: "neutral" },
+  unclear: { icon: CircleHelp, tone: "neutral" },
+};
 
 const num = (c: React.ReactNode) => <strong className="ftp-num">{c}</strong>;
 
@@ -73,7 +84,7 @@ function PowerPageInner({ params }: { params: Promise<{ locale: string; state: s
     return !max || at > max ? at : max;
   }, null);
   const sc = getStateConfig(state, district);
-  const company = sc?.discomPortalUrl ? { name: sc.discomName, href: sc.discomPortalUrl } : null;
+  const company = sc?.discomPortalUrl ? { name: sc.discomName, fullName: sc.discomFullName, href: sc.discomPortalUrl } : null;
 
   const answer =
     all.length > 0 && now ? (
@@ -110,10 +121,12 @@ function PowerPageInner({ params }: { params: Promise<{ locale: string; state: s
                 {list.rows.map(({ o, status }) => (
                   <Row
                     key={o.id}
+                    longTitle
+                    media={<IconChip icon={STATUS_LOOK[now ? status : "unclear"].icon} size={36} />}
                     title={o.area}
                     titleLang={place(o.area).lang}
                     sub={[span(o), o.reason].filter(Boolean).join(" · ")}
-                    aside={now ? t(`status.${status}`) : undefined}
+                    aside={now ? <Pill {...STATUS_LOOK[status]}>{t(`status.${status}`)}</Pill> : undefined}
                     onOpen={() => setOpenId(o.id)}
                   />
                 ))}
@@ -126,6 +139,14 @@ function PowerPageInner({ params }: { params: Promise<{ locale: string; state: s
             <AIInsightCard module="power" district={district} />
           </div>
         </>
+      )}
+
+      {!isLoading && company && (
+        <Section title={t("who.title")}>
+          <Rows label={t("who.title")}>
+            <Row media={<IconChip icon={PlugZap} size={36} />} title={company.fullName} titleLang={place(company.fullName).lang} sub={t("who.sub", { district: districtName })} href={company.href} />
+          </Rows>
+        </Section>
       )}
 
       {!isLoading && (
@@ -142,6 +163,7 @@ function PowerPageInner({ params }: { params: Promise<{ locale: string; state: s
       <DetailSheet
         open={open !== null}
         onClose={() => setOpenId(null)}
+        icon={open ? STATUS_LOOK[open.status].icon : undefined}
         title={open?.o.area ?? ""}
         titleLang={open ? place(open.o.area).lang : undefined}
         subtitle={open ? t(`status.${open.status}`) : undefined}

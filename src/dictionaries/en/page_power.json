@@ -38,5 +38,9 @@
     "site": "Open the {company} website"
   },
   "hours": "{count, plural, one {{n} hour} other {{n} hours}}",
-  "share": "Power cuts in {district}: {now} on now, {soon} planned"
+  "share": "Power cuts in {district}: {now} on now, {soon} planned",
+  "who": {
+    "title": "Who to ask",
+    "sub": "Electricity supply in {district}: official website"
+  }
 }
