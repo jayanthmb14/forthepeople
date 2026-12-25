@@ -6,7 +6,8 @@
 
 // People (census): "How many people live here, and who are they?"
 //
-//  Answer (the last two counts) → four key figures → since the census (our
+//  Answer (the last two counts) → three key figures → who can read (ring and
+//  bars), women and men (one bar) → since the census (our
 //  labelled estimate, the next census) → more from the census: one card of
 //  plain facts and one per list, six first → the poverty index → notes.
 //  Everything is from one census, so its year is said in the header and not
@@ -18,10 +19,12 @@
 
 import { use } from "react";
 import { useTranslations } from "next-intl";
+import { Baby, BookOpen, BriefcaseBusiness, Building2, CakeSlice, Gauge, GraduationCap, Hash, HeartHandshake, House, Languages, ListOrdered, Luggage, Map as MapIcon, MapPinned, Scale, Signpost, Trees, Users, UsersRound, type LucideIcon } from "lucide-react";
 import { usePopulation, usePopulationProfile } from "@/hooks/useRealtimeData";
-import { Card, EmptyState, ErrorBlock, LoadingShell, ModulePage, PageHeader, Section, SourcePill, StatStrip, StatTile, useShowAll } from "@/components/district/ui";
+import { Card, EmptyState, ErrorBlock, LoadingShell, ModulePage, PageHeader, PictureCard, Section, SourcePill, StatStrip, StatTile, useShowAll } from "@/components/district/ui";
 import { PageActions } from "@/components/district/page-kit";
-import { DetailList } from "@/components/district/DetailSheet";
+import { Beside, Facts, ShareBar } from "@/components/district/pictures";
+import { CompareBars, Ring } from "@/components/district/visuals";
 import { GlyphBarList } from "@/components/graphics";
 import PopulationNow from "@/components/district/PopulationNow";
 import AIInsightCard from "@/components/common/AIInsightCard";
@@ -30,14 +33,17 @@ import ModuleNews from "@/components/district/ModuleNews";
 import DemographicDisclaimer from "@/components/demographics/DemographicDisclaimer";
 import { censusLists, missingLists, type CensusList } from "@/components/demographics/census-lists";
 import { useCensusCompare } from "@/components/demographics/useCensusCompare";
-import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
-import { CENSUS_COMPARE_SOURCE, type CensusMeasure } from "@/lib/census-compare";
+import { useDistrictName, useFormat, useModuleText, usePlaceText } from "@/i18n/client";
+import { CENSUS_COMPARE_SOURCE, compareCensus2011, type CensusMeasure } from "@/lib/census-compare";
 
 /** A history row counts as a Census figure only when its source says so. */
 const CENSUS_SOURCE = /^census of india/i;
 
-/** Lists of a few shares, read as plain rows; the others are bars. */
-const PLAIN = new Set<CensusList["key"]>(["literacy", "religion", "caste"]);
+/** A small line picture for each census list. */
+const LIST_ICON: Record<CensusList["key"], LucideIcon> = {
+  literacy: BookOpen, age: CakeSlice, education: GraduationCap, employment: BriefcaseBusiness, amenities: House,
+  language: Languages, origins: Luggage, reasons: Signpost, religion: HeartHandshake, caste: UsersRound,
+};
 
 type PoorIndex = { mpiHeadcount?: number; mpiIntensity?: number; mpi?: number; districtRankInState?: number; totalDistrictsInState?: number; source?: string };
 
@@ -48,6 +54,7 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
   const tc = useTranslations("page_census");
   const compare = useCensusCompare(state);
   const f = useFormat();
+  const place = usePlaceText();
   const districtName = useDistrictName(state, district);
   const profileQ = usePopulationProfile(district, state);
   const historyQ = usePopulation(district, state);
@@ -81,39 +88,51 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
   const versus = (measure: CensusMeasure, value: number | null | undefined, unit: string) =>
     [unit, profile?.dataset === "Census 2011" ? compare(measure, value) : null].filter(Boolean).join(", ");
 
+  const men = profile?.malePopulation ?? 0;
+  const women = profile?.femalePopulation ?? 0;
   const facts = [
-    { label: t("menCount"), value: count(profile?.malePopulation) },
-    { label: t("womenCount"), value: count(profile?.femalePopulation) },
-    { label: t("statChildSexRatio"), value: profile?.childSexRatio ? t("childRatioValue", { v: f.number(profile.childSexRatio), thousand }) : null },
-    { label: t("towns"), value: count(profile?.urbanPopulation) },
-    { label: t("villages"), value: count(profile?.ruralPopulation) },
-    { label: t("households"), value: count(profile?.households) },
-    { label: t("avgHousehold"), value: profile?.avgHouseholdSize ? f.number(profile.avgHouseholdSize, oneDigit) : null },
-    { label: t("medianAge"), value: profile?.medianAge ? t("medianAgeValue", { v: f.number(profile.medianAge, { maximumFractionDigits: 1 }) }) : null },
-    { label: t("areaLabel"), value: profile?.areaSqKm ? t("areaValue", { v: f.number(profile.areaSqKm) }) : null },
+    { icon: Baby, label: t("statChildSexRatio"), value: profile?.childSexRatio ? t("childRatioValue", { v: f.number(profile.childSexRatio), thousand }) : null },
+    { icon: Building2, label: t("towns"), value: count(profile?.urbanPopulation) },
+    { icon: Trees, label: t("villages"), value: count(profile?.ruralPopulation) },
+    { icon: House, label: t("households"), value: count(profile?.households) },
+    { icon: Users, label: t("avgHousehold"), value: profile?.avgHouseholdSize ? f.number(profile.avgHouseholdSize, oneDigit) : null },
+    { icon: CakeSlice, label: t("medianAge"), value: profile?.medianAge ? t("medianAgeValue", { v: f.number(profile.medianAge, { maximumFractionDigits: 1 }) }) : null },
+    { icon: MapIcon, label: t("areaLabel"), value: profile?.areaSqKm ? t("areaValue", { v: f.number(profile.areaSqKm) }) : null },
   ].filter((r) => r.value);
 
   // An area alone is not worth a card: it goes with the density.
   const areaAlone = facts.length === 1 && Boolean(profile?.areaSqKm && profile.density);
 
-  const lists = censusLists(profile);
-  const missing = profile ? missingLists(lists).map((k) => t(`short.${k}`)) : [];
+  // Literacy by sex stands in the picture above; the other lists follow as cards.
+  const allLists = censusLists(profile);
+  const readBySex = allLists.find((l) => l.key === "literacy")?.rows ?? [];
+  const lists = allLists.filter((l) => l.key !== "literacy");
+  const missing = profile ? missingLists(allLists).map((k) => t(`short.${k}`)) : [];
   const allCards: ("facts" | CensusList)[] = facts.length > 0 && !areaAlone ? ["facts", ...lists] : lists;
   const cards = useShowAll(allCards, 6, t("showAllLists", { n: f.number(allCards.length) }));
 
   const rowName: Partial<Record<CensusList["key"], (key: string) => string>> = {
-    literacy: (k) => t(k === "men" ? "male" : "female"),
     age: (k) => t("ageRow", { band: t(`ageBands.${k}`) }),
     religion: (k) => t(`religions.${k}`),
   };
   const nameOf = (list: CensusList, key: string) => rowName[list.key]?.(key) ?? t(`${list.key}.${key}`);
 
+  // Beside the ring: women and men, then the state and India as on the same census.
+  const peers = profile?.dataset === "Census 2011" ? compareCensus2011("literacy", state, profile.literacyTotal).flatMap((g) => g.peers) : [];
+  const readBars = [
+    ...readBySex.map((r) => ({ label: t(r.key === "men" ? "male" : "female"), value: r.value, text: pct(r.value), light: r.key === "men" })),
+    ...peers
+      .sort((a, b) => Number(a.place === "india") - Number(b.place === "india"))
+      .map((p) => ({ label: p.place === "india" ? tc("india") : place.state(p.place), value: p.value, text: pct(p.value), light: true })),
+  ];
+
   const poor = (profile?.economicClass ?? null) as PoorIndex | null;
   const poorRows = [
-    { label: t("mpiHeadcount"), value: typeof poor?.mpiHeadcount === "number" ? pct(poor.mpiHeadcount) : null },
-    { label: t("mpiIntensity"), value: typeof poor?.mpiIntensity === "number" ? pct(poor.mpiIntensity) : null },
-    { label: t("mpiValue"), value: typeof poor?.mpi === "number" ? f.number(poor.mpi, { minimumFractionDigits: 3, maximumFractionDigits: 3 }) : null },
+    { icon: Users, label: t("mpiHeadcount"), value: typeof poor?.mpiHeadcount === "number" ? pct(poor.mpiHeadcount) : null },
+    { icon: Gauge, label: t("mpiIntensity"), value: typeof poor?.mpiIntensity === "number" ? pct(poor.mpiIntensity) : null },
+    { icon: Hash, label: t("mpiValue"), value: typeof poor?.mpi === "number" ? f.number(poor.mpi, { minimumFractionDigits: 3, maximumFractionDigits: 3 }) : null },
     {
+      icon: ListOrdered,
       label: t("mpiRank"),
       value: poor?.districtRankInState && poor.totalDistrictsInState ? t("mpiRankValue", { n: f.number(poor.districtRankInState), total: f.number(poor.totalDistrictsInState) }) : null,
     },
@@ -136,12 +155,40 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
         <>
           {profile && (
             <StatStrip>
-              <StatTile label={t("statLiteracy")} value={profile.literacyTotal ? f.number(profile.literacyTotal, oneDigit) : ""} unit="%" sub={versus("literacy", profile.literacyTotal, t("statLiteracySub"))} />
-              <StatTile label={t("statSexRatio")} value={count(profile.sexRatio) ?? ""} sub={versus("sexRatio", profile.sexRatio, t("statSexRatioSub"))} />
-              <StatTile label={t("statUrban")} value={profile.urbanPct ? f.number(profile.urbanPct, { maximumFractionDigits: 1 }) : ""} unit="%" sub={t("statUrbanSub")} />
-              <StatTile label={t("statDensity")} value={count(profile.density) ?? ""} sub={[t("statDensitySub"), areaAlone && profile.areaSqKm ? t("areaValue", { v: f.number(profile.areaSqKm) }) : null].filter(Boolean).join(" · ")} />
+              <StatTile icon={Scale} label={t("statSexRatio")} value={count(profile.sexRatio) ?? ""} sub={versus("sexRatio", profile.sexRatio, t("statSexRatioSub"))} />
+              <StatTile icon={Building2} label={t("statUrban")} value={profile.urbanPct ? f.number(profile.urbanPct, { maximumFractionDigits: 1 }) : ""} unit="%" sub={t("statUrbanSub")} />
+              <StatTile icon={MapPinned} label={t("statDensity")} value={count(profile.density) ?? ""} sub={[t("statDensitySub"), areaAlone && profile.areaSqKm ? t("areaValue", { v: f.number(profile.areaSqKm) }) : null].filter(Boolean).join(" · ")} />
             </StatStrip>
           )}
+
+          <div className="ftp-picture-row" style={{ marginTop: 16 }}>
+            {profile && (Boolean(profile.literacyTotal) || readBySex.length > 0) && (
+              <PictureCard icon={BookOpen} title={t("readTitle")}>
+                {profile.literacyTotal ? (
+                  <Beside picture={<Ring pct={profile.literacyTotal} text={pct(profile.literacyTotal)} label={<span className="sr-only">{t("statLiteracy")}</span>} />}>
+                    <p className="ftp-body" style={{ marginBottom: readBars.length > 0 ? 12 : 0 }}>{t("statLiteracySub")}</p>
+                    <CompareBars label={t("lists.literacy.title")} max={100} rows={readBars} />
+                  </Beside>
+                ) : (
+                  <>
+                    <p className="ftp-body" style={{ marginBottom: 12 }}>{t("statLiteracySub")}</p>
+                    <CompareBars label={t("lists.literacy.title")} max={100} rows={readBars} />
+                  </>
+                )}
+              </PictureCard>
+            )}
+            {men > 0 && women > 0 && (
+              <PictureCard icon={UsersRound} title={t("sexTitle")}>
+                <ShareBar
+                  label={t("sexTitle")}
+                  parts={[
+                    { key: "women", label: t("womenCount"), value: women, text: f.number(women), tone: "main" },
+                    { key: "men", label: t("menCount"), value: men, text: f.number(men), tone: "light" },
+                  ]}
+                />
+              </PictureCard>
+            )}
+          </div>
 
           {headline && (
             <Section title={t("sinceTitle")}>
@@ -154,15 +201,17 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
               {/* Two columns that fill from the top, so cards of different height leave no holes. */}
               <div style={{ columns: "2 400px", columnGap: 12 }}>
                 {cards.rows.map((card) => (
-                  <Card key={card === "facts" ? card : card.key} style={{ breakInside: "avoid", marginBottom: 12 }}>
-                    <h3 className="ftp-title">{card === "facts" ? t("peopleTitle") : t(`lists.${card.key}.title`)}</h3>
-                    {card !== "facts" && <p className="ftp-label" style={{ fontWeight: 400 }}>{t(`lists.${card.key}.note`)}</p>}
-                    <div style={{ marginTop: 12 }}>
-                      {card === "facts" ? (
-                        <DetailList rows={facts} />
-                      ) : PLAIN.has(card.key) ? (
-                        <DetailList rows={card.rows.map((r) => ({ label: r.key ? nameOf(card, r.key) : r.name, value: pct(r.value) }))} />
-                      ) : (
+                  <PictureCard
+                    key={card === "facts" ? card : card.key}
+                    icon={card === "facts" ? House : LIST_ICON[card.key]}
+                    title={card === "facts" ? t("peopleTitle") : t(`lists.${card.key}.title`)}
+                    style={{ breakInside: "avoid", marginBottom: 12 }}
+                  >
+                    {card === "facts" ? (
+                      <Facts label={t("peopleTitle")} rows={facts} />
+                    ) : (
+                      <>
+                        <p className="ftp-label" style={{ marginBottom: 12, fontWeight: 400 }}>{t(`lists.${card.key}.note`)}</p>
                         <GlyphBarList
                           dense
                           outOf={card.counts ? undefined : 100}
@@ -174,9 +223,9 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
                             display: card.counts ? f.number(r.value) : pct(r.value),
                           }))}
                         />
-                      )}
-                    </div>
-                  </Card>
+                      </>
+                    )}
+                  </PictureCard>
                 ))}
               </div>
               {cards.button}
@@ -191,7 +240,7 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
           {poorRows.length > 0 && (
             <Section title={t("mpiTitle")}>
               <Card>
-                <DetailList rows={poorRows} />
+                <Facts label={t("mpiTitle")} rows={poorRows} />
                 {poor?.source && <p className="ftp-label" style={{ marginTop: 12, fontWeight: 400 }}>{t("mpiSource", { source: poor.source })}</p>}
               </Card>
             </Section>

@@ -95,6 +95,14 @@ button.tap { cursor: pointer; }
 /* ── Crop card ── */
 .price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 6px; }
 .priceValue { font-size: 24px; line-height: 30px; font-weight: 700; color: var(--hue-deep); font-variant-numeric: tabular-nums; }
+.move { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.move > svg { flex-shrink: 0; color: var(--hue-deep); }
+
+.unit { font-size: var(--ftp-fs-14); line-height: 20px; color: var(--ftp-text-2); text-transform: lowercase; }
+
+/* ── The end of a project row: budget and stage; under the name on a phone ── */
+.tags { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 12px; }
+@media (max-width: 639px) { .tags { justify-content: flex-start; } }
 
 /* ── Election card: "due by May 2028" as the first words of a line ── */
 .sentence { display: block; }

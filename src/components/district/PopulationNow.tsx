@@ -12,7 +12,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Card, SourcePill } from "@/components/district/ui";
+import { CalendarDays, Calculator } from "lucide-react";
+import { CardGrid, PictureCard, SourcePill } from "@/components/district/ui";
 import { useFormat, usePlaceText } from "@/i18n/client";
 import { NEXT_CENSUS_SOURCES, STATE_PROJECTION_SOURCE, nextCensusPlan, projectDistrictPopulation } from "@/lib/population-projection";
 
@@ -41,10 +42,9 @@ export default function PopulationNow({
   const plan = nextCensusPlan(stateSlug);
 
   return (
-    <Card style={{ display: "grid", gap: 16 }}>
+    <CardGrid cols="repeat(auto-fit, minmax(min(340px, 100%), 1fr))">
       {(projection || verdict?.kind === "unreliable") && (
-        <div className="ftp-prose">
-          <h3 className="ftp-title">{t("estimateTitle")}</h3>
+        <PictureCard icon={Calculator} title={t("estimateTitle")}>
           <p className="ftp-body">
             {projection
               ? t("estimate", { n: f.number(projection.rounded) })
@@ -71,18 +71,17 @@ export default function PopulationNow({
               </div>
             </details>
           )}
-        </div>
+        </PictureCard>
       )}
       {/* Official notices only: no guessed days. */}
-      <div className="ftp-prose">
-        <h3 className="ftp-title">{t("nextLabel")}</h3>
+      <PictureCard icon={CalendarDays} title={t("nextLabel")}>
         <p className="ftp-body">{plan === "advanced" ? t("nextAdvanced", { state: stateName }) : t("nextFeb")}</p>
         <p className="ftp-label" style={{ marginTop: 4, fontWeight: 400, display: "flex", flexWrap: "wrap", gap: "10px 12px" }}>
           {NEXT_CENSUS_SOURCES[plan].map((s) => (
             <SourcePill key={s.href} label={s.label} href={s.href} />
           ))}
         </p>
-      </div>
-    </Card>
+      </PictureCard>
+    </CardGrid>
   );
 }

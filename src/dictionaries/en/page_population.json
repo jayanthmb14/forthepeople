@@ -185,5 +185,7 @@
     "nextLabel": "Next census",
     "nextFeb": "Census 2027. The population count is due in February 2027, with 1 March 2027 as its reference day.",
     "nextAdvanced": "Census 2027. In {state} the population count was moved ahead: house to house from 1 December 2026 to 4 January 2027 (self-enumeration 16 to 30 November 2026), with 5 January 2027 as its reference day."
-  }
+  },
+  "readTitle": "Who can read and write",
+  "sexTitle": "Women and men"
 }
