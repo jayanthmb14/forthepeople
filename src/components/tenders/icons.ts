@@ -21,7 +21,7 @@ const PURCHASE: [RegExp, LucideIcon][] = [
   [/phone|telecom|\bpbx\b/i, Antenna],
   [/breathing apparatus|safety|fire ?(fighting|extinguisher|alarm)/i, ShieldCheck],
   [/microscop|spectro|chromatograph|\bgcms?\b|scanner|analy[sz]er/i, Microscope],
-  [/laborator|chemical|solution|solvent|pigment|resin|\boil\b|reagent|\bgas(es)?\b/i, Beaker],
+  [/laborator|chemical|solution|solvent|pigment|resin|linseed|reagent|\bgas(es)?\b/i, Beaker],
   [/medicin|drug|surgical|hospital equipment|ambulance/i, HeartPulse],
   [/software|computer|laptop|server|\bit\b (hardware|service|infra)|website/i, Monitor],
   [/cloud|digiti[sz]/i, CloudCog],
