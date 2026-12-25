@@ -40,28 +40,28 @@
 .chip:hover { border-color: var(--hue); }
 .chip[aria-current] { border-color: var(--hue); background: var(--hue-tint); color: var(--hue-deep); font-weight: 600; }
 
-/* ── Tile ── */
+/* ── Tile ── no frame of its own: many stand together in one card. */
 .tile {
   display: flex;
   align-items: center;
   gap: 10px;
   height: 100%;
-  min-height: 56px;
-  padding: 8px 12px 8px 10px;
-  border: 1px solid var(--ftp-border);
-  border-radius: 12px;
-  background: var(--ftp-surface);
+  min-height: 44px;
+  padding: 3px 8px 3px 4px;
+  box-sizing: border-box;
+  border-radius: 10px;
   color: var(--ftp-text);
   text-decoration: none;
-  transition: border-color var(--ftp-dur-fast) ease;
+  transition: background-color var(--ftp-dur-fast) ease;
 }
-.tile:hover { border-color: var(--hue); }
-.tile[aria-current] { border-color: var(--hue); background: var(--hue-tint); }
-.tileText { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
-.tileName { font-size: 14px; line-height: 19px; font-weight: 600; }
-.tile[aria-current] .tileName { color: var(--hue-deep); }
-.tile[data-muted] .tileName { color: var(--ftp-text-2); font-weight: 500; }
-.tileNote { font-size: 13px; line-height: 18px; color: var(--ftp-text-2); }
+.tile > .icon { width: 30px; height: 30px; border-radius: 9px; font-size: 17px; }
+.tile:hover,
+.tile[aria-current] { background: var(--hue-tint); }
+.tile:is(:hover, [aria-current]) .icon { background: var(--ftp-surface); }
+@media (min-width: 1024px) and (pointer: fine) { .tile { min-height: 38px; } }
+.tileName { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 19px; font-weight: 500; }
+.tile[aria-current] .tileName { color: var(--hue-deep); font-weight: 600; }
+.tile[data-muted] .tileName { color: var(--ftp-text-2); }
 
-.chip:focus-visible,
-.tile:focus-visible { outline: 2px solid var(--ftp-brand); outline-offset: 2px; }
+.chip:focus-visible { outline: 2px solid var(--ftp-brand); outline-offset: 2px; }
+.tile:focus-visible { outline: 2px solid var(--ftp-brand); outline-offset: -2px; }

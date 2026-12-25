@@ -2,8 +2,8 @@
  * ForThePeople.in — Your District. Your Data. Your Right.
  * © 2026 Jayanth M B. MIT License.
  *
- * topics.module.css — the pills under the tabs (DistrictBar) and the topic
- * tiles by group (TopicList). Pills and tiles: layout/topic.module.css.
+ * topics.module.css — the pills under the tabs (DistrictBar) and the topics
+ * by group (TopicList). Pills and tiles: layout/topic.module.css.
  */
 
 /* The tab bar inside is sticky, so this box may not become its frame. */
@@ -26,31 +26,40 @@
 .rowList > li { flex: 0 0 auto; white-space: nowrap; }
 @media (min-width: 640px) { .rowList { padding-inline: 20px; } }
 
-/* ── TopicList ── */
-.groups { display: grid; gap: 24px; }
+/* ── TopicList ── the groups flow into columns: two on a phone, three or
+   four on a wide page. The width of the list decides, not the window. */
+.frame { container-type: inline-size; }
+.box { padding: 8px 6px 0 8px; }
+.groups { columns: 2; column-gap: 8px; }
+.groups > section { break-inside: avoid; padding-bottom: 8px; }
 .groupName {
   margin: 0;
-  font-size: 16px;
-  line-height: 24px;
+  padding: 4px;
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 600;
-  color: var(--ftp-text);
+  color: var(--ftp-text-2);
 }
-/* Two to a line in the dialog and on a phone, four or five on a wide page. */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(max(min(210px, 100%), 18%), 1fr));
-  gap: 8px;
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
+.grid { margin: 0; padding: 0; list-style: none; }
+/* The topics we have not collected: in lines, not in columns. */
+.missing .grid,
+.fold .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(205px, 48%), 1fr)); gap: 0 8px; }
+@container (max-width: 279px) { .groups { columns: 1; } }
+@container (min-width: 600px) {
+  .box { padding: 12px 14px 0; }
+  .groups { columns: 4 205px; column-gap: 20px; }
+  .groups > section { padding-bottom: 12px; }
+  .frame .box > .fold { margin-inline: -14px; }
+  .frame .box > .fold > * { padding-inline: 18px; }
 }
-@media (max-width: 639px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 339px) { .grid { grid-template-columns: minmax(0, 1fr); } }
-.missing { padding-top: 16px; border-top: 1px solid var(--ftp-border); }
-.fold { margin-top: 0; }
+.missing { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--ftp-border); }
+/* The last line of the card (.ftp-card .ftp-fold is set for a fold inside a text). */
+.frame .box > .fold { margin: 0 -6px 0 -8px; border-top: 1px solid var(--ftp-border); border-radius: 0 0 var(--ftp-radius-tile) var(--ftp-radius-tile); }
+.frame .box > .fold > * { padding-inline: 12px; }
 .fold :global(.ftp-fold-body) { max-width: none; }
 .note {
-  margin: 2px 0 0;
+  margin: 2px 0 6px;
+  padding-inline: 4px;
   font-size: 14px;
   line-height: 20px;
   color: var(--ftp-text-2);

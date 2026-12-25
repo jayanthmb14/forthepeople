@@ -8,7 +8,7 @@
 //
 //   TopicIcon  the chip alone: side menu, page title, search result
 //   TopicChip  a pill link: the row under the tabs, "See also"
-//   TopicTile  a tile link: "All topics", the overview
+//   TopicTile  one of many in a compact list: "All topics", the overview
 //
 // Names come from the reader's language unless `label` is given; the emoji
 // from sidebar-modules.ts, the hue from lib/design/hues.ts.
@@ -52,15 +52,12 @@ export function TopicChip({ slug, href, label, current, onClick }: TopicLinkProp
   );
 }
 
-export function TopicTile({ slug, href, label, note, current, muted, onClick }: TopicLinkProps & { /** A second, smaller line. */ note?: ReactNode; muted?: boolean }) {
+export function TopicTile({ slug, href, label, current, muted, onClick }: TopicLinkProps & { muted?: boolean }) {
   const mt = useModuleText();
   return (
     <Link href={href} onClick={onClick} className={`${hueClass(slug)} ${s.tile}`} data-muted={muted || undefined} aria-current={current ? "page" : undefined}>
       <TopicIcon slug={slug} muted={muted} />
-      <span className={s.tileText}>
-        <span className={s.tileName}>{label ?? mt.label(slug)}</span>
-        {note && <span className={s.tileNote}>{note}</span>}
-      </span>
+      <span className={s.tileName}>{label ?? mt.label(slug)}</span>
     </Link>
   );
 }

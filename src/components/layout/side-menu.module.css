@@ -23,11 +23,24 @@
   top: var(--ftp-header-h, 56px);
   max-height: calc(100vh - var(--ftp-header-h, 56px));
   max-height: calc(100dvh - var(--ftp-header-h, 56px));
-  padding: 12px 8px 20px;
+  padding: 12px 8px 0;
   overflow: hidden auto;
+  scroll-padding-bottom: 56px;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--ftp-border) transparent;
+}
+/* The list fades out at the lower edge while there is more below. At the end
+   the fade stands under the last topic, where there is only white. */
+.menu::after {
+  content: "";
+  position: sticky;
+  bottom: 0;
+  display: block;
+  height: 40px;
+  margin-inline: -8px;
+  background: linear-gradient(to bottom, transparent, var(--ftp-surface) 85%);
+  pointer-events: none;
 }
 
 .group {

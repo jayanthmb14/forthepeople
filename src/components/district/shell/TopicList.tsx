@@ -3,9 +3,11 @@
  * © 2026 Jayanth M B. MIT License.
  */
 
-// TopicList — every topic of a district as icon tiles under its group, then one list of
-// the topics we have not collected here. Used by "All topics" (DistrictBar)
-// and by the overview, where that last list is closed.
+// TopicList — every topic of a district by group, each with its emoji, then
+// one list of the topics we have not collected here. Compact: the groups
+// flow into columns, two on a phone, up to four on a wide page. Used by
+// "All topics" (DistrictBar) and, in one card, by the overview, where that
+// last list is closed.
 "use client";
 
 import { useTranslations } from "next-intl";
@@ -46,30 +48,34 @@ export default function TopicList({ base, stateSlug, districtSlug, current, onCu
   );
 
   return (
-    <div className={s.groups}>
-      {groups.map((g) => (
-        <section key={g.key} aria-labelledby={`${id}-${g.key}`}>
-          <h3 id={`${id}-${g.key}`} className={s.groupName}>{mt.group(g.key)}</h3>
-          {list(onOverview ? g.topics.filter((x) => x.slug !== "overview") : g.topics)}
-        </section>
-      ))}
+    <div className={s.frame}>
+      <div className={onOverview ? `ftp-card ${s.box}` : undefined}>
+        <div className={s.groups}>
+          {groups.map((g) => (
+            <section key={g.key} aria-labelledby={`${id}-${g.key}`}>
+              <h3 id={`${id}-${g.key}`} className={s.groupName}>{mt.group(g.key)}</h3>
+              {list(onOverview ? g.topics.filter((x) => x.slug !== "overview") : g.topics)}
+            </section>
+          ))}
+        </div>
+        {/* Closed, but there: a visitor who looks for hospitals must see that
+            we have none, not wonder where the topic is. */}
+        {onOverview && missing.length > 0 && (
+          <details className={`ftp-fold ${s.fold}`}>
+            <summary>{t("missingCount", { n: missing.length })}</summary>
+            <div className="ftp-fold-body">
+              <p className={s.note}>{t("missingNote", { district })}</p>
+              {list(missing, true)}
+            </div>
+          </details>
+        )}
+      </div>
       {!onOverview && missing.length > 0 && (
         <section aria-labelledby={`${id}-missing`} className={s.missing}>
           <h3 id={`${id}-missing`} className={s.groupName}>{t("missing")}</h3>
           <p className={s.note}>{t("missingNote", { district })}</p>
           {list(missing, true)}
         </section>
-      )}
-      {/* Closed, but there: a visitor who looks for hospitals must see that
-          we have none, not wonder where the topic is. */}
-      {onOverview && missing.length > 0 && (
-        <details className={`ftp-fold ${s.fold}`}>
-          <summary>{t("missingCount", { n: missing.length })}</summary>
-          <div className="ftp-fold-body">
-            <p className={s.note}>{t("missingNote", { district })}</p>
-            {list(missing, true)}
-          </div>
-        </details>
       )}
     </div>
   );
