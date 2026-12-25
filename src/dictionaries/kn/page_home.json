@@ -22,7 +22,7 @@
   "stats": {
     "aria": "ಅಂಕಿಗಳಲ್ಲಿ ForThePeople.in",
     "districts": "{n, plural, =1 {ಜಿಲ್ಲೆ ಲೈವ್} other {ಜಿಲ್ಲೆಗಳು ಲೈವ್}}",
-    "states": "{n, plural, =1 {ರಾಜ್ಯ} other {ರಾಜ್ಯಗಳು}}",
+    "states": "ರಾಜ್ಯ ಮತ್ತು ಕೇಂದ್ರಾಡಳಿತ ಪ್ರದೇಶಗಳು",
     "records": "ಸಂಗ್ರಹಿಸಿದ ದಾಖಲೆಗಳು",
     "newest": "ಇತ್ತೀಚಿನ ಮಾಹಿತಿ"
   },

@@ -1,9 +1,9 @@
 {
   "metaTitle": "About ForThePeople.in: India's citizen transparency platform",
-  "metaDescription": "Who builds ForThePeople.in, where its data comes from, and the {live, plural, one {# district} other {# districts}} in {states, plural, one {# state} other {# states}} it covers so far, out of {total} in India.",
+  "metaDescription": "Who builds ForThePeople.in, where its data comes from, and the {live, plural, one {# district} other {# districts}} in {states, plural, one {# state or union territory} other {# states and union territories}} it covers so far, out of {total} in India.",
   "title": "About ForThePeople.in",
   "description": "A free, independent website that brings public data about your district into one place, with its source and date.",
-  "coverage": "{d, plural, one {# district} other {# districts}} across {s, plural, one {# state} other {# states}}",
+  "coverage": "{d, plural, one {# district} other {# districts}} across {s, plural, one {# state or union territory} other {# states and union territories}}",
   "intro": "It started in 2026. It covers {coverage} and is meant to reach all {total} districts of India.",
   "mission": "Our aim is to make government data as easy to check as the weather, for every citizen, journalist, researcher and elected representative.",
   "builderTitle": "Who built this?",

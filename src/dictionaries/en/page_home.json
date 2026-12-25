@@ -22,7 +22,7 @@
   "stats": {
     "aria": "ForThePeople.in in numbers",
     "districts": "{n, plural, one {district live} other {districts live}}",
-    "states": "{n, plural, one {state} other {states}}",
+    "states": "{n, plural, one {state or union territory} other {states and union territories}}",
     "records": "records collected",
     "newest": "newest data"
   },

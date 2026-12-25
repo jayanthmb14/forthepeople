@@ -22,7 +22,7 @@
   "stats": {
     "aria": "आँकड़ों में ForThePeople.in",
     "districts": "{n, plural, =1 {जिला लाइव} other {जिले लाइव}}",
-    "states": "राज्य",
+    "states": "राज्य और केंद्र शासित प्रदेश",
     "records": "रिकॉर्ड जुटाए गए",
     "newest": "सबसे नई जानकारी"
   },
