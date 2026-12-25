@@ -43,7 +43,7 @@ export const CLIENT_NAMESPACES = {
   "state/district/population": ["ai", "moduleNews", "page_census", "page_population"],
   "state/district/power": ["ai", "moduleNews", "page_power"],
   "state/district/responsibility": ["moduleNews", "page_responsibility"],
-  "state/district/rti": ["moduleNews", "page_rti"],
+  "state/district/rti": ["moduleNews", "page_file-rti", "page_rti"],
   "state/district/schemes": ["moduleNews", "page_schemes"],
   "state/district/schools": ["moduleNews", "page_schools", "page_staffing"],
   "state/district/services": ["moduleNews", "page_service-names", "page_services"],

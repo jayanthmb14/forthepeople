@@ -6,18 +6,22 @@
 
 // RTI replies: do offices here answer RTI letters, and in time?
 //   one sentence (sent, answered, waiting) → one row per office, most letters
-//   waiting first; a row opens the office month by month. Where we hold no
-//   figures: the 30-day rule and the two places to go.
+//   figures: the 30-day rule. For every district: what the law gives you
+//   after you send a letter, and the two places to go.
 // Data: useRTI() → stats, added up in src/lib/civic/rti.ts.
 "use client";
 
 import { use, useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
+import { BookOpen, CircleCheck, Clock, Hourglass, Landmark, PenLine, Send } from "lucide-react";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
-import { ErrorBlock, LoadingShell, ModulePage, PageHeader, Section, useShowAll } from "@/components/district/ui";
+import { Card, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Pill, Section, useShowAll } from "@/components/district/ui";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
+import { Ring } from "@/components/district/visuals";
+import RtiTimeline from "@/components/district/civic/RtiTimeline";
 import PageEnd from "@/components/services-1/PageEnd";
 import { ActionLink, SheetBlock, SheetSmall } from "@/components/services-2/kit";
+import { officeIcon } from "@/components/services-2/kind-icons";
 import { Row, Rows } from "@/components/services-2/rows";
 import { useSourceName } from "@/hooks/useSourceName";
 import { useRTI } from "@/hooks/useRealtimeData";
@@ -55,7 +59,10 @@ function RTIPageInner({ params }: { params: Promise<{ locale: string; state: str
         ? t("oneMonth", { month: month(months[0]), year: String(year) })
         : t("monthRange", { from: month(months[0]), to: month(months[months.length - 1]), year: String(year) });
 
-  const sum = (k: "filed" | "answered" | "waiting") => f.number(offices.reduce((s, o) => s + o[k], 0));
+  const total = (k: "filed" | "answered" | "waiting") => offices.reduce((s, o) => s + o[k], 0);
+  const sum = (k: "filed" | "answered" | "waiting") => f.number(total(k));
+  const letters = total("filed");
+  const replies = total("answered");
   const timed = offices.filter((o) => o.avgDays !== null);
   const late = timed.filter((o) => (o.avgDays ?? 0) > REPLY_DAYS).length;
   const bold = (c: React.ReactNode) => <strong>{c}</strong>;
@@ -83,16 +90,22 @@ function RTIPageInner({ params }: { params: Promise<{ locale: string; state: str
 
       {offices.length > 0 && (
         <Section title={t("officesTitle", { period })}>
+          {letters > 0 && replies <= letters && (
+            <Card style={{ marginBottom: 12 }}>
+              <Ring beside size={88} pct={(replies / letters) * 100} label={t("answeredShare")} />
+            </Card>
+          )}
           <Rows label={t("officesTitle", { period })}>
             {list.rows.map((o) => (
               <Row
                 key={o.office}
+                media={<IconChip icon={officeIcon({ name: o.office })} size={36} />}
                 title={o.office}
                 titleLang="en"
                 sub={`${t("cardAnswered", { answered: f.number(o.answered), sent: f.number(o.filed) })} · ${t("cardWaiting", { n: o.waiting, count: f.number(o.waiting) })}`}
                 aside={
                   o.avgDays === null ? undefined : (
-                    <span style={{ color: o.avgDays > REPLY_DAYS ? "var(--ftp-danger)" : undefined }}>{days(o.avgDays)}</span>
+                    <Pill tone={o.avgDays > REPLY_DAYS ? "danger" : "live"}>{days(o.avgDays)}</Pill>
                   )
                 }
                 onOpen={() => setOpenName(o.office)}
@@ -103,11 +116,15 @@ function RTIPageInner({ params }: { params: Promise<{ locale: string; state: str
         </Section>
       )}
 
+      <Section title={t("afterTitle")}>
+        <RtiTimeline state={state} district={district} />
+      </Section>
+
       <Section title={t("askTitle")}>
         <Rows label={t("askTitle")}>
-          <Row title={t("fileRti")} sub={t("fileRtiSub")} href={askHref} />
+          <Row media={<IconChip icon={PenLine} size={36} />} title={t("fileRti")} sub={t("fileRtiSub")} href={askHref} />
           {config?.rtiPortalUrl && (
-            <Row title={sourceName(config.stateInformationCommission)} sub={t("commissionSub")} href={config.rtiPortalUrl} />
+            <Row media={<IconChip icon={Landmark} size={36} />} title={sourceName(config.stateInformationCommission)} sub={t("commissionSub")} href={config.rtiPortalUrl} />
           )}
         </Rows>
       </Section>
@@ -118,6 +135,7 @@ function RTIPageInner({ params }: { params: Promise<{ locale: string; state: str
         <DetailSheet
           open
           onClose={closeSheet}
+          icon={officeIcon({ name: open.office })}
           title={open.office}
           titleLang="en"
           subtitle={period}
@@ -125,11 +143,11 @@ function RTIPageInner({ params }: { params: Promise<{ locale: string; state: str
         >
           <DetailList
             rows={[
-              { label: t("tileFiled"), value: f.number(open.filed) },
-              { label: t("tileDisposed"), value: f.number(open.answered) },
-              { label: t("tilePending"), value: f.number(open.waiting) },
-              { label: t("tileDays"), value: open.avgDays === null ? null : days(open.avgDays) },
-              { label: t("source"), value: openRows.find((r) => r.source)?.source ?? null },
+              { icon: Send, label: t("tileFiled"), value: f.number(open.filed) },
+              { icon: CircleCheck, label: t("tileDisposed"), value: f.number(open.answered) },
+              { icon: Hourglass, label: t("tilePending"), value: f.number(open.waiting) },
+              { icon: Clock, label: t("tileDays"), value: open.avgDays === null ? null : days(open.avgDays) },
+              { icon: BookOpen, label: t("source"), value: openRows.find((r) => r.source)?.source ?? null },
             ]}
           />
           {openRows.length > 1 && (

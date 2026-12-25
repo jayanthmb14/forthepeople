@@ -17,12 +17,14 @@
 import { use, useCallback, useState } from "react";
 import { copyText } from "@/lib/copy-text";
 import { useTranslations } from "next-intl";
-import { Check, Copy } from "lucide-react";
-import { ErrorBlock, LoadingShell, ModulePage, PageHeader, PrimaryButton, Section, useShowAll } from "@/components/district/ui";
+import { Banknote, CalendarClock, Check, Copy, Globe, Landmark, Mail, PenLine } from "lucide-react";
+import { ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, PrimaryButton, Section, useShowAll } from "@/components/district/ui";
 import { CountdownBar, HowItWorks } from "@/components/district/visuals";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
+import RtiTimeline from "@/components/district/civic/RtiTimeline";
 import PageEnd from "@/components/services-1/PageEnd";
 import { SheetBlock, SheetNote, SheetSmall } from "@/components/services-2/kit";
+import { letterIcon } from "@/components/services-2/kind-icons";
 import { Row, Rows } from "@/components/services-2/rows";
 import { useSourceName } from "@/hooks/useSourceName";
 import { useRTI } from "@/hooks/useRealtimeData";
@@ -96,6 +98,7 @@ export default function FileRTIPage({ params }: { params: Promise<{ locale: stri
                 return (
                   <Row
                     key={x.id}
+                    media={<IconChip icon={letterIcon(x.topic, x.department)} size={36} />}
                     title={local ?? x.topic}
                     titleLang={local ? locale : "en"}
                     sub={x.department}
@@ -104,7 +107,7 @@ export default function FileRTIPage({ params }: { params: Promise<{ locale: stri
                   />
                 );
               })}
-              <Row title={t("ownTitle")} sub={t("ownSub")} onOpen={() => setOpenId(OWN)} />
+              <Row media={<IconChip icon={PenLine} size={36} />} title={t("ownTitle")} sub={t("ownSub")} onOpen={() => setOpenId(OWN)} />
             </Rows>
             {list.button}
           </>
@@ -115,21 +118,16 @@ export default function FileRTIPage({ params }: { params: Promise<{ locale: stri
         <HowItWorks steps={(["post1", "post2", "post3", "post4"] as const).map((k) => ({ title: t(k) }))} />
         <div style={{ marginTop: 12 }}>
           <Rows>
-            <Row title={t("fileOnline")} sub={t("onlineWho")} href={RTI_ONLINE} />
+            <Row media={<IconChip icon={Globe} size={36} />} title={t("fileOnline")} sub={t("onlineWho")} href={RTI_ONLINE} />
           </Rows>
         </div>
       </Section>
 
       <Section title={t("timelineTitle")}>
-        <HowItWorks
-          steps={[
-            { title: t("tl2Title"), body: t("tl2Body") },
-            { title: t("tl3Title"), body: t("tl3Body") },
-            { title: t("tl4Title"), body: t.rich(commissionEn === "Central Information Commission" ? "tl4BodyCentral" : "tl4Body", { commission, b: bold }) },
-          ]}
-        />
-        <div className="ftp-card" style={{ padding: 16, marginTop: 16 }}>
-          <div>
+        <RtiTimeline state={state} district={district} />
+        <div className="ftp-card ftp-edge-top" style={{ padding: 16, marginTop: 16, display: "flex", gap: 12 }}>
+          <IconChip icon={CalendarClock} size={40} />
+          <div style={{ flex: 1, minWidth: 0 }}>
             <label htmlFor="rti-sent-on" className="ftp-title" style={{ display: "block", marginBottom: 8 }}>
               {t("sentOnLabel")}
             </label>
@@ -159,7 +157,7 @@ export default function FileRTIPage({ params }: { params: Promise<{ locale: stri
         {config?.rtiPortalUrl && (
           <div style={{ marginTop: 12 }}>
             <Rows>
-              <Row title={commission} sub={t("commissionSub")} href={config.rtiPortalUrl} />
+              <Row media={<IconChip icon={Landmark} size={36} />} title={commission} sub={t("commissionSub")} href={config.rtiPortalUrl} />
             </Rows>
           </div>
         )}
@@ -171,6 +169,7 @@ export default function FileRTIPage({ params }: { params: Promise<{ locale: stri
         <DetailSheet
           open
           onClose={closeSheet}
+          icon={open ? letterIcon(open.topic, open.department) : PenLine}
           title={open ? open.topic : t("ownTitle")}
           titleLang={open ? "en" : undefined}
           footer={
@@ -185,8 +184,8 @@ export default function FileRTIPage({ params }: { params: Promise<{ locale: stri
           {open ? (
             <DetailList
               rows={[
-                { label: t("to"), value: [open.pioName, open.pioAddress].filter(Boolean).join(", ") || open.department, lang: "en" },
-                { label: t("feeLabel"), value: open.feeAmount },
+                { icon: Mail, label: t("to"), value: [open.pioName, open.pioAddress].filter(Boolean).join(", ") || open.department, lang: "en" },
+                { icon: Banknote, label: t("feeLabel"), value: open.feeAmount },
               ]}
             />
           ) : (
