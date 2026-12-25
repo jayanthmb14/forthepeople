@@ -164,7 +164,7 @@
     color: var(--ftp-text-2);
   }
   .search > svg { flex-shrink: 0; }
-  .searchText { display: inline; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .searchText { display: inline; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 28px; }
 }
 
 /* ── Menu ── */
