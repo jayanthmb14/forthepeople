@@ -113,7 +113,9 @@
       "completed": "{n} completed",
       "cancelled": "{n} cancelled"
     },
-    "noLink": "{n, plural, one {# project has} other {# projects have}} no link to a source page yet."
+    "noLink": "{n, plural, one {# project has} other {# projects have}} no link to a source page yet.",
+    "answer": "We follow <num>{total}</num> {total, plural, one {project} other {projects}} in {district}.",
+    "stagesTitle": "How far the projects are"
   },
   "end": {
     "share": "Government projects in {district}: stage, budget and dates."

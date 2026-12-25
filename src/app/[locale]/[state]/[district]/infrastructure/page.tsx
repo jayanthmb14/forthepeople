@@ -7,9 +7,10 @@
  * this district. Whole-country and whole-state projects are left out by
  * the API (LOCAL_INFRA).
  *
- *   header   the answer: how many projects, at which stage, how many late
- *   list     one row per project: name, kind, place, budget, date, stage;
- *            being built first, the biggest first inside a stage; a row
+ *   header   the answer: how many projects, how many late
+ *   stages   one bar: how many are being built, planned, finished, stopped
+ *   list     one row per project: a picture of its kind, name, place, date,
+ *            budget and stage; being built first, the biggest first inside a stage; a row
  *            opens everything we know about that project (ProjectSheet)
  *   notes    how many have no source link; how many rows are not counted
  *   legal    the legal notice, closed
@@ -21,9 +22,12 @@
 "use client";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import { use, useCallback, useMemo, useState } from "react";
+import { Ban, ChartNoAxesColumn, ClipboardCheck, Hammer, Megaphone, type LucideIcon } from "lucide-react";
 import { useInfrastructure, useOverview } from "@/hooks/useRealtimeData";
 import type { InfraProject } from "@/hooks/useRealtimeData";
-import { ModulePage, PageHeader, Chips, LoadingShell, ErrorBlock, EmptyState, useShowAll } from "@/components/district/ui";
+import { ModulePage, PageHeader, Chips, LoadingShell, ErrorBlock, EmptyState, PictureCard, Pill, useShowAll } from "@/components/district/ui";
+import { ShareBar } from "@/components/district/pictures";
+import { CategoryGlyph, projectKindGlyph } from "@/components/graphics";
 import { PageActions } from "@/components/district/page-kit";
 import { Row, Rows } from "@/components/services-2/rows";
 import AIInsightCard from "@/components/common/AIInsightCard";
@@ -55,7 +59,17 @@ type StageFilter = "all" | "building" | "planned" | "late" | "completed" | "canc
 type ProjectRow = InfraProject & { talukId?: string | null };
 
 /** Rows before "Show all"; a longer list also gets the stage filter. */
-const FIRST_ROWS = 8;
+const FIRST_ROWS = 6;
+
+/** The look of a stage: green when finished, red when stalled, else the page's colour or grey. */
+const STAGE_PILL: Record<ProjectStage, { tone: "brand" | "live" | "danger" | "neutral"; icon?: LucideIcon }> = {
+  building: { tone: "brand", icon: Hammer },
+  announced: { tone: "neutral", icon: Megaphone },
+  approved: { tone: "neutral", icon: ClipboardCheck },
+  completed: { tone: "live" },
+  stalled: { tone: "danger" },
+  cancelled: { tone: "neutral", icon: Ban },
+};
 
 const num = (c: React.ReactNode) => <strong className="ftp-num">{c}</strong>;
 
@@ -91,6 +105,7 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
   };
   const countIn = (x: StageFilter) => projects.filter((p) => inFilter(p, x)).length;
   const counts = { building: countIn("building"), planned: countIn("planned"), completed: countIn("completed"), cancelled: countIn("cancelled") };
+  const stalled = projects.filter((p) => stageOf(p) === "stalled").length;
   const noLink = projects.filter((p) => sourceCount(p) === 0).length;
 
   const { rows: shown, button } = useShowAll(projects.filter((p) => inFilter(p, stageFilter)), FIRST_ROWS);
@@ -126,7 +141,7 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
   const answer =
     projects.length > 0 ? (
       <>
-        {t.rich("v5.explainer", { district: districtName, total: projects.length, stages, num })}
+        {t.rich("v5.answer", { district: districtName, total: projects.length, num })}
         {late.size > 0 && <> {t.rich("v5.explainerLate", { late: late.size, num })}</>}
       </>
     ) : undefined;
@@ -164,7 +179,22 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
       {!isLoading && !error && projects.length === 0 && <EmptyState title={t("empty.title")} />}
 
       {projects.length > 0 && (
-        <section aria-label={t("list.title")}>
+        <PictureCard icon={ChartNoAxesColumn} title={t("v5.stagesTitle")}>
+          <ShareBar
+            label={t("v5.stagesTitle")}
+            parts={[
+              { key: "completed", label: stage("completed"), value: counts.completed, text: m.num(counts.completed), tone: "done" },
+              { key: "building", label: stage("building"), value: counts.building, text: m.num(counts.building), tone: "main" },
+              { key: "stalled", label: stage("stalled"), value: stalled, text: m.num(stalled), color: "var(--ftp-danger)" },
+              { key: "planned", label: t("list.planned"), value: counts.planned, text: m.num(counts.planned), tone: "light" },
+              { key: "cancelled", label: stage("cancelled"), value: counts.cancelled, text: m.num(counts.cancelled), tone: "stopped" },
+            ]}
+          />
+        </PictureCard>
+      )}
+
+      {projects.length > 0 && (
+        <section aria-label={t("list.title")} style={{ marginTop: 24 }}>
           {projects.length > FIRST_ROWS && (
             <div style={{ marginBottom: 12 }}>
               <Chips
@@ -172,13 +202,13 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
                 value={stageFilter}
                 onChange={(v) => setStageFilter(v as StageFilter)}
                 items={[
-                  { value: "all", label: t("list.all"), count: projects.length },
-                  { value: "building", label: stage("building"), count: counts.building },
-                  { value: "planned", label: t("list.planned"), count: counts.planned },
-                  { value: "late", label: t("list.late"), count: late.size },
-                  { value: "completed", label: stage("completed"), count: counts.completed },
-                  { value: "cancelled", label: stage("cancelled"), count: counts.cancelled },
-                ].filter((x) => x.count > 0)}
+                  { value: "all", label: t("list.all"), n: projects.length },
+                  { value: "building", label: stage("building"), n: counts.building },
+                  { value: "planned", label: t("list.planned"), n: counts.planned },
+                  { value: "late", label: t("list.late"), n: late.size },
+                  { value: "completed", label: stage("completed"), n: counts.completed },
+                  { value: "cancelled", label: stage("cancelled"), n: counts.cancelled },
+                ].filter((x) => x.n > 0).map(({ value, label }) => ({ value, label }))}
               />
             </div>
           )}
@@ -186,7 +216,6 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
             {shown.map((p) => {
               const budget = budgetNow(p);
               const facts = [
-                stage(stageOf(p)),
                 kind(kindOf(p)),
                 placeOf(p),
                 p.scope && p.scope !== "DISTRICT" && p.scope !== "CITY" ? scope(p.scope) : null,
@@ -196,15 +225,18 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
               return (
                 <Row
                   key={p.id}
+                  longTitle
+                  media={<CategoryGlyph pick={projectKindGlyph(kindOf(p))} size={36} chip />}
                   title={ownName(p) ?? projectName(p.name)}
                   titleLang={locale === "en" || ownName(p) ? undefined : "en"}
-                  sub={
-                    <>
-                      {facts.join(" · ")}
-                      {late.has(p.id) && stageOf(p) !== "stalled" && <span style={{ color: "var(--ftp-warn)" }}> · {t("list.isLate")}</span>}
-                    </>
+                  sub={facts.join(" · ")}
+                  aside={
+                    <span style={{ display: "inline-flex", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: "4px 8px" }}>
+                      {budget !== null && <strong className="ftp-num" style={{ marginInlineEnd: 4 }}>{inr(budget)}</strong>}
+                      {late.has(p.id) && stageOf(p) !== "stalled" && <Pill tone="warn">{t("list.isLate")}</Pill>}
+                      <Pill {...STAGE_PILL[stageOf(p)]}>{stage(stageOf(p))}</Pill>
+                    </span>
                   }
-                  aside={budget !== null ? inr(budget) : undefined}
                   onOpen={() => setOpenId(p.id)}
                 />
               );
