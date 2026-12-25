@@ -27,7 +27,7 @@ export function DamCard({ dam, locale, day, onOpen }: { dam: DamReading; locale:
   const f = useFormat();
   const name = namePair(dam.damName, dam.damNameLocal, locale);
   const flow = flowState(dam);
-  const tmc = (n: number) => f.number(n, { maximumFractionDigits: 1 });
+  const tmc = (n: number) => f.number(n, { maximumFractionDigits: 2 });
   const cusecs = (n: number) => t("cusecs", { n: f.number(Math.round(n)) });
   const stored = dam.maxStorage > 0 ? t("storageOf", { stored: tmc(dam.storage), capacity: tmc(dam.maxStorage) }) : t("full", { pct: f.number(dam.storagePct / 100, { style: "percent" }) });
   return (
