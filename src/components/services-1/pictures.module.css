@@ -1,0 +1,32 @@
+/* Pictures of the daily-life pages (pictures.tsx). */
+
+.pair { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; }
+.pair > :first-child { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.pair > :last-child { flex: 1 1 260px; min-width: 0; }
+
+/* ── One teacher's class ── */
+.class { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; margin: 0; }
+.kids { display: flex; flex-wrap: wrap; gap: 6px; max-width: 640px; margin-bottom: 8px; color: var(--hue); }
+
+/* ── Stairs ── */
+.stairs { list-style: none; margin: 0; padding: 16px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: end; }
+.stairs > li { display: grid; grid-template-rows: subgrid; grid-row: span 2; gap: 12px; min-width: 0; }
+.step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: end;
+  height: calc(48px + var(--rise) * 20px);
+  border-radius: 10px;
+  background: var(--hue-tint);
+  border-top: 3px solid var(--hue);
+  color: var(--hue-deep);
+}
+.words { display: flex; flex-direction: column; gap: 2px; align-self: start; min-width: 0; overflow-wrap: break-word; }
+.body { font-size: var(--ftp-fs-14); line-height: 20px; color: var(--ftp-text-2); }
+@media (max-width: 767px) {
+  .stairs { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
+  .stairs > li { display: grid; grid-template: auto / 40px minmax(0, 1fr); grid-row: auto; gap: 12px; align-items: center; padding: 12px 16px; }
+  .stairs > li + li { border-top: 1px solid var(--ftp-border); }
+  .step { height: 40px; align-self: center; border-top: 0; border-radius: 12px; }
+}
