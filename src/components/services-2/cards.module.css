@@ -1,0 +1,31 @@
+/* Cards of the "Get help" pages (cards.tsx). */
+
+/* A number to call: icon and name, the number large, when to call it. */
+.phone {
+  display: grid;
+  grid-template: "icon name" auto "number number" auto "when when" 1fr "hint hint" auto / auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 12px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 16px;
+  color: var(--ftp-text);
+  text-decoration: none;
+}
+.phoneIcon { grid-area: icon; }
+.phoneName { grid-area: name; min-width: 0; overflow-wrap: anywhere; }
+.phoneNumber { grid-area: number; font-size: 28px; line-height: 34px; font-weight: 700; color: var(--hue-deep); font-variant-numeric: tabular-nums; }
+.phoneWhen { grid-area: when; align-self: start; font-size: var(--ftp-fs-14); line-height: 21px; color: var(--ftp-text-2); }
+.phoneHint { grid-area: hint; display: inline-flex; align-items: center; gap: 6px; padding-top: 0; }
+/* One under the other on a phone: the number at the end of the first line. */
+@media (max-width: 639px) {
+  .phone { grid-template: "icon name number" auto "when when when" auto / auto minmax(0, 1fr) auto; }
+  .phoneNumber { font-size: 24px; line-height: 30px; }
+  .phoneHint { display: none; }
+}
+
+/* Short lines with an icon each. */
+.lines { display: grid; gap: 6px; font-size: var(--ftp-fs-14); line-height: 21px; color: var(--ftp-text-2); }
+.line { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 8px; }
+.line > svg { margin-top: 2.5px; color: var(--hue-deep); }
+.line > span { min-width: 0; overflow-wrap: anywhere; }

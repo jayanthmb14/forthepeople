@@ -145,5 +145,6 @@
   },
   "callAria": "Call {name}: {number}",
   "rightsTitle": "Know your rights",
-  "answer": "In any emergency, call <b>112</b>. Tap a number below to call it."
+  "answer": "In any emergency, call <b>112</b>. Tap a number below to call it.",
+  "tapToCall": "Tap to call"
 }

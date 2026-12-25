@@ -5,12 +5,18 @@
 
 // Pieces of "Helplines & your rights" (citizen-corner):
 //   getHelplines   the numbers to call in a state, grouped by need (KINDS)
+//   KIND_ICON, HELPLINE_ICON, RIGHT_ICON, tipIcon   the picture of each
 //   getRights      the rights shown in a district
 //   RightSheet     one right in plain words: 3 steps, the law, the links
 // Text: page_citizen-corner (helplines.<key>.*, rights.<id>.*).
 "use client";
 
 import { useTranslations } from "next-intl";
+import {
+  Ambulance, Baby, Building2, CarFront, Flame, GraduationCap, HandCoins, HandHeart, HeartHandshake, HeartPulse, IndianRupee, Leaf, Lightbulb,
+  MessageSquareWarning, Droplets, FileText, Scale, ShieldAlert, ShieldCheck, ShoppingBag, Shovel, Siren, Sprout, UsersRound, Venus, Wheat,
+  type LucideIcon,
+} from "lucide-react";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { HowItWorks } from "@/components/district/visuals";
 import { ActionLink, SheetBlock, SheetSmall } from "@/components/services-2/kit";
@@ -21,6 +27,50 @@ import { getStateConfig } from "@/lib/constants/state-config";
 /** What people need when they call, the most urgent first. */
 export const KINDS = ["emergency", "care", "complaints"] as const;
 export type HelplineKind = (typeof KINDS)[number];
+
+export const KIND_ICON: Record<HelplineKind, LucideIcon> = { emergency: Siren, care: HeartHandshake, complaints: MessageSquareWarning };
+
+/** The picture on a helpline's card, by its key. */
+export const HELPLINE_ICON: Record<string, LucideIcon> = {
+  national: Siren,
+  ambulance: Ambulance,
+  fire: Flame,
+  road: CarFront,
+  women: Venus,
+  child: Baby,
+  senior: HandHeart,
+  cyber: ShieldAlert,
+  corruption: HandCoins,
+  consumer: ShoppingBag,
+  pmkisan: Sprout,
+};
+
+/** The picture on a right's card, by its id. */
+export const RIGHT_ICON: Record<string, LucideIcon> = {
+  rti: FileText,
+  food: Wheat,
+  education: GraduationCap,
+  ruralWork: Shovel,
+  gramSabha: UsersRound,
+  ward: Building2,
+  wardBody: Building2,
+  localBodies: Building2,
+  consumer: ShoppingBag,
+};
+
+const TIP_ICON: Record<string, LucideIcon> = {
+  agriculture: Sprout,
+  health: HeartPulse,
+  finance: IndianRupee,
+  water: Droplets,
+  rights: Scale,
+  safety: ShieldCheck,
+  education: GraduationCap,
+  environment: Leaf,
+};
+
+/** The picture of a tip, by the category it was written under. */
+export const tipIcon = (category: string): LucideIcon => TIP_ICON[category.trim().toLowerCase()] ?? Lightbulb;
 
 export interface Helpline {
   key: string;
@@ -119,6 +169,7 @@ export function RightSheet({ r, onClose, base }: { r: Right | null; onClose: () 
     <DetailSheet
       open
       onClose={onClose}
+      icon={RIGHT_ICON[r.id]}
       title={t(`rights.${r.id}.title`)}
       footer={
         r.site || r.module ? (
@@ -133,7 +184,7 @@ export function RightSheet({ r, onClose, base }: { r: Right | null; onClose: () 
       <SheetBlock title={t("howToUse")}>
         <HowItWorks steps={(["step1", "step2", "step3"] as const).map((k) => ({ title: t(`rights.${r.id}.${k}`) }))} />
       </SheetBlock>
-      <DetailList rows={[{ label: t("law"), value: t(`rights.${r.id}.law`) }]} />
+      <DetailList rows={[{ icon: Scale, label: t("law"), value: t(`rights.${r.id}.law`) }]} />
       <SheetSmall>{t("rightsNote")}</SheetSmall>
     </DetailSheet>
   );

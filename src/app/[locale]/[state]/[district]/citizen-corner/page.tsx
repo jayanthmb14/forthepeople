@@ -5,9 +5,9 @@
  */
 
 // Helplines & your rights: whom do I call, and what are my rights?
-//   title and "call 112" → the numbers, grouped by need; a row calls the
-//   number → the rights as rows; one opens in a sheet with 3 steps, the law
-//   and the links → this month's tips, only when there are any → news.
+//   title and "call 112" → the numbers as cards, grouped by need; a card
+//   calls the number → the rights as cards; one opens in a sheet with 3
+//   steps, the law and the links → this month's tips, only when there are any → news.
 //
 // Tips come from /api/ai/citizen-tips (written by AI, and marked so); they
 // are shown as written.
@@ -16,9 +16,12 @@
 import { use, useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
-import { ModulePage, PageHeader, Section, useShowAll } from "@/components/district/ui";
-import { KINDS, RightSheet, getHelplines, getRights, type Right } from "@/components/district/civic/CitizenParts";
-import { PhoneRow, Row, Rows } from "@/components/services-2/rows";
+import { Lightbulb, Scale } from "lucide-react";
+import { CardGrid, IconChip, ModulePage, PageHeader, Section, useShowAll } from "@/components/district/ui";
+import { HELPLINE_ICON, KINDS, KIND_ICON, RIGHT_ICON, RightSheet, getHelplines, getRights, tipIcon, type Right } from "@/components/district/civic/CitizenParts";
+import { LevelTitle, TapPicture } from "@/components/district/pictures";
+import { CARD_COLS, PhoneCard } from "@/components/services-2/cards";
+import { Row, Rows } from "@/components/services-2/rows";
 import PageEnd from "@/components/services-1/PageEnd";
 import { useFormat, useModuleText } from "@/i18n/client";
 import { apiQuery } from "@/lib/api-client";
@@ -56,38 +59,50 @@ export default function CitizenCornerPage({ params }: { params: Promise<{ locale
       <PageHeader title={mt.label("citizen-corner")} description={t.rich("answer", { b: (c) => <strong>{c}</strong> })} />
 
       {KINDS.map((kind) => (
-        <Section key={kind} title={t(`kinds.${kind}`)}>
-          <Rows label={t(`kinds.${kind}`)}>
+        <Section key={kind} title={<LevelTitle icon={KIND_ICON[kind]}>{t(`kinds.${kind}`)}</LevelTitle>}>
+          <CardGrid cols="repeat(auto-fill, minmax(min(240px, 100%), 1fr))">
             {helplines
               .filter((h) => h.kind === kind)
               .map((h) => {
                 const name = t(`helplines.${h.key}.name`);
-                return <PhoneRow key={h.key} name={name} sub={t(`helplines.${h.key}.when`)} number={h.number} ariaLabel={t("callAria", { name, number: h.number })} />;
+                return (
+                  <PhoneCard
+                    key={h.key}
+                    icon={HELPLINE_ICON[h.key]}
+                    name={name}
+                    number={h.number}
+                    when={t(`helplines.${h.key}.when`)}
+                    hint={t("tapToCall")}
+                    ariaLabel={t("callAria", { name, number: h.number })}
+                  />
+                );
               })}
-          </Rows>
+          </CardGrid>
           {kind !== "care" && (
             <p className="ftp-body ftp-prose" style={{ marginTop: 12, color: "var(--ftp-text-2)" }}>{t(kind === "emergency" ? "sayEmergency" : "sayOther")}</p>
           )}
         </Section>
       ))}
 
-      <Section title={t("rightsTitle")}>
-        <Rows label={t("rightsTitle")}>
+      <Section title={<LevelTitle icon={Scale}>{t("rightsTitle")}</LevelTitle>}>
+        <CardGrid cols={CARD_COLS}>
           {rights.map((r) => (
-            <Row key={r.id} title={t(`rights.${r.id}.title`)} sub={t(`rights.${r.id}.desc`, { body: r.body ?? "" })} onOpen={() => setRight(r)} />
+            <TapPicture key={r.id} media={<IconChip icon={RIGHT_ICON[r.id]} size={40} />} title={t(`rights.${r.id}.title`)} onOpen={() => setRight(r)}>
+              <span className="ftp-body" style={{ color: "var(--ftp-text-2)" }}>{t(`rights.${r.id}.desc`, { body: r.body ?? "" })}</span>
+            </TapPicture>
           ))}
-        </Rows>
+        </CardGrid>
       </Section>
 
       {tips.rows.length > 0 && (
-        <Section title={t("tipsTitle")}>
+        <Section title={<LevelTitle icon={Lightbulb}>{t("tipsTitle")}</LevelTitle>}>
           <p className="ftp-body" style={{ marginBottom: 12, color: "var(--ftp-text-2)" }}>
             {period && <>{t("tipsFor", { period })}. </>}
             {t("tipsNote")}
           </p>
           <Rows label={t("tipsTitle")}>
             {tips.rows.map((tip) => (
-              <Row key={tip.title} title={tip.title} titleLang="en" sub={tip.description} subLang="en" />
+              <Row key={tip.title} media={<IconChip icon={tipIcon(tip.category)} size={36} />} title={tip.title} titleLang="en" sub={tip.description} subLang="en" />
             ))}
           </Rows>
           {tips.button}
