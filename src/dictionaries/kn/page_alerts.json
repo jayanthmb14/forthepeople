@@ -41,7 +41,8 @@
     "other": {
       "name": "ಸೂಚನೆ",
       "meaning": "ವಿವರ ಓದಿ"
-    }
+    },
+    "title": "ಬಣ್ಣಗಳ ಅರ್ಥ"
   },
   "levelLabel": "{name}: {meaning}",
   "list": {

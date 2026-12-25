@@ -41,7 +41,8 @@
     "other": {
       "name": "Notice",
       "meaning": "read the details"
-    }
+    },
+    "title": "What the colours mean"
   },
   "levelLabel": "{name}: {meaning}",
   "list": {

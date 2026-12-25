@@ -41,7 +41,8 @@
     "other": {
       "name": "सूचना",
       "meaning": "विवरण पढ़ें"
-    }
+    },
+    "title": "रंगों का मतलब"
   },
   "levelLabel": "{name}: {meaning}",
   "list": {
