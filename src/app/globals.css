@@ -809,8 +809,10 @@ a.ftp-source:hover { color: var(--ftp-brand-deep); }
 
 /* HowItWorks: steps with their number in a circle, in columns where there is room. */
 .ftp-how-title { margin: 0 0 8px; font-weight: 600; font-size: var(--ftp-fs-16); line-height: 24px; color: var(--ftp-text); }
-.ftp-how-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); }
-.ftp-how-step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; align-content: start; font-size: var(--ftp-fs-14); line-height: 21px; color: var(--ftp-text); }
+.ftp-how-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); }
+/* On the page every step is a white card; inside a card or a sheet it is plain. */
+.ftp-how-step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; align-content: start; padding: 16px; border: 1px solid var(--ftp-border); border-radius: var(--ftp-radius-tile); background: var(--ftp-surface); font-size: var(--ftp-fs-14); line-height: 21px; color: var(--ftp-text); }
+:is(.ftp-card, .ftp-fold, .ftp-sheet) .ftp-how-step { padding: 0; border: 0; background: none; }
 .ftp-how-num { grid-row: span 2; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin-top: -3px; border-radius: 50%; background: var(--hue-tint); font-weight: 700; color: var(--hue-deep); font-variant-numeric: tabular-nums; }
 .ftp-how-step-title { font-weight: 600; }
 .ftp-how-step-title:last-child { font-weight: 400; }   /* a step that is one sentence */
