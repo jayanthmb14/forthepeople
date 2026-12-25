@@ -45,6 +45,8 @@ export interface FactRow {
   party?: string;
   since?: string;
   weekday?: string;
+  /** The place inside the district that the source prints (protected monuments). */
+  locality?: string;
 }
 
 export interface FactDataset {
