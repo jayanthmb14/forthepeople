@@ -31,7 +31,9 @@ import {
   NJDG_COURTSTAT,
   NOT_FROM_NEWS,
   NOT_FROM_NEWS_OPTIONAL,
+  NOT_STUB_TENDER,
   OFFICIAL_ALERTS,
+  SHOWN_BUDGET_ALLOCATION,
   SHOWN_BUDGET_ENTRY,
   SHOWN_CRIME,
   SHOWN_SCHEME,
@@ -42,6 +44,7 @@ import {
   shownCropPrices,
   shownIndustries,
 } from "@/lib/data-filters";
+import { tendersCollectedFor } from "@/lib/constants/tender-portals";
 import { buildMapStat } from "./home-picks";
 import type { IndiaFigure, MapDistrictStat, PlatformStats } from "./home-types";
 
@@ -143,15 +146,24 @@ async function loadNewestPerDistrict(ids: string[]): Promise<Map<string, string>
 //  Platform stats line
 // ─────────────────────────────────────────────────────────────────────
 
+interface LiveRow {
+  slug: string;
+  name: string;
+  tendersActive: boolean;
+  state: { slug: string };
+}
+
 /**
  * The rows of a live district that its pages can show, one count per table:
  * one row = one reading, price, project, office, leader, story... Every
  * filter is the one the pages use (src/lib/data-filters.ts), so a row no
  * page shows (switched off, ended, seeded, lifted from a news story) is
- * not counted. Seeded demo tables (rainfall history, traffic fines, sugar
- * factories) are left out.
+ * not counted. Seeded demo tables (rainfall history, traffic fines) are left
+ * out; tenders count only where the tender page is open.
  */
-function shownRowCounts(slugs: string[]) {
+function shownRowCounts(districts: LiveRow[]) {
+  const slugs = districts.map((d) => d.slug);
+  const tenderPlaces = districts.filter((d) => d.tendersActive && tendersCollectedFor(d.state.slug, d.slug)).map((d) => d.name);
   const live = { district: { active: true } };
   const active = { ...live, active: true };
   const perDistrict = <T extends object>(filter: (slug: string) => T) => ({
@@ -172,6 +184,8 @@ function shownRowCounts(slugs: string[]) {
     prisma.crimeStat.count({ where: { ...live, ...SHOWN_CRIME } }),
     prisma.infraProject.count({ where: { ...live, ...LOCAL_INFRA } }),
     prisma.budgetEntry.count({ where: { ...live, ...SHOWN_BUDGET_ENTRY } }),
+    prisma.budgetAllocation.count({ where: { ...live, ...SHOWN_BUDGET_ALLOCATION } }),
+    prisma.tender.count({ where: { locationDistrict: { in: tenderPlaces }, ...NOT_STUB_TENDER } }),
     prisma.scheme.count({ where: { ...live, ...SHOWN_SCHEME } }),
     prisma.housingScheme.count({ where: live }),
     prisma.serviceGuide.count({ where: active }),
@@ -184,6 +198,7 @@ function shownRowCounts(slugs: string[]) {
     prisma.soilHealth.count({ where: live }),
     prisma.agriAdvisory.count({ where: live }),
     prisma.localIndustry.count({ where: perDistrict(shownIndustries) }),
+    prisma.sugarFactory.count({ where: active }),
     prisma.populationHistory.count({ where: live }),
     prisma.demographicProfile.count({ where: live }),
     prisma.famousPersonality.count({ where: { ...live, ...BORN_HERE_PERSONALITY } }),
@@ -194,9 +209,9 @@ function shownRowCounts(slugs: string[]) {
 /** Rows of district data the pages of the live districts can show, or null when the count failed. */
 export async function loadDataPointCount(): Promise<number | null> {
   try {
-    const live = await prisma.district.findMany({ where: { active: true }, select: { slug: true } });
+    const live = await prisma.district.findMany({ where: { active: true }, select: { slug: true, name: true, tendersActive: true, state: { select: { slug: true } } } });
     // One transaction, so the counts use one connection.
-    const counts = await prisma.$transaction(shownRowCounts(live.map((d) => d.slug)));
+    const counts = await prisma.$transaction(shownRowCounts(live));
     const total = counts.reduce((sum, n) => sum + n, 0);
     return total > 0 ? total : null;
   } catch {
