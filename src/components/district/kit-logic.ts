@@ -26,10 +26,12 @@ export function hasFigure(value: string | number | null | undefined): boolean {
   return !/^[\s\u2010-\u2015-]*$/.test(value);
 }
 
-// The first letters of the month names, in the three languages.
-const MONTH = "(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|जन|फ़र|फर|मार्च|अप्रै|मई|जून|जुल|अग|सित|अक्तू|अक्टू|नव|दिस|ಜನ|ಫೆಬ್ರ|ಮಾರ್ಚ್|ಏಪ್ರಿ|ಮೇ|ಜೂನ್|ಜುಲೈ|ಆಗ|ಸೆಪ್ಟೆಂ|ಅಕ್ಟೋ|ನವೆಂ|ಡಿಸೆಂ)";
+// Month names in the three languages. The Indian ones are stems, so a case
+// ending may follow, but long enough not to be another word ("ಜನ" is people).
+const MONTH =
+  "(?:(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?|मई|ಮೇ)(?![\\p{L}\\p{M}])|जनव|फ़र|फर|मार्च|अप्रै|जून|जुल|अगस्|सितं|सितम्|अक्तू|अक्टू|नवं|नवम्|दिसं|दिसम्|ಜನವ|ಫೆಬ್ರ|ಮಾರ್ಚ್|ಏಪ್ರಿ|ಜೂನ್|ಜುಲೈ|ಆಗಸ್|ಸೆಪ್ಟೆಂ|ಅಕ್ಟೋ|ನವೆಂ|ಡಿಸೆಂ)";
 const MONTH_AFTER = new RegExp(`^\\s?${MONTH}`, "u");
-const MONTH_BEFORE = new RegExp(`${MONTH}[\\p{L}\\p{M}]*\\s?$`, "u");
+const MONTH_BEFORE = new RegExp(`(?<![\\p{L}\\p{M}])${MONTH}[\\p{L}\\p{M}]*\\s?$`, "u");
 // A number with its sign and unit: "₹ 34,000", "62%", "₹12.5 Cr", "1:27".
 const FIGURE = /(?:₹\s?)?(?<![\p{L}\p{N}\-/])\d+(?:[.,:]\d+)*(?![\p{L}\p{N}\-/])(?:\s?(?:%|°C?|lakh|crore|Cr|L|km|mm|लाख|करोड़|ಲಕ್ಷ|ಕೋಟಿ)(?![\p{L}\p{M}]))?/gu;
 

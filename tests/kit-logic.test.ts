@@ -97,6 +97,11 @@ describe("splitFigures (bold numbers in simple words)", () => {
     expect(figures("24 अक्टूबर 2026 को 5 दाम")).toEqual(["5"]);
     expect(figures("24 ಅಕ್ಟೋಬರ್ 2026 ರಂದು 5 ಬೆಲೆಗಳು")).toEqual(["5"]);
   });
+  it("does not take another word for a month", () => {
+    expect(figures("ಮಂಡ್ಯ ಜಿಲ್ಲೆಯಲ್ಲಿ 18,05,769 ಜನರಿದ್ದರು")).toEqual(["18,05,769"]);
+    expect(figures("5 Markets, 2 Decided")).toEqual(["5", "2"]);
+    expect(figures("मांड्या में 18,05,769 जनसंख्या")).toEqual(["18,05,769"]);
+  });
   it("loses no text", () => {
     for (const x of ["", "No figures here.", "2 of 3, on 4 June: 5%"]) expect(splitFigures(x).map((p) => p.text).join("")).toBe(x);
   });
