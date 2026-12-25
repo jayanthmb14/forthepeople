@@ -10,3 +10,7 @@
   .stop { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto; gap: 12px; }
   .stop:not(:last-child)::before { top: 40px; bottom: -12px; left: 19px; right: auto; width: 2px; height: auto; }
 }
+/* The date field: Chrome drops the ring while its calendar button has the focus. */
+.date { max-width: 240px; }
+.date:focus-within { outline: 2px solid var(--ftp-focus); outline-offset: 2px; }
+.date::-webkit-calendar-picker-indicator:focus-visible { outline: 2px solid var(--ftp-focus); }

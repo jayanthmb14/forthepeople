@@ -22,6 +22,7 @@ import { ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, PrimaryButt
 import { CountdownBar, HowItWorks } from "@/components/district/visuals";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import RtiTimeline from "@/components/district/civic/RtiTimeline";
+import rti from "@/components/district/civic/rti-timeline.module.css";
 import PageEnd from "@/components/services-1/PageEnd";
 import { SheetBlock, SheetNote, SheetSmall } from "@/components/services-2/kit";
 import { letterIcon } from "@/components/services-2/kind-icons";
@@ -134,8 +135,7 @@ export default function FileRTIPage({ params }: { params: Promise<{ locale: stri
             <input
               id="rti-sent-on"
               type="date"
-              className="ftp-input"
-              style={{ maxWidth: 240 }}
+              className={`ftp-input ${rti.date}`}
               value={sentOn}
               onChange={(e) => setSentOn(e.target.value)}
               aria-describedby="rti-sent-result"
