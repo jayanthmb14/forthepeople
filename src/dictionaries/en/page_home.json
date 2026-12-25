@@ -2,14 +2,29 @@
   "footerNav": "Site links",
   "onInstagram": "ForThePeople on Instagram",
   "hero": {
-    "headline": "Your district. Your data. Your right.",
+    "headline": "Your district. Your <hl>data</hl>. Your right.",
     "sub": "Free, open data about your district: weather, crop prices, projects, schools, leaders and more, each with its source and date.",
-    "find": "Find"
+    "find": "Find your district",
+    "flag": "India"
+  },
+  "prices": {
+    "title": "Prices of gold, silver, petrol and diesel",
+    "gold24": "Gold, 24 carat",
+    "gold24Unit": "per gram",
+    "silver": "Silver",
+    "silverUnit": "per kg",
+    "petrol": "Petrol in Delhi",
+    "petrolUnit": "per litre",
+    "diesel": "Diesel in Delhi",
+    "dieselUnit": "per litre",
+    "all": "All prices"
   },
   "stats": {
-    "districts": "{districts, plural, one {# district live} other {# districts live}}",
-    "records": "{n} records",
-    "newest": "newest data {date}"
+    "aria": "ForThePeople.in in numbers",
+    "districts": "{n, plural, one {district live} other {districts live}}",
+    "states": "{n, plural, one {state} other {states}}",
+    "records": "records collected",
+    "newest": "newest data"
   },
   "live": {
     "title": "Live districts"
@@ -36,7 +51,7 @@
     "legend": "Blue points are live districts. A state opens its own page."
   },
   "india": {
-    "title": "Explore India",
+    "title": "Explore the whole of India",
     "body": "Parliament, the Union Budget, the economy, people and every state.",
     "cta": "Open the India page",
     "fig": {

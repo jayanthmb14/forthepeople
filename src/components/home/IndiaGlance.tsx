@@ -5,16 +5,25 @@
  */
 
 // Four national figures that stay true until the Constitution or the map
-// changes, one line with their sources, and the way to the India page. A
-// figure whose row is missing is left out.
+// changes, one line with their sources, and the way to the India page, in one
+// card under the colours of the flag. A figure whose row is missing is left out.
 import { useTranslations } from "next-intl";
 import { intlLocale } from "@/i18n/languages";
 import { formatDate } from "@/i18n/format-date";
-import { StatStrip, StatTile, ToolbarButton } from "@/components/district/ui";
+import { Armchair, ArrowRight, Languages, Map, Ruler } from "lucide-react";
+import { PrimaryButton } from "@/components/district/ui";
+import { hueClass } from "@/lib/design/hues";
 import { sourceText } from "@/components/india/figure-text";
-import siteStyles from "@/components/site/site.module.css";
 import { sourceLine } from "./home-picks";
 import type { IndiaFigure } from "./home-types";
+import styles from "./home.module.css";
+
+const LOOK = {
+  states: { icon: Map, hue: "orange" },
+  seats: { icon: Armchair, hue: "indigo" },
+  languages: { icon: Languages, hue: "pink" },
+  area: { icon: Ruler, hue: "green" },
+};
 
 export default function IndiaGlance({ locale, figures }: { locale: string; figures: IndiaFigure[] }) {
   const t = useTranslations("page_home");
@@ -22,20 +31,38 @@ export default function IndiaGlance({ locale, figures }: { locale: string; figur
   const date = (iso: string) => formatDate(iso, intlLocale(locale), { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
   const { sources, checked } = sourceLine(figures);
   return (
-    <div data-tour="home-india">
-      <p className={siteStyles.prose} style={{ margin: "0 0 12px" }}>{t("india.body")}</p>
+    <section id="explore-india" data-section="" data-tour="home-india" aria-labelledby="explore-india-title" className={`ftp-card ${styles.india}`}>
+      <div className={styles.indiaHead}>
+        <div>
+          <h2 id="explore-india-title" className="ftp-h2">{t("india.title")}</h2>
+          <p>{t("india.body")}</p>
+        </div>
+        <PrimaryButton href={`/${locale}/india`}>
+          {t("india.cta")}
+          <ArrowRight size={16} aria-hidden />
+        </PrimaryButton>
+      </div>
       {figures.length > 0 && (
         <>
-          <StatStrip>
-            {figures.map((f) => (
-              <StatTile
-                key={f.id}
-                label={t(`india.fig.${f.id}`)}
-                value={f.id === "states" ? `${f.values.a} + ${f.values.b}` : f.values.n}
-                unit={f.id === "area" ? t("india.areaUnit") : undefined}
-              />
-            ))}
-          </StatStrip>
+          <ul className={styles.indiaFigures}>
+            {figures.map((f) => {
+              const { icon: Icon, hue } = LOOK[f.id];
+              return (
+                <li key={f.id} className={hueClass(hue)}>
+                  <span className="ftp-icon-chip" aria-hidden>
+                    <Icon size={20} />
+                  </span>
+                  <span>
+                    <strong className="ftp-stat-value">
+                      {f.id === "states" ? `${f.values.a} + ${f.values.b}` : f.values.n}
+                      {f.id === "area" && <small> {t("india.areaUnit")}</small>}
+                    </strong>
+                    <span className={styles.figureLabel}>{t(`india.fig.${f.id}`)}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
           <p className="ftp-source">
             {t("india.sources")}{" "}
             {sources.map((s, i) => (
@@ -48,9 +75,6 @@ export default function IndiaGlance({ locale, figures }: { locale: string; figur
           </p>
         </>
       )}
-      <div className="ftp-page-actions">
-        <ToolbarButton href={`/${locale}/india`}>{t("india.cta")}</ToolbarButton>
-      </div>
-    </div>
+    </section>
   );
 }

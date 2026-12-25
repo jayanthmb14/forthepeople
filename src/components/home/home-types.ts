@@ -19,9 +19,11 @@ export interface MapDistrictStat {
   newest: string | null;
 }
 
-/** The line under the title: districts live, records held, newest collection. */
+/** The tiles under the search: districts live, records held, newest collection. */
 export interface PlatformStats {
   activeDistricts: number;
+  /** States and union territories those districts are in. */
+  states: number;
   /** Rows of district data we hold for the live districts; null when the count failed. */
   dataPoints: number | null;
   /** When we last collected anything (ISO), or null. */
@@ -46,4 +48,14 @@ export interface IndiaFigure {
   sourceUrl: string | null;
   /** When the figure was last checked against its source (ISO). */
   asOf: string;
+}
+
+/** One everyday price in the line under the search. */
+export interface BasicPrice {
+  key: "gold24" | "silver" | "petrol" | "diesel";
+  /** Rupees: gold per gram, silver per kilogram, fuel per litre in Delhi. */
+  value: number;
+  decimals: number;
+  /** The day of the price, "YYYY-MM-DD". */
+  day: string;
 }

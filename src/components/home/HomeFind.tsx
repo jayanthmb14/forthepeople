@@ -21,19 +21,22 @@ export default function HomeFind() {
   const t = useTranslations("locate");
   const loc = useLocate();
   const { reset } = loc;
-  const row = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLSpanElement>(null);
   // The button is off while it looks for you, so it lost the focus: give it back.
   const close = useCallback(() => {
     reset();
-    (row.current?.lastElementChild as HTMLElement | null)?.focus();
+    (button.current?.firstElementChild as HTMLElement | null)?.focus();
   }, [reset]);
   return (
     <>
-      <div ref={row} className={styles.find} data-tour="home-search">
-        <HomeSearch />
-        <ToolbarButton icon={LocateFixed} onClick={loc.locate} disabled={loc.busy}>
-          {loc.busy ? t("findingYou") : t("useLocation")}
-        </ToolbarButton>
+      <div className={styles.find} data-tour="home-search">
+        <HomeSearch>
+          <span ref={button}>
+            <ToolbarButton icon={LocateFixed} onClick={loc.locate} disabled={loc.busy}>
+              {loc.busy ? t("findingYou") : t("useLocation")}
+            </ToolbarButton>
+          </span>
+        </HomeSearch>
       </div>
       {loc.status.kind !== "idle" && loc.status.kind !== "locating" && (
         <LocateResult

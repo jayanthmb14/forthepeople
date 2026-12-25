@@ -205,14 +205,14 @@ export async function loadDataPointCount(): Promise<number | null> {
 }
 
 /**
- * The line under the title: the live District rows the page loaded (the same
+ * The tiles under the search: the live District rows the page loaded (the same
  * rows as the list, so the two always agree), loadDataPointCount() (null →
  * left out) and the newest collection time among the live districts.
  */
 export function platformStats(
   mapStats: Record<string, MapDistrictStat>,
   dataPoints: number | null,
-  live: ReadonlyArray<unknown>,
+  live: ReadonlyArray<{ state: { slug: string } }>,
 ): PlatformStats {
   const lastUpdate =
     Object.values(mapStats)
@@ -222,6 +222,7 @@ export function platformStats(
       .at(-1) ?? null;
   return {
     activeDistricts: live.length,
+    states: new Set(live.map((d) => d.state.slug)).size,
     dataPoints,
     lastUpdate,
   };

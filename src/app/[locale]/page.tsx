@@ -4,35 +4,38 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// Home: what the site is in one sentence, search or location, the live
-// districts with the map, Explore India, how we check, support. The header and
-// the footer come from [locale]/layout.tsx.
+// Home: what the site is in one sentence, search or location, everyday prices,
+// the site in four figures, the live districts with the map, the whole of
+// India, how we check, support. The header and the footer come from
+// [locale]/layout.tsx.
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ModulePage, PrimaryButton, Section } from "@/components/district/ui";
-import { HowItWorks } from "@/components/district/visuals";
+import { ArrowRight, Heart } from "lucide-react";
+import { ModulePage, Section } from "@/components/district/ui";
+import BasicPrices from "@/components/home/BasicPrices";
+import CheckSteps from "@/components/home/CheckSteps";
 import HomeFind from "@/components/home/HomeFind";
 import IndiaGlance from "@/components/home/IndiaGlance";
 import LiveDistricts from "@/components/home/LiveDistricts";
 import { loadDataPointCount, loadIndiaFigures, loadMapStats, platformStats } from "@/components/home/home-data";
-import SiteHeader from "@/components/site/SiteHeader";
-import siteStyles from "@/components/site/site.module.css";
+import { basicPrices } from "@/components/home/home-picks";
+import SiteFigures from "@/components/home/SiteFigures";
+import styles from "@/components/home/home.module.css";
+import HueIcon from "@/components/site/HueIcon";
 import PageData from "@/components/providers/PageData";
 import NationalSupporters from "@/components/support/NationalSupporters";
-import { formatDate } from "@/i18n/format-date";
-import { intlLocale, NUMBER_LOCALE } from "@/i18n/languages";
 import { placeName } from "@/i18n/place-name";
 import ScopedMessages from "@/i18n/ScopedMessages";
 import { getDistrict } from "@/lib/constants/districts";
 import { prisma } from "@/lib/db";
+import { fuelForPages } from "@/lib/markets/fuel-cached";
+import { getPricesSnapshot } from "@/lib/markets/prices";
 import { topSupportersUrl } from "@/lib/page-queries";
 import { sharePreview } from "@/lib/share-preview";
 
 // Rebuilt at most once an hour.
 export const revalidate = 3600;
-
-const CHECKS = ["collect", "check", "compare", "show"] as const;
 
 export async function generateMetadata({
   params,
@@ -53,13 +56,15 @@ async function HomePageContent({ params }: { params: Promise<{ locale: string }>
   const t = await getTranslations({ locale, namespace: "page_home" });
   const td = await getTranslations({ locale, namespace: "disclaimer" });
 
-  const [rows, figures] = await Promise.all([
+  const [rows, figures, market, fuel] = await Promise.all([
     prisma.district.findMany({
       where: { active: true },
       select: { id: true, population: true, slug: true, name: true, nameLocal: true, state: { select: { slug: true, name: true } } },
       orderBy: { name: "asc" },
     }),
     loadIndiaFigures(),
+    getPricesSnapshot(),
+    fuelForPages(),
   ]);
   const [mapStats, dataPoints] = await Promise.all([
     loadMapStats(rows.map((d) => ({ id: d.id, slug: d.slug, stateSlug: d.state.slug, population: d.population }))),
@@ -73,58 +78,58 @@ async function HomePageContent({ params }: { params: Promise<{ locale: string }>
   const example = [...districts].sort((a, b) => newest(b).localeCompare(newest(a)) || a.name.localeCompare(b.name))[0];
   const exampleReg = example ? getDistrict(example.stateSlug, example.slug) : undefined;
 
-  const facts = [
-    t("stats.districts", { districts: stats.activeDistricts }),
-    stats.dataPoints !== null && t("stats.records", { n: stats.dataPoints.toLocaleString(NUMBER_LOCALE) }),
-    stats.lastUpdate &&
-      t("stats.newest", { date: formatDate(stats.lastUpdate, intlLocale(locale), { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) }),
-  ].filter(Boolean);
-
   return (
     <main id="main-content" tabIndex={-1}>
       <ModulePage>
-        <SiteHeader
-          title={t("hero.headline")}
-          description={t("hero.sub")}
-          meta={
-            <>
-              {td("short")}
-              <br />
-              <span data-tour="home-stats">{facts.join(" · ")}</span>
-            </>
-          }
-        />
-        <HomeFind />
+        <header className={styles.hero}>
+          <h1 className={styles.title}>
+            {t.rich("hero.headline", { hl: (words) => <span className={styles.titleData}>{words}</span> })}{" "}
+            <span role="img" aria-label={t("hero.flag")} className={styles.flag}>🇮🇳</span>
+          </h1>
+          <p>{t("hero.sub")}</p>
+          <HomeFind />
+          <p className={styles.independent}>{td("short")}</p>
+        </header>
+
+        <BasicPrices locale={locale} prices={basicPrices(market.series, fuel)} />
+        <SiteFigures locale={locale} stats={stats} />
 
         <Section id="live-districts" title={t("live.title")}>
           <LiveDistricts locale={locale} districts={districts} stats={mapStats} />
         </Section>
 
-        <Section id="explore-india" title={t("india.title")}>
-          <IndiaGlance locale={locale} figures={figures} />
-        </Section>
+        <IndiaGlance locale={locale} figures={figures} />
 
         <Section id="how-we-check" title={t("checks.title")}>
-          <HowItWorks steps={CHECKS.map((key) => ({ title: t(`checks.${key}Title`), body: t(`checks.${key}Body`) }))} />
+          <CheckSteps />
           {example && (
-            <Link href={`/${locale}/${example.stateSlug}/${example.slug}#verify`} className="ftp-link">
+            <Link href={`/${locale}/${example.stateSlug}/${example.slug}#verify`} className="ftp-more">
               {t("checks.link", { name: exampleReg ? placeName(exampleReg, locale) : example.name })}
+              <ArrowRight size={16} aria-hidden />
             </Link>
           )}
         </Section>
 
-        <Section id="support" title={t("support.title")}>
-          <div data-tour="support">
-            <p className={siteStyles.prose} style={{ margin: 0 }}>{t("support.body")}</p>
-            <div className="ftp-page-actions">
-              <PrimaryButton href={`/${locale}/support`}>{t("support.cta")}</PrimaryButton>
-              <Link href={`/${locale}/contributors`} className="ftp-link" style={{ marginInlineStart: 8 }}>{t("support.all")}</Link>
-            </div>
+        <section id="support" data-section="" data-tour="support" aria-labelledby="support-title" className={`ftp-card ${styles.support}`}>
+          <HueIcon icon={Heart} size={48} hue="rose" />
+          <div>
+            <h2 id="support-title" className="ftp-h2">{t("support.title")}</h2>
+            <p>{t("support.body")}</p>
             <PageData queries={[{ url: topSupportersUrl }]}>
               <NationalSupporters />
             </PageData>
           </div>
-        </Section>
+          <div className={styles.supportLinks}>
+            <Link href={`/${locale}/support`} className={`ftp-btn ${styles.supportButton}`}>
+              <Heart size={18} aria-hidden />
+              {t("support.cta")}
+            </Link>
+            <Link href={`/${locale}/contributors`} className="ftp-more">
+              {t("support.all")}
+              <ArrowRight size={16} aria-hidden />
+            </Link>
+          </div>
+        </section>
       </ModulePage>
     </main>
   );

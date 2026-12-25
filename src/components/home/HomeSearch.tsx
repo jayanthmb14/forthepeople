@@ -14,6 +14,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { Search } from "lucide-react";
 import { PrimaryButton } from "@/components/district/ui";
 import { usePlaceText } from "@/i18n/client";
 import { buildDistrictIndex, earlyQuery, searchDistricts } from "./district-search";
@@ -23,7 +24,8 @@ import styles from "./home.module.css";
 
 export const HOME_SEARCH_ID = "ftp-home-search";
 
-export default function HomeSearch() {
+/** `children`: another way in (Use my location), beside the Find button. */
+export default function HomeSearch({ children }: { children?: React.ReactNode }) {
   const t = useTranslations("home");
   const th = useTranslations("header");
   const tp = useTranslations("page_home");
@@ -104,6 +106,7 @@ export default function HomeSearch() {
         <label htmlFor={HOME_SEARCH_ID} className="sr-only">
           {t("searchLabel")}
         </label>
+        <Search size={22} aria-hidden className={styles.searchIcon} />
         <input
           ref={input}
           id={HOME_SEARCH_ID}
@@ -127,24 +130,27 @@ export default function HomeSearch() {
           aria-controls={showList ? "ftp-home-results" : undefined}
           className="ftp-input"
         />
-        <PrimaryButton type="submit">{tp("hero.find")}</PrimaryButton>
-      </form>
-      <p className="sr-only" aria-live="polite">
-        {showList ? th("resultsCount", { n: count }) : ""}
-      </p>
-      {showList && (
-        <div id="ftp-home-results" data-results className={`ftp-card ${styles.searchResults}`} onKeyDown={(e) => onListKeyDown(e, input.current)}>
-          {count === 0 ? (
-            <p className="ftp-body">{t("searchNoMatch")}</p>
-          ) : (
-            <>
-              {named && <NamedTopics named={named} onNavigate={() => setOpen(false)} />}
-              {places > 0 && <DistrictResultList live={results.live} notLive={results.notLive} onNavigate={() => setOpen(false)} />}
-              {topic && <TopicWhere topic={topic} districts={live} onNavigate={() => setOpen(false)} />}
-            </>
-          )}
+        <p className="sr-only" aria-live="polite">
+          {showList ? th("resultsCount", { n: count }) : ""}
+        </p>
+        {showList && (
+          <div id="ftp-home-results" data-results className={`ftp-card ${styles.searchResults}`} onKeyDown={(e) => onListKeyDown(e, input.current)}>
+            {count === 0 ? (
+              <p className="ftp-body">{t("searchNoMatch")}</p>
+            ) : (
+              <>
+                {named && <NamedTopics named={named} onNavigate={() => setOpen(false)} />}
+                {places > 0 && <DistrictResultList live={results.live} notLive={results.notLive} onNavigate={() => setOpen(false)} />}
+                {topic && <TopicWhere topic={topic} districts={live} onNavigate={() => setOpen(false)} />}
+              </>
+            )}
+          </div>
+        )}
+        <div className={styles.searchButtons}>
+          <PrimaryButton type="submit" icon={Search}>{tp("hero.find")}</PrimaryButton>
+          {children}
         </div>
-      )}
+      </form>
     </div>
   );
 }

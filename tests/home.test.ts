@@ -6,7 +6,7 @@
  * line (src/components/home/home-picks.ts). No database, no React.
  */
 import { describe, expect, it } from "vitest";
-import { buildMapStat, sourceLine } from "@/components/home/home-picks";
+import { basicPrices, buildMapStat, sourceLine } from "@/components/home/home-picks";
 
 describe("sourceLine", () => {
   it("names each source once and gives the oldest day anything was checked", () => {
@@ -48,5 +48,24 @@ describe("buildMapStat", () => {
     expect(buildMapStat({ ...base, projects }).building).toBe(2);
     expect(buildMapStat({ ...base, projects: [] }).building).toBeNull();
     expect(buildMapStat({ ...base, projects: [{ status: "PROPOSED", name: "Metro" }] }).building).toBe(0);
+  });
+});
+
+describe("everyday prices under the search", () => {
+  const now = Date.parse("2026-12-25T06:00:00Z");
+  const series = (v: number, d: string) => ({ points: [{ d, v }] }) as never;
+  const fuel = { asOf: "2026-12-24", cities: [{ city: "Delhi", petrol: 102.12, diesel: 95.2 }] } as never;
+
+  it("shows gold, silver and Delhi's petrol and diesel with their day", () => {
+    const list = basicPrices({ gold24: series(12545, "2026-12-24"), silver: series(147800, "2026-12-24") }, fuel, now);
+    expect(list.map((p) => [p.key, p.value, p.day])).toEqual([
+      ["gold24", 12545, "2026-12-24"],
+      ["silver", 147800, "2026-12-24"],
+      ["petrol", 102.12, "2026-12-24"],
+      ["diesel", 95.2, "2026-12-24"],
+    ]);
+  });
+  it("leaves out an old or missing price", () => {
+    expect(basicPrices({ gold24: series(12545, "2026-12-01") }, null, now)).toEqual([]);
   });
 });
