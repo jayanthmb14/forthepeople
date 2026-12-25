@@ -5,8 +5,8 @@
  */
 
 // Schools: which schools are there, and are there enough teachers?
-//   title and how many schools → students, teachers, students per teacher
-//   (UDISE+ totals for the whole district only) → the schools by name →
+//   title and how many schools → students, teachers and one teacher's
+//   class (UDISE+ totals for the whole district only) → the schools by name →
 //   colleges and universities → teachers' posts → news.
 //
 // The schools listed by name carry no checked counts and no exam results, so
@@ -15,12 +15,15 @@
 "use client";
 import { use, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Backpack, BookOpen, GraduationCap, Presentation, School, University, Users, type LucideIcon } from "lucide-react";
 import { useDistrictData } from "@/hooks/useDistrictData";
 import {
   ModulePage,
   PageHeader,
   Section,
   Chips,
+  IconChip,
+  PictureCard,
   StatTile,
   StatStrip,
   LoadingShell,
@@ -32,9 +35,10 @@ import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import StaffingSection from "@/components/district/daily-services/StaffingSection";
 import { SearchBox, matches, mapsUrl, usePlaceName } from "@/components/services-1/kit";
 import { Row, Rows } from "@/components/services-2/rows";
+import { ClassRoom } from "@/components/services-1/pictures";
 import PageEnd from "@/components/services-1/PageEnd";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
-import { schoolKind, schoolStage, splitSchools, type SchoolKind } from "@/lib/school-kinds";
+import { schoolKind, schoolStage, splitSchools, type SchoolStage } from "@/lib/school-kinds";
 import type { DistrictSnapshot } from "@/scraper/lib/district-snapshot";
 import type { UdiseSnapshotData } from "@/scraper/lib/udise";
 
@@ -51,6 +55,13 @@ interface SchoolRow {
   level: string;
   address?: string | null;
 }
+
+/** The picture of a school: how far its classes go. */
+const STAGE_ICON: Record<SchoolStage, LucideIcon> = { primary: Backpack, secondary: BookOpen, higherSecondary: GraduationCap };
+const stageIcon = (level: string): LucideIcon => {
+  const g = schoolStage(level);
+  return g ? STAGE_ICON[g] : School;
+};
 
 /** Schools shown before "Show all". */
 const FIRST_SHOWN = 8;
@@ -75,7 +86,6 @@ function SchoolsPageInner({ params }: { params: Promise<{ locale: string; state:
   // The district's UDISE+ totals (collector), or null.
   const udise = (data?.snapshot ?? null) as DistrictSnapshot<UdiseSnapshotData> | null;
   const ut = udise?.data.totals ?? null;
-  const kindCount = (k: SchoolKind) => schools.filter((s) => schoolKind(s.type) === k).length;
   const kinds = [...new Set(schools.map((s) => schoolKind(s.type)))].filter((k) => k !== null);
   // "Government · Classes 11 and 12", in the reader's language.
   const kindLine = (s: SchoolRow) => {
@@ -90,8 +100,7 @@ function SchoolsPageInner({ params }: { params: Promise<{ locale: string; state:
   // never added up into a district figure.
   const totalStudents = ut ? ut.students : 0;
   const totalTeachers = ut ? ut.teachers : 0;
-  const avgRatio = totalTeachers > 0 ? totalStudents / totalTeachers : 0;
-  const hasRatio = totalTeachers > 0 && totalStudents > 0;
+  const perTeacher = totalTeachers > 0 ? Math.round(totalStudents / totalTeachers) : 0;
   const hasAny = schools.length > 0 || colleges.length > 0 || ut !== null;
 
   // The list.
@@ -123,13 +132,17 @@ function SchoolsPageInner({ params }: { params: Promise<{ locale: string; state:
         <>
           {/* The district's figures (UDISE+); nothing without them. */}
           {ut && (
-            <StatStrip cols={3}>
-              <StatTile label={t("tiles.students")} value={f.number(totalStudents)} />
-              <StatTile label={t("tiles.teachers")} value={f.number(totalTeachers)} />
-              {hasRatio && (
-                <StatTile label={t("tiles.ratio")} value={t("ratioValue", { n: f.number(Math.round(avgRatio)) })} />
-              )}
+            <StatStrip cols={2}>
+              <StatTile icon={Users} label={t("tiles.students")} value={f.number(totalStudents)} />
+              <StatTile icon={Presentation} label={t("tiles.teachers")} value={f.number(totalTeachers)} />
             </StatStrip>
+          )}
+          {perTeacher > 0 && (
+            <div style={{ marginTop: 12 }}>
+              <PictureCard icon={School} title={t("class.title")}>
+                <ClassRoom students={perTeacher}>{t.rich("class.line", { n: f.number(perTeacher), b: bNum })}</ClassRoom>
+              </PictureCard>
+            </div>
           )}
 
           {/* The schools by name. */}
@@ -156,8 +169,8 @@ function SchoolsPageInner({ params }: { params: Promise<{ locale: string; state:
                     value={typeFilter}
                     onChange={setTypeFilter}
                     items={[
-                      { value: "all", label: t("list.allTypes"), count: schools.length },
-                      ...kinds.map((k) => ({ value: k, label: t(`kinds.${k}`), count: kindCount(k) })),
+                      { value: "all", label: t("list.allTypes") },
+                      ...kinds.map((k) => ({ value: k, label: t(`kinds.${k}`) })),
                     ]}
                   />
                 </div>
@@ -171,6 +184,7 @@ function SchoolsPageInner({ params }: { params: Promise<{ locale: string; state:
                     return (
                       <Row
                         key={sc.id}
+                        media={<IconChip icon={stageIcon(sc.level)} size={36} />}
                         title={nm.text}
                         titleLang={nm.lang}
                         sub={[kindLine(sc), sc.address].filter(Boolean).join(" · ")}
@@ -198,7 +212,7 @@ function SchoolsPageInner({ params }: { params: Promise<{ locale: string; state:
               <Rows label={t("colleges.title")}>
                 {collegeList.rows.map((c) => {
                   const nm = place(c.name, c.nameLocal);
-                  return <Row key={c.id} title={nm.text} titleLang={nm.lang} />;
+                  return <Row key={c.id} media={<IconChip icon={/universit/i.test(`${c.type} ${c.level} ${c.name}`) ? University : GraduationCap} size={36} />} title={nm.text} titleLang={nm.lang} />;
                 })}
               </Rows>
               {collegeList.button}

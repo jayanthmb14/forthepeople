@@ -6,10 +6,8 @@
   },
   "tiles": {
     "students": "Students",
-    "teachers": "Teachers",
-    "ratio": "Students per teacher"
+    "teachers": "Teachers"
   },
-  "ratioValue": "{n}:1",
   "list": {
     "title": "Schools by name",
     "searchLabel": "Type the name of a school or place",
@@ -39,5 +37,9 @@
   },
   "colleges": {
     "title": "Colleges and universities"
+  },
+  "class": {
+    "title": "One teacher's class",
+    "line": "There is one teacher for every <b>{n}</b> students in the district's schools."
   }
 }
