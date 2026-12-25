@@ -14,12 +14,15 @@
 //    of its own hue. The open topic has a tinted ground and a hue edge.
 //  • Only topics with something to show (districtTopics). The others stand
 //    in one closed list at the end, so nobody wonders where hospitals are.
-//  • Folds to a strip of icons; the browser remembers it.
+//  • Folds to a strip of icons; the browser remembers it. Then the name of
+//    the icon under the mouse or the keyboard stands beside it. That label
+//    is outside the menu, whose scroll box would cut it off. A topic without
+//    data keeps its icon while it is the open one.
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { districtRoute } from "@/components/district/shell/path";
@@ -76,6 +79,24 @@ export default function SideMenu({ base, stateSlug, districtSlug }: { base: stri
     if (top < 40 || top + el.offsetHeight > box.clientHeight - 16) box.scrollTop += top - box.clientHeight / 2;
   }, [current, folded]);
 
+  // Folded: the name beside the icon that is pointed at, or reached with the keyboard.
+  const [tip, setTip] = useState<{ text: string; top: number } | null>(null);
+  const showTip = (el: HTMLElement, text: string) => {
+    const box = el.getBoundingClientRect();
+    setTip({ text, top: box.top + box.height / 2 });
+  };
+  const named = (text: string) =>
+    folded
+      ? {
+          "aria-label": text,
+          onPointerEnter: (e: React.PointerEvent<HTMLElement>) => e.pointerType === "mouse" && showTip(e.currentTarget, text),
+          onPointerLeave: () => setTip(null),
+          onFocus: (e: React.FocusEvent<HTMLElement>) => e.currentTarget.matches(":focus-visible") && showTip(e.currentTarget, text),
+          onBlur: () => setTip(null),
+          onKeyDown: (e: React.KeyboardEvent) => e.key === "Escape" && setTip(null),
+        }
+      : {};
+
   const row = (slug: string, muted?: boolean) => {
     const name = mt.label(slug);
     return (
@@ -84,8 +105,7 @@ export default function SideMenu({ base, stateSlug, districtSlug }: { base: stri
           href={topicHref(base, slug)}
           className={`${hueClass(slug)} ${s.row}`}
           data-muted={muted}
-          title={folded ? name : undefined}
-          aria-label={folded ? name : undefined}
+          {...named(name)}
           aria-current={slug === current ? "page" : undefined}
         >
           <TopicIcon slug={slug} size="s" muted={muted} />
@@ -99,8 +119,8 @@ export default function SideMenu({ base, stateSlug, districtSlug }: { base: stri
   const Fold = folded ? PanelLeftOpen : PanelLeftClose;
   return (
     <div className={s.column} data-side-menu={folded ? "folded" : "open"}>
-      <nav ref={scroller} aria-label={t("groups")} className={s.menu} data-tour="district-topics">
-        <button type="button" className={s.fold} title={fold} aria-label={fold} aria-expanded={!folded} onClick={() => writeFolded(!folded)}>
+      <nav ref={scroller} aria-label={t("groups")} className={s.menu} data-tour="district-topics" onScroll={() => setTip(null)}>
+        <button type="button" className={s.fold} aria-label={fold} title={folded ? undefined : fold} {...named(fold)} aria-expanded={!folded} onClick={() => { setTip(null); writeFolded(!folded); }}>
           <Fold size={18} aria-hidden />
         </button>
         {groups.map((g) => (
@@ -109,6 +129,11 @@ export default function SideMenu({ base, stateSlug, districtSlug }: { base: stri
             <ul className={s.list}>{g.topics.map((m) => row(m.slug))}</ul>
           </section>
         ))}
+        {folded && current && inMissing && (
+          <section aria-label={t("missingShort", { n: missing.length })}>
+            <ul className={s.list}>{row(current, true)}</ul>
+          </section>
+        )}
         {!folded && missing.length > 0 && (
           <details key={inMissing ? "in" : "out"} className={s.missing} open={inMissing}>
             <summary>{t("missingShort", { n: missing.length })}</summary>
@@ -116,6 +141,7 @@ export default function SideMenu({ base, stateSlug, districtSlug }: { base: stri
           </details>
         )}
       </nav>
+      {folded && tip && <span aria-hidden className={s.tip} style={{ top: tip.top }}>{tip.text}</span>}
     </div>
   );
 }

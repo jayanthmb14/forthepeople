@@ -147,7 +147,7 @@
 @media (max-width: 389px) {
   .place { gap: 4px; margin-inline-start: 0; padding-inline: 8px 6px; font-size: 14px; } /* room for "Bengaluru Urban" */
 }
-/* The smallest phones: the place button opens the same search. */
+/* The smallest phones: the search stands first in the menu instead. */
 @media (max-width: 359px) {
   .search { display: none; }
 }
@@ -187,6 +187,7 @@
 
 /* ── Menu ── */
 .menu { position: relative; flex-shrink: 0; }
+@media (min-width: 360px) { .menuSearch { display: none; } }
 @media (min-width: 1024px) { .menuPanel [data-in-bar="laptop"] { display: none; } }
 @media (min-width: 1240px) { .menuPanel [data-in-bar="wide"] { display: none; } }
 .menuPanel {
@@ -216,20 +217,30 @@
   background: var(--hue-tint);
   color: var(--hue);
 }
-.menuPanel a {
+.menuPanel a,
+.menuPanel button {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 12px;
+  width: 100%;
   min-height: 48px;
   padding: 0 10px 0 8px;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
   border-radius: 8px;
   color: var(--ftp-text);
   font-size: 16px;
   line-height: 22px;
   text-decoration: none;
 }
-.menuPanel a:hover { background: var(--ftp-surface-2); }
-.menuPanel a:focus-visible { outline: 2px solid var(--ftp-brand); outline-offset: -2px; }
+.menuPanel a:hover,
+.menuPanel button:hover { background: var(--ftp-surface-2); }
+.menuPanel a:focus-visible,
+.menuPanel button:focus-visible { outline: 2px solid var(--ftp-brand); outline-offset: -2px; }
 
 /* ── "Independent. Not a government website." ── */
 .independent {

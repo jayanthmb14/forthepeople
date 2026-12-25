@@ -130,6 +130,23 @@ section:first-of-type > .group { padding-top: 7px; }
 .fold:focus-visible,
 .missing summary:focus-visible { outline: 2px solid var(--ftp-brand); outline-offset: -2px; }
 
+/* The name beside a folded icon: fixed, so the menu's scroll box cannot cut it. */
+.tip {
+  position: fixed;
+  z-index: 45;
+  inset-inline-start: 66px;
+  max-width: 260px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--ftp-text);
+  color: var(--ftp-surface);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
 /* Folded: icons only, a thin line between the groups. */
 .column[data-side-menu="folded"] .fold { position: static; width: 44px; height: 40px; margin-bottom: 4px; }
 .column[data-side-menu="folded"] .row { justify-content: center; padding: 4px 0; }

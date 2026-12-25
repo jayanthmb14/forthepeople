@@ -138,7 +138,7 @@ export default function HeaderBar({ locale }: { locale: string }) {
             <Heart size={15} aria-hidden />
             {t("support")}
           </Link>
-          <HeaderMenu />
+          <HeaderMenu onSearch={() => setOpenOn({ path: pathname, search: true })} />
         </div>
       </header>
 

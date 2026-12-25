@@ -13,7 +13,7 @@
 import Link from "next/link";
 import { useCallback, useId, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeftRight, Heart, IndianRupee, Info, Landmark, Lightbulb, MapPin, Menu, X } from "lucide-react";
+import { ArrowLeftRight, Heart, IndianRupee, Info, Landmark, Lightbulb, MapPin, Menu, Search, X } from "lucide-react";
 import { hueClass } from "@/lib/design/hues";
 import { focusFirstItem, onMenuKeyDown, usePopover } from "./use-popover";
 import styles from "./chrome.module.css";
@@ -28,7 +28,8 @@ const LINKS = [
   ["about", "aboutUs", Info, "slate"],
 ] as const;
 
-export default function HeaderMenu() {
+/** `onSearch` opens the search; the menu offers it where the bar has no room for its button. */
+export default function HeaderMenu({ onSearch }: { onSearch: () => void }) {
   const t = useTranslations("header");
   const tf = useTranslations("footer2");
   const locale = useLocale();
@@ -64,6 +65,22 @@ export default function HeaderMenu() {
       {open && (
         <div ref={panel} id={panelId} className={styles.menuPanel} onKeyDown={onMenuKeyDown}>
           <ul>
+            <li className={styles.menuSearch}>
+              <button
+                type="button"
+                data-menu-item
+                aria-haspopup="dialog"
+                onClick={() => {
+                  close();
+                  onSearch();
+                }}
+              >
+                <span aria-hidden className={`${hueClass("blue")} ${styles.menuIcon}`}>
+                  <Search size={18} />
+                </span>
+                {t("searchHint")}
+              </button>
+            </li>
             {LINKS.map(([path, key, Icon, hue, inBar]) => (
               <li key={path} data-in-bar={inBar}>
                 <Link href={`/${locale}/${path}`} onClick={close} data-menu-item>
