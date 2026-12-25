@@ -101,7 +101,7 @@ export default function SectionTabs({ label, items, mode, current, end }: Props)
   return (
     <nav aria-label={label} className={styles.bar} data-section-tabs="">
       <div className={styles.inner}>
-        <ul ref={listRef} className={styles.list}>
+        <ul ref={listRef} className={styles.list} onFocus={(e) => e.target.scrollIntoView({ inline: "nearest", block: "nearest" })}>
           {items.map((item) => {
             const on = item.key === active;
             // A group's tab opens its first topic, so on its other topics the

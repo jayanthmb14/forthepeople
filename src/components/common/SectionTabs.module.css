@@ -21,6 +21,8 @@
   padding: 0 4px;
   list-style: none;
   overflow-x: auto;
+  /* A tab reached with the keyboard comes fully into view. */
+  scroll-padding-inline: 12px;
   scrollbar-width: none;
 }
 .list::-webkit-scrollbar { display: none; }
