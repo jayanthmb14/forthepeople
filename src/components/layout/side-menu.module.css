@@ -51,7 +51,7 @@
   line-height: 18px;
   font-weight: 600;
 }
-section:first-of-type > .group { padding-top: 7px; }
+.menu > [role="group"]:first-of-type > .group { padding-top: 7px; }
 
 .list { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; }
 
@@ -150,7 +150,7 @@ section:first-of-type > .group { padding-top: 7px; }
 /* Folded: icons only, a thin line between the groups. */
 .column[data-side-menu="folded"] .fold { position: static; width: 44px; height: 40px; margin-bottom: 4px; }
 .column[data-side-menu="folded"] .row { justify-content: center; padding: 4px 0; }
-.column[data-side-menu="folded"] section + section { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--ftp-border); }
+.column[data-side-menu="folded"] [role="group"] + [role="group"] { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--ftp-border); }
 
 /* A tablet held sideways is pressed with a finger. */
 @media (pointer: coarse) {

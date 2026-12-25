@@ -124,15 +124,15 @@ export default function SideMenu({ base, stateSlug, districtSlug }: { base: stri
           <Fold size={18} aria-hidden />
         </button>
         {groups.map((g) => (
-          <section key={g.key} aria-labelledby={folded ? undefined : `menu-${g.key}`} aria-label={folded ? mt.group(g.key) : undefined}>
+          <div role="group" key={g.key} aria-labelledby={folded ? undefined : `menu-${g.key}`} aria-label={folded ? mt.group(g.key) : undefined}>
             {!folded && <p id={`menu-${g.key}`} className={s.group}>{mt.group(g.key)}</p>}
             <ul className={s.list}>{g.topics.map((m) => row(m.slug))}</ul>
-          </section>
+          </div>
         ))}
         {folded && current && inMissing && (
-          <section aria-label={t("missingShort", { n: missing.length })}>
+          <div role="group" aria-label={t("missingShort", { n: missing.length })}>
             <ul className={s.list}>{row(current, true)}</ul>
-          </section>
+          </div>
         )}
         {!folded && missing.length > 0 && (
           <details key={inMissing ? "in" : "out"} className={s.missing} open={inMissing}>

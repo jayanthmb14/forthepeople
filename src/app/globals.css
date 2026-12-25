@@ -633,9 +633,9 @@ body {
 
 /* Picture card: line on top, icon, name, "View all", then the picture. */
 .ftp-pcard { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 16px; }
-.ftp-pcard-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.ftp-pcard-head > :is(h2, h3) { flex: 1 1 auto; min-width: 0; margin: 0; font-family: var(--ftp-font-sans); font-size: var(--ftp-fs-16); line-height: 24px; font-weight: 700; color: var(--ftp-text); }
-.ftp-more { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; min-height: 44px; margin-block: -10px; font-size: var(--ftp-fs-14); line-height: 20px; font-weight: 600; color: var(--hue-deep); text-decoration: none; }
+.ftp-pcard-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-width: 0; }
+.ftp-pcard-head > :is(h2, h3) { flex: 1 1 8rem; min-width: 0; margin: 0; font-family: var(--ftp-font-sans); font-size: var(--ftp-fs-16); line-height: 24px; font-weight: 700; color: var(--ftp-text); }
+.ftp-more { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; min-height: 44px; margin-block: -10px; font-size: var(--ftp-fs-14); line-height: 20px; font-weight: 600; color: var(--hue-deep); text-decoration: none; }
 .ftp-more:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Person card: initials, name, what the person is. */
@@ -812,6 +812,8 @@ a.ftp-source:hover { color: var(--ftp-brand-deep); }
 /* HowItWorks: steps with their number in a circle, in columns where there is room. */
 .ftp-how-title { margin: 0 0 8px; font-weight: 600; font-size: var(--ftp-fs-16); line-height: 24px; color: var(--ftp-text); }
 .ftp-how-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); }
+/* Four steps stand four in a row or two and two, never three and one. */
+@media (min-width: 640px) and (max-width: 1199px) { .ftp-how-steps:where(:has(> :nth-child(4):last-child)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* On the page every step is a white card; inside a card or a sheet it is plain. */
 .ftp-how-step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; align-content: start; padding: 16px; border: 1px solid var(--ftp-border); border-radius: var(--ftp-radius-tile); background: var(--ftp-surface); font-size: var(--ftp-fs-14); line-height: 21px; color: var(--ftp-text); }
 :is(.ftp-card, .ftp-fold, .ftp-sheet) .ftp-how-step { padding: 0; border: 0; background: none; }

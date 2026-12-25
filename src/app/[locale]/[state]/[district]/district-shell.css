@@ -22,11 +22,11 @@ html:has([data-side-menu="folded"]) { --ftp-side-menu: 61px; }
   .ftp-dshell-main { flex: 1 1 0; min-width: 0; }
   /* No tab bar here: a jump stops under the header alone. */
   html:has(.ftp-dshell) { scroll-padding-top: calc(var(--ftp-header-h) + 16px); }
-  /* "Report a problem", drawn by the site layout, stands in the page's
-     last 76 px, so that the menu's white column runs to the footer. */
-  .ftp-dshell:has([data-side-menu]) .ftp-dshell-main { padding-bottom: 76px; }
-  .ftp-dshell:has([data-side-menu]) + * { position: relative; margin-top: -76px; margin-inline-start: calc(var(--ftp-side-menu) + max(0px, (100% - var(--ftp-side-menu) - var(--ftp-page-max)) / 2)); }
 }
+
+/* A district page draws "Report a problem" itself, right under its last card
+   (layout.tsx); the one of the site layout, after it, is not shown. */
+.ftp-dshell + * { display: none; }
 
 /* ---------- End of a topic page: "See also", then "How we know this".
    Same frame as .ftp-module-page. ---------- */

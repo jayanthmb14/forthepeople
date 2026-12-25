@@ -52,10 +52,10 @@ export default function TopicList({ base, stateSlug, districtSlug, current, onCu
       <div className={onOverview ? `ftp-card ${s.box}` : undefined}>
         <div className={s.groups}>
           {groups.map((g) => (
-            <section key={g.key} aria-labelledby={`${id}-${g.key}`}>
+            <div key={g.key}>
               <h3 id={`${id}-${g.key}`} className={s.groupName}>{mt.group(g.key)}</h3>
               {list(onOverview ? g.topics.filter((x) => x.slug !== "overview") : g.topics)}
-            </section>
+            </div>
           ))}
         </div>
         {/* Closed, but there: a visitor who looks for hospitals must see that

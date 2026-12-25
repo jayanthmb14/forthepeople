@@ -4,6 +4,18 @@ All notable changes to ForThePeople.in are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). One dated entry per push to `main`.
 This file replaces the scattered "current state" blocks in `CLAUDE.md`, `docs/LIVE-STATE.md` and the vault.
 
+## [Unreleased] — 2026-12-25 hybrid design: the old look on the new order (branch `design/hybrid`)
+
+Not published yet. The plain version below was hard to follow for the owner, so the old site's guides are back. Rules: `docs/DESIGN-SYSTEM.md`.
+
+- **Side menu** from 1024 px: six groups, an icon and a colour per topic, folds to icons. Topics without data stand apart as "Not collected yet". Phones keep the tab bar, now with icons.
+- **Topic identity:** 14 topic colours and one emoji per topic, the same in the menu, the page header and every card.
+- **Pictures for the facts:** rings, bars, dam tanks, ten homes for tap water, person cards, phone numbers as cards, numbered steps on white cards. An "In simple words" box opens every topic page.
+- **Home** is centred again with the flag, and the map stands beside the live districts. **Explore India** has coloured cards and a button in the header.
+- **Topics without figures** say why and where to look, instead of a near-empty page.
+- **Corrected on the way:** train and bus news was counted as road accidents; two dates for the next election; leaders shown as checked today on one page and in September on another; Delhi counted as a state; five India topics pointed to the wrong office; the dam chart drew lines across days without a reading.
+- Kept from the plain version: one bar on a computer, no repeated facts, no empty boxes, 13 px smallest text, 44 px phone targets.
+
 ## [Unreleased] — 2026-12-25 one calm design, correct data, stronger security (branch `design/calm-organised`)
 
 Not published yet. Rules: `docs/DESIGN-SYSTEM.md`, `docs/LAYOUT.md`.

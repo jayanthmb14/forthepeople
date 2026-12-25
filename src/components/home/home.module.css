@@ -21,6 +21,7 @@
 /* Everyday prices, one still line */
 .prices { display: flex; align-items: center; gap: 8px 20px; margin-top: 24px; padding: 12px 20px; }
 .prices ul { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px 20px; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 1024px) { .prices ul { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .prices li { display: flex; align-items: center; gap: 12px; font-size: var(--ftp-fs-14); line-height: 20px; color: var(--ftp-text-2); }
 .prices li > span > span { display: block; }
 .prices strong { font-size: var(--ftp-fs-16); color: var(--ftp-text); }

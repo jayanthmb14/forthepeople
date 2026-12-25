@@ -100,7 +100,7 @@ export default function DistrictBar({ locale, stateSlug, districtSlug }: Props) 
 
       {group && topics.length > 0 && (
         <nav aria-label={t("inGroup", { group: mt.group(group) })}>
-          <ul ref={rowRef} className={s.rowList}>
+          <ul ref={rowRef} className={s.rowList} onFocus={(e) => e.target.scrollIntoView({ inline: "nearest", block: "nearest" })}>
             {topics.map((m) => (
               <li key={m.slug}>
                 <TopicChip slug={m.slug} href={topicHref(base, m.slug)} current={m.slug === route.module} />

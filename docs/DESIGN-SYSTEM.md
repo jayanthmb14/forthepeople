@@ -79,7 +79,8 @@ In `src/components/district/` unless a path is given.
 | `Ring` | `visuals.tsx` | a share: `pct`, `label`, `beside` for the text at its side |
 | `CompareBars` | `visuals.tsx` | two or more values: `rows=[{ label, value, text }]` |
 | `WaterTank`, `Pictogram`, `WeatherGlyph` | `visuals.tsx` | a dam, "8 of every 10", the sky |
-| `ChartCard`, `HowItWorks`, `CountdownBar` | `visuals.tsx` | the frame of every chart, numbered steps, a wait |
+| `ChartCard`, `HowItWorks`, `CountdownBar` | `visuals.tsx` | the frame of every chart, numbered steps (white cards on a page, plain inside a card or sheet), a wait |
+| `Pair`, `ClassRoom`, `Stairs` | `services-1/pictures.tsx` | two bars side by side, one teacher and N students, levels of care |
 | `ThenNowBars`, `CalmNote`, `CardButton`, `ListCard` | `calm-parts.tsx` | then and now, a note, cards that open a sheet |
 | `DetailSheet`, `DetailList` | `DetailSheet.tsx` | everything about one item; `icon`, or `media={<Initials …/>}` for a person |
 | `Rows`, `Row`, `PhoneRow`, `RowFold` | `../services-2/rows.tsx` | lists; `media={<IconChip …/>}` before the name, `aside` for one short value |

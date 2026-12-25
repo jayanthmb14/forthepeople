@@ -17,7 +17,8 @@
   display: flex;
   gap: 8px;
   margin: 0;
-  padding: 12px 16px 2px;
+  padding: 12px 16px 6px;
+  scroll-padding-inline: 16px;
   list-style: none;
   overflow-x: auto;
   scrollbar-width: none;
@@ -31,7 +32,7 @@
 .frame { container-type: inline-size; }
 .box { padding: 8px 6px 0 8px; }
 .groups { columns: 2; column-gap: 8px; }
-.groups > section { break-inside: avoid; padding-bottom: 8px; }
+.groups > div { break-inside: avoid; padding-bottom: 8px; }
 .groupName {
   margin: 0;
   padding: 4px;
@@ -44,11 +45,11 @@
 /* The topics we have not collected: in lines, not in columns. */
 .missing .grid,
 .fold .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(205px, 48%), 1fr)); gap: 0 8px; }
-@container (max-width: 279px) { .groups { columns: 1; } }
+@container (max-width: 299px) { .groups { columns: 1; } }
 @container (min-width: 600px) {
   .box { padding: 12px 14px 0; }
   .groups { columns: 4 205px; column-gap: 20px; }
-  .groups > section { padding-bottom: 12px; }
+  .groups > div { padding-bottom: 12px; }
   .frame .box > .fold { margin-inline: -14px; }
   .frame .box > .fold > * { padding-inline: 18px; }
 }

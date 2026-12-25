@@ -4,6 +4,7 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
+import ReportButton from "@/components/common/ReportButton";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Script from "next/script";
@@ -108,6 +109,7 @@ async function DistrictLayoutContent({
         {districtData.active && (
           <ShellBottom base={base} stateSlug={stateSlug} districtSlug={districtSlug} />
         )}
+        <ReportButton />
       </main>
     </HueScope>
   );
