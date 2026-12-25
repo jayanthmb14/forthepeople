@@ -1,5 +1,4 @@
 {
-  "damsTitle": "Dams",
   "openPortal": "Open {portal}",
   "storageOf": "{stored} of {capacity} TMC ft",
   "rowFull": "How full",
@@ -31,9 +30,9 @@
     "canals": "{n, plural, =0 {No canal release is coming up.} one {# canal release is coming up.} other {# canal releases are coming up.}}"
   },
   "full": "{pct} full",
-  "flow": {
-    "filling": "Filling: {inflow} cusecs in, {outflow} out",
-    "emptying": "Going down: {inflow} cusecs in, {outflow} out",
-    "steady": "Steady: {inflow} cusecs in, {outflow} out"
+  "state": {
+    "filling": "Filling",
+    "emptying": "Going down",
+    "steady": "Steady"
   }
 }

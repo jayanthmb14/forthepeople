@@ -1,5 +1,4 @@
 {
-  "damsTitle": "बाँध",
   "openPortal": "{portal} खोलें",
   "storageOf": "{capacity} टीएमसी फुट में से {stored}",
   "rowFull": "कितना भरा",
@@ -31,9 +30,9 @@
     "canals": "{n, plural, =0 {आगे नहर में पानी छोड़ने की कोई तारीख़ नहीं है।} other {आगे नहरों में # बार पानी छोड़ा जाना है।}}"
   },
   "full": "{pct} भरा",
-  "flow": {
-    "filling": "भर रहा है: आवक {inflow}, निकासी {outflow} क्यूसेक",
-    "emptying": "घट रहा है: आवक {inflow}, निकासी {outflow} क्यूसेक",
-    "steady": "स्थिर: आवक {inflow}, निकासी {outflow} क्यूसेक"
+  "state": {
+    "filling": "भर रहा है",
+    "emptying": "घट रहा है",
+    "steady": "स्थिर"
   }
 }

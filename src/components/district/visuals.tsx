@@ -145,8 +145,8 @@ export function CompareBars({ rows, max, label }: { rows: { label: React.ReactNo
   );
 }
 
-/** WaterTank — a tank filled to `pct`: how full a dam is. The name stands under it. */
-export function WaterTank({ pct, label, width = 112, height = 132 }: { pct: number; label: string; width?: number; height?: number }) {
+/** WaterTank — a tank filled to `pct`: how full a dam is. The name stands under it, unless the card already says it (`caption={false}`). */
+export function WaterTank({ pct, label, width = 112, height = 132, caption = true }: { pct: number; label: string; width?: number; height?: number; caption?: boolean }) {
   const tp = useTranslations("page_kit");
   const p = Math.max(0, Math.min(100, pct));
   return (
@@ -160,7 +160,7 @@ export function WaterTank({ pct, label, width = 112, height = 132 }: { pct: numb
           <span className="ftp-num" style={{ padding: "2px 10px", borderRadius: 14, background: "var(--ftp-surface)", fontSize: "var(--ftp-fs-20)", lineHeight: "26px", fontWeight: 700, color: "var(--hue-deep)" }}>{Math.round(p)}%</span>
         </span>
       </div>
-      <figcaption aria-hidden className="ftp-body" style={{ marginTop: 8, textAlign: "center", maxWidth: width + 60 }}>{label}</figcaption>
+      {caption && <figcaption aria-hidden className="ftp-body" style={{ marginTop: 8, textAlign: "center", maxWidth: width + 60 }}>{label}</figcaption>}
     </figure>
   );
 }

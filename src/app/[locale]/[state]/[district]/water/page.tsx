@@ -7,8 +7,8 @@
 // Dams & rivers — how much water the dams of a district hold.
 //
 //   header   the answer: how full the dams are, and the day of the reading
-//   list     one row per dam (fullest first): how full, what flows in and
-//            out; a row opens a sheet with every figure and the source
+//   dams     one card per dam (fullest first): a tank filled as the dam is,
+//            what flows in and out; a press opens every figure
 //   canals   release dates, coming up first, when the department lists any
 //   chart    storage over time, from two days of readings on
 //
@@ -22,13 +22,14 @@
 
 import { use, useMemo, useState } from "react";
 import type React from "react";
+import { CalendarDays, LineChart } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useWater } from "@/hooks/useRealtimeData";
 import type { CanalRelease, DamReading } from "@/hooks/useRealtimeData";
 import { useSourceName } from "@/hooks/useSourceName";
 import { useDistrictData } from "@/hooks/useDistrictData";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
-import { ModulePage, PageHeader, Section, LoadingShell, ErrorBlock, useShowAll } from "@/components/district/ui";
+import { CardGrid, IconChip, ModulePage, PageHeader, Section, LoadingShell, ErrorBlock, useShowAll } from "@/components/district/ui";
 import { ChartCard } from "@/components/district/visuals";
 import { TimeLines } from "@/components/district/drawings";
 import { useClientNow } from "@/components/district/page-kit";
@@ -36,6 +37,7 @@ import AIInsightCard from "@/components/common/AIInsightCard";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import PageEnd from "@/components/services-1/PageEnd";
 import { Row, Rows } from "@/components/services-2/rows";
+import { DamCard } from "@/components/land-water/DamCard";
 import { DamSheet } from "@/components/land-water/DamSheet";
 import { damTrend, fillPct, flowState, sameDam, shownDamName, together } from "@/components/land-water/dam-data";
 import { namePair } from "@/components/land-water/visuals";
@@ -136,28 +138,24 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
       {error && <ErrorBlock />}
 
       {dams.length > 0 && (
-        <Rows label={t("damsTitle")}>
-          {dams.map((d) => {
-            const flow = flowState(d);
-            const ownDay = newest && d.recordedAt.slice(0, 10) !== newest.slice(0, 10) ? shortDay(d.recordedAt) : null;
-            return (
-              <Row
-                key={d.id}
-                title={nameOf(d).primary}
-                titleLang={nameOf(d).primaryLang}
-                sub={[t(`flow.${flow}`, { inflow: f.number(Math.round(d.inflow)), outflow: f.number(Math.round(d.outflow)) }), ownDay].filter(Boolean).join(" · ")}
-                aside={<strong className="ftp-num">{t("full", { pct: pct(d.storagePct) })}</strong>}
-                onOpen={() => setOpenDam(d.damName)}
-              />
-            );
-          })}
-        </Rows>
+        <CardGrid cols="repeat(auto-fit, minmax(min(320px, 100%), 1fr))">
+          {dams.map((d) => (
+            <DamCard
+              key={d.id}
+              dam={d}
+              locale={locale}
+              day={newest && d.recordedAt.slice(0, 10) !== newest.slice(0, 10) ? shortDay(d.recordedAt) : null}
+              onOpen={() => setOpenDam(d.damName)}
+            />
+          ))}
+        </CardGrid>
       )}
 
       {trend.length >= 2 && (
         <div style={{ marginTop: 24 }}>
           <ChartCard
             title={t("trendTitle")}
+            icon={LineChart}
             onCsv={() =>
               downloadCSV(
                 trend.flatMap((r) => dams.flatMap((d, i) => (typeof r[`d${i}`] === "number" ? [{ day: r.day, dam: d.damName, percent_full: r[`d${i}`], source: d.source }] : []))),
@@ -198,6 +196,7 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
               return (
                 <Row
                   key={c.id}
+                  media={<IconChip icon={CalendarDays} size={36} />}
                   title={n.primary}
                   titleLang={n.primaryLang}
                   sub={[t("cusecs", { n: f.number(Math.round(c.releaseCusecs)) }), c.duration, c.targetArea].filter(Boolean).join(" · ")}

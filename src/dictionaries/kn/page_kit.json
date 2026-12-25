@@ -5,5 +5,6 @@
   "pageActions": "ಪುಟದ ಆಯ್ಕೆಗಳು",
   "viewAll": "ಎಲ್ಲವನ್ನೂ ನೋಡಿ",
   "daysOld": "{days, plural, =1 {# ದಿನ} other {# ದಿನಗಳಷ್ಟು}} ಹಳೆಯ ಮಾಹಿತಿ",
-  "percentFull": "{label}: {n}% ತುಂಬಿದೆ"
+  "percentFull": "{label}: {n}% ತುಂಬಿದೆ",
+  "details": "ವಿವರ ನೋಡಿ"
 }
