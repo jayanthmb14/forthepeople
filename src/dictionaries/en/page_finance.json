@@ -73,5 +73,6 @@
     "title": "Revenue collected",
     "target": "target {amount}"
   },
-  "share": "Budget of {district}: what was given and what was spent"
+  "share": "Budget of {district}: what was given and what was spent",
+  "spentShare": "of the money given in FY {year} was spent"
 }

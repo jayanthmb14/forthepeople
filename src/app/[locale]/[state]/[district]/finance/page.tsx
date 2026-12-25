@@ -8,6 +8,7 @@
 //
 //   header   the answer: how much was given to the district, how much was
 //            spent, how much lapsed
+//   ring     how much of it was spent, when every part has published it
 //   lists    departments, one year at a time (a row opens the full figures,
 //            the notes and the source), then sectors, then revenue collected
 //
@@ -21,8 +22,9 @@ import { use, useState } from "react";
 import { useTranslations } from "next-intl";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import { useBudget, useRevenue, type BudgetAllocation } from "@/hooks/useRealtimeData";
-import { ModulePage, PageHeader, Section, Chips, LoadingShell, ErrorBlock, useShowAll } from "@/components/district/ui";
+import { Card, Chips, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Section, useShowAll } from "@/components/district/ui";
 import AIInsightCard from "@/components/common/AIInsightCard";
+import { Ring } from "@/components/district/visuals";
 import { DetailSheet, DetailList } from "@/components/district/DetailSheet";
 import ModuleNews from "@/components/district/ModuleNews";
 import { PageActions } from "@/components/district/page-kit";
@@ -34,6 +36,8 @@ import { useMoney } from "@/components/money/useMoney";
 import { downloadCSV } from "@/lib/csv";
 import { safeUrl } from "@/components/money/TapCard";
 import { budgetTotals, rowsSource } from "@/lib/money/budget-shown";
+import { budgetIcon } from "./budget-icon";
+import s from "./finance.module.css";
 
 /** 1 crore = 10 million rupees. Amounts in the database are in rupees. */
 const CRORE = 10_000_000;
@@ -49,6 +53,18 @@ type AllocationRow = BudgetAllocation & {
 type Fetched = { fetchedAt?: string | null };
 
 const num = (c: React.ReactNode) => <strong className="ftp-num">{c}</strong>;
+
+/** The money given against the biggest in the list; the dark part was spent. */
+function MoneyBar({ given, spent, most }: { given: number; spent: number; most: number }) {
+  if (given <= 0 || most <= 0) return null;
+  return (
+    <span aria-hidden className={s.bar}>
+      <span className={s.given} style={{ width: `${Math.max(1, (given / most) * 100)}%` }}>
+        {spent > 0 && <span className={s.spent} style={{ width: `${Math.min(100, (spent / given) * 100)}%` }} />}
+      </span>
+    </span>
+  );
+}
 
 function FinancePageInner({ params }: { params: Promise<{ locale: string; state: string; district: string }> }) {
   const { locale, state, district } = use(params);
@@ -73,11 +89,12 @@ function FinancePageInner({ params }: { params: Promise<{ locale: string; state:
   const sectors = entries.filter((e) => e.fiscalYear === year).sort((a, b) => b.allocated - a.allocated);
   const latest = allocations.filter((a) => a.fiscalYear === year);
   const totals = budgetTotals(sectors.length > 0 ? sectors : latest);
-  const lapsed = latest.reduce((s, a) => s + a.lapsed, 0);
+  const lapsed = latest.reduce((n, a) => n + a.lapsed, 0);
 
   const years = Array.from(new Set(allocations.map((a) => a.fiscalYear)));
   const deptYear = pickedYear && years.includes(pickedYear) ? pickedYear : years[0];
-  const depts = useShowAll(allocations.filter((a) => a.fiscalYear === deptYear).sort((a, b) => b.allocated - a.allocated), 8);
+  const ofYear = allocations.filter((a) => a.fiscalYear === deptYear).sort((a, b) => b.allocated - a.allocated);
+  const depts = useShowAll(ofYear, 8);
   const sectorList = useShowAll(sectors, 8);
   const revenueList = useShowAll(collections, 6);
   const open = allocations.find((a) => a.id === openId) ?? null;
@@ -86,7 +103,7 @@ function FinancePageInner({ params }: { params: Promise<{ locale: string; state:
   const source = rowsSource([...entries, ...allocations]);
   const list = (parts: Array<string | null | undefined | false>) => parts.filter(Boolean).join(" · ");
   /** Common sector names are shown in the reader's language, others as stored. */
-  const sectorName = (s: string) => (t.has(`sectorNames.${s}`) ? t(`sectorNames.${s}`) : s);
+  const sectorName = (raw: string) => (t.has(`sectorNames.${raw}`) ? t(`sectorNames.${raw}`) : raw);
   const monthName = (month: number) => f.date(new Date(Date.UTC(2024, month - 1, 15)), { month: "long" });
   const money = (r: { allocated: number; spent: number; lapsed?: number }) =>
     list([
@@ -95,6 +112,15 @@ function FinancePageInner({ params }: { params: Promise<{ locale: string; state:
       (r.lapsed ?? 0) > 0 && t("row.lapsed", { amount: m.short(r.lapsed, 1) }),
     ]);
   const share = (r: { allocated: number; spent: number }) => (r.spent > 0 && r.allocated > 0 ? t("row.share", { pct: m.pct(r.spent / r.allocated) }) : undefined);
+
+  const legend = (rows: { spent: number }[]) =>
+    rows.some((r) => r.spent > 0) && (
+      <ul className={s.legend}>
+        <li><span aria-hidden className={s.swatch} style={{ background: "color-mix(in srgb, var(--hue) 45%, var(--hue-pop))" }} />{t("sheet.allocated")}</li>
+        <li><span aria-hidden className={s.swatch} style={{ background: "var(--hue-deep)" }} />{t("sheet.spent")}</li>
+      </ul>
+    );
+  const mostRevenue = Math.max(0, ...collections.map((c) => c.amount));
 
   const values = { num, district: districtName, year, given: m.short(totals.given, 0), spent: m.short(totals.spent, 0) };
   const answer =
@@ -133,6 +159,12 @@ function FinancePageInner({ params }: { params: Promise<{ locale: string; state:
       {isLoading && <LoadingShell rows={4} />}
       {error && <ErrorBlock />}
 
+      {totals.given > 0 && totals.published === totals.rows && (
+        <Card>
+          <Ring beside pct={(totals.spent / totals.given) * 100} label={t("spentShare", { year })} />
+        </Card>
+      )}
+
       {allocations.length > 0 && (
         <Section title={years.length > 1 ? t("depts") : t("deptsIn", { year: deptYear })}>
           {years.length > 1 && (
@@ -140,10 +172,21 @@ function FinancePageInner({ params }: { params: Promise<{ locale: string; state:
               <Chips label={t("pickYear")} value={deptYear} onChange={setPickedYear} items={years.map((y) => ({ value: y, label: t("fy", { year: y }) }))} />
             </div>
           )}
+          {legend(ofYear)}
           <Rows label={t("depts")}>
             {depts.rows.map((a) => {
               const name = place(a.department, a.departmentLocal);
-              return <Row key={a.id} title={name.text} titleLang={name.lang} sub={money(a)} aside={share(a)} onOpen={() => setOpenId(a.id)} />;
+              return (
+                <Row
+                  key={a.id}
+                  media={<IconChip icon={budgetIcon(a.department)} size={36} />}
+                  title={name.text}
+                  titleLang={name.lang}
+                  sub={<>{money(a)}<MoneyBar given={a.allocated} spent={a.spent} most={ofYear[0].allocated} /></>}
+                  aside={share(a)}
+                  onOpen={() => setOpenId(a.id)}
+                />
+              );
             })}
           </Rows>
           {depts.button}
@@ -152,9 +195,16 @@ function FinancePageInner({ params }: { params: Promise<{ locale: string; state:
 
       {sectors.length > 0 && (
         <Section title={t("sectors", { year })}>
+          {legend(sectors)}
           <Rows label={t("sectors", { year })}>
             {sectorList.rows.map((e) => (
-              <Row key={e.id} title={sectorName(e.sector)} sub={money(e)} aside={share(e)} />
+              <Row
+                key={e.id}
+                media={<IconChip icon={budgetIcon(e.sector)} size={36} />}
+                title={sectorName(e.sector)}
+                sub={<>{money(e)}<MoneyBar given={e.allocated} spent={e.spent} most={sectors[0].allocated} /></>}
+                aside={share(e)}
+              />
             ))}
           </Rows>
           {sectorList.button}
@@ -167,8 +217,14 @@ function FinancePageInner({ params }: { params: Promise<{ locale: string; state:
             {revenueList.rows.map((c) => (
               <Row
                 key={c.id}
+                media={<IconChip icon={budgetIcon(c.category)} size={36} />}
                 title={c.category}
-                sub={list([`${monthName(c.month)}, ${t("fy", { year: c.fiscalYear })}`, c.target ? t("revenue.target", { amount: m.short(c.target, 1) }) : null, c.source])}
+                sub={
+                  <>
+                    {list([`${monthName(c.month)}, ${t("fy", { year: c.fiscalYear })}`, c.target ? t("revenue.target", { amount: m.short(c.target, 1) }) : null, c.source])}
+                    <MoneyBar given={c.amount} spent={0} most={mostRevenue} />
+                  </>
+                }
                 aside={c.amount > 0 ? m.short(c.amount, 1) : undefined}
               />
             ))}
@@ -201,6 +257,7 @@ function FinancePageInner({ params }: { params: Promise<{ locale: string; state:
       <DetailSheet
         open={open !== null}
         onClose={() => setOpenId(null)}
+        icon={open ? budgetIcon(open.department) : undefined}
         title={open ? place(open.department, open.departmentLocal).text : ""}
         titleLang={open ? place(open.department, open.departmentLocal).lang : undefined}
         subtitle={open ? t("fy", { year: open.fiscalYear }) : undefined}
