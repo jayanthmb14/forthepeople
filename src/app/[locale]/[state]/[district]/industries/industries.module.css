@@ -1,0 +1,7 @@
+/* One figure in a card, with a bar against the biggest in the list. */
+.place { display: flex; align-items: flex-start; gap: 8px; font-size: var(--ftp-fs-14); line-height: 20px; color: var(--ftp-text-2); }
+.place > svg { flex-shrink: 0; margin-top: 2px; color: var(--hue); }
+.figure { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; }
+.value { font-weight: 700; color: var(--hue-deep); font-variant-numeric: tabular-nums; }
+.track { grid-column: 1 / -1; height: 10px; border-radius: 5px; overflow: hidden; background: var(--ftp-surface-2); }
+.fill { display: block; height: 100%; border-radius: 5px; background: var(--hue); }

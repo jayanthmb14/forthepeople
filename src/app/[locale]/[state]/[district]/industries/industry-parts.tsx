@@ -12,6 +12,7 @@
 "use client";
 
 import React from "react";
+import { Factory } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { DetailSheet, DetailList } from "@/components/district/DetailSheet";
 import { useFormat } from "@/i18n/client";
@@ -19,6 +20,7 @@ import { useMoney } from "@/components/money/useMoney";
 import { sourceParts } from "@/components/money/TapCard";
 import { ActionLink, SheetBlock, SheetNote, telHref } from "@/components/services-2/kit";
 import { placeLine } from "@/lib/place-line";
+import { industryIcon } from "./industry-icon";
 import type { SugarFactory } from "@/hooks/useRealtimeData";
 
 export interface LocalIndustry {
@@ -162,6 +164,7 @@ export function IndustrySheet({ p, onClose }: { p: LocalIndustry | null; onClose
     <DetailSheet
       open
       onClose={onClose}
+      icon={industryIcon(p)}
       title={p.name}
       titleLang="en"
       subtitle={[gloss("cat", p.category), p.type && p.type !== p.category ? gloss("cat", p.type) : null].filter(Boolean).join(" · ")}
@@ -201,6 +204,7 @@ export function FactorySheet({ f: fac, onClose }: { f: FactoryRow | null; onClos
     <DetailSheet
       open
       onClose={onClose}
+      icon={Factory}
       title={fac.name}
       titleLang="en"
       subtitle={[gloss("factoryType", fac.type), placeLine(fac.location, fac.taluk)].filter(Boolean).join(" · ")}
