@@ -33,6 +33,8 @@
 .main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .sub { font-size: var(--ftp-fs-14); line-height: 20px; color: var(--ftp-text-2); }
 .aside { flex-shrink: 0; max-width: 45%; text-align: end; font-size: var(--ftp-fs-14); line-height: 20px; }
+/* The figure of a row in the topic colour. */
+.aside :global(.ftp-num) { color: var(--hue-deep); }
 .end { flex-shrink: 0; color: var(--ftp-text-2); }
 
 /* On a phone the value stands beside the name, and the line under them uses

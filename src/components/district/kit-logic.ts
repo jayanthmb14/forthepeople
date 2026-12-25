@@ -61,7 +61,8 @@ export function initialsOf(name: string): string {
     .replace(/[^\p{L}\p{M}\s]/gu, " ")
     .split(/\s+/)
     .filter((w) => w && !/^(?:dr|mr|mrs|ms|shri|sri|smt|prof|justice|ias|ips|kas|kps)$/i.test(w));
-  const first = (w: string | undefined) => (w ? [...new Intl.Segmenter().segment(w)][0].segment : "");
+  // A letter with its vowel sign, but without a sign that joins it to the next letter.
+  const first = (w: string | undefined) => (w?.match(/\p{L}\p{M}*/u)?.[0] ?? "").replace(/[\u094d\u0ccd]$/, "");
   return (first(words[0]) + (words.length > 1 ? first(words[words.length - 1]) : "")).toUpperCase();
 }
 

@@ -19,7 +19,7 @@ function contrast(a: string, b: string): number {
 }
 const WHITE = "#FFFFFF";
 
-describe("module hues (v5 Calm)", () => {
+describe("topic hues", () => {
   for (const [name, h] of Object.entries(HUE_HEX)) {
     it(`${name}: --hue carries white text and reads as text on white (AA 4.5)`, () => {
       expect(contrast(h.hue, WHITE)).toBeGreaterThanOrEqual(4.5);
@@ -50,7 +50,7 @@ describe("module hues (v5 Calm)", () => {
   });
 });
 
-describe("text tokens (v5 Calm)", () => {
+describe("text tokens", () => {
   // v5.7: the page ground is a touch darker than the white cards.
   const BG = "#F2F4F8", SURFACE2 = "#F3F6FA", TEXT = "#0F1B2D", TEXT2 = "#4A5A70";
   it("text and text-2 pass AA on every surface", () => {
@@ -128,6 +128,10 @@ describe("type scale (v6)", () => {
       const sizes = [...readFileSync(path.join(root, file), "utf8").matchAll(/font-?size:\s*"?(\d+(?:\.\d+)?)(?:px)?/gi)].map((m) => Number(m[1]));
       for (const px of sizes) expect(px, file).toBeGreaterThanOrEqual(13);
     }
+  });
+  it("gives a topic page its colour in the few places the design names", () => {
+    for (const c of ["ftp-edge-top", "ftp-edge-left", "ftp-icon-chip", "ftp-initials"]) expect(css, c).toMatch(new RegExp(`\\.${c}[^{]*\\{[^}]*var\\(--hue`));
+    expect(css).not.toMatch(/\.ftp-page-card[^{]*\{[^}]*gradient/);
   });
   it("moves nothing on the page: no keyframes in the shared styles", () => {
     expect(css).not.toMatch(/@keyframes/);

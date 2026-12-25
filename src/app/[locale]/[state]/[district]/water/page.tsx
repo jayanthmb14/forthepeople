@@ -48,7 +48,7 @@ import { getDamConfig } from "@/lib/constants/dam-config";
 const MAX_AGE_DAYS = (maxAgeHoursOf("dams") ?? 72) / 24;
 
 /** One line per dam: the first in the chart colour, the others apart by shade and by dash. */
-const LINES = [{ stroke: "var(--ftp-brand)" }, { stroke: "var(--ftp-text-2)", strokeDasharray: "6 3" }, { stroke: "var(--ftp-text)", strokeDasharray: "2 3" }];
+const LINES = [{ stroke: "var(--hue)" }, { stroke: "var(--ftp-text-2)", strokeDasharray: "6 3" }, { stroke: "var(--ftp-text)", strokeDasharray: "2 3" }];
 
 const num = (chunks: React.ReactNode) => <strong className="ftp-num">{chunks}</strong>;
 

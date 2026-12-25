@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import React from "react";
 import { Bar, BarChart, Line, LineChart, Pie, PieChart } from "recharts";
-import { FIRST_ROWS, TEXT_ROWS_MAX, calmChart, firstRows, hasFigure, headerAge, readsAsText } from "@/components/district/kit-logic";
+import { FIRST_ROWS, TEXT_ROWS_MAX, calmChart, firstRows, hasFigure, headerAge, initialsOf, readsAsText, splitFigures } from "@/components/district/kit-logic";
 import { ageInDays } from "@/components/district/page-kit";
 import { daysSince } from "@/components/district/calm-parts";
 
@@ -82,5 +82,33 @@ describe("ages count calendar days in India", () => {
     expect(ageInDays(null, now)).toBe(0);
     expect(ageInDays("2026-12-24", 0)).toBe(0);
     expect(daysSince("not a date", new Date(now))).toBe(null);
+  });
+});
+
+describe("splitFigures (bold numbers in simple words)", () => {
+  const figures = (text: string) => splitFigures(text).filter((p) => p.figure).map((p) => p.text);
+  it("finds the figures with their sign and unit", () => {
+    expect(figures("The 2 dams hold about 37% of the water.")).toEqual(["2", "37%"]);
+    expect(figures("₹31.75 crore was paid to 2,18,379 people.")).toEqual(["₹31.75 crore", "2,18,379"]);
+    expect(figures("High 30°, low 18.5°C.")).toEqual(["30°", "18.5°C"]);
+  });
+  it("leaves dates, years and financial years plain", () => {
+    expect(figures("On 24 Oct 2026, in 2011 and in 2024-25, by May 28.")).toEqual([]);
+    expect(figures("24 अक्टूबर 2026 को 5 दाम")).toEqual(["5"]);
+    expect(figures("24 ಅಕ್ಟೋಬರ್ 2026 ರಂದು 5 ಬೆಲೆಗಳು")).toEqual(["5"]);
+  });
+  it("loses no text", () => {
+    for (const x of ["", "No figures here.", "2 of 3, on 4 June: 5%"]) expect(splitFigures(x).map((p) => p.text).join("")).toBe(x);
+  });
+});
+
+describe("initialsOf", () => {
+  it("takes the first letters of the first and last word, without titles", () => {
+    expect(initialsOf("Dr. Kumara")).toBe("K");
+    expect(initialsOf("H.D. Kumaraswamy")).toBe("HK");
+    expect(initialsOf("Ravikumar Gowda (Ganiga)")).toBe("RG");
+  });
+  it("keeps a whole Indic letter", () => {
+    expect(initialsOf("ಕುಮಾರ ಸ್ವಾಮಿ")).toBe("ಕುಸ");
   });
 });

@@ -737,11 +737,11 @@ a.ftp-fact-link:hover .ftp-fact { border-color: var(--ftp-brand); color: var(--f
 
 /* "In simple words": the answer of the page, key numbers bold. */
 .ftp-answer { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; align-items: start; margin: 0 0 24px; padding: 14px 20px; }
-.ftp-answer > .ftp-icon-chip { grid-row: 1 / span 2; width: 44px; }
+.ftp-answer > .ftp-icon-chip { grid-row: 1 / span 2; margin-inline: 6px; }
 .ftp-answer-title { margin: 0; font-size: var(--ftp-fs-13); line-height: 18px; font-weight: 700; color: var(--hue-deep); }
 .ftp-answer-text { margin: 2px 0 0; max-width: 72ch; font-size: var(--ftp-fs-16); line-height: 25px; color: var(--ftp-text); }
 .ftp-answer-text :is(strong, b) { font-weight: 700; }
-@media (max-width: 639px) { .ftp-answer { gap: 0 12px; padding: 12px 14px; } .ftp-answer > .ftp-icon-chip { width: 40px; } }
+@media (max-width: 639px) { .ftp-answer { gap: 0 12px; padding: 12px 14px; } .ftp-answer > .ftp-icon-chip { margin-inline: 4px; } }
 
 /* The source link: plain text with an underline, as in a sentence. */
 .ftp-source { padding-block: 3px; color: var(--ftp-text-2); font-size: var(--ftp-fs-13); line-height: 18px; overflow-wrap: anywhere; }

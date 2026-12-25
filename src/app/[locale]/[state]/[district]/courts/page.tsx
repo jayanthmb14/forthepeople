@@ -263,7 +263,7 @@ function CourtsPageInner({ params }: { params: Promise<{ locale: string; state: 
                 }
                 legend={[
                   { label: t("legendFiled"), swatch: CHART_MUTED },
-                  { label: t("legendDisposed"), swatch: "var(--ftp-brand)" },
+                  { label: t("legendDisposed"), swatch: "var(--hue)" },
                 ]}
                 table={trend.map((r) => ({ label: r.label, value: t("yearsTableValue", { filed: num(r.filed), disposed: num(r.disposed) }) }))}
               >
@@ -271,7 +271,7 @@ function CourtsPageInner({ params }: { params: Promise<{ locale: string; state: 
                   data={trend}
                   bars={[
                     { key: "filed", name: t("legendFiled"), fill: CHART_MUTED },
-                    { key: "disposed", name: t("legendDisposed"), fill: "var(--ftp-brand)" },
+                    { key: "disposed", name: t("legendDisposed"), fill: "var(--hue)" },
                   ]}
                   axisValue={num}
                   value={num}

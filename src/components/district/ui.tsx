@@ -217,6 +217,7 @@ export function Pill({
       title={title}
       style={{
         display: "inline-flex",
+        verticalAlign: "middle",
         alignItems: "center",
         gap: 5,
         maxWidth: "100%",
