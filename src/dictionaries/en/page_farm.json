@@ -47,5 +47,7 @@
     "acidic": "Acidic",
     "neutral": "Neutral",
     "alkaline": "Alkaline"
-  }
+  },
+  "tapToCall": "Tap to call",
+  "openSite": "Open the website"
 }

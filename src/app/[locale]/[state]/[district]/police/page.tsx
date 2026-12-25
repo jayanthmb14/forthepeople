@@ -26,14 +26,15 @@ import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import ModuleNews from "@/components/district/ModuleNews";
 import { usePolice, type PoliceStation } from "@/hooks/useRealtimeData";
-import { Card, EmptyState, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, PrimaryButton, Section, ToolbarButton, useShowAll } from "@/components/district/ui";
+import { Card, CardGrid, EmptyState, ErrorBlock, LoadingShell, ModulePage, PageHeader, PrimaryButton, Section, ToolbarButton, useShowAll } from "@/components/district/ui";
 import { HowItWorks } from "@/components/district/visuals";
 import { DetailSheet, DetailList } from "@/components/district/DetailSheet";
 import { mapsHref, telHref } from "@/components/accountability/AccountabilityKit";
 import PoliceStaffing from "@/components/accountability/PoliceStaffing";
 import { SearchBox } from "@/components/district/calm-parts";
 import { PageActions } from "@/components/district/page-kit";
-import { PhoneRow, Row, RowFold, Rows } from "@/components/services-2/rows";
+import { LinkCard, PhoneCard } from "@/components/services-2/cards";
+import { Row, RowFold } from "@/components/services-2/rows";
 import { GlyphBarList } from "@/components/graphics/GlyphBarList";
 import { CategoryGlyph } from "@/components/graphics/CategoryGlyph";
 import { crimeGlyph } from "@/components/graphics/category-map";
@@ -136,10 +137,7 @@ function PolicePageInner({ params }: { params: Promise<{ locale: string; state: 
         : t("crimeCompared", { count: num(total), year: String(year), prev: String(prevYear), prevCount: num(prevTotal), change: change(prevTotal, total) });
   const answer = isLoading || error
     ? undefined
-    : [
-        stations.length > 0 ? t(withPhone === stations.length ? "answerAllPhones" : withPhone > 0 ? "answerPhones" : "answerStations", { n: stations.length, district: districtName, phones: withPhone }) : t("emptyTitle", { district: districtName }),
-        t("answerCall"),
-      ].join(" ");
+    : stations.length > 0 ? t(withPhone === stations.length ? "answerAllPhones" : withPhone > 0 ? "answerPhones" : "answerStations", { n: stations.length, district: districtName, phones: withPhone }) : t("emptyTitle", { district: districtName });
 
   const mapsOf = (s: Station) => mapsHref({ lat: s.lat, lng: s.lng, query: [s.name, s.address ?? districtName].join(", ") });
   const openTel = open ? telHref(open.phone) : null;
@@ -150,7 +148,7 @@ function PolicePageInner({ params }: { params: Promise<{ locale: string; state: 
         title={mt.label("police")}
         description={answer}
         freshness={lastUpdated ? { asOf: lastUpdated, maxAgeDays: MAX_AGE_DAYS } : stations.length > 0 ? { asOf: null, maxAgeDays: MAX_AGE_DAYS } : undefined}
-        actions={<PrimaryButton icon={Phone} href="tel:112">{t("call112")}</PrimaryButton>}
+        actions={<PrimaryButton danger icon={Phone} href="tel:112">{t("call112")}</PrimaryButton>}
       />
 
       {isLoading && <LoadingShell rows={4} />}
@@ -185,12 +183,12 @@ function PolicePageInner({ params }: { params: Promise<{ locale: string; state: 
       </Section>
 
       <Section title={t("helplinesTitle")}>
-        <Rows label={t("helplinesTitle")}>
+        <CardGrid cols="repeat(auto-fill, minmax(min(220px, 100%), 1fr))">
           {HELPLINES.map((h) => (
-            <PhoneRow key={h.number} media={<IconChip icon={h.icon} size={36} />} name={t(h.key)} number={h.number} ariaLabel={t("helpCallAria", { name: t(h.key), number: h.number })} />
+            <PhoneCard key={h.number} icon={h.icon} name={t(h.key)} number={h.number} hint={t("tapToCall")} ariaLabel={t("helpCallAria", { name: t(h.key), number: h.number })} />
           ))}
-          <Row media={<IconChip icon={BookUser} size={36} />} title={t("helpMore")} href={`/${locale}/${state}/${district}/citizen-corner`} />
-        </Rows>
+          <LinkCard icon={BookUser} title={t("helpMore")} hint={t("helpSee")} href={`/${locale}/${state}/${district}/citizen-corner`} />
+        </CardGrid>
       </Section>
 
       {(crimeLine || crime.types.length > 0 || crime.rest.length > 0) && (

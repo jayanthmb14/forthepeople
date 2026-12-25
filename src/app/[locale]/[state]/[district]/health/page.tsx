@@ -22,13 +22,14 @@ import { use, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useDistrictData } from "@/hooks/useDistrictData";
 import { Ambulance, Baby, Brain, Building2, ExternalLink, FlaskConical, HeartHandshake, HeartPulse, Hospital, House, Landmark, ShieldCheck, Siren, Stethoscope, type LucideIcon } from "lucide-react";
-import { ModulePage, PageHeader, Section, EmptyState, IconChip, LoadingShell, Pill, ToolbarButton, useShowAll } from "@/components/district/ui";
+import { CardGrid, ModulePage, PageHeader, Section, EmptyState, IconChip, LoadingShell, Pill, ToolbarButton, useShowAll } from "@/components/district/ui";
 import { DetailSheet, DetailList } from "@/components/district/DetailSheet";
 import { ambulanceNumber } from "@/lib/civic/ambulance";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import StaffingSection from "@/components/district/daily-services/StaffingSection";
 import { SearchBox, ActionLink, SheetNote, SheetHeading, TagList, matches, mapsUrl, telHref, useNow, usePlaceName } from "@/components/services-1/kit";
-import { PhoneRow, Row, Rows } from "@/components/services-2/rows";
+import { CARD_COLS, PhoneCard } from "@/components/services-2/cards";
+import { Row, Rows } from "@/components/services-2/rows";
 import { Stairs } from "@/components/services-1/pictures";
 import PageEnd from "@/components/services-1/PageEnd";
 import { getStateConfig } from "@/lib/constants/state-config";
@@ -134,6 +135,9 @@ const SUB_HOSPITAL_KEY: Record<string, string> = {
 /** A phone number or an address to write to, inside the sheet. */
 const LINK: React.CSSProperties = { color: "var(--ftp-brand)", display: "inline-flex", alignItems: "center", minHeight: 44 };
 
+/** The government's own register of hospitals and clinics; its search is open to all (read 25 Dec 2026). */
+const ALL_FACILITIES = "https://nhpr.abdm.gov.in/nhpr/v4/search";
+
 /** A list longer than this gets a search field. */
 const SEARCH_FROM = 8;
 
@@ -173,8 +177,9 @@ function HealthPageInner({ params }: { params: Promise<{ locale: string; state: 
   // Where to go for care: village → district, with the state's own names.
   const config = getStateConfig(state, district);
   const subLabelEn = config?.healthSubLabel ?? "Taluk Hospitals";
-  const subKey = SUB_HOSPITAL_KEY[subLabelEn];
   const unitEn = config?.subDistrictUnit ?? "Taluk";
+  // A city district (Kolkata) has boroughs and no block hospitals.
+  const subKey = unitEn === "Borough" ? "city" : SUB_HOSPITAL_KEY[subLabelEn];
   const unit = tUnit.has(unitEn) ? tUnit(unitEn) : unitEn;
   const ambulance = ambulanceNumber(state);
   const steps = [
@@ -189,12 +194,12 @@ function HealthPageInner({ params }: { params: Promise<{ locale: string; state: 
       <PageHeader title={mt.label("health")} description={t.rich("answer", { b: bNum, ambulance })} />
 
       <Section title={t("helplines.title")}>
-        <Rows label={t("helplines.title")}>
+        <CardGrid cols={CARD_COLS}>
           {[{ id: "ambulance", number: ambulance, icon: Ambulance }, ...HELPLINES].map((h) => {
             const name = t(`helplines.${h.id}`);
-            return <PhoneRow key={h.id} media={<IconChip icon={h.icon} size={36} />} name={name} number={h.number} ariaLabel={t("helplines.call", { name, number: h.number })} />;
+            return <PhoneCard key={h.id} icon={h.icon} name={name} number={h.number} hint={t("helplines.tap")} ariaLabel={t("helplines.call", { name, number: h.number })} />;
           })}
-        </Rows>
+        </CardGrid>
       </Section>
 
       <Section title={t("list.title")}>
@@ -211,6 +216,10 @@ function HealthPageInner({ params }: { params: Promise<{ locale: string; state: 
           />
         ) : (
           <>
+            <p className="ftp-body" style={{ marginBottom: 12, color: "var(--ftp-text-2)" }}>
+              {t("list.notAll", { district: districtName })}{" "}
+              <a href={ALL_FACILITIES} target="_blank" rel="noopener noreferrer" className="ftp-stale-link">{t("list.searchAll")}</a>
+            </p>
             {places.length > SEARCH_FROM && (
               <div style={{ marginBottom: 12 }}>
                 <SearchBox id="health-search" label={t("list.searchLabel")} placeholder={t("list.searchPlaceholder")} value={query} onChange={setQuery} />

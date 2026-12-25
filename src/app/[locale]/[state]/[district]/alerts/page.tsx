@@ -25,7 +25,7 @@
 
 import { use, useState } from "react";
 import { useTranslations } from "next-intl";
-import { CalendarDays, ExternalLink, Flame, LifeBuoy, MapPin, Phone, Siren } from "lucide-react";
+import { BookUser, CalendarDays, ExternalLink, Flame, LifeBuoy, MapPin, Phone, Siren } from "lucide-react";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import ModuleNews from "@/components/district/ModuleNews";
@@ -35,6 +35,7 @@ import { TapPicture } from "@/components/district/pictures";
 import { HowItWorks } from "@/components/district/visuals";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { SheetBlock, dataLang, extUrl, hostOf, useNow } from "@/components/services-2/kit";
+import { CARD_COLS, LinkCard, PhoneCard } from "@/components/services-2/cards";
 import { PhoneRow, Rows } from "@/components/services-2/rows";
 import { PageActions } from "@/components/district/page-kit";
 import { useFreshness } from "@/hooks/useFreshness";
@@ -145,7 +146,7 @@ function AlertsPageInner({ params }: { params: Promise<{ locale: string; state: 
 
   return (
     <ModulePage>
-      <PageHeader title={mt.label("alerts")} description={answer} freshness={asOf ? { asOf } : undefined} source={SACHET} actions={<PrimaryButton icon={Phone} href="tel:112">{t("call.button")}</PrimaryButton>} />
+      <PageHeader title={mt.label("alerts")} description={answer} freshness={asOf ? { asOf } : undefined} source={SACHET} actions={<PrimaryButton danger icon={Phone} href="tel:112">{t("call.button")}</PrimaryButton>} />
 
       {loading && <LoadingShell rows={3} />}
       {error && <ErrorBlock />}
@@ -201,7 +202,13 @@ function AlertsPageInner({ params }: { params: Promise<{ locale: string; state: 
         </ul>
       </Section>
 
-      <Section title={t("call.title")}>{callRows("flood")}</Section>
+      <Section title={t("call.more")}>
+        <CardGrid cols={CARD_COLS}>
+          <PhoneCard icon={LifeBuoy} name={t("call.n1077")} number="1077" hint={t("call.tap")} ariaLabel={t("call.aria", { name: t("call.n1077"), number: "1077" })} />
+          <PhoneCard icon={Flame} name={t("call.n101")} number="101" hint={t("call.tap")} ariaLabel={t("call.aria", { name: t("call.n101"), number: "101" })} />
+          <LinkCard icon={BookUser} title={t("call.all")} hint={t("call.see")} href={`/${locale}/${state}/${district}/citizen-corner`} />
+        </CardGrid>
+      </Section>
 
       {alerts.length > 0 && <AIInsightCard module="alerts" district={district} />}
 
@@ -220,7 +227,7 @@ function AlertsPageInner({ params }: { params: Promise<{ locale: string; state: 
         footer={
           open && (
             <>
-              <PrimaryButton icon={Phone} href="tel:112">{t("call.button")}</PrimaryButton>
+              <PrimaryButton danger icon={Phone} href="tel:112">{t("call.button")}</PrimaryButton>
               {openSource && <ToolbarButton icon={ExternalLink} href={openSource} external>{t("sheet.readNotice")}</ToolbarButton>}
             </>
           )

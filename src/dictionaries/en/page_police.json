@@ -1,9 +1,9 @@
 {
-  "call112": "Call 112",
+  "call112": "Emergency? Call 112",
   "emptyTitle": "We have no police station list for {district} yet.",
   "howTitle": "How to report a crime",
-  "how1": "Danger now? Call 112",
-  "how1Body": "Police, fire and ambulance. Free from any phone.",
+  "how1": "Danger now? Call for help",
+  "how1Body": "One number brings the police, fire service or ambulance. Free from any phone.",
   "how2": "Go to any police station",
   "how2Body": "Every station must take your complaint, even for a crime outside its area (Zero FIR).",
   "how3": "Get your FIR copy free",
@@ -60,12 +60,13 @@
   "estimateTag": "Estimate",
   "answerPhones": "{district} has {n, plural, one {# police station} other {# police stations}} on our list, {phones} with a phone number.",
   "answerStations": "{district} has {n, plural, one {# police station} other {# police stations}} on our list, with their addresses.",
-  "answerCall": "In danger, call 112 first.",
   "crimeOne": "The National Crime Records Bureau (NCRB) counted {count} cases in {year}.",
   "crimeCompared": "The National Crime Records Bureau (NCRB) counted {count} cases in {year}, against {prevCount} in {prev} ({change}).",
   "crimeNote": "More cases can also mean that more people came forward to report.",
   "otherFigures": "{n, plural, one {# figure} other {# figures}} from older years and other sources",
   "trafficTarget": "Target {amount}",
   "answerAllPhones": "{district} has {n, plural, one {# police station} other {# police stations}} on our list, {n, plural, one {with a phone number} other {all with a phone number}}.",
-  "directionsTo": "Directions to {name}"
+  "directionsTo": "Directions to {name}",
+  "tapToCall": "Tap to call",
+  "helpSee": "See them all"
 }

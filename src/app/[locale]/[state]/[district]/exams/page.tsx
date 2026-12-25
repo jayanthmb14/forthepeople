@@ -340,7 +340,6 @@ function ExamsPageInner({ params }: { params: Promise<{ locale: string; state: s
   const staffingSource = staffing.find((r) => r.sourceUrl)?.sourceUrl ?? null;
 
   const coming = useShowAll(comingUp, FIRST_SHOWN);
-  const unsure = useShowAll(unconfirmed, FIRST_SHOWN);
   const posts = useShowAll(staffing, FIRST_SHOWN);
   const bold = (c: React.ReactNode) => <strong>{c}</strong>;
 
@@ -378,7 +377,7 @@ function ExamsPageInner({ params }: { params: Promise<{ locale: string; state: s
 
       {comingUp.length > 0 && (
         <Section title={t("comingTitle")}>
-          <CardGrid cols={CARD_COLS}>
+          <CardGrid cols={comingUp.length === 1 ? "minmax(0, 1fr)" : CARD_COLS}>
             {coming.rows.map((v) => {
               const body = v.exam.organizingBody ?? v.exam.department;
               return (
@@ -390,6 +389,11 @@ function ExamsPageInner({ params }: { params: Promise<{ locale: string; state: s
                   badge={v.phase === "applyOpen" && <Pill tone="live">{t("openPill")}</Pill>}
                   onOpen={() => setSelected(v)}
                 >
+                  {comingUp.length === 1 && v.next?.date && (
+                    <span className="ftp-num" style={{ fontSize: "var(--ftp-fs-28)", lineHeight: "34px", fontWeight: 700, color: "var(--hue-deep)" }}>
+                      {f.date(v.next.date, { day: "numeric", month: "long", year: "numeric" })}
+                    </span>
+                  )}
                   <Lines
                     rows={[
                       {
@@ -397,8 +401,7 @@ function ExamsPageInner({ params }: { params: Promise<{ locale: string; state: s
                         text: v.next?.date && (
                           <span suppressHydrationWarning style={{ color: "var(--ftp-text)" }}>
                             {t(`countdownShort.${v.next.key}`, { when: t("whenLower", { n: v.next.days ?? 0 }) })}
-                            {" · "}
-                            {f.date(v.next.date, { day: "numeric", month: "short", year: "numeric" })}
+                            {comingUp.length > 1 && ` · ${f.date(v.next.date, { day: "numeric", month: "short", year: "numeric" })}`}
                           </span>
                         ),
                       },
@@ -435,16 +438,16 @@ function ExamsPageInner({ params }: { params: Promise<{ locale: string; state: s
       )}
 
       {unconfirmed.length > 0 && (
-        <Section title={<LevelTitle icon={CircleHelp}>{t("v5.notConfirmed")}</LevelTitle>}>
+        <div style={{ marginTop: 12 }}>
           {/* The simple words already say this when no exam is confirmed. */}
-          {confirmed.length > 0 && <p className="ftp-body ftp-prose" style={{ marginBottom: 12, color: "var(--ftp-text-2)" }}>{t("v5.unconfirmedIntro")}</p>}
-          <Rows label={t("v5.notConfirmed")}>{unsure.rows.map(nameRow)}</Rows>
-          {unsure.button}
-        </Section>
+          <RowFold title={<LevelTitle icon={CircleHelp}>{t("v5.notConfirmed")}</LevelTitle>} note={confirmed.length > 0 ? t("v5.unconfirmedIntro") : undefined}>
+            {unconfirmed.map(nameRow)}
+          </RowFold>
+        </div>
       )}
 
       {finished.length > 0 && (
-        <div style={{ marginTop: 24 }}>
+        <div style={{ marginTop: 12 }}>
           <RowFold title={<LevelTitle icon={CircleCheckBig}>{t("finishedTitle")}</LevelTitle>}>{finished.map(nameRow)}</RowFold>
         </div>
       )}

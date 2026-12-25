@@ -647,6 +647,7 @@ button.ftp-person { cursor: pointer; }
 .ftp-btn-primary, .ftp-btn-brand { background: var(--ftp-brand); border: 1px solid var(--ftp-brand); color: var(--ftp-surface); }
 .ftp-btn-brand { transition: background-color var(--ftp-dur-fast) ease, border-color var(--ftp-dur-fast) ease; }
 .ftp-btn-brand:hover:not(:disabled) { background: var(--ftp-brand-deep); border-color: var(--ftp-brand-deep); }
+.ftp-btn-danger, .ftp-btn-danger:hover:not(:disabled) { background: var(--ftp-danger); border-color: var(--ftp-danger); }
 .ftp-rail-item[data-active="true"] { background: var(--hue-tint) !important; color: var(--hue-deep) !important; box-shadow: inset 3px 0 0 var(--hue); }
 .ftp-dt-row:hover { background: var(--ftp-surface-2) !important; }
 

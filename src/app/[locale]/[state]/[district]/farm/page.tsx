@@ -15,12 +15,13 @@ import { use, useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Bug, CloudRain, Droplets, FileCheck, FlaskConical, MapPin, Phone, Sprout, type LucideIcon } from "lucide-react";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
-import { ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, PictureCard, Pill, Section, useShowAll } from "@/components/district/ui";
+import { CardGrid, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, PictureCard, Pill, Section, useShowAll } from "@/components/district/ui";
 import { ShareBar } from "@/components/district/pictures";
 import { cropIcon } from "@/components/land-water/crop-icon";
 import { AdvisorySheet, KCC_NUMBER, SHC_URL, SoilSheet } from "@/components/land-water/FarmSheets";
 import PageEnd from "@/components/services-1/PageEnd";
-import { PhoneRow, Row, Rows } from "@/components/services-2/rows";
+import { CARD_COLS, LinkCard, PhoneCard } from "@/components/services-2/cards";
+import { Row, Rows } from "@/components/services-2/rows";
 import { useSoil } from "@/hooks/useRealtimeData";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 import { advisoryTopic, mostOftenLow, phBand, type AdvisoryTopic } from "@/lib/civic/soil";
@@ -162,10 +163,10 @@ function FarmPageInner({ params }: { params: Promise<{ locale: string; state: st
       )}
 
       <Section title={t("helpTitle")}>
-        <Rows label={t("helpTitle")}>
-          <PhoneRow media={<IconChip icon={Phone} size={36} />} name={t("kccName")} sub={t("kccSub")} number={KCC_NUMBER} ariaLabel={t("callKcc")} />
-          <Row media={<IconChip icon={FileCheck} size={36} />} title={t("shcLabel")} sub={t("shcSub")} href={SHC_URL} />
-        </Rows>
+        <CardGrid cols={CARD_COLS}>
+          <PhoneCard icon={Phone} name={t("kccName")} when={t("kccSub")} number={KCC_NUMBER} hint={t("tapToCall")} ariaLabel={t("callKcc")} />
+          <LinkCard icon={FileCheck} title={t("shcLabel")} sub={t("shcSub")} hint={t("openSite")} href={SHC_URL} />
+        </CardGrid>
       </Section>
 
       <PageEnd

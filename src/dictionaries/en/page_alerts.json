@@ -11,8 +11,12 @@
     "n112": "Any emergency",
     "n1077": "District disaster help",
     "n101": "Fire",
-    "button": "Call 112",
-    "aria": "{name}: call {number}"
+    "button": "Emergency? Call 112",
+    "aria": "{name}: call {number}",
+    "more": "Other helplines",
+    "all": "All helplines",
+    "see": "See them all",
+    "tap": "Tap to call"
   },
   "answer": "{total, plural, one {# warning is in force for {district}.} other {# warnings are in force for {district}.}}",
   "answerSevere": "Red (act now): {red}. Orange (be ready): {orange}.",

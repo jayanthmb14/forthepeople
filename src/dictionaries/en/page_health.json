@@ -6,7 +6,8 @@
     "ambulance": "Ambulance, free, 24 hours",
     "icall": "iCALL (mental health)",
     "poison": "Poison help (AIIMS)",
-    "ayushman": "Ayushman Bharat"
+    "ayushman": "Ayushman Bharat",
+    "tap": "Tap to call"
   },
   "care": {
     "title": "Where to go for care",
@@ -23,7 +24,8 @@
       "zonal": "Zonal hospitals",
       "subDistrict": "Sub-district hospitals",
       "block": "Block hospitals",
-      "chc": "Community health centres"
+      "chc": "Community health centres",
+      "city": "City hospitals"
     }
   },
   "list": {
@@ -34,7 +36,9 @@
     "searchLabel": "Find a hospital",
     "searchPlaceholder": "Name, place or service",
     "noMatch": "Nothing matches “{query}”. Try the name of the town, or a service such as maternity.",
-    "today": "Today {hours}"
+    "today": "Today {hours}",
+    "notAll": "This is not every hospital in {district}.",
+    "searchAll": "Search the government's register of hospitals (NHPR, ABDM)"
   },
   "schemes": {
     "title": "Government health schemes",

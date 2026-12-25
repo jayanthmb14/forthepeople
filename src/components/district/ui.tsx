@@ -1232,11 +1232,13 @@ export function ToolbarButton({
  * @prop href / external  A link inside the site, or out in a new tab.
  * @prop type             Inside a form: "button" (default) | "submit".
  * @prop fullWidth        Stretch to the width of the parent.
+ * @prop danger           Emergency red: only for calling 112.
  */
 export function PrimaryButton({
   icon: Icon,
   children,
   fullWidth,
+  danger,
   ...rest
 }: {
   icon?: LucideIcon;
@@ -1248,9 +1250,10 @@ export function PrimaryButton({
   disabled?: boolean;
   ariaLabel?: string;
   fullWidth?: boolean;
+  danger?: boolean;
 }) {
   return (
-    <KitButton {...rest} className="ftp-btn ftp-btn-brand" style={{ ...BUTTON, width: fullWidth ? "100%" : undefined, padding: "8px 16px", fontWeight: 600 }}>
+    <KitButton {...rest} className={danger ? "ftp-btn ftp-btn-brand ftp-btn-danger" : "ftp-btn ftp-btn-brand"} style={{ ...BUTTON, width: fullWidth ? "100%" : undefined, padding: "8px 16px", fontWeight: 600 }}>
       {Icon && <Icon size={16} aria-hidden style={{ flexShrink: 0 }} />}
       {children}
     </KitButton>
