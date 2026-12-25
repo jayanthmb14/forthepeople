@@ -21,7 +21,7 @@ import { useFormat } from "@/i18n/client";
 import { scriptLang } from "@/lib/utils/script-lang";
 import type { LeaderNewsPayload } from "@/app/api/data/leader-news/route";
 import { PartyName } from "./LeaderDirectory";
-import { LeaderPhoto, leaderProvenance, roleDescription, roleText, seatText, tierMeta } from "./leader-shared";
+import { LeaderPhoto, RoleName, leaderProvenance, roleDescription, roleParts, seatText, tierMeta } from "./leader-shared";
 import { ladderTier } from "@/lib/civic/leader-level";
 import { isMpRole } from "@/lib/leader-roles";
 import { apiQuery, apiUrl } from "@/lib/api-client";
@@ -58,7 +58,7 @@ export function LeaderSheet({
   const extra = data?.data ?? null;
   const fmtDate = (iso: string) => f.date(iso, { day: "numeric", month: "short", year: "numeric" });
   const meta = tierMeta(ladderTier(l), t);
-  const role = roleText(l, f.locale, extra?.roleLocal);
+  const role = roleParts(l, t, f.locale, district, extra?.roleLocal);
   const nameLocal = l.nameLocal ?? extra?.nameLocal ?? null;
   const phone = l.phone ?? extra?.contact.phone ?? null;
   const email = l.email ?? extra?.contact.email ?? null;
@@ -73,7 +73,7 @@ export function LeaderSheet({
       open={open}
       onClose={onClose}
       title={l.name}
-      subtitle={<span lang={role.lang}>{role.text}</span>}
+      subtitle={<RoleName parts={role} />}
       media={l.photoUrl ? <LeaderPhoto photoUrl={l.photoUrl} /> : undefined}
       footer={
         tel || email || l.tier === 4 || isMpRole(l.role) ? (

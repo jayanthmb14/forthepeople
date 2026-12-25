@@ -8,7 +8,7 @@
 // Text comes from the "page_leadership" namespace.
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import Image from "next/image";
 import { BriefcaseBusiness, Building2, Flag, Landmark, Scale, Vote, type LucideIcon } from "lucide-react";
 import type { useTranslations } from "next-intl";
@@ -17,6 +17,7 @@ import type { Person } from "@/lib/leader-people";
 import { getRoleDescriptionId, getRoleDescriptionIdForText } from "@/lib/constants/role-descriptions";
 import { scriptLang } from "@/lib/utils/script-lang";
 import { localRoleFits } from "@/lib/government-checks";
+import { rolePieces } from "@/lib/role-title";
 
 export type T = ReturnType<typeof useTranslations>;
 
@@ -70,18 +71,32 @@ export function roleDescription(l: Leader, t: T): string {
   return roleId && t.has(`roles.${roleId}`) ? t(`roles.${roleId}`) : stored ?? t("roleFallback");
 }
 
-/** The role in the reader's language when the record has it (ಜಿಲ್ಲಾಧಿಕಾರಿ on /kn/),
+/** The role in the reader's language: as the record has it (ಜಿಲ್ಲಾಧಿಕಾರಿ on /kn/),
  *  and only while it still fits the English role (localRoleFits: a stale
- *  "(Chief Minister)" in the local role is not shown). */
-export function roleText(l: Person<Leader>, locale: string, roleLocal?: string | null): { text: string; lang?: string } {
-  if (l.also) {
-    // One person, two offices: both on the same card.
-    const [a, b] = [roleText({ ...l, also: undefined }, locale, roleLocal), roleText(l.also, locale)];
-    return { text: `${a.text}; ${b.text}`, lang: a.lang === b.lang ? a.lang : undefined };
-  }
+ *  "(Chief Minister)" in the local role is not shown), else the translated
+ *  post (src/lib/role-title.ts). What stays English says so. */
+export function roleParts(l: Person<Leader>, t: T, locale: string, district?: string, roleLocal?: string | null): { text: string; lang?: string }[] {
+  // One person, two offices: both on the same card.
+  if (l.also) return [...roleParts({ ...l, also: undefined }, t, locale, district, roleLocal), ...roleParts(l.also, t, locale, district)];
   const local = roleLocal ?? l.roleLocal;
-  if (local && scriptLang(local) === locale && localRoleFits(l.role, local)) return { text: local, lang: scriptLang(local) };
-  return { text: l.role };
+  if (local && scriptLang(local) === locale && localRoleFits(l.role, local)) return [{ text: local }];
+  if (locale === "en") return [{ text: l.role }];
+  const seen = new Set<string>();
+  return rolePieces(l.role, district)
+    .map((p) => (p.post ? { text: [t(`posts.${p.post}`), p.text].filter(Boolean).join(", ") } : { text: p.text ?? "", lang: "en" }))
+    .filter((p) => !seen.has(p.text) && Boolean(seen.add(p.text)));
+}
+
+export const roleText = (...args: Parameters<typeof roleParts>): string => roleParts(...args).map((p) => p.text).join("; ");
+
+/** The role as it is shown, each part with its language. */
+export function RoleName({ parts }: { parts: { text: string; lang?: string }[] }) {
+  return parts.map((p, i) => (
+    <Fragment key={p.text}>
+      {i > 0 && "; "}
+      <span lang={p.lang}>{p.text}</span>
+    </Fragment>
+  ));
 }
 
 /** Placeholder rows are stored as "[To be updated]" and shown in italics. */

@@ -35,8 +35,8 @@ import { PhoneRow, Row, Rows } from "@/components/services-2/rows";
 import { downloadCSV } from "@/lib/csv";
 import ElectionSection, { ELECTORAL_SEARCH_URL, daysUntil, useElectionText, type ElectionEvent } from "@/components/district/ElectionSection";
 import { ElectionResults } from "@/components/district/civic/ElectionResults";
-import { electionRows, nextDated } from "@/lib/election-rows";
-import { NEXT_ELECTIONS_CHECKED, nextElectionsFor } from "@/lib/next-elections";
+import { districtElections } from "@/lib/election-rows";
+import { NEXT_ELECTIONS_CHECKED } from "@/lib/next-elections";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 import { apiQuery } from "@/lib/api-client";
 import { electionEventsUrl } from "@/lib/page-queries";
@@ -125,22 +125,20 @@ function ElectionsPageInner({ params }: { params: Promise<{ locale: string; stat
   const booths = (data?.data?.booths ?? []) as Booth[];
   const boothList = useShowAll(booths);
   const events = useMemo(() => (calendar?.data ?? []).filter((e) => !e.district || e.district === district), [calendar, district]);
-  const checked = useMemo(() => nextElectionsFor(state, district), [state, district]);
-  const rows = useMemo(() => electionRows(checked, events, now), [checked, events, now]);
+  const { rows, next } = useMemo(() => districtElections(state, district, events, now), [state, district, events, now]);
 
-  // The answer: the next election with a known date, and how many have none.
-  const next = nextDated(rows, now);
+  // The answer: the next election with a known date, and those that may come first.
   const days = now > 0 && next?.event?.pollingDate ? daysUntil(next.event.pollingDate, now) : null;
-  const undated = rows.filter((r) => r.at === null && r.item?.kind === "notAnnounced").length;
+  const undated = rows.filter((r) => r.at === null && r.item?.kind === "notAnnounced").map(words.name);
   const answer = calendarLoading
     ? undefined
     : [
         next
           ? days !== null
             ? t("answer.day", { name: districtName, election: words.name(next), n: Math.max(0, days) })
-            : t("answer.due", { name: districtName, election: words.name(next), when: words.when(next, now) })
+            : t("answer.due", { name: districtName, election: words.name(next), when: words.month(next) })
           : t("answer.none", { name: districtName }),
-        next && undated > 0 ? t("answer.undated", { n: undated }) : null,
+        next && undated.length > 0 ? t("answer.undated", { n: undated.length, election: new Intl.ListFormat(f.intl).format(undated) }) : null,
       ].filter(Boolean).join(" ");
 
   // CSV = the calendar on screen (results and booths have their own sheets).
@@ -165,7 +163,7 @@ function ElectionsPageInner({ params }: { params: Promise<{ locale: string; stat
       <PageHeader
         title={mt.label("elections")}
         description={answer}
-        freshness={checked.length > 0 ? { asOf: `${NEXT_ELECTIONS_CHECKED}T12:00:00+05:30`, maxAgeDays: CHECK_MAX_AGE_DAYS } : undefined}
+        freshness={rows.some((r) => r.item) ? { asOf: `${NEXT_ELECTIONS_CHECKED}T12:00:00+05:30`, maxAgeDays: CHECK_MAX_AGE_DAYS } : undefined}
         source={ECI}
       />
 

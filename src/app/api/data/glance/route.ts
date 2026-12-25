@@ -19,7 +19,8 @@
 //                                        the home map — never proposed or
 //                                        approved work
 //   budget     { allocated, fiscalYear, estimate }  newest financial year
-//   election   { type, label, date, approximate }   next ElectionEvent
+//   election   { level, date, yearOnly, approximate }  the next one with a
+//                                        date (src/lib/election-rows.ts)
 //   alerts     { active, topSeverity, topTitle }
 // Every field is null when there is nothing honest to show. Read-only.
 // ═══════════════════════════════════════════════════════════════════════
@@ -29,6 +30,7 @@ import { cacheGet, cacheKey, cacheSet } from "@/lib/cache";
 import { LOCAL_INFRA, NOT_FROM_NEWS_OPTIONAL, OFFICIAL_ALERTS, SHOWN_BUDGET_ENTRY, bySeverity } from "@/lib/data-filters";
 import type { GlanceData } from "@/components/district/shell/glance-types";
 import { projectStage, realProjects } from "@/lib/civic/project-facts";
+import { districtElections, levelOf } from "@/lib/election-rows";
 import { isCollectorRole } from "@/lib/leader-roles";
 import { publicCacheControl } from "@/lib/read-api";
 
@@ -41,31 +43,12 @@ const CACHE_SECONDS = 600;
 const isCollector = isCollectorRole;
 const isMP = (role: string) => /\bmp\b|member of parliament/i.test(role);
 
-/** The soonest future date among an event's polling date, expected date or next term. */
-function nextDate(e: {
-  pollingDate: Date | null;
-  nextExpected: Date | null;
-  lastHeld: Date | null;
-  termYears: number;
-}, now: number): { date: Date; approximate: boolean } | null {
-  if (e.pollingDate && e.pollingDate.getTime() >= now) return { date: e.pollingDate, approximate: false };
-  if (e.nextExpected && e.nextExpected.getTime() >= now) return { date: e.nextExpected, approximate: true };
-  // Held already and no new date announced: the next one is due a term later.
-  const held = e.pollingDate ?? e.lastHeld;
-  if (held) {
-    const due = new Date(held);
-    due.setUTCFullYear(due.getUTCFullYear() + (e.termYears || 5));
-    if (due.getTime() >= now) return { date: due, approximate: true };
-  }
-  return null;
-}
-
 export async function GET(req: NextRequest) {
   const districtSlug = req.nextUrl.searchParams.get("district");
   const stateSlug = req.nextUrl.searchParams.get("state") ?? "";
   if (!districtSlug) return NextResponse.json({ error: "district required" }, { status: 400 });
 
-  const key = cacheKey(districtSlug, "glance:v5");
+  const key = cacheKey(districtSlug, "glance:v6");
   const cached = await cacheGet<GlanceData>(key);
   if (cached) {
     return NextResponse.json(cached, {
@@ -111,7 +94,7 @@ export async function GET(req: NextRequest) {
     }),
     prisma.electionEvent.findMany({
       where: { isActive: true, OR: [{ state: null }, { state: district.state.slug }] },
-      select: { type: true, label: true, district: true, pollingDate: true, nextExpected: true, lastHeld: true, termYears: true },
+      select: { id: true, type: true, district: true, pollingDate: true, nextExpected: true },
     }),
     // Official warnings only (OFFICIAL_ALERTS — NDMA SACHET rows): news stories are not warnings.
     prisma.localAlert.findMany({
@@ -153,14 +136,19 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  let election: GlanceData["election"] = null;
-  for (const e of events) {
-    if (e.district && e.district !== districtSlug) continue;
-    const next = nextDate(e, now);
-    if (next && (!election || next.date.getTime() < new Date(election.date).getTime())) {
-      election = { type: e.type, label: e.label, date: next.date.toISOString(), approximate: next.approximate };
-    }
-  }
+  // The next election and its date, by the rule of the Elections page.
+  const iso = (d: Date | null) => d?.toISOString() ?? null;
+  const { next } = districtElections(district.state.slug, districtSlug, events.map((e) => ({ ...e, pollingDate: iso(e.pollingDate), nextExpected: iso(e.nextExpected) })), now);
+  const due = next?.item?.due;
+  const election: GlanceData["election"] = next && next.at !== null
+    ? {
+        level: levelOf(next),
+        // Without a voting day: the middle of the month it is due by, so every time zone reads that month.
+        date: next.event?.pollingDate ?? (due ? new Date(Date.UTC(due.year, (due.month ?? 12) - 1, 15)).toISOString() : new Date(next.at).toISOString()),
+        yearOnly: !next.event?.pollingDate && Boolean(due && !due.month),
+        approximate: !next.event?.pollingDate,
+      }
+    : null;
 
   // Same ranking as the alerts page (bySeverity).
   const sortedAlerts = [...alertRows].sort(bySeverity);

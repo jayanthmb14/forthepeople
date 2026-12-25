@@ -10,9 +10,9 @@
 // election is named once. A date is shown only when the law or an official
 // source fixes it; otherwise "not yet announced", never a guessed day.
 //
-// Also exports the helpers the Leadership page and the overview banner use:
-// findActiveElection (polling within 30 days, either side) and
-// findNextElection (the nearest one still ahead).
+// Also exports useElectionText (a row's name and date in words, the same on
+// the Leaders page) and findActiveElection (polling within 30 days, either
+// side). Which election is next: districtElections in election-rows.ts.
 //
 // Text: "page_elections" namespace. A calendar row's label, body and note are
 // reference data and are shown as stored.
@@ -67,11 +67,6 @@ export function daysUntil(iso: string | null | undefined, now: number): number |
   return Math.round((new Date(iso).getTime() - now) / 86_400_000);
 }
 
-const DAY_MS = 86_400_000;
-const IST_MS = 5.5 * 3_600_000;
-/** Midnight in India on the day of `now`: the same on a server and in any browser. */
-const startOfDayIST = (now: number) => Math.floor((now + IST_MS) / DAY_MS) * DAY_MS - IST_MS;
-
 type EventRow = ElectionRow<ElectionEvent>;
 
 /** The words for a row: its name, and when it is due. */
@@ -91,7 +86,9 @@ export function useElectionText() {
     if (r.event?.nextExpected) return t("calendar.expectedAbout", { date: f.date(r.event.nextExpected, { month: "long", year: "numeric" }) });
     return t("next.kinds.notAnnounced");
   };
-  return { t, f, name, when };
+  /** The month (or year) alone, for a sentence: "May 2028". */
+  const month = (r: EventRow): string => (r.item?.due ? dueWhen(r.item) : r.event?.nextExpected ? f.date(r.event.nextExpected, { month: "long", year: "numeric" }) : "");
+  return { t, f, name, when, month };
 }
 
 function ElectionSheet({ row, onClose }: { row: EventRow | null; onClose: () => void }) {
@@ -204,26 +201,4 @@ export function findActiveElection(events: ElectionEvent[] | undefined, today: n
     (a, b) => Math.abs(new Date(a.pollingDate!).getTime() - today) - Math.abs(new Date(b.pollingDate!).getTime() - today),
   );
   return candidates[0] ?? null;
-}
-
-/**
- * The next election still ahead for this district's voters: national rows
- * and the state's statewide rows (or rows for this district). Exact polling
- * dates count first; otherwise the "next expected" month. Null when the
- * calendar has nothing ahead.
- */
-export function findNextElection(
-  events: ElectionEvent[] | undefined,
-  stateSlug: string,
-  districtSlug: string | undefined,
-  now: number,
-): ElectionEvent | null {
-  if (!events) return null;
-  const startOfToday = startOfDayIST(now);
-  const ahead = events
-    .filter((e) => (e.state === null || e.state === stateSlug) && (!e.district || !districtSlug || e.district === districtSlug))
-    .map((e) => ({ e, at: validDate(e.pollingDate) ? new Date(e.pollingDate).getTime() : validDate(e.nextExpected) ? new Date(e.nextExpected).getTime() : NaN }))
-    .filter((x) => Number.isFinite(x.at) && x.at >= startOfToday)
-    .sort((a, b) => a.at - b.at);
-  return ahead[0]?.e ?? null;
 }

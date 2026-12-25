@@ -19,9 +19,8 @@
       "assembly": "Next Assembly election",
       "localBody": "Next local election"
     },
-    "voteExpected": "Expected, no date announced",
-    "literacy": "Literacy",
-    "literacyOf": "Of people aged 7 and over, {census}"
+    "voteExpected": "Due by then, no day announced",
+    "literacy": "Literacy"
   },
   "notices": {
     "critical": "Official warning: critical",

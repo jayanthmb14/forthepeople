@@ -64,11 +64,7 @@
   },
   "next": {
     "title": "Next election",
-    "inDays": "{n, plural, =0 {voting today} one {voting in # day} other {voting in # days}}",
-    "about": "expected about {date}",
-    "link": "Dates and how to vote",
-    "assembly": "{state} Legislative Assembly",
-    "lokSabha": "Lok Sabha"
+    "link": "Dates and how to vote"
   },
   "roleFallback": "Government official serving the district.",
   "roles": {
@@ -105,5 +101,27 @@
   "answerVote": "{m, plural, one {Voters elect # of the {n} people listed here.} other {Voters elect # of the {n} people listed here: MPs and MLAs.}}",
   "partyLine": "By party, as last reported:",
   "trustNote": "We collect these names by hand from public sources, so they can lag behind. Officers are transferred often and party links change: check the official district website before you rely on a name. ForThePeople.in does not support or oppose any party or person.",
-  "othersTitle": "Other levels"
+  "othersTitle": "Other levels",
+  "namesCheckedOn": "Names last checked on {date} or later",
+  "alsoElected": "{people} also won a seat here; see “{level}”.",
+  "posts": {
+    "president": "President of India",
+    "pm": "Prime Minister",
+    "governor": "Governor",
+    "lieutenantGovernor": "Lieutenant Governor",
+    "cm": "Chief Minister",
+    "deputyCm": "Deputy Chief Minister",
+    "ministerInCharge": "Minister in charge of the district",
+    "mp": "MP",
+    "mla": "MLA",
+    "dc": "Deputy Commissioner",
+    "collector": "Collector",
+    "dm": "District Magistrate",
+    "sp": "Superintendent of Police",
+    "cp": "Commissioner of Police",
+    "mc": "Municipal Commissioner",
+    "mayor": "Mayor",
+    "deputyMayor": "Deputy Mayor",
+    "ceoZp": "Chief Executive Officer of the district council"
+  }
 }

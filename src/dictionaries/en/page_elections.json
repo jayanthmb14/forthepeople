@@ -81,35 +81,35 @@
     },
     "items": {
       "lokSabha": {
-        "name": "Lok Sabha",
+        "name": "Lok Sabha (Parliament)",
         "note": "The 18th Lok Sabha first met on 24 June 2024. Its term is five years from that day, unless it is dissolved earlier."
       },
       "assemblyKarnataka": {
-        "name": "Karnataka Legislative Assembly",
+        "name": "Karnataka Assembly (Vidhan Sabha)",
         "note": "The current assembly first met on 22 May 2023. A state assembly's term is five years from its first sitting, unless it is dissolved earlier."
       },
       "assemblyMaharashtra": {
-        "name": "Maharashtra Legislative Assembly",
+        "name": "Maharashtra Assembly (Vidhan Sabha)",
         "note": "The current assembly first met on 7 December 2024. A state assembly's term is five years from its first sitting, unless it is dissolved earlier."
       },
       "assemblyTelangana": {
-        "name": "Telangana Legislative Assembly",
+        "name": "Telangana Assembly (Vidhan Sabha)",
         "note": "The current assembly first met on 9 December 2023. A state assembly's term is five years from its first sitting, unless it is dissolved earlier."
       },
       "assemblyDelhi": {
-        "name": "Delhi Legislative Assembly",
+        "name": "Delhi Assembly (Vidhan Sabha)",
         "note": "The current assembly first met on 24 February 2025. A state assembly's term is five years from its first sitting, unless it is dissolved earlier."
       },
       "assemblyTamilNadu": {
-        "name": "Tamil Nadu Legislative Assembly",
+        "name": "Tamil Nadu Assembly (Vidhan Sabha)",
         "note": "The 2026 election has been held (counting on 4 May 2026) and the new assembly first met in May 2026. The next one is due five years after that sitting, unless the assembly is dissolved earlier."
       },
       "assemblyWestBengal": {
-        "name": "West Bengal Legislative Assembly",
+        "name": "West Bengal Assembly (Vidhan Sabha)",
         "note": "The 2026 election has been held (polling on 23 and 29 April, counting on 4 May 2026) and the new assembly first met in May 2026. The next one is due five years after that sitting, unless the assembly is dissolved earlier."
       },
       "assemblyUttarPradesh": {
-        "name": "Uttar Pradesh Legislative Assembly",
+        "name": "Uttar Pradesh Assembly (Vidhan Sabha)",
         "note": "The current assembly's five-year term ends in May 2027, so the election has to be held before then. The Election Commission has not yet announced the schedule."
       },
       "zpTpKarnataka": {
@@ -168,9 +168,9 @@
     "trust": "We show a date only when the law or an official source fixes it. The Election Commission sets the polling day, and its notices have the final word. ForThePeople.in is independent and is not linked to the Election Commission or any party."
   },
   "answer": {
-    "due": "Next election with a known date for {name} voters: {election}, {when}.",
+    "due": "Next vote in {name}: {election}, by {when}.",
     "day": "{n, plural, =0 {{name} votes today: {election}.} one {{name} votes in # day: {election}.} other {{name} votes in # days: {election}.}}",
-    "undated": "{n, plural, one {One more has no date yet.} other {# more have no date yet.}}",
+    "undated": "{n, plural, one {This one} other {These}} may come sooner, but {n, plural, one {has} other {have}} no date yet: {election}.",
     "none": "No coming election for {name} has a date yet. The Election Commission of India announces the dates."
   },
   "runnerUp": "Second",

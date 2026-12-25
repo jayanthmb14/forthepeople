@@ -26,7 +26,7 @@ import { use, useCallback, useState } from "react";
 import type React from "react";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, Vote } from "lucide-react";
+import { AlertTriangle, Clock, Vote } from "lucide-react";
 import { LeaderCard, LeaderRow, PartyName, pickKeyPeople, sortOfficers } from "@/components/district/civic/LeaderDirectory";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import AIInsightCard from "@/components/common/AIInsightCard";
@@ -45,8 +45,9 @@ import { isCollectorRole, isHeadquartersMla } from "@/lib/leader-roles";
 import { onePerPerson } from "@/lib/leader-people";
 import { ladderTier } from "@/lib/civic/leader-level";
 import { useClientNow } from "@/hooks/useClientNow";
-import { daysUntil, findActiveElection, findNextElection, type ElectionEvent } from "@/components/district/ElectionSection";
-import { useFormat, useModuleText, usePlaceText } from "@/i18n/client";
+import { findActiveElection, useElectionText, type ElectionEvent } from "@/components/district/ElectionSection";
+import { districtElections, type ElectionRow } from "@/lib/election-rows";
+import { useFormat, useModuleText } from "@/i18n/client";
 import { leaderSourceSummary } from "@/lib/government-checks";
 import { apiQuery } from "@/lib/api-client";
 import { electionEventsUrl } from "@/lib/page-queries";
@@ -89,32 +90,15 @@ function rank(role: string): number {
 /** A name that is only a role ("Prime Minister") is not a person. */
 const ROLE_WORDS = /^(prime minister|president|governor|chief minister|minister|mla|mp|speaker|collector|commissioner|mayor|judge|officer|secretary|chairman|director)/i;
 
-/** "Next election: … in 42 days", a link to the Elections page (dates + how to vote live there). */
-function NextElectionRow({ event, href }: { event: ElectionEvent; href: string }) {
+/** The next election, named and dated as on the Elections page, and the way there. */
+function NextElectionRow({ row, href }: { row: ElectionRow<ElectionEvent>; href: string }) {
   const t = useTranslations("page_leadership");
-  const f = useFormat();
-  const place = usePlaceText();
-  // The stored label is English ("Karnataka Vidhan Sabha"); other languages
-  // name the body from its type ("ಕರ್ನಾಟಕ ವಿಧಾನಸಭೆ").
-  const body =
-    f.locale === "en"
-      ? event.label
-      : event.type === "STATE_ASSEMBLY" && event.state
-        ? t("next.assembly", { state: place.state(event.state) })
-        : event.type === "LOK_SABHA"
-          ? t("next.lokSabha")
-          : event.label;
+  const words = useElectionText();
   const now = useClientNow();
-  const target = event.pollingDate ?? event.nextExpected;
-  if (!target) return null;
-  const days = daysUntil(target, now) ?? 0;
-  const when = event.pollingDate
-    ? t("next.inDays", { n: Math.max(0, days) })
-    : t("next.about", { date: f.date(target, { month: "long", year: "numeric" }) });
   return (
     <Section title={t("next.title")}>
       <Rows>
-        <Row media={<IconChip icon={Vote} size={36} />} title={body} sub={`${when} · ${t("next.link")}`} href={href} />
+        <Row media={<IconChip icon={Vote} size={36} />} title={words.name(row)} sub={`${words.when(row, now)} · ${t("next.link")}`} href={href} />
       </Rows>
     </Section>
   );
@@ -154,7 +138,7 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
   });
   const now = useClientNow();
   const liveElection = findActiveElection(electionsData?.data, now);
-  const nextElection = findNextElection(electionsData?.data, state, undefined, now);
+  const nextElection = electionsData ? districtElections(state, district, electionsData.data, now).next : null;
 
   // One card per person, with both offices when someone holds two; rows
   // whose name is only a role are left out.
@@ -171,25 +155,25 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
   for (const tier of tiers) byTier[tier].sort((a, b) => rank(a.role) - rank(b.role) || hqFirst(a) - hqFirst(b) || a.name.localeCompare(b.name));
   for (const tier of [3, 5]) if (byTier[tier]) byTier[tier] = sortOfficers(byTier[tier]);
 
-  // Freshness = the most recent "last verified" date across everyone listed.
-  const asOf = leaders.reduce<string | null>(
-    (best, l) => (l.lastVerifiedAt && (!best || l.lastVerifiedAt > best) ? l.lastVerifiedAt : best),
-    null,
-  );
+  // Names are checked one by one: the header says the oldest check of the
+  // people listed (as the overview does); each person's sheet has their own.
+  const oldestCheck = people.map((l) => l.lastVerifiedAt).filter((d): d is string => Boolean(d)).sort()[0];
   // The MP and MLAs, wherever they are listed (a chief minister's row is with the state).
   const elected = people.filter((l) => l.tier === 4 || l.also?.tier === 4);
   const keyPeople = pickKeyPeople(people, district);
   // Mumbai's page covers two revenue districts, each with its own Collector.
-  const heads = keyPeople.filter((l) => isCollectorRole(l.role)).map((l) => `${l.name} (${roleText(l, f.locale).text.replace(/ \((IAS|IPS)\)$/, "")})`);
+  const heads = keyPeople.filter((l) => isCollectorRole(l.role)).map((l) => `${l.name} (${roleText(l, t, f.locale, district).replace(/ \((IAS|IPS)\)$/, "")})`);
   const answer =
     [
       heads.length > 0 ? t("answerHead", { m: heads.length, people: new Intl.ListFormat(f.intl).format(heads) }) : null,
       elected.length > 0 ? t("answerVote", { m: elected.length, n: f.number(people.length) }) : null,
     ].filter(Boolean).join(" ") || undefined;
-  // The elected representatives by party, as last reported: "INC 5, JD(S) 2".
+  // The people of that section by party, as last reported: "INC 5, JD(S) 2".
+  // Someone elected here who is listed higher up (a chief minister) is named under it.
   const parties = new Map<string, number>();
-  for (const l of elected) if (l.party?.trim()) parties.set(partyName(l.party), (parties.get(partyName(l.party)) ?? 0) + 1);
-  const byParty = elected.length > 1 ? [...parties.entries()].sort((a, b) => b[1] - a[1]) : [];
+  const listedHigher = elected.filter((l) => ladderTier(l) !== 4);
+  for (const l of byTier[4] ?? []) if (l.party?.trim()) parties.set(partyName(l.party), (parties.get(partyName(l.party)) ?? 0) + 1);
+  const byParty = (byTier[4]?.length ?? 0) > 1 ? [...parties.entries()].sort((a, b) => b[1] - a[1]) : [];
   // The levels whom most citizens need first stand open as cards, the key people
   // at their start; the others are one closed list each. Nobody is shown twice.
   const isKey = (l: Leader) => keyPeople.some((k) => k.id === l.id);
@@ -221,9 +205,15 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
       <PageHeader
         title={mt.label("leadership")}
         description={answer}
-        freshness={asOf ? { asOf } : undefined}
         source={recordsSource(people)}
-      />
+      >
+        {oldestCheck && (
+          <span className="ftp-fact">
+            <Clock size={14} aria-hidden />
+            <span>{t("namesCheckedOn", { date: f.date(oldestCheck, { day: "numeric", month: "short", year: "numeric" }) })}</span>
+          </span>
+        )}
+      </PageHeader>
 
       {liveElection && (
         <CalmNote icon={AlertTriangle} tone="warn" style={{ marginBottom: 16 }}>
@@ -251,6 +241,11 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
               ))}
             </p>
           )}
+          {tier === 4 && listedHigher.length > 0 && (
+            <p className="ftp-body" style={{ marginBottom: 12 }}>
+              {t("alsoElected", { people: new Intl.ListFormat(f.intl).format(listedHigher.map((l) => l.name)), level: tierMeta(ladderTier(listedHigher[0]), t).label })}
+            </p>
+          )}
         </Level>
       ))}
       {closedTiers.length > 0 && (
@@ -267,7 +262,7 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
       )}
       {people.length > 0 && <p className="ftp-body ftp-prose" style={{ marginTop: 16, color: "var(--ftp-text-2)" }}>{t("trustNote")}</p>}
 
-      {nextElection && <NextElectionRow event={nextElection} href={`${base}/elections`} />}
+      {nextElection && <NextElectionRow row={nextElection} href={`${base}/elections`} />}
 
       <ModuleNews district={district} state={state} locale={locale} module="leaders" />
 

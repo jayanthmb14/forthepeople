@@ -31,7 +31,7 @@ import {
   isPoliceCommissionerRole,
   isSPRole,
 } from "@/lib/leader-roles";
-import { isPlaceholderName, roleText, seatText } from "./leader-shared";
+import { RoleName, isPlaceholderName, roleParts, seatText } from "./leader-shared";
 
 /** The key people, in the order citizens look for them. */
 export function pickKeyPeople(people: Person<Leader>[], district: string): Leader[] {
@@ -79,11 +79,11 @@ export function PartyName({ party }: { party: string }) {
 function useLeaderText(l: Person<Leader>, district: string) {
   const t = useTranslations("page_leadership");
   const f = useFormat();
-  const role = roleText(l, f.locale);
+  const role = roleParts(l, t, f.locale, district);
   // "MLA, Srirangapatna" already names the seat.
   const seat = seatText(l.constituency);
   const seatName = seat?.replace(/\s*\(.*$/, "");
-  const showSeat = Boolean(seat && seatName && !role.text.includes(seatName));
+  const showSeat = Boolean(seat && seatName && !role.some((p) => p.text.includes(seatName)));
   const local = l.nameLocal && !isPlaceholderName(l.name) && l.nameLocal !== l.name ? l.nameLocal : null;
   return { role, local, party: l.party?.trim() || null, extra: [showSeat ? seat : null, isHeadquartersMla(l, district) ? t("hqBadge") : null].filter(Boolean).join(" · ") };
 }
@@ -95,8 +95,7 @@ export function LeaderCard({ l, district, onOpen }: LeaderProps) {
   return (
     <PersonCard
       name={l.name}
-      role={role.text}
-      roleLang={role.lang}
+      role={<RoleName parts={role} />}
       line={
         <>
           {local && <span lang={scriptLang(local)} style={{ display: "block" }}>{local}</span>}
@@ -122,7 +121,7 @@ export function LeaderRow({ l, district, onOpen }: LeaderProps) {
       }
       sub={
         <>
-          <span lang={role.lang}>{role.text}</span>
+          <RoleName parts={role} />
           {extra && ` · ${extra}`}
         </>
       }

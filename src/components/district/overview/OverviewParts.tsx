@@ -18,7 +18,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, ChevronRight, HardHat, IndianRupee, TriangleAlert, Users, Vote, type LucideIcon } from "lucide-react";
+import { ChevronRight, HardHat, IndianRupee, TriangleAlert, Users, Vote, type LucideIcon } from "lucide-react";
 import { PictureCard, StatStrip, StatTile } from "@/components/district/ui";
 import { WeatherGlyph } from "@/components/district/visuals";
 import { useClientNow } from "@/components/district/page-kit";
@@ -55,33 +55,19 @@ export function KeyFigures(place: Place) {
   const money = useMoney();
   const q = useOverviewQueries(place);
   const { data } = useQuery(apiQuery(q.glance));
-  const { data: people } = useQuery(apiQuery(q.people));
   const now = useClientNow();
-  const compare = useCensusCompare(place.state);
   const { short, census } = useCensusText();
   if (!data) return null;
   const { population, budget, projects, election } = data;
   const oldYear = budget && isPastFiscalYear(budget.fiscalYear, now || Date.parse(data.checkedAt));
-  const vote = election?.type === "LOK_SABHA" ? "lokSabha" : election?.type === "STATE_ASSEMBLY" ? "assembly" : "localBody";
-  const literacyNote = people?.dataset === "Census 2011" ? compare("literacy", people.literacy) : undefined;
+  const vote = election?.level === "lokSabha" || election?.level === "assembly" ? election.level : "localBody";
 
   const tiles = [
     population && <Figure key="people" hue="teal" icon={Users} label={t("people")} value={short(population.value)} sub={population.dataset ? census(population.dataset) : t("estimate")} />,
     election && (
-      <Figure key="election" hue="violet" icon={Vote} label={t(`vote.${vote}`)} value={f.date(election.date, { month: "short", year: "numeric" })} sub={election.approximate ? t("voteExpected") : undefined} />
+      <Figure key="election" hue="violet" icon={Vote} label={t(`vote.${vote}`)} value={f.date(election.date, election.yearOnly ? { year: "numeric" } : { month: "short", year: "numeric" })} sub={election.approximate ? t("voteExpected") : undefined} />
     ),
     projects && <Figure key="projects" hue="orange" icon={HardHat} label={t("projects")} value={f.number(projects.total)} sub={t("projectsBuilding", { n: projects.active })} />,
-    people?.literacy != null && (
-      <Figure
-        key="literacy"
-        hue="blue"
-        icon={BookOpen}
-        label={t("literacy")}
-        value={f.number(people.literacy, { maximumFractionDigits: 1 })}
-        unit="%"
-        sub={literacyNote ? `${census(people.dataset)}, ${literacyNote}` : t("literacyOf", { census: census(people.dataset) })}
-      />
-    ),
     budget && (
       <Figure
         key="budget"

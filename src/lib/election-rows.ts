@@ -9,7 +9,7 @@
 // seats, last held). They are paired here so each election appears once.
 // Pure, tested in tests/election-rows.test.ts.
 
-import type { NextElectionItem, NextElectionLevel } from "@/lib/next-elections";
+import { nextElectionsFor, type NextElectionItem, type NextElectionLevel } from "@/lib/next-elections";
 
 /** The calendar fields the pairing reads. */
 export interface CalendarElection {
@@ -66,3 +66,15 @@ export function electionRows<E extends CalendarElection>(items: readonly NextEle
 export function nextDated<E extends CalendarElection>(rows: readonly ElectionRow<E>[], nowMs: number): ElectionRow<E> | null {
   return rows.find((r) => r.at !== null && r.at >= nowMs - 86_400_000) ?? null;
 }
+
+/**
+ * The elections of a district's voters and the next one with a date: the one
+ * rule behind the overview's figure, the Leaders page and the Elections page.
+ */
+export function districtElections<E extends CalendarElection>(state: string, district: string, events: readonly E[], nowMs: number): { rows: ElectionRow<E>[]; next: ElectionRow<E> | null } {
+  const rows = electionRows(nextElectionsFor(state, district), events.filter((e) => !e.district || e.district === district), nowMs);
+  return { rows, next: nextDated(rows, nowMs) };
+}
+
+/** Which body a row elects; a calendar row we do not know is a local one. */
+export const levelOf = (row: ElectionRow<CalendarElection>): NextElectionLevel => row.item?.level ?? LEVEL_OF_TYPE[row.event?.type ?? ""] ?? "urban";
