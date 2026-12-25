@@ -4,7 +4,7 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// Village councils (design v6): "Who runs my village, and what happened to
+// Village councils (design v7): "Who runs my village, and what happened to
 // its money?"
 //
 //    PageHeader (the answer: how many councils, how much rural work) → the
@@ -24,9 +24,10 @@
 
 import { use, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Building2, Droplets, House, IndianRupee, Landmark, Shovel } from "lucide-react";
 import { useOverview, usePanchayats } from "@/hooks/useRealtimeData";
 import { useFormat, useModuleText } from "@/i18n/client";
-import { Chips, EmptyState, ErrorBlock, LoadingShell, ModulePage, PageHeader, Section, useShowAll } from "@/components/district/ui";
+import { Chips, EmptyState, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Section, useShowAll } from "@/components/district/ui";
 import { SearchBox } from "@/components/district/calm-parts";
 import { PageActions } from "@/components/district/page-kit";
 import AIInsightCard from "@/components/common/AIInsightCard";
@@ -140,8 +141,8 @@ function GramPanchayatInner({ params }: { params: Promise<{ locale: string; stat
       {noData && isUrban && sc?.municipalBody && (
         <Section title={t("urbanTitle")}>
           <Rows label={t("urbanTitle")}>
-            <Row title={sc.municipalBody} titleLang="en" sub={t("municipalBodyText", { district: districtName })} />
-            {sc.waterBoard && <Row title={sc.waterBoard} titleLang="en" sub={t("waterSupplyText")} />}
+            <Row media={<IconChip icon={Building2} size={36} />} title={sc.municipalBody} titleLang="en" sub={t("municipalBodyText", { district: districtName })} />
+            {sc.waterBoard && <Row media={<IconChip icon={Droplets} size={36} />} title={sc.waterBoard} titleLang="en" sub={t("waterSupplyText")} />}
           </Rows>
           <p className="ftp-source" style={{ marginTop: 8 }}>{t("urbanSource")}</p>
         </Section>
@@ -173,6 +174,7 @@ function GramPanchayatInner({ params }: { params: Promise<{ locale: string; stat
                 return (
                   <Row
                     key={g.id}
+                    media={<IconChip icon={Landmark} size={36} />}
                     title={n.primary}
                     titleLang={n.primaryLang}
                     sub={rowSub(g)}
@@ -190,9 +192,9 @@ function GramPanchayatInner({ params }: { params: Promise<{ locale: string; stat
       {ready && !isUrban && (
         <Section title={t("ownTitle")}>
           <Rows label={t("ownTitle")}>
-            <Row title="Meri Panchayat" titleLang="en" sub={t("ownMeri")} href={MERI_PANCHAYAT} />
-            <Row title="eGramSwaraj" titleLang="en" sub={t("ownEgs")} href={EGRAMSWARAJ} />
-            <Row title="nrega.dord.gov.in" titleLang="en" sub={t("ownNrega")} href={NREGA} />
+            <Row media={<IconChip icon={House} size={36} />} title="Meri Panchayat" titleLang="en" sub={t("ownMeri")} href={MERI_PANCHAYAT} />
+            <Row media={<IconChip icon={IndianRupee} size={36} />} title="eGramSwaraj" titleLang="en" sub={t("ownEgs")} href={EGRAMSWARAJ} />
+            <Row media={<IconChip icon={Shovel} size={36} />} title="nrega.dord.gov.in" titleLang="en" sub={t("ownNrega")} href={NREGA} />
           </Rows>
         </Section>
       )}

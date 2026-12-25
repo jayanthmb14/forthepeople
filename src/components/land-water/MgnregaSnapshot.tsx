@@ -5,8 +5,8 @@
  */
 
 // The district's MGNREGA figures on the village-council page: the one-line
-// answer (useMgnregaAnswer, for the page header), four figures and the rest
-// as a list. The header carries the "as on" date and the source.
+// answer (useMgnregaAnswer, for the page header), four figures, two rings for
+// the shares, and the rest as small figures with an icon each. The header carries the "as on" date and the source.
 //
 // Data: the NREGA collector's checked snapshot (/api/data/panchayats →
 // `snapshot`, from the MGNREGA "At a glance" page), newest financial year.
@@ -17,9 +17,11 @@
 // left out, never shown as 0. Every word comes from page_gram-panchayat → mgnrega.*.
 "use client";
 
+import { Award, CalendarDays, CircleCheckBig, HandCoins, HardHat, IdCard, IndianRupee, UserRound, Users, Wallet, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Card, Section, StatStrip, StatTile } from "@/components/district/ui";
-import { DetailList } from "@/components/district/DetailSheet";
+import { Card, CardGrid, Section, StatStrip, StatTile } from "@/components/district/ui";
+import { Facts } from "@/components/district/pictures";
+import { Ring } from "@/components/district/visuals";
 import { useFormat } from "@/i18n/client";
 import { countDisplay, lakhDisplay } from "@/lib/mgnrega-display";
 import type { DistrictSnapshot } from "@/scraper/lib/district-snapshot";
@@ -80,30 +82,45 @@ export default function MgnregaSnapshot({
   if (!year) return null;
   const pct = (v: number | null | undefined) => (v === null || v === undefined ? null : f.number(v / 100, { style: "percent", maximumFractionDigits: 1 }));
   const tiles = [
-    { label: t("mgnrega.tileFamilies"), value: lakhText(year.householdsWorkedLakh) },
-    { label: t("mgnrega.rowAvgDays"), value: year.avgDaysPerHousehold === null ? null : f.number(year.avgDaysPerHousehold, { maximumFractionDigits: 1 }) },
-    { label: t("mgnrega.rowWage"), value: year.avgWagePerDayRupees === null ? null : t("mgnrega.rupees", { n: f.number(Math.round(year.avgWagePerDayRupees)) }) },
-    { label: t("mgnrega.tileSpent"), value: year.totalExpenditureRupees === null ? null : money(year.totalExpenditureRupees) },
-  ].filter((x): x is { label: string; value: string } => x.value !== null);
+    { icon: Users, label: t("mgnrega.tileFamilies"), value: lakhText(year.householdsWorkedLakh) },
+    { icon: CalendarDays, label: t("mgnrega.rowAvgDays"), value: year.avgDaysPerHousehold === null ? null : f.number(year.avgDaysPerHousehold, { maximumFractionDigits: 1 }) },
+    { icon: Wallet, label: t("mgnrega.rowWage"), value: year.avgWagePerDayRupees === null ? null : t("mgnrega.rupees", { n: f.number(Math.round(year.avgWagePerDayRupees)) }) },
+    { icon: IndianRupee, label: t("mgnrega.tileSpent"), value: year.totalExpenditureRupees === null ? null : money(year.totalExpenditureRupees) },
+  ].filter((x): x is { icon: LucideIcon; label: string; value: string } => x.value !== null);
+
+  // Shares of a whole: a ring each.
+  const rings = [
+    { label: t("mgnrega.rowWomen"), value: year.womenPersondaysPct },
+    { label: t("mgnrega.rowPaidOnTime"), value: year.paymentsWithin15DaysPct },
+  ].filter((x): x is { label: string; value: number } => x.value !== null && x.value !== undefined);
 
   return (
     <Section title={t("mgnrega.title", { fy: shortFy(year.fy) })}>
       {tiles.length > 0 && (
         <StatStrip>
-          {tiles.map((x) => <StatTile key={x.label} label={x.label} value={x.value} />)}
+          {tiles.map((x) => <StatTile key={x.label} icon={x.icon} label={x.label} value={x.value} />)}
         </StatStrip>
       )}
+      {rings.length > 0 && (
+        <div style={{ marginTop: 12 }}>
+          <CardGrid cols="repeat(auto-fit, minmax(min(240px, 100%), 1fr))">
+            {rings.map((x) => (
+              <Card key={x.label}>
+                <Ring beside size={88} pct={x.value} text={pct(x.value) ?? undefined} label={x.label} />
+              </Card>
+            ))}
+          </CardGrid>
+        </div>
+      )}
       <Card style={{ marginTop: 12 }}>
-        <DetailList
+        <Facts
           rows={[
-            { label: t("mgnrega.rowIndividuals"), value: lakhText(year.individualsWorkedLakh) },
-            { label: t("mgnrega.row100Days"), value: countText(year.households100Days) },
-            { label: t("mgnrega.rowWomen"), value: pct(year.womenPersondaysPct) },
-            { label: t("mgnrega.rowPaidOnTime"), value: pct(year.paymentsWithin15DaysPct) },
-            { label: t("mgnrega.rowWages"), value: year.wagesRupees === null ? null : money(year.wagesRupees) },
-            { label: t("mgnrega.rowCompleted"), value: countText(year.completedWorks) },
-            { label: t("mgnrega.rowJobCards"), value: lakhText(d.jobCardsIssuedLakh) },
-            { label: t("mgnrega.rowActiveWorkers"), value: lakhText(d.activeWorkersLakh) },
+            { icon: UserRound, label: t("mgnrega.rowIndividuals"), value: lakhText(year.individualsWorkedLakh) },
+            { icon: Award, label: t("mgnrega.row100Days"), value: countText(year.households100Days) },
+            { icon: HandCoins, label: t("mgnrega.rowWages"), value: year.wagesRupees === null ? null : money(year.wagesRupees) },
+            { icon: CircleCheckBig, label: t("mgnrega.rowCompleted"), value: countText(year.completedWorks) },
+            { icon: IdCard, label: t("mgnrega.rowJobCards"), value: lakhText(d.jobCardsIssuedLakh) },
+            { icon: HardHat, label: t("mgnrega.rowActiveWorkers"), value: lakhText(d.activeWorkersLakh) },
           ]}
         />
       </Card>

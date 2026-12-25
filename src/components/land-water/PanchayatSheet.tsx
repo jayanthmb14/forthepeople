@@ -12,7 +12,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Landmark } from "lucide-react";
 import type { GramPanchayat } from "@/hooks/useRealtimeData";
 import { useFormat } from "@/i18n/client";
 import { ToolbarButton } from "@/components/district/ui";
@@ -53,6 +53,7 @@ export function PanchayatSheet({
   return (
     <DetailSheet
       open
+      icon={Landmark}
       onClose={onClose}
       title={n.primary}
       titleLang={n.primaryLang}
