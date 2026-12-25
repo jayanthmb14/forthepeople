@@ -1,0 +1,13 @@
+/* How the data reaches us: one bar for all datasets, then what each colour
+   means. Tokens only. */
+.bar { display: flex; gap: 2px; height: 14px; border-radius: 7px; overflow: hidden; }
+.bar span { min-width: 6px; flex-basis: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 20px; color: var(--ftp-text); }
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+.legend li > span { flex-shrink: 0; width: 12px; height: 12px; border-radius: 3px; }
+.legend strong { color: var(--hue-deep); }
+.bar [data-group="auto"], .legend [data-group="auto"] { background: var(--ftp-live); }
+.bar [data-group="hand"], .legend [data-group="hand"] { background: var(--hue); }
+.bar [data-group="published"], .legend [data-group="published"] { background: var(--hue-pop); }
+
+.missing { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }

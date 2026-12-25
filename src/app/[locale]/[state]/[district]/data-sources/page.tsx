@@ -7,11 +7,12 @@
 // Where our data comes from — "Where does each dataset come from, and how old
 // is the newest part of it?"
 //
-//   title → how many topics have data and how many are out of date → the
-//   datasets in three lists (collected automatically, entered by hand or
-//   found in the news, fixed publications), six rows first → what this
-//   district does not have yet → our rule and the update log → Share.
-//   A row opens a sheet with the rest.
+//   title → how many topics have data and how many are out of date → one
+//   bar: how the data reaches us → the datasets in three lists (collected
+//   automatically, entered by hand or found in the news, fixed publications),
+//   each row with the emoji of its page, six rows first → what this district
+//   does not have yet → our rule and the update log → Share. A row opens a
+//   sheet with the rest.
 //
 // The facts come from two places, never from hopeful labels:
 //    how each dataset reaches us: src/lib/constants/dataset-collection.ts
@@ -24,7 +25,12 @@ import { use, useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { EmptyState, ErrorBlock, LoadingShell, ModulePage, PageHeader, PrimaryButton, Section, ToolbarButton, useShowAll } from "@/components/district/ui";
+import { BookOpen, CloudRain, Droplets, PencilLine, RefreshCw, ShieldCheck, Sparkles, Waypoints, type LucideIcon } from "lucide-react";
+import IconTitle from "@/components/community/IconTitle";
+import TopicChip from "@/components/community/TopicChip";
+import { getModuleMeta, hueClass } from "@/lib/design/hues";
+import s from "./data-sources.module.css";
+import { Card, EmptyState, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, PictureCard, Pill, PrimaryButton, Section, ToolbarButton, useShowAll } from "@/components/district/ui";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { PageActions, ageInDays, isOlderThan, useClientNow } from "@/components/district/page-kit";
 import { Row as ListRow, Rows } from "@/components/services-2/rows";
@@ -61,11 +67,14 @@ const FY_GRACE_HOURS = 365 * 24;
 const ROW_SOURCES = 2;
 
 /** The three lists, in order, and which kinds of collection each holds. */
-const GROUPS: Array<{ id: "auto" | "hand" | "published"; kinds: Collection[] }> = [
-  { id: "auto", kinds: ["auto"] },
-  { id: "hand", kinds: ["hand", "news"] },
-  { id: "published", kinds: ["published"] },
+const GROUPS: Array<{ id: "auto" | "hand" | "published"; kinds: Collection[]; icon: LucideIcon }> = [
+  { id: "auto", kinds: ["auto"], icon: RefreshCw },
+  { id: "hand", kinds: ["hand", "news"], icon: PencilLine },
+  { id: "published", kinds: ["published"], icon: BookOpen },
 ];
+
+/** Datasets that share a page with another one, or have none: their own icon. */
+const OWN_ICON: Record<string, LucideIcon> = { rainfall: CloudRain, soil: Droplets, aiSummaries: Sparkles };
 
 interface Row {
   info: DatasetInfo;
@@ -118,10 +127,11 @@ export default function DataSourcesPage({ params }: { params: Promise<{ locale: 
   // The topics the sentence above counts as empty (tenders and hospitals have
   // no row in this page's list), then the empty datasets of the other topics.
   const missingTopics = fresh.datasets.length > 0 ? districtTopics(fresh.datasets).missing.map((m) => m.slug) : [];
-  const missing = [
-    ...missingTopics.map((slug) => mt.label(slug)),
-    ...rows.filter((r) => r.date.rows === 0 && !missingTopics.includes(r.info.slug ?? "")).map((r) => name(r.info.key)),
+  const missing: Array<{ label: string; emoji?: string }> = [
+    ...missingTopics.map((slug) => ({ label: mt.label(slug), emoji: getModuleMeta(slug)?.emoji })),
+    ...rows.filter((r) => r.date.rows === 0 && !missingTopics.includes(r.info.slug ?? "")).map((r) => ({ label: name(r.info.key), emoji: getModuleMeta(r.info.slug ?? "")?.emoji })),
   ];
+  const groups = GROUPS.map((g) => ({ ...g, rows: withData.filter((r) => g.kinds.includes(r.kind)) })).filter((g) => g.rows.length > 0);
   const sourcesOf = (r: Row): string[] =>
     (OWN_SOURCES[r.info.key] ?? (r.info.slug || SOURCE_MODULE[r.info.key] ? moduleSourceNames(SOURCE_MODULE[r.info.key] ?? (r.info.slug as string), state, district) : [])).map(sourceName);
   const howLine = (r: Row) => (r.kind === "auto" && r.info.every ? t("how.autoEvery", { every: t(`every.${r.info.every}`) }) : t(`how.${r.kind}`));
@@ -153,31 +163,57 @@ export default function DataSourcesPage({ params }: { params: Promise<{ locale: 
       {error && <ErrorBlock />}
 
       {data && withData.length === 0 && <EmptyState title={t("emptyTitle")} body={t("emptyBody", { district: districtName })} />}
-      {GROUPS.map((g) => (
+      {groups.length > 1 && (
+        <PictureCard icon={Waypoints} title={t("reachTitle")}>
+          <div aria-hidden className={s.bar}>
+            {groups.map((g) => <span key={g.id} data-group={g.id} style={{ flexGrow: g.rows.length }} />)}
+          </div>
+          <ul className={s.legend}>
+            {groups.map((g) => (
+              <li key={g.id}>
+                <span aria-hidden data-group={g.id} />
+                <strong className="ftp-num">{num(g.rows.length)}</strong> {t(`group.${g.id}`)}
+              </li>
+            ))}
+          </ul>
+        </PictureCard>
+      )}
+      {groups.map((g) => (
         <Group
           key={g.id}
           title={t(`group.${g.id}`)}
           hint={t(`groupHint.${g.id}`)}
-          rows={withData.filter((r) => g.kinds.includes(r.kind))}
+          icon={g.icon}
+          rows={g.rows}
           onOpen={setOpenKey}
           name={name}
           sources={sourcesOf}
           // Several editions ("Census 2011 · NITI MPI 2023"): the row names the first, the sheet all.
-          when={(r) => (r.old ? <span style={{ color: "var(--ftp-warn)" }}>{t("old", { n: r.days })}</span> : dateLine(r).split(" · ")[0])}
+          when={(r) => (r.old ? <Pill tone="warn">{t("old", { n: r.days })}</Pill> : dateLine(r).split(" · ")[0])}
         />
       ))}
 
       {/* Said once, not as empty rows. */}
       {data && missing.length > 0 && (
         <Section title={t("missingTitle", { district: districtName })}>
-          <p className="ftp-body ftp-prose">{missing.join(" · ")}</p>
+          <ul className={s.missing}>
+            {missing.map((m) => (
+              <li key={m.label} className="ftp-fact">
+                {m.emoji && <span aria-hidden className="ftp-emoji">{m.emoji}</span>}
+                <span>{m.label}</span>
+              </li>
+            ))}
+          </ul>
         </Section>
       )}
 
-      <p className="ftp-body ftp-prose" style={{ marginTop: 24 }}>
-        {t("rule")}{" "}
-        <Link href={`${base}/update-log`} style={{ color: "var(--ftp-brand)", textDecoration: "underline" }}>{t("updateLogLink")}</Link>
-      </p>
+      <Card style={{ display: "flex", alignItems: "flex-start", gap: 12, marginTop: 24 }}>
+        <IconChip icon={ShieldCheck} />
+        <div style={{ minWidth: 0 }}>
+          <p className="ftp-body ftp-prose">{t("rule")}</p>
+          <Link href={`${base}/update-log`} className="ftp-link" style={{ marginBottom: -10 }}>{t("updateLogLink")}</Link>
+        </div>
+      </Card>
 
       <div style={{ marginTop: 24 }}>
         <PageActions locale={locale} district={district} moduleSlug="data-sources" compare={false} />
@@ -188,6 +224,8 @@ export default function DataSourcesPage({ params }: { params: Promise<{ locale: 
         open={open !== null}
         onClose={closeSheet}
         title={open ? name(open.info.key) : ""}
+        media={open ? <TopicChip slug={open.info.slug} icon={OWN_ICON[open.info.key]} /> : undefined}
+        hueClassName={open?.info.slug ? hueClass(open.info.slug) : undefined}
         footer={
           open ? (
             <>
@@ -221,6 +259,7 @@ export default function DataSourcesPage({ params }: { params: Promise<{ locale: 
 /** One list of datasets: name, publisher, and the date of the newest data. */
 function Group({
   title,
+  icon,
   hint,
   rows,
   onOpen,
@@ -229,6 +268,7 @@ function Group({
   when,
 }: {
   title: string;
+  icon: LucideIcon;
   hint: string;
   rows: Row[];
   onOpen: (key: string) => void;
@@ -239,7 +279,7 @@ function Group({
   const list = useShowAll(rows);
   if (rows.length === 0) return null;
   return (
-    <Section title={title}>
+    <Section title={<IconTitle icon={icon}>{title}</IconTitle>}>
       <p className="ftp-body" style={{ margin: "-8px 0 12px", color: "var(--ftp-text-2)" }}>{hint}</p>
       <Rows>
         {list.rows.map((r) => {
@@ -247,6 +287,7 @@ function Group({
           return (
             <ListRow
               key={r.info.key}
+              media={<TopicChip slug={r.info.slug} icon={OWN_ICON[r.info.key]} />}
               title={name(r.info.key)}
               sub={src.length > 0 ? src.slice(0, ROW_SOURCES).join(" · ") : undefined}
               aside={when(r)}

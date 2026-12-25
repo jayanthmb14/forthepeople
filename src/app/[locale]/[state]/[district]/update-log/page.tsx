@@ -7,7 +7,7 @@
 // What changed and when — "What changed on my district's pages, and when?"
 //
 //   title → how many changes, and the newest → a filter by who made them →
-//   the changes by day, eight lines first, then "Show older changes" →
+//   the changes by day, each with the emoji of its page, eight lines first, then "Show older changes" →
 //   Share. A line opens a sheet with every entry behind it.
 //
 // Data: GET /api/data/update-log (newest first, cursor paging). `filter`
@@ -19,13 +19,16 @@
 import { use, useCallback, useMemo, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { CalendarDays, FileUp, Layers, PencilLine, RefreshCw, type LucideIcon } from "lucide-react";
+import TopicChip from "@/components/community/TopicChip";
+import IconTitle from "@/components/community/IconTitle";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import { Chips, EmptyState, ErrorBlock, LoadingShell, ModulePage, PageHeader, PrimaryButton, ToolbarButton, formatIST } from "@/components/district/ui";
 import { DetailSheet, DetailList } from "@/components/district/DetailSheet";
 import { PageActions } from "@/components/district/page-kit";
 import { Row, Rows } from "@/components/services-2/rows";
 import { byDay, changeLines, type ChangeRow } from "@/lib/change-lines";
-import { getModuleMeta } from "@/lib/design/hues";
+import { getModuleMeta, hueClass } from "@/lib/design/hues";
 import { useUrlQuery } from "@/hooks/useUrlQuery";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 import { API_STALE_MS, apiKey, fetchJson } from "@/lib/api-client";
@@ -39,6 +42,7 @@ interface UpdateLogResponse {
 
 const FILTERS = ["all", "scrapers", "admin", "seeds"] as const;
 type Filter = (typeof FILTERS)[number];
+const FILTER_ICON: Record<Filter, LucideIcon> = { all: Layers, scrapers: RefreshCw, admin: PencilLine, seeds: FileUp };
 
 /** Who made the change → message key. */
 const BY: Record<string, string> = { scraper: "byAuto", cron: "byAuto", admin_edit: "byAdmin", api: "byImport", ai_bot: "byAi" };
@@ -120,7 +124,7 @@ function UpdateLogInner({ params }: { params: Promise<{ locale: string; state: s
           <ToolbarButton href={`${base}/update-log`}>{t("showAllPages")}</ToolbarButton>
         </div>
       ) : (
-        <Chips label={t("filterLabel")} items={FILTERS.map((id) => ({ value: id, label: t(`tabs.${id}`) }))} value={filter} onChange={(v) => { setFilter(v as Filter); setOlder(false); }} />
+        <Chips label={t("filterLabel")} items={FILTERS.map((id) => ({ value: id, label: t(`tabs.${id}`), icon: FILTER_ICON[id] }))} value={filter} onChange={(v) => { setFilter(v as Filter); setOlder(false); }} />
       )}
 
       <div style={{ marginTop: 16 }}>
@@ -131,11 +135,14 @@ function UpdateLogInner({ params }: { params: Promise<{ locale: string; state: s
 
       {byDay(shown).map((d) => (
         <section key={d.day} style={{ marginTop: 24 }}>
-          <h2 className="ftp-title" style={{ marginBottom: 8 }}>{f.date(d.lines[0].newest, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</h2>
+          <h2 className="ftp-title" style={{ marginBottom: 8 }}>
+            <IconTitle icon={CalendarDays}>{f.date(d.lines[0].newest, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</IconTitle>
+          </h2>
           <Rows>
             {d.lines.map((l) => (
               <Row
                 key={l.key}
+                media={<TopicChip slug={l.moduleName} />}
                 title={pageName(l.moduleName)}
                 sub={t("lineSummary", { what: words(l.moduleName, l.action, l.records), how: how(l.source) })}
                 aside={<span style={{ color: "var(--ftp-text-2)" }}>{hhmm(l.newest)}</span>}
@@ -160,6 +167,8 @@ function UpdateLogInner({ params }: { params: Promise<{ locale: string; state: s
         open={open !== null}
         onClose={closeSheet}
         title={open ? pageName(open.moduleName) : ""}
+        media={open ? <TopicChip slug={open.moduleName} /> : undefined}
+        hueClassName={openSlug ? hueClass(openSlug) : undefined}
         subtitle={open ? t("lineSummary", { what: words(open.moduleName, open.action, open.records), how: how(open.source) }) : undefined}
         footer={openSlug ? <PrimaryButton href={`${base}/${openSlug}`}>{t("openPage", { page: pageName(openSlug) })}</PrimaryButton> : null}
       >
