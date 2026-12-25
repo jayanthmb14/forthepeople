@@ -6,12 +6,12 @@
 
 // Water connections (Jal Jeevan Mission) — how many village homes have a tap.
 //
-//   header   the answer: the share of homes, the two counts, and how many
-//            homes still wait
+//   header   the answer: how many of every ten homes have a tap
+//   picture  those ten homes, and the homes with a tap and without one
 //   list     only when villages are on record: the fewest taps first; a row
 //            opens a sheet with its water test and its source
 //
-// The dashboard gives one total per district, so most pages are the header
+// The dashboard gives one total per district, so most pages are the picture
 // and the link to the reader's own village. Cities that the mission does not
 // serve name their water board instead. Area names and test results stay as
 // published. Words live in "page_jjm".
@@ -19,14 +19,17 @@
 
 import { use, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Droplets, House, MapPin } from "lucide-react";
 import { useJJM, useTaluks } from "@/hooks/useRealtimeData";
 import type { JJMStatus } from "@/hooks/useRealtimeData";
-import { ModulePage, PageHeader, Section, LoadingShell, ErrorBlock, EmptyState, useShowAll } from "@/components/district/ui";
+import { ModulePage, PageHeader, Section, LoadingShell, ErrorBlock, EmptyState, IconChip, PictureCard, useShowAll } from "@/components/district/ui";
+import { CompareBars, Pictogram } from "@/components/district/visuals";
 import { DetailSheet, DetailList } from "@/components/district/DetailSheet";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
-import { ActionLink, SearchBox } from "@/components/services-2/kit";
+import { SearchBox } from "@/components/services-2/kit";
 import { Row, Rows } from "@/components/services-2/rows";
+import { Pair } from "@/components/services-1/pictures";
 import PageEnd from "@/components/services-1/PageEnd";
 import { matches, usePlaceName } from "@/components/services-1/kit";
 import { getStateConfig } from "@/lib/constants/state-config";
@@ -79,16 +82,11 @@ function JJMPageInner({ params }: { params: Promise<{ locale: string; state: str
   const none = !isLoading && !error && rows.length === 0;
 
   const answer =
-    none && board ? (
-      <>
-        {t("urban.body", { district: districtName, board })} {t("urban.contact", { board, body: sc?.municipalBody ?? t("urban.fallbackBody") })}
-      </>
-    ) : homes > 0 ? (
-      <>
-        {t.rich(total ? "answer.district" : "answer.areas", { per: share.per, n: f.number(share.n), district: districtName, taps: f.number(taps), homes: f.number(homes), num })}
-        {waiting > 0 && <> {t("answer.waiting", { count: waiting, n: f.number(waiting) })}</>}
-      </>
-    ) : undefined;
+    none && board
+      ? t("urban.body", { district: districtName, board })
+      : homes > 0
+        ? t.rich(total ? "answer.district" : "answer.areas", { per: share.per, n: f.number(share.n), district: districtName, num })
+        : undefined;
 
   return (
     <ModulePage>
@@ -102,7 +100,39 @@ function JJMPageInner({ params }: { params: Promise<{ locale: string; state: str
       {isLoading && <LoadingShell rows={4} />}
       {error && <ErrorBlock />}
 
-      {rows.length > 0 && <ActionLink href={EJALSHAKTI.href} newTab>{t("village")}</ActionLink>}
+      {none && board && (
+        <EmptyState icon={Droplets} title={t("urban.title")} body={t("urban.contact", { board, body: sc?.municipalBody ?? t("urban.fallbackBody") })} />
+      )}
+
+      {homes > 0 && (
+        <PictureCard icon={House} title={t("picture.title", { per: share.per })}>
+          <Pair
+            picture={
+              // Five in a row, so ten homes read as ten at a glance; a hundred are thin blocks.
+              <div style={{ width: share.per === 10 ? 242 : 300, maxWidth: "100%" }}>
+                <Pictogram filled={share.n} total={share.per} icon={House} size={32} label={t("picture.all", { homes: f.number(homes) })} />
+              </div>
+            }
+          >
+            <CompareBars
+              max={homes}
+              label={t("picture.title", { per: share.per })}
+              rows={[
+                { label: t("sheet.taps"), value: taps, text: f.number(taps) },
+                { label: t("picture.waiting"), value: waiting, text: f.number(waiting) },
+              ]}
+            />
+          </Pair>
+        </PictureCard>
+      )}
+
+      {rows.length > 0 && (
+        <div style={{ marginTop: 12 }}>
+          <Rows>
+            <Row media={<IconChip icon={MapPin} size={36} />} title={t("village")} href={EJALSHAKTI.href} />
+          </Rows>
+        </div>
+      )}
 
       {areas.length > 0 && (
         <Section title={t("list.title")}>
@@ -118,10 +148,11 @@ function JJMPageInner({ params }: { params: Promise<{ locale: string; state: str
               {list.rows.map((v) => (
                 <Row
                   key={v.id}
+                  media={<IconChip icon={v.coveragePct >= 100 ? Droplets : House} size={36} />}
                   title={nameOf(v)}
                   titleLang={place(nameOf(v)).lang}
                   sub={[talukName(v.talukId), t("list.tapsOfHomes", { taps: f.number(v.tapConnections), homes: f.number(v.totalHouseholds) })].filter(Boolean).join(" · ")}
-                  aside={pct(v.coveragePct)}
+                  aside={<strong className="ftp-num">{pct(v.coveragePct)}</strong>}
                   onOpen={() => setOpenId(v.id)}
                 />
               ))}
@@ -149,6 +180,7 @@ function JJMPageInner({ params }: { params: Promise<{ locale: string; state: str
       <DetailSheet
         open={open !== null}
         onClose={() => setOpenId(null)}
+        icon={Droplets}
         title={open ? nameOf(open) : ""}
         titleLang={open ? place(nameOf(open)).lang : undefined}
         subtitle={open ? talukName(open.talukId) : undefined}

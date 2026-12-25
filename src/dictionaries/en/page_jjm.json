@@ -2,12 +2,12 @@
   "urban": {
     "body": "Jal Jeevan Mission gives tap water connections to rural homes. {district} is an urban district, so its water supply is run by {board}.",
     "contact": "For water supply complaints and information, contact {board} or visit the {body} portal.",
-    "fallbackBody": "municipal corporation"
+    "fallbackBody": "municipal corporation",
+    "title": "City water supply"
   },
   "answer": {
-    "district": "About <num>{n} of every {per}</num> village homes in {district} have a tap at home: <num>{taps}</num> of <num>{homes}</num>.",
-    "areas": "About <num>{n} of every {per}</num> homes in the areas listed for {district} have a tap at home: <num>{taps}</num> of <num>{homes}</num>.",
-    "waiting": "{count, plural, one {One home is} other {{n} homes are}} still waiting."
+    "district": "About <num>{n} of every {per}</num> village homes in {district} have a tap at home.",
+    "areas": "About <num>{n} of every {per}</num> homes in the areas listed for {district} have a tap at home."
   },
   "list": {
     "title": "Find your area",
@@ -29,5 +29,10 @@
     "source": "Source"
   },
   "village": "Check your own village on eJalShakti",
-  "share": "Tap water in {district}: {taps} of {homes} village homes have a tap at home"
+  "share": "Tap water in {district}: {taps} of {homes} village homes have a tap at home",
+  "picture": {
+    "title": "Out of every {per} homes",
+    "waiting": "Homes still waiting for a tap",
+    "all": "{homes} homes were counted in all."
+  }
 }
