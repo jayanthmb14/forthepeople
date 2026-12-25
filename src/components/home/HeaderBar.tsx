@@ -6,8 +6,11 @@
 
 // The site header: exactly 56 px (--ftp-header-h), one row on every page.
 //
-//   [logo] [ Mandya ▾ ]                    [search] [language] [menu]
+//   PC      [logo] (⌖ Mandya ▾)   [search]   [language] Vote on features (♥ Support)
+//   phone   [logo] (⌖ Mandya ▾)            [search] [language] [menu]
 //
+// Full width: the logo in the left corner, over the side menu of a district.
+// Below 1024 px "Vote on features" and "Support" are in the menu.
 // The place button names where you are (taluk, district or state) and opens
 // the one place switcher (src/components/layout/PlaceSwitcher.tsx). Search
 // opens the same dialog with the cursor in its search box. Under the header
@@ -19,7 +22,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ChevronDown, Search, Users } from "lucide-react";
+import { ChevronDown, Heart, Lightbulb, MapPin, Search, Users } from "lucide-react";
 import LanguageMenu from "@/components/common/LanguageMenu";
 import { DetailSheet } from "@/components/district/DetailSheet";
 import { districtRoute } from "@/components/district/shell/path";
@@ -34,6 +37,7 @@ const PlaceSwitcher = dynamic(() => import("@/components/layout/PlaceSwitcher"),
 
 export default function HeaderBar({ locale }: { locale: string }) {
   const t = useTranslations("header");
+  const tf = useTranslations("footer2");
   const pageLocale = useLocale();
   const place = usePlaceText();
   const pathname = usePathname() ?? "";
@@ -78,7 +82,9 @@ export default function HeaderBar({ locale }: { locale: string }) {
             <span className={styles.logoTile} aria-hidden>
               <Users size={17} strokeWidth={2.4} />
             </span>
-            <span className={styles.wordmarkText}>ForThePeople.in</span>
+            <span className={styles.wordmarkText}>
+              ForThePeople<span className={styles.wordmarkSuffix}>.in</span>
+            </span>
           </Link>
 
           <button
@@ -90,6 +96,7 @@ export default function HeaderBar({ locale }: { locale: string }) {
             aria-label={here ? t("placeAria", { name: here + inDistrict }) : undefined}
             onClick={() => setOpenOn({ path: pathname, search: false })}
           >
+            <MapPin size={16} aria-hidden className={styles.placePin} />
             <span className={styles.placeName}>
               {here ?? t("choosePlace")}
               {inDistrict && <span className={styles.placeIn}>{inDistrict}</span>}
@@ -110,6 +117,14 @@ export default function HeaderBar({ locale }: { locale: string }) {
             <span className={styles.searchText}>{t("searchHint")}</span>
           </button>
           <LanguageMenu />
+          <Link href={`/${locale}/features`} className={styles.vote}>
+            <Lightbulb size={16} aria-hidden />
+            {tf("voteFeatures")}
+          </Link>
+          <Link href={`/${locale}/support`} className={styles.support} data-tour="support">
+            <Heart size={15} aria-hidden />
+            {t("support")}
+          </Link>
           <HeaderMenu />
         </div>
       </header>

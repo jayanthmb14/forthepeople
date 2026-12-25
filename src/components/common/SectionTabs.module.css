@@ -1,4 +1,4 @@
-/* The one sticky bar under the header (docs/DESIGN-SYSTEM.md v6). */
+/* The one sticky bar under the header (docs/DESIGN-SYSTEM.md). */
 .bar {
   position: sticky;
   top: var(--ftp-header-h, 56px);
@@ -35,6 +35,7 @@
 .link {
   display: flex;
   align-items: center;
+  gap: 8px;
   min-height: 47px; /* 48 with the bar's border */
   padding: 0 12px;
   border: 0;
@@ -54,3 +55,27 @@
 @media (min-width: 1024px) { .list, .end { padding: 0 16px; } }
 .link:focus-visible { outline: 2px solid var(--ftp-brand); outline-offset: -4px; border-radius: 8px; }
 .link[aria-current] { color: var(--ftp-text); font-weight: 600; border-bottom-color: var(--ftp-brand); }
+
+/* ── With an icon and a hue ── */
+.icon { display: inline-flex; flex: 0 0 auto; font-size: 17px; }
+.link:has(.icon) { color: var(--ftp-text); }
+.link:has(.icon) .icon { color: var(--ftp-text-2); }
+.link[class*="ftp-hue-"] .icon { color: var(--hue); }
+.link[class*="ftp-hue-"][aria-current] { color: var(--hue-deep); border-bottom-color: var(--hue); }
+.link:has(.icon):hover { background: var(--ftp-surface-2); }
+
+/* Phone: the icon above the name, like an app's bar. 56 px high. */
+@media (max-width: 639px) {
+  .link:has(.icon) {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-width: 46px;
+    min-height: 55px;
+    padding: 4px 5px 2px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .list:has(.icon) { gap: 0; justify-content: space-between; }
+  .end:has(.icon) { padding: 0 2px; }
+}

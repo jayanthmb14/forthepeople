@@ -1,21 +1,34 @@
 /* ============================================================
- * ForThePeople.in — district pages (design v6)
+ * ForThePeople.in — district pages (design v7)
  * © 2026 Jayanth M B. MIT License.
  *
- * What the district layout puts around every page (its width, "See also",
- * "How we know this"). The overview's own styles
- * are in src/components/district/overview/overview.module.css. The two bars are in chrome.module.css (header) and SectionTabs.module.css.
+ * What the district layout puts around every page (the side menu beside
+ * it, its width, "See also", "How we know this"). The overview's own styles:
+ * src/components/district/overview/overview.module.css. The menu:
+ * src/components/layout/side-menu.module.css.
  * ============================================================ */
 
-/* ---------- The page: content centred, at most 1120 px ---------- */
+/* ---------- The page: beside the side menu, at most 1320 px ---------- */
+.ftp-dshell { --ftp-page-max: 1320px; }
 .ftp-dshell-main { outline: none; }
-/* The topic row stands close above the title. */
-.ftp-dshell .ftp-module-page { padding-top: 16px; }
+/* The pills stand close above the title. */
+@media (max-width: 1023px) { .ftp-dshell .ftp-module-page { padding-top: 14px; } }
+@media (min-width: 1024px) {
+  .ftp-dshell { display: flex; }
+  .ftp-dshell-main { flex: 1 1 0; min-width: 0; }
+  /* No tab bar here: a jump stops under the header alone. */
+  html:has(.ftp-dshell) { scroll-padding-top: calc(var(--ftp-header-h) + 16px); }
+  /* "Report a problem", drawn by the site layout, stands in the page's
+     last 76 px, so that the menu's white column runs to the footer. */
+  .ftp-dshell:has([data-side-menu]) .ftp-dshell-main { padding-bottom: 76px; }
+  .ftp-dshell:has([data-side-menu]) + * { position: relative; max-width: none; margin-top: -76px; margin-inline-start: 232px; }
+  .ftp-dshell:has([data-side-menu="folded"]) + * { margin-inline-start: 61px; }
+}
 
 /* ---------- End of a topic page: "See also", then "How we know this".
    Same frame as .ftp-module-page. ---------- */
 .ftp-dshell-end {
-  max-width: 1120px;
+  max-width: var(--ftp-page-max);
   margin-inline: auto;
   padding: 0 28px;
   box-sizing: border-box;
@@ -24,9 +37,9 @@
 @media (max-width: 639px) { .ftp-dshell-end { padding: 0 16px; } }
 .ftp-dshell-share { margin-bottom: 20px; }
 .ftp-see-also { margin-bottom: 20px; }
-.ftp-see-also h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--ftp-text); }
-.ftp-see-also ul { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; padding: 0; list-style: none; }
-.ftp-see-also a, .ftp-how-links a {
+.ftp-see-also h2 { margin: 0 0 8px; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--ftp-text); }
+.ftp-see-also ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ftp-how-links a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -36,7 +49,7 @@
   color: var(--ftp-brand);
   text-decoration: none;
 }
-.ftp-see-also a:hover, .ftp-how-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ftp-how-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- "How we know this": the kit's fold (.ftp-fold) ---------- */
 .ftp-dshell-end .ftp-fold { margin-top: 0; }

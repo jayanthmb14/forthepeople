@@ -172,6 +172,7 @@
     "here": "आप यहाँ हैं",
     "resultsCount": "{n, plural, =0 {कोई नतीजा नहीं} =1 {# नतीजा} other {# नतीजे}}",
     "indiaDashboard": "भारत डैशबोर्ड",
+    "support": "सहयोग करें",
     "indiaHint": "राष्ट्रीय आँकड़े: लोग, अर्थव्यवस्था, बजट, संसद",
     "stars": "{n, plural, =1 {GitHub पर # स्टार} other {GitHub पर # स्टार}}",
     "menuAria": "मेनू",

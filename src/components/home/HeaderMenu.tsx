@@ -4,26 +4,28 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// The header's menu: the pages that are not about one place, as plain
-// text rows. The same on every width. Escape, a click outside or a tap on a
+// The header's menu on phones and tablets: the pages that are not about one
+// place, each with a small icon in its colour. From 1024 px the header shows
+// the two main ones itself and the footer has them all. Escape, a click outside or a tap on a
 // link closes it.
 "use client";
 
 import Link from "next/link";
 import { useCallback, useId, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Menu, X } from "lucide-react";
+import { ArrowLeftRight, Heart, IndianRupee, Info, Landmark, Lightbulb, MapPin, Menu, X } from "lucide-react";
+import { hueClass } from "@/lib/design/hues";
 import { focusFirstItem, onMenuKeyDown, usePopover } from "./use-popover";
 import styles from "./chrome.module.css";
 
 const LINKS = [
-  ["india", "indiaDashboard"],
-  ["compare", "compare"],
-  ["prices", "pricesToday"],
-  ["vote-district", "voteDistrict"],
-  ["features", "voteFeatures"],
-  ["support", "supportProject"],
-  ["about", "aboutUs"],
+  ["india", "indiaDashboard", Landmark, "indigo"],
+  ["prices", "pricesToday", IndianRupee, "amber"],
+  ["compare", "compare", ArrowLeftRight, "teal"],
+  ["vote-district", "voteDistrict", MapPin, "blue"],
+  ["features", "voteFeatures", Lightbulb, "yellow"],
+  ["support", "supportProject", Heart, "rose"],
+  ["about", "aboutUs", Info, "slate"],
 ] as const;
 
 export default function HeaderMenu() {
@@ -62,9 +64,12 @@ export default function HeaderMenu() {
       {open && (
         <div ref={panel} id={panelId} className={styles.menuPanel} onKeyDown={onMenuKeyDown}>
           <ul>
-            {LINKS.map(([path, key]) => (
+            {LINKS.map(([path, key, Icon, hue]) => (
               <li key={path}>
                 <Link href={`/${locale}/${path}`} onClick={close} data-menu-item>
+                  <span aria-hidden className={`${hueClass(hue)} ${styles.menuIcon}`}>
+                    <Icon size={18} />
+                  </span>
                   {tf(key)}
                 </Link>
               </li>

@@ -32,6 +32,7 @@ import { topicHasContent } from "@/lib/freshness";
 import { topicHref } from "@/lib/topics";
 import { useModuleText, usePlaceText } from "@/i18n/client";
 import { placeName, placeNamePair, type NamedPlace } from "@/i18n/place-name";
+import { TopicIcon } from "./TopicTile";
 import { holds, searchTaluks, searchTopics } from "./place-search";
 import { NamedTopics, TopicWhere, useTopicMatches } from "./topic-matches";
 import { INDIA_WORDS } from "./topic-words";
@@ -123,9 +124,10 @@ export default function PlaceSwitcher({ current, focusSearch, onNavigate }: Plac
     .sort((a, b) => a.d.name.localeCompare(b.d.name));
   const total = topics.length + (named?.topics.length ?? 0) + topicsToPlace.length * liveDistricts.length + talukHits.length + stateHits.length + districts.live.length + districts.notLive.length + (indiaHit ? 1 : 0);
 
-  const row = (key: string, href: string, label: ReactNode, opts: { meta?: string; here?: boolean; vote?: boolean } = {}) => (
+  const row = (key: string, href: string, label: ReactNode, opts: { meta?: string; here?: boolean; vote?: boolean; icon?: ReactNode } = {}) => (
     <li key={key}>
       <Link href={href} className={s.row} onClick={onNavigate} aria-current={opts.here ? "page" : undefined}>
+        {opts.icon}
         <span className={s.rowMain}>
           {typeof label === "string" ? <span className={s.rowName}>{label}</span> : label}
           {opts.meta && <span className={s.rowMeta}>{opts.meta}</span>}
@@ -209,7 +211,7 @@ export default function PlaceSwitcher({ current, focusSearch, onNavigate }: Plac
           <>
             {live && base && topics.length > 0 && (
               <Group title={t("topicsIn", { name: placeName(live, locale) })}>
-                {topics.map((m) => row(m.slug, topicHref(base, m.slug), mt.label(m.slug), { meta: hasData(m) ? mt.description(m.slug) : tt("missing") }))}
+                {topics.map((m) => row(m.slug, topicHref(base, m.slug), mt.label(m.slug), { icon: <TopicIcon slug={m.slug} muted={!hasData(m)} />, meta: hasData(m) ? mt.description(m.slug) : tt("missing") }))}
               </Group>
             )}
             {named && <NamedTopics named={named} onNavigate={onNavigate} />}

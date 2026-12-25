@@ -2,52 +2,32 @@
  * ForThePeople.in — Your District. Your Data. Your Right.
  * © 2026 Jayanth M B. MIT License.
  *
- * topics.module.css — the quiet row of topics under the tabs, and the lists
- * inside "All topics" (DistrictBar). Tokens only. Targets are 44 px tall.
+ * topics.module.css — the pills under the tabs (DistrictBar) and the topic
+ * tiles by group (TopicList). Pills and tiles: layout/topic.module.css.
  */
 
-.row {
-  max-width: 1120px;
-  margin: 0 auto;
-}
+/* The tab bar inside is sticky, so this box may not become its frame. */
+.bar { display: contents; }
+@media (min-width: 1024px) { .bar { display: none; } }
+
+.allLong { display: none; }
+@media (min-width: 640px) { .allShort { display: none; } .allLong { display: inline; } }
+
 .rowList {
   display: flex;
-  gap: 4px;
+  gap: 8px;
   margin: 0;
-  padding: 4px 6px 0;
+  padding: 12px 16px 2px;
   list-style: none;
   overflow-x: auto;
   scrollbar-width: none;
 }
 .rowList::-webkit-scrollbar { display: none; }
-.rowList > li { flex: 0 0 auto; }
+.rowList > li { flex: 0 0 auto; white-space: nowrap; }
+@media (min-width: 640px) { .rowList { padding-inline: 20px; } }
 
-.topic {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 10px;
-  border-radius: 8px;
-  color: var(--ftp-text-2);
-  font-size: 14px;
-  line-height: 20px;
-  text-decoration: none;
-}
-.rowList .topic { white-space: nowrap; }
-.topic:hover { color: var(--ftp-brand); text-decoration: underline; text-underline-offset: 3px; }
-.topic:focus-visible { outline: 2px solid var(--ftp-brand); outline-offset: -2px; }
-.topic[aria-current] { color: var(--ftp-text); font-weight: 600; }
-
-/* Text lines up with the page's own 16 / 20 / 28 px sides. */
-@media (min-width: 640px) { .rowList { padding-inline: 10px; } }
-@media (min-width: 1024px) { .rowList { padding-inline: 18px; } }
-
-/* TopicList: one column in the dialog and on a phone, more on a wide page. */
-.groups {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-  gap: 20px 32px;
-}
+/* ── TopicList ── */
+.groups { display: grid; gap: 24px; }
 .groupName {
   margin: 0;
   font-size: 16px;
@@ -55,23 +35,23 @@
   font-weight: 600;
   color: var(--ftp-text);
 }
+/* Two to a line in the dialog and on a phone, four or five on a wide page. */
 .grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 8px;
-  margin: 4px -10px 0;
+  grid-template-columns: repeat(auto-fill, minmax(max(min(210px, 100%), 18%), 1fr));
+  gap: 8px;
+  margin: 8px 0 0;
   padding: 0;
   list-style: none;
 }
-.grid .topic { color: var(--ftp-brand); overflow-wrap: anywhere; }
-.grid .topic[aria-current] { color: var(--ftp-text); background: var(--ftp-brand-tint); }
-.missing { grid-column: 1 / -1; padding-top: 16px; border-top: 1px solid var(--ftp-border); }
-.missing .topic { color: var(--ftp-text-2); }
-.fold { grid-column: 1 / -1; margin-top: 0; }
+@media (max-width: 639px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 339px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.missing { padding-top: 16px; border-top: 1px solid var(--ftp-border); }
+.fold { margin-top: 0; }
+.fold :global(.ftp-fold-body) { max-width: none; }
 .note {
   margin: 2px 0 0;
   font-size: 14px;
   line-height: 20px;
   color: var(--ftp-text-2);
 }
-@media (max-width: 359px) { .grid { grid-template-columns: minmax(0, 1fr); } }

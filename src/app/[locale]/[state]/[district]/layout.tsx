@@ -9,7 +9,9 @@ import { notFound } from "next/navigation";
 import Script from "next/script";
 import { getTranslations } from "next-intl/server";
 import DistrictBar from "@/components/district/shell/DistrictBar";
+import HueScope from "@/components/district/shell/HueScope";
 import { ShellBottom } from "@/components/district/shell/ShellSlots";
+import SideMenu from "@/components/layout/SideMenu";
 import "./district-shell.css";
 import { getDistrict, getState } from "@/lib/constants/districts";
 import { generateDistrictMetadata, localName } from "@/lib/seo";
@@ -77,8 +79,9 @@ async function DistrictLayoutContent({
     ],
   };
 
+  const base = `/${locale}/${stateSlug}/${districtSlug}`;
   const shell = (
-    <div className="ftp-dshell ftp-hue-blue">
+    <HueScope className="ftp-dshell">
       <Script
         id="district-jsonld"
         type="application/ld+json"
@@ -90,8 +93,9 @@ async function DistrictLayoutContent({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
       />
 
-      {/* The six tabs and the open group's topics. A district that is not
-          live yet has no topics to open, so it has no tabs. */}
+      {/* The topics: a side menu from 1024 px, tabs and pills below. A
+          district that is not live yet has no topics to open, so neither. */}
+      {districtData.active && <SideMenu base={base} stateSlug={stateSlug} districtSlug={districtSlug} />}
       {districtData.active && <DistrictBar locale={locale} stateSlug={stateSlug} districtSlug={districtSlug} />}
 
       <main
@@ -102,12 +106,12 @@ async function DistrictLayoutContent({
       >
         {children}
         {districtData.active && (
-          <ShellBottom base={`/${locale}/${stateSlug}/${districtSlug}`} stateSlug={stateSlug} districtSlug={districtSlug} />
+          <ShellBottom base={base} stateSlug={stateSlug} districtSlug={districtSlug} />
         )}
       </main>
-    </div>
+    </HueScope>
   );
-  // The tabs, the age line and "How we know this" have their facts in the page.
+  // The menu, the age line and "How we know this" have their facts in the page.
   if (!districtData.active) return shell;
   return <PageData queries={districtQueries({ locale, state: stateSlug, district: districtSlug })}>{shell}</PageData>;
 }

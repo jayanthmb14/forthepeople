@@ -4,6 +4,8 @@
  */
 
 // The one sticky bar under the header: real links, never hidden panels.
+// A tab can have an icon and a hue: on a phone the icon stands above the
+// name, so that six groups fit on one screen; wider, beside it.
 //  • mode "pages":    each item is a page; the caller marks the current one.
 //  • mode "sections": each href is "#id" on this page; the bar marks the
 //                     section being read.
@@ -16,6 +18,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { hueClass, type Hue } from "@/lib/design/hues";
 import { centreCurrent } from "./centre-current";
 import styles from "./SectionTabs.module.css";
 
@@ -23,6 +26,20 @@ export interface SectionTab {
   key: string;
   href: string;
   label: string;
+  /** A small line icon (about 18 px) or an emoji; never read aloud. */
+  icon?: ReactNode;
+  /** Colour of the icon and of the line under the current tab. */
+  hue?: Hue;
+}
+
+/** What a tab shows. Also for the button in `end` (with sectionTabClass). */
+export function TabFace({ icon, children }: { icon?: ReactNode; children: ReactNode }) {
+  return (
+    <>
+      {icon && <span aria-hidden className={`ftp-emoji ${styles.icon}`}>{icon}</span>}
+      <span>{children}</span>
+    </>
+  );
 }
 
 interface Props {
@@ -90,10 +107,11 @@ export default function SectionTabs({ label, items, mode, current, end }: Props)
             // A group's tab opens its first topic, so on its other topics the
             // tab is "current" but not the page itself.
             const mark = !on ? undefined : mode === "sections" ? ("location" as const) : item.href === pathname ? ("page" as const) : ("true" as const);
-            const shared = { className: styles.link, "aria-current": mark };
+            const face = <TabFace icon={item.icon}>{item.label}</TabFace>;
+            const shared = { className: item.hue ? `${styles.link} ${hueClass(item.hue)}` : styles.link, "aria-current": mark };
             return (
               <li key={item.key} className={styles.item}>
-                {mode === "sections" ? <a href={item.href} {...shared}>{item.label}</a> : <Link href={item.href} {...shared}>{item.label}</Link>}
+                {mode === "sections" ? <a href={item.href} {...shared}>{face}</a> : <Link href={item.href} {...shared}>{face}</Link>}
               </li>
             );
           })}

@@ -1,0 +1,67 @@
+/*
+ * ForThePeople.in — Your District. Your Data. Your Right.
+ * © 2026 Jayanth M B. MIT License.
+ *
+ * topic.module.css — a topic's emoji chip, pill and tile (TopicTile.tsx).
+ * The colours are the topic's hue (.ftp-hue-*) on white. Links are 44 px.
+ */
+
+/* ── The emoji in its tinted chip ── */
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  background: var(--hue-tint);
+}
+.icon[data-size="s"] { width: 26px; height: 26px; border-radius: 8px; font-size: 15px; }
+.icon[data-size="m"] { width: 36px; height: 36px; border-radius: 10px; font-size: 20px; }
+.icon[data-size="l"] { width: 44px; height: 44px; border-radius: 12px; font-size: 24px; }
+.icon[data-muted] { background: var(--ftp-surface-2); filter: grayscale(1); opacity: 0.65; }
+
+/* ── Pill ── */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px 0 12px;
+  border: 1px solid var(--ftp-border);
+  border-radius: 999px;
+  background: var(--ftp-surface);
+  color: var(--ftp-text);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color var(--ftp-dur-fast) ease;
+}
+.chipEmoji { font-size: 17px; }
+.chip:hover { border-color: var(--hue); }
+.chip[aria-current] { border-color: var(--hue); background: var(--hue-tint); color: var(--hue-deep); font-weight: 600; }
+
+/* ── Tile ── */
+.tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  min-height: 56px;
+  padding: 8px 12px 8px 10px;
+  border: 1px solid var(--ftp-border);
+  border-radius: 12px;
+  background: var(--ftp-surface);
+  color: var(--ftp-text);
+  text-decoration: none;
+  transition: border-color var(--ftp-dur-fast) ease;
+}
+.tile:hover { border-color: var(--hue); }
+.tile[aria-current] { border-color: var(--hue); background: var(--hue-tint); }
+.tileText { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.tileName { font-size: 14px; line-height: 19px; font-weight: 600; }
+.tile[aria-current] .tileName { color: var(--hue-deep); }
+.tile[data-muted] .tileName { color: var(--ftp-text-2); font-weight: 500; }
+.tileNote { font-size: 13px; line-height: 18px; color: var(--ftp-text-2); }
+
+.chip:focus-visible,
+.tile:focus-visible { outline: 2px solid var(--ftp-brand); outline-offset: 2px; }

@@ -6,7 +6,11 @@
     "allFor": "{district} के सभी विषय",
     "missing": "अभी इकट्ठा नहीं किया",
     "missingCount": "अभी इकट्ठा नहीं किया: {n} विषय",
-    "missingNote": "इन विषयों पर {district} की जानकारी हमारे पास अभी नहीं है।"
+    "missingNote": "इन विषयों पर {district} की जानकारी हमारे पास अभी नहीं है।",
+    "allShort": "सभी",
+    "fold": "सिर्फ़ चिह्न दिखाएँ",
+    "unfold": "विषयों के नाम दिखाएँ",
+    "missingShort": "अभी इकट्ठा नहीं किया ({n})"
   },
   "notice": {
     "lateDays": "यह जानकारी {n, plural, other {# दिन}} पुरानी है।",

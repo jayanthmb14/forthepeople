@@ -20,6 +20,7 @@ import { placeName, placeNamePair } from "@/i18n/place-name";
 import { SIDEBAR_MODULES, type SidebarModule } from "@/lib/constants/sidebar-modules";
 import { topicHasContent } from "@/lib/freshness";
 import { topicHref } from "@/lib/topics";
+import { TopicIcon } from "./TopicTile";
 import { placeAndTopic, searchTopics } from "./place-search";
 
 export interface TopicMatchList {
@@ -53,6 +54,7 @@ export function NamedTopics({ named, onNavigate }: { named: NonNullable<TopicMat
         {named.topics.map((m) => (
           <li key={m.slug}>
             <Link href={topicHref(`/${locale}/${stateSlug}/${slug}`, m.slug)} className={s.row} onClick={onNavigate}>
+              <TopicIcon slug={m.slug} />
               <span className={s.rowMain}>
                 <span className={s.rowName}>{mt.label(m.slug)}</span>
                 <span className={s.rowMeta}>{datasets.length === 0 || topicHasContent(m.slug, datasets) ? mt.description(m.slug) : tt("missing")}</span>

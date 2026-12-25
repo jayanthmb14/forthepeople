@@ -176,6 +176,7 @@
     "here": "You are here",
     "resultsCount": "{n, plural, =0 {No results} one {# result} other {# results}}",
     "indiaDashboard": "India dashboard",
+    "support": "Support",
     "indiaHint": "National figures: people, economy, budget, Parliament",
     "stars": "{n, plural, one {# star on GitHub} other {# stars on GitHub}}",
     "menuAria": "Menu",

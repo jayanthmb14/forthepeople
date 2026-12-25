@@ -1,7 +1,7 @@
 // ── ForThePeople.in — District Dashboard Modules ─────────────
 //
-// Single source of truth for the topics of a district: the six tabs, the
-// row of topics under them, "All topics", the overview and the "See also"
+// Single source of truth for the topics of a district: the side menu, the
+// six tabs and the pills under them, "All topics", the overview and the "See also"
 // links (docs/MODULE-MAP.md):
 //
 //   Today · Who runs it · Money · Daily life · Get help · About
@@ -22,8 +22,10 @@ import {
   ClipboardList, FilePen, Building, Scale, Heart,
   AlertTriangle, Building2, Handshake, Newspaper,
   Database, Flame, Star, BookOpen, History, HardHat, Gavel,
+  CalendarDays, IndianRupee, Landmark, LifeBuoy, MapPinned,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import type { Hue } from "@/lib/design/hues";
 
 // ── Groups ─────────────────────────────────────────────────
 
@@ -34,18 +36,21 @@ export interface ModuleGroup {
   key: ModuleGroupKey;
   /** English fallback; the shown text comes from `moduleGroups.<key>`. */
   label: string;
+  /** Its tab's line icon and colour. Topics have emoji, groups have these. */
+  icon: LucideIcon;
+  hue: Hue;
   /** The question the group answers (docs/MODULE-MAP.md). English, for docs and tooling. */
   question: string;
 }
 
-/** The six tabs of a district (design v6, docs/DESIGN-SYSTEM.md). */
+/** The six groups of a district (docs/DESIGN-SYSTEM.md). */
 export const MODULE_GROUPS: readonly ModuleGroup[] = [
-  { key: "today",     label: "Today",       question: "What is happening in my district today?" },
-  { key: "whoRuns",   label: "Who runs it", question: "Who is in charge, and are they doing their job?" },
-  { key: "money",     label: "Money",       question: "Where does the money go?" },
-  { key: "dailyLife", label: "Daily life",  question: "Do I have water, power, a bus, a doctor, a school, a fair crop price?" },
-  { key: "getHelp",   label: "Get help",    question: "What can I get, who do I call, and how do I apply?" },
-  { key: "about",     label: "About",       question: "What is my district like, and can I trust these figures?" },
+  { key: "today",     label: "Today",       icon: CalendarDays, hue: "blue",   question: "What is happening in my district today?" },
+  { key: "whoRuns",   label: "Who runs it", icon: Landmark,     hue: "indigo", question: "Who is in charge, and are they doing their job?" },
+  { key: "money",     label: "Money",       icon: IndianRupee,  hue: "amber",  question: "Where does the money go?" },
+  { key: "dailyLife", label: "Daily life",  icon: Home,         hue: "teal",   question: "Do I have water, power, a bus, a doctor, a school, a fair crop price?" },
+  { key: "getHelp",   label: "Get help",    icon: LifeBuoy,     hue: "rose",   question: "What can I get, who do I call, and how do I apply?" },
+  { key: "about",     label: "About",       icon: MapPinned,    hue: "green",  question: "What is my district like, and can I trust these figures?" },
 ];
 
 // ── Modules ────────────────────────────────────────────────
