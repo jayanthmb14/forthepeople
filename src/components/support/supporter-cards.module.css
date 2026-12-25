@@ -1,0 +1,8 @@
+/* Supporters as cards, as on a district's Supporters page. */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.card { display: flex; align-items: flex-start; gap: 12px; padding: 16px; }
+.card > div { flex: 1 1 auto; min-width: 0; display: grid; gap: 4px; justify-items: start; }
+.card h3 { overflow-wrap: anywhere; }
+.when { margin: 0; font-size: var(--ftp-fs-14); line-height: 21px; color: var(--ftp-text-2); }
+.message { justify-self: stretch; margin: 4px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--hue-tint); font-size: var(--ftp-fs-14); line-height: 21px; overflow-wrap: anywhere; }
+.card a { margin-block: -8px -14px; }

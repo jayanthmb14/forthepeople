@@ -21,16 +21,20 @@ export interface HueCard {
   /** An address starting with http opens in a new tab. */
   href?: string;
   text?: React.ReactNode;
-  /** One word at the top right ("Monthly"). */
-  tag?: React.ReactNode;
+  /** The price, large in the colour of the card: "₹99", "a month", "Cancel any time." */
+  price?: { value: string; unit: string; note: string };
   /** A button at the foot of the card. */
   foot?: React.ReactNode;
 }
 
-/** @prop heading  Level of the card names: h2 straight under the page title, else h3. */
-export default function HueCards({ cards, label, heading: Heading = "h3" }: { cards: HueCard[]; label?: string; heading?: "h2" | "h3" }) {
+/**
+ * @prop heading  Level of the card names: h2 straight under the page title, else h3.
+ * @prop fit      "row": all in one row on a computer, to compare them (up to five);
+ *                "pair": two cards that fill the width.
+ */
+export default function HueCards({ cards, label, heading: Heading = "h3", fit }: { cards: HueCard[]; label?: string; heading?: "h2" | "h3"; fit?: "row" | "pair" }) {
   return (
-    <ul className={styles.cards} aria-label={label}>
+    <ul className={styles.cards} data-fit={fit} aria-label={label}>
       {cards.map((c) => {
         const outside = !!c.href && /^https?:/.test(c.href);
         const Arrow = outside ? ExternalLink : ArrowRight;
@@ -42,10 +46,7 @@ export default function HueCards({ cards, label, heading: Heading = "h3" }: { ca
         );
         return (
           <li key={c.key} className={`ftp-card ftp-edge-top ${hueClass(c.hue)} ${styles.card}`}>
-            <div className={styles.top}>
-              {c.media}
-              {c.tag && <span className={styles.tag}>{c.tag}</span>}
-            </div>
+            <div className={styles.top}>{c.media}</div>
             <Heading className={`ftp-title ${styles.title}`}>
               {!c.href ? (
                 c.title
@@ -55,6 +56,12 @@ export default function HueCards({ cards, label, heading: Heading = "h3" }: { ca
                 <Link href={c.href} className={styles.link}>{name}</Link>
               )}
             </Heading>
+            {c.price && (
+              <p className={styles.price}>
+                <strong className="ftp-stat-value">{c.price.value}</strong> {c.price.unit}
+                <span>{c.price.note}</span>
+              </p>
+            )}
             {c.text && <p className={styles.text}>{c.text}</p>}
             {c.foot && <div className={styles.foot}>{c.foot}</div>}
           </li>

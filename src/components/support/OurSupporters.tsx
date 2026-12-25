@@ -30,5 +30,5 @@ export default function OurSupporters() {
   const g = groupSupporters(data?.subscribers ?? [], data?.oneTime ?? []);
   const list = [...g.india, ...g.monthly, ...g.once].filter((s) => publicName(s.name)).slice(0, 6);
   if (list.length === 0) return null;
-  return <SupporterRows list={list} first={6} label={t("supportersTitle")} />;
+  return <SupporterRows list={list} first={6} cards label={t("supportersTitle")} />;
 }

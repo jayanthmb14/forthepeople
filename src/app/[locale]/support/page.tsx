@@ -104,11 +104,9 @@ export default async function SupportPage({ params }: Props) {
       key,
       hue: TIER_HUE[key as TierKey],
       media: <TierArt tier={key as TierKey} />,
-      tag: t(tier.isRecurring ? "tagMonthly" : "tagOnce"),
       title: t.has(`tier_${key}_name`) ? t(`tier_${key}_name`) : tier.name,
-      text: [t.has(`tier_${key}_desc`) ? t(`tier_${key}_desc`) : tier.description, !tier.isRecurring && t("noteOnce", { min: inr(tier.minAmount) })]
-        .filter(Boolean)
-        .join(" "),
+      price: { value: inr(tier.amount), unit: t(tier.isRecurring ? "perMonth" : "perOnce"), note: tier.isRecurring ? t("noteMonthly") : t("noteOnce", { min: inr(tier.minAmount) }) },
+      text: t.has(`tier_${key}_desc`) ? t(`tier_${key}_desc`) : tier.description,
       foot: (
         <Suspense fallback={<div aria-hidden style={{ minHeight: 48 }} />}>
           <SupportCheckout
@@ -136,7 +134,7 @@ export default async function SupportPage({ params }: Props) {
         <SiteHeader icon={Heart} title={t("title")} description={t("lead")} />
 
         <Section id="tiers" title={t("tiersTitle")}>
-          <HueCards cards={plans} label={t("tiersTitle")} />
+          <HueCards cards={plans} label={t("tiersTitle")} fit="row" />
         </Section>
 
         <Section title={t("howTitle")}>
@@ -185,9 +183,10 @@ export default async function SupportPage({ params }: Props) {
         <Section title={t("helpTitle")}>
           <HueCards
             label={t("helpTitle")}
+            fit="pair"
             cards={[
-              { key: "contribute", hue: "green", media: <HueIcon icon={HandHeart} />, title: t("contributeLink"), href: `/${locale}/contribute` },
-              { key: "report", hue: "orange", media: <HueIcon icon={Flag} />, title: t("reportLink"), href: `/${locale}/feedback?type=wrong_data` },
+              { key: "contribute", hue: "green", media: <HueIcon icon={HandHeart} />, title: t("contributeLink"), text: t("contributeLine"), href: `/${locale}/contribute` },
+              { key: "report", hue: "orange", media: <HueIcon icon={Flag} />, title: t("reportLink"), text: t("reportLine"), href: `/${locale}/feedback?type=wrong_data` },
             ]}
           />
         </Section>

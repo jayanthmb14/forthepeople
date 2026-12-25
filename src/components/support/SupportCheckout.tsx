@@ -521,7 +521,8 @@ export default function SupportCheckout({ tier }: Props) {
     else handlePay();
   }
 
-  const buttonText = tier.isMonthly ? t("co_subscribeMo", { amount: inr(tier.defaultAmount) }) : t("co_contribute", { amount: inr(tier.defaultAmount) });
+  // The price stands large on the card, so the button only says what it does.
+  const buttonText = t(tier.isMonthly ? "co_subscribeMo" : "co_contribute");
 
   // ── Pieces ────────────────────────────────────────────────
   const atMin = amount <= tier.minAmount;
@@ -972,7 +973,7 @@ export default function SupportCheckout({ tier }: Props) {
 
   return (
     <>
-      <button type="button" onClick={openCheckout} aria-haspopup="dialog" aria-expanded={open && hydrated} aria-label={`${tierName}: ${buttonText}`} className={css.quietBtn}>
+      <button type="button" onClick={openCheckout} aria-haspopup="dialog" aria-expanded={open && hydrated} aria-label={`${buttonText}: ${tierName}, ${inr(tier.defaultAmount)}`} className={css.quietBtn}>
         {buttonText}
       </button>
 

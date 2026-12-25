@@ -4,8 +4,6 @@
   "title": "Support ForThePeople.in",
   "lead": "Your support pays the running costs that keep every district page free for everyone. No ads, no fees.",
   "tiersTitle": "Choose how you want to help",
-  "tagMonthly": "Monthly",
-  "tagOnce": "One time",
   "tier_custom_name": "One-time gift",
   "tier_custom_desc": "Give once. Your name goes on the supporters list if you want it there.",
   "tier_district_name": "District Champion",
@@ -65,8 +63,8 @@
   "co_msgSpam": "Messages can't contain phone numbers, links, interest rates or promotions. Keep it personal.",
   "co_autoDebit": "Paid automatically every month by UPI or card. Cancel anytime.",
   "co_opening": "Opening payment…",
-  "co_subscribeMo": "Subscribe {amount}/mo",
-  "co_contribute": "Contribute {amount}",
+  "co_subscribeMo": "Subscribe",
+  "co_contribute": "Contribute",
   "co_failed": "Payment failed or was cancelled.",
   "co_unopened": "The payment page did not open.",
   "co_unopenedHelp": "Nothing was paid. Try again in a few minutes. If it still does not open, write to <link>support@forthepeople.in</link>.",
@@ -115,5 +113,10 @@
   "co_failedHelp": "If money left your account anyway, write to <link>support@forthepeople.in</link> with the time you paid.",
   "noteOnce": "Any amount from {min}.",
   "contributeLink": "Six ways to help without money",
-  "unnamed": "{n, plural, one {# anonymous supporter} other {# anonymous supporters}}"
+  "unnamed": "{n, plural, one {# anonymous supporter} other {# anonymous supporters}}",
+  "perMonth": "a month",
+  "perOnce": "one time",
+  "noteMonthly": "Cancel any time.",
+  "contributeLine": "Share the site, name a data source or help with translations.",
+  "reportLine": "Tell us what is wrong and on which page."
 }
