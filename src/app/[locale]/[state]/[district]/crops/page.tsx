@@ -6,7 +6,7 @@
 
 // Crop prices: what will my crop fetch?
 //   one sentence (how many crops, on which market day, how many rose or fell)
-//   → one row per crop sold that day; a row opens the crop's sheet → crops
+//   → one card per crop sold that day (price, change); a card opens the crop's sheet → crops
 //   last sold earlier, each with its own date → news, CSV, share.
 //
 // Only the newest market day is "the latest". When that day is over a week
@@ -17,9 +17,13 @@
 
 import { use, useCallback, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
+import { ArrowDown, ArrowUp, Equal, type LucideIcon } from "lucide-react";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
-import { Chips, EmptyState, ErrorBlock, LoadingShell, ModulePage, PageHeader, Section, useShowAll } from "@/components/district/ui";
+import { CardGrid, Chips, EmptyState, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Section, useShowAll } from "@/components/district/ui";
 import { ageInDays, useClientNow } from "@/components/district/page-kit";
+import { TapPicture } from "@/components/district/pictures";
+import s from "@/components/district/pictures.module.css";
+import { cropIcon } from "@/components/land-water/crop-icon";
 import { CropSheet } from "@/components/land-water/CropSheet";
 import { MOVES_MAX_AGE_DAYS, byMarketDay, commodityKey, dayOf, latestPerCrop, previousDay } from "@/components/land-water/crop-data";
 import PageEnd from "@/components/services-1/PageEnd";
@@ -30,13 +34,15 @@ import { useFreshness } from "@/hooks/useFreshness";
 import { useCropPrices, type CropPrice } from "@/hooks/useRealtimeData";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 import { cropMatches } from "@/lib/crop-names";
+import { maxAgeHoursOf } from "@/lib/constants/dataset-collection";
 import { downloadCSV, todayISO } from "@/lib/csv";
 import { agmarknetMarketsInDistrict } from "@/scraper/lib/district-aliases";
 
 type Unit = "kg" | "quintal";
 
 const AGMARKNET = { label: "AGMARKNET", href: "https://agmarknet.gov.in" };
-const FIRST_SHOWN = 8;
+const MAX_AGE_DAYS = (maxAgeHoursOf("crops") ?? 168) / 24;
+const FIRST_SHOWN = 6;
 const EARLIER_FIRST = 5;
 /** Show the crop search box when there are more rows than this. */
 const SEARCH_FROM = 12;
@@ -80,19 +86,17 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
   const up = compared.filter((d) => d > 0).length;
   const down = compared.filter((d) => d < 0).length;
 
-  /** The line under a crop: its mandi, then the change or the day's range. */
-  const line = (p: CropPrice): string => {
+  /** The change since the market day before, or the day's range; neither when the price stood alone. */
+  const change = (p: CropPrice): { icon?: LucideIcon; text: string } | null => {
     const prev = before(p);
     if (prev) {
-      const change = dp(Math.abs(p.modalPrice - prev.modalPrice));
-      const text =
-        change === 0
-          ? t("cardSame", { date: shortDay(prev.date) })
-          : t(p.modalPrice > prev.modalPrice ? "cardMore" : "cardLess", { amount: rupees(change), date: shortDay(prev.date) });
-      return `${p.market} · ${text}`;
+      const by = dp(Math.abs(p.modalPrice - prev.modalPrice));
+      if (by === 0) return { icon: Equal, text: t("cardSame", { date: shortDay(prev.date) }) };
+      const more = p.modalPrice > prev.modalPrice;
+      return { icon: more ? ArrowUp : ArrowDown, text: t(more ? "cardMore" : "cardLess", { amount: rupees(by), date: shortDay(prev.date) }) };
     }
     const [min, max] = [rupees(dp(p.minPrice)), rupees(dp(p.maxPrice))];
-    return min === max ? p.market : `${p.market} · ${t("cardRange", { min, max })}`;
+    return min === max ? null : { text: t("cardRange", { min, max }) };
   };
 
   const list = useShowAll(onDay.filter((p) => cropMatches(search, crop(p.commodity), p.commodity)), FIRST_SHOWN);
@@ -143,7 +147,7 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
               })
             : undefined
         }
-        freshness={{ asOf: day }}
+        freshness={{ asOf: day, maxAgeDays: MAX_AGE_DAYS }}
         source={AGMARKNET}
       />
 
@@ -178,17 +182,33 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
             {list.rows.length === 0 ? (
               <EmptyState title={t("noMatch", { q: search })} />
             ) : (
-              <Rows label={mt.label("crops")}>
-                {list.rows.map((p) => (
-                  <Row
-                    key={p.id}
-                    title={crop(p.commodity)}
-                    sub={line(p)}
-                    aside={<strong className="ftp-num">{perUnit(p.modalPrice)}</strong>}
-                    onOpen={() => setOpenKey(commodityKey(p.commodity))}
-                  />
-                ))}
-              </Rows>
+              <CardGrid cols="repeat(auto-fill, minmax(min(300px, 100%), 1fr))">
+                {list.rows.map((p) => {
+                  const c = change(p);
+                  return (
+                    <TapPicture
+                      key={p.id}
+                      media={<IconChip icon={cropIcon(p.commodity)} size={40} />}
+                      title={crop(p.commodity)}
+                      local={p.market}
+                      onOpen={() => setOpenKey(commodityKey(p.commodity))}
+                    >
+                      <span>
+                        <span className={s.price}>
+                          <span className={s.priceValue}>{rupees(dp(p.modalPrice))}</span>
+                          <span className={s.unit}>{t(unit === "kg" ? "perKg" : "perQuintal")}</span>
+                        </span>
+                        {c && (
+                          <span className={`ftp-body ${s.move}`}>
+                            {c.icon && <c.icon size={16} aria-hidden />}
+                            {c.text}
+                          </span>
+                        )}
+                      </span>
+                    </TapPicture>
+                  );
+                })}
+              </CardGrid>
             )}
             {list.button}
             {/* Ours are old: say where today's price is. */}
@@ -205,6 +225,7 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
                 {older.rows.map((p) => (
                   <Row
                     key={p.id}
+                    media={<IconChip icon={cropIcon(p.commodity)} size={36} />}
                     title={crop(p.commodity)}
                     sub={`${p.market} · ${fullDay(p.date)}`}
                     aside={<span className="ftp-num">{perUnit(p.modalPrice)}</span>}
