@@ -4,7 +4,42 @@
     "description": "{answer} With date and source, on a free, independent citizen platform.",
     "descriptionNone": "What we know about {module} in India, and where to find the official figures."
   },
-  "about": "{n, plural, one {One figure} other {# figures}} about India, with date and source.",
+  "about": {
+    "national-snapshot": "How India is divided, and the languages its Constitution lists.",
+    "demographics-population": "How many people there are, how fast that grows and how close together they live.",
+    "economy-gdp": "The size of India's economy, how fast it grows and its place in the world.",
+    "economy-inflation": "How fast prices rise, from the consumer price index.",
+    "budget-union": "The size of the central government's budget for the year.",
+    "budget-gst": "What the goods and services tax brings in each month.",
+    "know-india-geography-physical": "The size of the country and its place in the world by area.",
+    "know-india-parliament": "The two houses of Parliament and how many seats each has.",
+    "health-overview": "Life expectancy and infant deaths, for India and for Kerala.",
+    "health-pmjay": "Ayushman cards, and the hospitals that are on the scheme.",
+    "education-higher": "How many people study after school.",
+    "wildlife-forests": "Forests, trees and elephants, and how close India is to its forest goal.",
+    "wildlife-tigers": "How many tigers live in the wild, by year and by state, and the tiger reserves.",
+    "agriculture-production": "How much grain farmers grow in a year, with rice, and wheat by state.",
+    "agriculture-pmkisan": "How many farmers the PM-KISAN scheme reaches.",
+    "livestock-fisheries": "How much fish India produces.",
+    "energy-power": "How much power India's plants can make, by source and by state.",
+    "energy-renewables": "Power from the sun, the wind and other sources that do not run out.",
+    "infra-roads": "How long the national highways and expressways are, and the airports of the UDAN scheme.",
+    "infra-aviation": "How many airports the country uses.",
+    "infra-telecom": "How many mobile and landline connections there are.",
+    "justice-pendency": "How many cases wait in the country's courts below the high courts.",
+    "elections-loksabha": "How many members the Lok Sabha has.",
+    "elections-rajyasabha": "How many members the Rajya Sabha has.",
+    "defence-budget": "The part of the Union Budget that goes to defence.",
+    "defence-exports": "How much India earns by selling defence goods abroad.",
+    "defence-dpsu": "How many defence companies the government owns.",
+    "science-startups": "Startups the government recognises, by state, and unicorns: young companies worth a billion dollars or more.",
+    "science-digital": "How much UPI, Aadhaar and DigiLocker are used.",
+    "science-rd": "What India spends on research.",
+    "trade-diaspora": "Remittances: how much money comes to India from abroad in a year.",
+    "tourism-heritage": "India's World Heritage Sites, and since when some of them are on the list.",
+    "sports-olympics": "India's medals at the Olympic Games.",
+    "tourism-gi-tags": "Products protected by the name of the place they come from."
+  },
   "answer": "{label}: {value}.",
   "simple": {
     "economy-gdp": {
@@ -146,6 +181,11 @@
       "nonFossil": "Non-fossil power (renewables, hydro and nuclear)",
       "forestTree": "Forest and tree cover"
     }
+  },
+  "compare": {
+    "lifeExpectancy": "Life expectancy in India and in Kerala",
+    "infantDeaths": "Infant deaths in India and in Kerala",
+    "roads": "How long the roads are"
   },
   "trend": {
     "title": "Change over time",

@@ -55,13 +55,13 @@ export function PageCard({ back, icon, emoji, title, lead, facts }: { back?: Rea
 }
 
 /** "In simple words": the main figure, large, what it is, and one sentence that explains it. */
-export function Answer({ title, value, label, labelLang, simple }: { title: string; value: string; label: string; labelLang?: "en"; simple?: string }) {
+export function Answer({ title, value, label, labelLang, simple }: { title: string; value: string; label?: string; labelLang?: "en"; simple?: string }) {
   return (
     <div role="note" className="ftp-card ftp-edge-left ftp-answer">
       <span className="ftp-icon-chip" aria-hidden><Lightbulb size={18} /></span>
       <p className="ftp-answer-title">{title}</p>
       <p className="ftp-answer-text">
-        <strong className={s.big}>{value}</strong> <b lang={labelLang}>{label}</b>
+        <strong className={s.big}>{value}</strong> {label && <b lang={labelLang}>{label}</b>}
         {simple && <span className={s.simple}>{simple}</span>}
       </p>
     </div>
@@ -122,16 +122,18 @@ export interface TopicCardData {
   name: string;
   value?: string;
   /** What the figure is, or what the page holds when it has no figure here. */
-  label: string;
+  label?: string;
   labelLang?: "en";
   /** Date and source. */
   note?: string;
+  /** A small drawing under the words, for a topic without a figure of its own. */
+  picture?: ReactNode;
 }
 
-/** Topics as cards, three across on a computer, one under the other on a phone. The whole card is the link; `children` are PictureCardLinks. */
+/** Topics as cards, three across on a computer (four or five in one row), one under the other on a phone. The whole card is the link; `children` are PictureCardLinks. */
 export function TopicCards({ topics, children }: { topics: readonly TopicCardData[]; children?: ReactNode }) {
   return (
-    <ul className={s.cards} data-four={(!children && topics.length === 4) || undefined}>
+    <ul className={s.cards} data-n={children ? undefined : topics.length}>
       {topics.map((c) => (
         <li key={c.key}>
           <Link href={c.href} className={`ftp-card ftp-card-link ${s.topic}`}>
@@ -139,7 +141,8 @@ export function TopicCards({ topics, children }: { topics: readonly TopicCardDat
             <span className={s.topicName}>{c.name}</span>
             <span className={s.topicBody}>
               {c.value && <strong className={s.topicValue}>{c.value}</strong>}
-              <span className={s.topicLabel} lang={c.labelLang}>{c.label}</span>
+              {c.label && <span className={s.topicLabel} lang={c.labelLang}>{c.label}</span>}
+              {c.picture}
               {c.note && <span className={s.note}>{c.note}</span>}
             </span>
           </Link>
@@ -341,6 +344,42 @@ export function YearColumns({ points }: { points: readonly { key: string; year: 
           <b>{p.text}</b>
           <i aria-hidden style={{ height: Math.round((p.value / top) * 48) }} />
           <span>{p.year}</span>{" "}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** Years on a line; the last one, when it was done, is filled. */
+export function YearLine({ years }: { years: readonly string[] }) {
+  return (
+    <span className={s.yearLine}>
+      {years.map((y) => <span key={y}>{y} </span>)}
+    </span>
+  );
+}
+
+/** Rows of seats: radius, number of dots. One dot stands for about 20 seats (543 and 245). */
+const HOUSES = [
+  [[18, 7], [26, 9], [34, 11]],
+  [[18, 5], [26, 7]],
+] as const;
+
+/** The two houses of Parliament as half circles of seats, the larger one first. */
+export function TwoHouses({ names }: { names: readonly [string, string] }) {
+  return (
+    <span className={s.houses}>
+      {HOUSES.map((rows, h) => (
+        <span key={names[h]}>
+          <svg viewBox="0 0 76 40" width="76" height="40" aria-hidden focusable="false" fill={h ? "var(--hue-pop)" : "var(--hue)"} stroke="var(--hue)">
+            {rows.flatMap(([r, n]) =>
+              Array.from({ length: n }, (_, i) => {
+                const a = (Math.PI * i) / (n - 1);
+                return <circle key={`${r}-${i}`} cx={(38 - r * Math.cos(a)).toFixed(1)} cy={(37 - r * Math.sin(a)).toFixed(1)} r="2.4" strokeWidth="0.8" />;
+              }),
+            )}
+          </svg>
+          {names[h]}
         </span>
       ))}
     </span>

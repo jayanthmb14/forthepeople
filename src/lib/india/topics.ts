@@ -220,9 +220,10 @@ export const yearOf = (iso: string): string => monthKey(iso).slice(0, 4);
  * Report 2024" came out in 2026 but is about 2024. Null: see namedMonth.
  */
 export function periodOf(source: string): string | null {
-  const years = /(?<!\d)20\d\d-\d\d(?!\d)/;
+  // No lookbehind: Safari before 16.4 cannot read it.
+  const years = /(?:^|\D)(20\d\d-\d\d)(?!\d)/;
   const inBrackets = (source.match(/\([^)]*\)/g) ?? []).join(" ");
-  return years.exec(inBrackets)?.[0] ?? years.exec(source)?.[0] ?? /, (20\d\d)\)?$/.exec(source)?.[1] ?? /\b(?:Statistical Report|Status of Tigers|ISFR) (20\d\d)\b/.exec(source)?.[1] ?? null;
+  return years.exec(inBrackets)?.[1] ?? years.exec(source)?.[1] ?? /, (20\d\d)\)?$/.exec(source)?.[1] ?? /\b(?:Statistical Report|Status of Tigers|ISFR) (20\d\d)\b/.exec(source)?.[1] ?? null;
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

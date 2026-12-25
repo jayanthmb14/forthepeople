@@ -19,9 +19,11 @@ import { INDIA_NS } from "@/components/india/i18n";
 import { GROUP_ICON, PART_HUE, SYMBOL_ICON } from "@/components/india/icons";
 import s from "@/components/india/india.module.css";
 import { indiaPage } from "@/components/india/page-text";
-import { Chip, FactChip, IndiaSection, KeyFigures, MixStrip, NotCollected, PictureCardLink, TopicCards, YearColumns, type KeyFigure } from "@/components/india/parts";
+import { Chip, FactChip, IndiaSection, KeyFigures, MixStrip, NotCollected, PictureCardLink, TopicCards, TwoHouses, YearColumns, YearLine, type KeyFigure } from "@/components/india/parts";
+import PhoneMore from "@/components/india/PhoneMore";
 import type { Hue } from "@/lib/design/hues";
 import { sharePreview } from "@/lib/share-preview";
+import { CONSTITUTION_STEPS } from "@/lib/india/constitution";
 import { getSeries } from "@/lib/india/indicators";
 import { INDIA_MODULES } from "@/lib/india/india-modules";
 import { getModulesForSuperCategory, INDIA_SUPER_CATEGORIES } from "@/lib/india/india-super-categories";
@@ -29,6 +31,8 @@ import { figuresOf, listTopics, mixRest, newestFigures, topicFigures, yearOf, ty
 
 export const revalidate = 3600; // 1 hour
 
+/** Cards of a group on a phone before "Show all"; one more is not worth a button. */
+const PHONE_CARDS = 3;
 const SYMBOLS = ["capital", "currency", "animal", "bird", "flower", "tree"] as const;
 const SYMBOLS_URL = "https://www.indianembassyzagreb.gov.in/page/national-symbols/";
 const PREAMBLE_URL = "https://www.constitutionofindia.net/articles/preamble/";
@@ -70,9 +74,10 @@ export default async function IndiaPage({ params }: { params: Promise<{ locale: 
 
   // Every topic at once, so a figure is used by one topic only.
   const { topics, empty } = listTopics(INDIA_MODULES, rows, shown);
+  // A data topic whose figures all stand at the top of the page needs no card.
   const groups = INDIA_SUPER_CATEGORIES.map((group) => ({
     group,
-    rows: getModulesForSuperCategory(group.slug, INDIA_MODULES).flatMap((m) => topics.filter((x) => x.module === m)),
+    rows: getModulesForSuperCategory(group.slug, INDIA_MODULES).flatMap((m) => topics.filter((x) => x.module === m && (x.row || m.contentType !== "data"))),
   })).filter((g) => g.rows.length > 0);
 
   const newest = newestFigures(rows, 1)[0];
@@ -93,6 +98,12 @@ export default async function IndiaPage({ params }: { params: Promise<{ locale: 
     ),
   };
 
+  // The two explainers have a drawing where the others have a figure.
+  const drawing: Record<string, React.ReactNode> = {
+    "know-india-constitution": <YearLine years={CONSTITUTION_STEPS.map(([, day]) => day.slice(0, 4))} />,
+    "know-india-parliament": <TwoHouses names={[t("mod.elections-loksabha"), t("mod.elections-rajyasabha")]} />,
+  };
+
   return (
     <main id="main-content" tabIndex={-1} className={`${s.main} ${s.stacked}`}>
       <div className={s.wrap}>
@@ -101,7 +112,7 @@ export default async function IndiaPage({ params }: { params: Promise<{ locale: 
             <h1 className={s.heroTitle}>
               {t("name")} <span className={s.heroLocal} lang={locale === "hi" ? "en" : "hi"}>{locale === "hi" ? "India" : "भारत"}</span>
             </h1>
-            <p className={s.heroLead}>{t("lead", { n: topics.length })}</p>
+            <p className={s.heroLead}>{t("lead", { n: groups.reduce((n, g) => n + g.rows.length, 0) })}</p>
             <div className={s.heroFacts}>
               <Link className={`ftp-btn ftp-btn-secondary ${s.button}`} href={`/${locale}/india/updates`}>{t("log")} <ArrowRight size={16} aria-hidden /></Link>
               {newest && <FactChip>{t("newest", { date: fmtDate(locale, newest.asOf) })}</FactChip>}
@@ -117,7 +128,13 @@ export default async function IndiaPage({ params }: { params: Promise<{ locale: 
       <div className={s.wrap}>
         {groups.map(({ group, rows: list }) => (
           <IndiaSection key={group.slug} id={group.slug} title={names.group(group)} icon={GROUP_ICON[group.slug]} hue={group.hue}>
-            <TopicCards topics={list.map(topicCard)}>{pictures[group.slug]}</TopicCards>
+            {list.length > PHONE_CARDS + 1 ? (
+              <PhoneMore all={tm("showAll", { n: list.length })} less={tm("showLess")}>
+                <TopicCards topics={list.map(topicCard)} />
+              </PhoneMore>
+            ) : (
+              <TopicCards topics={list.map((x) => ({ ...topicCard(x), picture: x.row ? undefined : drawing[x.module.slug] }))}>{pictures[group.slug]}</TopicCards>
+            )}
             {group.slug === "know-india" && (
               <div className={`${s.card} ${s.pad} ${s.symbols}`}>
                 <h3 className={s.h3}>{t("symbols")}</h3>

@@ -193,7 +193,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
     title: "Plantation Crops",
     status: "coming_soon",
     displayOrder: 3,
-    sources: [{ sourceKey: "DAFW", type: "Collected", refresh: "Annual" }],
+    sources: [{ sourceKey: "COMMERCE", type: "Collected", refresh: "Annual" }],
   },
   {
     slug: "agriculture-pmkisan",
@@ -219,7 +219,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
     title: "Livestock & Dairy",
     status: "coming_soon",
     displayOrder: 4,
-    sources: [{ sourceKey: "DAFW", type: "Collected", refresh: "Annual" }],
+    sources: [{ sourceKey: "DAHD", type: "Collected", refresh: "Annual" }],
   },
   {
     slug: "livestock-fisheries",
@@ -321,7 +321,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
     title: "Ports & Shipping",
     status: "coming_soon",
     displayOrder: 7,
-    sources: [{ sourceKey: "MORTH", type: "Collected", refresh: "Monthly" }],
+    sources: [{ sourceKey: "SHIPMIN", type: "Collected", refresh: "Monthly" }],
   },
   {
     slug: "infra-telecom",
@@ -345,7 +345,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
     title: "Smart Cities Mission",
     status: "coming_soon",
     displayOrder: 8,
-    sources: [{ sourceKey: "MORTH", type: "Collected", refresh: "Monthly" }],
+    sources: [{ sourceKey: "MOHUA", type: "Collected", refresh: "Monthly" }],
   },
 
   // ── Energy ────────────────────────────────────────────────
@@ -382,7 +382,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
     title: "Petroleum & Fuels",
     status: "coming_soon",
     displayOrder: 1,
-    sources: [{ sourceKey: "MNRE", type: "Collected", refresh: "Monthly" }],
+    sources: [{ sourceKey: "PPAC", type: "Collected", refresh: "Monthly" }],
   },
   {
     slug: "energy-coal",
@@ -393,7 +393,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
     title: "Coal",
     status: "coming_soon",
     displayOrder: 2,
-    sources: [{ sourceKey: "CEA", type: "Collected", refresh: "Monthly" }],
+    sources: [{ sourceKey: "MOCOAL", type: "Collected", refresh: "Monthly" }],
   },
 
   // ── Health ────────────────────────────────────────────────
@@ -479,7 +479,7 @@ export const INDIA_MODULES: IndiaModuleDef[] = [
     title: "Skill India",
     status: "coming_soon",
     displayOrder: 6,
-    sources: [{ sourceKey: "AICTE", type: "Collected", refresh: "Annual" }],
+    sources: [{ sourceKey: "MSDE", type: "Collected", refresh: "Annual" }],
   },
 
   // ── Defence ───────────────────────────────────────────────

@@ -4,8 +4,8 @@
  *
  * One India topic, in the order of docs/DESIGN-SYSTEM.md v7 §3: header card,
  * the main figure in simple words, up to four key figures, pictures, the other
- * figures, how we know this, and three more topics of the group. What is shown
- * is decided in src/lib/india/topics.ts; this file only writes it.
+ * figures and how we know this. The other topics of the group are in the bar.
+ * What is shown is decided in src/lib/india/topics.ts; this file only writes it.
  */
 
 import Link from "next/link";
@@ -14,35 +14,30 @@ import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import SectionTabs from "@/components/common/SectionTabs";
 import { hueClass } from "@/lib/design/hues";
+import { comparedFigures } from "@/lib/india/compares";
+import { CONSTITUTION_STEPS } from "@/lib/india/constitution";
 import { isStandingFact, oldFigureYear } from "@/lib/india/figure-dates";
 import { GOAL_PAIRS, goalProgress } from "@/lib/india/goals";
 import { getSeries, getStates } from "@/lib/india/indicators";
 import { INDIA_MODULES, type IndiaModuleDef } from "@/lib/india/india-modules";
 import { INDIA_SOURCES } from "@/lib/india/india-sources";
 import { getModulesForSuperCategory, getSuperCategoryBySlug } from "@/lib/india/india-super-categories";
-import { figuresOf, headlineOf, listTopics, mixRest, periodOf, topicFigures, yearOf } from "@/lib/india/topics";
+import { figuresOf, headlineOf, listTopics, mixRest, periodOf, topicFigures, yearOf, type Figure } from "@/lib/india/topics";
 import TopicActions from "./TopicActions";
-import { sourceText, whenText } from "./figure-text";
+import { onlyRepeats, sourceText, whenText } from "./figure-text";
 import { fmtDate, fmtDecimal, formatIndicatorText } from "./format";
 import { ARTICLE_ICON, metricIcon, PART_HUE, PART_ICON } from "./icons";
 import { indiaPage } from "./page-text";
-import { Answer, BarTable, Chip, FactChip, Fold, GoalRing, IndiaSection, KeyFigures, PageCard, PictureBox, RowList, TopicCards } from "./parts";
+import { Answer, BarTable, Chip, FactChip, Fold, GoalRing, IndiaSection, KeyFigures, PageCard, PictureBox, RowList } from "./parts";
 import s from "./india.module.css";
 
 /** Rows shown before "Show all N". */
 const FIRST_ROWS = 6;
-/** The four dates below were checked on this website. */
 const CONSTITUTION_SOURCE = { name: "ConstitutionofIndia.net", url: "https://www.constitutionofindia.net/" };
 const TIGER_REPORT = "https://ntca.gov.in/Status-of-Tigers-2022.pdf";
 
 /** The Constitution page's own text (page_india-module "constitution.*"). */
 const CONSTITUTION = {
-  steps: [
-    ["assembly", "1946-12-09"],
-    ["drafting", "1947-08-29"],
-    ["adopted", "1949-11-26"],
-    ["inForce", "1950-01-26"],
-  ],
   articles: ["14", "19", "21", "32", "370"],
 } as const;
 
@@ -60,15 +55,11 @@ export default async function TopicPage({ locale, module: mod }: { locale: strin
     getSeries(mod.slug),
     getStates(mod.slug),
   ]);
-  const { t, tm, names, text, topicCard } = page;
+  const { t, tm, names, text } = page;
   const rows = page.rows[mod.slug] ?? [];
   const title = names.topic(mod);
   const group = getSuperCategoryBySlug(mod.superCategory);
   const { topics } = listTopics(getModulesForSuperCategory(mod.superCategory, INDIA_MODULES), page.rows);
-
-  // Three other topics of the group, those after this one first.
-  const at = topics.findIndex((x) => x.module === mod);
-  const others = [...topics.slice(at + 1), ...topics.slice(0, Math.max(0, at))].slice(0, 3);
 
   const shell = (lead: string, facts: ReactNode, content?: ReactNode) => (
     <main id="main-content" tabIndex={-1} className={`${s.main} ${hueClass(group?.hue)}`}>
@@ -97,11 +88,6 @@ export default async function TopicPage({ locale, module: mod }: { locale: strin
           facts={facts}
         />
         {content}
-        {others.length > 0 && group && (
-          <IndiaSection title={tm("topicsIn", { group: names.group(group) })}>
-            <TopicCards topics={others.map(topicCard)} />
-          </IndiaSection>
-        )}
       </div>
     </main>
   );
@@ -113,7 +99,7 @@ export default async function TopicPage({ locale, module: mod }: { locale: strin
       <>
         <IndiaSection title={tm("constitution.timeline")}>
           <ol className={`${s.card} ${s.steps}`}>
-            {CONSTITUTION.steps.map(([key, day]) => (
+            {CONSTITUTION_STEPS.map(([key, day]) => (
               <li key={key}>
                 <b>{fmtDate(locale, `${day}T00:00:00+05:30`)}</b>
                 <span>{tm(`constitution.steps.${key}`)}</span>
@@ -145,7 +131,8 @@ export default async function TopicPage({ locale, module: mod }: { locale: strin
 
   const byKey = new Map(rows.map((r) => [r.metricKey, r]));
   const goals = (GOAL_PAIRS[mod.slug] ?? []).map((pair) => goalProgress(pair, byKey)).filter((g) => g !== null);
-  const drawn = new Set(goals.map((g) => g.goal.metricKey));
+  const compared = comparedFigures(mod.slug, figures);
+  const drawn = new Set([...goals.map((g) => g.goal.metricKey), ...compared.flatMap((c) => c.rows.map((r) => r.row.metricKey))]);
   const rest = figures.filter((r) => r !== headline && !drawn.has(r.metricKey));
   const answer = text(headline);
   const standing = isStandingFact(headline.metricKey);
@@ -184,18 +171,33 @@ export default async function TopicPage({ locale, module: mod }: { locale: strin
   const more = rest.slice(4);
 
   return shell(
-    tm("about", { n: figuresOf(rows).length }),
+    // A topic that gets its first figure has no line of its own yet.
+    tm.has(`about.${mod.slug}`) ? tm(`about.${mod.slug}`) : tm("answer", { label: answer.label, value: answer.value }),
     <>
       <FactChip late={oldYear !== null}>{oldYear ? tm("old", { year: oldYear }) : standing ? tm("dateCap", { date: fmtDate(locale, headline.asOf) }) : whenText(locale, headline, true)}</FactChip>
       <FactChip kind="source" href={headline.sourceUrl} title={headline.source}>{answer.source}</FactChip>
     </>,
     <>
       <div className={s.lead} data-tiles={tiles.length}>
-        <Answer title={tk("inSimpleWords")} value={answer.value} label={answer.label} labelLang={answer.labelLang} simple={tm.has(simple) ? tm(simple) : undefined} />
+        <Answer title={tk("inSimpleWords")} value={answer.value} label={onlyRepeats(answer.label, answer.value) ? undefined : answer.label} labelLang={answer.labelLang} simple={tm.has(simple) ? tm(simple) : undefined} />
         <KeyFigures items={tiles} />
       </div>
 
       <div className={s.pictures}>
+        {compared.map(({ id, rows: list }) => {
+          const bars = list.map(({ row, name }) => ({ row, name: name === "india" ? t("name") : name ? stateName(name.state, row.metricLabel) : text(row).label }));
+          const from = (row: Figure) => `${whenText(locale, row)}, ${sourceText(t, row.source)}`;
+          const sameSource = bars.every((b) => from(b.row) === from(bars[0].row));
+          return (
+            <PictureBox key={id} icon={metricIcon(bars[0].row.metricKey)} title={tm(`compare.${id}`)} note={sameSource ? from(bars[0].row) : bars.map((b) => `${b.name}: ${from(b.row)}`).join(". ")}>
+              <BarTable
+                title={tm(`compare.${id}`)}
+                columns={{ name: tm("states.name"), value: tm("states.value") }}
+                bars={bars.map((b, i) => ({ key: b.row.metricKey, name: b.name, value: b.row.value, text: show(b.row.value, b.row.unit), light: i > 0 }))}
+              />
+            </PictureBox>
+          );
+        })}
         {goals.map((g) => {
           const pct = `${fmtDecimal(locale, g.pct, 0)}%`;
           return (

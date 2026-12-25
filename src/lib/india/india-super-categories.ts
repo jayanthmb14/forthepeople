@@ -24,7 +24,7 @@ export const INDIA_SUPER_CATEGORIES: readonly IndiaSuperCategoryDef[] = [
   { slug: "wildlife-forests", title: "Wildlife and forests", hue: "green" },
   { slug: "agriculture-livestock", title: "Farming", hue: "yellow" },
   { slug: "natural-resources-energy", title: "Energy", hue: "cyan" },
-  { slug: "infrastructure", title: "Infrastructure", hue: "slate" },
+  { slug: "infrastructure", title: "Infrastructure", hue: "amber" },
   { slug: "governance", title: "Governance", hue: "violet" },
   { slug: "innovation", title: "Innovation", hue: "orange" },
   { slug: "culture", title: "Culture", hue: "pink" },

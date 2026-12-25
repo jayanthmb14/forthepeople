@@ -36,6 +36,14 @@ export function sourceText(t: Tr, source: string): string {
   return t.has(key) ? t(key) : name;
 }
 
+const wordsOf = (text: string) => text.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+
+/** Does a label only repeat the words beside it? "Lok Sabha", "543 seats", "Lok Sabha seats". */
+export function onlyRepeats(label: string, ...beside: string[]): boolean {
+  const said = new Set(beside.flatMap(wordsOf));
+  return wordsOf(label).every((w) => said.has(w));
+}
+
 /**
  * @param t   translator for "page_india" (units, "checked")
  * @param tm  translator for "page_india-module" (metric names)

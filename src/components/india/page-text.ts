@@ -12,8 +12,8 @@ import type { SectionTab } from "@/components/common/SectionTabs";
 import { getAllIndicators } from "@/lib/india/indicators";
 import { INDIA_MODULES } from "@/lib/india/india-modules";
 import { getModulesForSuperCategory, INDIA_SUPER_CATEGORIES } from "@/lib/india/india-super-categories";
-import { figuresOf, listTopics, type Figure, type ListedTopic } from "@/lib/india/topics";
-import { figureText } from "./figure-text";
+import { listTopics, type Figure, type ListedTopic } from "@/lib/india/topics";
+import { figureText, onlyRepeats } from "./figure-text";
 import { INDIA_NS, indiaNames } from "./i18n";
 import { GROUP_ICON } from "./icons";
 import type { TopicCardData } from "./parts";
@@ -35,14 +35,14 @@ export async function indiaPage(locale: string) {
     text,
     /**
      * A topic as one card: its name, one figure, what the figure is, date and
-     * source. A topic whose figures are all on the page already says which
-     * ones it holds, without the numbers.
+     * source. A label that only repeats the name is left out. A topic whose
+     * figures are all on the page already says what it is about.
      */
     topicCard({ module, row }: ListedTopic): TopicCardData {
       const base = { key: module.slug, name: names.topic(module), emoji: module.emoji, href: `/${locale}/india/${module.slug}` };
-      if (!row) return { ...base, label: figuresOf(rows[module.slug] ?? []).map((r) => text(r).label).join(", ") || t("constitutionRow") };
+      if (!row) return { ...base, label: tm.has(`about.${module.slug}`) ? tm(`about.${module.slug}`) : t("constitutionRow") };
       const f = text(row);
-      return { ...base, value: f.value, label: f.label, labelLang: f.labelLang, note: `${f.when}, ${f.source}` };
+      return { ...base, value: f.value, label: onlyRepeats(f.label, base.name, f.value) ? undefined : f.label, labelLang: f.labelLang, note: `${f.when}, ${f.source}` };
     },
     /** The groups that have something to show, as links for the sticky bar. */
     groupTabs(href: (slug: string) => string): SectionTab[] {

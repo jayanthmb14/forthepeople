@@ -92,7 +92,16 @@
 
 /* ── Topics as cards ── */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
-@media (min-width: 1200px) { .cards[data-four] { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1200px) {
+  .cards[data-n="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cards[data-n="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) and (max-width: 1199px) {
+  .cards[data-n="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cards[data-n="5"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .cards[data-n="5"] > li { grid-column: span 2; }
+  .cards[data-n="5"] > li:nth-child(n + 4) { grid-column: span 3; }
+}
 .topic { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; align-content: start; align-items: center; height: 100%; padding: 14px 16px; color: var(--ftp-text); text-decoration: none; }
 .topicName { font-size: 16px; line-height: 22px; font-weight: 600; overflow-wrap: anywhere; }
 .topic:hover .topicName { text-decoration: underline; text-underline-offset: 3px; }
@@ -104,8 +113,18 @@
   .topic { gap: 0 12px; align-items: start; padding: 10px 14px 10px 12px; }
   .topic > :first-child { grid-row: 1 / span 2; }
   .topicBody { grid-column: 2; }
+  /* The figure and what it is on one line where they fit. */
+  .topicBody { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+  .topicBody > :not(.topicValue, .topicLabel) { flex: 1 1 100%; }
   .topicValue { font-size: 20px; line-height: 26px; }
   .topicLabel { font-size: 14px; line-height: 19px; }
+}
+
+/* On a phone a long group shows three cards first (PhoneMore.tsx). */
+.phoneMore > button { display: none; }
+@media (max-width: 639px) and (scripting: enabled) {
+  .phoneMore:not([data-open]) > ul > li:nth-child(n + 4) { display: none; }
+  .phoneMore > button { display: flex; width: 100%; margin-top: 8px; }
 }
 
 /* The energy mix as one bar, and the names of its parts. */
@@ -114,6 +133,14 @@
 .mixNames { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; margin-bottom: 4px; font-size: 13px; line-height: 20px; }
 .mixNames i { display: inline-block; width: 10px; height: 10px; margin-inline-end: 6px; border-radius: 3px; background: var(--hue); }
 .mixNames b { font-weight: 600; }
+/* The years of the Constitution, and the two houses of Parliament. */
+.yearLine { position: relative; display: flex; justify-content: space-between; margin-top: 12px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--hue-deep); }
+.yearLine::before { content: ""; position: absolute; inset-inline: 14px; inset-block-start: 6px; height: 2px; background: var(--hue-pop); }
+.yearLine > span { position: relative; padding-top: 18px; }
+.yearLine > span::before { content: ""; position: absolute; inset-block-start: 0; inset-inline-start: calc(50% - 7px); box-sizing: border-box; width: 14px; height: 14px; border: 3px solid var(--hue); border-radius: 50%; background: var(--ftp-surface); }
+.yearLine > span:last-child::before { background: var(--hue); }
+.houses { display: flex; gap: 24px; margin-top: 8px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--hue-deep); }
+.houses > span { display: grid; justify-items: center; gap: 4px; }
 /* A count at several dates. */
 .years { display: flex; align-items: flex-end; gap: 8px; margin-bottom: 4px; }
 .years > span { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; font-size: 13px; line-height: 18px; }
