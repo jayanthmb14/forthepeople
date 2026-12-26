@@ -6,8 +6,9 @@
 
 // Water connections (Jal Jeevan Mission) — how many village homes have a tap.
 //
-//   header   the answer: how many of every ten homes have a tap
-//   picture  those ten homes, and the homes with a tap and without one
+//   header   the answer: how many of every ten (or hundred) homes have a tap,
+//            and about how many still wait
+//   picture  those homes, and the homes with a tap and without one
 //   list     only when villages are on record: the fewest taps first; a row
 //            opens a sheet with its water test and its source
 //
@@ -31,7 +32,7 @@ import { SearchBox } from "@/components/services-2/kit";
 import { Row, Rows } from "@/components/services-2/rows";
 import { Pair } from "@/components/services-1/pictures";
 import NotCollected, { useNotCollected } from "@/components/district/NotCollected";
-import TopicNext from "@/components/facts/TopicNext";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import PageEnd from "@/components/services-1/PageEnd";
 import { matches, usePlaceName } from "@/components/services-1/kit";
 import { getStateConfig } from "@/lib/constants/state-config";
@@ -67,6 +68,8 @@ function JJMPageInner({ params }: { params: Promise<{ locale: string; state: str
   const waiting = Math.max(0, homes - taps);
   // "N of every 10", or "of every 100" when tenths would round to 10 (or 0) untruly.
   const share = tapShare(taps, homes);
+  // "About 21,000 homes": two figures are enough in a sentence; the picture has the full count.
+  const rounded = waiting >= 1000 ? Number(waiting.toPrecision(2)) : waiting;
   // Newest update across all rows (ISO strings sort correctly as text).
   const asOf = rows.reduce<string | null>((m, v) => (!m || v.updatedAt > m ? v.updatedAt : m), null);
 
@@ -88,7 +91,12 @@ function JJMPageInner({ params }: { params: Promise<{ locale: string; state: str
     none && board
       ? t("urban.body", { district: districtName, board })
       : homes > 0
-        ? t.rich(total ? "answer.district" : "answer.areas", { per: share.per, n: f.number(share.n), district: districtName, num })
+        ? (
+          <>
+            {t.rich(total ? "answer.district" : "answer.areas", { per: share.per, n: f.number(share.n), district: districtName, num })}
+            {waiting > 0 && <> {t.rich("answer.waiting", { n: waiting, homes: f.number(rounded), num })}</>}
+          </>
+        )
         : missing
           ? why
           : undefined;
@@ -116,9 +124,9 @@ function JJMPageInner({ params }: { params: Promise<{ locale: string; state: str
         <PictureCard icon={House} title={t("picture.title", { per: share.per })}>
           <Pair
             picture={
-              // Five in a row, so ten homes read as ten at a glance, the last one filled in part; a hundred are small squares.
+              // The same share as in the words. Five in a row, so ten homes read as ten at a glance; a hundred are small squares.
               <div style={{ width: share.per === 10 ? 242 : 300, maxWidth: "100%" }}>
-                <Pictogram filled={share.per === 10 ? (taps / homes) * 10 : share.n} total={share.per} icon={House} size={32} label={t("picture.all", { homes: f.number(homes) })} />
+                <Pictogram filled={share.n} total={share.per} icon={House} size={32} label={t("picture.all", { homes: f.number(homes) })} />
               </div>
             }
           >
@@ -133,6 +141,8 @@ function JJMPageInner({ params }: { params: Promise<{ locale: string; state: str
           </Pair>
         </PictureCard>
       )}
+
+      {waiting > 0 && <TopicWhy locale={locale} state={state} district={district} why={{ q: t("why.q"), a: t("why.a") }} />}
 
       {rows.length > 0 && (
         <div style={{ marginTop: 12 }}>

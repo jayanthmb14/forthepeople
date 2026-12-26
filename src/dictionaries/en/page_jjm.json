@@ -1,13 +1,14 @@
 {
   "urban": {
-    "body": "Jal Jeevan Mission gives tap water connections to rural homes. {district} is an urban district, so its water supply is run by {board}.",
-    "contact": "For water supply complaints and information, contact {board} or visit the {body} portal.",
+    "body": "{district} is a city district. {board} brings the water here. The tap count on this page is only for village homes.",
+    "contact": "To ask or complain about water, contact {board} or see the {body} website.",
     "fallbackBody": "municipal corporation",
-    "title": "City water supply"
+    "title": "Water in the city"
   },
   "answer": {
     "district": "About <num>{n} of every {per}</num> village homes in {district} have a tap at home.",
-    "areas": "About <num>{n} of every {per}</num> homes in the areas listed for {district} have a tap at home."
+    "areas": "About <num>{n} of every {per}</num> homes in the areas listed for {district} have a tap at home.",
+    "waiting": "About <num>{homes}</num> homes are still waiting."
   },
   "list": {
     "title": "Find your area",
@@ -28,11 +29,15 @@
     "updated": "Updated on",
     "source": "Source"
   },
-  "village": "Check your own village on eJalShakti",
+  "village": "Look up your own village (government site)",
   "share": "Tap water in {district}: {taps} of {homes} village homes have a tap at home",
   "picture": {
     "title": "Out of every {per} homes",
     "waiting": "Homes still waiting for a tap",
     "all": "{homes} homes were counted in all."
+  },
+  "why": {
+    "q": "Why do some homes still wait?",
+    "a": "We do not know yet: the government count does not give a reason. Look up your village below, or ask your village council."
   }
 }
