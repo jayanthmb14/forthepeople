@@ -15,6 +15,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ArrowRight, CircleCheck, CircleHelp, Equal, ExternalLink, Phone, TrendingDown } from "lucide-react";
 import type { SectionTab } from "@/components/common/SectionTabs";
+import { toHolidays } from "@/app/[locale]/[state]/[district]/holidays/holidays";
 import { initialsOf } from "@/components/district/kit-logic";
 import facts from "@/components/facts/facts.module.css";
 import { formatDate } from "@/i18n/format-date";
@@ -24,7 +25,7 @@ import { hueClass, type Hue } from "@/lib/design/hues";
 import { factNumber, factRows, factSource } from "@/lib/facts";
 import type { Verdict } from "@/lib/facts/verdict";
 import { budgetOf, checkedOn, holidaysOf, measure, surveyOf, type Measure } from "./facts";
-import { HOLIDAY_KEY, SYMBOL_EMOJI, symbolKey } from "./names";
+import { SYMBOL_EMOJI, symbolKey } from "./names";
 import NextHolidays from "./NextHolidays";
 import s from "./state.module.css";
 
@@ -68,10 +69,11 @@ const noon = (day: string) => new Date(`${day}T12:00:00+05:30`);
 
 /** What every part of the page needs: the words, and figures written one way. */
 async function kit(locale: string) {
-  const [t, names, help] = await Promise.all([
+  const [t, names, help, days] = await Promise.all([
     getTranslations({ locale, namespace: "page_state-facts" }),
     getTranslations({ locale, namespace: "page_state-names" }),
     getTranslations({ locale, namespace: "page_citizen-corner" }),
+    getTranslations({ locale, namespace: "page_holidays" }),
   ]);
   const num = (n: number, digits = 0) => new Intl.NumberFormat(NUMBER_LOCALE, { maximumFractionDigits: digits }).format(n);
   const date = (d: Date, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" }) => formatDate(d, intlLocale(locale), { ...opts, timeZone: "Asia/Kolkata" });
@@ -82,7 +84,7 @@ async function kit(locale: string) {
     return { here: write(m.value), india: m.india === null ? null : write(m.india) };
   };
   const rupees = (n: number) => (n >= 100_000 ? t("lakh", { n: num(n / 100_000, 1) }) : t("money.rupees", { n: num(n) }));
-  return { t, names, help, num, date, share, rupees, rank: (m: Measure) => (m.rank ? t("rank", m.rank) : null) };
+  return { locale, t, names, help, days, num, date, share, rupees, rank: (m: Measure) => (m.rank ? t("rank", m.rank) : null) };
 }
 type Kit = Awaited<ReturnType<typeof kit>>;
 
@@ -163,7 +165,7 @@ function Ask({ k, group }: { k: Kit; group: "money" | "family" | "schools" | "na
 
 /* ── At a glance ── */
 
-export async function StateGlance({ locale, state, name }: { locale: string; state: string; name: string }) {
+export async function StateGlance({ locale, state, name, beside }: { locale: string; state: string; name: string; /** Beside the map: two and two. */ beside?: boolean }) {
   const k = await kit(locale);
   const { t } = k;
   const wave = surveyOf(state);
@@ -184,7 +186,7 @@ export async function StateGlance({ locale, state, name }: { locale: string; sta
   return (
     <section aria-labelledby="glance">
       <h2 id="glance" className={`ftp-h2 ${s.title}`}>{t("glance.title", { state: name })}</h2>
-      <ul className={s.glance}>
+      <ul className={s.glance} data-beside={beside || undefined}>
         {tiles.map((x) => (
           <li key={x.key} className={`ftp-card ftp-edge-top ${hueClass(x.hue)} ${s.tile}`}>
             <span aria-hidden className={`ftp-icon-chip ftp-emoji ${s.chip}`}>{x.emoji}</span>
@@ -211,26 +213,28 @@ function People({ k, state }: { k: Kit; state: string }) {
   const checked = checkedOn("who-runs-the-state");
   return (
     <>
-      <div className={s.grid}>
-        {leaders.map((r) => {
-          const role = r.metric as "chief-minister" | "governor" | "lieutenant-governor";
-          const since = r.since ? k.date(noon(r.since)) : null;
-          const note = role === "chief-minister" && state === "uttar-pradesh" ? "uttar-pradesh" : role === "governor" && state === "tamil-nadu" ? "tamil-nadu" : null;
-          return (
-            <div key={r.metric} className={`ftp-card ftp-edge-top ${s.card}`}>
-              <div className={s.person}>
-                <span aria-hidden className={`ftp-initials ${s.initials}`}>{initialsOf(String(r.value))}</span>
-                <div>
-                  <p className="ftp-label">{t(`people.${role}`)}</p>
-                  <h3 lang="en" className={s.leader}>{r.value}</h3>
-                  {r.party && t.has(`people.party.${r.party}`) && <p className={s.small}>{t(`people.party.${r.party}`)}</p>}
+      <div className={s.halves}>
+        <div className={s.column}>
+          {leaders.map((r) => {
+            const role = r.metric as "chief-minister" | "governor" | "lieutenant-governor";
+            const since = r.since ? k.date(noon(r.since)) : null;
+            const note = role === "chief-minister" && state === "uttar-pradesh" ? "uttar-pradesh" : role === "governor" && state === "tamil-nadu" ? "tamil-nadu" : null;
+            return (
+              <div key={r.metric} className={`ftp-card ftp-edge-top ${s.card}`}>
+                <div className={s.person}>
+                  <span aria-hidden className={`ftp-initials ${s.initials}`}>{initialsOf(String(r.value))}</span>
+                  <div>
+                    <p className="ftp-label">{t(`people.${role}`)}</p>
+                    <h3 lang="en" className={s.leader}>{r.value}</h3>
+                    {r.party && t.has(`people.party.${r.party}`) && <p className={s.small}>{t(`people.party.${r.party}`)}</p>}
+                  </div>
                 </div>
+                <p className="ftp-body">{t(`people.job.${role}`)}</p>
+                {since && <p className={s.small}>{note ? t(`people.note.${note}`, { date: since }) : t("people.since", { date: since })}</p>}
               </div>
-              <p className="ftp-body">{t(`people.job.${role}`)}</p>
-              {since && <p className={s.small}>{note ? t(`people.note.${note}`, { date: since }) : t("people.since", { date: since })}</p>}
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
         {seats.length > 0 && (
           <PCard emoji="🗳️" title={t("people.seats")}>
             <ul className={s.seats}>
@@ -270,7 +274,7 @@ function Money({ k, state, name }: { k: Kit; state: string; name: string }) {
     <>
       <div className={s.grid}>
         {b && (
-          <PCard emoji="🪙" title={t("money.budget")} wide>
+          <PCard emoji="🧾" title={t("money.budget")} wide>
             <p className="ftp-body">{t("money.budgetIntro", { state: name })}</p>
             <Bars rows={rows.slice(0, PARTS_SHOWN)} max={top} />
             {rows.length > PARTS_SHOWN && (
@@ -505,7 +509,7 @@ function Nature({ k, state }: { k: Kit; state: string }) {
             <p className="ftp-body">{t("nature.treesText", { n: k.share(trees).here })}</p>
             <Verdicts k={k} m={trees} words="nature.treesVs" />
             <p className={s.small}>
-              {change !== null && <>{Math.abs(change) < 1 ? t("nature.still") : t(change > 0 ? "nature.more" : "nature.less", { n: num(Math.abs(change)) })}. </>}
+              {change !== null && <>{Math.abs(change) < 1 ? t("nature.still") : t(change > 0 ? "nature.more" : "nature.less", { n: num(Math.abs(change)) })} </>}
               {t("nature.treesWhen")}
             </p>
           </PCard>
@@ -517,7 +521,7 @@ function Nature({ k, state }: { k: Kit; state: string }) {
             ) : (
               <>
                 <Big>{num(deaths)}</Big>
-                <p className="ftp-body">{t("roads.people", { n: deaths })}. {deaths >= 549 ? <strong>{t("roads.day", { n: num(deaths / 366) })}.</strong> : deaths >= 18 ? <strong>{t("roads.month", { n: num(deaths / 12) })}.</strong> : null}</p>
+                <p className="ftp-body">{t("roads.people", { n: deaths })} {deaths >= 549 ? <strong>{t("roads.day", { n: num(deaths / 366) })}</strong> : deaths >= 18 ? <strong>{t("roads.month", { n: num(deaths / 12) })}</strong> : null}</p>
               </>
             )}
             {accidents !== null && accidents > 0 && <p className="ftp-body">{t("roads.accidents", { n: accidents, count: num(accidents) })}</p>}
@@ -531,23 +535,25 @@ function Nature({ k, state }: { k: Kit; state: string }) {
 }
 
 function More({ k, state, name, holidaysHref }: { k: Kit; state: string; name: string; holidaysHref?: string }) {
-  const { t, names, date } = k;
+  const { locale, t, names, days, date } = k;
   const symbols = (["state-animal", "state-bird", "state-tree", "state-flower"] as const).flatMap((metric) => {
     const value = factRows("state-symbols", "state", state, metric)[0]?.value;
     return value ? [{ metric, key: symbolKey(String(value)) }] : [];
   });
   const list = holidaysOf(state);
-  const now = new Date();
+  const yesterday = new Date().getTime() - 86_400_000;
+  const and = new Intl.ListFormat(intlLocale(locale));
   // Days that pass between two updates of the site drop out in the browser.
-  const rows = list.rows
-    .filter((r) => noon(r.date).getTime() > now.getTime() - 86_400_000)
+  const rows = toHolidays(list.rows)
+    .filter((h) => noon(h.date).getTime() > yesterday)
     .slice(0, 14)
-    .map((r) => ({
-      date: r.date,
-      name: names(`holiday.${HOLIDAY_KEY[r.label]}`),
-      day: String(Number(r.date.slice(8))),
-      month: date(noon(r.date), { month: "short" }),
-      weekday: date(noon(r.date), { weekday: "long" }),
+    .map((h) => ({
+      date: h.date,
+      name: and.format(h.names.map((key) => days(`name.${key}`))),
+      day: String(Number(h.date.slice(8))),
+      month: date(noon(h.date), { month: "short" }),
+      weekday: date(noon(h.date), { weekday: "long" }),
+      note: h.moon ? days("moon.short") : undefined,
     }));
   return (
     <div className={s.halves}>
@@ -567,7 +573,7 @@ function More({ k, state, name, holidaysHref }: { k: Kit; state: string; name: s
       )}
       <PCard emoji="📅" title={t("more.holidays")}>
         <NextHolidays rows={rows} over={t("more.over")} />
-        <p className={s.small}>{list.own ? t("more.own") : t("more.central", { state: name })} {t("more.move")}</p>
+        <p className={s.small}>{list.own ? t("more.own") : t("more.central", { state: name })}</p>
         {holidaysHref && <p className={s.end}><Link href={holidaysHref} className="ftp-link">{t("more.all")} <ArrowRight size={16} aria-hidden /></Link></p>}
       </PCard>
     </div>
@@ -707,10 +713,10 @@ export async function StateNotes({ locale, state, census, map }: { locale: strin
   return (
     <details id="verify" className={`ftp-fold ${facts.notes}`}>
       <summary><h2>{t("notes.title")}</h2></summary>
-      <div className="ftp-fold-body ftp-how-body">
+      <div className={`ftp-fold-body ${s.notesBody}`}>
         <ul className={facts.noteList}>{notes.map((n) => <li key={n}>{n}</li>)}</ul>
         <h3>{t("notes.source")}</h3>
-        <ul className={facts.sources}>
+        <ul className={`${facts.sources} ${s.sourceList}`}>
           {sources.map((x) => (
             <li key={x.what}>
               <a href={x.url} target="_blank" rel="noopener noreferrer">{x.what} <ExternalLink size={14} aria-hidden /></a>

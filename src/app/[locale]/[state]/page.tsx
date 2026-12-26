@@ -5,9 +5,9 @@
  */
 
 // State page. First what most visitors come for: which districts of this state
-// can I open, and how do I vote for one that is not open yet (closed list),
-// beside the map. Then four numbers at a glance, a sticky list of sections, and
-// the state in checked facts (src/components/state/StateFacts.tsx), for all 36
+// can I open, and how do I vote for one that is not open yet (closed list).
+// Then four numbers at a glance, the map beside all this, a sticky list of
+// sections, and the state in checked facts (src/components/state/StateFacts.tsx), for all 36
 // states and union territories. Supporters and one closed part with the sources.
 // Every count of districts comes from the registry (src/lib/constants/districts.ts),
 // which does not list every district of every state, so the text says "we list".
@@ -104,7 +104,8 @@ async function StatePageContent({ params }: Props) {
 
   const live = stateData.districts.filter((d) => d.active);
   const coming = stateData.districts.filter((d) => !d.active);
-  const hasMap = hasStateMap(stateSlug);
+  // With one district there is nothing to choose on a map.
+  const hasMap = hasStateMap(stateSlug) && stateData.districts.length > 1;
   const tabs = await stateTabs(locale, stateSlug);
   const totalDistricts = stateData.districts.length;
   const subUnits = (district: string) => {
@@ -183,6 +184,7 @@ async function StatePageContent({ params }: Props) {
                   </div>
                 </details>
               )}
+              <StateGlance locale={locale} state={stateSlug} name={stateName} beside={hasMap} />
             </div>
             {hasMap && (
               <Section title={t("sectionMap")}>
@@ -194,13 +196,12 @@ async function StatePageContent({ params }: Props) {
           </div>
         </div>
 
-        <StateGlance locale={locale} state={stateSlug} name={stateName} />
       </ModulePage>
 
       <SectionTabs mode="sections" label={tabs.label} items={tabs.items} />
 
       <ModulePage className={f.below}>
-        <StateFacts locale={locale} state={stateSlug} name={stateName} />
+        <StateFacts locale={locale} state={stateSlug} name={stateName} holidaysHref={live[0] && `/${locale}/${stateSlug}/${live[0].slug}/holidays`} />
         <div className={s.last}>
           <StateSupporters stateSlug={stateSlug} />
         </div>

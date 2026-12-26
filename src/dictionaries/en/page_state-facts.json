@@ -22,7 +22,7 @@
     "same": "About the same as India",
     "behind": "Behind India as a whole"
   },
-  "ask": "Ask why:",
+  "ask": "You can ask:",
   "glance": {
     "title": "{state} at a glance",
     "income": "What one person earns in a year, on average",
@@ -64,7 +64,7 @@
     "budget": "Where the public money is meant to go",
     "budgetIntro": "Of every ₹100 {state} plans to spend in 2026-27, about:",
     "mark": "The dark line shows all states together, a year earlier.",
-    "rest": "Everything else",
+    "rest": "Everything not named here",
     "rupees": "₹{n}",
     "under1": "under ₹1",
     "all": "all states: {value}",
@@ -157,9 +157,9 @@
       "same": "About the same share as India",
       "behind": "A smaller share than India as a whole"
     },
-    "more": "{n} sq km more forest than in 2021",
-    "less": "{n} sq km less forest than in 2021",
-    "still": "Nearly the same forest as in 2021",
+    "more": "{n} sq km more forest than in 2021.",
+    "less": "{n} sq km less forest than in 2021.",
+    "still": "Nearly the same forest as in 2021.",
     "treesWhen": "Satellite survey of 2023. Orchards count too.",
     "ask": "Which lakes near us were cleaned last year? Which road crossing has the most accidents, and what is planned there?"
   },
@@ -176,7 +176,6 @@
     "holidays": "Next holidays",
     "own": "Days when government offices here are closed.",
     "central": "Days when central government offices are closed. We do not have the list of {state} yet.",
-    "move": "Dates that follow the moon may move by a day.",
     "over": "The holidays on this list are over. The next list is not here yet.",
     "all": "All holidays"
   },
@@ -211,7 +210,7 @@
   "notes": {
     "title": "Where this comes from, and what it cannot tell",
     "source": "Sources",
-    "checked": "We read these figures from the official documents twice before putting them here.",
+    "checked": "We read these figures twice in the documents named above before putting them here.",
     "average": "A figure for a whole state hides big differences between its districts.",
     "survey": "A survey asks some homes, not all. Small differences can be chance.",
     "income": "Average income is the income of the whole state shared equally. India’s figure beside it is from the same older series, so the two can be compared.",
@@ -241,9 +240,9 @@
   },
   "roads": {
     "deaths": "Lives lost on the roads in 2024",
-    "people": "{n, plural, one {person died} other {people died}} in road accidents",
-    "day": "About {n} every day",
-    "month": "About {n} every month",
+    "people": "{n, plural, one {person died} other {people died}} in road accidents.",
+    "day": "About {n} every day.",
+    "month": "About {n} every month.",
     "none": "The police recorded no road deaths in 2024.",
     "accidents": "{n, plural, one {{count} accident was} other {{count} accidents were}} recorded by the police.",
     "big": "A state with more people and vehicles also has more accidents. So the number does not say which state has safer roads."

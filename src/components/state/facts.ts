@@ -66,17 +66,10 @@ export function budgetOf(state: string): Budget | null {
   };
 }
 
-/** The state's own list of closed days, else the central government's. Days kept in a few districts only are left out. */
-export function holidaysOf(state: string): { own: boolean; rows: { label: string; date: string }[] } {
+/** The state's own list of closed days, else the central government's. */
+export function holidaysOf(state: string): { own: boolean; rows: FactRow[] } {
   const own = factRows("public-holidays-2027", "state", state);
-  const rows = own.length > 0 ? own : factRows("public-holidays-2027", "india", "india");
-  return {
-    own: own.length > 0,
-    rows: rows
-      .filter((r) => !/(districts|Kalimpong) only/i.test(r.note ?? ""))
-      .map((r) => ({ label: r.label, date: String(r.value) }))
-      .sort((a, b) => a.date.localeCompare(b.date)),
-  };
+  return { own: own.length > 0, rows: own.length > 0 ? own : factRows("public-holidays-2027", "india", "india") };
 }
 
 /** The date in a dataset's `asOf` ("2026-12-25"), as a Date at noon in India. */

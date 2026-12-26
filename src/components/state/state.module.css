@@ -27,7 +27,7 @@
 .tileLabel { font-size: 15px; line-height: 21px; font-weight: 500; color: var(--ftp-text); overflow-wrap: anywhere; }
 .tile .verdict { margin-top: auto; padding-top: 8px; }
 @media (min-width: 960px) {
-  .glance { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .glance:not([data-beside]) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .tile { padding: 16px; }
   .tileValue { font-size: 26px; line-height: 34px; }
 }
@@ -37,7 +37,8 @@
 
 /* ── Cards of a group ── */
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; }
-.halves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 16px; align-items: start; }
+.halves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 16px; }
+.column { display: grid; gap: 16px; min-width: 0; }
 .card { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 16px; }
 .card > * { margin-block: 0; }
 @media (min-width: 1000px) { .wide { grid-row: span 2; } }
@@ -50,9 +51,9 @@
 /* ── Bars ── */
 .bars { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .barHead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 15px; line-height: 21px; color: var(--ftp-text); }
-.barHead > span { min-width: 0; overflow-wrap: anywhere; }
+.barHead > span { display: flex; min-width: 0; overflow-wrap: anywhere; }
 .barHead b { flex: none; max-width: 55%; text-align: end; font-weight: 700; color: var(--hue-deep); }
-.barEmoji { display: inline-block; width: 24px; margin-inline-end: 6px; font-size: 18px; }
+.barEmoji { flex: none; width: 24px; margin-inline-end: 6px; font-size: 18px; }
 .track { position: relative; display: block; height: 10px; margin-top: 5px; border-radius: 5px; background: var(--ftp-surface-2); }
 .fill, .light { display: block; height: 100%; min-width: 3px; border-radius: 5px; background: var(--hue); }
 .light { background: color-mix(in srgb, var(--hue) 45%, var(--hue-pop)); }
@@ -110,11 +111,12 @@
 .olderValue b { font-size: 16px; line-height: 23px; color: var(--hue-deep); }
 
 /* ── Symbols and holidays ── */
-.symbols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
-.symbols li { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 14px 8px; border-radius: 12px; background: var(--hue-tint); text-align: center; overflow-wrap: anywhere; min-width: 0; }
-.symbols li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.symbols { flex: 1 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.symbols li { display: grid; justify-items: center; align-content: center; gap: 2px; padding: 14px 8px; border-radius: 12px; background: var(--hue-tint); text-align: center; overflow-wrap: anywhere; min-width: 0; }
+.symbols:has(> :last-child:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.symbols > :only-child { grid-column: 1 / -1; }
 .symbol { font-size: 40px; line-height: 1.15; }
-.days { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.days { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 10px 16px; margin: 0; padding: 0; list-style: none; }
 .days li { display: grid; grid-template-columns: 60px minmax(0, 1fr); align-items: center; gap: 14px; }
 .day { display: grid; justify-items: center; padding: 5px 2px; border: 1px solid var(--hue-pop); border-radius: 10px; background: var(--hue-tint); color: var(--hue-deep); }
 .day b { font-size: 19px; line-height: 23px; font-weight: 700; }
@@ -123,6 +125,8 @@
 
 /* ── Help ── */
 .phones, .sites { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 700px) { .phones:has(> :last-child:nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sites { grid-template-columns: repeat(auto-fit, minmax(min(236px, 100%), 1fr)); }
 .phone { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 14px; }
 .dial { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--hue); border-radius: 22px; background: var(--hue-tint); color: var(--hue-deep); font-size: 17px; text-decoration: none; white-space: nowrap; }
 .dial:hover { background: var(--hue-pop); }
@@ -131,6 +135,15 @@
 .site { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 44px; padding: 12px 14px; text-decoration: none; color: var(--ftp-text-2); }
 .host { color: var(--ftp-brand); }
 .dial:focus-visible, .site:focus-visible { outline: 2px solid var(--ftp-focus); outline-offset: 2px; }
+
+/* ── Where it comes from ── */
+.notesBody { max-width: none; padding-bottom: 16px; }
+.notesBody > ul:first-child, .notesBody > p { max-width: 72ch; }
+.notesBody h3 { margin: 16px 0 0; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--ftp-text); }
+.notesBody .sourceList { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 8px 24px; }
+.sourceList li { align-content: start; }
+.notesBody .sourceList a { min-height: 44px; }
+.notesBody > p { margin: 16px 0 0; }
 
 /* ── Districts not open yet ── */
 .coming { padding: 4px 16px 16px; }

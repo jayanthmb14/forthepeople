@@ -17,6 +17,8 @@ export interface HolidayRow {
   day: string;
   month: string;
   weekday: string;
+  /** That the moon may move the date. */
+  note?: string;
 }
 
 const SHOWN = 5;
@@ -36,7 +38,7 @@ export default function NextHolidays({ rows, over }: { rows: HolidayRow[]; over:
           </time>
           <span className={s.dayName}>
             <span className="ftp-title">{r.name}</span>
-            <span className={s.small}>{r.weekday}</span>
+            <span className={s.small}>{r.weekday}{r.note && <> · {r.note}</>}</span>
           </span>
         </li>
       ))}
