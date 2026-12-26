@@ -54,6 +54,23 @@ jobs:
       NEXT_TELEMETRY_DISABLED: "1"
 
     steps:
+      # First, so that a missing key is named within seconds. This step only
+      # learns whether each secret exists, never its value.
+      - name: Check that the keys are set
+        run: |
+          missing=""
+          for name in DATABASE_URL CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            test "${!name}" = true || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Not set yet:$missing. The live site is unchanged. See docs/RUNBOOKS/STATIC-SITE.md, \"Set up once\"."
+            exit 1
+          fi
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL != '' }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
