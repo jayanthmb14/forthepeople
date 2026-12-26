@@ -8,9 +8,9 @@
 // how long have they waited, and are the courts keeping up?"
 //
 //    PageHeader (the answer, the date NJDG was read) → 4 figures → notes on
-//    unusual jumps and missing courts → came in against decided, how old the
-//    waiting cases are, how long decided ones took, year by year → the courts
-//    (and the state's High Court, never added in) → find your own case.
+//    unusual jumps and missing courts → find your own case → came in against
+//    decided, how old the waiting cases are → why cases wait → more charts
+//    (closed) → the courts (and the state's High Court, never added in).
 //
 //  Data: /api/data/court-pendency — the NJDG snapshot written twice a day
 //  by /api/cron/scrape-courts (src/lib/courts/*). When the snapshot is
@@ -36,7 +36,7 @@ import {
 import { ChartCard, CompareBars, HowItWorks, CHART_MUTED } from "@/components/district/visuals";
 import { PairBars } from "@/components/district/drawings";
 import { CalmNote } from "@/components/district/calm-parts";
-import TopicNext from "@/components/facts/TopicNext";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import { PageActions } from "@/components/district/page-kit";
 import { DetailSheet } from "@/components/district/DetailSheet";
 import { Rows } from "@/components/services-2/rows";
@@ -111,9 +111,19 @@ function CourtsPageInner({ params }: { params: Promise<{ locale: string; state: 
   const paceKey = Math.abs(pace) < 0.02 ? "Even" : pace > 0 ? "Down" : "Up";
   const fbPending = fbRows.reduce((s, r) => s + r.pending, 0);
   const waiting = summary ? pending : fbPending;
-  // The number itself stands in the first tile: the words say where it is going.
+  const monthNew = summary?.lastMonth.instituted ?? null;
+  const monthDone = summary?.lastMonth.disposed ?? null;
+  // A month with an odd jump has its own note below.
+  const monthKey = monthNew === null || monthDone === null || unusualMonth ? null : monthDone < monthNew ? "fewer" : monthDone > monthNew ? "more" : "same";
   const answer =
-    waiting === 0 ? undefined : lastYear ? t(`answer${paceKey}`, { year: String(lastYear.year) }) : t("answerWaiting", { pending: num(waiting), district: districtName });
+    waiting === 0
+      ? undefined
+      : [
+          t("answerWaiting", { pending: num(waiting), district: districtName }),
+          lastYear ? t(`answer${paceKey}`, { year: String(lastYear.year) }) : null,
+          monthKey ? t("answerMonth", { dir: monthKey }) : null,
+          summary?.olderThan5 ? t("answerOld", { n: Math.round((summary.olderThan5 / Math.max(pending, 1)) * 100) }) : null,
+        ].filter(Boolean).join(" ");
 
   const openUnit = open === HIGH_COURT ? hc : units.find((u) => u.name === open) ?? null;
 
@@ -127,6 +137,23 @@ function CourtsPageInner({ params }: { params: Promise<{ locale: string; state: 
 
   const readDate = (iso: string) => f.date(iso, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const readTime = (iso: string) => f.time(iso, { hour: "numeric", minute: "2-digit" });
+
+  const findCase = (
+    <Section title={t("findTitle")}>
+      <HowItWorks
+        steps={[
+          { title: t("find1"), body: t("find1Body") },
+          { title: t("find2"), body: t("find2Body") },
+          { title: t("find3"), body: t("find3Body") },
+        ]}
+      />
+      <div style={{ marginTop: 16 }}>
+        <PrimaryButton icon={ExternalLink} href={ECOURTS} external>
+          {t("checkCase")}
+        </PrimaryButton>
+      </div>
+    </Section>
+  );
 
   return (
     <ModulePage>
@@ -214,24 +241,16 @@ function CourtsPageInner({ params }: { params: Promise<{ locale: string; state: 
             </div>
           )}
 
-          {(summary.age || summary.decided || lastYear || trend.length > 1) && (
+          {findCase}
+
+          {(summary.age || lastYear) && (
             // Two columns that fill from the top, so cards of different height leave no holes.
-            <div className={css.columns}>
+            <div className={css.columns} style={{ marginTop: 24 }}>
               {/* Last full year: did the courts keep up with what came in? */}
               {lastYear && (
                 <ChartCard
                   icon={Scale}
                   title={t("flowTitle")}
-                  simple={
-                    summary.perTenLastYear !== null
-                      ? [
-                          t("yearsPerTen", { year: String(lastYear.year), n: f.number(summary.perTenLastYear, { maximumFractionDigits: 1 }) }),
-                          summary.yearsToClear !== null
-                            ? t("yearsClear", { years: f.number(summary.yearsToClear, { maximumFractionDigits: 1 }) })
-                            : null,
-                        ].filter(Boolean).join(" ")
-                      : undefined
-                  }
                 >
                   <CompareBars
                     label={t("flowTitle")}
@@ -257,39 +276,63 @@ function CourtsPageInner({ params }: { params: Promise<{ locale: string; state: 
                   <AgeList bands={summary.age} />
                 </ChartCard>
               )}
-              {summary.decided && (
-                <ChartCard
-                  icon={Timer}
-                  title={t("tookTitle")}
-                  simple={t("tookSimple", { year: String(summary.decided.year) })}
-                >
-                  <TookList bands={summary.decided.took} />
-                </ChartCard>
-              )}
-              {trend.length > 1 && (
-              <ChartCard
-                icon={BarChart3}
-                title={t("yearsTitle")}
-                onCsv={() => downloadCSV(trend.map((r) => ({ year: r.label, filed: r.filed, disposed: r.disposed })), `${district}-court-cases.csv`)}
-                legend={[
-                  { label: t("legendFiled"), swatch: CHART_MUTED },
-                  { label: t("legendDisposed"), swatch: "var(--hue)" },
-                ]}
-                table={trend.map((r) => ({ label: r.label, value: t("yearsTableValue", { filed: num(r.filed), disposed: num(r.disposed) }) }))}
-              >
-                <PairBars
-                  data={trend}
-                  bars={[
-                    { key: "filed", name: t("legendFiled"), fill: CHART_MUTED },
-                    { key: "disposed", name: t("legendDisposed"), fill: "var(--hue)" },
-                  ]}
-                  axisValue={num}
-                  value={num}
-                  yWidth={64}
-                />
-              </ChartCard>
-              )}
             </div>
+          )}
+
+          {lastYear && summary.perTenLastYear !== null && (
+            <TopicWhy
+              locale={locale}
+              state={state}
+              district={district}
+              why={{
+                q: t("why.q"),
+                a: [
+                  t("why.a", { dir: paceKey }),
+                  t("yearsPerTen", { year: String(lastYear.year), n: f.number(summary.perTenLastYear, { maximumFractionDigits: 1 }) }),
+                  summary.yearsToClear !== null ? t("yearsClear", { years: f.number(summary.yearsToClear, { maximumFractionDigits: 1 }) }) : null,
+                ].filter(Boolean).join(" "),
+              }}
+            />
+          )}
+
+          {(summary.decided || trend.length > 1) && (
+            <details className="ftp-fold" style={{ marginTop: 24 }}>
+              <summary>{t("moreCharts")}</summary>
+              <div className={css.columns} style={{ padding: "0 16px 4px" }}>
+                {summary.decided && (
+                  <ChartCard
+                    icon={Timer}
+                    title={t("tookTitle")}
+                    simple={t("tookSimple", { year: String(summary.decided.year) })}
+                  >
+                    <TookList bands={summary.decided.took} />
+                  </ChartCard>
+                )}
+                {trend.length > 1 && (
+                <ChartCard
+                  icon={BarChart3}
+                  title={t("yearsTitle")}
+                  onCsv={() => downloadCSV(trend.map((r) => ({ year: r.label, filed: r.filed, disposed: r.disposed })), `${district}-court-cases.csv`)}
+                  legend={[
+                    { label: t("legendFiled"), swatch: CHART_MUTED },
+                    { label: t("legendDisposed"), swatch: "var(--hue)" },
+                  ]}
+                  table={trend.map((r) => ({ label: r.label, value: t("yearsTableValue", { filed: num(r.filed), disposed: num(r.disposed) }) }))}
+                >
+                  <PairBars
+                    data={trend}
+                    bars={[
+                      { key: "filed", name: t("legendFiled"), fill: CHART_MUTED },
+                      { key: "disposed", name: t("legendDisposed"), fill: "var(--hue)" },
+                    ]}
+                    axisValue={num}
+                    value={num}
+                    yWidth={64}
+                  />
+                </ChartCard>
+                )}
+              </div>
+            </details>
           )}
 
           {/* Every NJDG unit of the district, then the state's High Court. */}
@@ -323,23 +366,7 @@ function CourtsPageInner({ params }: { params: Promise<{ locale: string; state: 
         </>
       )}
 
-      {/* Find your own case on eCourts. */}
-      {loaded && (
-        <Section title={t("findTitle")}>
-          <HowItWorks
-            steps={[
-              { title: t("find1"), body: t("find1Body") },
-              { title: t("find2"), body: t("find2Body") },
-              { title: t("find3"), body: t("find3Body") },
-            ]}
-          />
-          <div style={{ marginTop: 16 }}>
-            <PrimaryButton icon={ExternalLink} href={ECOURTS} external>
-              {t("checkCase")}
-            </PrimaryButton>
-          </div>
-        </Section>
-      )}
+      {loaded && !(summary && snap) && findCase}
 
       <TopicNext locale={locale} state={state} district={district} topic="courts" />
 
