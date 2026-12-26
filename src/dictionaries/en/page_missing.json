@@ -8,7 +8,7 @@
     "jjm": "We have no tap water figures for {district} yet. We add them, with their date, when the official dashboard gives them for this district.",
     "power": "We have no power cut notices for {district} yet. The electricity company has the newest ones.",
     "transport": "We have no bus or train times for {district} yet. The official websites have the newest ones.",
-    "crops": "We have no mandi prices for {district} yet. The official website has today's prices from other mandis.",
+    "crops": "We have no farmers' market prices for {district} yet. The official website has today's prices from other markets.",
     "housing": "We have no housing figures for {district} yet. We add them, with their date, when an official source gives them for this district.",
     "services": "We have no step-by-step guides for {district} yet.",
     "famous-personalities": "We list no well-known people for {district} yet. We add them from Wikipedia.",
@@ -25,8 +25,8 @@
       "sub": "The official tap water dashboard"
     },
     "crops": {
-      "title": "AGMARKNET",
-      "sub": "Official prices from mandis across India"
+      "title": "Government market price site (AGMARKNET)",
+      "sub": "Prices from farmers' markets across India"
     },
     "housing": {
       "title": "PMAY-G",

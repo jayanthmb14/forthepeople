@@ -13,7 +13,7 @@
   "line": {
     "news": "{n, plural, one {# new news story} other {# new news stories}}",
     "weather": "{n, plural, one {# new weather reading} other {# new weather readings}}",
-    "crops": "{n, plural, one {# new mandi price} other {# new mandi prices}}",
+    "crops": "{n, plural, one {# new market price} other {# new market prices}}",
     "create": "{n, plural, one {# new entry} other {# new entries}}",
     "update": "{n, plural, one {# entry changed} other {# entries changed}}",
     "delete": "{n, plural, one {# entry removed} other {# entries removed}}"

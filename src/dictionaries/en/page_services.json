@@ -1,6 +1,6 @@
 {
   "description": "Step-by-step guides: which office to go to, the documents to carry, the fee and how long it takes",
-  "explainer": "We have {total, plural, one {<b>#</b> step-by-step guide} other {<b>#</b> step-by-step guides}} for {district}. <b>{online}</b> of them link to an official page where you can apply online. For the rest, go to the office named in the guide.",
+  "explainer": "We have {total, plural, one {<b>#</b> step-by-step guide} other {<b>#</b> step-by-step guides}} for {district}. <b>{online}</b> of them link to an official page where you can apply online.",
   "explainerAll": "We have {total, plural, one {<b>#</b> step-by-step guide} other {<b>#</b> step-by-step guides}} for {district}. {total, plural, one {It links} other {Each one links}} to an official page where you can start online, and names the office to go to.",
   "explainerNone": "We have {total, plural, one {<b>#</b> step-by-step guide} other {<b>#</b> step-by-step guides}} for {district}. None of them has an online link yet, so each one names the office to go to.",
   "list": {

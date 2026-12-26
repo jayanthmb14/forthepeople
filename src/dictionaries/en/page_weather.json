@@ -51,7 +51,7 @@
   },
   "shareEmpty": "Weather and rain for {district}",
   "end": {
-    "csv": "Download rain data (CSV)"
+    "csv": "Download rain data for Excel"
   },
   "forecast": {
     "title": "Next 7 days",

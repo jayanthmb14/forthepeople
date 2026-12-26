@@ -71,7 +71,7 @@
       "lokSabha": "Parliament",
       "assembly": "State government",
       "urban": "City or town council",
-      "rural": "Village, block and district councils"
+      "rural": "Village, taluk and district councils"
     },
     "kinds": {
       "dueBy": "due by {when}",
