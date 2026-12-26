@@ -32,3 +32,13 @@ export function lakhDisplay(v: number | null | undefined): LakhDisplay {
 export function countDisplay(v: number | null | undefined): number | null {
   return v === null || v === undefined || !Number.isFinite(v) || v < 0 ? null : Math.round(v);
 }
+
+/**
+ * The newest financial year ("2025-2026") that was over when the figures were
+ * read. Part of a year next to a promise for a whole one misleads: three
+ * months of work is not a poor year. Falls back to the newest year we hold.
+ */
+export function lastFullYear<T extends { fy: string }>(years: readonly T[], asOf: string | null | undefined): T | null {
+  const over = asOf ? years.find((y) => `${Number(y.fy.slice(0, 4)) + 1}-03-31` < asOf.slice(0, 10)) : undefined;
+  return over ?? years[0] ?? null;
+}

@@ -20,7 +20,8 @@ import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { namePair } from "./visuals";
 
 export const EGRAMSWARAJ = "https://egramswaraj.gov.in";
-export const NREGA = "https://nrega.dord.gov.in";
+/** The village jobs scheme since 1 July 2026 (VB-G RAM G, before it MGNREGA). */
+export const JOBS_SCHEME = "https://vbgramg.dord.gov.in/vbgramg/home.aspx";
 export const MERI_PANCHAYAT = "https://meripanchayat.gov.in/";
 
 /** The API row carries a few more columns than the shared type lists. */
@@ -61,7 +62,7 @@ export function PanchayatSheet({
       footer={
         <>
           <ToolbarButton icon={ExternalLink} href={EGRAMSWARAJ} external>{t("openEgs")}</ToolbarButton>
-          <ToolbarButton icon={ExternalLink} href={NREGA} external>{t("openNrega")}</ToolbarButton>
+          <ToolbarButton icon={ExternalLink} href={JOBS_SCHEME} external>{t("openNrega")}</ToolbarButton>
         </>
       }
     >

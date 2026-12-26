@@ -7,10 +7,10 @@
 // Village councils (design v7): "Who runs my village, and what happened to
 // its money?"
 //
-//    PageHeader (the answer: how many councils, how much rural work) → the
-//    rural jobs scheme's figures → one row per council when we hold checked
-//    records (a tap opens every figure) → where to look up your own council
-//    → AI insight → Share / Compare. A fully urban district names its
+//    PageHeader (the answer: how many councils, how much rural work) → what
+//    a council is and where to look up your own → the village jobs scheme's
+//    figures and why they matter → one row per council when we hold checked
+//    records (a tap opens every figure) → AI insight → Share / Compare. A fully urban district names its
 //    municipal body instead (per-district config, so Pune is not treated
 //    like Mumbai).
 //
@@ -24,18 +24,18 @@
 
 import { use, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Building2, Droplets, House, IndianRupee, Landmark, Shovel } from "lucide-react";
+import { Building2, Droplets, ExternalLink, IndianRupee, Landmark, Shovel } from "lucide-react";
 import { useOverview, usePanchayats } from "@/hooks/useRealtimeData";
 import { useFormat, useModuleText } from "@/i18n/client";
-import { Chips, EmptyState, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Section, useShowAll } from "@/components/district/ui";
+import { Chips, EmptyState, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, PrimaryButton, Section, useShowAll } from "@/components/district/ui";
 import { SearchBox } from "@/components/district/calm-parts";
-import TopicNext from "@/components/facts/TopicNext";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import { PageActions } from "@/components/district/page-kit";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import { namePair, useDistrictName } from "@/components/land-water/visuals";
-import { EGRAMSWARAJ, MERI_PANCHAYAT, NREGA, PanchayatSheet, type PanchayatRow } from "@/components/land-water/PanchayatSheet";
-import MgnregaSnapshot, { useMgnregaAnswer, type MgnregaData } from "@/components/land-water/MgnregaSnapshot";
+import { EGRAMSWARAJ, MERI_PANCHAYAT, JOBS_SCHEME, PanchayatSheet, type PanchayatRow } from "@/components/land-water/PanchayatSheet";
+import MgnregaSnapshot, { useMgnregaAnswer, useMgnregaWhy, type MgnregaData } from "@/components/land-water/MgnregaSnapshot";
 import { Row, Rows } from "@/components/services-2/rows";
 import { getStateConfig } from "@/lib/constants/state-config";
 import { scriptLang } from "@/lib/utils/script-lang";
@@ -70,6 +70,7 @@ function GramPanchayatInner({ params }: { params: Promise<{ locale: string; stat
   // The district's MGNREGA figures, or null.
   const nrega = (data?.snapshot ?? null) as MgnregaData | null;
   const nregaAnswer = useMgnregaAnswer(nrega, districtName);
+  const nregaWhy = useMgnregaWhy(nrega);
   const nregaDate = nrega ? nrega.asOf ?? nrega.data.asOf ?? null : null;
 
   // Taluk names from the district overview (by id), in the reader's script when it matches.
@@ -137,7 +138,21 @@ function GramPanchayatInner({ params }: { params: Promise<{ locale: string; stat
       {isLoading && <LoadingShell rows={4} />}
       {error && <ErrorBlock />}
 
+      {ready && !isUrban && (
+        <Section title={t("ownTitle")}>
+          <p className="ftp-body" style={{ margin: "0 0 12px" }}>{t("whatIs")}</p>
+          <div style={{ marginBottom: 12 }}>
+            <PrimaryButton icon={ExternalLink} href={MERI_PANCHAYAT} external>{t("ownMeri")}</PrimaryButton>
+          </div>
+          <Rows label={t("ownTitle")}>
+            <Row media={<IconChip icon={IndianRupee} size={36} />} title="eGramSwaraj" titleLang="en" sub={t("ownEgs")} href={EGRAMSWARAJ} />
+            <Row media={<IconChip icon={Shovel} size={36} />} title={t("ownJobs")} sub={t("ownJobsSub")} href={JOBS_SCHEME} />
+          </Rows>
+        </Section>
+      )}
+
       {ready && nrega && <MgnregaSnapshot snapshot={nrega} money={money} />}
+      {ready && nregaWhy && <TopicWhy locale={locale} state={state} district={district} why={nregaWhy} />}
 
       {noData && isUrban && sc?.municipalBody && (
         <Section title={t("urbanTitle")}>
@@ -148,7 +163,6 @@ function GramPanchayatInner({ params }: { params: Promise<{ locale: string; stat
           <p className="ftp-source" style={{ marginTop: 8 }}>{t("urbanSource")}</p>
         </Section>
       )}
-      {noData && !isUrban && <EmptyState title={t("emptyBody")} />}
 
       {gps.length > 0 && (
         <Section title={t("allTitle")}>
@@ -187,16 +201,6 @@ function GramPanchayatInner({ params }: { params: Promise<{ locale: string; stat
             </Rows>
           )}
           {list.button}
-        </Section>
-      )}
-
-      {ready && !isUrban && (
-        <Section title={t("ownTitle")}>
-          <Rows label={t("ownTitle")}>
-            <Row media={<IconChip icon={House} size={36} />} title="Meri Panchayat" titleLang="en" sub={t("ownMeri")} href={MERI_PANCHAYAT} />
-            <Row media={<IconChip icon={IndianRupee} size={36} />} title="eGramSwaraj" titleLang="en" sub={t("ownEgs")} href={EGRAMSWARAJ} />
-            <Row media={<IconChip icon={Shovel} size={36} />} title="nrega.dord.gov.in" titleLang="en" sub={t("ownNrega")} href={NREGA} />
-          </Rows>
         </Section>
       )}
 
