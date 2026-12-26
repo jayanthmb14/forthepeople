@@ -22,6 +22,7 @@ import { HowItWorks } from "@/components/district/visuals";
 import { ActionLink, SheetBlock, SheetSmall } from "@/components/services-2/kit";
 import { useModuleText } from "@/i18n/client";
 import { ambulanceNumber, hasOwnAmbulance } from "@/lib/civic/ambulance";
+import { hasWomensLine } from "@/lib/civic/womens-line";
 import { getStateConfig } from "@/lib/constants/state-config";
 
 /** What people need when they call, the most urgent first. */
@@ -84,7 +85,7 @@ export interface Helpline {
  * Helplines. The name and "when to call" are messages (helplines.<key>.*).
  * Checked 27 Sep 2026 (docs/DATA-FIXES-2026-09.md):
  *   - women: 181 is the Women Helpline (MWCD, Mission Shakti), national and
- *     24x7. 1091 is only a police women's line in some states.
+ *     24x7, but does not run in West Bengal (src/lib/civic/womens-line.ts). 1091 is only a police women's line in some states.
  *   - road: 1073 is a city traffic-police line (Kolkata, Amritsar), not a
  *     national number. 1033 is NHAI's 24x7 national-highway helpline.
  *   - corruption: 1064 is the Anti-Corruption Bureau number in Telangana
@@ -112,7 +113,7 @@ const ALL_HELPLINES: Helpline[] = [
 
 /** The helplines for one state: national ones, that state's own lines, and its own number where it differs. */
 export function getHelplines(stateSlug: string): Helpline[] {
-  return ALL_HELPLINES.filter((h) => (!h.states || h.states.includes(stateSlug)) && (h.key !== "ambulance" || hasOwnAmbulance(stateSlug))).map((h) =>
+  return ALL_HELPLINES.filter((h) => (!h.states || h.states.includes(stateSlug)) && (h.key !== "ambulance" || hasOwnAmbulance(stateSlug)) && (h.key !== "women" || hasWomensLine(stateSlug))).map((h) =>
     h.key === "ambulance" ? { ...h, number: ambulanceNumber(stateSlug) } : h,
   );
 }

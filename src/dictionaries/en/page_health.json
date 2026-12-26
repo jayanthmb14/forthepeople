@@ -51,7 +51,8 @@
       "tamil-nadu": "The Chief Minister's health insurance: the hospital does not ask you for cash",
       "delhi": "Money for the treatment of serious illness for Delhi residents",
       "maharashtra": "Mahatma Jyotirao Phule Jan Arogya Yojana: treatment without paying cash, for families that qualify",
-      "west-bengal": "Hospital bills paid, up to ₹5 lakh a year for a family",
+      "west-bengal-new": "For families that Ayushman Bharat does not cover. Started in August 2026.",
+      "west-bengal": "Hospital bills paid, up to ₹5 lakh a year for a family. The state started new schemes in August 2026, so ask the hospital first if it still takes this card.",
       "uttar-pradesh": "Help with hospital bills for families that qualify in Uttar Pradesh"
     }
   },

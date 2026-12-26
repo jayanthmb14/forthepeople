@@ -41,6 +41,7 @@ import { CategoryGlyph } from "@/components/graphics/CategoryGlyph";
 import { crimeGlyph } from "@/components/graphics/category-map";
 import { crimeSummary, isEstimate } from "@/lib/civic/crime-rows";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
+import { hasWomensLine } from "@/lib/civic/womens-line";
 import { scriptLang } from "@/lib/utils/script-lang";
 import { StationCard } from "./_parts/StationCard";
 import { stationIcon } from "./_parts/station-icon";
@@ -56,7 +57,7 @@ const NCRB = { label: "NCRB", href: "https://ncrb.gov.in" };
 
 /**
  * National helplines (fixed numbers, not district data). Women: 181 is the
- * national Women Helpline (MWCD); 1091 is only a police line in some states.
+ * national Women Helpline (MWCD), except in West Bengal; 1091 is only a police line in some states.
  * Checked 27 Sep 2026 — docs/DATA-FIXES-2026-09.md.
  */
 const HELPLINES = [
@@ -185,7 +186,7 @@ function PolicePageInner({ params }: { params: Promise<{ locale: string; state: 
 
       <Section title={t("helplinesTitle")}>
         <CardGrid cols="repeat(auto-fill, minmax(min(220px, 100%), 1fr))">
-          {HELPLINES.map((h) => (
+          {HELPLINES.filter((h) => h.key !== "helpWomen" || hasWomensLine(state)).map((h) => (
             <PhoneCard key={h.number} icon={h.icon} name={t(h.key)} number={h.number} hint={t("tapToCall")} ariaLabel={t("helpCallAria", { name: t(h.key), number: h.number })} />
           ))}
           <LinkCard icon={BookUser} title={t("helpMore")} hint={t("helpSee")} href={`/${locale}/${state}/${district}/citizen-corner`} />

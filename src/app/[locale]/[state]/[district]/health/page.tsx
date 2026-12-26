@@ -113,13 +113,19 @@ const NATIONAL_SCHEMES: HealthScheme[] = [
   { id: "rbsk", name: "Rashtriya Bal Swasthya Karyakram (RBSK)", icon: HeartPulse, url: "https://nhm.gov.in/index4.php?lang=1&level=0&linkid=499&lid=773" },
 ];
 
-const STATE_HEALTH_SCHEMES: Record<string, HealthScheme> = {
+const STATE_HEALTH_SCHEMES: Record<string, HealthScheme | HealthScheme[]> = {
   karnataka: { id: "karnataka", name: "Arogya Karnataka" },
   telangana: { id: "telangana", name: "Aarogyasri", url: "https://aarogyasri.telangana.gov.in" },
   "tamil-nadu": { id: "tamil-nadu", name: "CMCHIS", url: "https://www.cmchistn.com" },
   delhi: { id: "delhi", name: "Delhi Arogya Kosh" },
   maharashtra: { id: "maharashtra", name: "MJPJAY" },
-  "west-bengal": { id: "west-bengal", name: "Swasthya Sathi", url: "https://swasthyasathi.gov.in" },
+  // The state started its new scheme and Ayushman Bharat on 16 Aug 2026 (Akashvani News, the
+  // government's radio; wb.gov.in says the same). No order found on what became of Swasthya
+  // Sathi, whose site is still up (looked 26 Dec 2026), so its line says to ask first.
+  "west-bengal": [
+    { id: "west-bengal-new", name: "Mukhyamantri Swasthya Bima Yojana", url: "https://newsonair.gov.in/ayushman-bharat-health-insurance-scheme-formally-launched-in-west-bengal/" },
+    { id: "west-bengal", name: "Swasthya Sathi", url: "https://swasthyasathi.gov.in" },
+  ],
   "uttar-pradesh": { id: "uttar-pradesh", name: "Ayushman Bharat UP" },
 };
 
@@ -169,10 +175,10 @@ function HealthPageInner({ params }: { params: Promise<{ locale: string; state: 
   const todayHours = (p: Office) => (todayIndex >= 0 ? p[DAY_FIELDS[todayIndex]] ?? null : null);
   const dayLong = DAY_FIELDS.map((_, i) => f.date(dayDate(i), { weekday: "long" }));
 
-  const stateScheme = STATE_HEALTH_SCHEMES[state];
+  const stateSchemes = [STATE_HEALTH_SCHEMES[state] ?? []].flat();
   const schemes = [
     ...NATIONAL_SCHEMES.map((s) => ({ ...s, tag: t("schemes.central") })),
-    ...(stateScheme ? [{ ...stateScheme, tag: t("schemes.stateScheme", { state: placeText.state(state) }) }] : []),
+    ...stateSchemes.map((s) => ({ ...s, tag: t("schemes.stateScheme", { state: placeText.state(state) }) })),
   ];
 
   // Where to go for care: village → district, with the state's own names.
