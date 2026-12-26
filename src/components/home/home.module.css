@@ -41,8 +41,7 @@
 .askAnswer { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 22px; line-height: 30px; font-weight: 700; color: var(--hue-deep); }
 .askAnswer[data-words] { font-size: 18px; line-height: 26px; }
 .askAnswer > svg { flex-shrink: 0; transition: transform var(--ftp-dur-fast) ease; }
-.ask:hover .askAnswer[data-words] { font-size: 18px; line-height: 26px; }
-.askAnswer > svg { transform: translateX(3px); }
+.ask:hover .askAnswer > svg { transform: translateX(3px); }
 
 /* The whole of India in four figures */
 .indiaFigures li { display: flex; align-items: center; gap: 14px; min-width: 0; }

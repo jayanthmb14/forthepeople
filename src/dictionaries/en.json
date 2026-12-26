@@ -189,8 +189,6 @@
     "skip": "Skip to main content",
     "searchHint": "Search places and topics",
     "finderPlaceholder": "e.g. Mysore, Bangalore, Pune",
-    "liveGroup": "Live districts",
-    "notLiveGroup": "Not live yet. You can vote for them",
     "statesGroup": "All states",
     "stateCount": "{live, plural, =0 {No live district yet} one {# live district} other {# live districts}}",
     "stateOpen": "Open {state}",
@@ -237,8 +235,6 @@
     },
     "choosePlace": "Choose a place",
     "placeAria": "{name}. Choose another place",
-    "placeTitle": "Choose a place",
-    "placeLabel": "State, district, taluk or topic",
     "topicsIn": "Topics in {name}",
     "topicWhere": "{topic}: choose a district",
     "statesFound": "States",
@@ -254,7 +250,6 @@
   "home": {
     "searchLabel": "Find your district",
     "searchPlaceholder": "Type your district, e.g. Mysore",
-    "searchNoMatch": "No district found. Try another spelling, like Mysore or Mysuru.",
     "voteTitle": "Is your district next?",
     "voteLink": "Vote for your district"
   },

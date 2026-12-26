@@ -40,11 +40,6 @@ export function tierMeta(tier: number, t: T): { label: string; hint: string; ico
   return { icon: LEVEL_ICON[known], label: t(`tiers.${known}.label`), hint: t(`tiers.${known}.hint`) };
 }
 
-/** "Srirangapatna — 190" (the seat's number) as "Srirangapatna (190)". */
-export function seatText(constituency: string | null | undefined): string | null {
-  return constituency?.trim().replace(/\s*—\s*(\d+)$/, " ($1)") || null;
-}
-
 /** "Malavalli (SC) — 186" as "Malavalli": a place people know. */
 export function seatPlace(constituency: string | null | undefined): string | null {
   return constituency?.split(/\s+—\s+/)[0].replace(/\s*\((?:SC|ST)\)/i, "").trim() || null;
