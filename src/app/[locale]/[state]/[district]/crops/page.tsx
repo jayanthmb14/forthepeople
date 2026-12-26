@@ -5,27 +5,30 @@
  */
 
 // Crop prices: what will my crop fetch?
-//   one sentence (how many crops, on which market day, how many rose or fell)
+//   what the first crop sold for, where and when, beside the government's
+//   support price when we hold a verified one (lib/crops/support-price)
 //   → one card per crop sold that day (price, change); a card opens the crop's sheet → crops
-//   last sold earlier, each with its own date → news, CSV, share.
+//   last sold earlier, each with its own date → why the price is old → news, CSV, share.
 //
 // Only the newest market day is "the latest". When that day is over a week
 // old nothing is said about prices going up or down.
 // Data: useCropPrices() → the newest ≤ 100 AGMARKNET rows, in rupees per
-// quintal (100 kg); the Kg / Quintal switch only changes how they are shown.
+// quintal (100 kg), which is how farmers sell, so 100 kg comes first; the
+// switch only changes how prices are shown.
 "use client";
 
-import { use, useCallback, useMemo, useState } from "react";
+import React, { use, useCallback, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowDown, ArrowUp, Equal, type LucideIcon } from "lucide-react";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import { CardGrid, Chips, EmptyState, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Section, useShowAll } from "@/components/district/ui";
-import TopicNext from "@/components/facts/TopicNext";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import { ageInDays, useClientNow } from "@/components/district/page-kit";
 import { TapPicture } from "@/components/district/pictures";
 import s from "@/components/district/pictures.module.css";
 import { cropIcon } from "@/components/land-water/crop-icon";
 import { CropSheet } from "@/components/land-water/CropSheet";
+import { marketPlace, useCropMoney, type CropUnit } from "@/components/land-water/useCropMoney";
 import { MOVES_MAX_AGE_DAYS, byMarketDay, commodityKey, dayOf, everydayFirst, latestPerCrop, previousDay, weekBefore } from "@/components/land-water/crop-data";
 import NotCollected, { useNotCollected } from "@/components/district/NotCollected";
 import PageEnd from "@/components/services-1/PageEnd";
@@ -36,11 +39,10 @@ import { useFreshness } from "@/hooks/useFreshness";
 import { useCropPrices, type CropPrice } from "@/hooks/useRealtimeData";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 import { cropMatches } from "@/lib/crop-names";
+import { supportPrice } from "@/lib/crops/support-price";
 import { maxAgeHoursOf } from "@/lib/constants/dataset-collection";
 import { downloadCSV, todayISO } from "@/lib/csv";
 import { agmarknetMarketsInDistrict } from "@/scraper/lib/district-aliases";
-
-type Unit = "kg" | "quintal";
 
 const AGMARKNET = { label: "AGMARKNET", href: "https://agmarknet.gov.in" };
 const MAX_AGE_DAYS = (maxAgeHoursOf("crops") ?? 168) / 24;
@@ -58,17 +60,16 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
   const districtName = useDistrictName(state, district);
   const { missing, why } = useNotCollected("crops", state, district);
   const { data, isLoading, error } = useCropPrices(district, state);
-  const [unit, setUnit] = useState<Unit>("kg");
+  const [unit, setUnit] = useState<CropUnit>("quintal");
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const closeSheet = useCallback(() => setOpenKey(null), []);
   const now = useClientNow();
   const isLate = useFreshness(state, district).primary("crops")?.status === "late";
 
-  // ₹/quintal → the unit the reader picked.
-  const dp = (price: number) => Math.round(unit === "kg" ? price / 100 : price);
-  const rupees = (n: number) => f.number(n, { style: "currency", currency: "INR", maximumFractionDigits: 0 });
-  const perUnit = (quintalPrice: number) => t("pricePer", { price: rupees(dp(quintalPrice)), unit });
+  // ₹ for 100 kg → the unit the reader picked.
+  const { dp, rupees, perUnit } = useCropMoney(unit);
+  const hundredKg = useCropMoney("quintal").rupees;
   const shortDay = (iso: string) => f.date(iso, { day: "numeric", month: "short" });
   const fullDay = (iso: string) => f.date(iso, { day: "numeric", month: "short", year: "numeric" });
 
@@ -80,7 +81,11 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
   }, [latestByCrop]);
   const openCrop = openKey ? latestByCrop.find((p) => commodityKey(p.commodity) === openKey) ?? null : null;
   const day = onDay[0]?.date ?? null;
-  const markets = day ? new Set(prices.filter((p) => dayOf(p.date) === dayOf(day)).map((p) => p.market)).size : 0;
+  // The crop the simple words speak about, and the support price of its season.
+  const lead = onDay[0] ?? null;
+  const support = lead ? supportPrice(lead.commodity, lead.date) : null;
+  const gap = lead && support !== null ? Math.round(lead.modalPrice) - support : null;
+  const bold = (c: React.ReactNode) => <strong>{c}</strong>;
 
   // Next to the market day before at the same mandi, only while the prices are recent.
   const canCompare = day !== null && now > 0 && ageInDays(day, now) <= MOVES_MAX_AGE_DAYS;
@@ -141,17 +146,20 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
         about={missing ? null : undefined}
         title={mt.label("crops")}
         description={
-          day
-            ? t.rich("answer", {
-                n: onDay.length,
-                markets,
-                district: districtName,
-                date: fullDay(day),
-                moved: up + down > 0 ? "yes" : "no",
-                up,
-                down,
-                b: (c) => <strong>{c}</strong>,
-              })
+          lead ? (
+            <>
+              {t.rich("answer.sold", {
+                crop: crop(lead.commodity).replace(/\s*\(.*\)$/, ""),
+                price: hundredKg(Math.round(lead.modalPrice)),
+                market: marketPlace(lead.market),
+                date: fullDay(lead.date),
+                b: bold,
+              })}
+              {gap !== null && support !== null && <> {t("answer.support", { gap: hundredKg(Math.abs(gap)), dir: gap === 0 ? "same" : gap > 0 ? "more" : "less", support: hundredKg(support) })}</>}
+              {isLate ? <> {t("answer.noNewer")}</> : onDay.length > 1 && <> {t("answer.others", { n: onDay.length - 1 })}</>}
+              {up + down > 0 && <> {t("answer.moved", { up, down })}</>}
+            </>
+          )
             : isLoading
               ? undefined
               : noMandiHere
@@ -177,10 +185,10 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
               <Chips
                 label={t("unitGroup")}
                 value={unit}
-                onChange={(v) => setUnit(v as Unit)}
+                onChange={(v) => setUnit(v as CropUnit)}
                 items={[
-                  { value: "kg", label: t("perKg") },
-                  { value: "quintal", label: t("perQuintal") },
+                  { value: "quintal", label: t("unitQuintal") },
+                  { value: "kg", label: t("unitKg") },
                 ]}
               />
             </div>
@@ -230,15 +238,16 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
           </Section>
 
           {earlier.length > 0 && (
-            <Section title={t("earlierTitle")}>
-              <Rows label={t("earlierTitle")}>
+            <Section title={t("earlierTitle", { unit })}>
+              <Rows label={t("earlierTitle", { unit })}>
                 {older.rows.map((p) => (
                   <Row
                     key={p.id}
                     media={<IconChip icon={cropIcon(p.commodity)} size={36} />}
                     title={crop(p.commodity)}
                     sub={`${p.market} · ${fullDay(p.date)}`}
-                    aside={<span className="ftp-num">{perUnit(p.modalPrice)}</span>}
+                    aside={<span className="ftp-num">{rupees(dp(p.modalPrice))}</span>}
+                    ariaLabel={`${crop(p.commodity)}, ${perUnit(p.modalPrice)}, ${p.market}, ${fullDay(p.date)}`}
                     onOpen={() => setOpenKey(commodityKey(p.commodity))}
                   />
                 ))}
@@ -249,6 +258,7 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
         </>
       )}
 
+      {day && isLate && <TopicWhy locale={locale} state={state} district={district} why={{ q: t("why.q"), a: t("why.a", { district: districtName, date: fullDay(day) }) }} />}
       <TopicNext locale={locale} state={state} district={district} topic="crops" />
       <PageEnd
         module="crops"
