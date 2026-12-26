@@ -1,6 +1,6 @@
 {
   "answer": {
-    "few": "The government's lists name {items} for {district}.",
+    "few": "On the government's lists for {district}: {items}.",
     "many": "{n} products are on the government's lists for {district}. {g, plural, one {One of them has a protected name} other {# of them have a protected name}}, such as {example}."
   },
   "and": "{list} and {last}",
@@ -13,7 +13,7 @@
   "marks": {
     "title": "What do the marks mean?",
     "odop": "The list is called One District One Product. The government picks products from each district and helps them become better known.",
-    "food": "The food ministry picked one food for the district.",
+    "food": "The food ministry picks one food for a district.",
     "gi": "The name belongs to a place, as with Mysore silk. Only makers registered for it may sell under this name."
   },
   "none": {
@@ -63,6 +63,7 @@
   "notes": {
     "choice": "Being on a list is a choice of the government. It does not mean this is the biggest business of the district.",
     "area": "The protected names list shows only the state. We matched it by the place in the name, so the real area can be bigger or different from today's district.",
+    "checked": "We read these lists twice before putting the products here.",
     "pictures": "The short explanations and the pictures are ours. The lists print only the names.",
     "mysuru": "For Mysuru the district list prints only the letters ESDM. We take them to mean the design and making of electronics.",
     "mumbai": "The food ministry's map has only the name Mumbai. We show its product with Mumbai City."

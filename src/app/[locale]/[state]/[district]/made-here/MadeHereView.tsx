@@ -124,6 +124,7 @@ export default function MadeHereView({ locale, state, district, groups, sources,
           ]}
         />
         <FactNotes
+          checked={t("notes.checked")}
           notes={[
             t("notes.choice"),
             t("notes.area"),
