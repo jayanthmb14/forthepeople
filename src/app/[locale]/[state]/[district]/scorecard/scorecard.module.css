@@ -1,0 +1,14 @@
+/* How is my district doing? (ScorecardView.tsx). Tokens only. */
+
+/* The card's edge and icon take the colour of the verdict; the words say it too. */
+.better { --hue: var(--ftp-live); --hue-deep: var(--ftp-live-text); --hue-tint: var(--ftp-live-tint); }
+.behind { --hue: var(--ftp-warn); --hue-deep: var(--ftp-warn-text); --hue-tint: var(--ftp-warn-tint); }
+
+.rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr)); }
+.rows li { display: grid; min-width: 0; }
+.row { display: flex; align-items: flex-start; gap: 12px; min-width: 0; padding: 14px 12px; border: 1px solid var(--ftp-border); border-radius: 12px; background: color-mix(in srgb, var(--hue-tint) 45%, var(--ftp-surface)); color: var(--ftp-text); text-decoration: none; }
+.words { flex: 1; min-width: 0; display: grid; gap: 4px; justify-items: start; }
+.name { font-size: 16px; line-height: 1.35; font-weight: 600; }
+.value { font-size: 24px; line-height: 1.25; font-weight: 700; color: var(--hue-deep); }
+.small { margin-bottom: 4px; font-size: 14px; line-height: 1.4; color: var(--ftp-text-2); }
+.arrow { flex: none; align-self: center; color: var(--hue-deep); }

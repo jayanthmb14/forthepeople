@@ -1,0 +1,84 @@
+{
+  "answer": {
+    "better": "{place} does better than {state} in: {list}.",
+    "same": "It is about the same in: {list}.",
+    "behind": "These need attention: {list}."
+  },
+  "group": {
+    "better": "Doing better",
+    "same": "About the same",
+    "behind": "Needs attention"
+  },
+  "short": {
+    "short": "children's growth",
+    "blood": "women's blood health",
+    "toilet": "toilets",
+    "cooking": "cooking gas",
+    "reading": "women who can read",
+    "water": "water under the ground",
+    "trees": "trees",
+    "income": "income"
+  },
+  "name": {
+    "short": "Children under 5 who are too short for their age",
+    "blood": "Women with weak blood (anaemia)",
+    "toilet": "People with a good toilet of their own",
+    "cooking": "Homes that cook with gas or electricity",
+    "reading": "Women who can read",
+    "water": "Water taken from the ground, for every 100 safe litres",
+    "trees": "Land under trees",
+    "income": "Average income of one person"
+  },
+  "of": "{n} of 100",
+  "month": "{n} a month",
+  "less": "Less is better",
+  "more": "More is better",
+  "both": "{year}, City and Suburban together",
+  "verdict": {
+    "better": "Better than {base} ({n})",
+    "same": "About the same as {base} ({n})",
+    "behind": "Behind {base} ({n})"
+  },
+  "choose": "Choose a part of Mumbai",
+  "why": {
+    "title": "Why we give no marks and no rank",
+    "body": "A big city and a district full of farms are very different, and these few figures cannot tell everything. One mark would hide both what goes well and what needs work. So we show each thing on its own."
+  },
+  "ask": {
+    "short": "What food and health help do small children get at our Anganwadi?",
+    "blood": "Where can women near us get a blood test and iron tablets?",
+    "toilet": "What help is there for homes that share a toilet with others?",
+    "cooking": "How can a home without cooking gas get a connection?",
+    "reading": "Where near us can grown-up women learn to read?",
+    "water": "What is being done so that more rain goes back into the ground?",
+    "trees": "Where can more trees be planted here, and who will look after them?",
+    "income": "What training and jobs are planned here for young people?",
+    "better": "What went well here, and what can other districts learn from it?",
+    "plan": "What does {place} plan to improve in the next year?",
+    "who": "the district office (Deputy Commissioner, Collector or District Magistrate), or your MLA."
+  },
+  "next": {
+    "q": "How well do you know {place}?",
+    "a": "Play the quiz: 5 short questions"
+  },
+  "nextFamily": {
+    "q": "How are mothers and children doing?",
+    "a": "See family health"
+  },
+  "notes": {
+    "sort": "We sort each row by how it stands next to {state}. A row under \"Doing better\" can still have work left to do.",
+    "near": "\"About the same\" means a gap of up to 3 in 100 in the family survey. For water, trees and income it means a gap of up to 5 percent.",
+    "survey": "The health and home figures come from a survey that asked some families, not all. Women here means aged 15 to 49.",
+    "old": "The years are different, and some are old. Things may have changed since then.",
+    "income": "Average income is all income shared equally in our sums. It is not what a usual family earns.",
+    "mumbai": "Mumbai City and Mumbai Suburban are counted apart. Only income has one figure for both.",
+    "delhi": "This is New Delhi district, not all of Delhi. We found no official income figure for it.",
+    "kolkata": "There is no figure here for water under the ground or for income, because we found none for Kolkata."
+  },
+  "source": {
+    "family": "Family health survey 5",
+    "water": "Ground water report of India, 2025",
+    "trees": "Forest report of India, 2023",
+    "income": "Income of the districts, from the state's own book"
+  }
+}
