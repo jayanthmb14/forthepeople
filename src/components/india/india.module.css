@@ -108,9 +108,10 @@
   .cards[data-n="5"] > li { grid-column: span 2; }
   .cards[data-n="5"] > li:nth-child(n + 4) { grid-column: span 3; }
 }
-.topic { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; align-content: start; align-items: center; height: 100%; padding: 14px 16px; color: var(--ftp-text); text-decoration: none; }
+.topic { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 12px; align-content: start; align-items: center; height: 100%; padding: 14px 16px; color: var(--ftp-text); text-decoration: none; }
 .topicName { font-size: 16px; line-height: 22px; font-weight: 600; overflow-wrap: anywhere; }
 .topic:hover .topicName { text-decoration: underline; text-underline-offset: 3px; }
+.topicGo { color: var(--ftp-text-2); }
 .topicBody { grid-column: 1 / -1; }
 .topicValue { display: block; font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -0.015em; font-variant-numeric: tabular-nums lining-nums; color: var(--hue-deep); }
 .topicLabel { display: block; font-size: 14px; line-height: 20px; }
@@ -120,7 +121,8 @@
   .cards { gap: 8px; }
   .topic { gap: 0 12px; align-items: start; padding: 10px 14px 10px 12px; }
   .topic > :first-child { grid-row: 1 / span 2; }
-  .topicBody { grid-column: 2; }
+  .topicGo { margin-top: 3px; }
+  .topicBody { grid-column: 2 / -1; }
   /* The figure and what it is on one line where they fit. */
   .topicBody { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
   .topicBody > :not(.topicValue, .topicLabel) { flex: 1 1 100%; }
@@ -128,10 +130,21 @@
   .topicLabel { font-size: 14px; line-height: 19px; }
 }
 
-/* On a phone a long group shows three cards first (PhoneMore.tsx). */
+/* The states as names to press. */
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pills a {
+  display: flex; align-items: center; min-height: 44px; padding: 4px 16px; box-sizing: border-box; border: 1px solid var(--ftp-border-strong); border-radius: 22px;
+  background: var(--ftp-surface); font-size: 16px; line-height: 22px; font-weight: 500; color: var(--ftp-text); text-decoration: none;
+}
+.pills a:hover { border-color: var(--hue); background: var(--hue-tint); }
+.pills a:focus-visible { outline: 2px solid var(--ftp-focus); outline-offset: 2px; }
+@media (max-width: 639px) { .pills a { padding-inline: 13px; } }
+
+/* On a phone a long group shows three cards first, and the states ten names (PhoneMore.tsx). */
 .phoneMore > button { display: none; }
 @media (max-width: 639px) and (scripting: enabled) {
-  .phoneMore:not([data-open]) > ul > li:nth-child(n + 4) { display: none; }
+  .phoneMore:not([data-open]) > .cards > li:nth-child(n + 4),
+  .phoneMore:not([data-open]) > .pills > li:nth-child(n + 11) { display: none; }
   .phoneMore > button { display: flex; width: 100%; margin-top: 8px; }
 }
 

@@ -35,10 +35,12 @@
     "science-startups": "ಸರ್ಕಾರದ ಮಾನ್ಯತೆ ಪಡೆದ ಸ್ಟಾರ್ಟ್‌ಅಪ್‌ಗಳು, ರಾಜ್ಯವಾರು, ಮತ್ತು ಯೂನಿಕಾರ್ನ್‌ಗಳು: ನೂರು ಕೋಟಿ ಡಾಲರ್ ಅಥವಾ ಹೆಚ್ಚು ಮೌಲ್ಯದ ಹೊಸ ಕಂಪನಿಗಳು.",
     "science-digital": "UPI, ಆಧಾರ್ ಮತ್ತು ಡಿಜಿಲಾಕರ್ ಎಷ್ಟು ಬಳಕೆಯಲ್ಲಿವೆ.",
     "science-rd": "ಸಂಶೋಧನೆಗೆ ಭಾರತ ಎಷ್ಟು ಖರ್ಚು ಮಾಡುತ್ತದೆ.",
-    "trade-diaspora": "ರವಾನೆ ಹಣ: ಒಂದು ವರ್ಷದಲ್ಲಿ ವಿದೇಶದಿಂದ ಭಾರತಕ್ಕೆ ಎಷ್ಟು ಹಣ ಬರುತ್ತದೆ.",
+    "trade-diaspora": "ವಿದೇಶದಲ್ಲಿರುವ ಜನರು ಒಂದು ವರ್ಷದಲ್ಲಿ ಭಾರತಕ್ಕೆ ಎಷ್ಟು ಹಣ ಕಳುಹಿಸುತ್ತಾರೆ.",
     "tourism-heritage": "ಭಾರತದ ವಿಶ್ವ ಪರಂಪರೆಯ ತಾಣಗಳು, ಮತ್ತು ಕೆಲವು ಯಾವಾಗಿನಿಂದ ಪಟ್ಟಿಯಲ್ಲಿವೆ.",
     "sports-olympics": "ಒಲಿಂಪಿಕ್ ಕ್ರೀಡಾಕೂಟಗಳಲ್ಲಿ ಭಾರತದ ಪದಕಗಳು.",
-    "tourism-gi-tags": "ತಾವು ಬಂದ ಊರಿನ ಹೆಸರಿನಿಂದ ರಕ್ಷಣೆ ಪಡೆದ ಉತ್ಪನ್ನಗಳು."
+    "tourism-gi-tags": "ತಾವು ಬಂದ ಊರಿನ ಹೆಸರಿನಿಂದ ರಕ್ಷಣೆ ಪಡೆದ ಉತ್ಪನ್ನಗಳು.",
+    "economy-employment": "ಎಷ್ಟು ಜನ ಕೆಲಸ ಮಾಡುತ್ತಾರೆ, ಮತ್ತು ಎಷ್ಟು ಜನರಿಗೆ ಹುಡುಕಿದರೂ ಕೆಲಸ ಸಿಕ್ಕಿಲ್ಲ.",
+    "education-schools": "ಶಾಲೆಗಳಲ್ಲಿ ಏನಿದೆ, ಮತ್ತು ಎಷ್ಟು ಮಕ್ಕಳು ಬೇಗ ಶಾಲೆ ಬಿಡುತ್ತಾರೆ."
   },
   "answer": "{label}: {value}.",
   "simple": {
@@ -114,9 +116,6 @@
     "defence-exports": {
       "defence_exports_thousand_cr": "ಒಂದು ವರ್ಷದಲ್ಲಿ ಇತರ ದೇಶಗಳಿಗೆ ಮಾರಿದ ರಕ್ಷಣಾ ಸಾಮಗ್ರಿ."
     },
-    "defence-dpsu": {
-      "dpsu_count": "ರಕ್ಷಣಾ ಸಾಮಗ್ರಿ ತಯಾರಿಸುವ ಸರ್ಕಾರಿ ಕಂಪನಿಗಳು."
-    },
     "elections-loksabha": {
       "loksabha_seats_total": "ಸಂಸತ್ತಿನ ಕೆಳಮನೆ. ಇದರ ಸದಸ್ಯರನ್ನು ಜನರು ಆಯ್ಕೆ ಮಾಡುತ್ತಾರೆ."
     },
@@ -143,6 +142,12 @@
     },
     "tourism-gi-tags": {
       "gi_tags_count": "ತನ್ನ ಊರಿನ ಹೆಸರಿನಿಂದ ಪ್ರಸಿದ್ಧವಾದ ವಸ್ತುವನ್ನು ಈ ಟ್ಯಾಗ್ ರಕ್ಷಿಸುತ್ತದೆ, ಉದಾಹರಣೆಗೆ ಡಾರ್ಜಿಲಿಂಗ್ ಚಹಾ."
+    },
+    "economy-employment": {
+      "workers_pct": "15 ವರ್ಷ ಅಥವಾ ಹೆಚ್ಚು ವಯಸ್ಸಿನ ಪ್ರತಿ 100 ಜನರಲ್ಲಿ ಇಷ್ಟು ಜನ ಏನಾದರೂ ಕೆಲಸ ಮಾಡುತ್ತಾರೆ."
+    },
+    "education-schools": {
+      "schools_with_electricity_pct": "ಪ್ರತಿ 100 ಶಾಲೆಗಳಲ್ಲಿ ಇಷ್ಟು ಶಾಲೆಗಳಲ್ಲಿ ವಿದ್ಯುತ್ ಕೆಲಸ ಮಾಡುತ್ತದೆ."
     }
   },
   "dateCap": "ಪರಿಶೀಲನೆ {date}",
@@ -274,12 +279,15 @@
     "national-snapshot": {
       "states_count": "ರಾಜ್ಯಗಳು",
       "uts_count": "ಕೇಂದ್ರಾಡಳಿತ ಪ್ರದೇಶಗಳು",
-      "scheduled_languages": "ಅನುಸೂಚಿತ ಭಾಷೆಗಳು",
+      "scheduled_languages": "ಸಂವಿಧಾನದ ಪಟ್ಟಿಯಲ್ಲಿರುವ ಭಾಷೆಗಳು",
       "smartphone_users_millions": "ಸ್ಮಾರ್ಟ್‌ಫೋನ್ ಬಳಕೆದಾರರು",
       "world_rank_smartphone_users": "ವಿಶ್ವ ಸ್ಥಾನ: ಸ್ಮಾರ್ಟ್‌ಫೋನ್ ಬಳಕೆದಾರರು"
     },
     "economy-employment": {
-      "workforce_size": "ದುಡಿಯುವ ಜನರು"
+      "workforce_size": "ದುಡಿಯುವ ಜನರು",
+      "workers_pct": "ಕೆಲಸ ಮಾಡುವ 15 ವರ್ಷ ಅಥವಾ ಹೆಚ್ಚು ವಯಸ್ಸಿನ ಜನರು",
+      "unemployed_pct": "ಕೆಲಸ ಮಾಡುವ ಅಥವಾ ಹುಡುಕುವವರಲ್ಲಿ ಕೆಲಸ ಸಿಗದವರು",
+      "unemployed_young_pct": "15ರಿಂದ 29 ವರ್ಷದವರು: ಕೆಲಸ ಮಾಡುವ ಅಥವಾ ಹುಡುಕುವವರಲ್ಲಿ ಕೆಲಸ ಸಿಗದವರು"
     },
     "budget-union": {
       "total_outlay_inr_lakh_crore": "ಒಟ್ಟು ಬಜೆಟ್"
@@ -333,7 +341,12 @@
       "pmkvy_trained_crore": "ಪಿಎಂಕೆವಿವೈ ಅಡಿ ತರಬೇತಿ ಪಡೆದವರು"
     },
     "education-schools": {
-      "schools_total_lakh": "ಶಾಲೆಗಳು"
+      "schools_total_lakh": "ಶಾಲೆಗಳು",
+      "schools_with_electricity_pct": "ಕೆಲಸ ಮಾಡುವ ವಿದ್ಯುತ್ ಇರುವ ಶಾಲೆಗಳು",
+      "schools_with_computers_pct": "ಕಂಪ್ಯೂಟರ್ ಇರುವ ಶಾಲೆಗಳು",
+      "schools_with_internet_pct": "ಇಂಟರ್ನೆಟ್ ಇರುವ ಶಾಲೆಗಳು",
+      "school_leavers_9_10_pct": "9 ಮತ್ತು 10ನೇ ತರಗತಿಯಲ್ಲಿ ಶಾಲೆ ಬಿಡುವ ಮಕ್ಕಳು",
+      "school_students_per_teacher": "9 ಮತ್ತು 10ನೇ ತರಗತಿಯಲ್ಲಿ ಪ್ರತಿ ಶಿಕ್ಷಕರಿಗೆ ವಿದ್ಯಾರ್ಥಿಗಳು"
     },
     "education-higher": {
       "higher_ed_enrolment_crore": "ಉನ್ನತ ಶಿಕ್ಷಣದ ವಿದ್ಯಾರ್ಥಿಗಳು"
@@ -451,7 +464,7 @@
       "change_yoy_lakh": "ಒಂದು ವರ್ಷದ ಬದಲಾವಣೆ"
     },
     "justice-pendency": {
-      "total_pending_crore_cases": "ಜಿಲ್ಲಾ ಮತ್ತು ಕೆಳ ನ್ಯಾಯಾಲಯಗಳಲ್ಲಿ ಬಾಕಿ ಪ್ರಕರಣಗಳು"
+      "total_pending_crore_cases": "ಜಿಲ್ಲಾ ಮತ್ತು ಕೆಳ ನ್ಯಾಯಾಲಯಗಳಲ್ಲಿ ಕಾಯುತ್ತಿರುವ ಪ್ರಕರಣಗಳು"
     },
     "justice-prisons": {
       "prison_population_lakh": "ಕಾರಾಗೃಹಗಳಲ್ಲಿರುವವರು"
@@ -467,7 +480,7 @@
       "defence_exports_thousand_cr": "ರಕ್ಷಣಾ ರಫ್ತು"
     },
     "defence-dpsu": {
-      "dpsu_count": "ರಕ್ಷಣಾ ಸಾರ್ವಜನಿಕ ಉದ್ದಿಮೆಗಳು"
+      "dpsu_count": "ಸರ್ಕಾರಿ ರಕ್ಷಣಾ ಕಂಪನಿಗಳು"
     },
     "elections-loksabha": {
       "loksabha_seats_total": "ಲೋಕಸಭಾ ಸ್ಥಾನಗಳು"
@@ -515,7 +528,7 @@
       "unesco_sites_count": "ಯುನೆಸ್ಕೋ ವಿಶ್ವ ಪರಂಪರೆ ತಾಣಗಳು",
       "global_rank_unesco": "ವಿಶ್ವ ಸ್ಥಾನ: ಯುನೆಸ್ಕೋ ತಾಣಗಳು",
       "bollywood_films_per_year": "ವರ್ಷಕ್ಕೆ ಪ್ರಮಾಣೀಕರಿಸಿದ ಚಲನಚಿತ್ರಗಳು",
-      "scheduled_languages_count": "ಅನುಸೂಚಿತ ಭಾಷೆಗಳು",
+      "scheduled_languages_count": "ಸಂವಿಧಾನದ ಪಟ್ಟಿಯಲ್ಲಿರುವ ಭಾಷೆಗಳು",
       "museums_count": "ವಸ್ತುಸಂಗ್ರಹಾಲಯಗಳು",
       "data_year": "ಮಾಹಿತಿಯ ವರ್ಷ",
       "unesco_taj_mahal_year": "ತಾಜ್ ಮಹಲ್: ವಿಶ್ವ ಪರಂಪರೆ ಪಟ್ಟಿಗೆ ಸೇರಿದ ವರ್ಷ",

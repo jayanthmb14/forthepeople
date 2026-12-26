@@ -143,6 +143,7 @@ export function TopicCards({ topics, children }: { topics: readonly TopicCardDat
           <Link href={c.href} className={`ftp-card ftp-card-link ${s.topic}`}>
             <Chip emoji={c.emoji} />
             <span className={s.topicName}>{c.name}</span>
+            <ChevronRight size={16} aria-hidden className={s.topicGo} />
             <span className={s.topicBody}>
               {c.value && <strong className={s.topicValue}>{c.value}</strong>}
               {c.label && <span className={s.topicLabel} lang={c.labelLang}>{c.label}</span>}
@@ -154,6 +155,17 @@ export function TopicCards({ topics, children }: { topics: readonly TopicCardDat
         </li>
       ))}
       {children}
+    </ul>
+  );
+}
+
+/** Names to press, side by side: every state and union territory. */
+export function PillLinks({ items }: { items: readonly { href: string; name: string }[] }) {
+  return (
+    <ul className={s.pills}>
+      {items.map((x) => (
+        <li key={x.href}><Link href={x.href}>{x.name}</Link></li>
+      ))}
     </ul>
   );
 }
@@ -314,6 +326,7 @@ export function PictureCardLink({ href, icon, title, note, children }: { href: s
       <Link href={href} className={`ftp-card ftp-card-link ${s.topic}`}>
         <Chip icon={icon} />
         <span className={s.topicName}>{title}</span>
+        <ChevronRight size={16} aria-hidden className={s.topicGo} />
         <span className={s.topicBody}>
           {children}
           <span className={s.note}>{note}</span>

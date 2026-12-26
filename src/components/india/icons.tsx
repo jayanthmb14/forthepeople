@@ -12,6 +12,7 @@ import {
   Baby,
   Bird,
   BookOpenText,
+  Briefcase,
   Building,
   Building2,
   Calendar,
@@ -31,10 +32,11 @@ import {
   Megaphone,
   PawPrint,
   Plane,
-  Ruler,
   Rocket,
   Route,
+  Ruler,
   Scale,
+  School,
   Smartphone,
   Sprout,
   Sun,
@@ -84,6 +86,7 @@ export const ARTICLE_ICON = { "14": Scale, "19": Megaphone, "21": HeartPulse, "3
 
 /** What a figure counts, by the words in its key; the first match wins. */
 const METRIC_ICON: readonly [RegExp, LucideIcon][] = [
+  [/^school/, School], // before /tea/, which is in "teacher"
   [/rank/, Trophy],
   [/target|goal/, Target],
   [/^unesco_.+_year$|year$/, Calendar],
@@ -111,6 +114,7 @@ const METRIC_ICON: readonly [RegExp, LucideIcon][] = [
   [/cases|police|prison|conviction/, Scale],
   [/dpsu/, Factory],
   [/medal/, Trophy],
+  [/^workers|unemployed/, Briefcase],
   [/population|people|workforce|voters|enrol|trained|athlete|arrivals/, Users],
 ];
 

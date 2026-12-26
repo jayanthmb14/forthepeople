@@ -2,24 +2,26 @@
  * ForThePeople.in — Your District. Your Data. Your Right.
  * © 2026 Jayanth M B. MIT License.
  *
- * The one loader for every India page: IndiaIndicator, IndiaTimeSeries and
- * IndiaStateBreakdown. A failed query returns nothing, so a database hiccup
+ * The one loader for every India page: IndiaIndicator, IndiaTimeSeries,
+ * IndiaStateBreakdown, and the checked facts in the repository (fact-rows.ts). A failed query returns nothing, so a database hiccup
  * hides figures instead of breaking the page. What is shown is decided in
  * src/lib/india/topics.ts.
  */
 
 import { cache } from "react";
 import { prisma } from "@/lib/db";
+import { indiaFactRows } from "./fact-rows";
 import type { IndicatorRow, ModuleSeries, StateValue } from "./topics";
 
 /** Every indicator row, grouped by topic slug, in display order. */
 export const getAllIndicators = cache(async (): Promise<Record<string, IndicatorRow[]>> => {
+  const out: Record<string, IndicatorRow[]> = {};
+  for (const r of indiaFactRows()) (out[r.moduleSlug] ??= []).push(r);
   try {
     const rows = await prisma.indiaIndicator.findMany({
       orderBy: [{ displayOrder: "asc" }, { metricKey: "asc" }],
       take: 2000,
     });
-    const out: Record<string, IndicatorRow[]> = {};
     for (const r of rows) {
       (out[r.moduleSlug] ??= []).push({
         moduleSlug: r.moduleSlug,
@@ -35,10 +37,10 @@ export const getAllIndicators = cache(async (): Promise<Record<string, Indicator
         previousAsOf: r.previousAsOfDate?.toISOString() ?? null,
       });
     }
-    return out;
   } catch {
-    return {};
+    // The facts still stand.
   }
+  return out;
 });
 
 /** The first metric of a topic counted at three or more dates, oldest first. */

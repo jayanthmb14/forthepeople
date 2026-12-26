@@ -2,14 +2,14 @@
  * ForThePeople.in — Your District. Your Data. Your Right.
  * © 2026 Jayanth M B. MIT License.
  *
- * /[locale]/india: India's card, five figures, then ten groups of topics as
+ * /[locale]/india: India's card, five figures, every state, then ten groups of topics as
  * cards (docs/DESIGN-SYSTEM.md v7). One figure per topic, no figure twice, and
  * topics without figures only as names at the end (src/lib/india/topics.ts).
  */
 
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BookOpenText, ChartColumn, IndianRupee, Landmark, Languages, Map, Users, Zap, type LucideIcon } from "lucide-react";
+import { ArrowRight, BookOpenText, ChartColumn, IndianRupee, Landmark, Languages, Map, MapPinned, Users, Zap, type LucideIcon } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import SectionTabs from "@/components/common/SectionTabs";
 import DistrictLandmark from "@/components/district/DistrictLandmark";
@@ -19,9 +19,10 @@ import { INDIA_NS } from "@/components/india/i18n";
 import { GROUP_ICON, PART_HUE, SYMBOL_ICON } from "@/components/india/icons";
 import s from "@/components/india/india.module.css";
 import { indiaPage } from "@/components/india/page-text";
-import { Chip, FactChip, IndiaSection, KeyFigures, MixStrip, NotCollected, PictureCardLink, TopicCards, TwoHouses, YearColumns, YearLine, type KeyFigure } from "@/components/india/parts";
+import { Chip, FactChip, IndiaSection, KeyFigures, MixStrip, NotCollected, PictureCardLink, PillLinks, TopicCards, TwoHouses, YearColumns, YearLine, type KeyFigure } from "@/components/india/parts";
 import PhoneMore from "@/components/india/PhoneMore";
 import type { Hue } from "@/lib/design/hues";
+import { INDIA_STATES } from "@/lib/constants/districts";
 import { sharePreview } from "@/lib/share-preview";
 import { CONSTITUTION_STEPS } from "@/lib/india/constitution";
 import { getSeries } from "@/lib/india/indicators";
@@ -48,7 +49,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function IndiaPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [{ t, tm, rows, names, text, topicCard, groupTabs }, tigers] = await Promise.all([indiaPage(locale), getSeries("wildlife-tigers")]);
+  const [{ t, tm, rows, names, text, topicCard, groupTabs }, tStates, tigers] = await Promise.all([indiaPage(locale), getTranslations({ locale, namespace: "states" }), getSeries("wildlife-tigers")]);
+  const everyState = INDIA_STATES.map(({ slug }) => ({ href: `/${locale}/${slug}`, name: tStates(slug) })).sort((a, b) => a.name.localeCompare(b.name, locale));
 
   // The five figures at the top, each with its icon and its colour.
   const find = (slug: string, key: string) => figuresOf(rows[slug] ?? []).find((r) => r.metricKey === key);
@@ -67,7 +69,7 @@ export default async function IndiaPage({ params }: { params: Promise<{ locale: 
     ...single(population, Users, "blue"),
     ...single(area, Map, "green"),
     ...single(gdp, IndianRupee, "amber"),
-    ...(states && uts ? [{ ...single(states, Landmark, "indigo")[0], label: t("statesAndUts"), labelLang: undefined, value: `${states.value} + ${uts.value}` }] : []),
+    ...(states && uts ? [{ ...single(states, Landmark, "indigo")[0], label: t("statesAndUts"), labelLang: undefined, value: `${states.value} + ${uts.value}`, href: "#states" }] : []),
     ...single(languages, Languages, "rose"),
   ];
   const shown = [population, area, gdp, states, uts, languages].filter((r) => r !== undefined);
@@ -130,6 +132,11 @@ export default async function IndiaPage({ params }: { params: Promise<{ locale: 
           <span className={s.heroMark} aria-hidden><DistrictLandmark slug="new-delhi" size={96} /></span>
         </header>
         <KeyFigures items={top} />
+        <IndiaSection id="states" title={t("chooseState")} icon={MapPinned} hue="indigo">
+          <PhoneMore all={tm("showAll", { n: everyState.length })} less={tm("showLess")}>
+            <PillLinks items={everyState} />
+          </PhoneMore>
+        </IndiaSection>
         <div className={s.gap} />
       </div>
       <SectionTabs mode="sections" label={t("groups")} items={groupTabs((slug) => `#${slug}`)} />
