@@ -5,11 +5,11 @@
   "how1": "Danger now? Call for help",
   "how1Body": "One number brings the police, fire service or ambulance. Free from any phone.",
   "how2": "Go to any police station",
-  "how2Body": "Every station must take your complaint, even for a crime outside its area (Zero FIR).",
+  "how2Body": "Every station must take your complaint, even for a crime outside its area.",
   "how3": "Get your FIR copy free",
-  "how3Body": "The police must give you a copy of the First Information Report (FIR) without charge.",
+  "how3Body": "The police must give you a free copy of the first police report (FIR).",
   "how4": "Refused? Write to the SP",
-  "how4Body": "If the station will not register it, send your complaint in writing to the Superintendent of Police (SP).",
+  "how4Body": "If the station will not write it down, send your complaint in writing to the head of the district police (SP).",
   "howSource": "BNSS, 2023, section 173",
   "stationsTitle": "Police stations",
   "searchLabel": "Find a police station",
@@ -37,7 +37,7 @@
   "yearValue": "{year}: {value}",
   "trafficTitle": "Traffic fines collected each month",
   "staffTitle": "Police posts: filled or empty?",
-  "staffExplain": "{working} of {sanctioned} sanctioned police posts are filled. {vacant} are empty.",
+  "staffExplain": "{working} of the {sanctioned} police jobs are filled. {vacant} are empty.",
   "staffRole": "{working} of {sanctioned} filled",
   "staffSource": "Staffing data source",
   "allFiguresTitle": "Every crime figure we hold",
@@ -62,11 +62,16 @@
   "answerStations": "{district} has {n, plural, one {# police station} other {# police stations}} on our list, with their addresses.",
   "crimeOne": "The National Crime Records Bureau (NCRB) counted {count} cases in {year}.",
   "crimeCompared": "The National Crime Records Bureau (NCRB) counted {count} cases in {year}, against {prevCount} in {prev} ({change}).",
-  "crimeNote": "More cases can also mean that more people came forward to report.",
   "otherFigures": "{n, plural, one {# figure} other {# figures}} from older years and other sources",
   "trafficTarget": "Target {amount}",
   "answerAllPhones": "{district} has {n, plural, one {# police station} other {# police stations}} on our list, {n, plural, one {with a phone number} other {all with a phone number}}.",
   "directionsTo": "Directions to {name}",
   "tapToCall": "Tap to call",
-  "helpSee": "See them all"
+  "helpSee": "See them all",
+  "why": {
+    "crimeQ": "Do more cases mean more crime?",
+    "crimeA": "Not always. More cases can also mean that more people came forward to tell the police.",
+    "q": "Why ask for a copy of the FIR?",
+    "a": "The FIR is the first police report. Your copy shows that your case is written down, and it has the number you need to follow it."
+  }
 }
