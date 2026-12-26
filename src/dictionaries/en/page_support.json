@@ -56,7 +56,7 @@
   "co_pickDistrict": "Choose the state and district you want to support. Your name will be shown on that district's page.",
   "co_districtFirst": "Pick a state first to choose your district",
   "co_districtSoon": "{name} (coming soon)",
-  "co_lockedNote": "This district isn't live yet. Your support starts as soon as we launch it, and your name will be the first on the page.",
+  "co_lockedNote": "This district is not open yet. Your support starts as soon as we open it, and your name will be the first on the page.",
   "co_msgText": "Message must be text.",
   "co_msgShort": "Message too short: leave it blank or write at least 5 characters.",
   "co_msgLong": "Up to {n} characters.",

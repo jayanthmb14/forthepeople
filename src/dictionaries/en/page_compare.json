@@ -1,6 +1,6 @@
 {
   "metaTitle": "Compare two districts",
-  "metaDescription": "Compare population, literacy, schools and the latest weather of any two live districts side by side, from government portals and other reputed sources.",
+  "metaDescription": "Compare population, literacy, schools and the latest weather of any two open districts side by side, from government portals and other reputed sources.",
   "title": "Compare two districts",
   "description": "Choose any two districts on the site to see their figures side by side.",
   "popSame": "{nameA} and {nameB} have about the same number of people: {popA} and {popB}.",
