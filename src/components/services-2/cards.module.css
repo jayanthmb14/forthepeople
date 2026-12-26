@@ -22,7 +22,8 @@
 @media (max-width: 639px) {
   .phone { grid-template: "icon name number" auto "when when when" auto / auto minmax(0, 1fr) auto; }
   .phoneNumber { display: inline-flex; align-items: center; gap: 6px; font-size: 24px; line-height: 30px; white-space: nowrap; }
-  .phoneNumber[data-long] { font-size: 19px; }
+  /* A long number under the name: beside it, the name would break inside a word. */
+  .phone[data-long]:not(.pair) { grid-template: "icon name" auto "icon number" auto "when when" auto / auto minmax(0, 1fr); row-gap: 2px; }
   .phoneSign { display: block; flex: none; }
   .phoneHint { display: none; }
 }

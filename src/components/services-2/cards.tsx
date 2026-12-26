@@ -29,10 +29,10 @@ export const CARD_COLS = "repeat(auto-fill, minmax(min(300px, 100%), 1fr))";
 /** PhoneCard — icon, name, the number in large digits, and when to call it; `pair` where two stand in a row on a phone. */
 export function PhoneCard({ icon, name, number, when, hint, ariaLabel, pair = false }: { icon: LucideIcon; name: React.ReactNode; number: string; when?: React.ReactNode; hint: string; ariaLabel: string; pair?: boolean }) {
   return (
-    <a href={telHref(number)} aria-label={ariaLabel} className={`ftp-card ftp-card-link ftp-edge-top ${s.phone} ${pair ? s.pair : ""}`}>
+    <a href={telHref(number)} aria-label={ariaLabel} data-long={number.length > 8 || undefined} className={`ftp-card ftp-card-link ftp-edge-top ${s.phone} ${pair ? s.pair : ""}`}>
       <span className={s.phoneIcon}><IconChip icon={icon} size={40} /></span>
       <span className={`ftp-title ${s.phoneName}`}>{name}</span>
-      <span className={s.phoneNumber} data-long={number.length > 8 || undefined}><Phone size={18} aria-hidden className={s.phoneSign} />{number}</span>
+      <span className={s.phoneNumber}><Phone size={18} aria-hidden className={s.phoneSign} />{number}</span>
       {when && <span className={s.phoneWhen}>{when}</span>}
       <span className={`ftp-tap-hint ${s.phoneHint}`}><Phone size={16} aria-hidden /> {hint}</span>
     </a>
