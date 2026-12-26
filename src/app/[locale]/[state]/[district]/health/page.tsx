@@ -31,7 +31,7 @@ import { SearchBox, ActionLink, SheetNote, SheetHeading, TagList, matches, mapsU
 import { CARD_COLS, PhoneCard } from "@/components/services-2/cards";
 import { Row, Rows } from "@/components/services-2/rows";
 import { Stairs } from "@/components/services-1/pictures";
-import TopicNext from "@/components/facts/TopicNext";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import PageEnd from "@/components/services-1/PageEnd";
 import { getStateConfig } from "@/lib/constants/state-config";
 import { useDistrictName, useFormat, useModuleText, usePlaceText } from "@/i18n/client";
@@ -217,10 +217,6 @@ function HealthPageInner({ params }: { params: Promise<{ locale: string; state: 
           />
         ) : (
           <>
-            <p className="ftp-body" style={{ marginBottom: 12, color: "var(--ftp-text-2)" }}>
-              {t("list.notAll", { district: districtName })}{" "}
-              <a href={ALL_FACILITIES} target="_blank" rel="noopener noreferrer" className="ftp-stale-link">{t("list.searchAll")}</a>
-            </p>
             {places.length > SEARCH_FROM && (
               <div style={{ marginBottom: 12 }}>
                 <SearchBox id="health-search" label={t("list.searchLabel")} placeholder={t("list.searchPlaceholder")} value={query} onChange={setQuery} />
@@ -246,6 +242,15 @@ function HealthPageInner({ params }: { params: Promise<{ locale: string; state: 
               </Rows>
             )}
             {list.button}
+            <TopicWhy
+              locale={locale}
+              state={state}
+              district={district}
+              why={{
+                q: t("why.q"),
+                a: t.rich("why.a", { district: districtName, a: (c) => <a href={ALL_FACILITIES} target="_blank" rel="noopener noreferrer">{c}</a> }),
+              }}
+            />
           </>
         )}
       </Section>

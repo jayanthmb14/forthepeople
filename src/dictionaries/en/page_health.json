@@ -36,25 +36,23 @@
     "searchLabel": "Find a hospital",
     "searchPlaceholder": "Name, place or service",
     "noMatch": "Nothing matches “{query}”. Try the name of the town, or a service such as maternity.",
-    "today": "Today {hours}",
-    "notAll": "This is not every hospital in {district}.",
-    "searchAll": "Search the government's register of hospitals (NHPR, ABDM)"
+    "today": "Today {hours}"
   },
   "schemes": {
     "title": "Government health schemes",
     "central": "Central scheme",
     "stateScheme": "{state} scheme",
     "desc": {
-      "pmjay": "Health cover of up to ₹5 lakh per family each year",
+      "pmjay": "Hospital bills paid, up to ₹5 lakh a year for a family",
       "jsy": "Cash help for mothers who give birth in a hospital",
       "rbsk": "Free health check-ups and treatment for children",
-      "karnataka": "Karnataka's health assurance scheme for its residents",
-      "telangana": "Health cover of up to ₹10 lakh per family for eligible families",
-      "tamil-nadu": "Chief Minister's Comprehensive Health Insurance Scheme, with cashless treatment",
+      "karnataka": "Karnataka's scheme that helps its people pay hospital bills",
+      "telangana": "Hospital bills paid, up to ₹10 lakh for each family that qualifies",
+      "tamil-nadu": "The Chief Minister's health insurance: the hospital does not ask you for cash",
       "delhi": "Money for the treatment of serious illness for Delhi residents",
-      "maharashtra": "Mahatma Jyotirao Phule Jan Arogya Yojana: cashless treatment for eligible families",
-      "west-bengal": "Health cover of up to ₹5 lakh per family each year",
-      "uttar-pradesh": "Health cover for eligible families in Uttar Pradesh"
+      "maharashtra": "Mahatma Jyotirao Phule Jan Arogya Yojana: treatment without paying cash, for families that qualify",
+      "west-bengal": "Hospital bills paid, up to ₹5 lakh a year for a family",
+      "uttar-pradesh": "Help with hospital bills for families that qualify in Uttar Pradesh"
     }
   },
   "sheet": {
@@ -81,5 +79,9 @@
   "end": {
     "share": "Hospitals and health help for {district}: ambulance {ambulance}, emergency 112"
   },
-  "answer": "In an emergency, call <b>{ambulance}</b> for a free ambulance or <b>112</b> for any emergency. For anything else, start at the health centre nearest you."
+  "answer": "In an emergency, call <b>{ambulance}</b> for a free ambulance or <b>112</b> for any emergency. For anything else, start at the health centre nearest you.",
+  "why": {
+    "q": "Why is my hospital not here?",
+    "a": "We have only some of the hospitals of {district} so far. <a>The government's hospital list</a> has many more."
+  }
 }
