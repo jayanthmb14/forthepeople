@@ -117,8 +117,7 @@
       "wind": "Strongest wind",
       "second": "Second source ({source})",
       "secondValue": "{max} / {min}, {chance} chance of rain",
-      "secondValueNoChance": "{max} / {min}",
-      "note": "A forecast is the weather service's best estimate. It can change, so check again on the day."
+      "secondValueNoChance": "{max} / {min}"
     },
     "empty": "The forecast service did not answer just now. Please try again in a few minutes.",
     "dash": "—",
@@ -162,5 +161,9 @@
     "tomorrowNoChance": "Tomorrow: high {max}, low {min}.",
     "reading": "At {when} IST it was {temp} in {district}, {sky}.",
     "readingNoSky": "At {when} IST it was {temp} in {district}."
+  },
+  "why": {
+    "q": "Can the forecast be wrong?",
+    "a": "Yes. It is the weather service's best guess, and it can change. Look again on the day itself."
   }
 }

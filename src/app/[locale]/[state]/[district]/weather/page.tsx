@@ -44,7 +44,7 @@ import { LoadingShell, ModulePage, PageHeader, Section } from "@/components/dist
 import { ChartCard, CHART_MUTED } from "@/components/district/visuals";
 import { PairBars } from "@/components/district/drawings";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
-import TopicNext from "@/components/facts/TopicNext";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import { PageActions, ReadingAge, useClientNow } from "@/components/district/page-kit";
 import { Row, RowFold } from "@/components/services-2/rows";
 import { downloadCSV, todayISO } from "@/lib/csv";
@@ -363,6 +363,7 @@ function WeatherPageInner({ params }: { params: Promise<{ locale: string; state:
           <SourceLine source={primary.source} fetchedAt={forecast.fetchedAt} />
         </Section>
       )}
+      {primary && forecast && days.length > 0 && <TopicWhy locale={locale} state={state} district={district} why={{ q: t("why.q"), a: t("why.a") }} />}
       {forecast && !primary && <p className="ftp-body ftp-prose" style={{ marginTop: 16 }}>{t("forecast.empty")}</p>}
 
       {/* Rain this year against normal. */}

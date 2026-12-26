@@ -94,7 +94,7 @@ export function ForecastDaySheet({
           />
           {tip && <p className="ftp-body">{t(`forecast.tip.${tip}`)}</p>}
           <p className="ftp-body">
-            {checked ? t(checked.agree ? "forecast.checkAgree" : "forecast.checkDiffer", { source: checked.source }) : t("forecast.checkOne")} {t("forecast.sheet.note")}
+            {checked ? t(checked.agree ? "forecast.checkAgree" : "forecast.checkDiffer", { source: checked.source }) : t("forecast.checkOne")}
           </p>
           <SourceLine source={source} fetchedAt={fetchedAt} />
         </>
