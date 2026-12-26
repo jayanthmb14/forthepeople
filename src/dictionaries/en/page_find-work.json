@@ -1,0 +1,137 @@
+{
+  "answer": {
+    "links": "Start with the government's own websites below.",
+    "jobs": "In {state}, about {all} of every 100 people who wanted to work in 2025 had no work. Among young people aged 15 to 29, it was about {young} of every 100."
+  },
+  "aboutOf100": "About {n} of every 100",
+  "of100": "{n} of 100",
+  "where": {
+    "title": "Where to look for work",
+    "intro": "Official websites only. We cannot promise there is an opening today.",
+    "open": "Open {site}"
+  },
+  "kind": {
+    "jobs": "Jobs",
+    "learn": "Learn a skill",
+    "office": "Office near you"
+  },
+  "sites": {
+    "ncs": {
+      "name": "National Career Service",
+      "who": "For anyone in India. Search for jobs, find job fairs and talk to a career guide. Helpline: 1514."
+    },
+    "apprentice": {
+      "name": "Apprenticeship Training Portal",
+      "who": "For people who want to learn a trade inside a company. Each opening shows the schooling needed and the money paid while you learn."
+    },
+    "karnataka": {
+      "name": "Karnataka Skill Development Department",
+      "who": "For people in Karnataka who want a skill course. ITIs and employment exchanges work under this department."
+    },
+    "delhi": {
+      "name": "Delhi Directorate of Employment",
+      "who": "For people in Delhi. News of job fairs, the city's online job portal and career advice."
+    },
+    "maharashtra": {
+      "name": "Mahaswayam",
+      "who": "For people in Maharashtra. Register, find a job, learn a skill or get help to start a business."
+    },
+    "tnOffice": {
+      "name": "Tamil Nadu Employment and Training Department",
+      "who": "For people who want to register with the employment office. It also lists advertised posts and apprentice places."
+    },
+    "tnPrivate": {
+      "name": "Tamil Nadu Private Jobs Portal",
+      "who": "For people who want a job in a private company. It also gives the dates of job fairs in each district."
+    },
+    "tgOffice": {
+      "name": "Telangana Employment and Training Department",
+      "who": "For people who want to register as a job seeker or hear about job fairs."
+    },
+    "tgDeet": {
+      "name": "DEET, Telangana job portal",
+      "who": "For people who want to search jobs by district and by what they have studied."
+    },
+    "up": {
+      "name": "Rojgar Sangam, Uttar Pradesh",
+      "who": "For people in Uttar Pradesh. It lists government jobs and private jobs. Helpline: 155330."
+    },
+    "wbBank": {
+      "name": "West Bengal Employment Bank",
+      "who": "For people in West Bengal. Make a profile and search for jobs by the kind of work."
+    },
+    "wbSkill": {
+      "name": "Paschim Banga Society for Skill Development",
+      "who": "For people who want a short skill course. See the list of courses and apply."
+    },
+    "bengaluruOffice": {
+      "name": "Employment Exchange, Bengaluru Urban",
+      "who": "For people who want to know what the employment exchange does and where it is."
+    },
+    "mandyaOffice": {
+      "name": "District Skill Development Office, Mandya",
+      "who": "For people who want to ask about skill courses in person. The page gives the address and phone numbers."
+    }
+  },
+  "safe": {
+    "title": "Do not pay anyone for a job.",
+    "body": "Some government exams have an official fee, paid on the exam's own website. Nobody should ask you for more than that.",
+    "call": "Cheated online? Call 1930"
+  },
+  "young": {
+    "title": "Young people without work: {state}",
+    "text": "Of every 100 people aged 15 to 29 who work or want to work, this many had no work in 2025.",
+    "everyone": "For all ages from 15 up, it was {n} of every 100."
+  },
+  "compare": {
+    "title": "Young people without work, next to India",
+    "better": "Fewer young people are without work in {place} than in {base}.",
+    "same": "{place} and {base} are about the same.",
+    "behind": "More young people are without work in {place} than in {base}.",
+    "everyone": "All ages from 15 up: {state} {x} of 100, {india} {y} of 100."
+  },
+  "working": {
+    "title": "How many grown-ups work: {state}",
+    "text": "About {n} of every 100 people aged 15 or more were working in 2025.",
+    "india": "In all of India it was about {n}.",
+    "others": "The others may be studying, retired or looking for work."
+  },
+  "more": {
+    "title": "More chances near you: {district}",
+    "exams": {
+      "q": "Want a government job?",
+      "a": "See the exams and their dates"
+    },
+    "made-here": {
+      "q": "What is made and grown here?",
+      "a": "It can give you an idea for work of your own"
+    },
+    "schemes": {
+      "q": "Need help to study or start?",
+      "a": "See the government schemes"
+    }
+  },
+  "why": {
+    "title": "What these numbers do not say",
+    "body": "Only people who work or want to work are counted. A student who is not looking for a job is left out. Someone with a little side work counts as working. So a low number does not mean that everyone has a good job."
+  },
+  "ask": {
+    "q1": "When is the next job fair near {district}?",
+    "q2": "Which skill courses are free, and how many people got a job after them last year?",
+    "q3": "How many people found work through the employment office last year?",
+    "who": "the employment office or skill development office of your district."
+  },
+  "notes": {
+    "district": "The survey gives no figure for {district} alone. The figures are for the whole of {state}.",
+    "survey": "The survey asks some families, not all, so each figure is an estimate.",
+    "links": "We opened every website before putting it here. An open website does not mean there is a job today.",
+    "karnataka": "We could not open a job search website of the Karnataka government. The one shown here is the site of its skill department."
+  },
+  "source": {
+    "survey": "Work survey of India (Periodic Labour Force Survey)",
+    "surveyWhen": "January to December 2025",
+    "links": "Official job and skill websites",
+    "linksWhen": "Opened on 25 and 26 December 2026"
+  },
+  "share": "{district}: official websites to look for work or learn a skill."
+}
