@@ -93,7 +93,7 @@
   },
   "answerPlanned": "In {district}, <b>{target}</b> houses are planned in {fy}. The source does not say yet how many are approved or built.",
   "card": {
-    "progress": "{done} built of {approved} approved",
+    "progress": "{done} built of {sanctioned} approved",
     "progressPlanned": "{target} houses planned in {fy}"
   },
   "picture": {
