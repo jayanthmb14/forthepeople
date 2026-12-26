@@ -36,6 +36,7 @@ import type { Leader } from "@/hooks/useRealtimeData";
 import { CardGrid, EmptyState, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Section, useShowAll } from "@/components/district/ui";
 import { CalmNote } from "@/components/district/calm-parts";
 import { LevelTitle } from "@/components/district/pictures";
+import TopicNext from "@/components/facts/TopicNext";
 import { PageActions } from "@/components/district/page-kit";
 import { Row, RowFold, Rows } from "@/components/services-2/rows";
 import { downloadCSV } from "@/lib/csv";
@@ -266,6 +267,8 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
       {people.length > 0 && <p className="ftp-body ftp-prose" style={{ marginTop: 16, color: "var(--ftp-text-2)" }}>{t("trustNote")}</p>}
 
       {nextElection && <NextElectionRow row={nextElection} href={`${base}/elections`} />}
+
+      <TopicNext locale={locale} state={state} district={district} topic="leadership" />
 
       <ModuleNews district={district} state={state} locale={locale} module="leaders" />
 

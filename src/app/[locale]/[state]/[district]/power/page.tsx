@@ -30,6 +30,7 @@ import { ActionLink, SearchBox, SheetSmall, useNow } from "@/components/services
 import { Row, Rows } from "@/components/services-2/rows";
 import { matches, usePlaceName } from "@/components/services-1/kit";
 import NotCollected, { useNotCollected } from "@/components/district/NotCollected";
+import TopicNext from "@/components/facts/TopicNext";
 import PageEnd from "@/components/services-1/PageEnd";
 import { getStateConfig } from "@/lib/constants/state-config";
 import { hoursOf, kindOf, sortOutages, type Outage } from "@/lib/civic/outages";
@@ -162,6 +163,7 @@ function PowerPageInner({ params }: { params: Promise<{ locale: string; state: s
         </Section>
       )}
 
+      {!isLoading && <TopicNext locale={locale} state={state} district={district} topic="power" />}
       {!isLoading && (
         <PageEnd
           module="power"

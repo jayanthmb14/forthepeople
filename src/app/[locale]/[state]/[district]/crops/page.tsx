@@ -20,6 +20,7 @@ import { useTranslations } from "next-intl";
 import { ArrowDown, ArrowUp, Equal, type LucideIcon } from "lucide-react";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import { CardGrid, Chips, EmptyState, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Section, useShowAll } from "@/components/district/ui";
+import TopicNext from "@/components/facts/TopicNext";
 import { ageInDays, useClientNow } from "@/components/district/page-kit";
 import { TapPicture } from "@/components/district/pictures";
 import s from "@/components/district/pictures.module.css";
@@ -248,6 +249,7 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
         </>
       )}
 
+      <TopicNext locale={locale} state={state} district={district} topic="crops" />
       <PageEnd
         module="crops"
         locale={locale}

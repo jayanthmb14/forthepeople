@@ -28,6 +28,7 @@ import { Ring } from "@/components/district/visuals";
 import { DetailSheet, DetailList } from "@/components/district/DetailSheet";
 import NotCollected, { useNotCollected } from "@/components/district/NotCollected";
 import ModuleNews from "@/components/district/ModuleNews";
+import TopicNext from "@/components/facts/TopicNext";
 import { PageActions } from "@/components/district/page-kit";
 import { ActionLink } from "@/components/services-2/kit";
 import { Row, Rows } from "@/components/services-2/rows";
@@ -247,6 +248,7 @@ function FinancePageInner({ params }: { params: Promise<{ locale: string; state:
       )}
       {!isLoading && (
         <>
+          <TopicNext locale={locale} state={state} district={district} topic="finance" />
           <ModuleNews district={district} state={state} locale={locale} module="budget" />
           <div style={{ marginTop: 32 }}>
             <PageActions

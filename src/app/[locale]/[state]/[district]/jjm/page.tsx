@@ -31,6 +31,7 @@ import { SearchBox } from "@/components/services-2/kit";
 import { Row, Rows } from "@/components/services-2/rows";
 import { Pair } from "@/components/services-1/pictures";
 import NotCollected, { useNotCollected } from "@/components/district/NotCollected";
+import TopicNext from "@/components/facts/TopicNext";
 import PageEnd from "@/components/services-1/PageEnd";
 import { matches, usePlaceName } from "@/components/services-1/kit";
 import { getStateConfig } from "@/lib/constants/state-config";
@@ -174,6 +175,7 @@ function JJMPageInner({ params }: { params: Promise<{ locale: string; state: str
           <div style={{ marginTop: 24 }}>
             <AIInsightCard module="jjm" district={district} />
           </div>
+          <TopicNext locale={locale} state={state} district={district} topic="jjm" />
           <PageEnd
             module="jjm"
             locale={locale}

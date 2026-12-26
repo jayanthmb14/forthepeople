@@ -35,6 +35,7 @@ import {
   CONFIRM_DAYS, canApply, examConfirmation, examPhase, examSteps, nextExamStep,
   type ExamConfirmation, type ExamPhase, type ExamStep,
 } from "@/components/community/examTimeline";
+import TopicNext from "@/components/facts/TopicNext";
 import PageEnd from "@/components/services-1/PageEnd";
 import { ActionLink, SheetBlock, SheetNote, SheetSmall, hostOf } from "@/components/services-2/kit";
 import { CARD_COLS, Lines } from "@/components/services-2/cards";
@@ -484,6 +485,7 @@ function ExamsPageInner({ params }: { params: Promise<{ locale: string; state: s
         </Section>
       )}
 
+      <TopicNext locale={locale} state={state} district={district} topic="exams" />
       <PageEnd module="exams" locale={locale} state={state} district={district} />
 
       {selected && (

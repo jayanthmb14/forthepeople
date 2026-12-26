@@ -23,6 +23,7 @@ import { Factory, MapPin } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFactories, useLocalIndustries } from "@/hooks/useRealtimeData";
 import { CardGrid, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Pill, useShowAll } from "@/components/district/ui";
+import TopicNext from "@/components/facts/TopicNext";
 import { PageActions } from "@/components/district/page-kit";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import { downloadCSV } from "@/lib/csv";
@@ -76,6 +77,7 @@ function Shell({
       {children}
       {answer && (
         <>
+          <TopicNext {...place} topic="industries" />
           <div style={{ marginTop: 24 }}>
             <AIInsightCard module="industries" district={place.district} />
           </div>

@@ -18,6 +18,7 @@ import { useTranslations } from "next-intl";
 import { ExternalLink, MapPin } from "lucide-react";
 import { useFamousPersonalities, type FamousPersonality } from "@/hooks/useRealtimeData";
 import { Card, CardGrid, ErrorBlock, Initials, LoadingShell, ModulePage, PageHeader, Pill, useShowAll } from "@/components/district/ui";
+import TopicNext from "@/components/facts/TopicNext";
 import { PageActions } from "@/components/district/page-kit";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import NotCollected, { useNotCollected } from "@/components/district/NotCollected";
@@ -108,6 +109,8 @@ export default function FamousPersonalitiesPage({ params }: { params: Promise<{ 
           </div>
         </>
       )}
+      <TopicNext locale={locale} state={state} district={district} topic="famous-personalities" />
+
       <ModuleNews district={district} state={state} locale={locale} module="famous-personalities" />
       <div style={{ marginTop: 24 }}>
         <PageActions locale={locale} district={district} moduleSlug="famous-personalities" />

@@ -44,6 +44,7 @@ import { LoadingShell, ModulePage, PageHeader, Section } from "@/components/dist
 import { ChartCard, CHART_MUTED } from "@/components/district/visuals";
 import { PairBars } from "@/components/district/drawings";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
+import TopicNext from "@/components/facts/TopicNext";
 import { PageActions, ReadingAge, useClientNow } from "@/components/district/page-kit";
 import { Row, RowFold } from "@/components/services-2/rows";
 import { downloadCSV, todayISO } from "@/lib/csv";
@@ -426,6 +427,8 @@ function WeatherPageInner({ params }: { params: Promise<{ locale: string; state:
           </RowFold>
         </Section>
       )}
+
+      <TopicNext locale={locale} state={state} district={district} topic="weather" />
 
       <ModuleNews district={district} state={state} locale={locale} module="weather" />
 

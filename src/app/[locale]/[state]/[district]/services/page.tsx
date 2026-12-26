@@ -27,6 +27,7 @@ import { HowItWorks } from "@/components/district/visuals";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { TapPicture } from "@/components/district/pictures";
 import NotCollected, { useNotCollected } from "@/components/district/NotCollected";
+import TopicNext from "@/components/facts/TopicNext";
 import PageEnd from "@/components/services-1/PageEnd";
 import { usePlaceName } from "@/components/services-1/kit";
 import { CARD_COLS, Lines } from "@/components/services-2/cards";
@@ -175,6 +176,7 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
         </>
       )}
 
+      <TopicNext locale={locale} state={state} district={district} topic="services" />
       <PageEnd module="services" locale={locale} state={state} district={district} />
 
       {/* Everything about one guide. */}

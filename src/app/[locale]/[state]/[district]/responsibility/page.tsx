@@ -24,6 +24,7 @@ import { LevelTitle, TapPicture } from "@/components/district/pictures";
 import { ActionSheet, TOPIC_ICON, TopicSheet, areaIcon, type ResearchItem } from "@/components/district/civic/ResponsibilityParts";
 import { CARD_COLS, Lines } from "@/components/services-2/cards";
 import { Row, RowFold } from "@/components/services-2/rows";
+import TopicNext from "@/components/facts/TopicNext";
 import PageEnd from "@/components/services-1/PageEnd";
 import { useDistrictName, useModuleText } from "@/i18n/client";
 import { apiQuery } from "@/lib/api-client";
@@ -103,6 +104,7 @@ export default function ResponsibilityPage({ params }: { params: Promise<{ local
         </Section>
       )}
 
+      <TopicNext locale={locale} state={state} district={district} topic="responsibility" />
       <PageEnd module="responsibility" locale={locale} state={state} district={district} />
 
       <TopicSheet topic={topicOpen} news={topicOpen ? inNews(topicOpen) : undefined} onClose={closeTopic} base={`/${locale}/${state}/${district}`} state={state} />

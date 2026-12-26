@@ -28,6 +28,7 @@
 .askList { margin: 10px 0 0; padding-left: 22px; list-style: disc; display: grid; gap: 8px; font-size: 16px; line-height: 1.5; }
 .askList li { display: list-item; }
 .askList li::marker { color: var(--hue); }
+.askAnswer { margin: 10px 0 0; max-width: 68ch; font-size: 16px; line-height: 1.5; }
 .askWho { margin: 12px 0 0; font-size: 15px; line-height: 1.5; }
 .askLink { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 4px; font-size: 15px; font-weight: 600; color: var(--ftp-brand); }
 .askLink:hover { text-decoration: underline; }

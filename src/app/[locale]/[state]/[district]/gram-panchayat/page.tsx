@@ -29,6 +29,7 @@ import { useOverview, usePanchayats } from "@/hooks/useRealtimeData";
 import { useFormat, useModuleText } from "@/i18n/client";
 import { Chips, EmptyState, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Section, useShowAll } from "@/components/district/ui";
 import { SearchBox } from "@/components/district/calm-parts";
+import TopicNext from "@/components/facts/TopicNext";
 import { PageActions } from "@/components/district/page-kit";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
@@ -198,6 +199,8 @@ function GramPanchayatInner({ params }: { params: Promise<{ locale: string; stat
           </Rows>
         </Section>
       )}
+
+      <TopicNext locale={locale} state={state} district={district} topic="gram-panchayat" />
 
       {(gps.length > 0 || nrega) && <AIInsightCard module="gram-panchayat" district={district} />}
 

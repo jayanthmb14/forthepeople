@@ -22,6 +22,7 @@ import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { CardGrid, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Pill, Section, useShowAll } from "@/components/district/ui";
 import { TapPicture } from "@/components/district/pictures";
 import { HowItWorks } from "@/components/district/visuals";
+import TopicNext from "@/components/facts/TopicNext";
 import PageEnd from "@/components/services-1/PageEnd";
 import { ActionLink, SheetBlock, SheetNote, SheetSmall, TagList, extUrl, firstUrl, hostOf } from "@/components/services-2/kit";
 import { CARD_COLS, Lines } from "@/components/services-2/cards";
@@ -162,6 +163,7 @@ function SchemesPageInner({ params }: { params: Promise<{ locale: string; state:
         </Section>
       )}
 
+      <TopicNext locale={locale} state={state} district={district} topic="schemes" />
       <PageEnd module="schemes" locale={locale} state={state} district={district} onCsv={views.length > 0 ? onCsv : undefined} />
 
       {open && <SchemeSheet v={open} get={whatYouGet(open)} onClose={closeSheet} districtName={districtName} stateName={stateName} />}

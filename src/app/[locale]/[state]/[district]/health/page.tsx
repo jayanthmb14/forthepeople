@@ -31,6 +31,7 @@ import { SearchBox, ActionLink, SheetNote, SheetHeading, TagList, matches, mapsU
 import { CARD_COLS, PhoneCard } from "@/components/services-2/cards";
 import { Row, Rows } from "@/components/services-2/rows";
 import { Stairs } from "@/components/services-1/pictures";
+import TopicNext from "@/components/facts/TopicNext";
 import PageEnd from "@/components/services-1/PageEnd";
 import { getStateConfig } from "@/lib/constants/state-config";
 import { useDistrictName, useFormat, useModuleText, usePlaceText } from "@/i18n/client";
@@ -272,6 +273,7 @@ function HealthPageInner({ params }: { params: Promise<{ locale: string; state: 
         </Rows>
       </Section>
 
+      <TopicNext locale={locale} state={state} district={district} topic="health" />
       <PageEnd module="health" locale={locale} state={state} district={district} shareText={t("end.share", { district: districtName, ambulance })} />
 
       {/* The sheet: everything about one hospital or health centre. */}

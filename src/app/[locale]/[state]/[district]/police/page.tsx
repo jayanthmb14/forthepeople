@@ -32,6 +32,7 @@ import { DetailSheet, DetailList } from "@/components/district/DetailSheet";
 import { mapsHref, telHref } from "@/components/accountability/AccountabilityKit";
 import PoliceStaffing from "@/components/accountability/PoliceStaffing";
 import { SearchBox } from "@/components/district/calm-parts";
+import TopicNext from "@/components/facts/TopicNext";
 import { PageActions } from "@/components/district/page-kit";
 import { LinkCard, PhoneCard } from "@/components/services-2/cards";
 import { Row, RowFold } from "@/components/services-2/rows";
@@ -254,6 +255,8 @@ function PolicePageInner({ params }: { params: Promise<{ locale: string; state: 
       )}
 
       <PoliceStaffing district={district} state={state} />
+
+      <TopicNext locale={locale} state={state} district={district} topic="police" />
 
       <ModuleNews district={district} state={state} locale={locale} module="police" />
 

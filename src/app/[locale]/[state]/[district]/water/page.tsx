@@ -32,6 +32,7 @@ import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 import { CardGrid, IconChip, ModulePage, PageHeader, Section, LoadingShell, ErrorBlock, useShowAll } from "@/components/district/ui";
 import { ChartCard } from "@/components/district/visuals";
 import { TimeLines } from "@/components/district/drawings";
+import TopicNext from "@/components/facts/TopicNext";
 import { useClientNow } from "@/components/district/page-kit";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
@@ -233,6 +234,7 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
           <AIInsightCard module="water" district={district} />
         </div>
       )}
+      {!isLoading && <TopicNext locale={locale} state={state} district={district} topic="water" />}
       {!isLoading && (
         <PageEnd
           module="water"

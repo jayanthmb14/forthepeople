@@ -148,21 +148,30 @@ export function LimitBar({ value, limit, label, text, limitText }: { value: numb
 /**
  * AskWhy — questions a reader can put to somebody, whom to ask, and the RTI
  * page. Questions, not claims: never "why did they fail".
+ *
+ * @prop why  One "why?" and its answer, only from what the page's data says
+ *            ("Why is KRS going down? More water goes out than comes in.").
+ *            It becomes the card's heading; questions and who may be left out.
  */
-export function AskWhy({ base, questions, who }: { /** /<locale>/<state>/<district> */ base: string; questions: string[]; who: React.ReactNode }) {
+export function AskWhy({ base, questions = [], who, why }: { /** /<locale>/<state>/<district> */ base: string; questions?: string[]; who?: React.ReactNode; why?: { q: string; a: React.ReactNode } }) {
   const t = useTranslations("page_facts");
   return (
     <section className={`ftp-card ftp-edge-left ${s.ask}`}>
       <div className={s.askHead}>
         <IconChip icon={CircleHelp} size={36} />
-        <h2>{t("ask.title")}</h2>
+        <h2>{why?.q ?? t("ask.title")}</h2>
       </div>
-      <ul className={s.askList}>{questions.map((q) => <li key={q}>{q}</li>)}</ul>
-      <p className={s.askWho}><strong>{t("ask.who")}</strong> {who}</p>
-      <Link href={`${base}/file-rti`} className={s.askLink}>
-        <FilePen size={18} aria-hidden />
-        {t("ask.rti")}
-      </Link>
+      {why && <p className={s.askAnswer}>{why.a}</p>}
+      {questions.length > 0 && <ul className={s.askList}>{questions.map((q) => <li key={q}>{q}</li>)}</ul>}
+      {who && (
+        <>
+          <p className={s.askWho}><strong>{t("ask.who")}</strong> {who}</p>
+          <Link href={`${base}/file-rti`} className={s.askLink}>
+            <FilePen size={18} aria-hidden />
+            {t("ask.rti")}
+          </Link>
+        </>
+      )}
     </section>
   );
 }
@@ -190,8 +199,13 @@ export function NextStep({ base, state, district, options }: { base: string; sta
   );
 }
 
-/** FactNotes — source, date and limits; closed until the reader opens it. */
-export function FactNotes({ sources, notes }: { sources: { source: FactSource; /** What was read there, translated. */ what: string; /** Its period, translated. */ when: string }[]; notes: string[] }) {
+/**
+ * FactNotes — source, date and limits; closed until the reader opens it.
+ *
+ * @prop checked  Another last line than "read from the official document twice",
+ *                for figures that do not come from one.
+ */
+export function FactNotes({ sources, notes, checked }: { checked?: string; sources: { source: FactSource; /** What was read there, translated. */ what: string; /** Its period, translated. */ when: string }[]; notes: string[] }) {
   const t = useTranslations("page_facts");
   return (
     <details id="verify" className={`ftp-fold ${s.notes}`}>
@@ -211,7 +225,7 @@ export function FactNotes({ sources, notes }: { sources: { source: FactSource; /
             </li>
           ))}
         </ul>
-        <p>{t("notes.checked")}</p>
+        <p>{checked ?? t("notes.checked")}</p>
       </div>
     </details>
   );

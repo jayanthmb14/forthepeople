@@ -36,6 +36,7 @@ import StaffingSection from "@/components/district/daily-services/StaffingSectio
 import { SearchBox, matches, mapsUrl, usePlaceName } from "@/components/services-1/kit";
 import { Row, Rows } from "@/components/services-2/rows";
 import { PerTeacher } from "@/components/services-1/pictures";
+import TopicNext from "@/components/facts/TopicNext";
 import PageEnd from "@/components/services-1/PageEnd";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 import { schoolKind, schoolStage, splitSchools, type SchoolStage } from "@/lib/school-kinds";
@@ -224,6 +225,7 @@ function SchoolsPageInner({ params }: { params: Promise<{ locale: string; state:
         </>
       )}
 
+      <TopicNext locale={locale} state={state} district={district} topic="schools" />
       <PageEnd
         module="schools"
         locale={locale}

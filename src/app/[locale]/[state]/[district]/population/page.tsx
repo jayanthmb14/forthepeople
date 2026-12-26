@@ -22,6 +22,7 @@ import { useTranslations } from "next-intl";
 import { Baby, BookOpen, BriefcaseBusiness, Building2, CakeSlice, Gauge, GraduationCap, Hash, HeartHandshake, House, Languages, ListOrdered, Luggage, Map as MapIcon, MapPinned, Scale, Signpost, Trees, Users, UsersRound, type LucideIcon } from "lucide-react";
 import { usePopulation, usePopulationProfile } from "@/hooks/useRealtimeData";
 import { Card, EmptyState, ErrorBlock, LoadingShell, ModulePage, PageHeader, PictureCard, Section, SourcePill, StatStrip, StatTile, useShowAll } from "@/components/district/ui";
+import TopicNext from "@/components/facts/TopicNext";
 import { PageActions } from "@/components/district/page-kit";
 import { Beside, Facts, ShareBar } from "@/components/district/pictures";
 import { CompareBars, Ring } from "@/components/district/visuals";
@@ -272,6 +273,8 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
           <AIInsightCard module="population" district={district} />
         </>
       )}
+
+      <TopicNext locale={locale} state={state} district={district} topic="population" />
 
       <ModuleNews district={district} state={state} locale={locale} module="population" />
       <PageActions locale={locale} district={district} moduleSlug="population" shareText={answer} />

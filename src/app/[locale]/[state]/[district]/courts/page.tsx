@@ -36,6 +36,7 @@ import {
 import { ChartCard, CompareBars, HowItWorks, CHART_MUTED } from "@/components/district/visuals";
 import { PairBars } from "@/components/district/drawings";
 import { CalmNote } from "@/components/district/calm-parts";
+import TopicNext from "@/components/facts/TopicNext";
 import { PageActions } from "@/components/district/page-kit";
 import { DetailSheet } from "@/components/district/DetailSheet";
 import { Rows } from "@/components/services-2/rows";
@@ -339,6 +340,8 @@ function CourtsPageInner({ params }: { params: Promise<{ locale: string; state: 
           </div>
         </Section>
       )}
+
+      <TopicNext locale={locale} state={state} district={district} topic="courts" />
 
       <AIInsightCard module="courts" district={district} />
 

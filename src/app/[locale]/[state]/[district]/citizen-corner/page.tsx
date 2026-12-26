@@ -22,6 +22,7 @@ import { HELPLINE_ICON, KINDS, KIND_ICON, RIGHT_ICON, RightSheet, getHelplines, 
 import { LevelTitle, TapPicture } from "@/components/district/pictures";
 import { PhoneCard } from "@/components/services-2/cards";
 import { Row, Rows } from "@/components/services-2/rows";
+import TopicNext from "@/components/facts/TopicNext";
 import PageEnd from "@/components/services-1/PageEnd";
 import { useFormat, useModuleText } from "@/i18n/client";
 import { apiQuery } from "@/lib/api-client";
@@ -114,6 +115,7 @@ export default function CitizenCornerPage({ params }: { params: Promise<{ locale
         </Section>
       )}
 
+      <TopicNext locale={locale} state={state} district={district} topic="citizen-corner" />
       <PageEnd module="citizen-corner" locale={locale} state={state} district={district} />
 
       <RightSheet r={right} onClose={closeRight} base={`/${locale}/${state}/${district}`} />

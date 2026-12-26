@@ -23,6 +23,7 @@ import { Card, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Pictu
 import { CompareBars, HowItWorks, Ring } from "@/components/district/visuals";
 import { Pair } from "@/components/services-1/pictures";
 import NotCollected, { useNotCollected } from "@/components/district/NotCollected";
+import TopicNext from "@/components/facts/TopicNext";
 import PageEnd from "@/components/services-1/PageEnd";
 import { ActionLink, SheetBlock, SheetNote, SheetSmall, dataLang, extUrl, firstUrl } from "@/components/services-2/kit";
 import { Row, Rows } from "@/components/services-2/rows";
@@ -197,6 +198,7 @@ function HousingPageInner({ params }: { params: Promise<{ locale: string; state:
         </>
       )}
 
+      <TopicNext locale={locale} state={state} district={district} topic="housing" />
       <PageEnd module="housing" locale={locale} state={state} district={district} shareText={rows.length > 0 ? t.markup(countsKey, { ...counts, b: (c) => c }) : undefined} onCsv={rows.length > 0 ? onCsv : undefined} />
 
       {open && (

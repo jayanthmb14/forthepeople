@@ -34,6 +34,7 @@ import { useFreshness } from "@/hooks/useFreshness";
 import { Chips, EmptyState, ErrorBlock, LoadingShell, ModulePage, PageHeader, PrimaryButton, Section, ToolbarButton } from "@/components/district/ui";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { cleanText } from "@/components/community/pageTools";
+import TopicNext from "@/components/facts/TopicNext";
 import { PageActions } from "@/components/district/page-kit";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import { CategoryGlyph } from "@/components/graphics/CategoryGlyph";
@@ -287,6 +288,8 @@ function NewsPageInner({ params }: { params: Promise<{ locale: string; state: st
           <AIInsightCard module="news" district={district} />
         </>
       )}
+
+      <TopicNext locale={locale} state={state} district={district} topic="news" />
 
       <PageActions locale={locale} district={district} moduleSlug="news" shareText={answer} />
 

@@ -37,6 +37,7 @@ import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { SheetBlock, dataLang, extUrl, hostOf, useNow } from "@/components/services-2/kit";
 import { CARD_COLS, LinkCard, PhoneCard } from "@/components/services-2/cards";
 import { PhoneRow, Rows } from "@/components/services-2/rows";
+import TopicNext from "@/components/facts/TopicNext";
 import { PageActions } from "@/components/district/page-kit";
 import { useFreshness } from "@/hooks/useFreshness";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
@@ -211,6 +212,8 @@ function AlertsPageInner({ params }: { params: Promise<{ locale: string; state: 
       </Section>
 
       {alerts.length > 0 && <AIInsightCard module="alerts" district={district} />}
+
+      <TopicNext locale={locale} state={state} district={district} topic="alerts" />
 
       <ModuleNews district={district} state={state} locale={locale} module="alerts" />
 

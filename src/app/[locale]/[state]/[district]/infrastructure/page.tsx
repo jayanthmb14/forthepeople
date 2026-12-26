@@ -29,6 +29,7 @@ import { ModulePage, PageHeader, Chips, LoadingShell, ErrorBlock, EmptyState, Pi
 import { ShareBar } from "@/components/district/pictures";
 import css from "@/components/district/pictures.module.css";
 import { CategoryGlyph, projectKindGlyph } from "@/components/graphics";
+import TopicNext from "@/components/facts/TopicNext";
 import { PageActions } from "@/components/district/page-kit";
 import { Row, Rows } from "@/components/services-2/rows";
 import AIInsightCard from "@/components/common/AIInsightCard";
@@ -257,6 +258,8 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
           )}
         </section>
       )}
+
+      <TopicNext locale={locale} state={state} district={district} topic="infrastructure" />
 
       <AIInsightCard module="infrastructure" district={district} />
       <ModuleNews district={district} state={state} locale={locale} module="infrastructure" />

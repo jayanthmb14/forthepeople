@@ -30,6 +30,7 @@ import type { PollingBooth } from "@/hooks/useRealtimeData";
 import { Card, EmptyState, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, PrimaryButton, Section, ToolbarButton, useShowAll } from "@/components/district/ui";
 import { HowItWorks } from "@/components/district/visuals";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
+import TopicNext from "@/components/facts/TopicNext";
 import { PageActions, useClientNow } from "@/components/district/page-kit";
 import { PhoneRow, Row, Rows } from "@/components/services-2/rows";
 import { downloadCSV } from "@/lib/csv";
@@ -218,6 +219,8 @@ function ElectionsPageInner({ params }: { params: Promise<{ locale: string; stat
           <EmptyState title={t("emptyTitle")} body={t("emptyBody")} />
         </div>
       )}
+
+      <TopicNext locale={locale} state={state} district={district} topic="elections" />
 
       <ModuleNews district={district} state={state} locale={locale} module="elections" />
 

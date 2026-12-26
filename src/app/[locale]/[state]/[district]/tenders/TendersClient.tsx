@@ -23,6 +23,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { CardGrid, ModulePage, PageHeader, Section, Chips, LoadingShell, ErrorBlock, EmptyState, ToolbarButton } from "@/components/district/ui";
 import { ChartCard, CompareBars } from "@/components/district/visuals";
+import TopicNext from "@/components/facts/TopicNext";
 import { PageActions } from "@/components/district/page-kit";
 import { SearchBox } from "@/components/services-2/kit";
 import { CARD_COLS, LinkCard } from "@/components/services-2/cards";
@@ -185,6 +186,8 @@ export default function TendersPage({ params }: { params: Promise<{ locale: stri
         </Section>
 
         {hasList && <TenderDisclaimer href={`${base}/disclaimer`} />}
+
+        <TopicNext locale={locale} state={stateSlug} district={districtSlug} topic="tenders" />
 
         <div style={{ marginTop: 24 }}>
           <PageActions locale={locale} district={districtSlug} moduleSlug="tenders" shareText={hasList && next ? t.markup("answer.open", { ...next, num: (c) => c }) : t("share", { district: districtName })} compare={hasList} onCsv={shown && shown.tenders.length > 0 ? onCsv : undefined} />

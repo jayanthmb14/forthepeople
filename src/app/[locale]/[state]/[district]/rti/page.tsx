@@ -18,6 +18,7 @@ import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import { Card, CardGrid, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Pill, Section, useShowAll } from "@/components/district/ui";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { Ring } from "@/components/district/visuals";
+import TopicNext from "@/components/facts/TopicNext";
 import PageEnd from "@/components/services-1/PageEnd";
 import { ActionLink, SheetBlock, SheetSmall } from "@/components/services-2/kit";
 import { CARD_COLS, LinkCard } from "@/components/services-2/cards";
@@ -125,6 +126,7 @@ function RTIPageInner({ params }: { params: Promise<{ locale: string; state: str
         </CardGrid>
       </Section>
 
+      <TopicNext locale={locale} state={state} district={district} topic="rti" />
       <PageEnd module="rti" locale={locale} state={state} district={district} />
 
       {open && (
