@@ -19,7 +19,9 @@
 //  Every story says WHERE it came from and WHEN. Headlines and summaries are
 //  live data (translated once in the backend when a translation exists; the
 //  row's `lang` says which language it is in). Stories with the same headline
-//  are shown once (the newest).
+//  are shown once (the newest). Stories of several papers about one event
+//  stand as one row, "2 papers wrote about this" (src/lib/news-groups.ts);
+//  the sheet lists the others.
 //
 //  i18n: page_news (en / kn / hi).
 "use client";
@@ -28,6 +30,7 @@ import { use, useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ExternalLink } from "lucide-react";
 import { newsSubject, type NewsSubject } from "@/lib/news-subject";
+import { groupByEvent } from "@/lib/news-groups";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import { useNews, type NewsItem } from "@/hooks/useRealtimeData";
 import { useFreshness } from "@/hooks/useFreshness";
@@ -121,7 +124,7 @@ function newestFirstOnce(list: Story[]): Story[] {
 }
 
 /** Everything about one story. */
-function StorySheet({ n, base, onClose }: { n: Story; base: string; onClose: () => void }) {
+function StorySheet({ n, others, base, onClose }: { n: Story; others: Story[]; base: string; onClose: () => void }) {
   const t = useTranslations("page_news");
   const mt = useModuleText();
   const f = useFormat();
@@ -166,6 +169,21 @@ function StorySheet({ n, base, onClose }: { n: Story; base: string; onClose: () 
           { label: t("sheet.change"), value: n.moduleAction ?? null },
         ]}
       />
+      {others.length > 0 && (
+        <section>
+          <h3 className="ftp-title" style={{ marginBottom: 8 }}>{t("sheet.others")}</h3>
+          <NewsList
+            newTabLabel={t("opensNewTab")}
+            items={others.map((o) => ({
+              id: o.id,
+              headline: cleanText(o.headline),
+              lang: o.lang,
+              href: o.url,
+              meta: [publisherOf(o) || t("unknownPublisher"), <time key="when" dateTime={o.publishedAt}>{f.date(o.publishedAt, { day: "numeric", month: "short" })}</time>],
+            }))}
+          />
+        </section>
+      )}
       <p className="ftp-body" style={{ color: "var(--ftp-text-2)" }}>
         {english && <>{t("sheet.inEnglish")} </>}
         {t("sheet.note")}
@@ -187,7 +205,18 @@ function NewsPageInner({ params }: { params: Promise<{ locale: string; state: st
   const [selected, setSelected] = useState<Story | null>(null);
   const close = useCallback(() => setSelected(null), []);
 
-  const news = newestFirstOnce((data?.data ?? []) as Story[]);
+  const stories = newestFirstOnce((data?.data ?? []) as Story[]);
+  // One row per event: the newest story, with the other papers' beside it.
+  const events = groupByEvent(stories, [district]);
+  const news = events.map((e) => e.lead);
+  const othersOf = (n: Story) => events.find((e) => e.lead.id === n.id)?.others ?? [];
+  /** "2 papers wrote about this"; one paper that wrote twice is not two papers. */
+  const papersOn = (n: Story): string | null => {
+    const others = othersOf(n);
+    if (others.length === 0) return null;
+    const papers = new Set([n, ...others].map(publisherOf)).size;
+    return papers > 1 ? t("papers", { n: papers }) : t("storiesOn", { n: others.length + 1 });
+  };
 
   // Topics, biggest first (counted from the same list shown below).
   const counts = new Map<NewsSubject, number>();
@@ -216,6 +245,7 @@ function NewsPageInner({ params }: { params: Promise<{ locale: string; state: st
           {f.ago(n.publishedAt)}
         </time>,
         topicName,
+        papersOn(n) && <strong key="papers" style={{ fontWeight: 600, color: "var(--ftp-text)" }}>{papersOn(n)}</strong>,
       ],
       // The data page the story is about, when it is not just the topic again.
       tag: pageLabel && pageLabel !== topicName ? pageLabel : undefined,
@@ -225,7 +255,7 @@ function NewsPageInner({ params }: { params: Promise<{ locale: string; state: st
   const latest = news.reduce<string | null>((max, n) => (!max || n.publishedAt > max ? n.publishedAt : max), null);
   // Publishers (the name shown on each card).
   const byPublisher = new Map<string, number>();
-  for (const n of news) {
+  for (const n of stories) {
     const name = publisherOf(n);
     if (name) byPublisher.set(name, (byPublisher.get(name) ?? 0) + 1);
   }
@@ -247,7 +277,7 @@ function NewsPageInner({ params }: { params: Promise<{ locale: string; state: st
         title={t("title")}
         description={answer}
         freshness={freshness?.asOf ? { asOf: freshness.asOf, status: freshness.status } : latest ? { asOf: latest } : undefined}
-        source={{ label: "Google News RSS" }}
+        source={{ label: "Google News" }}
       />
 
       {isLoading && <LoadingShell rows={5} />}
@@ -293,7 +323,7 @@ function NewsPageInner({ params }: { params: Promise<{ locale: string; state: st
 
       <PageActions locale={locale} district={district} moduleSlug="news" shareText={answer} />
 
-      {selected && <StorySheet n={selected} base={base} onClose={close} />}
+      {selected && <StorySheet n={selected} others={othersOf(selected)} base={base} onClose={close} />}
     </ModulePage>
   );
 }
