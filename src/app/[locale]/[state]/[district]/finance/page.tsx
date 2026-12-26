@@ -28,7 +28,7 @@ import { Ring } from "@/components/district/visuals";
 import { DetailSheet, DetailList } from "@/components/district/DetailSheet";
 import NotCollected, { useNotCollected } from "@/components/district/NotCollected";
 import ModuleNews from "@/components/district/ModuleNews";
-import TopicNext from "@/components/facts/TopicNext";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import { PageActions } from "@/components/district/page-kit";
 import { ActionLink } from "@/components/services-2/kit";
 import { Row, Rows } from "@/components/services-2/rows";
@@ -133,7 +133,6 @@ function FinancePageInner({ params }: { params: Promise<{ locale: string; state:
           ? t.rich("answer.spent", { ...values, pct: f.number(Math.round((totals.spent / totals.given) * 100)) })
           : t.rich("answer.given", values)}
         {totals.published > 0 && totals.published < totals.rows && <> {t("answer.partly", { n: f.number(totals.published), total: f.number(totals.rows) })}</>}
-        {totals.published === 0 && <> {t("answer.notPublished")}</>}
         {lapsed > 0 && <> {t("answer.lapsed", { amount: m.short(lapsed, 1) })}</>}
       </>
     ) : missing ? (
@@ -171,6 +170,13 @@ function FinancePageInner({ params }: { params: Promise<{ locale: string; state:
         <Card>
           <Ring beside pct={(totals.spent / totals.given) * 100} label={t("spentShare", { year })} />
         </Card>
+      )}
+
+      {totals.given > 0 && totals.published === 0 && (
+        <TopicWhy locale={locale} state={state} district={district} why={{ q: t("why.noneQ"), a: t("why.noneA") }} />
+      )}
+      {(lapsed > 0 || (totals.published === totals.rows && totals.spent < totals.given)) && (
+        <TopicWhy locale={locale} state={state} district={district} why={{ q: t("why.q"), a: t("why.a") }} />
       )}
 
       {allocations.length > 0 && (

@@ -55,7 +55,6 @@
     "spent": "About <num>₹{pct} of every ₹100</num> given to {district} in FY {year} was spent: <num>{spent}</num> of <num>{given}</num>.",
     "given": "{district} was given <num>{given}</num> in FY {year}.",
     "partly": "Spending is published for {n} of its {total} parts.",
-    "notPublished": "How much of it was spent is not published yet.",
     "lapsed": "{amount} was not spent in time and went back."
   },
   "depts": "Departments",
@@ -74,5 +73,11 @@
     "target": "target {amount}"
   },
   "share": "Budget of {district}: what was given and what was spent",
-  "spentShare": "of the money given in FY {year} was spent"
+  "spentShare": "of the money given in FY {year} was spent",
+  "why": {
+    "q": "Why was some of the money not spent?",
+    "a": "We do not know. The papers we read say how much was spent, not why. You can ask the office with an RTI.",
+    "noneQ": "Why is the spending not here?",
+    "noneA": "The papers we read show the money given, not the money spent. You can ask for it with an RTI."
+  }
 }
