@@ -7,7 +7,6 @@
   "list": {
     "title": "Power cut notices",
     "searchLabel": "Search your area, village or street",
-    "unannounced": "Cuts that were never announced may not show here.",
     "noMatch": "No notice names “{query}”"
   },
   "status": {
@@ -42,5 +41,9 @@
   "who": {
     "title": "Who to ask",
     "sub": "Electricity supply in {district}: official website"
+  },
+  "why": {
+    "q": "Why is my power cut not here?",
+    "a": "We show only the cuts the electricity company announced. A sudden fault may not be here. Call the company to report it."
   }
 }

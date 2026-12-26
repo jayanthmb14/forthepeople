@@ -31,7 +31,7 @@ import { ActionLink, SearchBox, SheetSmall, mapsUrl } from "@/components/service
 import { Row, Rows } from "@/components/services-2/rows";
 import { matches, usePlaceName } from "@/components/services-1/kit";
 import NotCollected, { useNotCollected } from "@/components/district/NotCollected";
-import TopicNext from "@/components/facts/TopicNext";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import PageEnd from "@/components/services-1/PageEnd";
 import { getStateConfig } from "@/lib/constants/state-config";
 import { amountOf, givenTime, runningDays } from "@/lib/civic/timetable";
@@ -189,6 +189,7 @@ function TransportPageInner({ params }: { params: Promise<{ locale: string; stat
         </Section>
       )}
 
+      {any && <TopicWhy locale={locale} state={state} district={district} why={{ q: t("why.q"), a: t("why.a") }} />}
       {!isLoading && <TopicNext locale={locale} state={state} district={district} topic="transport" />}
       {!isLoading && (
         <PageEnd

@@ -25,7 +25,7 @@
   "answer": {
     "both": "We list <num>{busesN}</num> {buses, plural, one {bus route} other {bus routes}} and <num>{trainsN}</num> {trains, plural, one {train} other {trains}} for {district}.",
     "buses": "We list <num>{busesN}</num> {buses, plural, one {bus route} other {bus routes}} for {district}.",
-    "trains": "We list <num>{trainsN}</num> {trains, plural, one {train} other {trains}} for {district}, not the full timetable."
+    "trains": "We list <num>{trainsN}</num> {trains, plural, one {train} other {trains}} for {district}."
   },
   "route": "{from} to {to}",
   "via": "via {via}",
@@ -46,5 +46,9 @@
     "title": "Check before you travel",
     "bus": "Buses: official website",
     "train": "Indian Railways: where your train is now"
+  },
+  "why": {
+    "q": "Why is my bus or train not here?",
+    "a": "This is not the full timetable, only the ones we have so far. The official sites above have them all."
   }
 }

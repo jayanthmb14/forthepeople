@@ -30,7 +30,7 @@ import { ActionLink, SearchBox, SheetSmall, useNow } from "@/components/services
 import { Row, Rows } from "@/components/services-2/rows";
 import { matches, usePlaceName } from "@/components/services-1/kit";
 import NotCollected, { useNotCollected } from "@/components/district/NotCollected";
-import TopicNext from "@/components/facts/TopicNext";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import PageEnd from "@/components/services-1/PageEnd";
 import { getStateConfig } from "@/lib/constants/state-config";
 import { hoursOf, kindOf, sortOutages, type Outage } from "@/lib/civic/outages";
@@ -139,7 +139,7 @@ function PowerPageInner({ params }: { params: Promise<{ locale: string; state: s
               </Rows>
             )}
             {list.button}
-            <p className="ftp-label" style={{ margin: "12px 0 0", fontWeight: 400 }}>{t("list.unannounced")}</p>
+            <TopicWhy locale={locale} state={state} district={district} why={{ q: t("why.q"), a: t("why.a") }} />
           </Section>
           <div style={{ marginTop: 24 }}>
             <AIInsightCard module="power" district={district} />
