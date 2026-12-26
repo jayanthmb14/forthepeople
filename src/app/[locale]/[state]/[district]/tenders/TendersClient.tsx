@@ -23,7 +23,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { CardGrid, ModulePage, PageHeader, Section, Chips, LoadingShell, ErrorBlock, EmptyState, ToolbarButton } from "@/components/district/ui";
 import { ChartCard, CompareBars } from "@/components/district/visuals";
-import TopicNext from "@/components/facts/TopicNext";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import { PageActions } from "@/components/district/page-kit";
 import { SearchBox } from "@/components/services-2/kit";
 import { CARD_COLS, LinkCard } from "@/components/services-2/cards";
@@ -176,6 +176,8 @@ export default function TendersPage({ params }: { params: Promise<{ locale: stri
         )}
 
         {access.data && <TenderPortals stateSlug={stateSlug} stateName={stateName} districtSlug={districtSlug} districtName={districtName} covered={hasList} />}
+
+        <TopicWhy locale={locale} state={stateSlug} district={districtSlug} why={{ q: t("why.q"), a: t("why.a") }} />
 
         <Section title={t("guides.title")}>
           <CardGrid cols={CARD_COLS}>

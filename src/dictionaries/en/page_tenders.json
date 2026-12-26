@@ -260,5 +260,9 @@
     "open": "Open the website"
   },
   "share": "Government tenders in {district}: what is open and when bids close.",
-  "buyers": "Who is buying"
+  "buyers": "Who is buying",
+  "why": {
+    "q": "Why does the government ask for bids?",
+    "a": "So that many businesses can offer a price for the same work. Usually the lowest price that meets the rules wins, and the result is published."
+  }
 }
