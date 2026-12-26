@@ -1,0 +1,251 @@
+{
+  "sections": "Parts of this page",
+  "tab": {
+    "people": "Leaders",
+    "money": "Money",
+    "family": "Children",
+    "schools": "Schools",
+    "nature": "Nature, roads",
+    "more": "Know more",
+    "help": "Help"
+  },
+  "of100": "{n} of 100",
+  "about100": "about {n} of 100",
+  "less1": "less than 1",
+  "india": "India",
+  "indiaValue": "India: {value}",
+  "rank": "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} of {of}",
+  "rankSay": "Place among the states and union territories",
+  "rankNote": "“3rd of 36” is the place among all states and union territories. 1st is the best.",
+  "vs": {
+    "better": "Better than India as a whole",
+    "same": "About the same as India",
+    "behind": "Behind India as a whole"
+  },
+  "ask": "Ask why:",
+  "glance": {
+    "title": "{state} at a glance",
+    "income": "What one person earns in a year, on average",
+    "power": "People with electricity at home",
+    "births": "Babies born in a hospital or health centre",
+    "unemployed": "People who look for work but find none",
+    "forest": "Land covered by forest"
+  },
+  "lakh": "₹{n} lakh",
+  "people": {
+    "title": "Who runs it",
+    "chief-minister": "Chief Minister",
+    "governor": "Governor",
+    "lieutenant-governor": "Lieutenant Governor",
+    "job": {
+      "chief-minister": "Leads the government that is elected here.",
+      "governor": "Head of the state under the Constitution.",
+      "lieutenant-governor": "Stands for the President of India here."
+    },
+    "since": "Since {date}",
+    "note": {
+      "uttar-pradesh": "This term began on {date}. First became Chief Minister in March 2017.",
+      "tamil-nadu": "In charge since {date}. Made Governor of the state in October 2026."
+    },
+    "party": {
+      "Indian National Congress": "Indian National Congress",
+      "Bharatiya Janata Party": "Bharatiya Janata Party (BJP)",
+      "Tamilaga Vettri Kazhagam (TVK)": "Tamilaga Vettri Kazhagam (TVK)"
+    },
+    "checked": "Checked on {date}. Names can change at any time.",
+    "seats": "Who speaks for you",
+    "assembly": "MLAs, who make the laws here",
+    "lok-sabha": "MPs in the Lok Sabha, chosen by voters",
+    "rajya-sabha": "MPs in the Rajya Sabha, chosen by MLAs",
+    "change": "These are today’s seats. A law of December 2026 will raise the MLA and Lok Sabha seats by half, but only after a commission has finished its work."
+  },
+  "money": {
+    "title": "Money and work",
+    "budget": "Where the public money is meant to go",
+    "budgetIntro": "Of every ₹100 {state} plans to spend in 2026-27, about:",
+    "mark": "The dark line shows all states together, a year earlier.",
+    "rest": "Everything else",
+    "rupees": "₹{n}",
+    "under1": "under ₹1",
+    "all": "all states: {value}",
+    "delhi": "Police in Delhi is with the Centre, so this plan cannot be set beside other states.",
+    "share": {
+      "education": "Education",
+      "health": "Health",
+      "rural-development": "Villages",
+      "welfare-sc-st-obc-minorities": "Welfare of SC, ST, OBC and minority groups",
+      "agriculture": "Farming",
+      "irrigation": "Canals and flood control",
+      "roads-bridges": "Roads and bridges",
+      "police": "Police",
+      "energy": "Electricity",
+      "urban-development": "Towns and cities",
+      "water-sanitation": "Water and toilets",
+      "housing": "Homes"
+    },
+    "plan": "A plan, not a bill",
+    "total": "₹{n} lakh crore",
+    "totalWhat": "is what the government here plans to spend from April 2026 to March 2027. What was really spent is known only later.",
+    "from": "Of every ₹100 of its income",
+    "own": "The government here raises",
+    "centre": "The Centre gives",
+    "borrow": "About ₹{n} of every ₹100 it plans to spend will be borrowed.",
+    "income": "What a person earns, on average",
+    "month": "That is about ₹{n} a month. It is an average: rich and poor are mixed, and many families earn less.",
+    "year": "₹{n} a year",
+    "work": "Who is working",
+    "workText": "{n} of every 100 people aged 15 or more do some work. The others may be studying, retired or caring for the home.",
+    "none": "Looking for work, finding none",
+    "noneAll": "Aged 15 or more",
+    "noneYoung": "Aged 15 to 29",
+    "noneText": "Out of every 100 people who work or want to work, in 2025.",
+    "ask": "Which kinds of work do young people here look for, and who teaches those skills?",
+    "more": "The other parts"
+  },
+  "family": {
+    "title": "Children and health",
+    "when": "From a survey of families in 2023-24. These are its first results.",
+    "whenOld": "From a survey of families in 2019-21. The newer survey did not cover this state.",
+    "vaccine": "Children with the basic vaccines",
+    "vaccineText": "{n} of every 100 children aged 1 to 2 have them.",
+    "small": "Few children were asked here, so this is less sure.",
+    "stunted": "Children too short for their age",
+    "stuntedText": "Out of every 100 children under 5. Often it means too little good food, or illness, for a long time.",
+    "insurance": "Homes with health cover",
+    "insuranceText": "of 100 homes have at least one person with health insurance or a government health scheme.",
+    "older": "More about homes and women (older survey, 2019-21)",
+    "olderRow": {
+      "toilet": "People with a good toilet at home, not shared",
+      "fuel": "Homes that cook with gas, electricity or biogas",
+      "women": "Women aged 15 to 49 who can read",
+      "anaemia": "Women aged 15 to 49 with weak blood (anaemia)",
+      "childAnaemia": "Children under 5 with weak blood (anaemia)"
+    },
+    "ask": "Does our anganwadi weigh and measure every child, and what happens when a child is not growing?"
+  },
+  "schools": {
+    "title": "Schools",
+    "when": "School year 2025-26, as told by the schools.",
+    "leave": "Children who leave in classes 9 and 10",
+    "leaveText": "About {n} of every 100 children in classes 9 and 10 left school in one year.",
+    "teacher": "Students for each teacher",
+    "teacherText": "One teacher for about {n} students in classes 9 and 10. Some schools have many more.",
+    "have": "What schools have",
+    "electricity": "Working electricity",
+    "computers": "Computers",
+    "internet": "Internet",
+    "mark": "The dark line shows India.",
+    "ask": "What would help every child here finish class 10?"
+  },
+  "nature": {
+    "title": "Water, trees and roads",
+    "water": "Water under the ground",
+    "taken": "Taken out in a year",
+    "limit": "100 = all that is safe in a year",
+    "areas": "In {over} of the {total} areas checked, more is taken than the rain puts back.",
+    "areasNone": "In none of the {total} areas checked is more taken than the rain puts back.",
+    "waterVs": {
+      "better": "Takes out less than India as a whole",
+      "same": "Takes out about as much as India",
+      "behind": "Takes out more than India as a whole"
+    },
+    "waterWhen": "Report of 2025. An estimate, not a meter reading.",
+    "trees": "Land under forest",
+    "treesText": "{n} of every 100 parts of the land have trees close enough to count as forest.",
+    "treesVs": {
+      "better": "A bigger share than India as a whole",
+      "same": "About the same share as India",
+      "behind": "A smaller share than India as a whole"
+    },
+    "more": "{n} sq km more forest than in 2021",
+    "less": "{n} sq km less forest than in 2021",
+    "still": "Nearly the same forest as in 2021",
+    "treesWhen": "Satellite survey of 2023. Orchards count too.",
+    "ask": "Which lakes near us were cleaned last year? Which road crossing has the most accidents, and what is planned there?"
+  },
+  "more": {
+    "title": "Symbols and holidays",
+    "titleHolidays": "Holidays",
+    "symbols": "Symbols of {state}",
+    "state-animal": "Animal",
+    "state-bird": "Bird",
+    "state-tree": "Tree",
+    "state-flower": "Flower",
+    "book": "From a book of 2017 by the Wildlife Institute of India. A state can change its symbols.",
+    "karnataka": "We left out the animal, because government papers do not agree on it.",
+    "holidays": "Next holidays",
+    "own": "Days when government offices here are closed.",
+    "central": "Days when central government offices are closed. We do not have the list of {state} yet.",
+    "move": "Dates that follow the moon may move by a day.",
+    "over": "The holidays on this list are over. The next list is not here yet.",
+    "all": "All holidays"
+  },
+  "help": {
+    "title": "Help numbers and sites",
+    "call": "Call",
+    "sites": "Do it online",
+    "grievance-helpline": "Complaints to the government here",
+    "grievance-portal": {
+      "name": "Make a complaint",
+      "text": "Tell the government here what is not working."
+    },
+    "citizen-services": {
+      "name": "Get a certificate",
+      "text": "Certificates and other services online."
+    },
+    "rti-online": {
+      "name": "Ask a question (RTI)",
+      "text": "Offices must answer. Every citizen can ask."
+    },
+    "rti-some": "Only some offices take questions here. For the others, send a paper letter.",
+    "rti-centre": {
+      "name": "Ask the Centre (RTI)",
+      "text": "Ask any central government office a question."
+    },
+    "job-portal": {
+      "name": "Find work",
+      "text": "The free job site of the central government."
+    },
+    "checked": "We opened these sites on {date}. They open in a new tab."
+  },
+  "notes": {
+    "title": "Where this comes from, and what it cannot tell",
+    "source": "Sources",
+    "checked": "We read these figures from the official documents twice before putting them here.",
+    "average": "A figure for a whole state hides big differences between its districts.",
+    "survey": "A survey asks some homes, not all. Small differences can be chance.",
+    "income": "Average income is the income of the whole state shared equally. India’s figure beside it is from the same older series, so the two can be compared.",
+    "budget": "The budget shares are from PRS, an independent research body that reads every state’s budget. They are rounded.",
+    "border": "The forest share here uses a map border, because the official area was still awaited.",
+    "bengal": "The ministry put together the 2024 road figures of West Bengal from another police system, so do not compare them with 2023.",
+    "list": "The list of districts is our own. The number of people in each comes from the Census of 2011.",
+    "src": {
+      "registry": "People in each open district",
+      "map": "District map",
+      "groundwater-extraction-2025": "Water under the ground",
+      "forest-cover-2023": "Forest",
+      "income-per-person-state": "Average income",
+      "unemployment-rate": "Work",
+      "state-budget-2026-27": "State budget",
+      "nfhs6-children-stunted": "Children and health",
+      "nfhs5-children-stunted": "Homes and women, older survey",
+      "school-dropout-secondary": "Schools",
+      "road-deaths": "Road accidents",
+      "who-runs-the-state": "Leaders",
+      "state-basic-numbers": "Seats",
+      "state-symbols": "State symbols",
+      "public-holidays-2027": "Holidays",
+      "state-help-links": "Help numbers and sites"
+    },
+    "symbols": "The symbols are from a book of 2017 by the Wildlife Institute of India. A state can change them."
+  },
+  "roads": {
+    "deaths": "Lives lost on the roads in 2024",
+    "people": "{n, plural, one {person died} other {people died}} in road accidents",
+    "day": "About {n} every day",
+    "month": "About {n} every month",
+    "none": "The police recorded no road deaths in 2024.",
+    "accidents": "{n, plural, one {{count} accident was} other {{count} accidents were}} recorded by the police.",
+    "big": "A state with more people and vehicles also has more accidents. So the number does not say which state has safer roads."
+  }
+}

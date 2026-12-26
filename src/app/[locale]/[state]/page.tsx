@@ -4,11 +4,13 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// State page: which districts of this state can I open, and which are still to
-// come? The name and one sentence, the open districts and
-// those to come (each page takes a vote) beside the map, supporters and sources.
-// Every count comes from the registry (src/lib/constants/districts.ts), which
-// does not list every district of every state, so the text says "we list".
+// State page. First what most visitors come for: which districts of this state
+// can I open, and how do I vote for one that is not open yet (closed list),
+// beside the map. Then four numbers at a glance, a sticky list of sections, and
+// the state in checked facts (src/components/state/StateFacts.tsx), for all 36
+// states and union territories. Supporters and one closed part with the sources.
+// Every count of districts comes from the registry (src/lib/constants/districts.ts),
+// which does not list every district of every state, so the text says "we list".
 
 export const revalidate = 3600; // ISR: hourly — the New pills depend on go-live dates (day granularity)
 
@@ -30,7 +32,10 @@ import s from "@/components/district/overview/overview.module.css";
 import Link from "next/link";
 import DistrictLandmark from "@/components/district/DistrictLandmark";
 import PlaceHero from "@/components/district/overview/PlaceHero";
-import { Card, ModulePage, Pill, Section, SourcesFooter } from "@/components/district/ui";
+import { Card, ModulePage, Pill, Section } from "@/components/district/ui";
+import SectionTabs from "@/components/common/SectionTabs";
+import { StateFacts, StateGlance, StateNotes, stateTabs } from "@/components/state/StateFacts";
+import f from "@/components/state/state.module.css";
 import { getDistrictHue, hueClass } from "@/lib/design/hues";
 import PageData from "@/components/providers/PageData";
 import ScopedMessages from "@/i18n/ScopedMessages";
@@ -100,6 +105,7 @@ async function StatePageContent({ params }: Props) {
   const live = stateData.districts.filter((d) => d.active);
   const coming = stateData.districts.filter((d) => !d.active);
   const hasMap = hasStateMap(stateSlug);
+  const tabs = await stateTabs(locale, stateSlug);
   const totalDistricts = stateData.districts.length;
   const subUnits = (district: string) => {
     const en = getStateConfig(stateSlug, district)?.subDistrictUnitPlural ?? "Taluks";
@@ -119,7 +125,7 @@ async function StatePageContent({ params }: Props) {
 
   return (
     <main id="main-content" tabIndex={-1} style={{ outline: "none" }}>
-      <ModulePage>
+      <ModulePage className={f.top}>
         <PlaceHero
           hue="blue"
           name={stateName}
@@ -163,16 +169,19 @@ async function StatePageContent({ params }: Props) {
                 </Section>
               )}
               {coming.length > 0 && (
-                <Section title={t("sectionComing")}>
-                  <DistrictsToCome
-                    stateSlug={stateSlug}
-                    stateName={stateData.name}
-                    places={coming.map((d) => {
-                      const names = placeNamePair(d, locale);
-                      return { slug: d.slug, nameEn: d.name, name: names.primary, lang: names.primaryLang };
-                    })}
-                  />
-                </Section>
+                <details className="ftp-fold" open={live.length === 0}>
+                  <summary><h2 className="ftp-title">{t("comingFold", { n: coming.length })}</h2></summary>
+                  <div className={f.coming}>
+                    <DistrictsToCome
+                      stateSlug={stateSlug}
+                      stateName={stateData.name}
+                      places={coming.map((d) => {
+                        const names = placeNamePair(d, locale);
+                        return { slug: d.slug, nameEn: d.name, name: names.primary, lang: names.primaryLang };
+                      })}
+                    />
+                  </div>
+                </details>
               )}
             </div>
             {hasMap && (
@@ -185,17 +194,17 @@ async function StatePageContent({ params }: Props) {
           </div>
         </div>
 
+        <StateGlance locale={locale} state={stateSlug} name={stateName} />
+      </ModulePage>
+
+      <SectionTabs mode="sections" label={tabs.label} items={tabs.items} />
+
+      <ModulePage className={f.below}>
+        <StateFacts locale={locale} state={stateSlug} name={stateName} />
         <div className={s.last}>
           <StateSupporters stateSlug={stateSlug} />
         </div>
-
-        <SourcesFooter
-          sources={[
-            { name: t("srcRegistry") },
-            ...(census.size > 0 ? [{ name: t("censusOfIndia"), url: "https://censusindia.gov.in/" }] : []),
-            ...(hasMap ? [{ name: t("srcMap"), url: "https://github.com/datameet/maps" }] : []),
-          ]}
-        />
+        <StateNotes locale={locale} state={stateSlug} census={census.size > 0} map={hasMap} />
       </ModulePage>
     </main>
   );
