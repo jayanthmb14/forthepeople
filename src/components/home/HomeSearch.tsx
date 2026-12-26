@@ -5,13 +5,14 @@
  */
 
 // The search box on the home page. Focus lists the live districts; typing
-// narrows the list: live districts first (open the page), then districts that
-// are not live yet (open the vote page). Old and everyday names work
+// narrows the list: states, live districts (open the page), then districts
+// that are not live yet (open the vote page). Old and everyday names work
 // ("Mysore", "Gurgaon"; district-search.ts). Enter opens the first result, the
 // down key moves into the list, Escape closes it.
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Search } from "lucide-react";
@@ -20,6 +21,8 @@ import { usePlaceText } from "@/i18n/client";
 import { buildDistrictIndex, earlyQuery, searchDistricts } from "./district-search";
 import { NamedTopics, TopicWhere, TryTopics, useTopicMatches } from "@/components/layout/topic-matches";
 import { DistrictResultList, districtHref, onListKeyDown } from "./DistrictFinder";
+import { asksPrices, searchStates } from "@/components/layout/place-search";
+import finder from "./finder.module.css";
 import styles from "./home.module.css";
 
 export const HOME_SEARCH_ID = "ftp-home-search";
@@ -29,6 +32,7 @@ export default function HomeSearch({ children }: { children?: React.ReactNode })
   const t = useTranslations("home");
   const th = useTranslations("header");
   const tp = useTranslations("page_home");
+  const ts = useTranslations("page_search");
   const locale = useLocale();
   const place = usePlaceText();
   const router = useRouter();
@@ -44,11 +48,13 @@ export default function HomeSearch({ children }: { children?: React.ReactNode })
   const results = typed
     ? searchDistricts(index, query, { live: 6, notLive: 6 })
     : { live: live.map((district) => ({ district, score: 1 })), notLive: [] };
+  const states = typed ? searchStates(query, place.state, 3) : [];
+  const prices = asksPrices(query);
   // "mandya crop" or "ration card" is not a place, but we know the page.
   const { named, topics } = useTopicMatches(query, index);
   const places = results.live.length + results.notLive.length;
-  const topic = places === 0 && !named ? topics.find((m) => m.slug !== "overview") : undefined;
-  const count = places + (named?.topics.length ?? 0) + (topic ? live.length : 0);
+  const topic = places === 0 && states.length === 0 && !prices && !named ? topics.find((m) => m.slug !== "overview") : undefined;
+  const count = places + states.length + (prices ? 1 : 0) + (named?.topics.length ?? 0) + (topic ? live.length : 0);
   const showList = open;
 
   // On a slow phone people type before the scripts arrive, and React would
@@ -88,10 +94,16 @@ export default function HomeSearch({ children }: { children?: React.ReactNode })
   function submit(e: React.FormEvent) {
     e.preventDefault();
     const first = typed ? (results.live[0] ?? results.notLive[0]) : null;
+    // "Goa" is a state before it is "North Goa"; an open district wins a tie.
+    if (!named && states[0] && (!first || states[0].score * 10 > first.score || (!first.district.active && states[0].score * 10 === first.score))) {
+      setOpen(false);
+      router.push(`/${locale}/${states[0].state.slug}`);
+      return;
+    }
     if (!first) {
       setOpen(true);
       // A page in the district they named opens; a topic alone does not say which district.
-      const link = named ? wrap.current?.querySelector<HTMLAnchorElement>("[data-results] a[href]") : null;
+      const link = named || prices ? wrap.current?.querySelector<HTMLAnchorElement>("[data-results] a[href]") : null;
       if (link) link.click();
       else input.current?.focus();
       return;
@@ -146,6 +158,12 @@ export default function HomeSearch({ children }: { children?: React.ReactNode })
               />
             ) : (
               <>
+                {(prices || states.length > 0) && (
+                  <ul className={finder.list}>
+                    {prices && <PageRow href={`/${locale}/prices`} name={ts("prices")} hint={ts("pricesHint")} onNavigate={() => setOpen(false)} />}
+                    {states.map(({ state: x }) => <PageRow key={x.slug} href={`/${locale}/${x.slug}`} name={place.state(x.slug, x.name)} hint={ts("stateHint")} onNavigate={() => setOpen(false)} />)}
+                  </ul>
+                )}
                 {named && <NamedTopics named={named} onNavigate={() => setOpen(false)} />}
                 {places > 0 && <DistrictResultList live={results.live} notLive={results.notLive} onNavigate={() => setOpen(false)} />}
                 {topic && <TopicWhere topic={topic} districts={live} onNavigate={() => setOpen(false)} />}
@@ -159,5 +177,19 @@ export default function HomeSearch({ children }: { children?: React.ReactNode })
         </div>
       </form>
     </div>
+  );
+}
+
+/** One page in the list of results: its name and what is on it. */
+function PageRow({ href, name, hint, onNavigate }: { href: string; name: string; hint: string; onNavigate: () => void }) {
+  return (
+    <li>
+      <Link href={href} className={finder.row} onClick={onNavigate}>
+        <span className={finder.rowMain}>
+          <span className={finder.rowName}>{name}</span>
+          <span className={finder.rowMeta}>{hint}</span>
+        </span>
+      </Link>
+    </li>
   );
 }

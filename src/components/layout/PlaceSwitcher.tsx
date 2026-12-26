@@ -9,7 +9,7 @@
 //
 //   nothing typed   search · Use my location · the taluks of this district ·
 //                   live districts · all states with their districts · India
-//   typing          topics of this district · taluks · districts · India;
+//   typing          topics of this district · states · taluks · districts · India;
 //                   outside a district, a topic asks for the district first
 //
 // Old names work (Mysore, Bangalore): home/district-search.ts. Districts
@@ -33,7 +33,7 @@ import { topicHref } from "@/lib/topics";
 import { useModuleText, usePlaceText } from "@/i18n/client";
 import { placeName, placeNamePair, type NamedPlace } from "@/i18n/place-name";
 import { TopicIcon } from "./TopicTile";
-import { holds, searchTaluks, searchTopics } from "./place-search";
+import { asksPrices, holds, searchStates, searchTaluks, searchTopics } from "./place-search";
 import { NamedTopics, TopicWhere, useTopicMatches, TryTopics } from "./topic-matches";
 import { INDIA_WORDS } from "./topic-words";
 import s from "@/components/home/finder.module.css";
@@ -101,9 +101,8 @@ export default function PlaceSwitcher({ current, focusSearch, onNavigate }: Plac
   const index = buildDistrictIndex((slug, name) => place.state(slug, name));
   const districts = searchDistricts(index, query, { live: 10, notLive: 20 });
   const talukHits = searchTaluks(query);
-  const stateHits = q
-    ? INDIA_STATES.filter((x) => x.districts.some((d) => d.active) && [x.name, x.nameLocal, place.state(x.slug, x.name)].some((n) => normaliseSearch(n).startsWith(q)))
-    : [];
+  const stateHits = searchStates(query, place.state);
+  const pricesHit = asksPrices(query);
   // Topics of the district you are on; those without data last, marked so.
   const topicHits = searchTopics(query, SIDEBAR_MODULES, (m) => [[mt.label(m.slug), m.label], [mt.description(m.slug), m.description]]);
   const hasData = (m: { slug: string }) => topicHasContent(m.slug, datasets);
@@ -123,7 +122,7 @@ export default function PlaceSwitcher({ current, focusSearch, onNavigate }: Plac
   const liveDistricts = states
     .flatMap((x) => x.districts.filter((d) => d.active).map((d) => ({ d, state: x })))
     .sort((a, b) => a.d.name.localeCompare(b.d.name));
-  const total = topics.length + (named?.topics.length ?? 0) + topicsToPlace.length * liveDistricts.length + talukHits.length + stateHits.length + districts.live.length + districts.notLive.length + (indiaHit ? 1 : 0);
+  const total = topics.length + (named?.topics.length ?? 0) + topicsToPlace.length * liveDistricts.length + talukHits.length + stateHits.length + districts.live.length + districts.notLive.length + (indiaHit ? 1 : 0) + (pricesHit ? 1 : 0);
 
   const row = (key: string, href: string, label: ReactNode, opts: { meta?: string; here?: boolean; vote?: boolean; icon?: ReactNode } = {}) => (
     <li key={key}>
@@ -154,7 +153,7 @@ export default function PlaceSwitcher({ current, focusSearch, onNavigate }: Plac
                   <ChevronRight size={16} aria-hidden className={s.stateChevron} />
                 </summary>
                 <ul className={s.list}>
-                  {x.live > 0 && row("state", `/${locale}/${x.slug}`, t("stateOpen", { state: name }))}
+                  {row("state", `/${locale}/${x.slug}`, t("stateOpen", { state: name }))}
                   {[...x.districts]
                     .sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name))
                     .map((d) =>
@@ -210,6 +209,7 @@ export default function PlaceSwitcher({ current, focusSearch, onNavigate }: Plac
       <div data-results className={s.results} onKeyDown={(e) => onListKeyDown(e, inputRef.current)}>
         {q ? (
           <>
+            {pricesHit && <ul className={s.list}>{row("prices", `/${locale}/prices`, ts("prices"), { meta: ts("pricesHint") })}</ul>}
             {live && base && topics.length > 0 && (
               <Group title={t("topicsIn", { name: placeName(live, locale) })}>
                 {topics.map((m) => row(m.slug, topicHref(base, m.slug), mt.label(m.slug), { icon: <TopicIcon slug={m.slug} muted={!hasData(m)} />, meta: hasData(m) ? mt.description(m.slug) : tt("missing") }))}
@@ -218,7 +218,7 @@ export default function PlaceSwitcher({ current, focusSearch, onNavigate }: Plac
             {named && <NamedTopics named={named} onNavigate={onNavigate} />}
             {stateHits.length > 0 && (
               <Group title={t("statesFound")}>
-                {stateHits.map((x) => row(x.slug, `/${locale}/${x.slug}`, place.state(x.slug, x.name)))}
+                {stateHits.map(({ state: x }) => row(x.slug, `/${locale}/${x.slug}`, place.state(x.slug, x.name), { meta: ts("stateHint") }))}
               </Group>
             )}
             <DistrictResultList live={districts.live} notLive={[]} onNavigate={onNavigate} currentSlug={current.district} />

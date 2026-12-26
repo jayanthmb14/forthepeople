@@ -3,12 +3,12 @@
  * © 2026 Jayanth M B. MIT License.
  */
 
-// Finding a taluk (mandal, tehsil…) or a topic by name, for the header's
-// place switcher. Pure; tests/place-search.test.ts. Only taluks that have a
+// Finding a state, a taluk (mandal, tehsil…) or a topic by name, for the
+// header's place switcher and the home page's box. Pure; tests/place-search.test.ts. Only taluks that have a
 // page: those of a live district whose list has been checked (shownSubUnits).
 import { INDIA_STATES, shownSubUnits, type District, type State, type Taluk } from "@/lib/constants/districts";
 import { compact, keyScore, normaliseSearch } from "@/components/home/district-search";
-import { FILLER_WORDS, TOPIC_WORDS } from "./topic-words";
+import { FILLER_WORDS, PRICE_WORDS, TOPIC_WORDS } from "./topic-words";
 
 export interface TalukMatch {
   taluk: Taluk;
@@ -39,6 +39,43 @@ export function searchTaluks(query: string, limit = 6): TalukMatch[] {
     .sort((a, b) => b.score - a.score || a.taluk.name.localeCompare(b.taluk.name))
     .slice(0, limit)
     .map(({ taluk, district, state }) => ({ taluk, district, state }));
+}
+
+/** Other names of a state; its page says the name of today. */
+const STATE_ALIASES: Readonly<Record<string, readonly string[]>> = {
+  kerala: ["Keralam", "केरल", "केरलम", "ಕೇರಳ", "ಕೇರಳಂ"],
+  odisha: ["Orissa"],
+  uttarakhand: ["Uttaranchal"],
+  puducherry: ["Pondicherry", "Pondy"],
+  "jammu-kashmir": ["Jammu and Kashmir", "Kashmir", "J&K"],
+  "andaman-nicobar": ["Andaman and Nicobar"],
+  "dadra-nagar-haveli": ["Daman", "Diu", "Daman and Diu"],
+};
+
+/**
+ * Every state and union territory has a page, with or without an open
+ * district. Found by its name ("ker", "kashmir") or by a line that names it
+ * ("capital of karnataka", "holidays in goa"). Best match first; the score is
+ * that of keyScore, 1 for a name inside a longer line. `label` gives the name
+ * in the page's language.
+ */
+export function searchStates(query: string, label: (slug: string, name: string) => string, limit = 6): { state: State; score: number }[] {
+  const q = normaliseSearch(query);
+  if (!q) return [];
+  return INDIA_STATES.map((state) => {
+    const keys = [state.name, state.nameLocal, label(state.slug, state.name), ...(STATE_ALIASES[state.slug] ?? [])].filter(Boolean).map(normaliseSearch);
+    const named = Math.max(...keys.map((k) => keyScore(k, q, compact(q))));
+    return { state, score: named >= 2 ? named : keys.some((k) => ` ${q} `.includes(` ${k} `)) ? 1 : 0 };
+  })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score || a.state.name.localeCompare(b.state.name))
+    .slice(0, limit);
+}
+
+/** "gold rate today", "petrol": asked on the prices page of all India. */
+export function asksPrices(query: string): boolean {
+  const kept = normaliseSearch(query).split(" ").filter((w) => w.length > 2 && !FILLER_WORDS.has(w));
+  return kept.length > 0 && kept.every((w) => PRICE_WORDS.some((x) => holds(x, w)));
 }
 
 /** Is the query in the text? English words match from their start: "rti" is not in "certificates". */

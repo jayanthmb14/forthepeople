@@ -5,9 +5,10 @@
  * Taluk search in the header's place switcher, and what an address names.
  */
 import { describe, expect, it } from "vitest";
-import { placeAndTopic, searchTaluks, searchTopics } from "@/components/layout/place-search";
+import { asksPrices, placeAndTopic, searchStates, searchTaluks, searchTopics } from "@/components/layout/place-search";
 import { TOPIC_WORDS, TRY_TOPICS } from "@/components/layout/topic-words";
 import { buildDistrictIndex } from "@/components/home/district-search";
+import { INDIA_STATES } from "@/lib/constants/districts";
 import { SIDEBAR_MODULES } from "@/lib/constants/sidebar-modules";
 import { districtRoute } from "@/components/district/shell/path";
 
@@ -65,12 +66,16 @@ describe("the words people type", () => {
   });
   it("answer what a reader types in everyday words", () => {
     const first: Record<string, string> = {
-      sugarcane: "made-here", "farmer loan": "schemes", "crop loan": "schemes", potato: "crops", potatoes: "crops", "price of potato": "crops",
+      sugarcane: "industries", "farmer loan": "schemes", "crop loan": "schemes", potato: "crops", potatoes: "crops", "price of potato": "crops",
       "hospital near me": "health", hospitals: "health", "school near me": "schools", "how to get ration card": "services", "bank loan": "income",
       "आलू": "crops", "मेरे पास अस्पताल": "health", "राशन कार्ड कैसे बनवाएँ": "services", "किसान लोन": "schemes",
       "ಆಲೂಗಡ್ಡೆ": "crops", "ಹತ್ತಿರದ ಆಸ್ಪತ್ರೆ": "health", "ರೈತ ಸಾಲ": "schemes",
     };
     for (const [q, slug] of Object.entries(first)) expect(find(q)[0], q).toBe(slug);
+  });
+  it("lead to every page that deals with the thing", () => {
+    expect(find("sugarcane")).toEqual(["industries", "made-here", "crops"]);
+    expect(find("water").slice(0, 3)).toEqual(["jjm", "groundwater", "water"]);
   });
   it("still find something when one word of a longer line is known", () => {
     expect(find("cheap potato seller")).toEqual(["crops"]);
@@ -87,6 +92,35 @@ describe("the words people type", () => {
   it("are listed only for topics that exist", () => {
     const slugs = SIDEBAR_MODULES.map((m) => m.slug);
     expect(Object.keys(TOPIC_WORDS).filter((x) => !slugs.includes(x))).toEqual([]);
+  });
+});
+
+describe("searchStates", () => {
+  const find = (q: string) => searchStates(q, (slug, name) => (slug === "kerala" ? "Keralam (Kerala)" : name)).map((x) => x.state.slug);
+  it("finds every state and union territory by its name, open district or not", () => {
+    for (const s of INDIA_STATES) expect(find(s.name)[0], s.name).toBe(s.slug);
+  });
+  it("finds a state by its start, one word of it, or another name", () => {
+    expect(find("ker")).toEqual(["kerala"]);
+    expect(find("keralam")).toEqual(["kerala"]);
+    expect(find("bengal")).toEqual(["west-bengal"]);
+    expect(find("kashmir")).toEqual(["jammu-kashmir"]);
+    expect(find("orissa")).toEqual(["odisha"]);
+  });
+  it("finds the state in a longer line", () => {
+    expect(find("capital of karnataka")).toEqual(["karnataka"]);
+    expect(find("capital of kerala")).toEqual(["kerala"]);
+    expect(find("holidays in goa")).toEqual(["goa"]);
+  });
+  it("finds nothing for another word", () => {
+    for (const q of ["", "mandya", "zzzz", "crop price"]) expect(find(q), q).toEqual([]);
+  });
+});
+
+describe("asksPrices", () => {
+  it("knows what stands on the prices page", () => {
+    for (const q of ["gold price", "gold rate today", "silver", "petrol", "diesel price", "सोने का भाव", "ಚಿನ್ನದ ಬೆಲೆ"]) expect(asksPrices(q), q).toBe(true);
+    for (const q of ["", "price", "potato price", "karnataka", "golden temple"]) expect(asksPrices(q), q).toBe(false);
   });
 });
 

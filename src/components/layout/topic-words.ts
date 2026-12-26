@@ -18,14 +18,15 @@ export const TOPIC_WORDS: Readonly<Record<string, readonly string[]>> = {
   police: ["crime", "theft", "FIR", "police station", "पुलिस", "थाना", "ಪೊಲೀಸ್", "ಅಪರಾಧ", "thief", "stolen", "चोरी", "ಕಳ್ಳತನ"],
   finance: ["money", "spending", "funds", "बजट", "पैसा", "ಹಣ", "ಬಜೆಟ್", "tax money", "खर्च", "ಖರ್ಚು"],
   infrastructure: ["road", "bridge", "metro", "highway", "flyover", "construction", "सड़क", "पुल", "ರಸ್ತೆ", "ಸೇತುವೆ"],
+  industries: ["factory", "sugarcane", "sugar mill", "गन्ना", "ಕಬ್ಬು", "कारखाना", "ಕಾರ್ಖಾನೆ"],
   tenders: ["tender", "contract", "contractor", "bid", "टेंडर", "ठेका", "ಟೆಂಡರ್", "ಗುತ್ತಿಗೆ"],
   jjm: ["drinking water", "tap", "jal jeevan", "नल", "पानी", "ನಲ್ಲಿ", "ನೀರು"],
-  water: ["dam level", "reservoir", "canal", "river", "KRS", "irrigation", "बांध", "नहर", "पानी", "ಅಣೆಕಟ್ಟು", "ಜಲಾಶಯ", "ಕಾಲುವೆ", "ನೀರು", "dam", "जलाशय"],
+  water: ["water", "dam level", "reservoir", "canal", "river", "KRS", "irrigation", "बांध", "नहर", "पानी", "ಅಣೆಕಟ್ಟು", "ಜಲಾಶಯ", "ಕಾಲುವೆ", "ನೀರು", "dam", "जलाशय"],
   power: ["electricity", "current", "outage", "load shedding", "बिजली", "ವಿದ್ಯುತ್", "ಕರೆಂಟ್"],
   transport: ["bus", "train", "railway", "auto fare", "बस", "ट्रेन", "ಬಸ್", "ರೈಲು", "bus stand", "bus timing", "railway station", "रेल", "ಬಸ್ ನಿಲ್ದಾಣ"],
   health: ["hospital", "doctor", "clinic", "PHC", "अस्पताल", "डॉक्टर", "ಆಸ್ಪತ್ರೆ", "ವೈದ್ಯ", "medicine", "sick", "ill", "nurse", "health centre", "इलाज", "दवा", "ಚಿಕಿತ್ಸೆ", "ಔಷಧಿ"],
   schools: ["school admission", "college", "SSLC", "education", "स्कूल", "विद्यालय", "ಶಾಲೆ", "ಶಿಕ್ಷಣ", "teacher", "student", "शिक्षक", "ಶಿಕ್ಷಕ"],
-  crops: ["crop rate", "market rate", "mandi rate", "APMC", "paddy", "rice", "ragi", "wheat", "onion", "tomato", "jaggery", "coconut", "फसल", "भाव", "मंडी", "धान", "ಬೆಳೆ", "ಬೆಲೆ", "ಮಾರುಕಟ್ಟೆ", "ಭತ್ತ", "ರಾಗಿ", "vegetable", "fruit", "potato", "tomato price", "brinjal", "carrot", "beans", "cabbage", "cauliflower", "cucumber", "banana", "mango", "garlic", "ginger", "chilli", "dal", "pulses", "maize", "groundnut", "arecanut", "turmeric", "market", "sell crop", "सब्ज़ी", "सब्जी", "फल", "आलू", "टमाटर", "प्याज", "चावल", "गेहूँ", "दाल", "केला", "लहसुन", "ತರಕಾರಿ", "ಹಣ್ಣು", "ಆಲೂಗಡ್ಡೆ", "ಟೊಮೆಟೊ", "ಈರುಳ್ಳಿ", "ಅಕ್ಕಿ", "ಗೋಧಿ", "ಬೇಳೆ", "ಬಾಳೆ", "ಅಡಿಕೆ", "ತೆಂಗಿನಕಾಯಿ"],
+  crops: ["crop rate", "market rate", "mandi rate", "APMC", "paddy", "rice", "ragi", "wheat", "onion", "tomato", "jaggery", "sugarcane", "coconut", "गन्ना", "ಕಬ್ಬು", "फसल", "भाव", "मंडी", "धान", "ಬೆಳೆ", "ಬೆಲೆ", "ಮಾರುಕಟ್ಟೆ", "ಭತ್ತ", "ರಾಗಿ", "vegetable", "fruit", "potato", "tomato price", "brinjal", "carrot", "beans", "cabbage", "cauliflower", "cucumber", "banana", "mango", "garlic", "ginger", "chilli", "dal", "pulses", "maize", "groundnut", "arecanut", "turmeric", "market", "sell crop", "सब्ज़ी", "सब्जी", "फल", "आलू", "टमाटर", "प्याज", "चावल", "गेहूँ", "दाल", "केला", "लहसुन", "ತರಕಾರಿ", "ಹಣ್ಣು", "ಆಲೂಗಡ್ಡೆ", "ಟೊಮೆಟೊ", "ಈರುಳ್ಳಿ", "ಅಕ್ಕಿ", "ಗೋಧಿ", "ಬೇಳೆ", "ಬಾಳೆ", "ಅಡಿಕೆ", "ತೆಂಗಿನಕಾಯಿ"],
   farm: ["soil test", "fertiliser", "fertilizer", "agriculture", "खेती", "मिट्टी", "खाद", "ಕೃಷಿ", "ಮಣ್ಣು", "ಗೊಬ್ಬರ", "pest", "kisan call centre", "कीट", "ಕೀಟ"],
   "citizen-corner": ["helpline", "emergency number", "ambulance", "women helpline", "complaint", "pension", "हेल्पलाइन", "शिकायत", "ಸಹಾಯವಾಣಿ", "ದೂರು"],
   services: ["ration card", "birth certificate", "death certificate", "caste certificate", "income certificate", "domicile", "driving licence", "driving license", "property registration", "documents", "राशन कार्ड", "जन्म प्रमाण पत्र", "जाति प्रमाण पत्र", "ಪಡಿತರ ಚೀಟಿ", "ಜನನ ಪ್ರಮಾಣಪತ್ರ", "ಜಾತಿ ಪ್ರಮಾಣಪತ್ರ", "certificate", "प्रमाण पत्र", "ಪ್ರಮಾಣಪತ್ರ"],
@@ -57,12 +58,18 @@ export const FILLER_WORDS: ReadonlySet<string> = new Set([
   "a", "an", "the", "my", "me", "i", "we", "our", "is", "are", "was", "do", "does", "can", "to", "of", "in", "for", "on", "at", "and", "or", "with", "from",
   "how", "what", "where", "when", "who", "which", "much", "many", "near", "nearby", "nearest", "here", "get", "give", "find", "show", "apply", "need", "want",
   "today", "now", "latest", "list", "details", "info", "information", "online", "please", "district", "rate", "price", "number",
-  "मेरा", "मेरे", "मेरी", "पास", "में", "का", "की", "के", "को", "से", "है", "हैं", "कैसे", "कहाँ", "कहां", "क्या", "कितना", "कितने", "कब", "आज", "और", "जिला", "जिले", "चाहिए", "बनवाएँ", "बनाएं",
-  "ನನ್ನ", "ನಮ್ಮ", "ಹತ್ತಿರ", "ಹತ್ತಿರದ", "ಹೇಗೆ", "ಎಲ್ಲಿ", "ಏನು", "ಎಷ್ಟು", "ಯಾವಾಗ", "ಇಂದು", "ಮತ್ತು", "ಬೇಕು", "ಜಿಲ್ಲೆ", "ಜಿಲ್ಲೆಯ",
+  "मेरा", "मेरे", "मेरी", "पास", "में", "का", "की", "के", "को", "से", "है", "हैं", "कैसे", "कहाँ", "कहां", "क्या", "कितना", "कितने", "कब", "आज", "और", "जिला", "जिले", "चाहिए", "बनवाएँ", "बनाएं", "भाव", "दाम", "कीमत",
+  "ನನ್ನ", "ನಮ್ಮ", "ಹತ್ತಿರ", "ಹತ್ತಿರದ", "ಹೇಗೆ", "ಎಲ್ಲಿ", "ಏನು", "ಎಷ್ಟು", "ಯಾವಾಗ", "ಇಂದು", "ಮತ್ತು", "ಬೇಕು", "ಜಿಲ್ಲೆ", "ಜಿಲ್ಲೆಯ", "ಬೆಲೆ", "ದರ",
 ]);
 
 /** Offered when nothing is found: the pages that help most people. */
 export const TRY_TOPICS: readonly string[] = ["schemes", "citizen-corner", "crops"];
+
+/** Words that lead to the prices page of all India (/prices). */
+export const PRICE_WORDS: readonly string[] = [
+  "gold", "silver", "petrol", "diesel", "fuel", "dollar", "share market", "sensex", "nifty",
+  "सोना", "सोने", "चांदी", "चाँदी", "पेट्रोल", "डीज़ल", "डीजल", "डॉलर", "ಚಿನ್ನ", "ಚಿನ್ನದ", "ಬೆಳ್ಳಿ", "ಪೆಟ್ರೋಲ್", "ಡೀಸೆಲ್", "ಡಾಲರ್",
+];
 
 /** Words that lead to the India pages. */
 export const INDIA_WORDS: readonly string[] = [

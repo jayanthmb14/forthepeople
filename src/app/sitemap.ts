@@ -65,10 +65,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       });
     }
 
-    // Only ACTIVE state + district + module pages (not locked coming-soon
-    // districts — those render a preview, not data).
+    // Every state has a page with data; of the districts only the ACTIVE ones
+    // (the others render a preview, not data).
     for (const state of INDIA_STATES) {
-      if (!state.active) continue;
       const stateUrl = `${L}/${state.slug}`;
       entries.push({ url: stateUrl, changeFrequency: "monthly", priority: 0.6 });
 
