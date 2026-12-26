@@ -1,0 +1,32 @@
+/* Made here (MadeHereView.tsx). Tokens only. */
+
+.grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+.product { display: flex; align-items: flex-start; gap: 14px; min-width: 0; padding: 14px; border: 1px solid var(--ftp-border); border-radius: 14px; background: color-mix(in srgb, var(--hue-tint) 45%, var(--ftp-surface)); }
+.picture { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 16px; border: 1px solid var(--ftp-border); background: var(--ftp-surface); font-size: 36px; line-height: 1; color: var(--hue-deep); }
+.words { flex: 1; min-width: 0; }
+.name { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; color: var(--ftp-text); overflow-wrap: anywhere; }
+.name::first-letter { text-transform: uppercase; }
+.what { margin: 2px 0 0; font-size: 15px; line-height: 1.45; color: var(--ftp-text-2); }
+.marks { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.marks li { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--hue-deep); }
+.marks svg { flex: none; }
+
+.meanings { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.meanings > li + li { padding-top: 14px; border-top: 1px solid var(--ftp-border); }
+.meanings p { margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: var(--ftp-text); }
+.meanings p.none { color: var(--ftp-text-2); }
+.meaningName { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; line-height: 1.4; font-weight: 700; color: var(--hue-deep); }
+.meaningName svg { flex: none; }
+
+.link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--ftp-brand); }
+.link:hover { text-decoration: underline; }
+.link svg { flex: none; }
+
+.steps ol { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.steps li { font-size: 15px; line-height: 1.5; }
+
+@media (max-width: 480px) {
+  .grid { gap: 10px; }
+  .product { gap: 12px; padding: 12px; }
+  .picture { width: 52px; height: 52px; border-radius: 14px; font-size: 30px; }
+}

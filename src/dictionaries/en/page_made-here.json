@@ -1,0 +1,151 @@
+{
+  "answer": {
+    "few": "The government's lists name {items} for {district}.",
+    "many": "{n} products are on the government's lists for {district}. {g, plural, one {One of them has a protected name} other {# of them have a protected name}}, such as {example}."
+  },
+  "and": "{list} and {last}",
+  "known": "On the lists for {place}",
+  "mark": {
+    "odop": "Picked to promote",
+    "food": "Food pick",
+    "gi": "Protected name (GI tag)"
+  },
+  "marks": {
+    "title": "What do the marks mean?",
+    "odop": "The list is called One District One Product. The government picks products from each district and helps them become better known.",
+    "food": "The food ministry picked one food for the district.",
+    "gi": "The name belongs to a place, as with Mysore silk. Only makers registered for it may sell under this name."
+  },
+  "none": {
+    "odop": "{district} is not on this list.",
+    "food": "We found no entry for {district} on the ministry's map.",
+    "gi": "No protected name with {district} in it is on the list. Other protected names may still cover this area."
+  },
+  "open": {
+    "odop": "See the district products list",
+    "food": "See the food ministry's map",
+    "gi": "See the protected names list"
+  },
+  "maker": {
+    "title": "Do you make one of these?",
+    "s1": "See what help there is",
+    "b1": "The official page lists help with packing, a brand name, selling online and taking part in fairs.",
+    "s2": "Ask what is open now",
+    "b2": "Go to the district industries office. Ask about training, loans and which papers to bring.",
+    "s3": "Use the protected name",
+    "b3": "If you make such a product in its area, you can ask the GI office to register you as a user of the name.",
+    "s3new": "Protect a name together",
+    "b3new": "Makers of something special to this place can join as a group and ask the GI office to protect its name.",
+    "open": "Open the official page"
+  },
+  "why": {
+    "title": "Why it matters",
+    "body": "When buyers know where a thing is made, they can look for the real one. That can bring work to farmers, craft families and small workshops, and keep old skills alive."
+  },
+  "ask": {
+    "q1": "Who chose the products for {district}, and how?",
+    "q2": "How many makers here got help last year, and what kind of help?",
+    "q3": "Where can we buy these things straight from the people who make them?",
+    "who": "the district industries office (often called the District Industries Centre)."
+  },
+  "next": {
+    "q": "Which factories and companies are here?",
+    "a": "See the local industries"
+  },
+  "nextWork": {
+    "q": "Looking for work?",
+    "a": "See free government sites for jobs and skills"
+  },
+  "nextHelp": {
+    "q": "Need money help?",
+    "a": "See the government schemes"
+  },
+  "notes": {
+    "choice": "Being on a list is a choice of the government. It does not mean this is the biggest business of the district.",
+    "area": "The protected names list shows only the state. We matched it by the place in the name, so the real area can be bigger or different from today's district.",
+    "pictures": "The short explanations and the pictures are ours. The lists print only the names.",
+    "mysuru": "For Mysuru the district list prints only the letters ESDM. We take them to mean the design and making of electronics.",
+    "mumbai": "The food ministry's map has only the name Mumbai. We show its product with Mumbai City."
+  },
+  "when": {
+    "odop": "February 2026",
+    "food": "Read on 25 December 2026",
+    "gi": "As on 31 December 2025"
+  },
+  "name": {
+    "auto-refurb": "parts for repairing vehicles",
+    "software": "computer services and research",
+    "silk-sarees": "handloom silk sarees",
+    "jaggery": "jaggery",
+    "rice": "rice products",
+    "electronics": "electronics",
+    "rosewood-inlay": "rosewood inlay",
+    "gems": "gems and jewellery",
+    "leather": "leather",
+    "seafood": "sea products",
+    "engineering": "engineering goods",
+    "frozen-food": "frozen food",
+    "auto-parts": "engineering goods and vehicle parts",
+    "gold-jewellery": "gold jewellery with stones",
+    "chikan": "chikan embroidery",
+    "zardozi": "zardozi embroidery",
+    "leather-goods": "leather goods",
+    "kids-wear": "children's and ready-made clothes",
+    "bakery": "bakery products",
+    "banana": "banana",
+    "tomato": "tomato",
+    "snacks": "ready-to-eat snacks",
+    "mango": "mango",
+    "betel-leaf": "Mysore betel leaf",
+    "jasmine": "Mysore jasmine (Mallige)",
+    "mysore-silk": "Mysore silk",
+    "paintings": "Mysore traditional paintings",
+    "ganjifa": "Ganjifa cards of Mysore",
+    "incense": "Mysore agarbathi",
+    "sandalwood-oil": "Mysore sandalwood oil",
+    "sandal-soap": "Mysore Sandal Soap",
+    "blue-grapes": "Bangalore blue grapes",
+    "rose-onion": "Bangalore rose onion",
+    "pagadi": "Puneri pagadi",
+    "haleem": "Hyderabad haleem",
+    "lac-bangles": "Hyderabad lac bangles"
+  },
+  "what": {
+    "auto-refurb": "Parts that help old cars and other vehicles work like new.",
+    "software": "Software, work done on computers, and inventing new things.",
+    "silk-sarees": "Silk sarees woven by hand on a loom.",
+    "jaggery": "Sweet blocks made by boiling sugarcane juice.",
+    "rice": "Food made from rice.",
+    "electronics": "Planning and making electronic parts and devices.",
+    "rosewood-inlay": "Pictures made by setting small pieces into dark rosewood.",
+    "gems": "Precious stones and ornaments.",
+    "leather": "The strong material that shoes, belts and bags are made of.",
+    "seafood": "Fish and other things from the sea.",
+    "engineering": "Machines, tools and metal parts.",
+    "frozen-food": "Food kept very cold so that it stays good for longer.",
+    "auto-parts": "Machine parts, and parts for cars, buses and bikes.",
+    "gold-jewellery": "Gold ornaments set with stones.",
+    "chikan": "Fine patterns sewn on cloth by hand.",
+    "zardozi": "Patterns sewn on cloth with shiny metal thread.",
+    "leather-goods": "Bags, belts, shoes and other things made of leather.",
+    "kids-wear": "Clothes that are already sewn when you buy them.",
+    "bakery": "Bread, biscuits and cakes.",
+    "banana": "The fruit, and food made from it.",
+    "tomato": "The vegetable, and food made from it.",
+    "snacks": "Snacks you can eat straight from the packet.",
+    "mango": "The fruit, and food made from it.",
+    "betel-leaf": "The green leaf that paan is made with.",
+    "jasmine": "White flowers with a strong, sweet smell.",
+    "mysore-silk": "Soft, shiny cloth, best known as sarees.",
+    "paintings": "Paintings in the old style of Mysuru.",
+    "ganjifa": "Old-style playing cards, painted by hand.",
+    "incense": "Sticks that give a sweet smell when they burn.",
+    "sandalwood-oil": "Sweet-smelling oil from the wood of the sandal tree.",
+    "sandal-soap": "Soap that smells of sandalwood.",
+    "blue-grapes": "Dark blue grapes.",
+    "rose-onion": "A small, deep pink onion.",
+    "pagadi": "The traditional turban of Pune.",
+    "haleem": "A thick dish of meat, wheat and lentils, cooked slowly.",
+    "lac-bangles": "Bangles shaped from lac, a natural resin."
+  }
+}
