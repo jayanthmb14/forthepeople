@@ -1,0 +1,20 @@
+/* Trees and forest: a hundred parts of land. Tokens only. */
+
+.one { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.field { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; flex: none; width: 100%; max-width: 270px; }
+.tree, .land { display: grid; place-items: center; aspect-ratio: 1; border-radius: 4px; }
+.tree { background: var(--hue-pop); color: var(--hue-deep); }
+.tree svg { width: 80%; height: 80%; stroke-width: 2.4; }
+.land { background: var(--ftp-surface-2); box-shadow: inset 0 0 0 1px var(--ftp-border); }
+.count { display: grid; gap: 2px; margin: 0; }
+.two .count { margin-top: 10px; }
+.big { font-size: 28px; line-height: 1.2; font-weight: 700; color: var(--hue-deep); }
+.small { margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: var(--ftp-text-2); max-width: 72ch; }
+
+.changes { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+.change { display: flex; align-items: flex-start; gap: 12px; }
+.arrow { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--hue-tint); color: var(--ftp-text-2); }
+.arrow[data-way="more"] { color: var(--ftp-live); }
+.arrow[data-way="less"] { color: var(--ftp-warn); }
+.line { display: block; margin-top: 2px; }

@@ -1,0 +1,62 @@
+{
+  "answer": {
+    "one": "Of every 100 parts of land in {district}, about {n} {n, plural, one {is} other {are}} under trees.",
+    "two": "Of every 100 parts of land, about {x} are under trees in {a} and about {y} in {b}.",
+    "none": "The report gives no figure for {district}. In {state}, about {n} of every 100 parts of land are under trees."
+  },
+  "field": {
+    "title": "If the land had 100 squares",
+    "counts": "What counts: any patch of trees of 1 hectare (about 2.5 acres) or more that a satellite can see. Orchards and planted trees count too, not only wild forest. Single trees do not."
+  },
+  "of": "{n} of 100",
+  "india": "India",
+  "compare": "Next to the state and India",
+  "verdict": {
+    "better": "{place} has a bigger share of its land under trees than {base}.",
+    "same": "{place} has about the same share of its land under trees as {base}.",
+    "behind": "{place} has a smaller share of its land under trees than {base}."
+  },
+  "crowded": "A crowded city has little open land, so a whole state will often have more.",
+  "change": {
+    "title": "More or less than in the 2021 report?",
+    "more": "{n} sq km more.",
+    "less": "{n} sq km less.",
+    "acres": "That is about {n} acres."
+  },
+  "way": {
+    "more": "More land under trees",
+    "less": "Less land under trees",
+    "same": "Almost no change"
+  },
+  "why": {
+    "title": "Why it matters",
+    "body": "Trees give shade and cool the air around them. Their roots hold the soil in place and help rain water go into the ground. Birds, bees and animals live in them."
+  },
+  "ask": {
+    "q1": "How many trees were planted here last year, and how many of them are still alive?",
+    "q2": "Which roads, lakes and school grounds have space for more trees?",
+    "q3": "When trees are cut for a road or a building, how many new ones are planted, and where?",
+    "who": "the forest department, or your village council or city corporation."
+  },
+  "next": {
+    "q": "Is it getting hotter here?",
+    "a": "See heat and rain since the 1960s"
+  },
+  "nextWater": {
+    "q": "Is there enough water under the ground?",
+    "a": "See water under the ground"
+  },
+  "nextSky": {
+    "q": "How is the weather now?",
+    "a": "See weather and rain"
+  },
+  "notes": {
+    "what": "Land counts as forest when the patch is 1 hectare or more and tree tops cover at least 10 of every 100 parts of it. Smaller patches and single trees are not in these numbers.",
+    "kind": "The figure does not say what kind of trees they are, or how healthy they are. Orchards and plantations are in it.",
+    "change": "The change is against the 2021 figures as the Forest Survey corrected them in the 2023 report. It will not match the older 2021 report. We do not know the reason for a change.",
+    "mumbai": "Mumbai City and Mumbai Suburban are counted apart, so we show both.",
+    "delhi": "This is New Delhi district, not all of Delhi."
+  },
+  "source": "Forest report of India, 2023",
+  "when": "2023 report, compared with 2021"
+}
