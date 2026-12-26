@@ -57,7 +57,9 @@
   "inKg": "{price} a kg",
   "why": {
     "q": "Why is the price old?",
-    "a": "Our prices come from AGMARKNET, the government's market price site. The newest price it has given us for {district} is from {date}. We do not know why there is no newer one."
+    "a": "Our prices come from AGMARKNET, the government's market price site. The newest price it has given us for {district} is from {date}. We do not know why there is no newer one.",
+    "freshQ": "Why might I get a different price?",
+    "freshA": "The big number is the usual price: what most of the crop sold for that day. Some can sell for less, and some for more."
   },
   "unitQuintal": "100 kg (1 quintal)",
   "unitKg": "1 kg",

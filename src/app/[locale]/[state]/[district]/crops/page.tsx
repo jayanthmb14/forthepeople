@@ -258,7 +258,7 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
         </>
       )}
 
-      {day && isLate && <TopicWhy locale={locale} state={state} district={district} why={{ q: t("why.q"), a: t("why.a", { district: districtName, date: fullDay(day) }) }} />}
+      {day && <TopicWhy locale={locale} state={state} district={district} why={isLate ? { q: t("why.q"), a: t("why.a", { district: districtName, date: fullDay(day) }) } : { q: t("why.freshQ"), a: t("why.freshA") }} />}
       <TopicNext locale={locale} state={state} district={district} topic="crops" />
       <PageEnd
         module="crops"
