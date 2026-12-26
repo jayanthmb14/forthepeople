@@ -60,6 +60,7 @@ export const PAGE_NAMESPACES: readonly string[] = [
   "page_power",
   "page_prices",
   "page_privacy",
+  "page_quiz",
   "page_responsibility",
   "page_road-safety",
   "page_rti",

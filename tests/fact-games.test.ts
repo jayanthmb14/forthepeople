@@ -9,7 +9,9 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { factDataset, factRows } from "@/lib/facts";
+import { PRODUCT, quizQuestions, SIGNATURE } from "@/lib/facts/quiz";
 import { MEASURES, scoreSheets } from "@/lib/facts/scorecard";
+import { productKeys } from "@/app/[locale]/[state]/[district]/made-here/products";
 import { localityKey, MONUMENTS_ID, PLACE_KEYS } from "@/lib/facts/monuments";
 
 const words = (locale: string, page: string) => JSON.parse(readFileSync(path.join(__dirname, "..", "src", "dictionaries", locale, `${page}.json`), "utf8"));
@@ -55,5 +57,39 @@ describe("the scorecard", () => {
 
   it("does not set incomes of two different years side by side", () => {
     expect(scoreSheets("tamil-nadu", "chennai")[0].rows.find((r) => r.key === "income")?.india).toBeNull();
+  });
+});
+
+describe("the quiz", () => {
+  const made = (slug: string) => factRows("made-here", "district", slug).flatMap((r) => { try { return productKeys(String(r.value)); } catch { return []; } });
+
+  it.each(OPEN)("%s / %s has five questions with three different answers, one of them true", (state, district) => {
+    const qs = quizQuestions(state, district);
+    expect(qs.length).toBe(5);
+    expect(new Set(qs.map((q) => q.kind)).size).toBe(5);
+    for (const q of qs) {
+      expect(q.options.length).toBe(3);
+      expect(q.right).toBeGreaterThanOrEqual(0);
+      if (q.kind === "place") {
+        const here = factRows(MONUMENTS_ID, "district", district, "monument-name").map((r) => PLACE_KEYS[String(r.value)][0]);
+        q.options.forEach((o, i) => expect(here.includes(o.key), o.key).toBe(i === q.right));
+        q.options.forEach((o) => expect(o.key).toBe(SIGNATURE[o.district]));
+      } else if (q.kind === "product") {
+        // Not on any of the three lists of the district, and true for the district that the answer names.
+        q.options.forEach((o, i) => expect(made(district).includes(o.key), o.key).toBe(i === q.right));
+        q.options.forEach((o) => { expect(o.key).toBe(PRODUCT[o.district][0]); expect(made(o.district)).toContain(o.key); });
+      } else if (q.kind !== "climate") {
+        const [a, b, c] = q.options;
+        expect(Math.min(b - a, c - b), `${q.kind} ${q.options}`).toBeGreaterThanOrEqual(18);
+        expect(a).toBeGreaterThan(0);
+        if (q.kind === "cooking" || q.kind === "reading") expect(c).toBeLessThanOrEqual(100);
+      }
+    }
+  });
+
+  it("asks Mandya about its own figures", () => {
+    const qs = quizQuestions("karnataka", "mandya");
+    const right = Object.fromEntries(qs.map((q) => [q.kind, q.options[q.right]]));
+    expect(right).toMatchObject({ place: { key: "gumbaz" }, product: { key: "jaggery" }, climate: "warmer", cooking: 91, water: 66 });
   });
 });

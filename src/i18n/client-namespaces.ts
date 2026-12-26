@@ -50,7 +50,7 @@ export const CLIENT_NAMESPACES = {
   "state/district/police": ["ai", "moduleNews", "page_facts", "page_next", "page_police"],
   "state/district/population": ["ai", "moduleNews", "page_census", "page_facts", "page_next", "page_population"],
   "state/district/power": ["ai", "moduleNews", "page_facts", "page_missing", "page_next", "page_power"],
-  "state/district/quiz": [],
+  "state/district/quiz": ["page_facts", "page_quiz", "site"],
   "state/district/responsibility": ["moduleNews", "page_facts", "page_next", "page_responsibility"],
   "state/district/road-safety": ["page_facts", "page_road-safety"],
   "state/district/rti": ["moduleNews", "page_facts", "page_next", "page_rti"],

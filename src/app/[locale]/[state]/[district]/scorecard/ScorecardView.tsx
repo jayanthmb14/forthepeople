@@ -39,8 +39,8 @@ export default function ScorecardView({ locale, state, district, sheets, sources
   const { area, rows } = sheets[open];
   const place = areaName(area);
 
-  // Beside "24 of 100" the state's figure is just the number.
-  const short = (key: MeasureKey, v: number) => (key === "income" ? `₹${f.number(Math.round(v / 12 / 100) * 100)}` : f.number(Math.round(v)));
+  // Beside "24 of 100" the state's figure is just the number. 99.5 stays 99.5: it is not everybody.
+  const short = (key: MeasureKey, v: number) => (key === "income" ? `₹${f.number(Math.round(v / 12 / 100) * 100)}` : f.number(v < 100 && v >= 99.5 ? Math.floor(v * 10) / 10 : Math.round(v)));
   const show = (key: MeasureKey, v: number) => (t(key === "income" ? "month" : "of", { n: short(key, v) }));
   const group = (g: Verdict) => rows.filter((r) => r.group === g);
   const list = (g: Verdict) => new Intl.ListFormat(f.intl, { type: "conjunction" }).format(group(g).map((r) => t(`short.${r.key}`)));
@@ -51,8 +51,8 @@ export default function ScorecardView({ locale, state, district, sheets, sources
   const questions = [...behind.map((r) => t(`ask.${r.key}`)), ...(behind.length < 2 ? [t("ask.better")] : []), t("ask.plan", { place })];
   const special = ({ mumbai: "mumbai", "new-delhi": "delhi", kolkata: "kolkata" } as const)[district];
 
-  const Row = ({ r }: { r: ScoreRow }) => (
-    <li>
+  const row = (r: ScoreRow) => (
+    <li key={r.key}>
       <Link href={topicHref(base, r.topic)} className={`ftp-card-link ${hueClass(r.topic)} ${s.row}`}>
         <IconChip icon={ICON[r.key]} size={44} />
         <span className={s.words}>
@@ -78,7 +78,7 @@ export default function ScorecardView({ locale, state, district, sheets, sources
 
         {GROUPS.filter((g) => group(g).length > 0).map((g) => (
           <PictureCard key={g} icon={GROUP_ICON[g]} title={t(`group.${g}`)} className={s[g]}>
-            <ul className={s.rows}>{group(g).map((r) => <Row key={r.key} r={r} />)}</ul>
+            <ul className={s.rows}>{group(g).map((r) => row(r))}</ul>
           </PictureCard>
         ))}
 
