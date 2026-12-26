@@ -22,12 +22,12 @@ import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import { useServices } from "@/hooks/useRealtimeData";
 import type { ServiceGuide } from "@/hooks/useRealtimeData";
 import { useDistrictName, useModuleText } from "@/i18n/client";
-import { CardGrid, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Pill, Section, useShowAll } from "@/components/district/ui";
+import { CardGrid, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Section, useShowAll } from "@/components/district/ui";
 import { HowItWorks } from "@/components/district/visuals";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { TapPicture } from "@/components/district/pictures";
 import NotCollected, { useNotCollected } from "@/components/district/NotCollected";
-import TopicNext from "@/components/facts/TopicNext";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import PageEnd from "@/components/services-1/PageEnd";
 import { usePlaceName } from "@/components/services-1/kit";
 import { CARD_COLS, Lines } from "@/components/services-2/cards";
@@ -151,9 +151,9 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
                         { icon: Building2, text: office.text, lang: office.lang ?? dataLang(office.text, locale) },
                         { icon: Banknote, text: feeText.text && <><span lang={feeText.lang}>{feeText.text}</span>{fee?.more && ` ${t("facts.more")}`}</> },
                         { icon: Clock, ...time },
+                        { icon: Laptop, text: extUrl(s.onlineUrl) && online < guides.length && t("list.online") },
                       ]}
                     />
-                    {extUrl(s.onlineUrl) && online < guides.length && <span><Pill tone="brand" icon={Laptop}>{t("list.online")}</Pill></span>}
                   </TapPicture>
                 );
               })}
@@ -165,6 +165,7 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
 
       {guides.length > 0 && (
         <>
+          <TopicWhy locale={locale} state={state} district={district} why={{ q: t("why.q"), a: t("why.a") }} />
           <Section title={t("usual.title")}>
             <HowItWorks steps={(["docs", "apply", "pay", "collect"] as const).map((k) => ({ title: t(`usual.${k}`) }))} />
           </Section>

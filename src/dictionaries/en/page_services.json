@@ -8,7 +8,7 @@
     "searchLabel": "What do you need?",
     "searchPlaceholder": "For example: caste, birth, land record",
     "noMatch": "No guide matches your search.",
-    "online": "Apply online"
+    "online": "You can apply online"
   },
   "sheet": {
     "apply": "Apply online",
@@ -44,5 +44,9 @@
   "toOffices": {
     "title": "Where are these offices?",
     "body": "Addresses, phone numbers and opening hours"
+  },
+  "why": {
+    "q": "Why check before I go?",
+    "a": "Fees and papers can change. One call to the office can save you a second trip."
   }
 }
