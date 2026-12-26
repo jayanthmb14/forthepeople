@@ -1,9 +1,16 @@
-# Design system v7 "Hybrid"
+# Design system v8 "Hybrid, easier to read"
 
 One idea: **see what a block is about before you read it, then find one
 answer without reading the rest.** Icons, colours and small pictures say what;
 a fixed page order says where. Page order and devices: `LAYOUT.md`. Topics,
 emoji and colours: `MODULE-MAP.md`. Words in three languages: `I18N.md`.
+
+A page made from checked facts (`src/components/facts/parts.tsx`; example:
+the `groundwater` topic) has this order: the answer in simple words, one
+picture beside the comparison with the state and India, why it matters,
+questions to ask and whom, one next step, sources and limits. Say "24 of every
+100", then compare. Vary the picture with the fact. How to add facts:
+`RUNBOOKS/facts-files.md`.
 
 ## 1. Rules
 

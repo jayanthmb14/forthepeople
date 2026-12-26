@@ -4,11 +4,23 @@ All notable changes to ForThePeople.in are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). One dated entry per push to `main`.
 This file replaces the scattered "current state" blocks in `CLAUDE.md`, `docs/LIVE-STATE.md` and the vault.
 
+## [Unreleased] — 2026-12-26 easier to read, 12 new topics, real state pages (branch `design/v8-modules`)
+
+Not published yet. The look is the hybrid below.
+
+- **Small page end.** The footer is one line (49 px on a computer, was 368). Each district page closes with one row: how we know this, supporters, report a problem.
+- **12 new district topics:** Holidays 2027, How is my district doing?, Income & banks, Made here, Water under the ground, Road safety, Family health, Find work, Trees & forest, Is it getting hotter?, Old places to see, Quiz. Each gives the answer first, a picture, a comparison with the state and India, why it matters, questions to ask, one next step and its sources.
+- **State pages** for all 36 states and union territories: at a glance, who runs it and the budget (7 states), money and work, children, schools, nature and roads, symbols and holidays, help numbers.
+- **Checked facts as files** (`src/data/facts`, `docs/RUNBOOKS/facts-files.md`): read twice from official documents, no database, job or AI cost.
+- **District overview:** "right now" tiles with dates, a "Did you know?" card, topic cards by group with one live fact each. The side menu's groups open and close.
+- **Search** finds everyday words in three languages (sugarcane, farmer loan, hospital near me).
+- **The update job** names missing keys within seconds.
+- **Easier to read, 26 Dec 2026 (branch `design/v8-modules`):** the readers' test (vault note 87) fixed on every older topic page. Each page now answers one "Why?" from the data we hold, or says "we do not know", and ends with one "What next?" step. Exams only for people already in government service stand apart; the village jobs scheme has its new name and 125 days; projects say when we last checked; crop prices are for 100 kg and beside the government's support price. Hard words (job card, FIR, quintal, mandi, CSV) are said plainly in English, Hindi and Kannada.
+
 ## [Unreleased] — 2026-12-25 hybrid design: the old look on the new order (branch `design/hybrid`)
 
 Not published yet. The plain version below was hard to follow for the owner, so the old site's guides are back. Rules: `docs/DESIGN-SYSTEM.md`.
 
-- **Easier to read, 26 Dec 2026 (branch `design/v8-modules`):** the readers' test (vault note 87) fixed on every older topic page. Each page now answers one "Why?" from the data we hold, or says "we do not know", and ends with one "What next?" step. Exams only for people already in government service stand apart; the village jobs scheme has its new name and 125 days; projects say when we last checked; crop prices are for 100 kg and beside the government's support price. Hard words (job card, FIR, quintal, mandi, CSV) are said plainly in English, Hindi and Kannada.
 - **Side menu** from 1024 px: six groups, an icon and a colour per topic, folds to icons. Topics without data stand apart as "Not collected yet". Phones keep the tab bar, now with icons.
 - **Topic identity:** 14 topic colours and one emoji per topic, the same in the menu, the page header and every card.
 - **Pictures for the facts:** rings, bars, dam tanks, ten homes for tap water, person cards, phone numbers as cards, numbered steps on white cards. An "In simple words" box opens every topic page.
