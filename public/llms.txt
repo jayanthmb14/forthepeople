@@ -29,19 +29,16 @@ Ten districts in seven states are live (the list grows one district at a time):
 
 Other districts can be browsed as previews, and visitors can vote for the next district to go live.
 
-## District dashboards (36 modules in 9 groups)
+## District dashboards (48 modules in 6 groups)
 
 Each live district has these pages at `https://forthepeople.in/{locale}/{state-slug}/{district-slug}/{module}`. The district overview is the district URL itself.
 
-- **Start here:** news, alerts (alerts and warnings), weather (weather and rain)
-- **You can help:** responsibility (what you can do), citizen-corner (helplines and your rights), file-rti (ask the government with an RTI request), rti (RTI replies tracker)
-- **Who runs it:** leadership (leaders and officers), elections, gram-panchayat (village councils), courts, police (police and safety)
-- **Money and projects:** finance (budget), infrastructure (projects being built), tenders (government contracts), industries (local industries)
-- **Help for you:** schemes (government schemes), housing (housing schemes), services (how to get certificates), offices (government offices near you), exams (exams and jobs)
-- **Daily needs:** jjm (tap water), water (dams and rivers), power (power cuts), transport (buses and trains), health (hospitals and health), schools
-- **Farming:** crops (crop prices), farm (farm and soil advice)
-- **Know your district:** population (people, census), map, famous-personalities (famous people), contributors (supporters)
-- **Check our work:** data-sources (where our data comes from), update-log (what changed and when)
+- **Today:** news, alerts (alerts and warnings), weather (weather and rain), holidays (days when government offices are closed, 2027)
+- **Who runs it:** leadership (leaders and officers), elections, gram-panchayat (village councils), courts, police (police and safety), scorecard (the district next to its state and India)
+- **Money:** finance (budget), infrastructure (government projects), tenders (government contracts), industries (local industries), income (average income, bank deposits and loans), made-here (what the district is known for making and growing)
+- **Daily life:** jjm (tap water), water (dams and rivers), groundwater (water under the ground), power (power cuts), transport (buses and trains), road-safety (road deaths, and how to stay safe), health (hospitals and health), family-health (mothers, children and homes), schools, crops (crop prices), farm (farm and soil advice)
+- **Get help:** citizen-corner (helplines and your rights), services (how to get certificates), offices (government offices near you), schemes (government schemes), housing (housing schemes), exams (exams and jobs), find-work (where to look for work), responsibility (what you can do), file-rti (ask the government with an RTI request), rti (RTI replies tracker)
+- **About:** population (people, census), trees (trees and forest), climate (is it getting hotter, 1960 to 2025), map, places (protected monuments), famous-personalities (famous people), quiz (know your district), contributors (supporters), data-sources (where our data comes from), update-log (what changed and when)
 
 Not every module has data for every district; a module without data says so.
 
@@ -49,6 +46,7 @@ Not every module has data for every district; a module without data says so.
 
 - [Home](https://forthepeople.in/en): find your district or explore all of India
 - [All of India](https://forthepeople.in/en/india): national figures by topic, with sources and dates
+- [State pages](https://forthepeople.in/en/karnataka): all 36 states and union territories at `https://forthepeople.in/{locale}/{state-slug}`, with money, work, children, schools, nature, holidays and help numbers
 - [Mandya overview](https://forthepeople.in/en/karnataka/mandya): an example district
 - [Mandya crop prices](https://forthepeople.in/en/karnataka/mandya/crops): mandi prices with dates
 - [Mandya dams and rivers](https://forthepeople.in/en/karnataka/mandya/water): reservoir levels with dates

@@ -100,9 +100,9 @@ thing that looks like the answer. So:
 |---|---|---|
 | Home | `/[locale]` | price ticker; hero (the H1, search, "Find your district", "Use my location", count-up stats) with the clickable India map; **Explore all of India** (four checked national figures, big button); live districts as chips; prices today; "How we get and check the data"; a support band with a few supporters' names |
 | India | `/[locale]/india/…` | national roll-up by category and module (`src/lib/india/india-modules.ts`, `api/india/*`, `India*` models); coming-soon modules say so |
-| State | `/[locale]/[state]` | state map, its live districts, locked previews for the rest |
+| State | `/[locale]/[state]` | all 36: capital, people, districts, reading; at a glance; who runs it, money and work, children, schools, nature, symbols, holidays, help numbers; the state map with its live districts and previews |
 | District overview | `/[locale]/[state]/[district]` | name + local-script name, glance row, basics, all topics grouped |
-| Module pages | `/[locale]/[state]/[district]/<module>` | 36 modules in 6 groups (section 4) |
+| Module pages | `/[locale]/[state]/[district]/<module>` | 48 modules in 6 groups (section 4) |
 | Taluk and village | `…/[district]/[taluk]`, `…/[taluk]/[village]` | where data exists |
 | Prices today | `/[locale]/prices` | gold, silver, rupee, crude, Sensex, Nifty with trends (IBJA, Yahoo Finance) |
 | Support and supporters | `/[locale]/support`, `/[locale]/contributors` | tiers, how to subscribe, supporters (section 11) |
@@ -116,7 +116,7 @@ soon"; they are not links. Today jobs live in each district's Exams & jobs
 module; whether Jobs becomes its own app is an owner decision
 (`docs/OWNER-TODO.md` §6).
 
-## 4. Modules — 36 in 6 groups
+## 4. Modules — 48 in 6 groups
 
 Order, labels and groups live in `SIDEBAR_MODULES` / `MODULE_GROUPS`
 (`src/lib/constants/sidebar-modules.ts`); translated names in `moduleNames`,
@@ -436,9 +436,10 @@ The short list is in `CLAUDE.md`; these are the ones that bite most often.
 | Structure, routes, data flow, auth | `docs/ARCHITECTURE.md` |
 | Colours, type, kit, chrome, pictures, stale notice, verification section | `docs/DESIGN-SYSTEM.md` (v5.1 "Warm Calm") |
 | Device layouts, page recipe, DetailSheet | `docs/LAYOUT.md` |
-| The 36 modules and their groups | `docs/MODULE-MAP.md` |
+| The 48 modules and their groups | `docs/MODULE-MAP.md` |
 | Languages and translation | `docs/I18N.md` |
 | Crons, AI models, admin auth operations | `docs/RUNBOOKS/` |
+| The checked facts in the repository (12 topics, state pages, India jobs and schools) | `docs/RUNBOOKS/facts-files.md` |
 | Sources and provenance | `docs/DATA-SOURCES.md`, `docs/MODULE-POPULATION.md` |
 | The daily double-check (verifiers, statuses, reason codes) | `docs/VERIFICATION.md` |
 | Who holds each post, checked Sept 2026 (two sources each) | `docs/LEADERS-VERIFIED-2026-09.md` |
