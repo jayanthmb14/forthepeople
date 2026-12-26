@@ -41,7 +41,7 @@ export default function ScorecardView({ locale, state, district, sheets, sources
 
   // Beside "24 of 100" the state's figure is just the number. 99.5 stays 99.5: it is not everybody.
   const short = (key: MeasureKey, v: number) => (key === "income" ? `₹${f.number(Math.round(v / 12 / 100) * 100)}` : f.number(v < 100 && v >= 99.5 ? Math.floor(v * 10) / 10 : Math.round(v)));
-  const show = (key: MeasureKey, v: number) => (t(key === "income" ? "month" : "of", { n: short(key, v) }));
+  const show = (key: MeasureKey, v: number) => (t(key === "income" ? "month" : key === "water" ? "litres" : "of", { n: short(key, v) }));
   const group = (g: Verdict) => rows.filter((r) => r.group === g);
   const list = (g: Verdict) => new Intl.ListFormat(f.intl, { type: "conjunction" }).format(group(g).map((r) => t(`short.${r.key}`)));
   // The rows without a state figure are set beside India; the sentence speaks of the state.

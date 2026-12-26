@@ -80,5 +80,6 @@
     "water": "Ground water report of India, 2025",
     "trees": "Forest report of India, 2023",
     "income": "Income of the districts, from the state's own book"
-  }
+  },
+  "litres": "{n} litres"
 }

@@ -3,13 +3,13 @@
     "under": "For every 100 litres that can safely be taken from the ground here in a year, about {n} are taken in {district}. That is within the safe limit.",
     "over": "For every 100 litres that can safely be taken from the ground here in a year, about {n} are taken in {district}. That is more than the rain puts back.",
     "two": "{a} takes about {x} of every 100 litres that can safely be taken from the ground in a year. {b} takes about {y}.",
-    "none": "The report gives no figure for {district}, because the ground water there is marked as salty. In {state}, about {n} of every 100 safe litres are taken."
+    "none": "The report gives no figure for {district}, because the ground water there is marked as salty. In {state}, about {n} of every 100 safe litres are taken.",
+    "near": "For every 100 litres that can safely be taken from the ground here in a year, about {n} are taken in {district}. That is close to the limit: little is left."
   },
   "bar": {
     "title": "How much is taken out",
     "taken": "Taken out in a year",
-    "of": "{n} of 100",
-    "limit": "100 = all that is safe in a year"
+    "limit": "100 litres = all that is safe in a year"
   },
   "blocks": {
     "title": "Area by area",
@@ -49,7 +49,7 @@
   },
   "source": "Ground water report of India, 2025",
   "when": "Assessment year 2025",
-  "share": "{district}: about {n} of every 100 safe litres of ground water are taken out in a year.",
+  "share": "{district}: for every 100 safe litres of ground water, about {n} are taken out in a year.",
   "nextRain": {
     "q": "Is it raining less than before?",
     "a": "See heat and rain since the 1960s"
@@ -58,5 +58,7 @@
     "better": "{place} takes out less than {base}.",
     "same": "{place} takes out about as much as {base}.",
     "behind": "{place} takes out more than {base}."
-  }
+  },
+  "litres": "{n} litres",
+  "compareNote": "Litres taken out for every 100 litres that are safe."
 }

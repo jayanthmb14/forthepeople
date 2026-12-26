@@ -41,12 +41,14 @@ export default function GroundwaterView({ locale, state, district, taken, blocks
   const n = (v: number) => f.number(Math.round(v));
   const base = `/${locale}/${state}/${district}`;
   const [a, b] = taken.here;
+  // Both cards on one scale, so the same figure has the same length in each.
+  const top = Math.max(125, ...[...taken.here.map((h) => h.value), taken.state ?? 0, taken.india ?? 0].map((v) => v * 1.05));
 
   const answer = !a
     ? t("answer.none", { district: name, state: stateName, n: n(taken.state ?? 0) })
     : b
       ? t("answer.two", { a: areaName(a.area), x: n(a.value), b: areaName(b.area), y: n(b.value) })
-      : t(a.value > 100 ? "answer.over" : "answer.under", { district: name, n: n(a.value) });
+      : t(a.value > 100 ? "answer.over" : a.value > 70 ? "answer.near" : "answer.under", { district: name, n: n(a.value) });
 
   const notSafe = blocks.some((x) => x.parts.some((p) => p.kind !== "safe" && p.n > 0));
   const special = ({ mumbai: "mumbai", "new-delhi": "delhi", kolkata: "kolkata" } as const)[district];
@@ -61,13 +63,13 @@ export default function GroundwaterView({ locale, state, district, taken, blocks
             <PictureCard icon={Droplet} title={t("bar.title")}>
               <div style={{ display: "grid", gap: 24 }}>
                 {taken.here.map((h) => (
-                  <LimitBar key={h.area ?? "here"} value={h.value} limit={100} label={h.area ? areaName(h.area) : t("bar.taken")} text={t("bar.of", { n: n(h.value) })} limitText={t("bar.limit")} />
+                  <LimitBar key={h.area ?? "here"} value={h.value} limit={100} label={h.area ? areaName(h.area) : t("bar.taken")} text={t("litres", { n: n(h.value) })} top={top} limitText={t("bar.limit")} />
                 ))}
               </div>
             </PictureCard>
           )}
 
-          <CompareCard c={taken} state={state} district={district} title={t("compare")} icon={Scale} format={(v) => t("bar.of", { n: n(v) })} words={(v, names) => t(`verdict.${v}`, names)} />
+          <CompareCard c={taken} state={state} district={district} title={t("compare")} icon={Scale} max={top} format={(v) => t("litres", { n: n(v) })} note={t("compareNote")} words={(v, names) => t(`verdict.${v}`, names)} />
         </FactPair>
 
         {blocks.some((x) => x.total > 0) && (
