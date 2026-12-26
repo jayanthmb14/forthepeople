@@ -1,0 +1,31 @@
+/* Income & banks: people who share, and coins. Tokens only. */
+
+.big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; font-size: 16px; line-height: 1.4; color: var(--ftp-text); }
+.big strong { font-size: 32px; line-height: 1.2; font-weight: 700; color: var(--hue-deep); }
+
+/* Ten people, one coin of the same size for each. */
+.people { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); max-width: 460px; padding: 12px 8px; border-radius: 12px; background: var(--hue-tint); }
+.person { display: grid; justify-items: center; gap: 4px; color: var(--hue-deep); }
+.person svg { width: min(26px, 100%); height: auto; }
+.person .coin { width: min(20px, 90%); font-size: 11px; }
+
+.coin { display: grid; place-items: center; box-sizing: border-box; aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--hue); background: var(--hue-pop); color: var(--hue-deep); font-weight: 700; line-height: 1; }
+
+/* Rows of coins: five beside each other on a phone, ten on a wide card. */
+.pile + .pile { margin-top: 18px; }
+.pileHead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 8px; font-size: 15px; line-height: 1.45; }
+.pileHead strong { flex: none; font-size: 24px; line-height: 1.2; color: var(--hue-deep); }
+.coins { display: grid; grid-template-columns: repeat(10, minmax(0, 36px)); gap: 6px; }
+.coins .coin { width: 100%; font-size: 12px; }
+.slot { position: relative; min-width: 0; }
+.slot .coin + .coin { position: absolute; inset: 0; }
+.empty { border-color: var(--ftp-border-strong); border-style: dashed; background: none; color: transparent; }
+.lent .coin:not(.empty) { background: var(--hue); color: var(--ftp-surface); }
+
+/* Three steps under each other, as big as the text beside them: two columns would leave a hole. */
+.steps ol { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.steps li { font-size: 15px; line-height: 1.5; }
+
+.text { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ftp-text); }
+.small { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ftp-text-2); }
+@media (max-width: 420px) { .coins { gap: 4px; } .coins .coin { font-size: 10px; border-width: 1.5px; } }
