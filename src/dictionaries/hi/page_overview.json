@@ -13,7 +13,7 @@
     },
     "warnings": "{n, plural, =0 {कोई सरकारी चेतावनी नहीं} other {# सरकारी चेतावनी}}",
     "looked": "{date} को देखा",
-    "per100kg": "100 किलो के {price}",
+    "perKg": "{price} प्रति किलो",
     "courts": "{n, plural, =1 {{shown} मामला बाकी} other {{shown} मामले बाकी}}",
     "taps": "गाँव के 100 में से {n} घरों में नल",
     "schools": "{n, plural, other {{shown} स्कूल}}"

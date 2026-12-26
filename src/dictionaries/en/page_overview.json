@@ -13,7 +13,7 @@
     },
     "warnings": "{n, plural, =0 {No official warning} one {# official warning} other {# official warnings}}",
     "looked": "Checked on {date}",
-    "per100kg": "{price} for 100 kg",
+    "perKg": "{price} a kg",
     "courts": "{n, plural, one {{shown} case waiting} other {{shown} cases waiting}}",
     "taps": "{n} of 100 village homes have a tap",
     "schools": "{n, plural, one {{shown} school} other {{shown} schools}}"

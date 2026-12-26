@@ -13,7 +13,7 @@
     },
     "warnings": "{n, plural, =0 {ಅಧಿಕೃತ ಎಚ್ಚರಿಕೆ ಇಲ್ಲ} =1 {# ಅಧಿಕೃತ ಎಚ್ಚರಿಕೆ} other {# ಅಧಿಕೃತ ಎಚ್ಚರಿಕೆಗಳು}}",
     "looked": "ನೋಡಿದ ದಿನ: {date}",
-    "per100kg": "100 ಕೆಜಿಗೆ {price}",
+    "perKg": "ಕೆಜಿಗೆ {price}",
     "courts": "{n, plural, =1 {{shown} ಪ್ರಕರಣ ಬಾಕಿ} other {{shown} ಪ್ರಕರಣಗಳು ಬಾಕಿ}}",
     "taps": "ಹಳ್ಳಿಯ 100 ಮನೆಗಳಲ್ಲಿ {n} ಮನೆಗೆ ನಲ್ಲಿ ಇದೆ",
     "schools": "{n, plural, =1 {{shown} ಶಾಲೆ} other {{shown} ಶಾಲೆಗಳು}}"
