@@ -215,5 +215,31 @@
     "nha": "National Health Authority",
     "da-fw": "Ministry of Agriculture",
     "dpiit": "DPIIT"
-  }
+  },
+  "mean": {
+    "growth": "For every ₹100 the country made a year before, it now makes about ₹{n}. Price rises are left out.",
+    "prices": "What cost ₹100 a year ago now costs about ₹{n}.",
+    "morePeople": "About {n} crore more people in a year.",
+    "rupeesEach": "About ₹{n} for each person in India.",
+    "rupeesEachMonth": "About ₹{n} for each person in that month.",
+    "largerCountries": "Only {n, plural, one {# country is} other {# countries are}} larger.",
+    "cardsPer100": "About {n} cards for every 100 people.",
+    "phonesPer100": "About {n} connections for every 100 people. One person can have two.",
+    "oneStudentIn": "About 1 in every {n} people.",
+    "oneCaseFor": "About 1 case for every {n} people.",
+    "forestOf100": "About {n} of every 100 parts of the land.",
+    "grainEach": "About {n} kg for each person in a year.",
+    "fishEach": "About {n} kg for each person in a year.",
+    "aroundEarth": "Enough to go around the Earth more than {n, plural, one {once} other {# times}}.",
+    "ofBudget": "About ₹{n} of every ₹100 in the Union Budget.",
+    "paymentsEach": "About {n} payments a month for each person.",
+    "paiseOf100": "About {n} paise of every ₹100 the economy makes."
+  },
+  "year": {
+    "assembly": "Work begins",
+    "drafting": "Draft begins",
+    "adopted": "Finished",
+    "inForce": "Becomes law"
+  },
+  "houseSeats": "{house}: {n} seats"
 }

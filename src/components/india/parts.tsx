@@ -10,7 +10,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
-import { Clock, ExternalLink, Lightbulb } from "lucide-react";
+import { ChevronRight, Clock, ExternalLink, Lightbulb } from "lucide-react";
 import { hueClass, type Hue } from "@/lib/design/hues";
 import s from "./india.module.css";
 
@@ -79,6 +79,8 @@ export interface KeyFigure {
   icon: LucideIcon;
   /** Only where each tile has a colour of its own; else the page's. */
   hue?: Hue;
+  /** The topic it belongs to: the whole tile opens it. */
+  href?: string;
 }
 
 /** Up to five figures in one row, each with its icon. */
@@ -87,12 +89,12 @@ export function KeyFigures({ items }: { items: readonly KeyFigure[] }) {
   return (
     <dl className={`ftp-stat-strip ${s.figures}`} data-many={items.length > 4 || undefined} style={{ "--ftp-strip-cols": Math.max(2, items.length) } as React.CSSProperties}>
       {items.map((f) => (
-        <div key={f.label} className={`ftp-card ${f.hue ? `ftp-edge-top ${hueClass(f.hue)} ` : ""}${s.figure}`}>
+        <div key={f.label} className={`ftp-card ${f.hue ? `ftp-edge-top ${hueClass(f.hue)} ` : ""}${f.href ? "ftp-card-link " : ""}${s.figure}`}>
           <dt>
             <Chip icon={f.icon} size="s" />
-            <span className="ftp-label" lang={f.labelLang}>{f.label}</span>
+            {f.href ? <Link href={f.href} className={`ftp-label ${s.figureLink}`} lang={f.labelLang}>{f.label}</Link> : <span className="ftp-label" lang={f.labelLang}>{f.label}</span>}
           </dt>
-          <dd className="ftp-stat-value">{f.value}</dd>
+          <dd className={`ftp-stat-value ${f.href ? s.figureValue : ""}`}>{f.value}{f.href && <ChevronRight size={16} aria-hidden />}</dd>
           <dd className={s.note}>{f.note}</dd>
         </div>
       ))}
@@ -124,6 +126,8 @@ export interface TopicCardData {
   /** What the figure is, or what the page holds when it has no figure here. */
   label?: string;
   labelLang?: "en";
+  /** What the figure means for one person. */
+  mean?: string;
   /** Date and source. */
   note?: string;
   /** A small drawing under the words, for a topic without a figure of its own. */
@@ -142,6 +146,7 @@ export function TopicCards({ topics, children }: { topics: readonly TopicCardDat
             <span className={s.topicBody}>
               {c.value && <strong className={s.topicValue}>{c.value}</strong>}
               {c.label && <span className={s.topicLabel} lang={c.labelLang}>{c.label}</span>}
+              {c.mean && <span className={s.mean}>{c.mean}</span>}
               {c.picture}
               {c.note && <span className={s.note}>{c.note}</span>}
             </span>
@@ -350,11 +355,11 @@ export function YearColumns({ points }: { points: readonly { key: string; year: 
   );
 }
 
-/** Years on a line; the last one, when it was done, is filled. */
-export function YearLine({ years }: { years: readonly string[] }) {
+/** Years on a line, each with what happened; the last one, when it was done, is filled. */
+export function YearLine({ years }: { years: readonly { year: string; text: string }[] }) {
   return (
     <span className={s.yearLine}>
-      {years.map((y) => <span key={y}>{y} </span>)}
+      {years.map((y) => <span key={y.year}><b>{y.year}</b> <span>{y.text}</span>{" "}</span>)}
     </span>
   );
 }
@@ -365,7 +370,7 @@ const HOUSES = [
   [[18, 5], [26, 7]],
 ] as const;
 
-/** The two houses of Parliament as half circles of seats, the larger one first. */
+/** The two houses of Parliament as half circles of seats, the larger one first; `names` say how many seats each has. */
 export function TwoHouses({ names }: { names: readonly [string, string] }) {
   return (
     <span className={s.houses}>

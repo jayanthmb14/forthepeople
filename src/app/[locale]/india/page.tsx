@@ -57,7 +57,7 @@ export default async function IndiaPage({ params }: { params: Promise<{ locale: 
   const single = (row: Figure | undefined, icon: LucideIcon, hue: Hue): KeyFigure[] => {
     if (!row) return [];
     const f = text(row);
-    return [{ label: f.label, labelLang: f.labelLang, value: f.value, note: `${f.when}, ${f.source}`, icon, hue }];
+    return [{ label: f.label, labelLang: f.labelLang, value: f.value, note: `${f.when}, ${f.source}`, icon, hue, href: `/${locale}/india/${row.moduleSlug}` }];
   };
   const population = find("demographics-population", "population_total");
   const area = find("know-india-geography-physical", "area_total_million_km2");
@@ -72,12 +72,20 @@ export default async function IndiaPage({ params }: { params: Promise<{ locale: 
   ];
   const shown = [population, area, gdp, states, uts, languages].filter((r) => r !== undefined);
 
+  // The two houses stand with their seats on the card about Parliament, so they get no card of their own here.
+  const houses = ([["elections-loksabha", "loksabha_seats_total"], ["elections-rajyasabha", "rajyasabha_seats_total"]] as const).flatMap(([slug, key]) => {
+    const row = find(slug, key);
+    return row ? [{ slug, row, name: t("houseSeats", { house: t(`mod.${slug}`), n: row.value }) }] : [];
+  });
+  const [lower, upper] = houses;
+  const parliament = houses.length === 2 ? { names: [lower.name, upper.name] as const, note: [text(lower.row).when, ...houses.map((h) => text(h.row).source)].join(", ") } : null;
+
   // Every topic at once, so a figure is used by one topic only.
   const { topics, empty } = listTopics(INDIA_MODULES, rows, shown);
   // A data topic whose figures all stand at the top of the page needs no card.
   const groups = INDIA_SUPER_CATEGORIES.map((group) => ({
     group,
-    rows: getModulesForSuperCategory(group.slug, INDIA_MODULES).flatMap((m) => topics.filter((x) => x.module === m && (x.row || m.contentType !== "data"))),
+    rows: getModulesForSuperCategory(group.slug, INDIA_MODULES).flatMap((m) => topics.filter((x) => x.module === m && (x.row || m.contentType !== "data") && !(parliament && houses.some((h) => h.slug === m.slug)))),
   })).filter((g) => g.rows.length > 0);
 
   const newest = newestFigures(rows, 1)[0];
@@ -100,8 +108,8 @@ export default async function IndiaPage({ params }: { params: Promise<{ locale: 
 
   // The two explainers have a drawing where the others have a figure.
   const drawing: Record<string, React.ReactNode> = {
-    "know-india-constitution": <YearLine years={CONSTITUTION_STEPS.map(([, day]) => day.slice(0, 4))} />,
-    "know-india-parliament": <TwoHouses names={[t("mod.elections-loksabha"), t("mod.elections-rajyasabha")]} />,
+    "know-india-constitution": <YearLine years={CONSTITUTION_STEPS.map(([key, day]) => ({ year: day.slice(0, 4), text: t(`year.${key}`) }))} />,
+    "know-india-parliament": parliament && <TwoHouses names={parliament.names} />,
   };
 
   return (
@@ -133,7 +141,7 @@ export default async function IndiaPage({ params }: { params: Promise<{ locale: 
                 <TopicCards topics={list.map(topicCard)} />
               </PhoneMore>
             ) : (
-              <TopicCards topics={list.map((x) => ({ ...topicCard(x), picture: x.row ? undefined : drawing[x.module.slug] }))}>{pictures[group.slug]}</TopicCards>
+              <TopicCards topics={list.map((x) => ({ ...topicCard(x), picture: x.row ? undefined : drawing[x.module.slug], ...(parliament && x.module.slug === "know-india-parliament" && { note: parliament.note }) }))}>{pictures[group.slug]}</TopicCards>
             )}
             {group.slug === "know-india" && (
               <div className={`${s.card} ${s.pad} ${s.symbols}`}>
