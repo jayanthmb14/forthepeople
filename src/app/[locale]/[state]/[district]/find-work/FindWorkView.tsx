@@ -11,10 +11,10 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowRight, BriefcaseBusiness, Building2, ExternalLink, GraduationCap, Phone, Scale, ShieldAlert, Sparkles, UserRound, UsersRound, type LucideIcon } from "lucide-react";
-import { IconChip, ModulePage, PageHeader, PictureCard, SimpleWords } from "@/components/district/ui";
+import { ArrowRight, BriefcaseBusiness, Building2, ExternalLink, GraduationCap, Phone, ShieldAlert, Sparkles, UserRound, UsersRound, type LucideIcon } from "lucide-react";
+import { IconChip, ModulePage, PageHeader, PictureCard } from "@/components/district/ui";
 import { Pictogram } from "@/components/district/visuals";
-import { AskWhy, CompareCard, FactNotes, FactPair, FactStack, useAreaName } from "@/components/facts/parts";
+import { AskWhy, FactNotes, FactPair, FactStack, useAreaName, VerdictChip } from "@/components/facts/parts";
 import { PageActions } from "@/components/district/page-kit";
 import { TopicIcon } from "@/components/layout/TopicTile";
 import { useFreshness } from "@/hooks/useFreshness";
@@ -22,6 +22,7 @@ import { useFormat, usePlaceText } from "@/i18n/client";
 import { topicApplies } from "@/lib/constants/state-config";
 import { topicHasContent } from "@/lib/freshness";
 import { topicHref } from "@/lib/topics";
+import { verdict } from "@/lib/facts/verdict";
 import type { Comparison, FactSource } from "@/lib/facts";
 import type { Portal, PortalKind } from "./portals";
 import s from "./find-work.module.css";
@@ -47,7 +48,7 @@ export default function FindWorkView({ locale, state, district, sites, everyone,
   const { datasets } = useFreshness(state, district);
   const base = `/${locale}/${state}/${district}`;
   const whole = (v: number) => f.number(Math.round(v));
-  const exact = (v: number) => t("of100", { n: f.number(v) });
+  const beside = young.state !== null && young.india !== null ? verdict(young.state, young.india, young.good, young.tolerance) : null;
   const more = MORE.filter((x) => topicApplies(x, state, district) && topicHasContent(x, datasets));
 
   return (
@@ -94,53 +95,43 @@ export default function FindWorkView({ locale, state, district, sites, everyone,
                 <div className={s.words}>
                   <p className={s.big}><strong className="ftp-num">{t("aboutOf100", { n: whole(young.state) })}</strong></p>
                   <p className={s.text}>{t("young.text")}</p>
-                  {everyone.state !== null && <p className={s.small}>{t("young.everyone", { n: f.number(everyone.state) })}</p>}
+                  {young.india !== null && <p className={s.text}>{t("young.india", { n: whole(young.india) })}</p>}
+                  {beside && <p className={s.verdict}><VerdictChip verdict={beside}>{t(`compare.${beside}`, { place: stateName, base: tf("india") })}</VerdictChip></p>}
+                  {everyone.state !== null && everyone.india !== null && <p className={s.small}>{t("compare.everyone", { state: stateName, x: f.number(everyone.state), india: tf("india"), y: f.number(everyone.india) })}</p>}
                 </div>
               </div>
             </PictureCard>
           )}
-          <CompareCard
-            c={young}
-            state={state}
-            title={t("compare.title")}
-            icon={Scale}
-            format={exact}
-            words={(v, names) => t(`compare.${v}`, names)}
-            note={everyone.state !== null && everyone.india !== null ? t("compare.everyone", { state: stateName, x: f.number(everyone.state), india: tf("india"), y: f.number(everyone.india) }) : undefined}
-          />
-        </FactPair>
-
-        <FactPair>
           {working.state !== null && (
             <PictureCard icon={BriefcaseBusiness} title={t("working.title", { state: stateName })}>
               <Pictogram filled={working.state / 10} total={10} icon={UserRound} label={t("working.text", { n: whole(working.state) })} />
               <p className={s.small}>{working.india === null ? "" : `${t("working.india", { n: whole(working.india) })} `}{t("working.others")}</p>
             </PictureCard>
           )}
-          {more.length > 0 && (
-            <PictureCard icon={Sparkles} title={t("more.title", { district: name })}>
-              <ul className={s.more}>
-                {more.map((x) => (
-                  <li key={x}>
-                    <Link href={topicHref(base, x)} className={s.moreLink}>
-                      <TopicIcon slug={x} />
-                      <span className={s.moreWords}>
-                        <strong>{t(`more.${x}.q`)}</strong>
-                        <span>{t(`more.${x}.a`)}</span>
-                      </span>
-                      <ArrowRight size={20} aria-hidden />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </PictureCard>
-          )}
         </FactPair>
 
-        <SimpleWords title={t("why.title")}>{t("why.body")}</SimpleWords>
+        {more.length > 0 && (
+          <PictureCard icon={Sparkles} title={t("more.title", { district: name })}>
+            <ul className={s.more}>
+              {more.map((x) => (
+                <li key={x}>
+                  <Link href={topicHref(base, x)} className={s.moreLink}>
+                    <TopicIcon slug={x} />
+                    <span className={s.moreWords}>
+                      <strong>{t(`more.${x}.q`)}</strong>
+                      <span>{t(`more.${x}.a`)}</span>
+                    </span>
+                    <ArrowRight size={20} aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </PictureCard>
+        )}
+
         <AskWhy base={base} questions={[t("ask.q1", { district: name }), t("ask.q2"), t("ask.q3")]} who={t("ask.who")} />
         <FactNotes
-          notes={[t("notes.district", { district: name, state: stateName }), t("notes.survey"), t("notes.links"), ...(state === "karnataka" ? [t("notes.karnataka")] : [])]}
+          notes={[t("notes.counted"), t("notes.district", { district: name, state: stateName }), t("notes.survey"), t("notes.links"), ...(state === "karnataka" ? [t("notes.karnataka")] : [])]}
           sources={[
             { source: sources.survey, what: t("source.survey"), when: t("source.surveyWhen") },
             { source: sources.links, what: t("source.links"), when: t("source.linksWhen") },

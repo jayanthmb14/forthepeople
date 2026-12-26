@@ -35,10 +35,19 @@
 .without { background: var(--hue); color: var(--ftp-surface); }
 .big { margin: 0; font-size: 22px; line-height: 1.3; color: var(--hue-deep); }
 .text { margin: 4px 0 0; font-size: 16px; line-height: 1.5; }
+.verdict { margin: 10px 0 0; }
 .small { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: var(--ftp-text-2); max-width: 72ch; }
 
 .more { list-style: none; margin: 0; padding: 0; display: grid; }
 .more > li + li { border-top: 1px solid var(--ftp-border); }
+@media (min-width: 900px) {
+  .more { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 28px; }
+  .more > li + li { border-top: 0; }
+}
+/* A phone: the kind beside its icon is enough space for the name too. */
+@media (max-width: 639px) {
+  .site { gap: 4px; padding: 14px 16px; }
+}
 .moreLink { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0; color: inherit; text-decoration: none; }
 .moreLink > svg { flex: none; color: var(--hue-deep); }
 .moreWords { flex: 1; min-width: 0; display: grid; gap: 2px; font-size: 16px; line-height: 1.4; }

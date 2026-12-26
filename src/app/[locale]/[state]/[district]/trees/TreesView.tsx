@@ -82,7 +82,7 @@ export default function TreesView({ locale, state, district, cover, area, change
             <p className={s.small}>{t("field.counts")}</p>
           </PictureCard>
 
-          <CompareCard c={cover} state={state} district={district} title={t("compare")} icon={Scale} format={(v) => t("of", { n: Math.round(v) })} words={(v, names) => t(`verdict.${v}`, names)} note={CROWDED.includes(district) ? t("crowded") : undefined} />
+          <CompareCard c={cover} state={state} district={district} title={t("compare")} icon={Scale} max={100} format={(v) => t("of", { n: Math.round(v) })} words={(v, names) => t(`verdict.${v}`, names)} note={CROWDED.includes(district) ? t("crowded") : undefined} />
         </FactPair>
 
         {changes.length > 0 && (

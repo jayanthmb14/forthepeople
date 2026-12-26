@@ -4,7 +4,6 @@
     "jobs": "In {state}, about {all} of every 100 people who wanted to work in 2025 had no work. Among young people aged 15 to 29, it was about {young} of every 100."
   },
   "aboutOf100": "About {n} of every 100",
-  "of100": "{n} of 100",
   "where": {
     "title": "Where to look for work",
     "intro": "Official websites only. We cannot promise there is an opening today.",
@@ -81,10 +80,9 @@
   "young": {
     "title": "Young people without work: {state}",
     "text": "Of every 100 people aged 15 to 29 who work or want to work, this many had no work in 2025.",
-    "everyone": "For all ages from 15 up, it was {n} of every 100."
+    "india": "In all of India it was about {n}."
   },
   "compare": {
-    "title": "Young people without work, next to India",
     "better": "Fewer young people are without work in {place} than in {base}.",
     "same": "{place} and {base} are about the same.",
     "behind": "More young people are without work in {place} than in {base}.",
@@ -111,10 +109,6 @@
       "a": "See the government schemes"
     }
   },
-  "why": {
-    "title": "What these numbers do not say",
-    "body": "Only people who work or want to work are counted. A student who is not looking for a job is left out. Someone with a little side work counts as working. So a low number does not mean that everyone has a good job."
-  },
   "ask": {
     "q1": "When is the next job fair near {district}?",
     "q2": "Which skill courses are free, and how many people got a job after them last year?",
@@ -125,7 +119,8 @@
     "district": "The survey gives no figure for {district} alone. The figures are for the whole of {state}.",
     "survey": "The survey asks some families, not all, so each figure is an estimate.",
     "links": "We opened every website before putting it here. An open website does not mean there is a job today.",
-    "karnataka": "We could not open a job search website of the Karnataka government. The one shown here is the site of its skill department."
+    "karnataka": "We could not open a job search website of the Karnataka government. The one shown here is the site of its skill department.",
+    "counted": "Only people who work or want to work are counted. A student who is not looking for a job is left out. Someone with a little side work counts as working. So a low number does not mean that everyone has a good job."
   },
   "source": {
     "survey": "Work survey of India (Periodic Labour Force Survey)",
