@@ -43,7 +43,7 @@ import PageEnd from "@/components/services-1/PageEnd";
 import { Row, Rows } from "@/components/services-2/rows";
 import { DamCard } from "@/components/land-water/DamCard";
 import { DamSheet } from "@/components/land-water/DamSheet";
-import { damTrend, fillPct, flowState, sameDam, shownDamName, together } from "@/components/land-water/dam-data";
+import { damTrend, fillPct, flowState, litresPerSecond, sameDam, shownDamName, together } from "@/components/land-water/dam-data";
 import { namePair } from "@/components/land-water/visuals";
 import { downloadCSV } from "@/lib/csv";
 import { maxAgeHoursOf } from "@/lib/constants/dataset-collection";
@@ -59,7 +59,7 @@ const LINES = [{ stroke: "var(--hue)" }, { stroke: "var(--ftp-text-2)", strokeDa
 const num = (chunks: React.ReactNode) => <strong className="ftp-num">{chunks}</strong>;
 
 /** A stored reading as every part of this page shows it: one name and one rounded per cent. */
-const shownReading = (d: DamReading): DamReading => ({ ...d, ...shownDamName(d), storagePct: fillPct(d) });
+const shownReading = (d: DamReading, locale: string): DamReading => ({ ...d, ...shownDamName(d, locale), storagePct: fillPct(d) });
 
 /** The day in India as "YYYY-MM-DD" (canal dates are calendar days). */
 const dayIST = (now: number) => new Date(now + 330 * 60_000).toISOString().slice(0, 10);
@@ -87,7 +87,7 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
   const nameOf = (d: Pick<DamReading, "damName" | "damNameLocal">) => namePair(d.damName, d.damNameLocal, locale);
 
   // The newest reading of each dam (rows arrive newest first), fullest first.
-  const readings = useMemo(() => (data?.data?.dams ?? []).map(shownReading), [data]);
+  const readings = useMemo(() => (data?.data?.dams ?? []).map((d) => shownReading(d, locale)), [data, locale]);
   const dams = useMemo(
     () => readings.filter((d, i) => readings.findIndex((x) => x.damName === d.damName) === i).sort((a, b) => b.storagePct - a.storagePct),
     [readings],
@@ -102,9 +102,9 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
   const canalList = useShowAll([...upcoming, ...canals.filter((c) => !upcoming.includes(c))], 8);
 
   const trend = useMemo(() => {
-    const stored = (historyData?.data ?? []).map(shownReading);
+    const stored = (historyData?.data ?? []).map((d) => shownReading(d, locale));
     return damTrend(stored.length > 0 ? stored : readings, dams.map((d) => d.damName));
-  }, [historyData, readings, dams]);
+  }, [historyData, readings, dams, locale]);
   /** Each dam's oldest and newest stored day, in the order of `dams`; null without two days. */
   const spans = dams.map((d, i) => {
     const points = trend.filter((r) => typeof r[`d${i}`] === "number");
@@ -175,7 +175,7 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
           district={district}
           why={{
             q: t("why.q", { flow, dam: nameOf(moved.dam).primary }),
-            a: t("why.a", { flow, in: f.number(Math.round(moved.dam.inflow)), out: f.number(Math.round(moved.dam.outflow)) }),
+            a: t("why.a", { flow, in: f.number(litresPerSecond(moved.dam.inflow)), out: f.number(litresPerSecond(moved.dam.outflow)) }),
           }}
         />
       )}

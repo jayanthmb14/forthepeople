@@ -5,7 +5,7 @@
 
 // One dam as a picture: the tank filled as the dam is, beside it how
 // full it was before and what flows in and out as two bars. The water stored
-// in TMC ft is in the DamSheet, which a press opens.
+// in TMC ft and the flows in cusecs are in the DamSheet, which a press opens.
 // Callers pass a reading that went through shownReading (one name, one
 // rounded per cent). Words come from "page_water".
 "use client";
@@ -17,11 +17,8 @@ import { useFormat } from "@/i18n/client";
 import { Pill } from "@/components/district/ui";
 import { Beside, TapPicture } from "@/components/district/pictures";
 import { CompareBars, WaterTank } from "@/components/district/visuals";
-import { flowState } from "./dam-data";
+import { flowState, litresPerSecond, turned } from "./dam-data";
 import { namePair } from "./visuals";
-
-/** 1 cubic foot is 28.3168 litres. */
-const LITRES_PER_CUSEC = 28.3168;
 
 const FLOW_ICON = { filling: ArrowUp, emptying: ArrowDown, steady: Minus } as const;
 
@@ -44,10 +41,9 @@ export function DamCard({
   const f = useFormat();
   const name = namePair(dam.damName, dam.damNameLocal, locale);
   const flow = flowState(dam);
-  const cusecs = (n: number) => t("cusecs", { n: f.number(Math.round(n)) });
+  const litres = (n: number) => t("litres", { n: f.number(litresPerSecond(n)) });
   const percent = (n: number) => f.number(n / 100, { style: "percent" });
-  // To the nearest hundred: the reading itself is a whole number of cusecs.
-  const litres = Math.round((dam.inflow * LITRES_PER_CUSEC) / 100) * 100;
+  const turn = before ? turned(dam, before.pct) : null;
   return (
     <TapPicture
       title={name.primary}
@@ -62,16 +58,16 @@ export function DamCard({
         {(day || before) && (
           <p className="ftp-body" style={{ marginBottom: 12 }}>
             {day && <strong style={{ display: "block" }}>{t("full", { pct: percent(dam.storagePct) })} · {day}</strong>}
-            {before && t("before", { day: before.day, pct: percent(before.pct) })}
+            {before && t(turn ? "beforeTurned" : "before", { day: before.day, pct: percent(before.pct), dir: turn ?? "same" })}
           </p>
         )}
         <CompareBars
           rows={[
-            { label: t("rowInflow"), value: dam.inflow, text: cusecs(dam.inflow) },
-            { label: t("rowOutflow"), value: dam.outflow, text: cusecs(dam.outflow) },
+            { label: t("rowInflow"), value: dam.inflow, text: litres(dam.inflow) },
+            { label: t("rowOutflow"), value: dam.outflow, text: litres(dam.outflow) },
           ]}
         />
-        {litres > 0 && <p className="ftp-label" style={{ marginTop: 8, fontWeight: 400 }}>{t("litres", { n: f.number(litres) })}</p>}
+        <p className="ftp-label" style={{ marginTop: 8, fontWeight: 400 }}>{t("flowNote")}</p>
       </Beside>
     </TapPicture>
   );

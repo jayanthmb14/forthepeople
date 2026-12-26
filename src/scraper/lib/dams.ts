@@ -31,6 +31,8 @@ export interface CanonicalDam {
   /** The name we store for a district that has no reading of this dam yet. */
   name: string;
   nameLocal?: string;
+  /** The name in Hindi, for Hindi readers. */
+  nameHi?: string;
   /** Every spelling seen in the portal, the seed or dam-config.ts. */
   aliases: string[];
   /** Full reservoir level, feet above MSL (portal unit). */
@@ -41,6 +43,7 @@ export const CANONICAL_DAMS: CanonicalDam[] = [
   {
     name: "Krishna Raja Sagara (KRS)",
     nameLocal: "ಕೃಷ್ಣರಾಜ ಸಾಗರ",
+    nameHi: "कृष्णराज सागर (केआरएस)",
     aliases: [
       "K.R.Sagara Dam",
       "K.R. Sagara",
@@ -57,18 +60,21 @@ export const CANONICAL_DAMS: CanonicalDam[] = [
   {
     name: "Hemavathi Reservoir",
     nameLocal: "ಹೇಮಾವತಿ ಜಲಾಶಯ",
+    nameHi: "हेमावती जलाशय",
     aliases: ["Hemavathy Dam", "Hemavathi Dam", "Hemavathy Reservoir", "Hemavathi Reservoir", "Gorur Dam"],
     frlFt: 2922,
   },
   {
     name: "Kabini Reservoir",
     nameLocal: "ಕಬಿನಿ ಜಲಾಶಯ",
+    nameHi: "काबिनी जलाशय",
     aliases: ["Kabini Dam", "Kabini Reservoir", "Kabini"],
     frlFt: 2284,
   },
   {
     name: "Harangi Reservoir",
     nameLocal: "ಹಾರಂಗಿ ಜಲಾಶಯ",
+    nameHi: "हारंगी जलाशय",
     aliases: ["Harangi Dam", "Harangi Reservoir", "Harangi"],
     frlFt: 2859,
   },

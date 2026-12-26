@@ -20,10 +20,10 @@
 import type { DamReading } from "@/hooks/useRealtimeData";
 import { canonicalDam } from "@/scraper/lib/dams";
 
-/** The name (and Kannada name) to show for a reading: the canonical dam's, else the stored ones. */
-export function shownDamName(d: Pick<DamReading, "damName" | "damNameLocal">): { damName: string; damNameLocal: string | null } {
+/** The name (and the local one: Hindi for Hindi readers, else Kannada) to show for a reading: the canonical dam's, else the stored ones. */
+export function shownDamName(d: Pick<DamReading, "damName" | "damNameLocal">, locale?: string): { damName: string; damNameLocal: string | null } {
   const c = canonicalDam(d.damName);
-  return { damName: c?.name ?? d.damName, damNameLocal: c?.nameLocal ?? d.damNameLocal ?? null };
+  return { damName: c?.name ?? d.damName, damNameLocal: (locale === "hi" ? c?.nameHi : null) ?? c?.nameLocal ?? d.damNameLocal ?? null };
 }
 
 /** True when two stored names are the same dam (any known spelling). */
@@ -46,6 +46,24 @@ export function fillPct(d: Pick<DamReading, "storage" | "maxStorage" | "storageP
 /** Filling / emptying / steady, from the latest inflow and outflow. */
 export function flowState(d: Pick<DamReading, "inflow" | "outflow">): "filling" | "emptying" | "steady" {
   return d.inflow > d.outflow ? "filling" : d.inflow < d.outflow ? "emptying" : "steady";
+}
+
+/** 1 cubic foot is 28.3168 litres. */
+const LITRES_PER_CUSEC = 28.3168;
+
+/** A flow in litres every second, to two or three figures: the reading itself is a whole number of cusecs. */
+export function litresPerSecond(cusecs: number): number {
+  const litres = cusecs * LITRES_PER_CUSEC;
+  const step = litres < 1000 ? 10 : 100;
+  return Math.round(litres / step) * step;
+}
+
+/** The longer change and today's flow point different ways ("41% in October, 46% now, and losing water"): "up" or "down" since then, else null. */
+export function turned(d: Pick<DamReading, "inflow" | "outflow" | "storagePct">, beforePct: number): "up" | "down" | null {
+  const flow = flowState(d);
+  if (d.storagePct > beforePct && flow === "emptying") return "up";
+  if (d.storagePct < beforePct && flow === "filling") return "down";
+  return null;
 }
 
 /** How full the dams are together: all stored water ÷ all capacity, in per cent; null without a capacity. */

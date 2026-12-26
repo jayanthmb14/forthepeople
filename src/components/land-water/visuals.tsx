@@ -15,7 +15,7 @@ export { useDistrictName } from "@/i18n/client";
  * Pick which of a (name, local-script name) pair leads, for a data name
  * such as a dam or a panchayat: the local one leads when it is in the
  * reader's language. Returns the lang tag of each so screen readers
- * switch voice.
+ * switch voice. A Hindi reader gets no second name in a third script.
  */
 export function namePair(
   name: string,
@@ -26,5 +26,5 @@ export function namePair(
   if (local && scriptLang(local) === locale) {
     return { primary: local, primaryLang: scriptLang(local), secondary: name, secondaryLang: "en" };
   }
-  return { primary: name, secondary: local, secondaryLang: scriptLang(local) };
+  return locale === "hi" ? { primary: name, primaryLang: "en" } : { primary: name, secondary: local, secondaryLang: scriptLang(local) };
 }

@@ -6,7 +6,7 @@
 // Dam readings on the water page (src/components/land-water/dam-data.ts),
 // Sept 2026 audit: one name per dam, and no decimal the portal never gave.
 import { describe, expect, it } from "vitest";
-import { damTrend, fillPct, flowState, sameDam, shownDamName, together } from "@/components/land-water/dam-data";
+import { damTrend, fillPct, flowState, litresPerSecond, sameDam, shownDamName, together, turned } from "@/components/land-water/dam-data";
 
 describe("dam names", () => {
   it("shows KRS under one canonical name in every district", () => {
@@ -21,6 +21,12 @@ describe("dam names", () => {
     expect(sameDam("Kabini Dam", "Kabini Reservoir")).toBe(true);
     expect(sameDam("Kabini Dam", "Krishna Raja Sagara (KRS)")).toBe(false);
     expect(shownDamName({ damName: "Osmansagar", damNameLocal: null })).toEqual({ damName: "Osmansagar", damNameLocal: null });
+  });
+});
+
+describe("dam names in Hindi", () => {
+  it("gives Hindi readers a Hindi name, never the Kannada one", () => {
+    expect(shownDamName({ damName: "Hemavathi Reservoir", damNameLocal: "ಹೇಮಾವತಿ ಜಲಾಶಯ" }, "hi").damNameLocal).toBe("हेमावती जलाशय");
   });
 });
 
@@ -44,6 +50,17 @@ describe("the page's figures", () => {
   it("reads the flow from inflow and outflow", () => {
     expect(flowState({ inflow: 446, outflow: 647 })).toBe("emptying");
     expect(flowState({ inflow: 5, outflow: 5 })).toBe("steady");
+  });
+
+  it("gives a flow in litres every second, not to a false last figure", () => {
+    expect([litresPerSecond(446), litresPerSecond(27), litresPerSecond(0)]).toEqual([12600, 760, 0]);
+  });
+
+  it("notices when a dam is fuller than before but losing water, and the other way round", () => {
+    expect(turned({ inflow: 27, outflow: 300, storagePct: 46 }, 41)).toBe("up");
+    expect(turned({ inflow: 300, outflow: 27, storagePct: 30 }, 54)).toBe("down");
+    expect(turned({ inflow: 446, outflow: 647, storagePct: 30 }, 54)).toBeNull();
+    expect(turned({ inflow: 27, outflow: 300, storagePct: 41 }, 41)).toBeNull();
   });
 
   it("gives one point per day, oldest first, the day's last reading winning", () => {

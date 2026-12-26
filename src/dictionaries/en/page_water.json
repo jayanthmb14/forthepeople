@@ -31,14 +31,16 @@
   },
   "full": "{pct} full",
   "state": {
-    "filling": "Filling",
-    "emptying": "Going down",
+    "filling": "Gaining water",
+    "emptying": "Losing water",
     "steady": "Steady"
   },
   "before": "On {day} it was {pct} full",
-  "litres": "Coming in: about {n} litres every second",
+  "beforeTurned": "{dir, select, up {Fuller than on {day} ({pct}), but more water goes out than comes in} other {Less full than on {day} ({pct}), but more water comes in than goes out}}",
+  "litres": "{n} litres",
+  "flowNote": "About this much every second",
   "why": {
-    "q": "{flow, select, filling {Why is {dam} filling up?} other {Why is {dam} going down?}}",
-    "a": "{flow, select, filling {More water comes in ({in} cusecs) than goes out ({out} cusecs).} other {More water goes out ({out} cusecs) than comes in ({in} cusecs).}} 1 cusec is about 28 litres every second."
+    "q": "{flow, select, filling {Why is {dam} gaining water?} other {Why is {dam} losing water?}}",
+    "a": "{flow, select, filling {More water comes in (about {in} litres every second) than goes out (about {out} litres).} other {More water goes out (about {out} litres every second) than comes in (about {in} litres).}}"
   }
 }
