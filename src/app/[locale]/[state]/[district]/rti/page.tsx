@@ -18,7 +18,7 @@ import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import { Card, CardGrid, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Pill, Section, useShowAll } from "@/components/district/ui";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { Ring } from "@/components/district/visuals";
-import TopicNext from "@/components/facts/TopicNext";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import PageEnd from "@/components/services-1/PageEnd";
 import { ActionLink, SheetBlock, SheetSmall } from "@/components/services-2/kit";
 import { CARD_COLS, LinkCard } from "@/components/services-2/cards";
@@ -116,6 +116,8 @@ function RTIPageInner({ params }: { params: Promise<{ locale: string; state: str
           {list.button}
         </Section>
       )}
+
+      <TopicWhy locale={locale} state={state} district={district} why={{ q: t("why.q"), a: t("why.a") }} />
 
       <Section title={t("askTitle")}>
         <CardGrid cols={CARD_COLS}>

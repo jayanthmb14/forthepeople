@@ -23,7 +23,7 @@ import { CountdownBar, HowItWorks } from "@/components/district/visuals";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import RtiTimeline from "@/components/district/civic/RtiTimeline";
 import rti from "@/components/district/civic/rti-timeline.module.css";
-import TopicNext from "@/components/facts/TopicNext";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import PageEnd from "@/components/services-1/PageEnd";
 import { SheetBlock, SheetNote, SheetSmall } from "@/components/services-2/kit";
 import { letterIcon } from "@/components/services-2/kind-icons";
@@ -124,6 +124,8 @@ export default function FileRTIPage({ params }: { params: Promise<{ locale: stri
           </Rows>
         </div>
       </Section>
+
+      <TopicWhy locale={locale} state={state} district={district} why={{ q: t("why.q"), a: t("why.a") }} />
 
       <Section title={t("timelineTitle")}>
         <RtiTimeline state={state} district={district} />

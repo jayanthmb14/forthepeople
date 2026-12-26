@@ -15,7 +15,7 @@
   "post1": "Print or write the letter, and sign it.",
   "post2": "Add the fee the way the office accepts it: usually a postal order, a demand draft, or cash against a receipt. Below the poverty line, attach a copy of your BPL card instead.",
   "post3": "Send it by registered post or Speed Post to the office's Public Information Officer (PIO), or hand it in and ask for a receipt.",
-  "post4": "Keep a copy of the letter and the receipt. You will need them for an appeal.",
+  "post4": "Keep a copy of the letter and the receipt.",
   "onlineWho": "For central government offices. Some states have their own RTI website.",
   "fileOnline": "Send it online: RTI Online",
   "timelineTitle": "After you send it",
@@ -34,5 +34,9 @@
   "answer": "An RTI is a letter that asks a government office for information it holds. The office must answer <b>within 30 days</b>. If you are below the poverty line, you pay no fee.",
   "feeLabel": "Fee",
   "checkAddress": "Check the address with the office before you post the letter.",
-  "commissionSub": "Hears second appeals and complaints"
+  "commissionSub": "Hears second appeals and complaints",
+  "why": {
+    "q": "Why ask for a receipt?",
+    "a": "The 30 days start on the day the office gets your letter. The receipt proves that day, and you need it to appeal."
+  }
 }

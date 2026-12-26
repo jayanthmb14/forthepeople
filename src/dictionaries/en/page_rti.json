@@ -17,12 +17,16 @@
   "sheetLimit": "The law gives an office 30 days to reply, or 48 hours when a person's life or liberty is at stake.",
   "sheetMonths": "Month by month",
   "monthRow": "{filed} sent · {disposed} answered · {pending} waiting",
-  "answerNone": "An office must answer an RTI letter within 30 days. If it does not, you can appeal.",
+  "answerNone": "An office must answer an RTI letter within 30 days.",
   "askTitle": "Ask or appeal",
   "fileRtiSub": "Letters to copy, and how to send them",
   "commissionSub": "Hears second appeals and complaints",
   "source": "Source",
   "answeredShare": "of the letters got an answer",
   "fileRtiHint": "Write the letter",
-  "openSite": "Open the website"
+  "openSite": "Open the website",
+  "why": {
+    "q": "What if the office does not answer?",
+    "a": "You can appeal, first to a senior officer in the same office, then to the information commission. Keep your letter and receipt."
+  }
 }
