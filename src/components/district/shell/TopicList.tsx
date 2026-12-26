@@ -5,9 +5,8 @@
 
 // TopicList — every topic of a district by group, each with its emoji, then
 // one list of the topics we have not collected here. Compact: the groups
-// flow into columns, two on a phone, up to four on a wide page. Used by
-// "All topics" (DistrictBar) and, in one card, by the overview, where that
-// last list is closed.
+// flow into columns, two on a phone, up to four on a wide page. For "All
+// topics" (DistrictBar); the overview has cards (overview/TopicCards.tsx).
 "use client";
 
 import { useTranslations } from "next-intl";
@@ -25,13 +24,11 @@ interface Props {
   /** The open topic, marked and pressable to close (dialog only). */
   current?: string | null;
   onCurrent?: () => void;
-  /** Prefix for the heading ids; two lists can be on one page. */
+  /** Prefix for the heading ids. */
   id: string;
-  /** On the overview: without the overview itself, and the last list closed. */
-  onOverview?: boolean;
 }
 
-export default function TopicList({ base, stateSlug, districtSlug, current, onCurrent, id, onOverview }: Props) {
+export default function TopicList({ base, stateSlug, districtSlug, current, onCurrent, id }: Props) {
   const t = useTranslations("page_shell.topics");
   const mt = useModuleText();
   const district = useDistrictName(stateSlug, districtSlug);
@@ -49,28 +46,15 @@ export default function TopicList({ base, stateSlug, districtSlug, current, onCu
 
   return (
     <div className={s.frame}>
-      <div className={onOverview ? `ftp-card ${s.box}` : undefined}>
-        <div className={s.groups}>
-          {groups.map((g) => (
-            <div key={g.key}>
-              <h3 id={`${id}-${g.key}`} className={s.groupName}>{mt.group(g.key)}</h3>
-              {list(onOverview ? g.topics.filter((x) => x.slug !== "overview") : g.topics)}
-            </div>
-          ))}
-        </div>
-        {/* Closed, but there: a visitor who looks for hospitals must see that
-            we have none, not wonder where the topic is. */}
-        {onOverview && missing.length > 0 && (
-          <details className={`ftp-fold ${s.fold}`}>
-            <summary>{t("missingCount", { n: missing.length })}</summary>
-            <div className="ftp-fold-body">
-              <p className={s.note}>{t("missingNote", { district })}</p>
-              {list(missing, true)}
-            </div>
-          </details>
-        )}
+      <div className={s.groups}>
+        {groups.map((g) => (
+          <div key={g.key}>
+            <h3 id={`${id}-${g.key}`} className={s.groupName}>{mt.group(g.key)}</h3>
+            {list(g.topics)}
+          </div>
+        ))}
       </div>
-      {!onOverview && missing.length > 0 && (
+      {missing.length > 0 && (
         <section aria-labelledby={`${id}-missing`} className={s.missing}>
           <h3 id={`${id}-missing`} className={s.groupName}>{t("missing")}</h3>
           <p className={s.note}>{t("missingNote", { district })}</p>

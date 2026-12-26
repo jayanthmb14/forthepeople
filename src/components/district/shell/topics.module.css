@@ -30,7 +30,6 @@
 /* ── TopicList ── the groups flow into columns: two on a phone, three or
    four on a wide page. The width of the list decides, not the window. */
 .frame { container-type: inline-size; }
-.box { padding: 8px 6px 0 8px; }
 .groups { columns: 2; column-gap: 8px; }
 .groups > div { break-inside: avoid; padding-bottom: 8px; }
 .groupName {
@@ -43,21 +42,13 @@
 }
 .grid { margin: 0; padding: 0; list-style: none; }
 /* The topics we have not collected: in lines, not in columns. */
-.missing .grid,
-.fold .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(205px, 48%), 1fr)); gap: 0 8px; }
+.missing .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(205px, 48%), 1fr)); gap: 0 8px; }
 @container (max-width: 299px) { .groups { columns: 1; } }
 @container (min-width: 600px) {
-  .box { padding: 12px 14px 0; }
   .groups { columns: 4 205px; column-gap: 20px; }
   .groups > div { padding-bottom: 12px; }
-  .frame .box > .fold { margin-inline: -14px; }
-  .frame .box > .fold > * { padding-inline: 18px; }
 }
 .missing { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--ftp-border); }
-/* The last line of the card (.ftp-card .ftp-fold is set for a fold inside a text). */
-.frame .box > .fold { margin: 0 -6px 0 -8px; border-top: 1px solid var(--ftp-border); border-radius: 0 0 var(--ftp-radius-tile) var(--ftp-radius-tile); }
-.frame .box > .fold > * { padding-inline: 12px; }
-.fold :global(.ftp-fold-body) { max-width: none; }
 .note {
   margin: 2px 0 6px;
   padding-inline: 4px;

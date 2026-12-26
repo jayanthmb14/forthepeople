@@ -18,7 +18,21 @@ import { listedSubUnits } from "@/components/district/overview/sub-units";
 import PageData from "@/components/providers/PageData";
 import { placeNamePair } from "@/i18n/place-name";
 import ScopedMessages from "@/i18n/ScopedMessages";
+import { factRows } from "@/lib/facts";
 import { overviewQueries } from "@/lib/overview";
+
+/** Three figures for the list of topics; null where the source counts the district in parts (Mumbai) or not at all. */
+function landFacts(slug: string) {
+  const one = (id: string, metric: string) => {
+    const rows = factRows(id, "district", slug, metric);
+    return rows.length === 1 && typeof rows[0].value === "number" ? rows[0].value : null;
+  };
+  return {
+    groundwater: one("groundwater-extraction-2025", "gw-stage-pct"),
+    forest: one("forest-cover-2023", "forest-cover-pct"),
+    monuments: one("asi-protected-monuments", "protected-monuments"),
+  };
+}
 
 async function DistrictPageContent({
   params,
@@ -61,6 +75,7 @@ async function DistrictPageContent({
         nameLocal={names.secondary}
         unitCount={subUnits.count}
         units={listedSubUnits(stateSlug, districtData, locale)}
+        land={landFacts(districtSlug)}
         mark={<DistrictLandmark slug={districtSlug} size={96} />}
       />
     </PageData>

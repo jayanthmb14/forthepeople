@@ -8,7 +8,9 @@
 // is left out when that has nothing.
 "use client";
 
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+import { ChevronRight } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Initials, PictureCard } from "@/components/district/ui";
 import { CompareBars, Ring } from "@/components/district/visuals";
@@ -51,12 +53,12 @@ function LeadersCard({ base, ...place }: Place & { base: string }) {
     <PictureCard topic="leadership" title={t("title")} href={`${base}/leadership`} more={t("all")} className={s.leaders}>
       <ul className={s.people}>
         {data.people.map((p) => (
-          <li key={p.id}>
+          <li key={p.id} className={s.row}>
             <Initials name={p.name} size={40} />
             <span className={s.who}>
               <span className={s.small}>{t(`post.${p.post}`)}</span>
               <span className={s.nameLine} lang="en">
-                <span className={s.name}>{p.name}</span>
+                <Link href={`${base}/leadership`} className={`${s.name} ${s.rowLink}`}>{p.name}</Link>
                 {p.party && (
                   <span className={s.small}>
                     <span aria-hidden className={s.dot} style={{ background: getPartyColor(partyName(p.party)).border }} />
@@ -72,6 +74,7 @@ function LeadersCard({ base, ...place }: Place & { base: string }) {
                 </span>
               )}
             </span>
+            <ChevronRight size={16} aria-hidden />
           </li>
         ))}
       </ul>
@@ -145,12 +148,13 @@ function ProjectsCard({ base, ...place }: Place & { base: string }) {
         {data.top.map((p) => {
           const own = p.nameLocal && scriptLang(p.nameLocal) === locale ? p.nameLocal : null;
           return (
-            <li key={p.id}>
+            <li key={p.id} className={s.row}>
               <CategoryGlyph pick={projectKindGlyph(p.kind)} size={36} chip />
               <span className={s.who}>
-                <span className={s.work} lang={own ? undefined : "en"}>{own ?? p.name}</span>
+                <Link href={`${base}/infrastructure`} className={`${s.work} ${s.rowLink}`} lang={own ? undefined : "en"}>{own ?? p.name}</Link>
                 <span className={s.small}>{t(`stage.${p.stage}`)}</span>
               </span>
+              <ChevronRight size={16} aria-hidden />
             </li>
           );
         })}

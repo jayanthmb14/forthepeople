@@ -5,21 +5,20 @@
 
 // The parts of a district's overview, each reading one line of
 // src/lib/overview.ts. A part with nothing to show is not drawn.
-//    KeyFigures   up to four figures, each with its icon and colour
+//    KeyFigures   five small figures that change slowly, each opens its topic
 //    Notices      an official warning, an election in the next 30 days
 //    NewsCard     three headlines
 //    WeatherCard  today and tomorrow
 //    PricesCard   what three crops fetched at the mandi, or since when we have none
 //    AlsoHere     one line each: next exam, open tenders
-//    Supporters   who pays for the site
-// The cards for leaders, people and projects: OverviewCards.tsx.
+// "Right now", the first tiles: RightNow.tsx. The cards for leaders, people and projects: OverviewCards.tsx.
 "use client";
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, HardHat, IndianRupee, TriangleAlert, Users, Vote, type LucideIcon } from "lucide-react";
-import { PictureCard, StatStrip, StatTile } from "@/components/district/ui";
+import { ChevronRight, TriangleAlert, Vote } from "lucide-react";
+import { PictureCard } from "@/components/district/ui";
 import { WeatherGlyph } from "@/components/district/visuals";
 import { useClientNow } from "@/components/district/page-kit";
 import ShareButton from "@/components/district/ShareButton";
@@ -27,58 +26,76 @@ import { newsStoryGlyph } from "@/components/graphics/category-map";
 import { TopicIcon } from "@/components/layout/TopicTile";
 import NewsList from "@/components/news/NewsList";
 import { useMoney } from "@/components/money/useMoney";
-import { useWeatherText } from "@/components/weather/useWeatherText";
 import { useCropName } from "@/hooks/useCropName";
 import { useFormat, useModuleText } from "@/i18n/client";
 import { apiQuery } from "@/lib/api-client";
-import { hueClass, type Hue } from "@/lib/design/hues";
+import { hueClass } from "@/lib/design/hues";
 import { pickNextExam } from "@/lib/next-exam";
 import { NEWS_MAX_DAYS, PRICE_MAX_DAYS } from "@/lib/overview";
 import { ageInDays } from "@/lib/utils/timeAgo";
-import { kindFromText, type WeatherKind } from "@/lib/weather/codes";
-import { FORECAST_SOURCES, todayOf, tomorrowOf, wholeDays } from "@/lib/weather/forecast";
+import { kindFromText } from "@/lib/weather/codes";
+import { FORECAST_SOURCES } from "@/lib/weather/forecast";
 import { isPastFiscalYear } from "../shell/fiscal";
-import SupporterLines from "./SupporterLines";
-import { DAY, useCensusText, useOverviewQueries, type Place } from "./use-overview";
+import { DAY, SKY, useCensusText, useForecastDays, useOverviewQueries, type Place } from "./use-overview";
 import s from "./overview.module.css";
 
 // ── Key figures ────────────────────────────────────────────
 
-function Figure({ hue, ...tile }: { hue: Hue; icon: LucideIcon; label: string; value: string; unit?: string; sub?: string }) {
-  return <div className={`${hueClass(hue)} ${s.tile}`}><StatTile {...tile} /></div>;
-}
+const FIGURES = 5;
 
-export function KeyFigures(place: Place) {
+/** Up to five small figures that change slowly, each a link to its topic. `skip`: topics that already stand in "right now". */
+export function KeyFigures({ base, skip, ...place }: Place & { base: string; skip: readonly string[] }) {
   const t = useTranslations("page_overview.figures");
   const f = useFormat();
   const money = useMoney();
   const q = useOverviewQueries(place);
   const { data } = useQuery(apiQuery(q.glance));
+  const { data: taps } = useQuery(apiQuery(q.taps));
+  const { data: schools } = useQuery(apiQuery(q.schools));
+  const { data: courts } = useQuery(apiQuery(q.courts));
   const now = useClientNow();
   const { short, census } = useCensusText();
   if (!data) return null;
-  const { population, budget, projects, election } = data;
+  const { population, budget, election } = data;
   const oldYear = budget && isPastFiscalYear(budget.fiscalYear, now || Date.parse(data.checkedAt));
   const vote = election?.level === "lokSabha" || election?.level === "assembly" ? election.level : "localBody";
 
-  const tiles = [
-    population && <Figure key="people" hue="teal" icon={Users} label={t("people")} value={short(population.value)} sub={population.dataset ? census(population.dataset) : t("estimate")} />,
-    election && (
-      <Figure key="election" hue="violet" icon={Vote} label={t(`vote.${vote}`)} value={f.date(election.date, election.yearOnly ? { year: "numeric" } : { month: "short", year: "numeric" })} sub={election.approximate ? t("voteExpected") : undefined} />
-    ),
-    projects && <Figure key="projects" hue="orange" icon={HardHat} label={t("projects")} value={f.number(projects.total)} sub={t("projectsBuilding", { n: projects.active })} />,
-    budget && (
-      <Figure
-        key="budget"
-        hue="amber"
-        icon={IndianRupee}
-        label={t("budget")}
-        value={money.short(budget.allocated, 0)}
-        sub={[t(oldYear ? "fyOld" : "fy", { fy: budget.fiscalYear }), budget.estimate && t("estimate")].filter(Boolean).join(". ")}
-      />
-    ),
-  ].filter(Boolean);
-  return tiles.length > 0 ? <StatStrip>{tiles.slice(0, 4)}</StatStrip> : null;
+  const figures: ({ slug: string; label: string; value: string; note?: string | null } | null | undefined)[] = [
+    population && { slug: "population", label: t("people"), value: short(population.value), note: population.dataset ? census(population.dataset) : t("estimate") },
+    taps && { slug: "jjm", label: t("taps"), value: t("of100", { n: f.number(taps.of100) }), note: t("tapsNote") },
+    schools && { slug: "schools", label: t("schools"), value: f.number(schools.schools), note: t("schoolsNote", { n: f.number(schools.each) }) },
+    courts && { slug: "courts", label: t("courts"), value: f.number(courts.waiting), note: f.date(courts.date, DAY) },
+    election && {
+      slug: "elections",
+      label: t(`vote.${vote}`),
+      value: f.date(election.date, election.yearOnly ? { year: "numeric" } : { month: "short", year: "numeric" }),
+      note: election.approximate ? t("voteExpected") : null,
+    },
+    budget && {
+      slug: "finance",
+      label: t("budget"),
+      value: money.short(budget.allocated, 0),
+      note: [t(oldYear ? "fyOld" : "fy", { fy: budget.fiscalYear }), budget.estimate && t("estimate")].filter(Boolean).join(". "),
+    },
+  ];
+  const shown = figures.filter((x) => x != null).filter((x) => !skip.includes(x.slug)).slice(0, FIGURES);
+  if (shown.length === 0) return null;
+  return (
+    <ul className={`ftp-card ${s.figures}`}>
+      {shown.map(({ slug, label, value, note }) => (
+        <li key={slug} className={hueClass(slug)}>
+          <Link href={`${base}/${slug}`} className={s.figure}>
+            <TopicIcon slug={slug} />
+            <span className={s.who}>
+              <span className={s.small}>{label}</span>
+              <span className={s.name}>{value}</span>
+              {note && <span className={s.small}>{note}</span>}
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 /** Share for the whole district: what it is, and how many people the Census counted there. */
@@ -212,29 +229,13 @@ export function AlsoHere({ base, ...place }: Place & { base: string }) {
 
 // ── Weather and prices ─────────────────────────────────────
 
-/** The words WeatherGlyph reads, for each kind of day. */
-const SKY: Record<WeatherKind, string> = {
-  clear: "clear", mostlyClear: "partly", partly: "partly", cloudy: "overcast", fog: "fog", haze: "haze", drizzle: "drizzle",
-  rain: "rain", showers: "shower", heavyRain: "rain", thunder: "thunder", snow: "snow", unknown: "",
-};
-
 export function WeatherCard({ base, ...place }: Place & { base: string }) {
   const t = useTranslations("page_overview.daily");
   const mt = useModuleText();
-  const w = useWeatherText();
-  const now = useClientNow();
-  const q = useOverviewQueries(place);
-  const { data: forecast } = useQuery({ ...apiQuery(q.forecast), retry: false });
-  const { data: reading } = useQuery(apiQuery(q.reading));
-
-  // Until the browser knows the time, "today" is the day the forecast was made, and it is called by its date.
-  const at = now || (forecast ? Date.parse(forecast.fetchedAt) : 0);
-  const days = wholeDays(forecast?.primary?.days ?? []);
-  const today = todayOf(days, at);
-  const tomorrow = tomorrowOf(days, at);
+  const { w, now, forecast, today, tomorrow, dayOf } = useForecastDays(place);
+  const { data: reading } = useQuery(apiQuery(useOverviewQueries(place).reading));
   const first = today ?? tomorrow;
   const next = today ? tomorrow : null;
-  const dayOf = (date: string) => (now ? w.dayName(date, now) : w.dateShort(date));
   const recent = reading?.temperature != null && (!now || now - Date.parse(reading.recordedAt) < 86_400_000) ? reading : null;
   if (!first && !recent) return null;
   return (
@@ -269,8 +270,8 @@ export function WeatherCard({ base, ...place }: Place & { base: string }) {
   );
 }
 
-/** Prices of the last days; older ones are only a date. */
-export function PricesCard({ base, ...place }: Place & { base: string }) {
+/** Prices of the last days. Older ones are only a date, and nothing where "right now" has said it (`said`). */
+export function PricesCard({ base, said, ...place }: Place & { base: string; said: boolean }) {
   const t = useTranslations("page_overview.daily");
   const f = useFormat();
   const crop = useCropName();
@@ -278,6 +279,7 @@ export function PricesCard({ base, ...place }: Place & { base: string }) {
   const { data: prices } = useQuery(apiQuery(useOverviewQueries(place).prices));
   if (!prices) return null;
   if (prices.crops.length === 0 || (now && (ageInDays(prices.date, now) ?? Infinity) > PRICE_MAX_DAYS)) {
+    if (said) return null;
     return (
       <ul className={s.lines}>
         <TopicLine slug="crops" href={`${base}/crops`} label={t("prices")} value={t("oldPrice", { date: f.date(prices.date, DAY) })} />
@@ -290,18 +292,11 @@ export function PricesCard({ base, ...place }: Place & { base: string }) {
         {prices.crops.map((c) => (
           <li key={c.name}>
             <span>{crop(c.name)}</span>
-            <span className="ftp-num">{t("perKg", { price: `₹${f.number(c.perKg)}` })}</span>
+            <span className="ftp-num">{t("perKg", { price: `₹${f.number(c.perKg, { minimumFractionDigits: Number.isInteger(c.perKg) ? 0 : 2, maximumFractionDigits: 2 })}` })}</span>
           </li>
         ))}
       </ul>
       <p className={s.small}>{prices.markets.join(", ")}, {f.date(prices.date, DAY)}. {prices.source}</p>
     </PictureCard>
   );
-}
-
-// ── Supporters ─────────────────────────────────────────────
-
-export function Supporters({ base, ...place }: Place & { base: string }) {
-  const { data } = useQuery(apiQuery(useOverviewQueries(place).supporters));
-  return <SupporterLines supporters={data} stateSlug={place.state} districtSlug={place.district} allHref={`${base}/contributors`} />;
 }

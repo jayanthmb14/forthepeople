@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { CropPrice, Leader, LocalAlert } from "@/hooks/useRealtimeData";
-import { pickContacts, pickElection, pickPrices, pickProjects, pickWarning, requestCounts } from "@/lib/overview";
+import { countWarnings, pickContacts, pickCourts, pickDam, pickElection, pickPrices, pickSchools, pickSupporters, pickTaps, pickProjects, pickWarning, requestCounts } from "@/lib/overview";
 
 const NOW = Date.parse("2026-12-25T06:00:00Z");
 
@@ -104,6 +104,47 @@ describe("pickPrices", () => {
   it("gives only the date when the newest price is old", () => {
     expect(pickPrices([row("Onion", 1800, "2026-10-24")], NOW)).toMatchObject({ date: "2026-10-24", crops: [] });
     expect(pickPrices([], NOW)).toBeNull();
+  });
+});
+
+describe("the figures for right now", () => {
+  it("keeps the last crop price for three months, by 100 kg and with its date", () => {
+    const row = (modalPrice: number, date: string) => ({ commodity: "Onion", modalPrice, date, market: "APMC", source: "AGMARKNET" }) as CropPrice;
+    expect(pickPrices([row(2450, "2026-10-24")], NOW)?.last).toMatchObject({ name: "Onion", per100kg: 2450, market: "APMC" });
+    expect(pickPrices([row(2450, "2026-06-22")], NOW)?.last).toBeNull();
+    expect(pickPrices([row(850, "2026-12-24")], NOW)?.crops).toEqual([{ name: "Onion", perKg: 8.5 }]);
+  });
+
+  it("names the largest dam with a reading of the last month", () => {
+    const dam = (damName: string, maxStorage: number, storage: number, recordedAt: string) =>
+      ({ damName, damNameLocal: null, maxStorage, storage, storagePct: null, inflow: 446, outflow: 647, recordedAt }) as unknown as Parameters<typeof pickDam>[0][number];
+    const rows = [dam("Small", 10, 9, "2026-12-21T00:00:00Z"), dam("Large (LG)", 50, 15, "2026-12-21T00:00:00Z")];
+    expect(pickDam(rows, NOW)).toMatchObject({ pct: 30, flow: "emptying", date: "2026-12-21T00:00:00Z" });
+    expect(pickDam([dam("Old", 50, 15, "2026-09-01T00:00:00Z")], NOW)).toBeNull();
+    expect(pickDam([], NOW)).toBeNull();
+  });
+
+  it("says 100 of 100 homes only when every one has a tap", () => {
+    const row = (tapConnections: number) => ({ level: "district", totalHouseholds: 10000, tapConnections, updatedAt: "2026-12-01" });
+    expect(pickTaps([row(9990)])?.of100).toBe(99);
+    expect(pickTaps([row(10000)])?.of100).toBe(100);
+    expect(pickTaps([])).toBeNull();
+  });
+
+  it("adds up the courts only when none is missing", () => {
+    const units = [{ pending: { total: 10 } }, { pending: { total: 5 } }];
+    expect(pickCourts({ fetchedAt: "2026-12-24", units, missing: [] })?.waiting).toBe(15);
+    expect(pickCourts({ fetchedAt: "2026-12-24", units, missing: [{}] })).toBeNull();
+  });
+
+  it("takes schools from the school count, not from our own short list", () => {
+    expect(pickSchools({ kind: "udise", data: { year: "2025-26", totals: { schools: 10, students: 955 } } })).toEqual({ schools: 10, each: 96, year: "2025-26" });
+    expect(pickSchools({ kind: "other", data: { year: "2025-26", totals: { schools: 10, students: 955 } } })).toBeNull();
+  });
+
+  it("counts no warning as 0, and nobody's support as no names", () => {
+    expect(countWarnings([], NOW)).toBe(0);
+    expect(pickSupporters([])).toEqual({ names: [], total: 0 });
   });
 });
 

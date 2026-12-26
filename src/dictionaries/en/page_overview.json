@@ -3,6 +3,21 @@
     "place": "{name} is a district in {state}.",
     "units": "{name} is a district in {state} with {n} {units}."
   },
+  "now": {
+    "title": "{name} right now",
+    "dam": "{name} dam",
+    "flow": {
+      "filling": "{pct}% full, going up",
+      "emptying": "{pct}% full, going down",
+      "steady": "{pct}% full, steady"
+    },
+    "warnings": "{n, plural, =0 {No official warning} one {# official warning} other {# official warnings}}",
+    "looked": "Checked on {date}",
+    "per100kg": "{price} for 100 kg",
+    "courts": "{n, plural, one {{shown} case waiting} other {{shown} cases waiting}}",
+    "taps": "{n} of 100 village homes have a tap",
+    "schools": "{n, plural, one {{shown} school} other {{shown} schools}}"
+  },
   "figures": {
     "people": "People",
     "census": "Census {year}",
@@ -12,15 +27,19 @@
     "budget": "Budget given to the district",
     "fy": "FY {fy}",
     "fyOld": "FY {fy}, an old year",
-    "projects": "Government projects",
-    "projectsBuilding": "{n, plural, =0 {None being built} other {# being built}}",
     "vote": {
       "lokSabha": "Next Lok Sabha election",
       "assembly": "Next Assembly election",
       "localBody": "Next local election"
     },
     "voteExpected": "Due by then, no day announced",
-    "literacy": "Literacy"
+    "literacy": "Literacy",
+    "taps": "Homes with a tap",
+    "of100": "{n} of 100",
+    "tapsNote": "in the villages",
+    "schools": "Schools",
+    "schoolsNote": "about {n} children in each",
+    "courts": "Cases waiting in court"
   },
   "notices": {
     "critical": "Official warning: critical",
@@ -73,6 +92,30 @@
     "closing": "{n, plural, one {# closes in 48 hours.} other {# close in 48 hours.}}",
     "checked": "Checked on {date}.",
     "rain": "Chance of rain: {chance}"
+  },
+  "topics": {
+    "title": "Everything about {name}",
+    "new": "New",
+    "fact": {
+      "weather": "{temp} today",
+      "alerts": "{n, plural, one {# official warning} other {# official warnings}}",
+      "water": "{dam}: {pct}% full",
+      "crops": "{crop}: {price} a kg",
+      "courts": "{n, plural, one {{shown} case waiting} other {{shown} cases waiting}}",
+      "taps": "{n} of 100 homes",
+      "schools": "{n, plural, one {{shown} school} other {{shown} schools}}",
+      "building": "{n} being built",
+      "projects": "{n, plural, one {# project} other {# projects}}",
+      "exam": "Next exam: {date}",
+      "apply": "Apply by {date}",
+      "tenders": "{n} open for bids",
+      "people": "{n} people",
+      "election": "Next election: {date}",
+      "budget": "{amount} in {fy}",
+      "groundwater": "{n}% of the safe amount is used",
+      "forest": "About {n}% of the land is forest",
+      "monuments": "{n, plural, one {# protected place} other {# protected places}}"
+    }
   },
   "contact": {
     "title": "District leaders",

@@ -3,6 +3,21 @@
     "place": "{name}, {state} का एक जिला है।",
     "units": "{name}, {state} का एक जिला है। इसमें {n} {units} हैं।"
   },
+  "now": {
+    "title": "{name} में अभी",
+    "dam": "{name} बाँध",
+    "flow": {
+      "filling": "{pct}% भरा, पानी बढ़ रहा है",
+      "emptying": "{pct}% भरा, पानी घट रहा है",
+      "steady": "{pct}% भरा, पानी उतना ही है"
+    },
+    "warnings": "{n, plural, =0 {कोई सरकारी चेतावनी नहीं} other {# सरकारी चेतावनी}}",
+    "looked": "{date} को देखा",
+    "per100kg": "100 किलो के {price}",
+    "courts": "{n, plural, =1 {{shown} मामला बाकी} other {{shown} मामले बाकी}}",
+    "taps": "गाँव के 100 में से {n} घरों में नल",
+    "schools": "{n, plural, other {{shown} स्कूल}}"
+  },
   "figures": {
     "people": "आबादी",
     "census": "जनगणना {year}",
@@ -12,15 +27,19 @@
     "budget": "मिला बजट",
     "fy": "वित्त वर्ष {fy}",
     "fyOld": "वित्त वर्ष {fy}, पुराना साल",
-    "projects": "सरकारी परियोजनाएँ",
-    "projectsBuilding": "{n, plural, =0 {अभी कोई नहीं बन रही} =1 {# बन रही है} other {# बन रही हैं}}",
     "vote": {
       "lokSabha": "अगला लोकसभा चुनाव",
       "assembly": "अगला विधानसभा चुनाव",
       "localBody": "अगला स्थानीय चुनाव"
     },
     "voteExpected": "तब तक होना है, तारीख़ घोषित नहीं",
-    "literacy": "साक्षरता"
+    "literacy": "साक्षरता",
+    "taps": "नल वाले घर",
+    "of100": "100 में से {n}",
+    "tapsNote": "गाँवों में",
+    "schools": "स्कूल",
+    "schoolsNote": "हर स्कूल में करीब {n} बच्चे",
+    "courts": "अदालत में बाकी मामले"
   },
   "notices": {
     "critical": "आधिकारिक चेतावनी: बहुत गंभीर",
@@ -73,6 +92,30 @@
     "closing": "{n, plural, =1 {# टेंडर 48 घंटों में बंद होगा।} other {# टेंडर 48 घंटों में बंद होंगे।}}",
     "checked": "जाँच की तारीख़: {date}।",
     "rain": "बारिश की संभावना: {chance}"
+  },
+  "topics": {
+    "title": "{name} के बारे में सब कुछ",
+    "new": "नया",
+    "fact": {
+      "weather": "आज {temp}",
+      "alerts": "{n, plural, other {# सरकारी चेतावनी}}",
+      "water": "{dam}: {pct}% भरा",
+      "crops": "{crop}: {price} किलो",
+      "courts": "{n, plural, =1 {{shown} मामला बाकी} other {{shown} मामले बाकी}}",
+      "taps": "100 में से {n} घर",
+      "schools": "{n, plural, other {{shown} स्कूल}}",
+      "building": "{n, plural, =1 {# बन रही है} other {# बन रही हैं}}",
+      "projects": "{n, plural, =1 {# परियोजना} other {# परियोजनाएँ}}",
+      "exam": "अगली परीक्षा: {date}",
+      "apply": "आवेदन {date} तक",
+      "tenders": "बोली के लिए {n} खुले",
+      "people": "{n} लोग",
+      "election": "अगला चुनाव: {date}",
+      "budget": "{fy} में {amount}",
+      "groundwater": "सुरक्षित मात्रा का {n}% निकाला जाता है",
+      "forest": "करीब {n}% ज़मीन पर जंगल",
+      "monuments": "{n, plural, =1 {# संरक्षित जगह} other {# संरक्षित जगहें}}"
+    }
   },
   "contact": {
     "title": "जिले के नेता और अधिकारी",

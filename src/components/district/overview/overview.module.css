@@ -80,8 +80,45 @@
   .mark svg { width: 56px; height: 56px; }
 }
 
-/* ── Figures ── */
-.tile { display: grid; min-width: 0; }
+.heroFact { padding-inline: 4px; font-size: 14px; line-height: 20px; color: var(--ftp-text-2); }
+
+/* ── Right now ── four tiles beside each other, two by two on a phone. */
+.nowTitle { margin-bottom: 10px; }
+.now { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.now li { display: grid; min-width: 0; }
+.nowTile { display: flex; flex-direction: column; gap: 2px; padding: 12px; box-sizing: border-box; color: var(--ftp-text-2); text-decoration: none; }
+.nowHead { display: flex; align-items: center; justify-content: space-between; min-height: 36px; margin-bottom: 6px; }
+.nowIcon { display: inline-flex; }
+.nowValue { flex: 1 1 auto; font-size: 16px; line-height: 22px; font-weight: 700; color: var(--hue-deep); overflow-wrap: anywhere; }
+.nowTile:focus-visible, .figure:focus-visible { outline: 2px solid var(--ftp-focus); outline-offset: 2px; }
+@container (min-width: 760px) {
+  .now { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .nowTile { padding: 14px 16px; }
+  .nowValue { font-size: 20px; line-height: 27px; }
+}
+
+/* ── Figures ── small, in one card; each opens its topic. */
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(186px, 100%), 1fr)); gap: 0; margin: 0; padding: 6px; list-style: none; }
+.figures li { display: grid; min-width: 0; }
+.figure { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 8px; box-sizing: border-box; border-radius: 10px; text-decoration: none; }
+.figure:hover { background: var(--hue-tint); }
+.figure:hover > :first-child { background: var(--ftp-surface); }
+@media (max-width: 639px) {
+  .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px; }
+  .figure { gap: 8px; padding: 8px 6px; }
+  .figure > :first-child { width: 30px; height: 30px; border-radius: 9px; font-size: 17px; }
+}
+
+/* ── A row that opens a page ── the name is the link, and its area is the
+   whole row; a phone number or an address in it stays a link of its own. */
+.row { position: relative; border-radius: 10px; }
+.row > svg { flex-shrink: 0; align-self: center; color: var(--ftp-text-2); }
+a.rowLink { text-decoration: none; }
+.rowLink::after { content: ""; position: absolute; inset: 0 -8px; border-radius: inherit; }
+.row:hover .rowLink { color: var(--ftp-brand); text-decoration: underline; text-underline-offset: 3px; }
+.rowLink:focus-visible { outline: none; }
+.rowLink:focus-visible::after { outline: 2px solid var(--ftp-focus); }
+.row .contact a { position: relative; z-index: 1; }
 
 /* ── Warnings ── */
 .notices { display: grid; gap: 12px; padding: 0; list-style: none; }

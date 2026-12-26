@@ -24,11 +24,11 @@ html:has([data-side-menu="folded"]) { --ftp-side-menu: 61px; }
   html:has(.ftp-dshell) { scroll-padding-top: calc(var(--ftp-header-h) + 16px); }
 }
 
-/* A district page draws "Report a problem" itself, right under its last card
-   (layout.tsx); the one of the site layout, after it, is not shown. */
+/* A district page draws "Report a problem" itself, in its last row
+   (ShellSlots.tsx); the one of the site layout, after it, is not shown. */
 .ftp-dshell + * { display: none; }
 
-/* ---------- End of a topic page: "See also", then "How we know this".
+/* ---------- End of a page: "See also", then the last row.
    Same frame as .ftp-module-page. ---------- */
 .ftp-dshell-end {
   max-width: var(--ftp-page-max);
@@ -54,8 +54,17 @@ html:has([data-side-menu="folded"]) { --ftp-side-menu: 61px; }
 }
 .ftp-how-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-/* ---------- "How we know this": the kit's fold (.ftp-fold) ---------- */
-.ftp-dshell-end .ftp-fold { margin-top: 0; }
+/* ---------- The last row ---------- "How we know this" (the kit's fold; open,
+   it takes the whole width), who supports the page, "Report a problem". */
+.ftp-dshell-end { padding-bottom: 24px; }
+.ftp-end-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 28px; padding: 2px 16px; }
+.ftp-end-row > .ftp-fold { flex: 0 1 auto; margin-top: 0; }
+.ftp-end-row > .ftp-fold[open] { flex: 1 0 100%; border-bottom: 1px solid var(--ftp-border); border-radius: 0; }
+.ftp-end-row > .ftp-fold > summary { min-height: 44px; padding-block: 8px; justify-content: flex-start; font-size: 14px; line-height: 20px; }
+.ftp-end-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; line-height: 20px; color: var(--ftp-text); text-decoration: none; }
+.ftp-end-link > svg { flex-shrink: 0; color: var(--ftp-support); }
+.ftp-end-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ftp-end-support { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
 .ftp-verify-title { margin: 0; font: inherit; }
 .ftp-how-body { color: var(--ftp-text-2); }
 .ftp-how-body h3 { margin: 12px 0 0; font-size: 14px; line-height: 21px; font-weight: 600; color: var(--ftp-text); }

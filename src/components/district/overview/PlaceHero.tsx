@@ -8,7 +8,7 @@
 // drawing of its landmark. The colour is the place's own.
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { MapPin, Sparkles } from "lucide-react";
+import { ChevronDown, MapPin, Sparkles } from "lucide-react";
 import DisclaimerLine from "@/components/home/DisclaimerLine";
 import { hueClass } from "@/lib/design/hues";
 import { scriptLang } from "@/lib/utils/script-lang";
@@ -21,8 +21,8 @@ interface Props {
   nameLocal?: string;
   /** The place it lies in, and its page. */
   parent: { label: string; href: string };
-  /** "7 taluks" */
-  facts?: (string | null | undefined | false)[];
+  /** "7 taluks": plain words, or a chip where it leads somewhere (a list on the page). */
+  facts?: (string | { label: string; href: string } | null | undefined | false)[];
   tagline?: string;
   description?: ReactNode;
   /** More lines under the description. */
@@ -43,7 +43,18 @@ export default function PlaceHero({ hue, name, nameLocal, parent, facts = [], ta
               {parent.label}
             </span>
           </Link>
-          {facts.map((x) => x && <span key={x} className={s.chip}>{x}</span>)}
+          {facts.map((x) =>
+            !x ? null : typeof x === "string" ? (
+              <span key={x} className={s.heroFact}>{x}</span>
+            ) : (
+              <a key={x.label} href={x.href} className={s.heroParent}>
+                <span className={s.chip}>
+                  {x.label}
+                  <ChevronDown size={14} aria-hidden />
+                </span>
+              </a>
+            ),
+          )}
         </p>
         <h1 className={s.heroName}>
           {name}

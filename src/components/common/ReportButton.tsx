@@ -5,7 +5,8 @@
  */
 
 // "Report a problem with this page": a plain link-like button at the end of
-// every page, just above the footer (src/app/[locale]/layout.tsx).
+// every page, just above the footer (src/app/[locale]/layout.tsx; on a district
+// page in the last row, ShellSlots.tsx).
 //
 // It opens a short form that already knows the page: its title, its
 // address and, on a district page, the state, district and topic (or the
@@ -57,7 +58,8 @@ export function reportContext(pathname: string): {
   return { module: parts[1] ?? "home" };
 }
 
-export default function ReportButton() {
+/** `inline`: the link alone, for a row that already stands at the end of a page. */
+export default function ReportButton({ inline }: { inline?: boolean } = {}) {
   const t = useTranslations("header.report");
   const pathname = usePathname() ?? "";
   const [open, setOpen] = useState(false);
@@ -166,7 +168,7 @@ export default function ReportButton() {
   const ids = { title: `${uid}-t`, what: `${uid}-w`, hint: `${uid}-h`, email: `${uid}-e`, kind: `${uid}-k` };
 
   return (
-    <div className={s.end}>
+    <div className={inline ? undefined : s.end}>
       <button
         ref={trigger}
         type="button"

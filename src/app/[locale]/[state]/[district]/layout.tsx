@@ -18,6 +18,7 @@ import { getDistrict, getState } from "@/lib/constants/districts";
 import { generateDistrictMetadata, localName } from "@/lib/seo";
 import ScopedMessages from "@/i18n/ScopedMessages";
 import PageData from "@/components/providers/PageData";
+import { supporterNames } from "@/lib/overview";
 import { districtQueries } from "@/lib/page-queries";
 
 type Params = Promise<{ locale: string; state: string; district: string }>;
@@ -106,16 +107,13 @@ async function DistrictLayoutContent({
         aria-label={ts("mainAria", { district: localName(locale, districtData) })}
       >
         {children}
-        {districtData.active && (
-          <ShellBottom base={base} stateSlug={stateSlug} districtSlug={districtSlug} />
-        )}
-        <ReportButton />
+        {districtData.active ? <ShellBottom base={base} stateSlug={stateSlug} districtSlug={districtSlug} /> : <ReportButton />}
       </main>
     </HueScope>
   );
-  // The menu, the age line and "How we know this" have their facts in the page.
+  // The menu, the age line, "How we know this" and the supporters have their facts in the page.
   if (!districtData.active) return shell;
-  return <PageData queries={districtQueries({ locale, state: stateSlug, district: districtSlug })}>{shell}</PageData>;
+  return <PageData queries={[...districtQueries({ locale, state: stateSlug, district: districtSlug }), supporterNames(stateSlug, districtSlug)]}>{shell}</PageData>;
 }
 
 export default async function DistrictLayout(props: Parameters<typeof DistrictLayoutContent>[0] & { params: Promise<{ locale: string }> }) {

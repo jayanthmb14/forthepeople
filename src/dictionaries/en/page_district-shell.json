@@ -22,5 +22,10 @@
       "disagreement": "{n, plural, one {# topic} other {# topics}} where sources disagree",
       "unchecked": "{n, plural, one {# topic} other {# topics}} not checked yet"
     }
+  },
+  "end": {
+    "by": "Supported by {names}",
+    "more": "and {n} more",
+    "ask": "Support {place}"
   }
 }
