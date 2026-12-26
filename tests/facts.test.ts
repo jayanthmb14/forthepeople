@@ -9,8 +9,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { climateYears, compareFact, FACT_DATASETS, factDataset, factNumber } from "@/lib/facts";
-import { rankOf, verdict } from "@/lib/facts/verdict";
+import { climateChange, climateYears, compareFact, FACT_DATASETS, factDataset, factNumber } from "@/lib/facts";
+import { rankOf, SURVEY_TOLERANCE, verdict } from "@/lib/facts/verdict";
+import { incomeOf } from "@/components/state/facts";
 import { FACT_TOPICS, SIDEBAR_MODULES } from "@/lib/constants/sidebar-modules";
 import { INDIA_STATES } from "@/lib/constants/districts";
 
@@ -89,10 +90,30 @@ describe("verdict", () => {
     expect(verdict(65.85, 66.49, "lower")).toBe("same");
     expect(verdict(38, 35, "lower", { points: 3 })).toBe("same");
   });
+  it("judges a survey by the whole numbers a reader sees", () => {
+    // Chennai: 50.3 beside 53.4 is shown as 50 and 53, and the page says that 3 is about the same.
+    expect(verdict(50.3, 53.4, "lower", SURVEY_TOLERANCE)).toBe("same");
+    expect(verdict(50.3, 53.6, "lower", SURVEY_TOLERANCE)).toBe("better");
+  });
+
   it("ranks with 1 as the best, equal figures sharing a place", () => {
     expect(rankOf(9, [9, 5, 9, 1], "higher")).toEqual({ n: 1, of: 4 });
     expect(rankOf(5, [9, 5, 9, 1], "lower")).toEqual({ n: 2, of: 4 });
     expect(rankOf(5, [9, 5], "none")).toBeNull();
+  });
+});
+
+describe("one figure everywhere", () => {
+  it("rounds the rise in heat once, from the yearly figures", () => {
+    const rise = (d: string) => { const c = climateChange(d)!; return Math.round((c.mean.now - c.mean.then) * 10) / 10; };
+    expect(rise("bengaluru-urban")).toBe(1.2);
+    expect(rise("kolkata")).toBe(0.7);
+  });
+
+  it("gives a state the income that its district pages show for the same year", () => {
+    for (const slug of ["karnataka", "maharashtra", "telangana", "uttar-pradesh"]) expect(incomeOf(slug)?.m.value, slug).toBe(factNumber("income-per-person-district", "state", slug, "per-capita-district-income"));
+    // Tamil Nadu's own book stops a year earlier; West Bengal and Delhi have none.
+    for (const slug of ["tamil-nadu", "west-bengal", "delhi"]) expect(incomeOf(slug)?.id, slug).toBe("income-per-person-state");
   });
 });
 

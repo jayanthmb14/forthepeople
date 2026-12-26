@@ -11,6 +11,7 @@
 .beside { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.5; }
 .beside strong { font-weight: 700; }
 .verdict { margin: 8px 0 0; }
+.after { margin: 12px 0 0; font-size: 14px; line-height: 1.5; color: var(--ftp-text-2); }
 .few { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ftp-text-2); }
 
 .home { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px 32px; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); }

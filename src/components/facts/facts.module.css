@@ -22,6 +22,13 @@
 .limitMark { position: absolute; top: -5px; bottom: -5px; width: 3px; margin-left: -1px; border-radius: 2px; background: var(--ftp-text); }
 .limitText { margin: 8px 0 0; font-size: 14px; line-height: 1.4; color: var(--ftp-text-2); }
 
+.foldButton { display: none; }
+@media (max-width: 639px) {
+  .stack { gap: 12px; }
+  .fold:not([data-open]) { display: none; }
+  .foldButton { display: block; }
+}
+
 .ask { padding: 16px; background: color-mix(in srgb, var(--hue-tint) 55%, var(--ftp-surface)); }
 .askHead { display: flex; align-items: center; gap: 10px; }
 .askHead h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
@@ -41,7 +48,7 @@
 
 .notes summary h2 { display: inline; margin: 0; font-size: 16px; font-weight: 600; }
 .noteList { margin: 0; padding-left: 20px; list-style: disc; display: grid; gap: 6px; }
-.sources { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.sources li { display: grid; gap: 2px; }
-.sources a { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; color: var(--ftp-brand); font-weight: 600; }
+.sources { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.sources li { display: grid; }
+.sources a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--ftp-brand); font-weight: 600; }
 .sources span { font-size: 14px; color: var(--ftp-text-2); }

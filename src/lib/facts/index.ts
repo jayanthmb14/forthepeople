@@ -20,7 +20,7 @@ import family from "@/data/facts/family.json";
 import money from "@/data/facts/money.json";
 import stateFacts from "@/data/facts/state.json";
 import climate from "@/data/facts/climate-years.json";
-import { rankOf, type GoodDirection, type Tolerance } from "./verdict";
+import { rankOf, SURVEY_TOLERANCE, type GoodDirection, type Tolerance } from "./verdict";
 
 export type FactLevel = "district" | "state" | "india";
 
@@ -114,8 +114,7 @@ export interface Comparison {
   source: FactSource;
 }
 
-// A survey asks some families, not all: 3 points can be chance.
-const toleranceOf = (id: string): Tolerance => (id.startsWith("nfhs") ? { points: 3 } : { share: 0.05 });
+const toleranceOf = (id: string): Tolerance => (id.startsWith("nfhs") ? SURVEY_TOLERANCE : { share: 0.05 });
 
 export function compareFact(id: string, metric: string, stateSlug: string, districtSlug?: string): Comparison {
   const d = factDataset(id);
@@ -141,4 +140,24 @@ export interface ClimateYear { y: number; mean: number; hot: number; rain: numbe
 /** Every year since 1960 at the district's main town, from the ERA5 weather model. */
 export function climateYears(districtSlug: string): ClimateYear[] {
   return (climate as Record<string, { years: ClimateYear[] }>)[districtSlug]?.years ?? [];
+}
+
+/** An average year of 1961 to 1970 and one of 2016 to 2025. */
+export interface ThenNow { then: number; now: number }
+
+/**
+ * Then and now, from the years themselves and NOT rounded: a difference of two
+ * rounded averages can be 0.1 off. Round where it is shown.
+ */
+export function climateChange(districtSlug: string): Record<"mean" | "hot" | "rain", ThenNow> | null {
+  const years = climateYears(districtSlug);
+  const span = (from: number, to: number) => years.filter((x) => x.y >= from && x.y <= to);
+  const [then, now] = [span(1961, 1970), span(2016, 2025)];
+  if (then.length < 10 || now.length < 10) return null;
+  const pair = (key: "mean" | "hot" | "rain"): ThenNow => {
+    // Sums of tenths stay exact to six places; without this 43.5 could become 43.499….
+    const average = (list: ClimateYear[]) => Math.round((list.reduce((sum, x) => sum + x[key], 0) / list.length) * 1e6) / 1e6;
+    return { then: average(then), now: average(now) };
+  };
+  return { mean: pair("mean"), hot: pair("hot"), rain: pair("rain") };
 }

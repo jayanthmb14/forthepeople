@@ -5,21 +5,19 @@
 
 // The pattern is that of GroundwaterView. Its picture: one bar for each year,
 // up when it was hotter than an average year of the 1960s and down when it was
-// cooler; then three cards, then and now. Words: "page_climate".
+// cooler, with both averages under it; then very hot days and rain, then and now. Words: "page_climate".
 "use client";
 
 import type React from "react";
 import { useTranslations } from "next-intl";
-import { ArrowDown, ArrowUp, CalendarDays, CloudRain, Equal, Sun, Thermometer, type LucideIcon } from "lucide-react";
+import { ArrowDown, ArrowUp, CalendarDays, CloudRain, Equal, Thermometer, type LucideIcon } from "lucide-react";
 import { ModulePage, PageHeader, PictureCard, SimpleWords } from "@/components/district/ui";
 import { AskWhy, FactNotes, FactStack, NextStep } from "@/components/facts/parts";
 import { PageActions } from "@/components/district/page-kit";
 import { useDistrictName, useFormat } from "@/i18n/client";
-import type { ClimateYear, FactSource } from "@/lib/facts";
+import type { ClimateYear, FactSource, ThenNow } from "@/lib/facts";
 import s from "./climate.module.css";
 
-/** An average year of 1961 to 1970 and one of 2016 to 2025. */
-export interface ThenNow { then: number; now: number }
 type Way = "more" | "less" | "same";
 
 const WAY_ICON: Record<Way, LucideIcon> = { more: ArrowUp, less: ArrowDown, same: Equal };
@@ -79,21 +77,28 @@ function Glass({ value, top }: { value: number; top: number }) {
   return <div aria-hidden className={s.glass}><span style={{ height: `${(value / top) * 92}%` }} /></div>;
 }
 
-/** The two averages side by side, then what changed: an arrow and words. */
-function ThenNowCard({ icon, title, hue, x, text, picture, way, verdict, children }: { icon: LucideIcon; title: string; hue?: string; x: ThenNow; text: (n: number) => string; picture?: (n: number) => React.ReactNode; way: Way; verdict: string; children: React.ReactNode }) {
+/** The two averages side by side. */
+function Sides({ x, text, picture }: { x: ThenNow; text: (n: number) => string; picture?: (n: number) => React.ReactNode }) {
   const t = useTranslations("page_climate");
+  return (
+    <div className={s.pair}>
+      {(["then", "now"] as const).map((k) => (
+        <div key={k} className={s.side} data-now={k === "now" || undefined}>
+          <p className={s.when}>{t(k)}</p>
+          <p className={`${s.big} ftp-num`}>{text(x[k])}</p>
+          {picture?.(x[k])}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** The two averages, then what changed: an arrow and words. */
+function ThenNowCard({ icon, title, hue, x, text, picture, way, verdict, children }: { icon: LucideIcon; title: string; hue?: string; x: ThenNow; text: (n: number) => string; picture?: (n: number) => React.ReactNode; way: Way; verdict: string; children: React.ReactNode }) {
   const Icon = WAY_ICON[way];
   return (
     <PictureCard icon={icon} title={title} className={hue}>
-      <div className={s.pair}>
-        {(["then", "now"] as const).map((k) => (
-          <div key={k} className={s.side} data-now={k === "now" || undefined}>
-            <p className={s.when}>{t(k)}</p>
-            <p className={`${s.big} ftp-num`}>{text(x[k])}</p>
-            {picture?.(x[k])}
-          </div>
-        ))}
-      </div>
+      <Sides x={x} text={text} picture={picture} />
       <p className={s.verdict}>
         <Icon size={20} aria-hidden />
         <strong>{verdict}</strong>
@@ -135,14 +140,14 @@ function YearTable({ years }: { years: ClimateYear[] }) {
   );
 }
 
-export default function ClimateView({ locale, state, district, years, heat, hot, rain, source }: { locale: string; state: string; district: string; years: ClimateYear[]; heat: ThenNow | null; hot: ThenNow | null; rain: ThenNow | null; source: FactSource }) {
+export default function ClimateView({ locale, state, district, years, change: all, source }: { locale: string; state: string; district: string; years: ClimateYear[]; change: Record<"mean" | "hot" | "rain", ThenNow> | null; source: FactSource }) {
   const t = useTranslations("page_climate");
   const f = useFormat();
   const name = useDistrictName(state, district);
   const base = `/${locale}/${state}/${district}`;
   const one = (n: number) => f.number(n, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-  if (!heat || !hot || !rain || years.length === 0) {
+  if (!all) {
     return (
       <ModulePage>
         <PageHeader title="" description={t("answer.none", { district: name })} />
@@ -150,13 +155,13 @@ export default function ClimateView({ locale, state, district, years, heat, hot,
     );
   }
 
-  const days: ThenNow = { then: Math.round(hot.then), now: Math.round(hot.now) };
+  const { mean: heat, hot } = all;
+  const whole = (x: ThenNow): ThenNow => ({ then: Math.round(x.then), now: Math.round(x.now) });
+  const [days, rain] = [whole(hot), whole(all.rain)];
   const change = one(Math.abs(tenth(heat.now - heat.then)));
   const [heatIs, daysAre, rainIs] = [heatWay(heat), shareWay(hot, 3), shareWay(rain)];
   const answer = [t(`answer.${heatIs}`, { district: name, n: change }), ...(daysAre === "more" ? [t("answer.days", { then: days.then, now: days.now })] : [])].join(" ");
 
-  const sixties = years.filter((x) => x.y >= 1961 && x.y <= 1970);
-  const middle = sixties.reduce((sum, x) => sum + x.mean, 0) / sixties.length;
   const byHeat = [...years].sort((a, b) => b.mean - a.mean);
   const hottest = byHeat.filter((x) => tenth(x.mean) === tenth(byHeat[0].mean)).map((x) => x.y).sort();
   const recent = byHeat.slice(0, 10).filter((x) => x.y >= 2016).length;
@@ -175,17 +180,19 @@ export default function ClimateView({ locale, state, district, years, heat, hot,
             <span><span aria-hidden className={s.keyHot}><ArrowUp size={16} /></span>{t("chart.up")}</span>
             <span><span aria-hidden className={`${s.keyCool} ftp-hue-sky`}><ArrowDown size={16} /></span>{t("chart.down")}</span>
           </p>
-          <YearBars years={years} base={middle} label={`${t("chart.label", { first: years[0].y, last: years[years.length - 1].y })} ${facts.join(" ")}`} />
+          <YearBars years={years} base={heat.then} label={`${t("chart.label", { first: years[0].y, last: years[years.length - 1].y })} ${facts.join(" ")}`} />
           <p className={s.zeroText}>{t("chart.zero")}</p>
+          <div className={s.averages}><Sides x={heat} text={(n) => t("heat.n", { n: one(n) })} /></div>
+          <p className={s.small}>{t("heat.explain")}</p>
           <ul className={s.facts}>{facts.map((x) => <li key={x}>{x}</li>)}</ul>
           <p className={s.small}>
             {t("chart.model", { district: name })} <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" className={s.credit}>{t("chart.credit")}</a>
+            {" ("}<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className={s.credit}>CC BY 4.0</a>)
           </p>
           <YearTable years={years} />
         </PictureCard>
 
-        <div className={s.three}>
-          <ThenNowCard icon={Sun} title={t("heat.title")} x={heat} text={(n) => t("heat.n", { n: one(n) })} way={heatIs} verdict={t(`heat.${heatIs}`, { n: change })}>{t("heat.explain")}</ThenNowCard>
+        <div className={s.cards}>
           <ThenNowCard icon={CalendarDays} title={t("days.title")} hue="ftp-hue-orange" x={days} text={(n) => t("days.n", { n })} picture={(n) => <Days n={n} />} way={daysAre} verdict={t(`days.${daysAre}`, { n: Math.abs(days.now - days.then) })}>
             {t("days.explain")}{daysAre === "less" && ` ${t("days.care")}`}
           </ThenNowCard>
@@ -205,7 +212,7 @@ export default function ClimateView({ locale, state, district, years, heat, hot,
           ]}
         />
         <FactNotes
-          notes={[t("notes.model"), t("notes.place"), t("notes.swing"), t("notes.old"), t("notes.why")]}
+          notes={[t("notes.model"), t("notes.place"), t("notes.swing"), t("notes.round"), t("notes.old"), t("notes.why")]}
           sources={[{ source, what: t("source"), when: t("when") }]}
           checked={t("checked")}
         />

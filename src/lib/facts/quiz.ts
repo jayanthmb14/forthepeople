@@ -8,7 +8,7 @@
 // thing of another district, or a number far from the right one, and the
 // answer says where the other things belong.
 // Server only, like the facts themselves. Words: page_quiz.
-import { climateYears, compareFact, factDataset, factNumber, factRows, factSource, type AreaKey, type FactSource } from ".";
+import { climateChange, compareFact, factDataset, factRows, factSource, type AreaKey, type FactSource } from ".";
 import { MONUMENTS_ID, oldPlaces, type OldPlace } from "./monuments";
 
 export type QuizTopic = "places" | "made-here" | "family-health" | "climate" | "groundwater";
@@ -51,14 +51,11 @@ const OTHERS: Record<string, { place: [string, string]; product: [string, string
 /** Where the right choice stands: the same for everybody, and not the same in every district. */
 const spot = (district: string, add: number) => ([...district].reduce((n, c) => n + c.charCodeAt(0), 0) + add) % 3;
 const mix = <T,>(right: T, wrong: T[], at: number) => ({ options: [...wrong.slice(0, at), right, ...wrong.slice(at)], right: at });
-/** Numbers stand from small to big. */
-const numbers = (value: number, wrong: [number, number]) => {
-  const right = Math.round(value);
-  const options = [right, ...wrong].sort((a, b) => a - b);
-  return { options, right: options.indexOf(right) };
-};
+/** The wrong ones from small to big; the right one not always last, though a high share is mostly the biggest. */
+const numbers = (value: number, wrong: [number, number], at: number) => mix(Math.round(value), [...wrong].sort((a, b) => a - b), at);
 
-const shareWrong = (v: number): [number, number] => (v > 80 ? [v - 24, v - 48] : [v + 18, v - 26]);
+// One wrong share stands above the right one as long as there is room below 100.
+const shareWrong = (v: number): [number, number] => (v > 88 ? [v - 24, v - 48] : v > 80 ? [v + 12, v - 26] : [v + 18, v - 26]);
 const waterWrong = (v: number): [number, number] => (v > 150 ? [v - 60, v - 110] : v > 110 ? [v - 55, v + 55] : v > 55 ? [v - 35, v + 45] : [v + 40, v + 85]);
 
 const SHARES = {
@@ -81,15 +78,15 @@ export function quizQuestions(state: string, district: string): RawQuestion[] {
     all.push({ kind: "place", topic: "places", source: factSource(MONUMENTS_ID), when: "2025", at: place.at, ...mix(place, wrong, spot(district, 0)) });
   }
 
-  const share = (kind: keyof typeof SHARES): RawQuestion | null => {
+  const share = (kind: keyof typeof SHARES, add: number): RawQuestion | null => {
     const m = SHARES[kind];
     const c = compareFact(m.id, m.metric, state, district);
     const h = c.here[0];
     if (!h) return null;
-    return { kind, topic: m.topic, source: factSource(m.id), when: m.when, area: h.area, india: c.india === null ? null : Math.round(c.india), ...numbers(h.value, m.wrong(Math.round(h.value))) };
+    return { kind, topic: m.topic, source: factSource(m.id), when: m.when, area: h.area, india: c.india === null ? null : Math.round(c.india), ...numbers(h.value, m.wrong(Math.round(h.value)), spot(district, add)) };
   };
   // 99.5 in 100 would read "100 of 100", which is not true of every home: ask about reading there.
-  const cooking = share("cooking");
+  const cooking = share("cooking", 2);
   if (cooking && cooking.options[cooking.right] !== 100) all.push(cooking);
 
   const product = PRODUCT[district];
@@ -103,19 +100,19 @@ export function quizQuestions(state: string, district: string): RawQuestion[] {
   // There the number of hot days makes the better question.
   const HEAT = "heat-and-rain-since-1961";
   const heat = { ...factSource(HEAT), url: factDataset(HEAT).source.url };
-  const then = factNumber(HEAT, "district", district, "temp-mean-c-1961-1970");
-  const now = factNumber(HEAT, "district", district, "temp-mean-c-2016-2025");
-  const hot = factNumber(HEAT, "district", district, "hot-days-35c-2016-2025");
-  if (then !== null && now !== null && climateYears(district).length > 0) {
+  const change = climateChange(district);
+  if (change) {
+    const { then, now } = change.mean;
+    const hot = change.hot.now;
     const diff = Math.round((now - then) * 10) / 10;
     if (Math.abs(diff) > 0.3) {
       const options: Way[] = ["warmer", "same", "cooler"];
       all.push({ kind: "climate", topic: "climate", source: heat, when: "1961-2025", then, now, options, right: diff > 0 ? 0 : 2 });
-    } else if (hot !== null && hot > 95) {
-      all.push({ kind: "hotdays", topic: "climate", source: heat, when: "2016-2025", ...numbers(hot, [Math.round(hot) - 50, Math.round(hot) - 90]) });
+    } else if (hot > 95) {
+      all.push({ kind: "hotdays", topic: "climate", source: heat, when: "2016-2025", ...numbers(hot, [Math.round(hot) - 50, Math.round(hot) - 90], spot(district, 2)) });
     }
   }
 
-  all.push(share("water"), share("reading"));
+  all.push(share("water", 0), share("reading", 1));
   return all.filter((q) => q !== null).slice(0, 5);
 }

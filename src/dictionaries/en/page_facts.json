@@ -20,5 +20,6 @@
     "source": "Source",
     "checked": "We read these figures from the official document twice before putting them here."
   },
-  "outOf100": "{n} of every 100"
+  "outOf100": "{n} of every 100",
+  "more": "Read more"
 }

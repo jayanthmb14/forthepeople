@@ -13,10 +13,10 @@ import { useTranslations } from "next-intl";
 import { Baby, BookOpen, CircleUserRound, CookingPot, Droplet, HeartPulse, Hospital, House, Lightbulb, Ruler, ShieldPlus, Syringe, Toilet, TrendingUp, type LucideIcon } from "lucide-react";
 import { IconChip, ModulePage, PageHeader, PictureCard, SimpleWords } from "@/components/district/ui";
 import { CompareBars, Pictogram } from "@/components/district/visuals";
-import { AskWhy, FactNotes, FactPair, FactStack, NextStep, useAreaName, VerdictChip } from "@/components/facts/parts";
+import { AskWhy, FactNotes, FactPair, FactStack, NextStep, PhoneFold, useAreaName, VerdictChip } from "@/components/facts/parts";
 import { PageActions } from "@/components/district/page-kit";
 import { useFormat, usePlaceText } from "@/i18n/client";
-import { verdict } from "@/lib/facts/verdict";
+import { SURVEY_TOLERANCE, verdict } from "@/lib/facts/verdict";
 import type { AreaKey, Comparison, FactSource } from "@/lib/facts";
 import type { HomeKey, LeadKey } from "./figures";
 import s from "./family.module.css";
@@ -74,8 +74,23 @@ export default function FamilyHealthView({ locale, state, district, lead, home, 
     </ul>
   );
 
+  const homes = (rows: Props["home"]) => (
+    <ul className={s.home}>
+      {rows.map(({ key, c }) => (
+        <li key={key}>
+          <IconChip icon={HOME_ICON[key]} size={36} />
+          <div style={{ minWidth: 0 }}>
+            <p className={s.homeName}>{t(`home.${key}`)}</p>
+            <CompareBars label={t(`home.${key}`)} max={100} rows={c.here.map((h) => ({ label: areaName(h.area), value: h.value, text: n(h.value), light: false }))} />
+            {beside(c)}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+
   const special = ({ mumbai: "mumbai", "new-delhi": "delhi" } as const)[district];
-  const change = newer && verdict(newer.after, newer.before, "lower", { points: 3 });
+  const change = newer && verdict(newer.after, newer.before, "lower", SURVEY_TOLERANCE);
 
   return (
     <ModulePage>
@@ -116,24 +131,15 @@ export default function FamilyHealthView({ locale, state, district, lead, home, 
 
         <PictureCard icon={House} title={t("home.title")}>
           <p className="ftp-body" style={{ margin: 0 }}>{t("home.intro")}</p>
-          <ul className={s.home}>
-            {home.map(({ key, c }) => (
-              <li key={key}>
-                <IconChip icon={HOME_ICON[key]} size={36} />
-                <div style={{ minWidth: 0 }}>
-                  <p className={s.homeName}>{t(`home.${key}`)}</p>
-                  <CompareBars label={t(`home.${key}`)} max={100} rows={c.here.map((h) => ({ label: areaName(h.area), value: h.value, text: n(h.value), light: false }))} />
-                  {beside(c)}
-                </div>
-              </li>
-            ))}
-          </ul>
+          {homes(home.slice(0, 2))}
+          <PhoneFold>{homes(home.slice(2))}</PhoneFold>
         </PictureCard>
 
         <FactPair>
           {newer && change && (
             <PictureCard icon={TrendingUp} title={t("newer.title", { state: stateName })}>
-              <CompareBars
+              <p className={s.verdict}><VerdictChip verdict={change}>{t(`newer.${change}`)}</VerdictChip></p>
+              <PhoneFold><CompareBars
                 label={t("newer.title", { state: stateName })}
                 max={50}
                 rows={[
@@ -141,8 +147,7 @@ export default function FamilyHealthView({ locale, state, district, lead, home, 
                   { label: newer.afterYears, value: newer.after, text: of100(newer.after), light: false },
                 ]}
               />
-              <p className={s.verdict}><VerdictChip verdict={change}>{t(`newer.${change}`)}</VerdictChip></p>
-              <p className={s.few}>{t("newer.note")}</p>
+              <p className={s.after}>{t("newer.note")}</p></PhoneFold>
             </PictureCard>
           )}
           <SimpleWords title={t("why.title")} icon={HeartPulse} className={s.why}>{t("why.body")}</SimpleWords>

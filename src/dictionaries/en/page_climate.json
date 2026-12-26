@@ -27,11 +27,7 @@
     "rain": "Rain, mm"
   },
   "heat": {
-    "title": "Average heat",
     "n": "{n} °C",
-    "more": "About {n} °C hotter",
-    "less": "About {n} °C cooler",
-    "same": "About the same",
     "explain": "This is the average of every day and night of the year. That is why even 1 °C more is a lot."
   },
   "days": {
@@ -78,9 +74,10 @@
     "place": "It is for one spot at the main town or city, a square about 25 km wide. It is not for the whole district.",
     "swing": "Heat and rain go up and down from year to year. So we compare ten years with ten years. We say \"about the same\" when heat changed by 0.3 °C or less, rain by less than 5 of every 100 mm, or very hot days by less than 3 days or 5 of every 100.",
     "old": "There were fewer weather records in the 1960s, so the older years are less sure.",
-    "why": "These numbers do not say why it changed here."
+    "why": "These numbers do not say why it changed here.",
+    "round": "We round the numbers only at the end. So the change can be 0.1 °C away from what the two averages on the page give."
   },
   "source": "Heat and rain for each day since 1960",
-  "when": "1960 to 2025. The cards compare 1961 to 1970 with 2016 to 2025.",
+  "when": "1960 to 2025. We compare 1961 to 1970 with 2016 to 2025.",
   "checked": "We worked out the averages from the figures for each year. They are not official figures of the India Meteorological Department (IMD)."
 }

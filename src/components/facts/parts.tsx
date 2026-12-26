@@ -10,6 +10,7 @@
 //    CompareCard  this district beside its state and India, and in words
 //                 whether that is better, about the same or behind
 //    LimitBar     one figure against a limit ("100 is all that is safe")
+//    PhoneFold    closed at first on a phone, always open on a wide screen
 //    AskWhy       two or three questions a citizen can ask, and whom
 //    NextStep     one thing to do or read now
 //    FactNotes    closed: source, date, and what the figure cannot tell
@@ -17,11 +18,12 @@
 // Callers pass translated text; the common words are in "page_facts".
 "use client";
 
+import { useState } from "react";
 import type React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ArrowRight, CircleCheck, CircleHelp, Equal, ExternalLink, FilePen, TrendingDown, type LucideIcon } from "lucide-react";
-import { IconChip, PictureCard } from "@/components/district/ui";
+import { IconChip, PictureCard, ShowAllButton } from "@/components/district/ui";
 import { CompareBars } from "@/components/district/visuals";
 import { TopicIcon } from "@/components/layout/TopicTile";
 import { useFreshness } from "@/hooks/useFreshness";
@@ -68,6 +70,7 @@ export function useAreaName(state: string, district: string): (area: AreaKey | n
  * there is nothing to compare and the card is not drawn.
  *
  * @prop format  The figure as shown ("66 of 100", "₹3.4 lakh").
+ * @prop max     The end of the bars. Give 100 for "of 100": a full bar must mean all of it.
  * @prop hereName  Another name for the first bar (road figures are for a city).
  * @prop words   Other words than "is doing better than / is behind", for figures
  *               where that sounds wrong ("takes out more than"). All three, translated.
@@ -125,9 +128,12 @@ export function CompareCard({
   );
 }
 
-/** LimitBar — a figure against a limit. The mark stands where the limit is; past it the bar changes tone. */
-export function LimitBar({ value, limit, label, text, limitText }: { value: number; limit: number; label: React.ReactNode; text: string; limitText: string }) {
-  const top = Math.max(limit * 1.25, value * 1.05);
+/**
+ * LimitBar — a figure against a limit. The mark stands where the limit is; past it the bar changes tone.
+ *
+ * @prop top  The end of the scale, when a card beside it must use the same one.
+ */
+export function LimitBar({ value, limit, label, text, limitText, top = Math.max(limit * 1.25, value * 1.05) }: { value: number; limit: number; label: React.ReactNode; text: string; limitText: string; top?: number }) {
   const at = (n: number) => `${(n / top) * 100}%`;
   return (
     <div className={s.limit}>
@@ -142,6 +148,21 @@ export function LimitBar({ value, limit, label, text, limitText }: { value: numb
       </div>
       <p className={s.limitText} style={{ paddingLeft: `min(${at(limit)}, 100% - 11rem)` }}>{limitText}</p>
     </div>
+  );
+}
+
+/**
+ * PhoneFold — more to read in a card. A phone shows a button first, so the
+ * page stays short; a wide screen has room and shows it at once.
+ */
+export function PhoneFold({ children }: { children: React.ReactNode }) {
+  const t = useTranslations("page_facts");
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <div className={s.fold} data-open={open || undefined}>{children}</div>
+      <div className={s.foldButton}><ShowAllButton expanded={open} total={1} label={t("more")} onToggle={() => setOpen((v) => !v)} /></div>
+    </>
   );
 }
 

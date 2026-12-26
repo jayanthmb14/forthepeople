@@ -79,12 +79,19 @@ describe("the quiz", () => {
         q.options.forEach((o, i) => expect(made(district).includes(o.key), o.key).toBe(i === q.right));
         q.options.forEach((o) => { expect(o.key).toBe(PRODUCT[o.district][0]); expect(made(o.district)).toContain(o.key); });
       } else if (q.kind !== "climate") {
-        const [a, b, c] = q.options;
-        expect(Math.min(b - a, c - b), `${q.kind} ${q.options}`).toBeGreaterThanOrEqual(18);
+        const [a, b, c] = [...q.options].sort((x, y) => x - y);
+        expect(Math.min(b - a, c - b), `${q.kind} ${q.options}`).toBeGreaterThanOrEqual(12);
         expect(a).toBeGreaterThan(0);
         if (q.kind === "cooking" || q.kind === "reading") expect(c).toBeLessThanOrEqual(100);
       }
     }
+  });
+
+  it("does not put the right number always last, or always biggest", () => {
+    const all = OPEN.flatMap(([state, district]) => quizQuestions(state, district).filter((q) => q.kind === "cooking" || q.kind === "reading"));
+    const last = all.filter((q) => q.right === 2).length;
+    expect(last).toBeLessThan(all.length / 2);
+    for (const q of all) if (Number(q.options[q.right]) <= 88) expect(Math.max(...(q.options as number[]))).toBeGreaterThan(Number(q.options[q.right]));
   });
 
   it("asks Mandya about its own figures", () => {
