@@ -7,12 +7,15 @@
  * this district. Whole-country and whole-state projects are left out by
  * the API (LOCAL_INFRA).
  *
- *   header   the answer: how many projects, how many late
+ *   header   the answer: how many projects, and how far they were on the
+ *            day we last checked (never "now"), how many late
  *   stages   one bar: how many are being built, planned, finished, stopped
  *   list     one row per project: a picture of its kind, name, place, date,
- *            budget and stage; being built first, the biggest first inside a stage; a row
- *            opens everything we know about that project (ProjectSheet)
- *   notes    how many have no source link; how many rows are not counted
+ *            budget, stage and how much is done; being built first, the biggest
+ *            first inside a stage; a row opens everything we know about that
+ *            project (ProjectSheet)
+ *   notes    how many have no source link
+ *   why      why work has not started, when projects are only promised
  *   legal    the legal notice, closed
  *
  * Stage and kind come from src/lib/civic/project-facts (closed lists);
@@ -28,8 +31,9 @@ import type { InfraProject } from "@/hooks/useRealtimeData";
 import { ModulePage, PageHeader, Chips, LoadingShell, ErrorBlock, EmptyState, PictureCard, Pill, useShowAll } from "@/components/district/ui";
 import { ShareBar } from "@/components/district/pictures";
 import css from "@/components/district/pictures.module.css";
+import s from "./infra.module.css";
 import { CategoryGlyph, projectKindGlyph } from "@/components/graphics";
-import TopicNext from "@/components/facts/TopicNext";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import { PageActions } from "@/components/district/page-kit";
 import { Row, Rows } from "@/components/services-2/rows";
 import AIInsightCard from "@/components/common/AIInsightCard";
@@ -45,6 +49,7 @@ import {
   isLate,
   projectName,
   projectPoints,
+  shownProgress,
   realProjects,
   sourceCount,
   type ProjectStage,
@@ -77,7 +82,7 @@ const num = (c: React.ReactNode) => <strong className="ftp-num">{c}</strong>;
 
 function InfrastructurePageInner({ params }: { params: Promise<{ locale: string; state: string; district: string }> }) {
   const { locale, state, district } = use(params);
-  const { t, f, m, kind, stage, scope, inr, monthYear } = useInfraText();
+  const { t, f, m, kind, stage, scope, inr, monthYear, fullDate } = useInfraText();
   const districtName = useDistrictName(state, district);
   const { data, isLoading, error } = useInfrastructure(district, state);
   const { data: overview } = useOverview(district, state);
@@ -94,16 +99,15 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
       ),
     [all],
   );
-  const hiddenCount = all.length - projects.length;
   const now = useClientNow();
-  const late = useMemo(() => new Set(projects.filter((p) => isLate(p, now)).map((p) => p.id)), [projects, now]);
+  const late = useMemo(() => new Set(projects.filter((p) => stageOf(p) !== "stalled" && isLate(p, now)).map((p) => p.id)), [projects, now]);
 
   const inFilter = (p: ProjectRow, x: StageFilter) => {
-    const s: ProjectStage = stageOf(p);
+    const st: ProjectStage = stageOf(p);
     if (x === "all") return true;
-    if (x === "late") return late.has(p.id);
-    if (x === "planned") return s === "announced" || s === "approved";
-    return s === x;
+    if (x === "late") return late.has(p.id) || st === "stalled";
+    if (x === "planned") return st === "announced" || st === "approved";
+    return st === x;
   };
   const countIn = (x: StageFilter) => projects.filter((p) => inFilter(p, x)).length;
   const counts = { building: countIn("building"), planned: countIn("planned"), completed: countIn("completed"), cancelled: countIn("cancelled") };
@@ -125,20 +129,28 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
 
   /** "Finished Mar 2023", "Due Dec 2027", "Was due Jun 2025"; null when no date is published. */
   const dateOf = (p: ProjectRow): string | null => {
-    const s = stageOf(p);
-    if (s === "cancelled") return p.cancelledDate ? t("v5.card.cancelled", { date: monthYear(p.cancelledDate) }) : null;
-    if (s === "completed") return p.completionDate ? t("v5.card.finished", { date: monthYear(p.completionDate) }) : null;
+    const st = stageOf(p);
+    if (st === "cancelled") return p.cancelledDate ? t("v5.card.cancelled", { date: monthYear(p.cancelledDate) }) : null;
+    if (st === "completed") return p.completionDate ? t("v5.card.finished", { date: monthYear(p.completionDate) }) : null;
     const due = finishDate(p);
     if (!due) return null;
     const when = new Date(due);
+    // Both dates known: say both. Reported late without a first date: say who says so.
+    const first = p.originalEndDate ? new Date(p.originalEndDate) : null;
+    if (first && when > first) return t("v5.card.moved", { first: monthYear(first.toISOString()), date: monthYear(when.toISOString()) });
+    if (late.has(p.id) && when.getTime() >= now) return t("v5.card.lateDue", { date: monthYear(when.toISOString()) });
     return t(when.getTime() < now ? "v5.card.wasDue" : "v5.card.due", { date: monthYear(when.toISOString()) });
   };
 
   const open = openId ? projects.find((p) => p.id === openId) ?? null : null;
   const asOf = newestUpdate(projects);
   const joined = (list: string[]) => new Intl.ListFormat(f.intl, { type: "conjunction" }).format(list);
-  // After "none is being built now": "4 are announced or approved and 1 is finished".
-  const rest = (["planned", "completed", "cancelled"] as const).filter((k) => counts[k] > 0).map((k) => t(`v5.rest.${k}`, { n: counts[k] }));
+  // "1 was finished and 4 were promised or approved, but work had not started".
+  const then = [
+    ...(["completed", "building"] as const).map((k) => [k, counts[k]] as const),
+    ["stalled", stalled] as const,
+    ...(["planned", "cancelled"] as const).map((k) => [k, counts[k]] as const),
+  ].filter(([, n]) => n > 0).map(([k, n]) => t(`v5.then.${k}`, { n }));
   // "5 announced or approved and 1 completed": only the stages that have projects.
   const stages = joined(
     (["building", "planned", "completed", "cancelled"] as const).filter((k) => counts[k] > 0).map((k) => t(`v5.count.${k}`, { n: m.num(counts[k]) })),
@@ -148,8 +160,7 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
       <>
         {t.rich("v5.answer", { district: districtName, total: projects.length, num })}
 {" "}
-        {t.rich("v5.now", { n: counts.building, num })}
-        {rest.length > 0 && <> {t("v5.restLine", { list: joined(rest) })}</>}
+        {t(asOf ? "v5.checked" : "v5.checkedNoDate", { date: asOf ? fullDate(asOf) : "", list: joined(then) })}
         {late.size > 0 && <> {t.rich("v5.explainerLate", { late: late.size, num })}</>}
       </>
     ) : undefined;
@@ -213,7 +224,7 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
                   { value: "all", label: t("list.all"), n: projects.length },
                   { value: "building", label: stage("building"), n: counts.building },
                   { value: "planned", label: t("list.planned"), n: counts.planned },
-                  { value: "late", label: t("list.late"), n: late.size },
+                  { value: "late", label: t("list.late"), n: late.size + stalled },
                   { value: "completed", label: stage("completed"), n: counts.completed },
                   { value: "cancelled", label: stage("cancelled"), n: counts.cancelled },
                 ].filter((x) => x.n > 0).map(({ value, label }) => ({ value, label }))}
@@ -223,6 +234,7 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
           <Rows label={t("list.title")}>
             {shown.map((p) => {
               const budget = budgetNow(p);
+              const done = shownProgress(p);
               const facts = [
                 kind(kindOf(p)),
                 placeOf(p),
@@ -237,11 +249,21 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
                   media={<CategoryGlyph pick={projectKindGlyph(kindOf(p))} size={36} chip />}
                   title={ownName(p) ?? projectName(p.name)}
                   titleLang={locale === "en" || ownName(p) ? undefined : "en"}
-                  sub={facts.join(" · ")}
+                  sub={
+                    <>
+                      {facts.join(" · ")}
+                      {done !== null && (
+                        <span className={s.done}>
+                          <span aria-hidden className={s.bar}><span style={{ width: `${done}%` }} /></span>
+                          {t("v5.done", { pct: m.num(done) })}
+                        </span>
+                      )}
+                    </>
+                  }
                   aside={
                     <span className={css.tags}>
                       {budget !== null && <strong className="ftp-num">{inr(budget)}</strong>}
-                      {late.has(p.id) && stageOf(p) !== "stalled" && <Pill tone="warn">{t("list.isLate")}</Pill>}
+                      {late.has(p.id) && <Pill tone="warn">{t("list.isLate")}</Pill>}
                       <Pill {...STAGE_PILL[stageOf(p)]}>{stage(stageOf(p))}</Pill>
                     </span>
                   }
@@ -251,14 +273,13 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
             })}
           </Rows>
           {button}
-          {(noLink > 0 || hiddenCount > 0) && (
-            <p className="ftp-body" style={{ marginTop: 12, maxWidth: "72ch", color: "var(--ftp-text-2)" }}>
-              {noLink > 0 && t("v5.noLink", { n: noLink })} {hiddenCount > 0 && t("v5.hidden", { n: hiddenCount })}
-            </p>
-          )}
+          {noLink > 0 && <p className="ftp-body" style={{ marginTop: 12, maxWidth: "72ch", color: "var(--ftp-text-2)" }}>{t("v5.noLink", { n: noLink })}</p>}
         </section>
       )}
 
+      {counts.planned > 0 && (
+        <TopicWhy locale={locale} state={state} district={district} why={{ q: t("why.q"), a: t("why.a", { n: counts.planned }) }} />
+      )}
       <TopicNext locale={locale} state={state} district={district} topic="infrastructure" />
 
       <AIInsightCard module="infrastructure" district={district} />

@@ -190,7 +190,14 @@ const DONE_NOUN: Record<string, string> = { upgraded: "upgrade", widened: "widen
 export function projectName(name: string): string {
   const cut = /^([^(;]+);\s/.exec(name);
   const first = (cut ? cut[1] : name).trim();
-  return first.replace(/^(.+?)\s+to be (upgraded|widened|expanded|redeveloped)$/i, (_, what: string, done: string) => `${what} ${DONE_NOUN[done.toLowerCase()]}`);
+  // "… — PPP" says how it is built (isPpp), not what it is called; a dash joins as a colon.
+  const plain = first.replace(/\s*[—–-]\s*PPP$/i, "").replace(/\s+—\s+/g, ": ");
+  return plain.replace(/^(.+?)\s+to be (upgraded|widened|expanded|redeveloped)$/i, (_, what: string, done: string) => `${what} ${DONE_NOUN[done.toLowerCase()]}`);
+}
+
+/** The name says a company and the government build it together ("… — PPP"). */
+export function isPpp(name: string): boolean {
+  return /\bPPP\b/.test(name);
 }
 
 /**
@@ -493,12 +500,14 @@ export function projectPoints(p: ProjectLike, all: ProjectLike[] = [], now: numb
   return out;
 }
 
-/** True when the point is about a delay (drives the "late or stalled" count). */
+/**
+ * True when the work is behind: stopped, reported late, or past a finish
+ * date, the first one counts too (drives the "late" count).
+ */
 export function isLate(p: ProjectLike, now: number = Date.now()): boolean {
   const stage = projectStage(p.status);
   if (stage === "stalled") return true;
   if (stage === "completed" || stage === "cancelled") return false;
   if ((p.delayMonths ?? 0) > 0 || /^DELAYED$/i.test((p.status ?? "").trim())) return true;
-  const due = toTime(finishDate(p));
-  return due !== null && due < now;
+  return [p.originalEndDate, finishDate(p)].some((d) => (toTime(d) ?? now) < now);
 }

@@ -128,7 +128,7 @@ export default function MgnregaSnapshot({
       )}
       <details className="ftp-fold" style={{ marginTop: 12 }}>
         <summary>{t("mgnrega.showAll")}</summary>
-        <div style={{ display: "grid", gap: 20 }}>
+        <div style={{ display: "grid", gap: 20, padding: "4px 16px 16px" }}>
           {rings.length > 0 && (
             <CardGrid cols="repeat(auto-fit, minmax(min(240px, 100%), 1fr))">
               {rings.map((x) => <Ring key={x.label} beside size={88} pct={x.value} text={pct(x.value) ?? undefined} label={x.label} />)}

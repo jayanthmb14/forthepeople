@@ -1,13 +1,13 @@
 {
   "sourceLabel": "News reports",
   "empty": {
-    "title": "No infrastructure projects tracked yet."
+    "title": "We do not follow any government projects here yet."
   },
   "list": {
     "title": "Projects",
     "statusAria": "Filter projects by status",
     "all": "All",
-    "planned": "Announced or approved",
+    "planned": "Promised or approved",
     "late": "Late or stopped",
     "isLate": "Late"
   },
@@ -56,16 +56,19 @@
     "sources": "Sources",
     "court": "In court",
     "announcedBy": "Announced by",
-    "agency": "Agency",
+    "agency": "Office in charge",
     "budget": "Budget",
-    "googleNews": "Report on Google News"
+    "googleNews": "Report on Google News",
+    "firstEnd": "First promised for",
+    "how": "Who builds it",
+    "ppp": "A company and the government together (PPP)"
   },
   "v5": {
     "stage": {
-      "announced": "Announced",
-      "approved": "Approved",
+      "announced": "Promised",
+      "approved": "Approved, not started",
       "building": "Being built",
-      "completed": "Completed",
+      "completed": "Finished",
       "stalled": "Stopped",
       "cancelled": "Cancelled"
     },
@@ -100,31 +103,39 @@
       "due": "Due {date}",
       "finished": "Finished {date}",
       "cancelled": "Cancelled {date}",
-      "wasDue": "Was due {date}"
+      "wasDue": "Was due {date}",
+      "moved": "First promised for {first}, now {date}",
+      "lateDue": "News reports say it is late, now due {date}"
     },
     "explainer": "We follow <num>{total}</num> {total, plural, one {project} other {projects}} in {district}: {stages}.",
-    "explainerLate": "<num>{late}</num> {late, plural, one {is} other {are}} late or stopped.",
-    "hidden": "Not counted here: {n, plural, one {# row that is a news item (for example a road renaming) or a project already listed.} other {# rows that are news items (for example a road renaming) or projects already listed.}}",
+    "explainerLate": "<num>{late}</num> {late, plural, one {is} other {are}} late.",
     "pointsTitle": "Our notes",
     "legalSummary": "Legal notice (how this page is compiled)",
     "count": {
       "building": "{n} being built",
-      "planned": "{n} announced or approved",
-      "completed": "{n} completed",
+      "planned": "{n} promised or approved",
+      "completed": "{n} finished",
       "cancelled": "{n} cancelled"
     },
-    "noLink": "{n, plural, one {# project has} other {# projects have}} no link to a source page yet.",
+    "noLink": "For {n, plural, one {# project} other {# projects}} we have not found a page to link to yet.",
     "answer": "We follow <num>{total}</num> {total, plural, one {project} other {projects}} in {district}.",
     "stagesTitle": "How far the projects are",
-    "now": "{n, plural, =0 {None is being built now.} one {<num>#</num> is being built now.} other {<num>#</num> are being built now.}}",
-    "rest": {
-      "planned": "{n, plural, one {# is} other {# are}} announced or approved",
-      "completed": "{n, plural, one {# is} other {# are}} finished",
-      "cancelled": "{n, plural, one {# is} other {# are}} cancelled"
+    "checked": "When we last checked, on {date}, {list}.",
+    "checkedNoDate": "When we last checked, {list}.",
+    "then": {
+      "completed": "{n, plural, one {# was} other {# were}} finished",
+      "building": "{n, plural, one {# was} other {# were}} being built",
+      "stalled": "{n} had stopped",
+      "planned": "{n, plural, one {# was} other {# were}} promised or approved, but work had not started",
+      "cancelled": "{n, plural, one {# was} other {# were}} cancelled"
     },
-    "restLine": "{list}."
+    "done": "{pct}% done"
   },
   "end": {
     "share": "Government projects in {district}: stage, budget and dates."
+  },
+  "why": {
+    "q": "Why has work not started?",
+    "a": "{n, plural, one {# project is} other {# projects are}} only promised or approved. We have not found a date for the work to start, or a reason for the wait. You can ask the government, and it must answer."
   }
 }
