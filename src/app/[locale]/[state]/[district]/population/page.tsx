@@ -123,7 +123,8 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
   const allLists = censusLists(profile);
   const readBySex = allLists.find((l) => l.key === "literacy")?.rows ?? [];
   const lists = allLists.filter((l) => l.key !== "literacy");
-  const missing = profile ? missingLists(allLists).map((k) => t(`short.${k}`)) : [];
+  // Not "missing" when its main figure stands above (the reading ring).
+  const missing = profile ? missingLists(allLists).filter((k) => k !== "literacy" || !profile.literacyTotal).map((k) => t(`short.${k}`)) : [];
   const allCards: ("facts" | CensusList)[] = facts.length > 0 ? ["facts", ...lists] : lists;
   const cards = useShowAll(allCards, 6, t("showAllLists", { n: f.number(allCards.length) }));
 

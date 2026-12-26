@@ -1,7 +1,7 @@
 {
   "title": "जनसंख्या",
   "answerPop": "{year} में {name} में लगभग {pop} लोग रहते थे।",
-  "answerTwo": "{year} में {name} में लगभग {pop} लोग रहते थे। यह {dir, select, hardly {{first} से सिर्फ़ लगभग {diff} ज़्यादा थे, यानी संख्या लगभग उतनी ही रही।} less {{first} से लगभग {diff} कम थे।} other {{first} से लगभग {diff} ज़्यादा थे।}}",
+  "answerTwo": "{year} में {name} में लगभग {pop} लोग रहते थे। ये {dir, select, hardly {{first} से सिर्फ़ लगभग {diff} ज़्यादा थे, यानी संख्या लगभग उतनी ही रही।} less {{first} से लगभग {diff} कम थे।} other {{first} से लगभग {diff} ज़्यादा थे।}}",
   "statSexRatio": "हर 1,000 पुरुषों पर महिलाएँ",
   "statChildSexRatio": "हर {thousand} लड़कों पर लड़कियाँ",
   "statLiteracy": "पढ़-लिख सकते हैं",
