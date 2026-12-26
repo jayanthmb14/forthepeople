@@ -387,3 +387,6 @@
     transition: none;
   }
 }
+
+/* A row that is a button (a suggestion that fills the search box). */
+.rowButton { width: 100%; border: 0; background: none; font: inherit; color: inherit; text-align: start; cursor: pointer; }

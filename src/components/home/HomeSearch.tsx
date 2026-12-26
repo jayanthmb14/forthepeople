@@ -18,7 +18,7 @@ import { Search } from "lucide-react";
 import { PrimaryButton } from "@/components/district/ui";
 import { usePlaceText } from "@/i18n/client";
 import { buildDistrictIndex, earlyQuery, searchDistricts } from "./district-search";
-import { NamedTopics, TopicWhere, useTopicMatches } from "@/components/layout/topic-matches";
+import { NamedTopics, TopicWhere, TryTopics, useTopicMatches } from "@/components/layout/topic-matches";
 import { DistrictResultList, districtHref, onListKeyDown } from "./DistrictFinder";
 import styles from "./home.module.css";
 
@@ -136,7 +136,14 @@ export default function HomeSearch({ children }: { children?: React.ReactNode })
         {showList && (
           <div id="ftp-home-results" data-results className={`ftp-card ${styles.searchResults}`} onKeyDown={(e) => onListKeyDown(e, input.current)}>
             {count === 0 ? (
-              <p className="ftp-body">{t("searchNoMatch")}</p>
+              <TryTopics
+                query={query}
+                onNavigate={() => setOpen(false)}
+                onPick={(name) => {
+                  setQuery(name);
+                  input.current?.focus();
+                }}
+              />
             ) : (
               <>
                 {named && <NamedTopics named={named} onNavigate={() => setOpen(false)} />}

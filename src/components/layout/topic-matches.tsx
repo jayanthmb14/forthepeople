@@ -21,6 +21,7 @@ import { SIDEBAR_MODULES, type SidebarModule } from "@/lib/constants/sidebar-mod
 import { topicHasContent } from "@/lib/freshness";
 import { topicHref } from "@/lib/topics";
 import { TopicIcon } from "./TopicTile";
+import { TRY_TOPICS } from "./topic-words";
 import { placeAndTopic, searchTopics } from "./place-search";
 
 export interface TopicMatchList {
@@ -96,5 +97,42 @@ export function TopicWhere({ topic, districts, onNavigate }: { topic: SidebarMod
         })}
       </ul>
     </section>
+  );
+}
+
+/**
+ * Nothing found: say so, and offer three pages that help most people. In a
+ * district they open there; elsewhere `onPick` searches for the topic, which
+ * then asks for the district.
+ */
+export function TryTopics({ query, base, onPick, onNavigate }: { query: string; base?: string | null; onPick: (name: string) => void; onNavigate: () => void }) {
+  const t = useTranslations("page_search");
+  const mt = useModuleText();
+  return (
+    <>
+      <p className={s.empty}>{t("noPage", { q: query.trim() })}</p>
+      <ul className={s.list}>
+        {TRY_TOPICS.map((slug) => {
+          const body = (
+            <>
+              <TopicIcon slug={slug} />
+              <span className={s.rowMain}>
+                <span className={s.rowName}>{mt.label(slug)}</span>
+                <span className={s.rowMeta}>{mt.description(slug)}</span>
+              </span>
+            </>
+          );
+          return (
+            <li key={slug}>
+              {base ? (
+                <Link href={topicHref(base, slug)} className={s.row} onClick={onNavigate}>{body}</Link>
+              ) : (
+                <button type="button" className={`${s.row} ${s.rowButton}`} onClick={() => onPick(mt.label(slug))}>{body}</button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 }

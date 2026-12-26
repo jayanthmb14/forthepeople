@@ -41,6 +41,7 @@ const PlaceSwitcher = dynamic(() => import("@/components/layout/PlaceSwitcher"),
 
 export default function HeaderBar({ locale }: { locale: string }) {
   const t = useTranslations("header");
+  const ts = useTranslations("page_search");
   const tf = useTranslations("footer2");
   const pageLocale = useLocale();
   const place = usePlaceText();
@@ -146,7 +147,7 @@ export default function HeaderBar({ locale }: { locale: string }) {
         </div>
       </header>
 
-      <DetailSheet open={open} onClose={close} title={t("placeTitle")}>
+      <DetailSheet open={open} onClose={close} title={ts("title")}>
         {open && (
           <PlaceSwitcher
             current={{ state: state?.slug, district: district?.slug, taluk: taluk?.slug }}

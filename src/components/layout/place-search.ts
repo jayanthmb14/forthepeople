@@ -8,13 +8,18 @@
 // page: those of a live district whose list has been checked (shownSubUnits).
 import { INDIA_STATES, shownSubUnits, type District, type State, type Taluk } from "@/lib/constants/districts";
 import { compact, keyScore, normaliseSearch } from "@/components/home/district-search";
-import { TOPIC_WORDS } from "./topic-words";
+import { FILLER_WORDS, TOPIC_WORDS } from "./topic-words";
 
 export interface TalukMatch {
   taluk: Taluk;
   district: District;
   state: State;
 }
+
+/** Other spellings of a taluk; the page always says the name in districts.ts. */
+const TALUK_ALIASES: Readonly<Record<string, readonly string[]>> = {
+  "mandya/kr-pete": ["Krishnarajpet", "Krishnarajapete", "K R Pet"],
+};
 
 export function searchTaluks(query: string, limit = 6): TalukMatch[] {
   const q = normaliseSearch(query);
@@ -25,7 +30,7 @@ export function searchTaluks(query: string, limit = 6): TalukMatch[] {
     for (const district of state.districts) {
       if (!district.active) continue;
       for (const taluk of shownSubUnits(state.slug, district).taluks) {
-        const score = Math.max(...[taluk.name, taluk.nameLocal].filter(Boolean).map((x) => keyScore(normaliseSearch(x), q, qc)));
+        const score = Math.max(...[taluk.name, taluk.nameLocal, ...(TALUK_ALIASES[`${district.slug}/${taluk.slug}`] ?? [])].filter(Boolean).map((x) => keyScore(normaliseSearch(x), q, qc)));
         if (score > 0) found.push({ taluk, district, state, score });
       }
     }
@@ -42,26 +47,44 @@ export function holds(text: string, q: string): boolean {
   return /[a-z0-9]/.test(q) ? ` ${x}`.includes(` ${q}`) : x.includes(q);
 }
 
+/** "potatoes" is looked up as "potato" too, "loans" as "loan". */
+const singular = (w: string): string[] => (/^[a-z]{4,}s$/.test(w) ? [w, w.slice(0, -1), ...(w.endsWith("es") ? [w.slice(0, -2)] : [])] : [w]);
+
 /**
  * Topics whose name holds the query, then those people know by that word
  * (topic-words.ts), then those whose one-line description does ("water" finds
  * Tap water, then Dams and rivers), then those that hold every word of it
- * somewhere. `words` gives a topic's texts in every language to look in:
- * [names, descriptions].
+ * somewhere. When the whole line finds nothing, the words around the thing are
+ * left out ("hospital near me"), and at last one word of it is enough
+ * ("cheap potato seller"). `words` gives a topic's texts in every language to
+ * look in: [names, descriptions].
  */
 export function searchTopics<T extends { slug: string }>(query: string, topics: readonly T[], words: (topic: T) => [string[], string[]]): T[] {
   const q = normaliseSearch(query);
   if (!q) return [];
-  const rank = (topic: T) => {
+  const texts = topics.map((topic) => {
     const [names, about] = words(topic);
-    const everyday = TOPIC_WORDS[topic.slug] ?? [];
-    const level = [names, everyday, about].findIndex((texts) => texts.some((x) => holds(x, q)));
-    if (level >= 0) return level;
-    const all = [...names, ...everyday, ...about];
-    return q.split(" ").every((w) => all.some((x) => holds(x, w))) ? 3 : 4;
+    return { topic, levels: [names, TOPIC_WORDS[topic.slug] ?? [], about] };
+  });
+  const look = (line: string): T[] => {
+    const parts = line.split(" ").map(singular);
+    const whole = parts.length === 1 ? parts[0] : [line];
+    const ranked = texts.map(({ topic, levels }) => {
+      const level = levels.findIndex((xs) => xs.some((x) => whole.some((w) => holds(x, w))));
+      if (level >= 0) return { topic, rank: level };
+      const all = levels.flat();
+      return { topic, rank: parts.every((forms) => all.some((x) => forms.some((w) => holds(x, w)))) ? 3 : 4 };
+    });
+    return [0, 1, 2, 3].flatMap((n) => ranked.filter((x) => x.rank === n).map((x) => x.topic));
   };
-  const ranked = topics.map((topic) => ({ topic, rank: rank(topic) }));
-  return [0, 1, 2, 3].flatMap((n) => ranked.filter((x) => x.rank === n).map((x) => x.topic));
+  const hits = look(q);
+  const kept = q.split(" ").filter((w) => !FILLER_WORDS.has(w));
+  if (hits.length > 0 || kept.length === 0) return hits;
+  const without = kept.length < q.split(" ").length ? look(kept.join(" ")) : [];
+  if (without.length > 0 || kept.length === 1) return without;
+  // One word of the line, as a whole word: "new" is not in "news".
+  const hasWord = (x: string, w: string) => ` ${normaliseSearch(x)} `.includes(` ${w} `);
+  return texts.filter(({ levels }) => kept.some((k) => k.length > 2 && singular(k).some((w) => [...levels[0], ...levels[1]].some((x) => hasWord(x, w))))).map((x) => x.topic);
 }
 
 /**

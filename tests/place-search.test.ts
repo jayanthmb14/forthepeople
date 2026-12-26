@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { placeAndTopic, searchTaluks, searchTopics } from "@/components/layout/place-search";
-import { TOPIC_WORDS } from "@/components/layout/topic-words";
+import { TOPIC_WORDS, TRY_TOPICS } from "@/components/layout/topic-words";
 import { buildDistrictIndex } from "@/components/home/district-search";
 import { SIDEBAR_MODULES } from "@/lib/constants/sidebar-modules";
 import { districtRoute } from "@/components/district/shell/path";
@@ -17,6 +17,9 @@ describe("searchTaluks", () => {
       const hit = searchTaluks(q)[0];
       expect([hit?.taluk.slug, hit?.district.slug, hit?.state.slug], q).toEqual(["maddur", "mandya", "karnataka"]);
     }
+  });
+  it("knows another spelling of a taluk, and gives the one name", () => {
+    for (const q of ["Krishnarajpet", "KR Pet", "K.R. Pete"]) expect(searchTaluks(q)[0]?.taluk.name, q).toBe("K R Pete");
   });
   it("offers only taluks of live districts, and keeps to the limit", () => {
     const hits = searchTaluks("a", 4);
@@ -59,6 +62,24 @@ describe("the words people type", () => {
       else expect(hits[0], q).toBe(slug);
     }
     expect(find("ambulance")).toEqual(["citizen-corner"]);
+  });
+  it("answer what a reader types in everyday words", () => {
+    const first: Record<string, string> = {
+      sugarcane: "made-here", "farmer loan": "schemes", "crop loan": "schemes", potato: "crops", potatoes: "crops", "price of potato": "crops",
+      "hospital near me": "health", hospitals: "health", "school near me": "schools", "how to get ration card": "services", "bank loan": "income",
+      "आलू": "crops", "मेरे पास अस्पताल": "health", "राशन कार्ड कैसे बनवाएँ": "services", "किसान लोन": "schemes",
+      "ಆಲೂಗಡ್ಡೆ": "crops", "ಹತ್ತಿರದ ಆಸ್ಪತ್ರೆ": "health", "ರೈತ ಸಾಲ": "schemes",
+    };
+    for (const [q, slug] of Object.entries(first)) expect(find(q)[0], q).toBe(slug);
+  });
+  it("still find something when one word of a longer line is known", () => {
+    expect(find("cheap potato seller")).toEqual(["crops"]);
+    expect(find("near me")).toEqual([]);
+    expect(find("zzzz qqqq")).toEqual([]);
+  });
+  it("offer topics that exist when nothing is found", () => {
+    const slugs = SIDEBAR_MODULES.map((m) => m.slug);
+    expect(TRY_TOPICS.filter((x) => !slugs.includes(x))).toEqual([]);
   });
   it("match English words from their start: RTI is not in certificates", () => {
     expect(find("rti")).toEqual(["file-rti", "rti"]);

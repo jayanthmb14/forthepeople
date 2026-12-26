@@ -44,6 +44,7 @@ export function DistrictResultList({
   currentSlug?: string;
 }) {
   const t = useTranslations("header");
+  const ts = useTranslations("page_search");
   const locale = useLocale();
   const place = usePlaceText();
   const row = (m: DistrictMatch) => {
@@ -83,14 +84,14 @@ export function DistrictResultList({
   return (
     <>
       {live.length > 0 && (
-        <section aria-label={t("liveGroup")}>
-          <h3 className={s.groupLabel}>{t("liveGroup")}</h3>
+        <section aria-label={ts("open")}>
+          <h3 className={s.groupLabel}>{ts("open")}</h3>
           <ul className={s.list}>{live.map(row)}</ul>
         </section>
       )}
       {notLive.length > 0 && (
-        <section aria-label={t("notLiveGroup")}>
-          <h3 className={s.groupLabel}>{t("notLiveGroup")}</h3>
+        <section aria-label={ts("notOpen")}>
+          <h3 className={s.groupLabel}>{ts("notOpen")}</h3>
           <ul className={s.list}>{notLive.map(row)}</ul>
         </section>
       )}

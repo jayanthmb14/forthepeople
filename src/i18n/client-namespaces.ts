@@ -14,7 +14,7 @@ export const CLIENT_NAMESPACES = {
   "offline": [],
   "prices": [],
   "privacy": [],
-  "root": ["disclaimer", "errors", "footer2", "header", "home", "india", "intro", "kit", "lang", "locate", "map", "moduleDescriptions", "moduleGroups", "moduleNames", "overview", "page_kit", "page_shell", "page_support-nudge", "page_tour", "page_verify", "popup", "states", "subUnits"],
+  "root": ["disclaimer", "errors", "footer2", "header", "home", "india", "intro", "kit", "lang", "locate", "map", "moduleDescriptions", "moduleGroups", "moduleNames", "overview", "page_kit", "page_search", "page_shell", "page_support-nudge", "page_tour", "page_verify", "popup", "states", "subUnits"],
   "state": ["page_overview", "page_state", "subUnitNote"],
   "state/district": ["noData", "page_contributors", "page_district-shell", "page_modules-a", "page_pagekit", "page_source-names", "sidebar"],
   "state/district/alerts": ["ai", "moduleNews", "page_alerts", "page_facts", "page_next"],

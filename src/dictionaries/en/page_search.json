@@ -1,0 +1,8 @@
+{
+  "title": "Search",
+  "label": "Type a place or a topic",
+  "noPage": "We have no page for “{q}”. Try one of these:",
+  "open": "Open districts",
+  "notOpen": "Not open yet. You can vote for them",
+  "stateCount": "{live, plural, =0 {No open district yet} one {# open district} other {# open districts}}"
+}

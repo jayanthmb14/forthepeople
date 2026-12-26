@@ -34,7 +34,7 @@ import { useModuleText, usePlaceText } from "@/i18n/client";
 import { placeName, placeNamePair, type NamedPlace } from "@/i18n/place-name";
 import { TopicIcon } from "./TopicTile";
 import { holds, searchTaluks, searchTopics } from "./place-search";
-import { NamedTopics, TopicWhere, useTopicMatches } from "./topic-matches";
+import { NamedTopics, TopicWhere, useTopicMatches, TryTopics } from "./topic-matches";
 import { INDIA_WORDS } from "./topic-words";
 import s from "@/components/home/finder.module.css";
 
@@ -72,6 +72,7 @@ export interface PlaceSwitcherProps {
 
 export default function PlaceSwitcher({ current, focusSearch, onNavigate }: PlaceSwitcherProps) {
   const t = useTranslations("header");
+  const ts = useTranslations("page_search");
   const tl = useTranslations("locate");
   const tt = useTranslations("page_shell.topics");
   const tu = useTranslations("subUnits");
@@ -149,7 +150,7 @@ export default function PlaceSwitcher({ current, focusSearch, onNavigate }: Plac
               <details className={s.state}>
                 <summary className={s.stateSummary}>
                   <span className={s.rowName}>{name}</span>
-                  <span className={s.rowMeta}>{t("stateCount", { live: x.live })}</span>
+                  <span className={s.rowMeta}>{ts("stateCount", { live: x.live })}</span>
                   <ChevronRight size={16} aria-hidden className={s.stateChevron} />
                 </summary>
                 <ul className={s.list}>
@@ -180,7 +181,7 @@ export default function PlaceSwitcher({ current, focusSearch, onNavigate }: Plac
     <div className={s.finder}>
       <form role="search" onSubmit={goFirst}>
         <label htmlFor={inputId} className={s.searchLabel}>
-          {t("placeLabel")}
+          {ts("label")}
         </label>
         <div className={s.searchField}>
           <Search size={18} aria-hidden className={s.searchIcon} />
@@ -236,8 +237,16 @@ export default function PlaceSwitcher({ current, focusSearch, onNavigate }: Plac
             {indiaHit && <ul className={s.list}>{india}</ul>}
             {total === 0 && (
               <>
-                <p className={s.empty}>{t("noMatch")}</p>
-                {statesList}
+                <TryTopics
+                  query={query}
+                  base={base}
+                  onNavigate={onNavigate}
+                  onPick={(name) => {
+                    setQuery(name);
+                    inputRef.current?.focus();
+                  }}
+                />
+                <ul className={s.list}>{row("vote", `/${locale}/vote-district`, t("voteLine"))}</ul>
               </>
             )}
           </>
@@ -271,7 +280,7 @@ export default function PlaceSwitcher({ current, focusSearch, onNavigate }: Plac
               </Group>
             )}
 
-            <Group two title={t("liveGroup")}>
+            <Group two title={ts("open")}>
               {liveDistricts.map(({ d, state }) =>
                 row(`${state.slug}/${d.slug}`, `/${locale}/${state.slug}/${d.slug}`, <PlaceLabel place={d} />, {
                   meta: place.state(state.slug, state.name),
