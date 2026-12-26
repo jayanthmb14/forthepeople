@@ -24,7 +24,7 @@ import { LevelTitle, TapPicture } from "@/components/district/pictures";
 import { ActionSheet, TOPIC_ICON, TopicSheet, areaIcon, type ResearchItem } from "@/components/district/civic/ResponsibilityParts";
 import { CARD_COLS, Lines } from "@/components/services-2/cards";
 import { Row, RowFold } from "@/components/services-2/rows";
-import TopicNext from "@/components/facts/TopicNext";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import PageEnd from "@/components/services-1/PageEnd";
 import { useDistrictName, useModuleText } from "@/i18n/client";
 import { apiQuery } from "@/lib/api-client";
@@ -63,7 +63,7 @@ export default function ResponsibilityPage({ params }: { params: Promise<{ local
     <ModulePage>
       <PageHeader
         title={mt.label("responsibility")}
-        description={t(topics.length > 0 ? "answerNews" : "answer", { n: actions.length, name })}
+        description={t("answer", { n: actions.length, name })}
         freshness={news?.latestAt && topics.length > 0 ? { asOf: news.latestAt, thresholdHours: 48 } : undefined}
       />
 
@@ -89,6 +89,8 @@ export default function ResponsibilityPage({ params }: { params: Promise<{ local
           </CardGrid>
         </div>
       )}
+
+      {!isLoading && <TopicWhy locale={locale} state={state} district={district} why={{ q: t("why.q"), a: t(topics.length > 0 ? "why.news" : "why.a") }} />}
 
       {areas.length > 0 && (
         <Section title={t("researchedTitle", { name })}>

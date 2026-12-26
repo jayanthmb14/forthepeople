@@ -64,7 +64,7 @@
       "label": "Roads and potholes",
       "action": "Report potholes and broken roads",
       "step1": "Note the place (a landmark helps) and take a photo.",
-      "step2": "Report it to your city corporation, town council or gram panchayat.",
+      "step2": "Report it to your city corporation, town council or village council.",
       "step3": "Ask for the complaint number, and follow up if nothing happens."
     },
     "traffic": {
@@ -126,7 +126,7 @@
     "civic": {
       "label": "How your district is run",
       "action": "Ask questions and take part",
-      "step1": "Go to your Gram Sabha or ward meeting and speak up.",
+      "step1": "Go to your village meeting (Gram Sabha) or ward meeting and speak up.",
       "step2": "Use RTI to ask the government for information.",
       "step3": "Report anyone who asks for a bribe to the anti-corruption office or the Lokayukta."
     }
@@ -134,5 +134,9 @@
   "answer": "Here are {n} simple things you can do for {name}.",
   "researchedTitle": "Whom to tell in {name}, by area",
   "whyNow": "In the news: {topic} ({n, plural, one {# story} other {# stories}} in 2 weeks)",
-  "answerNews": "Here are {n} simple things you can do for {name}, starting with what is in the news."
+  "why": {
+    "q": "Why these things first?",
+    "news": "The first ones are in your district's news these two weeks. The rest are useful all year.",
+    "a": "They are small, cost little, and help the people near you all year."
+  }
 }
