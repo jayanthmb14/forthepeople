@@ -26,7 +26,7 @@
 .basics dt { font-size: 14px; line-height: 20px; color: var(--ftp-text-2); }
 .basics dt span { margin-inline-end: 2px; }
 .basics dd { margin: 0; }
-.basics b { display: block; font-size: 20px; line-height: 28px; font-weight: 700; color: var(--ftp-text); overflow-wrap: anywhere; }
+.basics b { display: block; font-size: 20px; line-height: 28px; font-weight: 700; color: var(--ftp-text); overflow-wrap: break-word; }
 .basics [data-long] { font-size: 16px; line-height: 23px; }
 
 /* ── At a glance ── */
@@ -171,7 +171,7 @@
 /* ── Districts not open yet ── */
 .coming { padding: 4px 16px 16px; }
 @media (max-width: 639px) {
-  .basics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+  .basics { display: grid; grid-template-columns: minmax(min-content, 1fr) minmax(0, 1fr); gap: 12px 16px; } /* "Thiruvananthapuram" on one line */
   .basics:has(> :last-child:nth-child(3)) > :last-child { grid-column: 1 / -1; }
   .phones { gap: 8px; }
   .phone { padding: 6px 12px; }
