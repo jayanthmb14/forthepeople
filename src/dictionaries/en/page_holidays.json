@@ -22,7 +22,8 @@
   "moon": {
     "short": "The date can change with the moon",
     "long": "This date can change. It depends on when the moon is seen.",
-    "key": "A small moon means the date can change. It depends on when the moon is seen."
+    "key": "A small moon means the date can change. It depends on when the moon is seen.",
+    "one": "The date of {name} can change. It depends on when the moon is seen."
   },
   "year": {
     "title": "The year, month by month",

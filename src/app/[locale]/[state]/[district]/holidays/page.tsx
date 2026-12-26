@@ -17,5 +17,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const own = factRows(ID, "state", state, "holiday");
   const rows = own.length > 0 ? own : factRows(ID, "india", "india", "holiday");
   const holidays = toHolidays(rows);
-  return <HolidaysView locale={locale} state={state} district={district} central={own.length === 0} holidays={holidays} long={longWeekends(holidays)} source={factSource(ID, rows[0])} />;
+  // The notification this list was read from, not the name of the whole set.
+  const source = { ...factSource(ID, rows[0]), name: rows[0].ref ?? factSource(ID).name };
+  return <HolidaysView locale={locale} state={state} district={district} central={own.length === 0} holidays={holidays} long={longWeekends(holidays)} source={source} />;
 }

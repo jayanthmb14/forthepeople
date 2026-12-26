@@ -19,7 +19,7 @@ import { PageActions, useClientNow } from "@/components/district/page-kit";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useDistrictName, useFormat, usePlaceText } from "@/i18n/client";
 import type { FactSource } from "@/lib/facts";
-import { daysBetween, isWeekday, todayInIndia, toIcs, type Holiday, type LongWeekend } from "./holidays";
+import { daysBetween, followsMoon, isWeekday, todayInIndia, toIcs, type Holiday, type LongWeekend } from "./holidays";
 import s from "./holidays.module.css";
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => `2027-${String(i + 1).padStart(2, "0")}`);
@@ -43,6 +43,13 @@ export default function HolidaysView({ locale, state, district, central, holiday
   const fullDay = (date: string) => day(date, { weekday: "long", day: "numeric", month: "long" });
   const names = (keys: string[]) => new Intl.ListFormat(f.intl, { type: "conjunction" }).format(keys.map((k) => t(`name.${k}`)));
 
+  /** Two festivals can share a day and only one of them follow the moon. */
+  const moonNote = (h: Holiday) => {
+    const moving = h.names.filter(followsMoon);
+    if (moving.length === 0) return undefined;
+    return moving.length === h.names.length ? t("moon.long") : t("moon.one", { name: names(moving) });
+  };
+
   const next = holidays.find((h) => h.date >= today);
   const after = next ? holidays.filter((h) => h.date > next.date).slice(0, 3) : [];
   const inDays = next ? daysBetween(today, next.date) : 0;
@@ -58,7 +65,7 @@ export default function HolidaysView({ locale, state, district, central, holiday
     const file = toIcs({
       title: t("file.title", { state: central ? t("centralGov") : stateName }),
       id: central ? "india" : state,
-      days: holidays.map((h) => ({ date: h.date, name: names(h.names), note: h.moon ? t("moon.long") : undefined })),
+      days: holidays.map((h) => ({ date: h.date, name: names(h.names), note: moonNote(h) })),
       made: new Date(),
     });
     const url = URL.createObjectURL(new Blob([file], { type: "text/calendar;charset=utf-8" }));
@@ -84,9 +91,13 @@ export default function HolidaysView({ locale, state, district, central, holiday
         <span>{day(h.date, { weekday: "short" })}</span>
       </span>
       <span className={s.what}>
-        {h.names.map((k) => <span key={k}>{t(`name.${k}`)}</span>)}
+        {h.names.map((k) => (
+          <span key={k}>
+            {t(`name.${k}`)}
+            {followsMoon(k) && <>{"\u00a0"}<Moon size={16} role="img" aria-label={t("moon.short")} /></>}
+          </span>
+        ))}
       </span>
-      {h.moon && <Moon size={16} role="img" aria-label={t("moon.short")} />}
     </li>
   );
 
@@ -109,7 +120,7 @@ export default function HolidaysView({ locale, state, district, central, holiday
                   <p className={s.nextDate}>{fullDay(next.date)}</p>
                   {/* Only the reader's clock knows how long it still is; the line keeps its place until then. */}
                   <p className={s.countdown}>{hydrated ? t("next.in", { n: inDays }) : " "}</p>
-                  {next.moon && <p className={s.moonLine}><Moon size={16} aria-hidden />{t("moon.long")}</p>}
+                  {moonNote(next) && <p className={s.moonLine}><Moon size={16} aria-hidden />{moonNote(next)}</p>}
                 </div>
               </div>
             ) : (
@@ -136,11 +147,14 @@ export default function HolidaysView({ locale, state, district, central, holiday
               <>
                 <ul className={s.longs}>
                   {weekends.rows.map((x) => (
-                    <li key={x.days[0].date}>
+                    <li key={x.days[0].date} data-wide={x.days.length > 4 || undefined}>
                       <p className={s.longHead}>
                         <strong>{t("long.days", { n: x.days.length })}</strong>
-                        <span>{x.names.length > 2 ? t("long.andMore", { name: t(`name.${x.names[0]}`), n: x.names.length - 1 }) : names(x.names)}</span>
-                        {x.moon && <Moon size={16} role="img" aria-label={t("moon.short")} />}
+                        <span>
+                          {x.names.length > 2 ? t("long.andMore", { name: t(`name.${x.names[0]}`), n: x.names.length - 1 }) : names(x.names)}
+                          {/* The hard space keeps the moon beside the last word. */}
+                          {x.moon && <>{"\u00a0"}<Moon size={16} role="img" aria-label={t("moon.short")} /></>}
+                        </span>
                       </p>
                       <ol className={s.strip}>
                         {x.days.map((d) => (

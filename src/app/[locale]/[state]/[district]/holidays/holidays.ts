@@ -117,6 +117,7 @@ const ELSEWHERE = new Set(["Birthday of Bir Chilarai", "Birthday of Poet Bhanu B
 
 /** The date follows the sighting of the moon. */
 const MOON = new Set(["id-fitr", "bakrid", "muharram", "milad"]);
+export const followsMoon = (name: string) => MOON.has(name);
 
 export const NAME_KEYS = [...new Set(Object.values(KEYS).flat())];
 
@@ -125,6 +126,7 @@ export interface Holiday {
   /** 2027-01-15 */
   date: string;
   names: string[];
+  /** One of the names follows the moon; followsMoon() says which. */
   moon: boolean;
 }
 
@@ -132,6 +134,7 @@ export interface Holiday {
 export interface LongWeekend {
   days: { date: string; holiday: boolean }[];
   names: string[];
+  /** The row falls apart if the moon moves one of its days. */
   moon: boolean;
 }
 
@@ -157,7 +160,7 @@ export function toHolidays(rows: readonly { label: string; value: number | strin
     const date = String(r.value);
     const day = byDate.get(date) ?? { date, names: [], moon: false };
     for (const k of keys) if (!day.names.includes(k)) day.names.push(k);
-    day.moon ||= keys.some((k) => MOON.has(k));
+    day.moon ||= keys.some(followsMoon);
     byDate.set(date, day);
   }
   return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
@@ -177,8 +180,10 @@ export function longWeekends(holidays: readonly Holiday[]): LongWeekend[] {
     for (let d = first; free(d); d = addDays(d, 1)) days.push({ date: d, holiday: byDate.has(d) });
     end = days[days.length - 1].date;
     if (days.length < 3) continue;
-    const inside = days.flatMap((d) => byDate.get(d.date) ?? []);
-    out.push({ days, names: [...new Set(inside.flatMap((x) => x.names))], moon: inside.some((x) => x.moon) });
+    // Only a weekday that hangs on the moon can break the row.
+    const names = days.flatMap((d) => byDate.get(d.date)?.names ?? []);
+    const moon = days.some((d) => isWeekday(d.date) && byDate.get(d.date)?.names.every(followsMoon));
+    out.push({ days, names: [...new Set(names)], moon });
   }
   return out;
 }

@@ -9,7 +9,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { factDataset, factRows } from "@/lib/facts";
-import { daysBetween, longWeekends, NAME_KEYS, todayInIndia, toHolidays, toIcs, weekday } from "@/app/[locale]/[state]/[district]/holidays/holidays";
+import { daysBetween, followsMoon, longWeekends, NAME_KEYS, todayInIndia, toHolidays, toIcs, weekday } from "@/app/[locale]/[state]/[district]/holidays/holidays";
 
 const ID = "public-holidays-2027";
 const list = (state: string) => toHolidays(factRows(ID, state === "india" ? "india" : "state", state, "holiday"));
@@ -44,6 +44,13 @@ describe("free days in a row", () => {
     expect(spans("karnataka")).toEqual(["01-15 3", "03-26 3", "05-15 3", "10-15 3", "10-30 3"]);
     expect(spans("west-bengal")).toContain("10-05 7");
     expect(spans("india")).toEqual(["03-26 3", "04-17 3", "05-15 3", "10-29 3"]);
+  });
+});
+
+describe("the moon", () => {
+  it("is tied to the festival, not to the day it shares", () => {
+    expect(["independence", "milad", "id-fitr", "diwali"].map(followsMoon)).toEqual([false, true, true, false]);
+    expect(longWeekends(list("karnataka")).map((x) => x.moon)).toEqual([false, false, true, false, false]);
   });
 });
 
