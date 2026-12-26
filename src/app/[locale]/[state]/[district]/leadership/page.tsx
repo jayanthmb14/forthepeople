@@ -40,6 +40,7 @@ import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import { PageActions } from "@/components/district/page-kit";
 import { Row, RowFold, Rows } from "@/components/services-2/rows";
 import { downloadCSV } from "@/lib/csv";
+import { townName } from "@/i18n/town-name";
 import { LeaderSheet } from "@/components/district/civic/LeaderSheet";
 import { orderTiers, roleText, seatPlace, tierMeta } from "@/components/district/civic/leader-shared";
 import { isCollectorRole, isHeadquartersMla } from "@/lib/leader-roles";
@@ -113,14 +114,15 @@ function NextElectionRow({ row, href }: { row: ElectionRow<ElectionEvent>; href:
 }
 
 /** One level of government: its people as cards, the first six, then the rest on request. */
-function Level({ tier, people, higher = [], district, onOpen, children }: { tier: number; people: Leader[]; /** Elected here, listed at a higher level. */ higher?: Person<Leader>[]; district: string; onOpen: (l: Leader) => void; children?: React.ReactNode }) {
+function Level({ tier, people, higher = [], state, district, onOpen, children }: { tier: number; people: Leader[]; /** Elected here, listed at a higher level. */ higher?: Person<Leader>[]; state: string; district: string; onOpen: (l: Leader) => void; children?: React.ReactNode }) {
   const t = useTranslations("page_leadership");
   const f = useFormat();
   const meta = tierMeta(tier, t);
   // "Where do you live?": the MLA of the chosen seat comes first, in colour.
   const [seat, setSeat] = useState("");
+  const town = (name: string) => townName(name, state, district, f.locale);
   const seatOf = (l: Person<Leader>): string | null => (/^mla\b/i.test(l.role.trim()) ? seatPlace(l.constituency) : l.also ? seatOf(l.also) : null);
-  const seats = [...new Set([...people, ...higher].map(seatOf).filter((x): x is string => x !== null))].sort((a, b) => a.localeCompare(b));
+  const seats = [...new Set([...people, ...higher].map(seatOf).filter((x): x is string => x !== null))].sort((a, b) => town(a).localeCompare(town(b)));
   const mine = seat ? [...people, ...higher].find((l) => seatOf(l) === seat) : undefined;
   const list = useShowAll(mine && people.includes(mine) ? [mine, ...people.filter((l) => l !== mine)] : people, 6);
   return (
@@ -130,12 +132,12 @@ function Level({ tier, people, higher = [], district, onOpen, children }: { tier
       {tier === 4 && seats.length > 1 && (
         <div style={{ marginBottom: 12 }}>
           <h3 className="ftp-title" style={{ marginBottom: 8 }}>{t("whereTitle")}</h3>
-          <Chips label={t("whereTitle")} value={seat} onChange={(v) => setSeat(v === seat ? "" : v)} items={seats.map((name) => ({ value: name, label: name }))} />
-          <p role="status" className="ftp-body" style={{ marginTop: mine ? 8 : 0 }}>{mine && t.rich("whereAnswer", { seat, name: mine.name, b: (c) => <strong>{c}</strong> })}</p>
+          <Chips label={t("whereTitle")} value={seat} onChange={(v) => setSeat(v === seat ? "" : v)} items={seats.map((name) => ({ value: name, label: town(name) }))} />
+          <p role="status" className="ftp-body" style={{ marginTop: mine ? 8 : 0 }}>{mine && t.rich("whereAnswer", { seat: town(seat), name: mine.name, b: (c) => <strong>{c}</strong> })}</p>
         </div>
       )}
       <CardGrid cols="repeat(auto-fill, minmax(min(300px, 100%), 1fr))">
-        {list.rows.map((l) => <LeaderCard key={l.id} l={l} district={district} onOpen={onOpen} chosen={l === mine} />)}
+        {list.rows.map((l) => <LeaderCard key={l.id} l={l} state={state} district={district} onOpen={onOpen} chosen={l === mine} />)}
       </CardGrid>
       {list.button}
     </Section>
@@ -255,7 +257,7 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
       {!isLoading && !error && people.length === 0 && <EmptyState title={t("emptyTitle")} body={t("emptyBody")} />}
 
       {openTiers.map((tier) => (
-        <Level key={tier} tier={tier} people={keyFirst(byTier[tier])} higher={tier === 4 ? listedHigher : undefined} district={district} onOpen={setSelected}>
+        <Level key={tier} tier={tier} people={keyFirst(byTier[tier])} higher={tier === 4 ? listedHigher : undefined} state={state} district={district} onOpen={setSelected}>
           {tier === 4 && byParty.length > 0 && (
             <p className="ftp-body" style={{ display: "flex", flexWrap: "wrap", gap: "2px 16px", marginBottom: 12 }}>
               <span>{t("partyLine")}</span>
@@ -279,7 +281,7 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
             const meta = tierMeta(tier, t);
             return (
               <RowFold key={tier} title={<LevelTitle icon={meta.icon} count={f.number(byTier[tier].length)}>{meta.label}</LevelTitle>} note={meta.hint}>
-                {byTier[tier].map((l) => <LeaderRow key={l.id} l={l} district={district} onOpen={setSelected} />)}
+                {byTier[tier].map((l) => <LeaderRow key={l.id} l={l} state={state} district={district} onOpen={setSelected} />)}
               </RowFold>
             );
           })}

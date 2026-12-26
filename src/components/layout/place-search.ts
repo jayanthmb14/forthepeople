@@ -8,6 +8,7 @@
 // page: those of a live district whose list has been checked (shownSubUnits).
 import { INDIA_STATES, shownSubUnits, type District, type State, type Taluk } from "@/lib/constants/districts";
 import { compact, keyScore, normaliseSearch } from "@/components/home/district-search";
+import { TALUK_ALIASES } from "@/i18n/town-name";
 import { FILLER_WORDS, PRICE_WORDS, TOPIC_WORDS } from "./topic-words";
 
 export interface TalukMatch {
@@ -15,11 +16,6 @@ export interface TalukMatch {
   district: District;
   state: State;
 }
-
-/** Other spellings of a taluk; the page always says the name in districts.ts. */
-const TALUK_ALIASES: Readonly<Record<string, readonly string[]>> = {
-  "mandya/kr-pete": ["Krishnarajpet", "Krishnarajapete", "K R Pet"],
-};
 
 export function searchTaluks(query: string, limit = 6): TalukMatch[] {
   const q = normaliseSearch(query);

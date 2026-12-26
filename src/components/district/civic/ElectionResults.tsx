@@ -29,8 +29,9 @@ import { electionGroups, resultSource, seatName } from "@/lib/civic/election-res
 import { SEAT_CHANGES_CHECKED, seatChange, type SeatChange } from "@/lib/civic/seat-changes";
 import { getPartyColor, inkOn } from "@/lib/constants/party-colors";
 import { useFormat } from "@/i18n/client";
+import { townName } from "@/i18n/town-name";
 
-export function ElectionResults({ results, district, leadersHref }: { results: ElectionResult[]; district: string; leadersHref: string }) {
+export function ElectionResults({ results, state, district, leadersHref }: { results: ElectionResult[]; state: string; district: string; leadersHref: string }) {
   const t = useTranslations("page_elections");
   const f = useFormat();
   const groups = electionGroups(results);
@@ -89,7 +90,7 @@ export function ElectionResults({ results, district, leadersHref }: { results: E
             <Row
               key={r.id}
               media={<Initials name={r.winnerName} size={36} />}
-              title={seatName(r.constituency).name}
+              title={townName(seatName(r.constituency).name, state, district, f.locale)}
               sub={
                 <>
                   {r.winnerName}

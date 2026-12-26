@@ -36,6 +36,7 @@
   "seriesTypical": "Usual price",
   "trendRowLabel": "{date}, {market}",
   "trendRowValue": "{modal} ({min} to {max})",
+  "marketName": "{market} market",
   "marketsTitle": "Price at each market ({n})",
   "rowLowest": "Lowest price",
   "rowHighest": "Highest price",

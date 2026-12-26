@@ -21,6 +21,7 @@ import { useFormat } from "@/i18n/client";
 import { scriptLang } from "@/lib/utils/script-lang";
 import type { LeaderNewsPayload } from "@/app/api/data/leader-news/route";
 import { PartyName } from "./LeaderDirectory";
+import { townName } from "@/i18n/town-name";
 import { LeaderPhoto, RoleName, leaderProvenance, roleDescription, roleParts, seatPlace, seatKeptFor, tierMeta } from "./leader-shared";
 import { ladderTier } from "@/lib/civic/leader-level";
 import { isMpRole } from "@/lib/leader-roles";
@@ -63,6 +64,7 @@ export function LeaderSheet({
   const phone = l.phone ?? extra?.contact.phone ?? null;
   const email = l.email ?? extra?.contact.email ?? null;
   const party = l.party?.trim() || null;
+  const seat = seatPlace(l.constituency);
   const tel = phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : null;
   const news = extra?.news ?? [];
   const newsFailed = isError || (data !== undefined && !data.data);
@@ -94,7 +96,7 @@ export function LeaderSheet({
           { label: t("sheet.localName"), value: nameLocal && nameLocal !== l.name ? nameLocal : null, lang: nameLocal ? scriptLang(nameLocal) : undefined },
           // Officers (level 3) belong to no party; say so instead of leaving a gap.
           { label: t("sheet.party"), value: party ? <PartyName party={party} /> : l.tier === 3 ? t("sheet.noParty") : null },
-          { label: t("sheet.constituency"), value: seatPlace(l.constituency) },
+          { label: t("sheet.constituency"), value: seat && townName(seat, state, district, "en") !== seat ? t("sheet.seatNamed", { place: townName(seat, state, district, f.locale), seat }) : seat && townName(seat, state, district, f.locale) },
           { label: t("sheet.since"), value: l.since?.trim() || null },
           { label: t("sheet.phone"), value: phone },
           { label: t("sheet.emailLabel"), value: email },

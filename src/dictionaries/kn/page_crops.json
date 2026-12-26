@@ -36,6 +36,7 @@
   "seriesTypical": "ಸಾಮಾನ್ಯ ದರ",
   "trendRowLabel": "{date}, {market}",
   "trendRowValue": "{modal} ({min}ರಿಂದ {max})",
+  "marketName": "{market} ಮಾರುಕಟ್ಟೆ",
   "marketsTitle": "ಪ್ರತಿ ಮಾರುಕಟ್ಟೆಯ ದರ ({n})",
   "rowLowest": "ಕನಿಷ್ಠ ದರ",
   "rowHighest": "ಗರಿಷ್ಠ ದರ",

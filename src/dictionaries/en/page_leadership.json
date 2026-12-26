@@ -46,6 +46,7 @@
     "party": "Party",
     "noParty": "No party. Government officers do not belong to any party.",
     "constituency": "Area they represent",
+    "seatNamed": "{place} (seat name: {seat})",
     "since": "In this job since",
     "phone": "Office phone",
     "emailLabel": "Office email",

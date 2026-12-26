@@ -36,6 +36,7 @@
   "seriesTypical": "आम भाव",
   "trendRowLabel": "{date}, {market}",
   "trendRowValue": "{modal} ({min} से {max})",
+  "marketName": "{market} मंडी",
   "marketsTitle": "हर मंडी का भाव ({n})",
   "rowLowest": "न्यूनतम भाव",
   "rowHighest": "अधिकतम भाव",

@@ -214,7 +214,7 @@ function ElectionsPageInner({ params }: { params: Promise<{ locale: string; stat
           <p className="ftp-body ftp-prose">{t("withheldBody")}</p>
         </Section>
       )}
-      {!isLoading && !error && !withheld && <ElectionResults results={results} district={district} leadersHref={`/${locale}/${state}/${district}/leadership`} />}
+      {!isLoading && !error && !withheld && <ElectionResults results={results} state={state} district={district} leadersHref={`/${locale}/${state}/${district}/leadership`} />}
       {!isLoading && !error && !withheld && results.length === 0 && booths.length === 0 && (
         <div style={{ marginTop: 16 }}>
           <EmptyState title={t("emptyTitle")} body={t("emptyBody")} />

@@ -21,7 +21,7 @@ import { TimeLines } from "@/components/district/drawings";
 import { ActionLink, SheetBlock, SheetNote, SheetSmall } from "@/components/services-2/kit";
 import { Row, Rows } from "@/components/services-2/rows";
 import { dailySeries, dayOf, latestPerMarket, commodityKey, previousDay, weekBefore } from "./crop-data";
-import { marketPlace, useCropMoney } from "./useCropMoney";
+import { useCropMoney } from "./useCropMoney";
 import { SUPPORT_PRICE_SOURCE, supportPrice } from "@/lib/crops/support-price";
 import { downloadCSV } from "@/lib/csv";
 
@@ -34,12 +34,15 @@ export function CropSheet({
   crop,
   prices,
   unit,
+  town,
   onClose,
 }: {
   /** The crop's newest row. */
   crop: CropPrice;
   prices: CropPrice[];
   unit: "kg" | "quintal";
+  /** The town of a market, in the reader's language. */
+  town: (market: string) => string;
   onClose: () => void;
 }) {
   const t = useTranslations("page_crops");
@@ -59,7 +62,7 @@ export function CropSheet({
   const prev = week ? undefined : previousDay(prices, crop);
   const compare = (() => {
     const base = week ?? prev;
-    if (!base || base.modalPrice <= 0) return t("noCompare", { crop: name, market: marketPlace(crop.market) });
+    if (!base || base.modalPrice <= 0) return t("noCompare", { crop: name, market: town(crop.market) });
     const diff = dp(Math.abs(crop.modalPrice - base.modalPrice));
     if (diff === 0) {
       return t.rich(week ? "weekSame" : "prevSame", { b: bold, date: shortDay(base.date), price: perUnit(crop.modalPrice) });
@@ -103,7 +106,7 @@ export function CropSheet({
       open
       onClose={onClose}
       title={name}
-      subtitle={t("sheetSub", { market: marketPlace(crop.market), date: fullDay(crop.date) })}
+      subtitle={t("sheetSub", { market: town(crop.market), date: fullDay(crop.date) })}
       footer={<ActionLink href={AGMARKNET} primary newTab>{t("openAgmarknet")}</ActionLink>}
     >
       <div>
@@ -124,10 +127,10 @@ export function CropSheet({
               `${crop.commodity.toLowerCase().match(/[a-z0-9]+/g)?.join("-") ?? "crop"}-prices.csv`,
             )
           }
-          units={oneMarket ? t("trendUnitsOne", { unit, market: marketPlace(crop.market) }) : t("trendUnitsAll", { unit })}
+          units={oneMarket ? t("trendUnitsOne", { unit, market: town(crop.market) }) : t("trendUnitsAll", { unit })}
           simple={trendSimple}
           table={series.map((p) => ({
-            label: oneMarket ? fullDay(p.date) : t("trendRowLabel", { date: fullDay(p.date), market: p.market }),
+            label: oneMarket ? fullDay(p.date) : t("trendRowLabel", { date: fullDay(p.date), market: t("marketName", { market: town(p.market) }) }),
             value: t("trendRowValue", { modal: rupees(dp(p.modalPrice)), min: rupees(dp(p.minPrice)), max: rupees(dp(p.maxPrice)) }),
           }))}
         >
@@ -149,7 +152,7 @@ export function CropSheet({
             {markets.map((m) => (
               <Row
                 key={m.id}
-                title={m.market}
+                title={t("marketName", { market: town(m.market) })}
                 sub={`${shortDay(m.date)} · ${t("cardRange", { min: rupees(dp(m.minPrice)), max: rupees(dp(m.maxPrice)) })}`}
                 aside={<strong className="ftp-num">{perUnit(m.modalPrice)}</strong>}
               />

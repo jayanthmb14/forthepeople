@@ -26,6 +26,7 @@ import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import { ageInDays, useClientNow } from "@/components/district/page-kit";
 import { TapPicture } from "@/components/district/pictures";
 import s from "@/components/district/pictures.module.css";
+import { townName } from "@/i18n/town-name";
 import { cropIcon } from "@/components/land-water/crop-icon";
 import { CropSheet } from "@/components/land-water/CropSheet";
 import { marketPlace, useCropMoney, type CropUnit } from "@/components/land-water/useCropMoney";
@@ -86,6 +87,9 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
   const support = lead ? supportPrice(lead.commodity, lead.date) : null;
   const gap = lead && support !== null ? Math.round(lead.modalPrice) - support : null;
   const bold = (c: React.ReactNode) => <strong>{c}</strong>;
+  /** "K.R. Pet APMC" → "K R Pete", or its name in Hindi or Kannada. */
+  const town = (market: string) => townName(marketPlace(market), state, district, locale);
+  const marketName = (market: string) => t("marketName", { market: town(market) });
 
   // Next to the market day before at the same mandi, only while the prices are recent.
   const canCompare = day !== null && now > 0 && ageInDays(day, now) <= MOVES_MAX_AGE_DAYS;
@@ -151,7 +155,7 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
               {t.rich("answer.sold", {
                 crop: crop(lead.commodity).replace(/\s*\(.*\)$/, ""),
                 price: hundredKg(Math.round(lead.modalPrice)),
-                market: marketPlace(lead.market),
+                market: town(lead.market),
                 date: fullDay(lead.date),
                 b: bold,
               })}
@@ -208,7 +212,7 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
                       key={p.id}
                       media={<IconChip icon={cropIcon(p.commodity)} size={40} />}
                       title={crop(p.commodity)}
-                      local={p.market}
+                      local={marketName(p.market)}
                       onOpen={() => setOpenKey(commodityKey(p.commodity))}
                     >
                       <span>
@@ -245,9 +249,9 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
                     key={p.id}
                     media={<IconChip icon={cropIcon(p.commodity)} size={36} />}
                     title={crop(p.commodity)}
-                    sub={`${p.market} · ${fullDay(p.date)}`}
+                    sub={`${marketName(p.market)} · ${fullDay(p.date)}`}
                     aside={<span className="ftp-num">{rupees(dp(p.modalPrice))}</span>}
-                    ariaLabel={`${crop(p.commodity)}, ${perUnit(p.modalPrice)}, ${p.market}, ${fullDay(p.date)}`}
+                    ariaLabel={`${crop(p.commodity)}, ${perUnit(p.modalPrice)}, ${marketName(p.market)}, ${fullDay(p.date)}`}
                     onOpen={() => setOpenKey(commodityKey(p.commodity))}
                   />
                 ))}
@@ -270,7 +274,7 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
         csvLabel={t("csvButton")}
       />
 
-      {openCrop && <CropSheet crop={openCrop} prices={prices} unit={unit} onClose={closeSheet} />}
+      {openCrop && <CropSheet crop={openCrop} prices={prices} unit={unit} town={town} onClose={closeSheet} />}
     </ModulePage>
   );
 }

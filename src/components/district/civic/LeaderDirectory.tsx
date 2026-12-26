@@ -32,6 +32,7 @@ import {
   isSPRole,
 } from "@/lib/leader-roles";
 import { rolePieces } from "@/lib/role-title";
+import { townName } from "@/i18n/town-name";
 import { RoleName, isPlaceholderName, roleParts, seatPlace } from "./leader-shared";
 
 /** The key people, in the order citizens look for them. */
@@ -77,7 +78,7 @@ export function PartyName({ party }: { party: string }) {
 }
 
 /** What a card or a row says about a person. */
-function useLeaderText(l: Person<Leader>, district: string) {
+function useLeaderText(l: Person<Leader>, state: string, district: string) {
   const t = useTranslations("page_leadership");
   const f = useFormat();
   // Someone voters elected: the place first, as people look for it, then the
@@ -92,17 +93,18 @@ function useLeaderText(l: Person<Leader>, district: string) {
         ...(l.also ? roleParts(l.also, t, f.locale, district) : []),
       ]
     : roleParts(l, t, f.locale, district);
+  const town = place && townName(place, state, district, f.locale);
   const showSeat = Boolean(!elected && place && !role.some((p) => p.text.includes(place)));
   // What the head officers do, in plain words.
   const job = isCollectorRole(l.role) ? t("job.head") : isSPRole(l.role) || isPoliceCommissionerRole(l.role) ? t("job.police") : null;
   const local = l.nameLocal && !isPlaceholderName(l.name) && l.nameLocal !== l.name ? l.nameLocal : null;
-  return { place: elected ? place : null, role, local, party: l.party?.trim() || null, extra: showSeat ? place : job };
+  return { place: elected ? town : null, role, local, party: l.party?.trim() || null, extra: showSeat ? town : job };
 }
 
-type LeaderProps = { l: Person<Leader>; district: string; onOpen: (l: Leader) => void };
+type LeaderProps = { l: Person<Leader>; state: string; district: string; onOpen: (l: Leader) => void };
 
-export function LeaderCard({ l, district, onOpen, chosen }: LeaderProps & { chosen?: boolean }) {
-  const { place, role, local, party, extra } = useLeaderText(l, district);
+export function LeaderCard({ l, state, district, onOpen, chosen }: LeaderProps & { chosen?: boolean }) {
+  const { place, role, local, party, extra } = useLeaderText(l, state, district);
   return (
     <PersonCard
       name={l.name}
@@ -120,8 +122,8 @@ export function LeaderCard({ l, district, onOpen, chosen }: LeaderProps & { chos
   );
 }
 
-export function LeaderRow({ l, district, onOpen }: LeaderProps) {
-  const { place, role, local, party, extra } = useLeaderText(l, district);
+export function LeaderRow({ l, state, district, onOpen }: LeaderProps) {
+  const { place, role, local, party, extra } = useLeaderText(l, state, district);
   return (
     <Row
       media={<Initials name={l.name} size={36} />}
