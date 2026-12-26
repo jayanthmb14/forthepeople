@@ -9,16 +9,15 @@
     "teachers": "Teachers"
   },
   "list": {
-    "title": "Schools by name",
+    "title": "Find a school",
     "searchLabel": "Type the name of a school or place",
     "searchPlaceholder": "School name or place",
     "typeAria": "Kind of school",
     "allTypes": "All kinds",
     "noMatch": "“{query}” is not among the {n} schools we list by name.",
-    "notHere": "Looking for another school?",
-    "searchAll": "Search every school in India on Know Your School (Ministry of Education)",
-    "udiseNote": "Only some of the district's schools are listed here by name.",
-    "directionsTo": "Directions to {name}"
+    "searchAll": "Find any school (government site)",
+    "directionsTo": "Directions to {name}",
+    "here": "{n, plural, one {# school we have by name} other {# schools we have by name}}"
   },
   "end": {
     "shareUdise": "{district} has {n} schools (UDISE+, school year {year})",
@@ -41,5 +40,13 @@
   "class": {
     "title": "Students for each teacher",
     "line": "There is one teacher for every <b>{n}</b> students in the district's schools."
+  },
+  "sourceChip": "Education Ministry (UDISE+)",
+  "why": {
+    "q": "Is {n} students for each teacher good?",
+    "good": "Yes, on average. The school law asks for no more than 30 students for each teacher in classes 1 to 5, and 35 in classes 6 to 8.",
+    "between": "It is near the limit. The school law asks for no more than 30 students for each teacher in classes 1 to 5, and 35 in classes 6 to 8.",
+    "over": "It is more than the school law asks for: no more than 30 students for each teacher in classes 1 to 5, and 35 in classes 6 to 8.",
+    "one": "One school can still be very different."
   }
 }

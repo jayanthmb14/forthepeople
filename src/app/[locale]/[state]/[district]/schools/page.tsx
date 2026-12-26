@@ -15,7 +15,7 @@
 "use client";
 import { use, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Backpack, BookOpen, GraduationCap, Presentation, School, University, Users, type LucideIcon } from "lucide-react";
+import { Backpack, BookOpen, GraduationCap, Presentation, School, Search, University, Users, type LucideIcon } from "lucide-react";
 import { useDistrictData } from "@/hooks/useDistrictData";
 import {
   ModulePage,
@@ -24,6 +24,7 @@ import {
   Chips,
   IconChip,
   PictureCard,
+  PrimaryButton,
   StatTile,
   StatStrip,
   LoadingShell,
@@ -36,7 +37,7 @@ import StaffingSection from "@/components/district/daily-services/StaffingSectio
 import { SearchBox, matches, mapsUrl, usePlaceName } from "@/components/services-1/kit";
 import { Row, Rows } from "@/components/services-2/rows";
 import { PerTeacher } from "@/components/services-1/pictures";
-import TopicNext from "@/components/facts/TopicNext";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import PageEnd from "@/components/services-1/PageEnd";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 import { schoolKind, schoolStage, splitSchools, type SchoolStage } from "@/lib/school-kinds";
@@ -46,6 +47,10 @@ import type { UdiseSnapshotData } from "@/scraper/lib/udise";
 /** The education ministry's own search, over every school in the country. */
 const ALL_SCHOOLS = "https://kys.udiseplus.gov.in/";
 const UDISE = { label: "UDISE+", href: "https://udiseplus.gov.in" };
+
+/** Most students for each teacher, by the school law (RTE Act 2009, Schedule): classes 1 to 5, and 6 to 8. */
+const PTR_PRIMARY = 30;
+const PTR_UPPER = 35;
 
 /** One school as the API returns it. */
 interface SchoolRow {
@@ -122,7 +127,7 @@ function SchoolsPageInner({ params }: { params: Promise<{ locale: string; state:
               ? t.rich("answer.noRatio", { count: schools.length, n: f.number(schools.length), district: districtName, b: bNum })
               : t("description")
         }
-        source={ut ? UDISE : undefined}
+        source={ut ? { ...UDISE, label: t("sourceChip") } : undefined}
       />
 
       {isLoading && <LoadingShell rows={4} />}
@@ -146,12 +151,23 @@ function SchoolsPageInner({ params }: { params: Promise<{ locale: string; state:
             </div>
           )}
 
-          {/* The schools by name. */}
+          {perTeacher > 0 && (
+            <TopicWhy
+              locale={locale}
+              state={state}
+              district={district}
+              why={{
+                q: t("why.q", { n: f.number(perTeacher) }),
+                a: `${t(perTeacher <= PTR_PRIMARY ? "why.good" : perTeacher <= PTR_UPPER ? "why.between" : "why.over")} ${t("why.one")}`,
+              }}
+            />
+          )}
+
+          {/* The schools by name: every one on the government's site, then ours. */}
           {schools.length > 0 && (
             <Section title={t("list.title")}>
-              {ut && (
-                <p className="ftp-body" style={{ marginBottom: 12, color: "var(--ftp-text-2)" }}>{t("list.udiseNote")}</p>
-              )}
+              <PrimaryButton icon={Search} href={ALL_SCHOOLS} external>{t("list.searchAll")}</PrimaryButton>
+              <p className="ftp-body" style={{ margin: "16px 0 12px", fontWeight: 600 }}>{t("list.here", { n: schools.length })}</p>
               {showFind && (
                 <div style={{ marginBottom: 12 }}>
                   <SearchBox
@@ -197,13 +213,6 @@ function SchoolsPageInner({ params }: { params: Promise<{ locale: string; state:
                 </Rows>
               )}
               {list.button}
-              {/* Our list is short: never leave "not here" as the last word. */}
-              <p className="ftp-body" style={{ marginTop: 12 }}>
-                {t("list.notHere")}{" "}
-                <a href={ALL_SCHOOLS} target="_blank" rel="noopener noreferrer" className="ftp-stale-link">
-                  {t("list.searchAll")}
-                </a>
-              </p>
             </Section>
           )}
 
