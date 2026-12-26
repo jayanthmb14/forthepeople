@@ -49,8 +49,6 @@
     "district": "People of this district"
   },
   "newsMeta": "{publisher} · {when}",
-  "simpleNext": "<b>{open}</b> {open, plural, one {exam is} other {exams are}} taking applications right now. Next: <b>{next}</b>.",
-  "simpleNoNext": "<b>{open}</b> {open, plural, one {exam is} other {exams are}} taking applications right now. No new dates have been announced yet.",
   "comingTitle": "Coming up",
   "waitingTitle": "Next date not announced yet",
   "staffingTitle": "Government posts in {name}",
@@ -74,16 +72,57 @@
     "checked": "Last checked {n, plural, =0 {today} one {# day ago} other {# days ago}}",
     "noticeLink": "Notice (not an official site)",
     "datesAsStored": "These are the dates we last saw. We could not re-check them in the last 30 days, so we show no countdown. Check the official notice before you apply or pay a fee.",
-    "unconfirmedIntro": "These exams are on our list, but we could not re-check their dates against an official notice in the last 30 days. So we do not show them as open and we show no countdown. Check the board's website before you apply.",
-    "explainerNone": "We list <b>{total}</b> {total, plural, one {exam} other {exams}}. None of the ones still running was re-checked against an official notice in the last 30 days, so we do not show any as open. Check the board's website before you apply.",
-    "bar": {
-      "title": "How sure are these dates?",
-      "confirmed": "confirmed in the last 30 days",
-      "unconfirmed": "not confirmed",
-      "finished": "finished"
-    }
+    "explainerNone": "We list <b>{total}</b> {total, plural, one {exam} other {exams}}. None of the ones still running was re-checked against an official notice in the last 30 days, so we do not show any as open. Check the board's website before you apply."
   },
   "openPill": "Open",
   "finishedTitle": "Finished exams",
-  "staffingShare": "of the posts are filled"
+  "staffingShare": "of the posts are filled",
+  "answer": {
+    "none": "No exam on our list is open to everyone right now.",
+    "some": "You can apply for <b>{n, plural, one {# exam} other {# exams}}</b> right now.",
+    "next": "Next: <b>{next}</b>.",
+    "waiting": "We are waiting for the next date of <b>{n, plural, one {# exam} other {# exams}}</b>."
+  },
+  "staffOnly": {
+    "title": "Only for people already in government service",
+    "note": "The public cannot apply for these. They are for staff who want a higher post."
+  },
+  "why": {
+    "q": "Why are some dates not confirmed?",
+    "a": "We call a date sure only after checking it on an official notice. In the last 30 days we could do that for {sure, plural, =0 {none of the exams} one {# exam} other {# exams}}. For {n, plural, one {# more} other {# more}} we could not, so look at the board's own website before you apply."
+  },
+  "names": {
+    "ssc-steno-staff": "Stenographer posts, for serving staff (SSC)",
+    "ssc-chsl": "Central office jobs after class 12 (SSC CHSL)",
+    "ssc-cpo": "Police sub-inspector: Delhi and central forces (SSC)",
+    "ugc-net": "Test to teach in colleges (UGC-NET)",
+    "kpsc-kas": "KAS officers exam (KPSC Group A and B)",
+    "kpsc-audit": "Audit officer jobs (KPSC)",
+    "gp-secretary": "Village council secretary jobs",
+    "tnpsc-1": "Senior state officers exam (TNPSC Group 1)",
+    "tnpsc-2": "State office jobs after a degree (TNPSC Group 2)",
+    "tnpsc-4": "Village officer, clerk and typist jobs (TNPSC Group 4)",
+    "tnpsc-tech": "Technical jobs after a diploma or ITI (TNPSC)",
+    "tnpsc-interview": "Technical jobs with an interview (TNPSC)",
+    "dsssb-06": "Junior engineer and helper jobs in Delhi (DSSSB)",
+    "ibps-po": "Bank officer jobs (IBPS PO)",
+    "ibps-clerk": "Bank clerk jobs (IBPS Clerk)",
+    "ibps-rrb": "Jobs in village banks (IBPS RRB)",
+    "ibps-so": "Expert jobs in banks: IT, law, farming (IBPS SO)",
+    "rbi-b": "Reserve Bank officer jobs (RBI Grade B)",
+    "sbi-po": "State Bank officer jobs (SBI PO)",
+    "sbi-clerk": "State Bank clerk jobs (SBI Clerk)",
+    "rrb-alp": "Train driver and technician jobs (RRB ALP)",
+    "rrb-d": "Railway jobs after class 10 (RRB Group D)",
+    "rrb-je": "Railway junior engineer jobs (RRB JE)",
+    "rrb-ntpc": "Railway office and station jobs (RRB NTPC)",
+    "upsc-cds": "Army, navy and air force officers (UPSC CDS)",
+    "upsc-nda": "Army, navy and air force after class 12 (UPSC NDA)",
+    "mpsc-state": "State officers exam (MPSC Rajyaseva)",
+    "talathi": "Village land officer jobs (Talathi)",
+    "tet": "Test you must pass to become a school teacher (TET)",
+    "neet-ug": "Entrance exam to study medicine (NEET UG)",
+    "wbjee": "Entrance exam to study engineering (WBJEE)",
+    "wbcs": "State officers exam (WBPSC Civil Service)"
+  }
 }

@@ -7,27 +7,29 @@
 // Exams & jobs: which government exams can I apply for, and when?
 //   title, how many are open and the next date → "Coming up"
 //   (confirmed exams as cards, soonest first) → "Next date not announced
-//   yet" → one bar: how many dates are confirmed → exams whose dates we could not
-//   confirm → finished ones, closed → government posts filled in the
-//   district → news, share. A card or row opens the exam in a sheet: its dates, who can apply, news, sources and the official links.
+//   yet" → closed lists: exams only serving government staff can take (never
+//   counted as open), exams whose dates we could not confirm, finished ones →
+//   government posts filled in the district → why some have no dates → next
+//   step, news, share. A card or row opens the exam in a sheet: its dates, who can apply, news, sources and the official links.
 //
 // Honesty: an exam shows as open, or with "in 12 days", only when its dates
 // were re-checked in the last 30 days AND trace to an official link
 // (examConfirmation in community/examTimeline.ts). Everything else is listed
-// by name only. Exam names, fees and qualifications stay as published.
+// by name only. Fees and qualifications stay as published; an exam's everyday
+// name (lib/exams/plain-names.ts) stands above its published title.
 "use client";
 
 import { use, useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
-  AlertTriangle, Banknote, Cake, CalendarClock, CalendarX, CircleCheckBig, CircleHelp, GraduationCap, IdCard, ListChecks, MapPin, Megaphone, NotebookPen,
+  AlertTriangle, Banknote, BriefcaseBusiness, Cake, CalendarClock, CalendarX, CircleCheckBig, CircleHelp, GraduationCap, IdCard, ListChecks, MapPin, Megaphone, NotebookPen,
   SquarePen, Trophy, UsersRound, Wallet, type LucideIcon,
 } from "lucide-react";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import NoDataCard from "@/components/common/NoDataCard";
 import { Card, CardGrid, IconChip, ModulePage, PageHeader, Section, Pill, LoadingShell, ErrorBlock, AsOfText, SourcePill, useShowAll } from "@/components/district/ui";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
-import { LevelTitle, ShareBar, TapPicture } from "@/components/district/pictures";
+import { LevelTitle, TapPicture } from "@/components/district/pictures";
 import { Ring } from "@/components/district/visuals";
 import { CalmNote } from "@/components/district/calm-parts";
 import { cleanText, useNow, withScheme } from "@/components/community/pageTools";
@@ -35,12 +37,13 @@ import {
   CONFIRM_DAYS, canApply, examConfirmation, examPhase, examSteps, nextExamStep,
   type ExamConfirmation, type ExamPhase, type ExamStep,
 } from "@/components/community/examTimeline";
-import TopicNext from "@/components/facts/TopicNext";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import PageEnd from "@/components/services-1/PageEnd";
 import { ActionLink, SheetBlock, SheetNote, SheetSmall, hostOf } from "@/components/services-2/kit";
 import { CARD_COLS, Lines } from "@/components/services-2/cards";
 import { examIcon, officeIcon } from "@/components/services-2/kind-icons";
 import { Row, RowFold, Rows } from "@/components/services-2/rows";
+import { isServingStaffOnly, plainExamKey } from "@/lib/exams/plain-names";
 import { useDistrictData } from "@/hooks/useDistrictData";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 
@@ -112,8 +115,12 @@ interface ExamView {
   next: ExamStep | null;
   /** Are the dates re-checked (≤ 30 days) and backed by an official link? */
   confirm: ExamConfirmation;
-  /** Short name for sentences ("SSC MTS 2026"), else the title. */
+  /** An everyday name, else the board's short name, else the title. */
   name: string;
+  /** The published title, when `name` is not already it. */
+  official: string | null;
+  /** Only people already in government service can take it. */
+  staffOnly: boolean;
 }
 
 /** Who can apply: the whole country, this state, or this district. */
@@ -197,15 +204,15 @@ function ExamSheet({
   const { confirmed, officialUrl, checkedDays } = view.confirm;
   const active = view.phase !== "done";
   const sources = (Array.isArray(e.sourceUrls) ? e.sourceUrls : []).filter((u) => typeof u === "string" && u).slice(0, 3).map(withScheme);
-  const applyUrl = e.applyUrl && confirmed && canApply(view.phase) ? withScheme(e.applyUrl) : null;
+  const applyUrl = e.applyUrl && confirmed && !view.staffOnly && canApply(view.phase) ? withScheme(e.applyUrl) : null;
 
   return (
     <DetailSheet
       open
       onClose={onClose}
       icon={iconOf(e)}
-      title={e.title}
-      subtitle={e.organizingBody ?? e.department}
+      title={view.name}
+      subtitle={[view.official, e.organizingBody ?? e.department].filter(Boolean).join(" · ")}
       footer={
         applyUrl || e.notificationUrl || e.syllabusUrl ? (
           <>
@@ -218,6 +225,7 @@ function ExamSheet({
         ) : undefined
       }
     >
+      {view.staffOnly && <CalmNote tone="warn" icon={BriefcaseBusiness}><strong>{t("staffOnly.title")}.</strong> {t("staffOnly.note")}</CalmNote>}
       {confirmed && view.next && (
         <SheetNote>{t(`countdown.${view.next.key}`, { name: view.name, when: t("whenLower", { n: view.next.days ?? 0 }) })}</SheetNote>
       )}
@@ -248,11 +256,11 @@ function ExamSheet({
           rows={[
             { icon: UsersRound, label: t("facts.vacancies"), value: confirmed && e.vacancies ? f.number(e.vacancies) : null },
             { icon: GraduationCap, label: t("facts.qualification"), value: e.qualification },
-            { icon: Cake, label: t("facts.ageLimit"), value: e.ageLimit },
+            { icon: Cake, label: t("facts.ageLimit"), value: view.staffOnly ? null : e.ageLimit },
             { icon: Banknote, label: t("facts.fee"), value: e.applicationFee },
             { icon: Wallet, label: t("facts.pay"), value: e.payScale },
             { icon: ListChecks, label: t("facts.selection"), value: e.selectionProcess },
-            { icon: MapPin, label: t("facts.reach"), value: t(`reach.${examReach(e)}`) },
+            { icon: MapPin, label: t("facts.reach"), value: view.staffOnly ? t("staffOnly.title") : t(`reach.${examReach(e)}`) },
           ]}
         />
       </SheetBlock>
@@ -315,17 +323,24 @@ function ExamsPageInner({ params }: { params: Promise<{ locale: string; state: s
   const allExams = examsData
     ? Array.from(new Map([...(examsData.stateExams ?? []), ...(examsData.districtExams ?? [])].map((e) => [e.id, e])).values())
     : [];
-  const views: ExamView[] = allExams.map((exam) => ({
-    exam,
-    phase: examPhase(exam, now),
-    next: nextExamStep(exam, now),
-    confirm: examConfirmation(exam, now),
-    name: exam.shortName?.trim() || exam.title,
-  }));
+  const views: ExamView[] = allExams.map((exam) => {
+    const plain = plainExamKey(exam);
+    return {
+      exam,
+      phase: examPhase(exam, now),
+      next: nextExamStep(exam, now),
+      confirm: examConfirmation(exam, now),
+      name: plain ? t(`names.${plain}`) : exam.title,
+      official: plain ? exam.title : null,
+      staffOnly: isServingStaffOnly(exam),
+    };
+  });
   const byName = (a: ExamView, b: ExamView) => a.name.localeCompare(b.name);
 
-  // Only CONFIRMED exams can be "coming up" or "open".
-  const active = views.filter((v) => v.phase !== "done");
+  // Only CONFIRMED exams the public can take can be "coming up" or "open".
+  const running = views.filter((v) => v.phase !== "done");
+  const staffOnly = running.filter((v) => v.staffOnly).sort(byName);
+  const active = running.filter((v) => !v.staffOnly);
   const confirmed = active.filter((v) => v.confirm.confirmed);
   const comingUp = confirmed.filter((v) => v.next).sort((a, b) => (a.next?.days ?? 0) - (b.next?.days ?? 0) || byName(a, b));
   const waiting = confirmed.filter((v) => !v.next).sort(byName);
@@ -345,7 +360,7 @@ function ExamsPageInner({ params }: { params: Promise<{ locale: string; state: s
   const bold = (c: React.ReactNode) => <strong>{c}</strong>;
 
   const nameRow = (v: ExamView) => (
-    <Row key={v.exam.id} media={<IconChip icon={iconOf(v.exam)} size={36} />} title={v.exam.title} sub={v.exam.organizingBody ?? v.exam.department} onOpen={() => setSelected(v)} />
+    <Row key={v.exam.id} media={<IconChip icon={iconOf(v.exam)} size={36} />} title={v.name} sub={v.official ?? v.exam.organizingBody ?? v.exam.department} onOpen={() => setSelected(v)} />
   );
 
   const answer =
@@ -353,14 +368,12 @@ function ExamsPageInner({ params }: { params: Promise<{ locale: string; state: s
       t("description")
     ) : confirmed.length === 0 ? (
       t.rich("v5.explainerNone", { total: views.length, b: bold })
-    ) : soonest?.next ? (
-      t.rich("simpleNext", {
-        open: openNow,
-        next: t(`countdown.${soonest.next.key}`, { name: soonest.name, when: t("whenLower", { n: soonest.next.days ?? 0 }) }),
-        b: bold,
-      })
     ) : (
-      t.rich("simpleNoNext", { open: openNow, b: bold })
+      <>
+        {openNow > 0 ? t.rich("answer.some", { n: openNow, b: bold }) : t("answer.none")}
+        {soonest?.next && <> {t.rich("answer.next", { next: t(`countdown.${soonest.next.key}`, { name: soonest.name, when: t("whenLower", { n: soonest.next.days ?? 0 }) }), b: bold })}</>}
+        {waiting.length > 0 && !soonest && <> {t.rich("answer.waiting", { n: waiting.length, b: bold })}</>}
+      </>
     );
 
   return (
@@ -385,8 +398,8 @@ function ExamsPageInner({ params }: { params: Promise<{ locale: string; state: s
                 <TapPicture
                   key={v.exam.id}
                   media={<IconChip icon={iconOf(v.exam)} size={40} />}
-                  title={v.exam.title}
-                  local={body}
+                  title={v.name}
+                  local={v.official ?? body}
                   badge={v.phase === "applyOpen" && <Pill tone="live">{t("openPill")}</Pill>}
                   onOpen={() => setSelected(v)}
                 >
@@ -423,33 +436,21 @@ function ExamsPageInner({ params }: { params: Promise<{ locale: string; state: s
         </Section>
       )}
 
-      {views.length > 0 && (
-        <Section title={t("v5.bar.title")}>
-          <Card>
-            <ShareBar
-              label={t("v5.bar.title")}
-              parts={[
-                { key: "confirmed", label: t("v5.bar.confirmed"), value: confirmed.length, text: f.number(confirmed.length), tone: "main" },
-                { key: "unconfirmed", label: t("v5.bar.unconfirmed"), value: unconfirmed.length, text: f.number(unconfirmed.length), tone: "stopped" },
-                { key: "finished", label: t("v5.bar.finished"), value: finished.length, text: f.number(finished.length), tone: "light" },
-              ]}
-            />
-          </Card>
-        </Section>
+      {staffOnly.length > 0 && (
+        <div style={{ marginTop: 24 }}>
+          <RowFold title={<LevelTitle icon={BriefcaseBusiness}>{t("staffOnly.title")}</LevelTitle>} note={t("staffOnly.note")}>{staffOnly.map(nameRow)}</RowFold>
+        </div>
       )}
 
       {unconfirmed.length > 0 && (
         <div style={{ marginTop: 12 }}>
-          {/* The simple words already say this when no exam is confirmed. */}
-          <RowFold title={<LevelTitle icon={CircleHelp}>{t("v5.notConfirmed")}</LevelTitle>} note={confirmed.length > 0 ? t("v5.unconfirmedIntro") : undefined}>
-            {unconfirmed.map(nameRow)}
-          </RowFold>
+          <RowFold title={<LevelTitle icon={CircleHelp} count={f.number(unconfirmed.length)}>{t("v5.notConfirmed")}</LevelTitle>}>{unconfirmed.map(nameRow)}</RowFold>
         </div>
       )}
 
       {finished.length > 0 && (
         <div style={{ marginTop: 12 }}>
-          <RowFold title={<LevelTitle icon={CircleCheckBig}>{t("finishedTitle")}</LevelTitle>}>{finished.map(nameRow)}</RowFold>
+          <RowFold title={<LevelTitle icon={CircleCheckBig} count={f.number(finished.length)}>{t("finishedTitle")}</LevelTitle>}>{finished.map(nameRow)}</RowFold>
         </div>
       )}
 
@@ -485,6 +486,10 @@ function ExamsPageInner({ params }: { params: Promise<{ locale: string; state: s
         </Section>
       )}
 
+      {/* The simple words already say this when no exam is confirmed. */}
+      {confirmed.length > 0 && unconfirmed.length > 0 && (
+        <TopicWhy locale={locale} state={state} district={district} why={{ q: t("why.q"), a: t("why.a", { sure: running.filter((v) => v.confirm.confirmed).length, n: unconfirmed.length }) }} />
+      )}
       <TopicNext locale={locale} state={state} district={district} topic="exams" />
       <PageEnd module="exams" locale={locale} state={state} district={district} />
 
