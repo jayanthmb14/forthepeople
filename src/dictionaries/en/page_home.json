@@ -1,7 +1,7 @@
 {
   "footerNav": "Site links",
   "hero": {
-    "headline": "Your district. Your <hl>data</hl>. Your right.",
+    "headline": "<l>Your district.</l> <l>Your <hl>data</hl>.</l> <l>Your right. <flag></flag></l>",
     "sub": "Free, open data about your district: weather, crop prices, projects, schools, leaders and more, each with its source and date.",
     "find": "Find your district",
     "flag": "India"
@@ -18,25 +18,44 @@
     "dieselUnit": "per litre",
     "all": "All prices"
   },
-  "stats": {
-    "aria": "ForThePeople.in in numbers",
-    "districts": "{n, plural, one {district live} other {districts live}}",
-    "states": "{n, plural, one {state or union territory} other {states and union territories}}",
-    "records": "records collected",
-    "newest": "newest data"
+  "ask": {
+    "title": "What do you want to know?",
+    "dam": {
+      "question": "How full is KRS dam?",
+      "answer": "{n}%"
+    },
+    "tigers": {
+      "question": "How many tigers live in India?",
+      "answer": "{n}",
+      "note": "Counted in {year}"
+    },
+    "courts": {
+      "question": "How many cases wait in Mandya's courts?",
+      "answer": "{n}"
+    },
+    "leaders": {
+      "question": "Who runs your district?",
+      "answer": "See your leaders",
+      "note": "Choose your district"
+    }
   },
   "live": {
-    "title": "Live districts"
+    "title": "Open districts",
+    "newest": "Newest data: {date}",
+    "census": "People: Census {year}",
+    "people": "{n} people",
+    "peopleYear": "{n} people ({year})",
+    "peopleEstimate": "about {n} people"
   },
   "map": {
-    "aria": "Map of India. Each state opens its own page; the pins are the live districts.",
+    "aria": "Map of India. Each state opens its own page; the pins are the open districts.",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "reset": "Show all of India",
     "close": "Close",
     "pinLabel": "{name}, {state}: see its facts and open its dashboards",
-    "stateLive": "{n, plural, one {# live district} other {# live districts}} · open the state page",
-    "stateNone": "No live district yet · see the state and vote",
+    "stateLive": "{n, plural, one {# open district} other {# open districts}} · open the state page",
+    "stateNone": "No district open yet · see the state and vote",
     "stateOpen": "Open {name}",
     "people": "People",
     "lakh": "{n} lakh",
@@ -47,7 +66,7 @@
     "newest": "Newest data",
     "noFacts": "No facts collected yet for this district.",
     "open": "Open {name}",
-    "legend": "Blue points are live districts. A state opens its own page."
+    "legend": "Blue points are open districts. A state opens its own page."
   },
   "india": {
     "title": "Explore the whole of India",

@@ -1,11 +1,12 @@
-/* The home page: what this is and the search, prices, the site in figures,
-   the live districts beside the map, India, the four checks, support. */
+/* The home page: what this is and the search, the open districts beside the
+   map, prices, four questions with their answers, India, the four checks, support. */
 
 /* What this is, and the search */
 .hero { display: grid; justify-items: center; gap: 12px; padding: 24px 0 8px; text-align: center; font-size: var(--ftp-fs-16); line-height: 25px; color: var(--ftp-text-2); }
 .hero > p { margin: 0; max-width: 44em; text-wrap: balance; }
 .title { margin: 0; font-family: var(--ftp-font-h1); font-size: 32px; line-height: 1.16; font-weight: 800; letter-spacing: -0.02em; color: var(--ftp-text); text-wrap: balance; }
 :global(html:is([lang="hi"], [lang="kn"])) .title { line-height: 1.4; letter-spacing: 0; }
+.titleLine { display: inline-block; }
 .titleData { color: var(--ftp-brand); }
 .flag { font-size: 0.86em; }
 .hero > .independent { font-size: var(--ftp-fs-14); line-height: 20px; }
@@ -29,15 +30,27 @@
 .priceDay { font-size: var(--ftp-fs-13); }
 .prices > a { flex-shrink: 0; }
 
-/* The site in four figures */
-.figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }
-.figures li, .indiaFigures li { display: flex; align-items: center; gap: 14px; min-width: 0; }
-.figures li { padding: 14px 18px; }
-.figures strong, .indiaFigures strong { display: block; }
-.figureLabel { display: block; font-size: var(--ftp-fs-14); line-height: 20px; color: var(--ftp-text-2); }
-.figures :global(.ftp-icon-chip), .indiaFigures :global(.ftp-icon-chip) { width: 40px; height: 40px; border-radius: 12px; }
+/* Four questions with their answers */
+.asks { margin-top: 32px; }
+.asks ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }
+.asks li { display: grid; min-width: 0; }
+.ask { display: flex; gap: 14px; padding: 16px; color: var(--ftp-text); text-decoration: none; }
+.ask :global(.ftp-icon-chip) { width: 44px; height: 44px; border-radius: 12px; font-size: 24px; }
+.askWords { display: flex; flex-direction: column; min-width: 0; }
+.askQuestion { flex: 1; font-size: var(--ftp-fs-16); line-height: 22px; font-weight: 600; }
+.askAnswer { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 22px; line-height: 30px; font-weight: 700; color: var(--hue-deep); }
+.askAnswer[data-words] { font-size: 18px; line-height: 26px; }
+.askAnswer > svg { flex-shrink: 0; transition: transform var(--ftp-dur-fast) ease; }
+.ask:hover .askAnswer[data-words] { font-size: 18px; line-height: 26px; }
+.askAnswer > svg { transform: translateX(3px); }
 
-/* Live districts and the map */
+/* The whole of India in four figures */
+.indiaFigures li { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.indiaFigures strong { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 5px; }
+.figureLabel { display: block; font-size: var(--ftp-fs-14); line-height: 20px; color: var(--ftp-text-2); }
+.indiaFigures :global(.ftp-icon-chip) { width: 40px; height: 40px; border-radius: 12px; }
+
+/* Open districts and the map */
 .live { display: grid; gap: 16px; }
 .live > * { min-width: 0; }
 .list { margin: 0; padding: 0; list-style: none; overflow: hidden; }
@@ -50,7 +63,9 @@
 .nameMain { font-size: var(--ftp-fs-16); line-height: 24px; font-weight: 600; color: var(--ftp-text); }
 .row:hover .nameMain { color: var(--ftp-brand); }
 .where { display: block; }
-.mapBox { padding: 12px; }
+.where > span { display: inline-block; white-space: pre-wrap; }
+.newest { display: flex; flex-wrap: wrap; gap: 0 16px; padding-block: 10px; }
+.mapBox { display: grid; align-content: center; padding: 12px; }
 .map { margin: 0; }
 .mapLoading { aspect-ratio: 8 / 9; }
 
@@ -81,7 +96,7 @@
   .mapBox { order: -1; }
 }
 @media (max-width: 1023px) {
-  .figures, .indiaFigures, .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .asks ul, .indiaFigures, .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 767px) {
   .hero { padding-top: 12px; }
@@ -90,7 +105,13 @@
   .prices { flex-direction: column; align-items: stretch; padding: 14px 16px 4px; }
   .prices ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
   .prices li { align-items: flex-start; gap: 10px; }
-  .figures li { gap: 10px; padding: 12px; }
+  .titleLine { display: block; }
+  /* State and people on one line, what the place is known for under them. */
+  .where { display: flex; flex-wrap: wrap; }
+  .where > [data-known] { order: 1; flex-basis: 100%; }
+  .where > [data-known] > span { display: none; }
+  .asks ul { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .ask { padding: 12px 14px; }
   .steps { grid-template-columns: minmax(0, 1fr); padding: 16px; }
   .steps li { display: flex; gap: 14px; }
   .steps h3 { margin-top: 0; }

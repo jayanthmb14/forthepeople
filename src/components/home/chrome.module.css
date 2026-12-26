@@ -144,6 +144,10 @@
   outline-offset: -2px;
 }
 .support:focus-visible { outline: 2px solid var(--ftp-brand); outline-offset: 2px; }
+@media (max-width: 639px) {
+  .onHome .place { display: none; }
+  .onHome .wordmarkText { display: inline; }
+}
 @media (max-width: 389px) {
   .place { gap: 4px; margin-inline-start: 0; padding-inline: 8px 6px; font-size: 14px; } /* room for "Bengaluru Urban" */
 }

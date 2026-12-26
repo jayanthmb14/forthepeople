@@ -22,8 +22,8 @@ export interface TourStep {
 
 export const HOME_STEPS: readonly TourStep[] = [
   { id: "search", target: "home-search" },
-  { id: "stats", target: "home-stats" },
   { id: "map", target: "home-map" },
+  { id: "stats", target: "home-stats" },
   { id: "india", target: "home-india" },
   { id: "language", target: "language" },
   { id: "support", target: "support" },

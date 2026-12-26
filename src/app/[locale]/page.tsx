@@ -4,9 +4,9 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// Home: what the site is in one sentence, search or location, everyday prices,
-// the site in four figures, the live districts with the map, the whole of
-// India, how we check, support. The header and the footer come from
+// Home: what the site is in one sentence, search or location, the open
+// districts with the map, everyday prices, four questions with their answers,
+// the whole of India, how we check, support. The header and the footer come from
 // [locale]/layout.tsx.
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -18,13 +18,16 @@ import CheckSteps from "@/components/home/CheckSteps";
 import HomeFind from "@/components/home/HomeFind";
 import IndiaGlance from "@/components/home/IndiaGlance";
 import LiveDistricts from "@/components/home/LiveDistricts";
-import { loadDataPointCount, loadIndiaFigures, loadMapStats, platformStats } from "@/components/home/home-data";
+import { loadIndiaFigures, loadMapStats } from "@/components/home/home-data";
 import { basicPrices } from "@/components/home/home-picks";
-import SiteFigures from "@/components/home/SiteFigures";
+import { loadHomeQuestions } from "@/components/home/home-questions";
+import QuestionTiles from "@/components/home/QuestionTiles";
 import styles from "@/components/home/home.module.css";
 import HueIcon from "@/components/site/HueIcon";
 import PageData from "@/components/providers/PageData";
 import NationalSupporters from "@/components/support/NationalSupporters";
+import { formatDate } from "@/i18n/format-date";
+import { intlLocale } from "@/i18n/languages";
 import { placeName } from "@/i18n/place-name";
 import ScopedMessages from "@/i18n/ScopedMessages";
 import { getDistrict } from "@/lib/constants/districts";
@@ -55,8 +58,9 @@ async function HomePageContent({ params }: { params: Promise<{ locale: string }>
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "page_home" });
   const td = await getTranslations({ locale, namespace: "disclaimer" });
+  const tp = await getTranslations({ locale, namespace: "page_overview" });
 
-  const [rows, figures, market, fuel] = await Promise.all([
+  const [rows, figures, market, fuel, questions] = await Promise.all([
     prisma.district.findMany({
       where: { active: true },
       select: { id: true, population: true, slug: true, name: true, nameLocal: true, state: { select: { slug: true, name: true } } },
@@ -65,13 +69,14 @@ async function HomePageContent({ params }: { params: Promise<{ locale: string }>
     loadIndiaFigures(),
     getPricesSnapshot(),
     fuelForPages(),
+    loadHomeQuestions(locale),
   ]);
-  const [mapStats, dataPoints] = await Promise.all([
-    loadMapStats(rows.map((d) => ({ id: d.id, slug: d.slug, stateSlug: d.state.slug, population: d.population }))),
-    loadDataPointCount(),
-  ]);
-  const stats = platformStats(mapStats, dataPoints, rows);
-  const districts = rows.map((d) => ({ slug: d.slug, name: d.name, nameLocal: d.nameLocal, stateSlug: d.state.slug, stateName: d.state.name }));
+  const mapStats = await loadMapStats(rows.map((d) => ({ id: d.id, slug: d.slug, stateSlug: d.state.slug, population: d.population })));
+  const tagline = (slug: string) => (tp.has(`taglines.${slug}`) ? tp(`taglines.${slug}`) : null);
+  const districts = rows.map((d) => ({ slug: d.slug, name: d.name, nameLocal: d.nameLocal, stateSlug: d.state.slug, stateName: d.state.name, tagline: tagline(d.slug) }));
+  const newestAt = Object.values(mapStats).flatMap((x) => x.newest ?? []).sort().at(-1);
+  // The census most of the counts are from, said once above the list.
+  const censusYear = Object.values(mapStats).flatMap((x) => x.population?.dataset?.match(/\d{4}/)?.[0] ?? []).sort().at(-1);
 
   // "Check this data" example: the live district with the newest data.
   const newest = (d: { stateSlug: string; slug: string }) => mapStats[`${d.stateSlug}/${d.slug}`]?.newest ?? "";
@@ -83,20 +88,32 @@ async function HomePageContent({ params }: { params: Promise<{ locale: string }>
       <ModulePage>
         <header className={styles.hero}>
           <h1 className={styles.title}>
-            {t.rich("hero.headline", { hl: (words) => <span className={styles.titleData}>{words}</span> })}{" "}
-            <span role="img" aria-label={t("hero.flag")} className={styles.flag}>🇮🇳</span>
+            {t.rich("hero.headline", {
+              l: (words) => <span className={styles.titleLine}>{words}</span>,
+              hl: (words) => <span className={styles.titleData}>{words}</span>,
+              flag: () => <span role="img" aria-label={t("hero.flag")} className={styles.flag}>🇮🇳</span>,
+            })}
           </h1>
           <p>{t("hero.sub")}</p>
           <HomeFind />
           <p className={styles.independent}>{td("short")}</p>
         </header>
 
-        <BasicPrices locale={locale} prices={basicPrices(market.series, fuel)} />
-        <SiteFigures locale={locale} stats={stats} />
-
-        <Section id="live-districts" title={t("live.title")}>
-          <LiveDistricts locale={locale} districts={districts} stats={mapStats} />
+        <Section
+          id="live-districts"
+          title={t("live.title")}
+          action={
+            <span className={`ftp-label ${styles.newest}`}>
+              {newestAt && <span>{t("live.newest", { date: formatDate(newestAt, intlLocale(locale), { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) })}</span>}
+              {censusYear && <span>{t("live.census", { year: censusYear })}</span>}
+            </span>
+          }
+        >
+          <LiveDistricts locale={locale} districts={districts} stats={mapStats} censusYear={censusYear} />
         </Section>
+
+        <BasicPrices locale={locale} prices={basicPrices(market.series, fuel)} />
+        <QuestionTiles locale={locale} questions={questions} />
 
         <IndiaGlance locale={locale} figures={figures} />
 

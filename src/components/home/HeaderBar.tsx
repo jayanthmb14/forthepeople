@@ -8,6 +8,7 @@
 //
 //   PC      [logo] (⌖ Mandya ▾) Explore India   [search] [language] Vote on features (♥ Support) [menu]
 //   phone   [logo] (⌖ Mandya ▾)            [search] [language] [menu]
+//   home, phone   [logo with its name]      [search] [language] [menu]
 //
 // Full width: the logo in the left corner, over the side menu of a district.
 // "Explore India" and "Support" are links from 1024 px and "Vote on features"
@@ -71,6 +72,9 @@ export default function HeaderBar({ locale }: { locale: string }) {
   const district = state && route.district ? getDistrict(state.slug, route.district) : undefined;
   const taluk = state && district && route.taluk ? shownSubUnits(state.slug, district).taluks.find((x) => x.slug === route.taluk) : undefined;
   const districtName = district && placeName(district, pageLocale);
+  // On a phone the home page has the name of the site there: its own search
+  // is where a place is chosen.
+  const onHome = pathname.split("/").filter(Boolean).length <= 1;
   const inIndia = pathname.split("/")[2] === "india";
   const here = taluk
     ? placeName(taluk, pageLocale)
@@ -81,7 +85,7 @@ export default function HeaderBar({ locale }: { locale: string }) {
   return (
     <>
       <header className={styles.header} role="banner">
-        <div className={styles.headerRow}>
+        <div className={`${styles.headerRow}${onHome ? ` ${styles.onHome}` : ""}`}>
           <Link href={`/${locale}`} className={styles.wordmark} aria-label={t("home")} translate="no">
             <span className={styles.logoTile} aria-hidden>
               <Users size={17} strokeWidth={2.4} />

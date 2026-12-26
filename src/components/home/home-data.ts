@@ -8,8 +8,8 @@
 //  Home page — server-side loaders (database)
 // ═══════════════════════════════════════════════════════════════════════
 //
-//  SERVER ONLY: imports Prisma. src/app/[locale]/page.tsx calls these (and
-//  /api/data/homepage-stats reuses loadDataPointCount so the two agree).
+//  SERVER ONLY: imports Prisma. src/app/[locale]/page.tsx calls these;
+//  loadDataPointCount is for /api/data/homepage-stats.
 //  Every loader is read-only and never throws: a failed query leaves its
 //  part of the page out (or shows an empty state), it never invents a number.
 //
@@ -46,7 +46,7 @@ import {
 } from "@/lib/data-filters";
 import { tendersCollectedFor } from "@/lib/constants/tender-portals";
 import { buildMapStat } from "./home-picks";
-import type { IndiaFigure, MapDistrictStat, PlatformStats } from "./home-types";
+import type { IndiaFigure, MapDistrictStat } from "./home-types";
 
 /** A live district row as the page loads it. */
 export interface LiveDistrictRow {
@@ -217,30 +217,6 @@ export async function loadDataPointCount(): Promise<number | null> {
   } catch {
     return null;
   }
-}
-
-/**
- * The tiles under the search: the live District rows the page loaded (the same
- * rows as the list, so the two always agree), loadDataPointCount() (null →
- * left out) and the newest collection time among the live districts.
- */
-export function platformStats(
-  mapStats: Record<string, MapDistrictStat>,
-  dataPoints: number | null,
-  live: ReadonlyArray<{ state: { slug: string } }>,
-): PlatformStats {
-  const lastUpdate =
-    Object.values(mapStats)
-      .map((s) => s.newest)
-      .filter((x): x is string => Boolean(x))
-      .sort()
-      .at(-1) ?? null;
-  return {
-    activeDistricts: live.length,
-    states: new Set(live.map((d) => d.state.slug)).size,
-    dataPoints,
-    lastUpdate,
-  };
 }
 
 // ─────────────────────────────────────────────────────────────────────

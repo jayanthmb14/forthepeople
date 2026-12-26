@@ -4,8 +4,8 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// The live districts: landmark drawing, name, local name, state and how old our
-// newest data is. The map beside the list (under it on a phone) shows where
+// The open districts: landmark drawing, name, local name, state, what the
+// place is known for and how many people live there. The map beside the list (under it on a phone) shows where
 // they are.
 "use client";
 
@@ -17,8 +17,9 @@ import { ChevronRight, Vote } from "lucide-react";
 import DistrictLandmark from "@/components/district/DistrictLandmark";
 import { getDistrict } from "@/lib/constants/districts";
 import { getDistrictHue, hueClass } from "@/lib/design/hues";
-import { useFormat, usePlaceText } from "@/i18n/client";
+import { usePlaceText } from "@/i18n/client";
 import { placeNamePair } from "@/i18n/place-name";
+import { peopleWords } from "./people-words";
 import type { HomeDistrict, MapDistrictStat } from "./home-types";
 import styles from "./home.module.css";
 
@@ -44,12 +45,12 @@ function NearScreen({ waiting, children }: { waiting: React.ReactNode; children:
   return <div ref={box}>{near ? children : waiting}</div>;
 }
 
-export default function LiveDistricts({ locale, districts, stats }: { locale: string; districts: HomeDistrict[]; stats: Record<string, MapDistrictStat> }) {
+/** `censusYear`: said once above the list; a row names its year only when it is another one. */
+export default function LiveDistricts({ locale, districts, stats, censusYear }: { locale: string; districts: HomeDistrict[]; stats: Record<string, MapDistrictStat>; censusYear?: string }) {
   const t = useTranslations("page_home");
   const th = useTranslations("home");
-  const tk = useTranslations("kit");
   const place = usePlaceText();
-  const f = useFormat();
+  const yearOf = (d: HomeDistrict) => stats[`${d.stateSlug}/${d.slug}`]?.population?.dataset?.match(/\d{4}/)?.[0];
   return (
     <div className={styles.live}>
       <div>
@@ -59,7 +60,9 @@ export default function LiveDistricts({ locale, districts, stats }: { locale: st
             // A local name equal to the English one ("Pune") adds nothing.
             const local = [d.nameLocal, reg?.nameLocal].find((x) => x && x !== d.name) ?? null;
             const names = placeNamePair({ name: d.name, nameLocal: local, names: reg?.names }, locale);
-            const newest = stats[`${d.stateSlug}/${d.slug}`]?.newest;
+            const people = stats[`${d.stateSlug}/${d.slug}`]?.population;
+            const year = yearOf(d);
+            const n = people && peopleWords(people.value, t);
             return (
               <li key={`${d.stateSlug}/${d.slug}`}>
                 <Link href={`/${locale}/${d.stateSlug}/${d.slug}`} className={styles.row}>
@@ -72,8 +75,16 @@ export default function LiveDistricts({ locale, districts, stats }: { locale: st
                       {names.secondary && <span lang={names.secondaryLang}>{names.secondary}</span>}
                     </span>
                     <span className={styles.where}>
-                      {place.state(d.stateSlug, d.stateName)}
-                      {newest && <> · {tk("updatedAgo", { ago: f.ago(newest) })}</>}
+                      {[
+                        place.state(d.stateSlug, d.stateName),
+                        d.tagline,
+                        n && (!year ? t("live.peopleEstimate", { n }) : year === censusYear ? t("live.people", { n }) : t("live.peopleYear", { n, year })),
+                      ].filter(Boolean).map((part, i, all) => (
+                        <span key={i} data-known={part === d.tagline ? "" : undefined}>
+                          {part}
+                          {i < all.length - 1 && <span> · </span>}
+                        </span>
+                      ))}
                     </span>
                   </span>
                   <ChevronRight size={18} aria-hidden />

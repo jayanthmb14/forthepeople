@@ -17,16 +17,9 @@ import DrillDownMap, { type DrillDownLabels, type MapPin } from "@/components/ma
 import { getDistrict } from "@/lib/constants/districts";
 import { useFormat, usePlaceText } from "@/i18n/client";
 import { placeName, placeNamePair } from "@/i18n/place-name";
-import { NUMBER_LOCALE } from "@/i18n/languages";
+import { peopleWords } from "./people-words";
 import type { HomeDistrict, MapDistrictStat } from "./home-types";
 import styles from "./home.module.css";
-
-/** 19,40,428 → "19.4 lakh"; 1,27,65,000 → "1.28 crore" (message keys carry the words). */
-function peopleWords(n: number, t: ReturnType<typeof useTranslations>) {
-  if (n >= 1e7) return t("map.crore", { n: (n / 1e7).toLocaleString(NUMBER_LOCALE, { maximumFractionDigits: 2 }) });
-  if (n >= 1e5) return t("map.lakh", { n: (n / 1e5).toLocaleString(NUMBER_LOCALE, { maximumFractionDigits: 1 }) });
-  return n.toLocaleString(NUMBER_LOCALE);
-}
 
 function DistrictCard({ pin, locale, stat, district }: { pin: MapPin; locale: string; stat: MapDistrictStat | undefined; district: HomeDistrict | undefined }) {
   const t = useTranslations("page_home");

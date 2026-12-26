@@ -19,24 +19,15 @@ export interface MapDistrictStat {
   newest: string | null;
 }
 
-/** The tiles under the search: districts live, records held, newest collection. */
-export interface PlatformStats {
-  activeDistricts: number;
-  /** States and union territories those districts are in. */
-  states: number;
-  /** Rows of district data we hold for the live districts; null when the count failed. */
-  dataPoints: number | null;
-  /** When we last collected anything (ISO), or null. */
-  lastUpdate: string | null;
-}
-
-/** A live district in the list and on the map. */
+/** An open district in the list and on the map. */
 export interface HomeDistrict {
   slug: string;
   name: string;
   nameLocal: string | null;
   stateSlug: string;
   stateName: string;
+  /** What it is known for ("Sugar Capital of Karnataka"), in the reader's language. */
+  tagline?: string | null;
 }
 
 /** One headline national figure in the "Explore India" part. */
