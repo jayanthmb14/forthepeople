@@ -1,0 +1,90 @@
+{
+  "answer": {
+    "births": "About {n} of every 100 babies in {district} are born in a hospital or health centre.",
+    "birthsNearly": "Almost all babies in {district} are born in a hospital or health centre.",
+    "birthsAll": "All the babies counted in {district} were born in a hospital or health centre.",
+    "short": "About {n} of every 100 children under 5 are too short for their age.",
+    "shortTwo": "In {a}, about {x} of every 100 children under 5 are too short for their age. In {b} it is about {y}.",
+    "years": "This comes from a survey done in {years}."
+  },
+  "almostAll": "Almost all",
+  "noFigure": "Too few children were counted in {district} to give a figure. This is the whole state.",
+  "few": "Only a few children were counted here, so this is less certain and we do not compare it.",
+  "verdict": {
+    "better": "Doing better than {base}",
+    "same": "About the same as {base}",
+    "behind": "{base} is doing better"
+  },
+  "lead": {
+    "births": {
+      "title": "Born in a hospital",
+      "who": "Babies born in a hospital or health centre"
+    },
+    "vaccines": {
+      "title": "Got their vaccines",
+      "who": "Children aged 1 to 2 who got all the basic vaccines"
+    },
+    "short": {
+      "title": "Too short for their age",
+      "who": "Children under 5 who are much shorter than they should be. Here, a smaller number is better."
+    },
+    "blood": {
+      "title": "Women with weak blood",
+      "who": "Women aged 15 to 49 with anaemia. Here, a smaller number is better."
+    }
+  },
+  "home": {
+    "title": "Homes and daily life",
+    "intro": "Out of every 100, how many have it?",
+    "electricity": "People in a home with electricity",
+    "toilet": "People with a good toilet of their own",
+    "cooking": "Homes that cook with gas or electricity",
+    "reading": "Women aged 15 to 49 who can read",
+    "insurance": "Homes where someone has health insurance"
+  },
+  "newer": {
+    "title": "{state}: children too short for their age",
+    "better": "Fewer children are too short than in the survey before. That is good news.",
+    "same": "About the same as in the survey before.",
+    "behind": "More children are too short than in the survey before.",
+    "note": "These are figures for the whole state. The new ones are the first figures and may still change."
+  },
+  "why": {
+    "title": "Why it matters",
+    "body": "A child grows fastest in the first years. Good food, clean water, vaccines and a healthy mother all help. When a child stays short, the cause is often too little good food or being ill again and again. It is never the child's fault, and help is there."
+  },
+  "ask": {
+    "q1": "On which days are children weighed, measured and vaccinated near us?",
+    "q2": "Do all children and pregnant women near us get the food they should get at the Anganwadi?",
+    "q3": "Where can women get a blood test and iron tablets?",
+    "who": "your Anganwadi or ASHA worker, the health centre near you, or the district health office."
+  },
+  "next": {
+    "q": "Where can I take my child?",
+    "a": "See hospitals and health help lines"
+  },
+  "nextScheme": {
+    "q": "Is there help for mothers and children?",
+    "a": "See government schemes"
+  },
+  "nextHelp": {
+    "q": "Whom can I call for help?",
+    "a": "See help lines"
+  },
+  "notes": {
+    "survey": "A survey asks some families, not all. A gap of up to 3 in 100 can be chance, so we call it \"about the same\".",
+    "years": "Families here were asked in {years}. Much can have changed since then.",
+    "vaccines": "Vaccines were read from the child's card, or the mother told what she remembered.",
+    "toilet": "\"A good toilet of their own\" means a better kind of toilet that is not shared. The others may share one; it does not mean they have none.",
+    "insurance": "One insured person is enough to count the home. The Ayushman Bharat scheme had not reached everyone when this survey was done.",
+    "newer": "The figures of the newer survey (2023-24) that we show are for the whole state. We do not have its district figures yet.",
+    "mumbai": "Mumbai City and Mumbai Suburban are counted apart, so we show both.",
+    "delhi": "This is New Delhi district, not all of Delhi."
+  },
+  "source": {
+    "district": "Family health survey 5, sheet of {place}",
+    "state": "Family health survey 5, sheets of {state} and India",
+    "newer": "Family health survey 6, sheets of the states and India"
+  },
+  "when": "Survey years {years}"
+}

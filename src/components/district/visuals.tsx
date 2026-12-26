@@ -46,13 +46,16 @@ export function Pictogram({
   icon: Icon,
   label,
   size = 22,
+  oneRow = false,
 }: {
   filled: number;
   total?: number;
   icon?: LucideIcon;
   emoji?: string;
-  label: string;
+  label?: string;
   size?: number;
+  /** The icons shrink instead of wrapping, so ten stay in one line on a phone. */
+  oneRow?: boolean;
 }) {
   const count = Math.max(1, Math.round(total));
   const f = Math.max(0, Math.min(count, filled));
@@ -60,11 +63,11 @@ export function Pictogram({
   return (
     <figure style={{ margin: 0 }}>
       {Icon && count <= 20 ? (
-        <div aria-hidden style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+        <div aria-hidden style={oneRow ? { display: "grid", gridTemplateColumns: `repeat(${count}, minmax(0, ${size + 10}px))`, gap: "clamp(3px, 1.4%, 6px)" } : { display: "flex", flexWrap: "wrap", gap: 6 }}>
           {Array.from({ length: count }).map((_, i) => (
-            <span key={i} style={{ position: "relative", display: "inline-flex", padding: 5, borderRadius: 8, background: lit(i) > 0 ? "var(--hue-tint)" : "var(--ftp-surface-2)", color: "var(--ftp-border-strong)" }}>
-              <Icon size={size} />
-              {lit(i) > 0 && <Icon size={size} style={{ position: "absolute", inset: 5, color: "var(--hue)", clipPath: `inset(0 ${Math.round((1 - lit(i)) * 100)}% 0 0)` }} />}
+            <span key={i} style={{ position: "relative", display: "inline-flex", padding: oneRow ? 4 : 5, borderRadius: 8, background: lit(i) > 0 ? "var(--hue-tint)" : "var(--ftp-surface-2)", color: "var(--ftp-border-strong)" }}>
+              <Icon size={size} style={oneRow ? { width: "100%", height: "auto" } : undefined} />
+              {lit(i) > 0 && <Icon size={size} style={{ position: "absolute", inset: oneRow ? 4 : 5, ...(oneRow && { width: "calc(100% - 8px)", height: "auto" }), color: "var(--hue)", clipPath: `inset(0 ${Math.round((1 - lit(i)) * 100)}% 0 0)` }} />}
             </span>
           ))}
         </div>
@@ -83,7 +86,7 @@ export function Pictogram({
           ))}
         </div>
       )}
-      <figcaption className="ftp-body" style={{ marginTop: 8 }}>{label}</figcaption>
+      {label && <figcaption className="ftp-body" style={{ marginTop: 8 }}>{label}</figcaption>}
     </figure>
   );
 }
