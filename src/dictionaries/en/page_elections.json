@@ -113,7 +113,7 @@
         "note": "The current assembly's five-year term ends in May 2027, so the election has to be held before then. The Election Commission has not yet announced the schedule."
       },
       "zpTpKarnataka": {
-        "name": "Zilla Panchayat and Taluk Panchayat (district and block councils)",
+        "name": "Zilla Panchayat and Taluk Panchayat (district and taluk councils)",
         "note": "Seat reservation was notified on 7 October 2026. The state government has said it hopes to hold these polls around the end of 2026 or in January 2027, but the State Election Commission has not announced a schedule."
       },
       "mysuruCorporation": {
@@ -164,8 +164,7 @@
         "name": "Municipal Corporation of Delhi (MCD)",
         "note": "The MCD covers most of Delhi outside the NDMC and cantonment areas. Its council was elected on 4 December 2022 (results on 7 December) and first met on 6 January 2023. The five-year term runs to January 2028."
       }
-    },
-    "trust": "We show a date only when the law or an official source fixes it. The Election Commission sets the polling day, and its notices have the final word. ForThePeople.in is independent and is not linked to the Election Commission or any party."
+    }
   },
   "answer": {
     "due": "Next vote in {name}: {election}, by {when}.",
@@ -188,5 +187,9 @@
     "disqualified": "Seat vacant: {name} was disqualified on {when}."
   },
   "changedSource": "Reported by {source}. Checked on {date}.",
-  "seatsTitle": "Seats won, by party"
+  "seatsTitle": "Seats won, by party",
+  "why": {
+    "q": "Why do some elections have no exact date?",
+    "a": "The Election Commission picks the voting day and tells everyone some weeks before. We show a date only when the law or an official source fixes it. This site is not linked to the Commission or to any party."
+  }
 }

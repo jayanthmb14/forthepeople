@@ -181,7 +181,6 @@ export default function ElectionSection({ rows, title }: { rows: EventRow[]; tit
           );
         })}
       </CardGrid>
-      <p className="ftp-body ftp-prose" style={{ marginTop: 12, color: "var(--ftp-text-2)" }}>{t("next.trust")}</p>
       <ElectionSheet row={open} onClose={close} />
     </Section>
   );
