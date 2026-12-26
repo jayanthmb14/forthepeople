@@ -6,9 +6,11 @@
 
 // Dams & rivers — how much water the dams of a district hold.
 //
-//   header   the answer: how full the dams are, and the day of the reading
+//   header   the answer: how full the dam that changed most is, how full it
+//            was, all dams together, and the day of the reading
 //   dams     one card per dam (fullest first): a tank filled as the dam is,
 //            what flows in and out; a press opens every figure
+//   why      that dam goes up or down: its own flows in and out, nothing else
 //   canals   release dates, coming up first, when the department lists any
 //   chart    storage over time, from two days of readings on
 //
@@ -32,7 +34,7 @@ import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 import { CardGrid, IconChip, ModulePage, PageHeader, Section, LoadingShell, ErrorBlock, useShowAll } from "@/components/district/ui";
 import { ChartCard } from "@/components/district/visuals";
 import { TimeLines } from "@/components/district/drawings";
-import TopicNext from "@/components/facts/TopicNext";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import { useClientNow } from "@/components/district/page-kit";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
@@ -103,32 +105,31 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
     const stored = (historyData?.data ?? []).map(shownReading);
     return damTrend(stored.length > 0 ? stored : readings, dams.map((d) => d.damName));
   }, [historyData, readings, dams]);
-  /** What the chart says: the dam whose storage changed most. */
-  const change = (() => {
-    const moves = dams.flatMap((d, i) => {
-      const points = trend.filter((r) => typeof r[`d${i}`] === "number");
-      const [a, b] = [points[0], points[points.length - 1]];
-      return points.length < 2 ? [] : [{ dam: nameOf(d).primary, from: a.day, to: b.day, start: a[`d${i}`], end: b[`d${i}`] }];
-    });
-    const m = moves.sort((a, b) => Math.abs(b.end - b.start) - Math.abs(a.end - a.start))[0];
-    if (!m) return null;
-    const values = { b: num, dam: m.dam, from: shortDay(m.from), to: shortDay(m.to), start: pct(m.start), end: pct(m.end) };
-    return t.rich(m.start === m.end ? "trendSame" : "trendChange", values);
-  })();
+  /** Each dam's oldest and newest stored day, in the order of `dams`; null without two days. */
+  const spans = dams.map((d, i) => {
+    const points = trend.filter((r) => typeof r[`d${i}`] === "number");
+    const [a, b] = [points[0], points[points.length - 1]];
+    return points.length < 2 ? null : { dam: d, from: a.day, to: b.day, start: a[`d${i}`], end: b[`d${i}`] };
+  });
+  /** The dam whose storage changed most: the simple words and the "why?" speak about it. */
+  const moved = spans.filter((s) => s !== null).sort((a, b) => Math.abs(b.end - b.start) - Math.abs(a.end - a.start))[0] ?? null;
+  const change = moved && t.rich(moved.start === moved.end ? "trendSame" : "trendChange", { b: num, dam: nameOf(moved.dam).primary, from: shortDay(moved.from), start: pct(moved.start), end: pct(moved.end) });
+  const flow = moved ? flowState(moved.dam) : "steady";
 
   const opened = dams.find((d) => d.damName === openDam) ?? null;
   const river = opened && getDamConfig(district)?.dams.find((c) => sameDam(c.name, opened.damName) || (opened.damNameLocal && c.nameLocal === opened.damNameLocal))?.river;
 
   const answer =
-    dams.length >= 2 && all !== null
-      ? t.rich("answer.together", { num, n: dams.length, district: districtName, pct: pct(all) })
-      : dams.length > 0
-        ? t.rich("answer.one", { num, dam: nameOf(dams[0]).primary, pct: pct(dams[0].storagePct), flow: flowState(dams[0]) })
-        : canals.length > 0
-          ? t("answer.canals", { n: upcoming.length })
-          : missing
-            ? why
-            : undefined;
+    dams.length > 0 ? (
+      <>
+        {change ?? t.rich("answer.one", { num, dam: nameOf(dams[0]).primary, pct: pct(dams[0].storagePct) })}
+        {dams.length >= 2 && all !== null && <> {t.rich("answer.together", { num, n: dams.length, pct: pct(all) })}</>}
+      </>
+    ) : canals.length > 0 ? (
+      t("answer.canals", { n: upcoming.length })
+    ) : missing ? (
+      why
+    ) : undefined;
 
   return (
     <ModulePage>
@@ -154,16 +155,29 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
 
       {dams.length > 0 && (
         <CardGrid cols="repeat(auto-fit, minmax(min(320px, 100%), 1fr))">
-          {dams.map((d) => (
+          {dams.map((d, i) => (
             <DamCard
               key={d.id}
               dam={d}
               locale={locale}
               day={newest && d.recordedAt.slice(0, 10) !== newest.slice(0, 10) ? shortDay(d.recordedAt) : null}
+              before={spans[i] && { pct: spans[i].start, day: shortDay(spans[i].from) }}
               onOpen={() => setOpenDam(d.damName)}
             />
           ))}
         </CardGrid>
+      )}
+
+      {moved && flow !== "steady" && (
+        <TopicWhy
+          locale={locale}
+          state={state}
+          district={district}
+          why={{
+            q: t("why.q", { flow, dam: nameOf(moved.dam).primary }),
+            a: t("why.a", { flow, in: f.number(Math.round(moved.dam.inflow)), out: f.number(Math.round(moved.dam.outflow)) }),
+          }}
+        />
       )}
 
       {trend.length >= 2 && (
@@ -178,7 +192,6 @@ function WaterPageInner({ params }: { params: Promise<{ locale: string; state: s
               )
             }
             units={t("trendUnits")}
-            simple={change}
             legend={dams.length > 1 ? dams.map((d, i) => ({ label: nameOf(d).primary, swatch: LINES[i % LINES.length].stroke, dash: LINES[i % LINES.length].strokeDasharray ?? "" })) : undefined}
             table={trend.map((r) => ({
               label: fullDay(r.day),

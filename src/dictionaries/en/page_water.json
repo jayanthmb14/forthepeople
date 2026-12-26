@@ -6,27 +6,27 @@
   "rowLevel": "Water level",
   "levelOf": "{level} ft (full level {max} ft)",
   "levelFt": "{level} ft",
-  "rowInflow": "Flowing in",
+  "rowInflow": "Coming in",
   "rowOutflow": "Going out",
   "rowRiver": "River",
   "rowReading": "Reading taken",
   "rowSource": "Source",
   "cusecs": "{n} cusecs",
   "unitsHelp": "Storage is in TMC ft (thousand million cubic feet), as the state portal publishes it; 1 TMC ft is about {litres} crore litres. Water flow is in cusecs (cubic feet per second).",
-  "canalsTitle": "Canal release schedule",
+  "canalsTitle": "When water is let into the canals",
   "canalStatus": {
     "soon": "Coming up",
     "today": "Today",
     "done": "Done"
   },
-  "trendUnits": "Per cent of each dam's full capacity, one point for each day with a reading; a gap means no reading",
-  "trendTitle": "Water stored over time",
-  "trendSame": "From {from} to {to}, {dam} stayed at about <b>{end}</b> full.",
-  "trendChange": "From {from} to {to}, {dam} went from <b>{start}</b> to <b>{end}</b> full.",
+  "trendUnits": "100% means the dam is full. A gap means no reading that day",
+  "trendTitle": "How full, day by day",
+  "trendSame": "{dam} is <b>{end}</b> full, the same as on {from}.",
+  "trendChange": "{dam} is <b>{end}</b> full. On {from} it was <b>{start}</b> full.",
   "share": "Dam levels in {district}: {list}",
   "answer": {
-    "together": "Together, the {n} dams that serve {district} hold about <num>{pct}</num> of the water they can store.",
-    "one": "{dam} is about <num>{pct}</num> full{flow, select, filling {, and more water is flowing in than going out.} emptying {, and more water is going out than flowing in.} other {.}}",
+    "together": "The {n} dams that serve this district are <num>{pct}</num> full together.",
+    "one": "{dam} is <num>{pct}</num> full.",
     "canals": "{n, plural, =0 {No canal release is coming up.} one {# canal release is coming up.} other {# canal releases are coming up.}}"
   },
   "full": "{pct} full",
@@ -34,5 +34,11 @@
     "filling": "Filling",
     "emptying": "Going down",
     "steady": "Steady"
+  },
+  "before": "On {day} it was {pct} full",
+  "litres": "Coming in: about {n} litres every second",
+  "why": {
+    "q": "{flow, select, filling {Why is {dam} filling up?} other {Why is {dam} going down?}}",
+    "a": "{flow, select, filling {More water comes in ({in} cusecs) than goes out ({out} cusecs).} other {More water goes out ({out} cusecs) than comes in ({in} cusecs).}} 1 cusec is about 28 litres every second."
   }
 }
