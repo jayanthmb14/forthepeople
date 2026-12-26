@@ -17,10 +17,13 @@
 .phoneNumber { grid-area: number; font-size: 28px; line-height: 34px; font-weight: 700; color: var(--hue-deep); font-variant-numeric: tabular-nums; }
 .phoneWhen { grid-area: when; align-self: start; font-size: var(--ftp-fs-14); line-height: 21px; color: var(--ftp-text-2); }
 .phoneHint { grid-area: hint; display: inline-flex; align-items: center; gap: 6px; padding-top: 0; }
-/* One under the other on a phone: the number at the end of the first line. */
+.phoneSign { display: none; }
+/* One under the other on a phone: the number at the end of the first line, with the phone sign that says "tap to call". */
 @media (max-width: 639px) {
   .phone { grid-template: "icon name number" auto "when when when" auto / auto minmax(0, 1fr) auto; }
-  .phoneNumber { font-size: 24px; line-height: 30px; }
+  .phoneNumber { display: inline-flex; align-items: center; gap: 6px; font-size: 24px; line-height: 30px; white-space: nowrap; }
+  .phoneNumber[data-long] { font-size: 19px; }
+  .phoneSign { display: block; flex: none; }
   .phoneHint { display: none; }
 }
 

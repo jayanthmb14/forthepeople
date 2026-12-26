@@ -72,7 +72,7 @@
       "action": "Stay safe on the road",
       "step1": "Wear a helmet on a two-wheeler and a seat belt in a car, every time.",
       "step2": "Never drive after drinking, and do not use your phone while driving.",
-      "step3": "Saw an accident? Call 112 or {ambulance}. The law protects people who help (Good Samaritan rules)."
+      "step3": "Saw an accident? Call {ambulance, select, 112 {112} other {112 or {ambulance}}}. The law protects people who help (Good Samaritan rules)."
     },
     "power": {
       "label": "Power cuts",

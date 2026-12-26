@@ -24,7 +24,7 @@ import { useDistrictData } from "@/hooks/useDistrictData";
 import { Ambulance, Baby, Brain, Building2, ExternalLink, FlaskConical, HeartHandshake, HeartPulse, Hospital, House, Landmark, ShieldCheck, Siren, Stethoscope, type LucideIcon } from "lucide-react";
 import { CardGrid, ModulePage, PageHeader, Section, EmptyState, IconChip, LoadingShell, Pill, ToolbarButton, useShowAll } from "@/components/district/ui";
 import { DetailSheet, DetailList } from "@/components/district/DetailSheet";
-import { ambulanceNumber } from "@/lib/civic/ambulance";
+import { ambulanceNumber, hasOwnAmbulance } from "@/lib/civic/ambulance";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import StaffingSection from "@/components/district/daily-services/StaffingSection";
 import { SearchBox, ActionLink, SheetNote, SheetHeading, TagList, matches, mapsUrl, telHref, useNow, usePlaceName } from "@/components/services-1/kit";
@@ -196,7 +196,7 @@ function HealthPageInner({ params }: { params: Promise<{ locale: string; state: 
 
       <Section title={t("helplines.title")}>
         <CardGrid cols={CARD_COLS}>
-          {[{ id: "ambulance", number: ambulance, icon: Ambulance }, ...HELPLINES].map((h) => {
+          {[...(hasOwnAmbulance(state) ? [{ id: "ambulance", number: ambulance, icon: Ambulance }] : []), ...HELPLINES].map((h) => {
             const name = t(`helplines.${h.id}`);
             return <PhoneCard key={h.id} icon={h.icon} name={name} number={h.number} hint={t("helplines.tap")} ariaLabel={t("helplines.call", { name, number: h.number })} />;
           })}

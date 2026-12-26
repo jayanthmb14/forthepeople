@@ -32,7 +32,7 @@ export function PhoneCard({ icon, name, number, when, hint, ariaLabel, pair = fa
     <a href={telHref(number)} aria-label={ariaLabel} className={`ftp-card ftp-card-link ftp-edge-top ${s.phone} ${pair ? s.pair : ""}`}>
       <span className={s.phoneIcon}><IconChip icon={icon} size={40} /></span>
       <span className={`ftp-title ${s.phoneName}`}>{name}</span>
-      <span className={s.phoneNumber}>{number}</span>
+      <span className={s.phoneNumber} data-long={number.length > 8 || undefined}><Phone size={18} aria-hidden className={s.phoneSign} />{number}</span>
       {when && <span className={s.phoneWhen}>{when}</span>}
       <span className={`ftp-tap-hint ${s.phoneHint}`}><Phone size={16} aria-hidden /> {hint}</span>
     </a>

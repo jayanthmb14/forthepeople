@@ -21,7 +21,7 @@ import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { HowItWorks } from "@/components/district/visuals";
 import { ActionLink, SheetBlock, SheetSmall } from "@/components/services-2/kit";
 import { useModuleText } from "@/i18n/client";
-import { ambulanceNumber } from "@/lib/civic/ambulance";
+import { ambulanceNumber, hasOwnAmbulance } from "@/lib/civic/ambulance";
 import { getStateConfig } from "@/lib/constants/state-config";
 
 /** What people need when they call, the most urgent first. */
@@ -91,7 +91,8 @@ export interface Helpline {
  *     and Maharashtra (their ACB sites say so); it is not national, so it is
  *     shown only there.
  *   - consumer: the National Consumer Helpline now lists 1915 (8 am–8 pm).
- *   - ambulance: Delhi's government ambulance (CATS) is 102, not 108.
+ *   - ambulance: Delhi's government ambulance (CATS) is 102, not 108; no line of
+ *     its own where the number is 112 (src/lib/civic/ambulance.ts).
  *   - police 100 removed: 112 (ERSS) is the police emergency number now and
  *     100 could not be confirmed on an official page (verified or hidden).
  */
@@ -111,7 +112,7 @@ const ALL_HELPLINES: Helpline[] = [
 
 /** The helplines for one state: national ones, that state's own lines, and its own number where it differs. */
 export function getHelplines(stateSlug: string): Helpline[] {
-  return ALL_HELPLINES.filter((h) => !h.states || h.states.includes(stateSlug)).map((h) =>
+  return ALL_HELPLINES.filter((h) => (!h.states || h.states.includes(stateSlug)) && (h.key !== "ambulance" || hasOwnAmbulance(stateSlug))).map((h) =>
     h.key === "ambulance" ? { ...h, number: ambulanceNumber(stateSlug) } : h,
   );
 }

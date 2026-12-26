@@ -17,6 +17,12 @@ describe("ambulance number", () => {
     }
   });
 
+  it("promises no 108 in West Bengal: 112 is there, once", () => {
+    expect(ambulanceNumber("west-bengal")).toBe("112");
+    expect(getHelplines("west-bengal").filter((h) => h.number === "112").map((h) => h.key)).toEqual(["national"]);
+    expect(getHelplines("west-bengal").some((h) => h.number === "108")).toBe(false);
+  });
+
   it("is never typed into the health page's words", () => {
     for (const d of [en, hi, kn]) expect(JSON.stringify(d)).not.toMatch(/\b10[28]\b/);
   });

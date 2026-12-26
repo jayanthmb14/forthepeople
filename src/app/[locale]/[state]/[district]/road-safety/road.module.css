@@ -7,9 +7,13 @@
 
 .text { margin: 0; font-size: 16px; line-height: 1.5; }
 .small { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ftp-text-2); }
+.rest { margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: var(--ftp-text-2); }
 .big { margin: 0; font-size: 32px; line-height: 1.2; font-weight: 700; color: var(--hue-deep); }
 
-.calls { display: grid; gap: 12px; }
+.calls { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 640px) {
+  .calls { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+}
 .steps { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 14px 32px; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); }
 .steps > li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; align-items: start; }
 .stepName { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 600; }

@@ -13,11 +13,11 @@ import { useTranslations } from "next-intl";
 import { Ambulance, Bike, CarFront, Footprints, HardHat, HeartHandshake, MapPin, Motorbike, Phone, Scale, ShieldCheck, Siren, UserRound, type LucideIcon } from "lucide-react";
 import { IconChip, ModulePage, PageHeader, PictureCard, SimpleWords } from "@/components/district/ui";
 import { CompareBars } from "@/components/district/visuals";
-import { AskWhy, CompareCard, FactNotes, FactPair, FactStack, NextStep, useAreaName } from "@/components/facts/parts";
+import { AskWhy, CompareCard, FactNotes, FactPair, FactStack, NextStep, PhoneFold, useAreaName } from "@/components/facts/parts";
 import { PageActions } from "@/components/district/page-kit";
-import { CARD_COLS, PhoneCard } from "@/components/services-2/cards";
+import { PhoneCard } from "@/components/services-2/cards";
 import { useFormat, usePlaceText } from "@/i18n/client";
-import { ambulanceNumber } from "@/lib/civic/ambulance";
+import { ambulanceNumber, hasOwnAmbulance } from "@/lib/civic/ambulance";
 import type { Comparison, FactSource } from "@/lib/facts";
 import type { CityKey, WhoKey } from "./figures";
 import s from "./road.module.css";
@@ -83,6 +83,7 @@ export default function RoadSafetyView({ locale, state, district, city, deaths, 
             hereName={city ? place : undefined}
             title={t("compare.title")}
             icon={Scale}
+            max={100}
             format={(v) => t("compare.of", { n: n(v) })}
             words={(v, names) => t(`compare.${v}`, names)}
             note={t("compare.note")}
@@ -90,9 +91,9 @@ export default function RoadSafetyView({ locale, state, district, city, deaths, 
         </FactPair>
 
         <PictureCard icon={Siren} title={t("help.title")}>
-          <div className={s.calls} style={{ gridTemplateColumns: CARD_COLS }}>
-            <PhoneCard icon={Siren} name={t("help.n112")} number="112" hint={t("help.tap")} ariaLabel={t("help.aria", { name: t("help.n112"), number: "112" })} />
-            <PhoneCard icon={Ambulance} name={t("help.ambulance")} number={ambulance} hint={t("help.tap")} ariaLabel={t("help.aria", { name: t("help.ambulance"), number: ambulance })} />
+          <div className={s.calls}>
+            <PhoneCard pair icon={Siren} name={t("help.n112")} number="112" hint={t("help.tap")} ariaLabel={t("help.aria", { name: t("help.n112"), number: "112" })} />
+            {hasOwnAmbulance(state) && <PhoneCard pair icon={Ambulance} name={t("help.ambulance")} number={ambulance} hint={t("help.tap")} ariaLabel={t("help.aria", { name: t("help.ambulance"), number: ambulance })} />}
           </div>
           <ul className={s.steps}>
             {([["call", Phone], ["where", MapPin], ["safe", ShieldCheck], ["law", HeartHandshake]] as const).map(([key, Icon]) => (
@@ -118,13 +119,15 @@ export default function RoadSafetyView({ locale, state, district, city, deaths, 
                 </li>
               ))}
             </ul>
-            <p className={s.small}>{t("who.rest", { n: n(100 - who.reduce((sum, x) => sum + Math.round(x.value), 0)) })}</p>
+            <p className={s.rest}>{t("who.rest", { n: n(100 - who.reduce((sum, x) => sum + Math.round(x.value), 0)) })}</p>
           </PictureCard>
           <PictureCard icon={HardHat} title={t("helmet.title")}>
             <p className={s.big}><span className="ftp-num">{n(noHelmet.all)}</span></p>
             <p className={s.text}>{t("helmet.all", { n: n(noHelmet.all / DAYS) })}</p>
-            <p className={s.text}>{t("helmet.behind", { n: n((noHelmet.behind / noHelmet.all) * 100) })}</p>
-            <p className={s.small}>{t("helmet.note")}</p>
+            <PhoneFold>
+              <p className={s.text}>{t("helmet.behind", { n: n((noHelmet.behind / noHelmet.all) * 100) })}</p>
+              <p className={s.small}>{t("helmet.note")}</p>
+            </PhoneFold>
           </PictureCard>
         </FactPair>
 
