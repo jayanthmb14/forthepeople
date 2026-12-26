@@ -7,9 +7,9 @@
 // People (census): "How many people live here, and who are they?"
 //
 //  Answer (the last two counts) → three key figures → who can read (ring and
-//  bars), women and men (one bar) → since the census (our
-//  labelled estimate, the next census) → more from the census: one card of
-//  plain facts and one per list, six first → the poverty index → notes.
+//  bars), women and men (one bar) → how many live here now (our labelled
+//  estimate, or why there is none) and why the count is so old → more from the census: one card of
+//  plain facts and one per list, six first → how many are poor → notes.
 //  Everything is from one census, so its year is said in the header and not
 //  again on each card. A list without figures is not drawn; one line names
 //  what is missing. Religion is A to Z, never ranked.
@@ -19,13 +19,13 @@
 
 import { use } from "react";
 import { useTranslations } from "next-intl";
-import { Baby, BookOpen, BriefcaseBusiness, Building2, CakeSlice, Gauge, GraduationCap, Hash, HeartHandshake, House, Languages, ListOrdered, Luggage, Map as MapIcon, MapPinned, Scale, Signpost, Trees, Users, UsersRound, type LucideIcon } from "lucide-react";
+import { Baby, BookOpen, BriefcaseBusiness, Building2, CakeSlice, Clock, GraduationCap, HeartHandshake, House, Languages, Luggage, Map as MapIcon, MapPinned, Scale, Signpost, Trees, Users, UsersRound, type LucideIcon } from "lucide-react";
 import { usePopulation, usePopulationProfile } from "@/hooks/useRealtimeData";
 import { Card, EmptyState, ErrorBlock, LoadingShell, ModulePage, PageHeader, PictureCard, Section, SourcePill, StatStrip, StatTile, useShowAll } from "@/components/district/ui";
-import TopicNext from "@/components/facts/TopicNext";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import { PageActions } from "@/components/district/page-kit";
 import { Beside, Facts, ShareBar } from "@/components/district/pictures";
-import { CompareBars, Ring } from "@/components/district/visuals";
+import { CompareBars, Pictogram, Ring } from "@/components/district/visuals";
 import { GlyphBarList } from "@/components/graphics";
 import PopulationNow from "@/components/district/PopulationNow";
 import AIInsightCard from "@/components/common/AIInsightCard";
@@ -33,7 +33,10 @@ import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import ModuleNews from "@/components/district/ModuleNews";
 import DemographicDisclaimer from "@/components/demographics/DemographicDisclaimer";
 import { censusLists, missingLists, type CensusList } from "@/components/demographics/census-lists";
+import { useBigCount } from "@/components/demographics/useBigCount";
 import { useCensusCompare } from "@/components/demographics/useCensusCompare";
+import { useClientNow } from "@/hooks/useClientNow";
+import { NEXT_CENSUS_SOURCES, nextCensusPlan } from "@/lib/population-projection";
 import { useDistrictName, useFormat, useModuleText, usePlaceText } from "@/i18n/client";
 import { CENSUS_COMPARE_SOURCE, compareCensus2011, type CensusMeasure } from "@/lib/census-compare";
 
@@ -55,6 +58,8 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
   const tc = useTranslations("page_census");
   const compare = useCensusCompare(state);
   const f = useFormat();
+  const big = useBigCount();
+  const now = useClientNow();
   const place = usePlaceText();
   const districtName = useDistrictName(state, district);
   const profileQ = usePopulationProfile(district, state);
@@ -79,20 +84,32 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
   const year = String(headline?.year ?? profile?.year ?? 2011);
   const thousand = f.number(1000);
 
+  // Round numbers to read ("About 18 lakh"); the exact count stands in "People and homes".
+  const change = headline && before ? headline.value - before.value : 0;
   const answer = headline
-    ? before
-      ? t("answerTwo", { name: districtName, pop: f.number(headline.value), year, first: String(before.year), from: f.number(before.value) })
-      : t("answerPop", { name: districtName, pop: f.number(headline.value), year })
+    ? before && change !== 0
+      ? t("answerTwo", {
+          name: districtName,
+          pop: big(headline.value),
+          year,
+          first: String(before.year),
+          diff: big(Math.abs(change)),
+          dir: change < 0 ? "less" : change / before.value < 0.03 ? "hardly" : "more",
+        })
+      : t("answerPop", { name: districtName, pop: big(headline.value), year })
     : undefined;
+  const censusAge = headline ? Math.floor((now - Date.UTC(headline.year, 2, 1)) / (365.25 * 86_400_000)) : 0;
+  const plan = nextCensusPlan(state);
 
   /** "Aged 7 and over, below Karnataka (75.4%) and India (73.0%)": only a Census 2011 figure is compared. */
-  const versus = (measure: CensusMeasure, value: number | null | undefined, unit: string) =>
+  const versus = (measure: CensusMeasure, value: number | null | undefined, unit: string | null) =>
     [unit, profile?.dataset === "Census 2011" ? compare(measure, value) : null].filter(Boolean).join(", ");
 
   const men = profile?.malePopulation ?? 0;
   const women = profile?.femalePopulation ?? 0;
   const facts = [
-    { icon: Baby, label: t("statChildSexRatio"), value: profile?.childSexRatio ? t("childRatioValue", { v: f.number(profile.childSexRatio), thousand }) : null },
+    { icon: Users, label: t("exactCount"), value: count(headline?.value) },
+    { icon: Baby, label: t("statChildSexRatio", { thousand }), value: profile?.childSexRatio ? t("childRatioValue", { v: f.number(profile.childSexRatio) }) : null },
     { icon: Building2, label: t("towns"), value: count(profile?.urbanPopulation) },
     { icon: Trees, label: t("villages"), value: count(profile?.ruralPopulation) },
     { icon: House, label: t("households"), value: count(profile?.households) },
@@ -101,15 +118,13 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
     { icon: MapIcon, label: t("areaLabel"), value: profile?.areaSqKm ? t("areaValue", { v: f.number(profile.areaSqKm) }) : null },
   ].filter((r) => r.value);
 
-  // An area alone is not worth a card: it goes with the density.
-  const areaAlone = facts.length === 1 && Boolean(profile?.areaSqKm && profile.density);
 
   // Literacy by sex stands in the picture above; the other lists follow as cards.
   const allLists = censusLists(profile);
   const readBySex = allLists.find((l) => l.key === "literacy")?.rows ?? [];
   const lists = allLists.filter((l) => l.key !== "literacy");
   const missing = profile ? missingLists(allLists).map((k) => t(`short.${k}`)) : [];
-  const allCards: ("facts" | CensusList)[] = facts.length > 0 && !areaAlone ? ["facts", ...lists] : lists;
+  const allCards: ("facts" | CensusList)[] = facts.length > 0 ? ["facts", ...lists] : lists;
   const cards = useShowAll(allCards, 6, t("showAllLists", { n: f.number(allCards.length) }));
 
   const rowName: Partial<Record<CensusList["key"], (key: string) => string>> = {
@@ -128,16 +143,13 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
   ];
 
   const poor = (profile?.economicClass ?? null) as PoorIndex | null;
-  const poorRows = [
-    { icon: Users, label: t("mpiHeadcount"), value: typeof poor?.mpiHeadcount === "number" ? pct(poor.mpiHeadcount) : null },
-    { icon: Gauge, label: t("mpiIntensity"), value: typeof poor?.mpiIntensity === "number" ? pct(poor.mpiIntensity) : null },
-    { icon: Hash, label: t("mpiValue"), value: typeof poor?.mpi === "number" ? f.number(poor.mpi, { minimumFractionDigits: 3, maximumFractionDigits: 3 }) : null },
-    {
-      icon: ListOrdered,
-      label: t("mpiRank"),
-      value: poor?.districtRankInState && poor.totalDistrictsInState ? t("mpiRankValue", { n: f.number(poor.districtRankInState), total: f.number(poor.totalDistrictsInState) }) : null,
-    },
-  ].filter((r) => r.value);
+  const poorShare = typeof poor?.mpiHeadcount === "number" ? poor.mpiHeadcount : null;
+  // The index itself means little to a reader: it goes to the notes.
+  const poorNote = [
+    typeof poor?.mpi === "number" ? t("mpiValue", { v: f.number(poor.mpi, { minimumFractionDigits: 3, maximumFractionDigits: 3 }) }) : null,
+    typeof poor?.mpiIntensity === "number" ? t("mpiIntensity", { v: pct(poor.mpiIntensity) }) : null,
+    poorShare !== null ? t("mpiHeadcount", { v: pct(poorShare) }) : null,
+  ].filter(Boolean);
 
   return (
     <ModulePage>
@@ -145,8 +157,15 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
         title={t("title")}
         description={answer}
         backHref={`/${locale}/${state}/${district}`}
-        source={hasAnyData ? { label: t("censusYear", { year }), href: profile?.sourceUrl ?? "https://censusindia.gov.in" } : undefined}
-      />
+        source={hasAnyData ? { label: t("censusOffice"), href: profile?.sourceUrl ?? "https://censusindia.gov.in" } : undefined}
+      >
+        {headline && now > 0 && (
+          <span className="ftp-fact" data-tone="late">
+            <Clock size={14} aria-hidden />
+            <span>{t("countAge", { year, n: censusAge })}</span>
+          </span>
+        )}
+      </PageHeader>
 
       {isLoading && <LoadingShell rows={6} />}
       {!isLoading && failed && !hasAnyData && <ErrorBlock />}
@@ -156,9 +175,9 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
         <>
           {profile && (
             <StatStrip>
-              <StatTile icon={Scale} label={t("statSexRatio")} value={count(profile.sexRatio) ?? ""} sub={versus("sexRatio", profile.sexRatio, t("statSexRatioSub"))} />
-              <StatTile icon={Building2} label={t("statUrban")} value={profile.urbanPct ? f.number(profile.urbanPct, { maximumFractionDigits: 1 }) : ""} unit="%" sub={t("statUrbanSub")} />
-              <StatTile icon={MapPinned} label={t("statDensity")} value={count(profile.density) ?? ""} sub={[t("statDensitySub"), areaAlone && profile.areaSqKm ? t("areaValue", { v: f.number(profile.areaSqKm) }) : null].filter(Boolean).join(" · ")} />
+              <StatTile icon={Scale} label={t("statSexRatio")} value={count(profile.sexRatio) ?? ""} sub={versus("sexRatio", profile.sexRatio, null)} />
+              <StatTile icon={Building2} label={t("statUrban")} value={profile.urbanPct ? f.number(profile.urbanPct, { maximumFractionDigits: 1 }) : ""} unit="%" sub={t(profile.urbanPct && profile.urbanPct >= 99.95 ? "statUrbanAll" : "statUrbanSub")} />
+              <StatTile icon={MapPinned} label={t("statDensity")} value={count(profile.density) ?? ""} sub={t("statDensitySub")} />
             </StatStrip>
           )}
 
@@ -194,6 +213,22 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
           {headline && (
             <Section title={t("sinceTitle")}>
               <PopulationNow districtName={districtName} stateSlug={state} census={headline} census2001={counts.find((c) => c.year === 2001)?.value ?? null} />
+              <TopicWhy
+                locale={locale}
+                state={state}
+                district={district}
+                why={{
+                  q: t("why.q"),
+                  a: (
+                    <>
+                      {t("why.a", { year })} {plan === "advanced" ? t("now.nextAdvanced", { state: place.state(state) }) : t("now.nextFeb")}
+                      <span style={{ display: "flex", flexWrap: "wrap", columnGap: 16, marginTop: 4 }}>
+                        {NEXT_CENSUS_SOURCES[plan].map((x) => <a key={x.href} href={x.href} target="_blank" rel="noopener noreferrer" className="ftp-link">{x.label}</a>)}
+                      </span>
+                    </>
+                  ),
+                }}
+              />
             </Section>
           )}
 
@@ -239,11 +274,20 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
             </Section>
           )}
 
-          {poorRows.length > 0 && (
+          {poorShare !== null && (
             <Section title={t("mpiTitle")}>
               <Card>
-                <Facts label={t("mpiTitle")} rows={poorRows} />
-                {poor?.source && <p className="ftp-label" style={{ marginTop: 12, fontWeight: 400 }}>{t("mpiSource", { source: poor.source })}</p>}
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 20 }}>
+                  <Pictogram total={100} filled={poorShare} />
+                  <div style={{ flex: "1 1 220px", minWidth: 0 }}>
+                  <p className="ftp-body">
+                    <strong>{t("poorShare", { n: Math.round(poorShare), name: districtName })}</strong>
+                    {poor?.districtRankInState && poor.totalDistrictsInState && <> {t("poorRank", { n: f.number(poor.districtRankInState), total: f.number(poor.totalDistrictsInState), state: place.state(state) })}</>}
+                  </p>
+                  <p className="ftp-body" style={{ marginTop: 8 }}>{t("poorMeaning")}</p>
+                  {poor?.source && <p className="ftp-label" style={{ marginTop: 12, fontWeight: 400 }}>{t("mpiSource", { source: poor.source })}</p>}
+                  </div>
+                </div>
               </Card>
             </Section>
           )}
@@ -266,6 +310,7 @@ function PopulationPageInner({ params }: { params: Promise<{ locale: string; sta
                     <SourcePill label={t("statSexRatio")} href={CENSUS_COMPARE_SOURCE.sexRatio} />
                   </p>
                 )}
+                {poorNote.length > 0 && <p>{t("mpiNote")}: {poorNote.join(" · ")}</p>}
                 </>
               )
             }

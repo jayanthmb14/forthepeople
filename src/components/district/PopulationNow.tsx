@@ -4,18 +4,17 @@
  */
 
 // PopulationNow — what is known since Census 2011 (People page): our own 2026
-// estimate, always called one, or why there is none, and the next census from
-// official notices. The estimate is the district's Census 2011 count grown by
+// estimate, always called one, or why there is none. The estimate is the district's Census 2011 count grown by
 // its state's official projection (src/lib/population-projection.ts); it is
 // withheld where the district grew far slower than its state.
 // Words: page_population.now (en, hi, kn).
 "use client";
 
 import { useTranslations } from "next-intl";
-import { CalendarDays, Calculator } from "lucide-react";
-import { CardGrid, PictureCard, SourcePill } from "@/components/district/ui";
+import { Calculator } from "lucide-react";
+import { PictureCard, SourcePill } from "@/components/district/ui";
 import { useFormat, usePlaceText } from "@/i18n/client";
-import { NEXT_CENSUS_SOURCES, STATE_PROJECTION_SOURCE, nextCensusPlan, projectDistrictPopulation } from "@/lib/population-projection";
+import { STATE_PROJECTION_SOURCE, projectDistrictPopulation } from "@/lib/population-projection";
 
 export default function PopulationNow({
   districtName,
@@ -39,12 +38,11 @@ export default function PopulationNow({
   const projection = verdict?.kind === "estimate" ? verdict.projection : null;
   const change = (n: number) => f.number(n / 100, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "exceptZero" });
   const stateName = place.state(stateSlug);
-  const plan = nextCensusPlan(stateSlug);
 
   return (
-    <CardGrid cols="repeat(auto-fit, minmax(min(340px, 100%), 1fr))">
+    <>
       {(projection || verdict?.kind === "unreliable") && (
-        <PictureCard icon={Calculator} title={t("estimateTitle")}>
+        <PictureCard icon={Calculator} title={t(projection ? "estimateTitle" : "noneTitle")}>
           <p className="ftp-body">
             {projection
               ? t("estimate", { n: f.number(projection.rounded) })
@@ -73,15 +71,6 @@ export default function PopulationNow({
           )}
         </PictureCard>
       )}
-      {/* Official notices only: no guessed days. */}
-      <PictureCard icon={CalendarDays} title={t("nextLabel")}>
-        <p className="ftp-body">{plan === "advanced" ? t("nextAdvanced", { state: stateName }) : t("nextFeb")}</p>
-        <p style={{ marginBottom: -12, display: "flex", flexWrap: "wrap", columnGap: 16 }}>
-          {NEXT_CENSUS_SOURCES[plan].map((s) => (
-            <a key={s.href} href={s.href} target="_blank" rel="noopener noreferrer" className="ftp-link">{s.label}</a>
-          ))}
-        </p>
-      </PictureCard>
-    </CardGrid>
+    </>
   );
 }
