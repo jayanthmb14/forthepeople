@@ -34,7 +34,7 @@ export const CLIENT_NAMESPACES = {
   "state/district/gram-panchayat": ["ai", "page_facts", "page_gram-panchayat", "page_next"],
   "state/district/groundwater": ["page_facts", "page_groundwater"],
   "state/district/health": ["moduleNews", "page_facts", "page_health", "page_next", "page_staffing", "subUnitOne"],
-  "state/district/holidays": ["page_facts"],
+  "state/district/holidays": ["page_facts", "page_holidays"],
   "state/district/housing": ["moduleNews", "page_facts", "page_housing", "page_missing", "page_next"],
   "state/district/income": ["page_facts", "page_income"],
   "state/district/industries": ["ai", "page_facts", "page_industries", "page_money", "page_next"],

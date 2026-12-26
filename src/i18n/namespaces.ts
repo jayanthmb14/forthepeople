@@ -29,6 +29,7 @@ export const PAGE_NAMESPACES: readonly string[] = [
   "page_gram-panchayat",
   "page_groundwater",
   "page_health",
+  "page_holidays",
   "page_home",
   "page_housing",
   "page_income",
