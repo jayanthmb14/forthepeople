@@ -8,6 +8,7 @@ This file replaces the scattered "current state" blocks in `CLAUDE.md`, `docs/LI
 
 Not published yet. The plain version below was hard to follow for the owner, so the old site's guides are back. Rules: `docs/DESIGN-SYSTEM.md`.
 
+- **Easier to read, 26 Dec 2026 (branch `design/v8-modules`):** the readers' test (vault note 87) fixed on every older topic page. Each page now answers one "Why?" from the data we hold, or says "we do not know", and ends with one "What next?" step. Exams only for people already in government service stand apart; the village jobs scheme has its new name and 125 days; projects say when we last checked; crop prices are for 100 kg and beside the government's support price. Hard words (job card, FIR, quintal, mandi, CSV) are said plainly in English, Hindi and Kannada.
 - **Side menu** from 1024 px: six groups, an icon and a colour per topic, folds to icons. Topics without data stand apart as "Not collected yet". Phones keep the tab bar, now with icons.
 - **Topic identity:** 14 topic colours and one emoji per topic, the same in the menu, the page header and every card.
 - **Pictures for the facts:** rings, bars, dam tanks, ten homes for tap water, person cards, phone numbers as cards, numbered steps on white cards. An "In simple words" box opens every topic page.
