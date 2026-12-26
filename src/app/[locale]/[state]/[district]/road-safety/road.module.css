@@ -1,0 +1,18 @@
+/* Road safety: one figure for each person, the numbers to call, who dies. Tokens only. */
+
+.people { display: flex; flex-wrap: wrap; gap: 6px; color: var(--hue); }
+.people svg { width: 24px; height: 24px; flex: none; }
+.people[data-many] { gap: 4px; }
+.people[data-many] svg { width: 18px; height: 18px; }
+
+.text { margin: 0; font-size: 16px; line-height: 1.5; }
+.small { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ftp-text-2); }
+.big { margin: 0; font-size: 32px; line-height: 1.2; font-weight: 700; color: var(--hue-deep); }
+
+.calls { display: grid; gap: 12px; }
+.steps { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 14px 32px; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); }
+.steps > li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; align-items: start; }
+.stepName { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 600; }
+
+.who { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.who > li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; align-items: center; }
