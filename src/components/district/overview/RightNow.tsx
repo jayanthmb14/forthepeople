@@ -6,7 +6,7 @@
 // "Mandya right now": the first thing under the name. Up to four tiles, each
 // with its picture, what it is, how it stands and the day of that figure;
 // a tile opens its topic. The order says what comes first: weather, the dam,
-// warnings, a crop price; a district without one of them gets the next topic
+// warnings, a crop price of this week; a district without one of them gets the next topic
 // that changes often (cases in court, taps, schools).
 "use client";
 
@@ -21,7 +21,7 @@ import { useFreshness } from "@/hooks/useFreshness";
 import { useFormat, useModuleText } from "@/i18n/client";
 import { apiQuery } from "@/lib/api-client";
 import { hueClass } from "@/lib/design/hues";
-import type { DamLine } from "@/lib/overview";
+import { PRICE_MAX_DAYS, type DamLine } from "@/lib/overview";
 import { ageInDays } from "@/lib/utils/timeAgo";
 import { DAY, SKY, useForecastDays, useOverviewQueries, type Place } from "./use-overview";
 import s from "./overview.module.css";
@@ -88,7 +88,7 @@ export function useNowTiles(place: Place): NowTile[] {
       note: t("looked", { date: day(looked) }),
       hue: warnings === 0 ? "green" : undefined,
     },
-    prices?.last && { slug: "crops", label: crop(prices.last.name), value: t("perKg", { price: `₹${f.number(prices.last.per100kg / 100, { minimumFractionDigits: prices.last.per100kg % 100 ? 2 : 0, maximumFractionDigits: 2 })}` }), note: `${prices.last.market}, ${day(prices.date)}` },
+    prices?.last && !(now && (ageInDays(prices.date, now) ?? Infinity) > PRICE_MAX_DAYS) && { slug: "crops", label: crop(prices.last.name), value: t("perKg", { price: `₹${f.number(prices.last.per100kg / 100, { minimumFractionDigits: prices.last.per100kg % 100 ? 2 : 0, maximumFractionDigits: 2 })}` }), note: `${prices.last.market}, ${day(prices.date)}` },
     courts && { slug: "courts", label: mt.label("courts"), value: t("courts", { n: courts.waiting, shown: f.number(courts.waiting) }), note: day(courts.date) },
     taps && { slug: "jjm", label: mt.label("jjm"), value: t("taps", { n: f.number(taps.of100) }), note: day(taps.date) },
     schools && { slug: "schools", label: mt.label("schools"), value: t("schools", { n: schools.schools, shown: f.number(schools.schools) }), note: schools.year },

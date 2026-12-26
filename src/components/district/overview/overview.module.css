@@ -143,6 +143,7 @@ a.rowLink { text-decoration: none; }
 .bar { display: flex; gap: 2px; height: 14px; border-radius: 7px; overflow: hidden; }
 .bar span { min-width: 6px; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 20px; color: var(--ftp-text); }
+.checked { margin-top: 8px; }
 .legend li { display: inline-flex; align-items: center; gap: 6px; }
 .legend span { width: 12px; height: 12px; border-radius: 3px; }
 .bar [data-stage="building"], .legend [data-stage="building"] { background: var(--hue); }

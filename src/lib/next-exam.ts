@@ -13,6 +13,7 @@
 // The published Talathi exam is 25 Oct 2026 with 1,539 posts. A date is
 // shown only when the row is not waiting for a check and names a source.
 
+import { calendarDaysUntil } from "@/components/community/examTimeline";
 import { isServingStaffOnly } from "./exams/plain-names";
 
 export interface ExamLike {
@@ -38,7 +39,8 @@ export function isExamDateTrusted(exam: ExamLike): boolean {
 /**
  * The next state or district exam (or open application deadline) among
  * trusted rows. National exams are left out: they are not news about this
- * district. So are exams only serving government staff can take.
+ * district. So are exams only serving government staff can take. A day counts
+ * until it is over in India, as on the Exams page (examTimeline.ts).
  */
 export function pickNextExam<T extends ExamLike>(
   data: { districtExams?: T[]; stateExams?: T[] } | undefined,
@@ -49,8 +51,8 @@ export function pickNextExam<T extends ExamLike>(
   const upcoming: Array<{ exam: T; date: string; kind: "exam" | "apply" }> = [];
   for (const exam of local) {
     if (!isExamDateTrusted(exam) || isServingStaffOnly(exam)) continue;
-    if (exam.examDate && new Date(exam.examDate).getTime() >= now) upcoming.push({ exam, date: exam.examDate, kind: "exam" });
-    else if (exam.endDate && new Date(exam.endDate).getTime() >= now) upcoming.push({ exam, date: exam.endDate, kind: "apply" });
+    if (exam.examDate && calendarDaysUntil(now, exam.examDate) >= 0) upcoming.push({ exam, date: exam.examDate, kind: "exam" });
+    else if (exam.endDate && calendarDaysUntil(now, exam.endDate) >= 0) upcoming.push({ exam, date: exam.endDate, kind: "apply" });
   }
   upcoming.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
   return upcoming[0] ?? null;

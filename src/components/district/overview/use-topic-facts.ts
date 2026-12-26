@@ -12,7 +12,6 @@
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import { useMoney } from "@/components/money/useMoney";
-import { useCropName } from "@/hooks/useCropName";
 import { useFormat } from "@/i18n/client";
 import { apiQuery } from "@/lib/api-client";
 import { pickNextExam } from "@/lib/next-exam";
@@ -33,15 +32,12 @@ export interface LandFacts {
 export function useTopicFacts(place: Place, land: LandFacts): Record<string, string | undefined> {
   const t = useTranslations("page_overview.topics.fact");
   const f = useFormat();
-  const crop = useCropName();
   const money = useMoney();
   const damName = useDamName();
   const { short } = useCensusText();
   const q = useOverviewQueries(place);
   const { w, now, today } = useForecastDays(place);
   const { data: dam } = useQuery(apiQuery(q.dam));
-  const { data: warnings } = useQuery(apiQuery(q.warnings));
-  const { data: prices } = useQuery(apiQuery(q.prices));
   const { data: courts } = useQuery(apiQuery(q.courts));
   const { data: taps } = useQuery(apiQuery(q.taps));
   const { data: schools } = useQuery(apiQuery(q.schools));
@@ -51,7 +47,6 @@ export function useTopicFacts(place: Place, land: LandFacts): Record<string, str
   const { data: glance } = useQuery(apiQuery(q.glance));
 
   const exam = pickNextExam(exams ?? undefined, now || undefined);
-  const top = prices?.crops[0];
   const works = projects ? Object.values(projects.counts).reduce((a, b) => a + b, 0) : 0;
   const budget = glance?.budget;
   const election = glance?.election;
@@ -59,9 +54,7 @@ export function useTopicFacts(place: Place, land: LandFacts): Record<string, str
 
   return {
     weather: today ? t("weather", { temp: w.deg(today.tMax) }) : undefined,
-    alerts: warnings ? t("alerts", { n: warnings }) : undefined,
     water: dam ? t("water", { dam: damName(dam), pct: f.number(dam.pct) }) : undefined,
-    crops: top ? t("crops", { crop: crop(top.name), price: `₹${f.number(top.perKg, { maximumFractionDigits: 2 })}` }) : undefined,
     courts: courts ? t("courts", { n: courts.waiting, shown: f.number(courts.waiting) }) : undefined,
     jjm: taps ? t("taps", { n: f.number(taps.of100) }) : undefined,
     schools: schools ? t("schools", { n: schools.schools, shown: f.number(schools.schools) }) : undefined,

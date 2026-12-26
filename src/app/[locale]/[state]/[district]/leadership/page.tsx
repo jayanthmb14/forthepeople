@@ -43,6 +43,7 @@ import { downloadCSV } from "@/lib/csv";
 import { LeaderSheet } from "@/components/district/civic/LeaderSheet";
 import { orderTiers, roleText, seatPlace, tierMeta } from "@/components/district/civic/leader-shared";
 import { isCollectorRole, isHeadquartersMla } from "@/lib/leader-roles";
+import { useLinkedEntry } from "@/hooks/useLinkedEntry";
 import { onePerPerson, type Person } from "@/lib/leader-people";
 import { ladderTier } from "@/lib/civic/leader-level";
 import { useClientNow } from "@/hooks/useClientNow";
@@ -150,7 +151,10 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
   const { data, isLoading, error } = useLeaders(district, state);
   const leaders: Leader[] = data?.data ?? [];
   const [selected, setSelected] = useState<Leader | null>(null);
-  const closeSheet = useCallback(() => setSelected(null), []);
+  // A link from the overview names the person: "#leader-<id>".
+  const [linked, setLinked] = useState<string | null>(null);
+  useLinkedEntry("leader", setLinked);
+  const closeSheet = useCallback(() => { setSelected(null); setLinked(null); }, []);
 
   const { data: electionsData } = useQuery<{ data: ElectionEvent[] }>({
     ...apiQuery<{ data: ElectionEvent[] }>(electionEventsUrl(state)),
@@ -299,7 +303,7 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
         onCsv={people.length > 0 ? onCsv : undefined}
       />
 
-      <LeaderSheet leader={selected} onClose={closeSheet} district={district} state={state} />
+      <LeaderSheet leader={selected ?? people.find((l) => linked !== null && (l.id === linked || l.also?.id === linked)) ?? null} onClose={closeSheet} district={district} state={state} />
     </ModulePage>
   );
 }

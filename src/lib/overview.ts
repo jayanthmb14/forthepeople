@@ -9,6 +9,7 @@
 // tests/overview.test.ts.
 import type { GlanceData } from "@/components/district/shell/glance-types";
 import type { CropPrice, DamReading, ExamsData, Leader, LocalAlert, WeatherReading } from "@/hooks/useRealtimeData";
+import { calendarDaysUntil } from "@/components/community/examTimeline";
 import { everydayFirst, everydayRank } from "@/components/land-water/crop-data";
 import { fillPct, flowState, shownDamName } from "@/components/land-water/dam-data";
 import { placeSupporters, type PlacedSupporter } from "@/components/support/placement";
@@ -22,17 +23,16 @@ import {
   isPoliceCommissionerRole,
   isSPRole,
 } from "./leader-roles";
+import { groupByEvent } from "./news-groups";
 import { isExamDateTrusted } from "./next-exam";
-import { STAGE_ORDER, projectKind, projectName, projectStage, realProjects, stageCounts, type ProjectKind, type ProjectLike, type ProjectStage } from "./civic/project-facts";
+import { STAGE_ORDER, lastUpdateAt, projectKind, projectName, projectStage, realProjects, stageCounts, type ProjectKind, type ProjectLike, type ProjectStage } from "./civic/project-facts";
 import { electionEventsUrl, moduleUrl, supportersUrl, tendersUrl, type PagePlace, type StoredStory } from "./page-queries";
 import type { ForecastPayload } from "./weather/forecast";
 
 const DAY_MS = 86_400_000;
 /** Mandi prices older than this are left to the Crops page. */
 export const PRICE_MAX_DAYS = 7;
-/** A price older than this says nothing about "right now", even with its date beside it. */
-export const LAST_PRICE_MAX_DAYS = 92;
-/** The same for the level of a dam. */
+/** A reading of a dam older than this says nothing about "right now", even with its date beside it. */
 const DAM_MAX_DAYS = 31;
 /** Headlines older than this are not new. */
 export const NEWS_MAX_DAYS = 30;
@@ -179,7 +179,7 @@ export interface PriceLine {
   source: string;
   markets: string[];
   crops: { name: string; perKg: number }[];
-  /** One crop of that day, however long ago, as farmers sell it; its date must stand beside it. */
+  /** One crop of that day as farmers sell it, for "right now"; null when the day is old. */
   last: { name: string; per100kg: number; market: string } | null;
 }
 
@@ -190,8 +190,7 @@ export function pickPrices(rows: readonly CropPrice[], now: number): PriceLine |
   if (!newest) return null;
   const today = rows.filter((r) => day(r) === newest && r.modalPrice > 0);
   const [lead] = everydayFirst(today);
-  const last = lead && now - Date.parse(newest) <= (LAST_PRICE_MAX_DAYS + 1) * DAY_MS ? { name: cropName(lead.commodity), per100kg: lead.modalPrice, market: lead.market } : null;
-  if (now - Date.parse(newest) > (PRICE_MAX_DAYS + 1) * DAY_MS) return { date: newest, source: "", markets: [], crops: [], last };
+  if (now - Date.parse(newest) > (PRICE_MAX_DAYS + 1) * DAY_MS) return { date: newest, source: "", markets: [], crops: [], last: null };
   const known = everydayFirst(today).filter((r, i, all) => everydayRank(r.commodity) >= 0 && all.findIndex((x) => everydayRank(x.commodity) === everydayRank(r.commodity)) === i);
   const rest = today.filter((r, i) => today.findIndex((x) => x.commodity === r.commodity) === i);
   const shown = (known.length > 0 ? known : rest).slice(0, 3);
@@ -201,7 +200,7 @@ export function pickPrices(rows: readonly CropPrice[], now: number): PriceLine |
     source: shown[0].source,
     markets: [...new Set(shown.map((r) => r.market))],
     crops: shown.map((r) => ({ name: cropName(r.commodity), perKg: r.modalPrice / 100 })),
-    last,
+    last: lead ? { name: cropName(lead.commodity), per100kg: lead.modalPrice, market: lead.market } : null,
   };
 }
 
@@ -268,6 +267,8 @@ export interface ProjectMix {
   counts: ReturnType<typeof stageCounts>;
   /** Three to name: what is being built first, then the stalled and the planned. */
   top: { id: string; name: string; nameLocal: string | null; kind: ProjectKind; stage: ProjectStage }[];
+  /** The newest look at any of them, as on the Projects page. */
+  checkedAt: string | null;
 }
 
 /** Every project once, counted by stage as on the Projects page. */
@@ -275,7 +276,9 @@ export function pickProjects(rows: readonly (ProjectLike & { id: string; nameLoc
   const all = realProjects(rows);
   if (all.length === 0) return null;
   const order = (p: ProjectLike) => STAGE_ORDER[projectStage(p.status)];
+  const looks = all.map(lastUpdateAt).filter((x) => x !== null);
   return {
+    checkedAt: looks.length > 0 ? new Date(Math.max(...looks)).toISOString() : null,
     counts: stageCounts(all),
     top: [...all]
       .sort((a, b) => order(a) - order(b) || (b.progressPct ?? 0) - (a.progressPct ?? 0))
@@ -349,7 +352,7 @@ export const supporterNames = (state: string, district: string): PageQuery<Suppo
 export function overviewQueries({ state, district, locale, name }: PagePlace & { name: string }) {
   const own = <T, B>(url: string, pick: (body: B) => T): PageQuery<T> => ({ url, part: "overview", pick: pick as (body: never) => T });
   const upcoming = (rows: ExamRow[] | undefined) =>
-    (rows ?? []).filter((e) => isExamDateTrusted(e) && [e.examDate, e.endDate].some((d) => d && Date.parse(d) >= Date.now()));
+    (rows ?? []).filter((e) => isExamDateTrusted(e) && [e.examDate, e.endDate].some((d) => d && calendarDaysUntil(Date.now(), d) >= 0));
   return {
     glance: { url: apiUrl("/api/data/glance", { district, state }) } as PageQuery<GlanceData>,
     people: own(
@@ -368,7 +371,8 @@ export function overviewQueries({ state, district, locale, name }: PagePlace & {
     schools: own(moduleUrl("schools", state, district), (b: { snapshot?: Parameters<typeof pickSchools>[0] }) => pickSchools(b.snapshot)),
     election: own(electionEventsUrl(state), (b: { data: Parameters<typeof pickElection>[0] }) => pickElection(b.data, state, Date.now())),
     news: own(moduleUrl("news", state, district, locale), (b: { data: Headline[] }) =>
-      b.data.slice(0, 3).map((n): Headline => ({ id: n.id, headline: n.headline, lang: n.lang, source: n.source, publisher: n.publisher, url: n.url, publishedAt: n.publishedAt, category: n.category, targetModule: n.targetModule })),
+      // One event, one headline, as on the News page.
+      groupByEvent(b.data, [district]).slice(0, 3).map(({ lead: n }): Headline => ({ id: n.id, headline: n.headline, lang: n.lang, source: n.source, publisher: n.publisher, url: n.url, publishedAt: n.publishedAt, category: n.category, targetModule: n.targetModule })),
     ),
     forecast: own(apiUrl("/api/data/forecast", { district, state }), (b: ForecastPayload) => ({ fetchedAt: b.fetchedAt, primary: b.primary })),
     reading: own(moduleUrl("weather", state, district), (b: { data: WeatherReading[] }): Reading | null => {

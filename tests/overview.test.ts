@@ -108,10 +108,10 @@ describe("pickPrices", () => {
 });
 
 describe("the figures for right now", () => {
-  it("keeps the last crop price for three months, by 100 kg and with its date", () => {
+  it("names a crop price only of this week, by 100 kg", () => {
     const row = (modalPrice: number, date: string) => ({ commodity: "Onion", modalPrice, date, market: "APMC", source: "AGMARKNET" }) as CropPrice;
-    expect(pickPrices([row(2450, "2026-10-24")], NOW)?.last).toMatchObject({ name: "Onion", per100kg: 2450, market: "APMC" });
-    expect(pickPrices([row(2450, "2026-06-22")], NOW)?.last).toBeNull();
+    expect(pickPrices([row(2450, "2026-12-22")], NOW)?.last).toMatchObject({ name: "Onion", per100kg: 2450, market: "APMC" });
+    expect(pickPrices([row(2450, "2026-10-24")], NOW)?.last).toBeNull();
     expect(pickPrices([row(850, "2026-12-24")], NOW)?.crops).toEqual([{ name: "Onion", perKg: 8.5 }]);
   });
 
@@ -164,6 +164,10 @@ describe("pickProjects", () => {
     const mix = pickProjects([row("a", "COMPLETED"), row("b", "PROPOSED"), row("c", "UNDER_CONSTRUCTION", 10), row("d", "UNDER_CONSTRUCTION", 60), row("e", "TENDER_ISSUED")]);
     expect(mix?.counts).toEqual({ building: 2, stalled: 0, planned: 2, completed: 1, cancelled: 0 });
     expect(mix?.top.map((p) => [p.id, p.stage])).toEqual([["d", "building"], ["c", "building"], ["e", "approved"]]);
+  });
+  it("says when any of them was looked at last", () => {
+    expect(pickProjects([{ ...row("a", "COMPLETED"), lastVerifiedAt: "2026-09-27T00:00:00Z" }, { ...row("b", "PROPOSED"), lastVerifiedAt: "2026-08-01T00:00:00Z" }])?.checkedAt).toBe("2026-09-27T00:00:00.000Z");
+    expect(pickProjects([row("a", "COMPLETED")])?.checkedAt).toBeNull();
   });
   it("is nothing where there is no project", () => {
     expect(pickProjects([])).toBeNull();

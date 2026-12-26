@@ -11,7 +11,7 @@
       "emptying": "{pct}% भरा, पानी घट रहा है",
       "steady": "{pct}% भरा, पानी उतना ही है"
     },
-    "warnings": "{n, plural, =0 {कोई सरकारी चेतावनी नहीं} other {# सरकारी चेतावनी}}",
+    "warnings": "{n, plural, =0 {कोई सरकारी चेतावनी नहीं} =1 {# सरकारी चेतावनी} other {# सरकारी चेतावनियाँ}}",
     "looked": "{date} को देखा",
     "perKg": "{price} प्रति किलो",
     "courts": "{n, plural, =1 {{shown} मामला बाकी} other {{shown} मामले बाकी}}",
@@ -71,7 +71,8 @@
       "completed": "पूरी हुई",
       "stalled": "रुकी हुई",
       "cancelled": "रद्द"
-    }
+    },
+    "checked": "पिछली जाँच: {date}"
   },
   "news": {
     "title": "नया क्या है",
@@ -98,9 +99,7 @@
     "new": "नया",
     "fact": {
       "weather": "आज {temp}",
-      "alerts": "{n, plural, other {# सरकारी चेतावनी}}",
       "water": "{dam}: {pct}% भरा",
-      "crops": "{crop}: {price} किलो",
       "courts": "{n, plural, =1 {{shown} मामला बाकी} other {{shown} मामले बाकी}}",
       "taps": "100 में से {n} घर",
       "schools": "{n, plural, other {{shown} स्कूल}}",
@@ -115,7 +114,8 @@
       "groundwater": "सुरक्षित मात्रा का {n}% निकाला जाता है",
       "forest": "करीब {n}% ज़मीन पर जंगल",
       "monuments": "{n, plural, =1 {# संरक्षित जगह} other {# संरक्षित जगहें}}"
-    }
+    },
+    "newCount": "{n, plural, =1 {# विषय नया है} other {# विषय नए हैं}}"
   },
   "contact": {
     "title": "जिले के नेता और अधिकारी",
@@ -160,5 +160,11 @@
     "lucknow": "नवाबों का शहर",
     "kolkata": "भारत की सांस्कृतिक राजधानी",
     "new-delhi": "भारत की राजधानी"
+  },
+  "know": {
+    "title": "क्या आप जानते हैं?",
+    "next": "दूसरी बात बताएँ",
+    "step": "{total} में से {n}",
+    "more": "और देखें"
   }
 }

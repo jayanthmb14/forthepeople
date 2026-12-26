@@ -30,6 +30,8 @@ export function eventWords(headline: string, drop: string[] = []): Set<string> {
     .replace(/\b([A-Za-z])\.\s?(?=[A-Za-z]\b\.?)/g, "$1") // "M.B. Patil", "M. B. Patil" → "MB Patil"
     .replace(/\bhigh court\b/gi, "hc")
     .replace(/\bgovernment\b/gi, "govt")
+    // One paper's "die after eating" is the other's "die of food poisoning".
+    .replace(/\bfood poisoning\b/gi, "eating")
     .replace(/(\p{L})-(\p{L})/gu, "$1 $2");
   const words = [...headlineTokens(plain, [...drop, ...COMMON])].map((w) => (w.length > 5 ? w.replace(/(ing|ed)$/, "") : w)).map((w) => (w.length > 3 ? w.replace(/e$/, "") : w));
   return new Set(words);

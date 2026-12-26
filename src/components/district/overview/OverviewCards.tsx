@@ -5,7 +5,7 @@
 
 // The three picture cards of a district's overview: who runs it, who lives
 // there, what is being built. Each reads one line of src/lib/overview.ts and
-// is left out when that has nothing.
+// is left out when that has nothing. A person or a project opens its own entry.
 "use client";
 
 import Link from "next/link";
@@ -16,6 +16,7 @@ import { Initials, PictureCard } from "@/components/district/ui";
 import { CompareBars, Ring } from "@/components/district/visuals";
 import { CategoryGlyph } from "@/components/graphics/CategoryGlyph";
 import { projectKindGlyph } from "@/components/graphics/category-map";
+import { entryHash } from "@/hooks/useLinkedEntry";
 import { useFormat } from "@/i18n/client";
 import { apiQuery } from "@/lib/api-client";
 import { STAGE_BAR } from "@/lib/civic/project-facts";
@@ -58,7 +59,7 @@ function LeadersCard({ base, ...place }: Place & { base: string }) {
             <span className={s.who}>
               <span className={s.small}>{t(`post.${p.post}`)}</span>
               <span className={s.nameLine} lang="en">
-                <Link href={`${base}/leadership`} className={`${s.name} ${s.rowLink}`}>{p.name}</Link>
+                <Link href={`${base}/leadership${entryHash("leader", p.id)}`} className={`${s.name} ${s.rowLink}`}>{p.name}</Link>
                 {p.party && (
                   <span className={s.small}>
                     <span aria-hidden className={s.dot} style={{ background: getPartyColor(partyName(p.party)).border }} />
@@ -143,6 +144,7 @@ function ProjectsCard({ base, ...place }: Place & { base: string }) {
             </li>
           ))}
         </ul>
+        {data.checkedAt && <p className={`${s.small} ${s.checked}`}>{t("checked", { date: f.date(data.checkedAt, DAY) })}</p>}
       </div>
       <ul className={s.works}>
         {data.top.map((p) => {
@@ -151,7 +153,7 @@ function ProjectsCard({ base, ...place }: Place & { base: string }) {
             <li key={p.id} className={s.row}>
               <CategoryGlyph pick={projectKindGlyph(p.kind)} size={36} chip />
               <span className={s.who}>
-                <Link href={`${base}/infrastructure`} className={`${s.work} ${s.rowLink}`} lang={own ? undefined : "en"}>{own ?? p.name}</Link>
+                <Link href={`${base}/infrastructure${entryHash("project", p.id)}`} className={`${s.work} ${s.rowLink}`} lang={own ? undefined : "en"}>{own ?? p.name}</Link>
                 <span className={s.small}>{t(`stage.${p.stage}`)}</span>
               </span>
               <ChevronRight size={16} aria-hidden />

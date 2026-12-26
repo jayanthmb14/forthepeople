@@ -8,7 +8,7 @@
 //    KeyFigures   five small figures that change slowly, each opens its topic
 //    Notices      an official warning, an election in the next 30 days
 //    NewsCard     three headlines
-//    WeatherCard  today and tomorrow
+//    WeatherCard  today and tomorrow, where "right now" has no weather
 //    PricesCard   what three crops fetched at the mandi, or since when we have none
 //    AlsoHere     one line each: next exam, open tenders
 // "Right now", the first tiles: RightNow.tsx. The cards for leaders, people and projects: OverviewCards.tsx.
@@ -270,8 +270,8 @@ export function WeatherCard({ base, ...place }: Place & { base: string }) {
   );
 }
 
-/** Prices of the last days. Older ones are only a date, and nothing where "right now" has said it (`said`). */
-export function PricesCard({ base, said, ...place }: Place & { base: string; said: boolean }) {
+/** Prices of the last days. Older ones are only a date. */
+export function PricesCard({ base, ...place }: Place & { base: string }) {
   const t = useTranslations("page_overview.daily");
   const f = useFormat();
   const crop = useCropName();
@@ -279,7 +279,6 @@ export function PricesCard({ base, said, ...place }: Place & { base: string; sai
   const { data: prices } = useQuery(apiQuery(useOverviewQueries(place).prices));
   if (!prices) return null;
   if (prices.crops.length === 0 || (now && (ageInDays(prices.date, now) ?? Infinity) > PRICE_MAX_DAYS)) {
-    if (said) return null;
     return (
       <ul className={s.lines}>
         <TopicLine slug="crops" href={`${base}/crops`} label={t("prices")} value={t("oldPrice", { date: f.date(prices.date, DAY) })} />

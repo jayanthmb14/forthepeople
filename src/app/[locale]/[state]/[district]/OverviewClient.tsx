@@ -6,7 +6,8 @@
 
 // District overview (docs/DESIGN-SYSTEM.md): the place card with its
 // landmark; four tiles for right now; leaders, people and projects; news
-// beside weather and prices; five figures that change slowly; every topic;
+// beside "Did you know?" and crop prices (the weather takes that place where
+// "right now" has none); five figures that change slowly; every topic;
 // taluks (ShellBottom adds the last row). What each part shows is decided in
 // src/lib/overview.ts, and the page carries its answers (page.tsx), so
 // nothing here waits on the network.
@@ -15,6 +16,8 @@
 import { useLocale, useTranslations } from "next-intl";
 import { ModulePage, Section } from "@/components/district/ui";
 import { SummaryCards } from "@/components/district/overview/OverviewCards";
+import DidYouKnow from "@/components/district/overview/DidYouKnow";
+import type { KnowCard } from "@/components/district/overview/know-text";
 import { AlsoHere, KeyFigures, NewsCard, Notices, PricesCard, ShareDistrict, WeatherCard } from "@/components/district/overview/OverviewParts";
 import PlaceHero from "@/components/district/overview/PlaceHero";
 import PlaceList, { SubUnitNote, type ListedPlace } from "@/components/district/overview/PlaceList";
@@ -35,11 +38,13 @@ interface Props {
   units: ListedPlace[];
   /** Figures from the checked facts, for the list of topics. */
   land: LandFacts;
+  /** "Did you know?": checked facts about this district, the most surprising first. */
+  know: KnowCard[];
   /** The landmark, drawn by the server so that only this one drawing is sent. */
   mark: React.ReactNode;
 }
 
-export default function OverviewClient({ state, district, nameLocal, unitCount, units, land, mark }: Props) {
+export default function OverviewClient({ state, district, nameLocal, unitCount, units, land, know, mark }: Props) {
   const t = useTranslations("page_overview");
   const to = useTranslations("overview");
   const intro = useIntro(state, district, unitCount);
@@ -73,8 +78,8 @@ export default function OverviewClient({ state, district, nameLocal, unitCount, 
               <AlsoHere {...place} base={base} />
             </div>
             <div className={s.column}>
-              <WeatherCard {...place} base={base} />
-              <PricesCard {...place} base={base} said={inNow.includes("crops")} />
+              {inNow.includes("weather") && know.length > 0 ? <DidYouKnow cards={know} base={base} /> : <WeatherCard {...place} base={base} />}
+              <PricesCard {...place} base={base} />
             </div>
           </div>
         </div>

@@ -41,6 +41,7 @@ export const PAGE_NAMESPACES: readonly string[] = [
   "page_infrastructure",
   "page_jjm",
   "page_kit",
+  "page_know",
   "page_leadership",
   "page_locked",
   "page_made-here",

@@ -14,6 +14,7 @@ import { stateRequests, supportersUrl } from "@/lib/page-queries";
 import OverviewClient from "./OverviewClient";
 import DistrictLandmark from "@/components/district/DistrictLandmark";
 import LockedDistrictPreview from "@/components/district/LockedDistrictPreview";
+import { knowCards } from "@/components/district/overview/know-text";
 import { listedSubUnits } from "@/components/district/overview/sub-units";
 import PageData from "@/components/providers/PageData";
 import { placeNamePair } from "@/i18n/place-name";
@@ -76,6 +77,7 @@ async function DistrictPageContent({
         unitCount={subUnits.count}
         units={listedSubUnits(stateSlug, districtData, locale)}
         land={landFacts(districtSlug)}
+        know={await knowCards(locale, stateSlug, districtSlug, names.primary)}
         mark={<DistrictLandmark slug={districtSlug} size={96} />}
       />
     </PageData>

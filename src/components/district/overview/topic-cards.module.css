@@ -11,17 +11,19 @@
 .head { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding-inline: 6px; font-size: var(--ftp-fs-16); line-height: 24px; font-weight: 700; color: var(--ftp-text); }
 .list { margin: 0; padding: 0; list-style: none; }
 .topic {
-  display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 7px 6px; box-sizing: border-box;
+  position: relative; display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 7px 6px; box-sizing: border-box;
   border-radius: 10px; color: var(--ftp-text); text-decoration: none;
 }
 .topic:hover { background: var(--hue-tint); }
 .topic:hover > :first-child { background: var(--ftp-surface); }
 .topic:focus-visible { outline: 2px solid var(--ftp-brand); outline-offset: -2px; }
 .words { flex: 1 1 0; display: flex; flex-direction: column; justify-content: center; min-width: 0; min-height: 36px; }
-.name { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; font-size: var(--ftp-fs-16); line-height: 21px; font-weight: 600; overflow-wrap: anywhere; }
+.name { font-size: var(--ftp-fs-16); line-height: 21px; font-weight: 600; overflow-wrap: anywhere; }
 .fact { display: block; font-size: var(--ftp-fs-14); line-height: 19px; font-weight: 600; color: var(--hue-deep); overflow-wrap: anywhere; }
 .asks { display: block; font-size: var(--ftp-fs-13); line-height: 18px; color: var(--ftp-text-2); overflow-wrap: anywhere; }
-.fresh { padding: 0 7px; border-radius: 9px; background: var(--ftp-brand); color: var(--ftp-surface); font-size: var(--ftp-fs-13); line-height: 18px; font-weight: 600; }
+.fresh { width: 10px; height: 10px; border: 2px solid var(--ftp-surface); box-sizing: content-box; border-radius: 50%; background: var(--ftp-brand); }
+.topic > .fresh { position: absolute; inset-block-start: 2px; inset-inline-start: 34px; }
+.key { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; font-size: var(--ftp-fs-14); line-height: 20px; color: var(--ftp-text-2); }
 
 .missing { max-width: none; }
 .missing p { margin: 0 0 6px; }
@@ -33,6 +35,7 @@
   .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 4px; }
   .topic { gap: 8px; height: 100%; padding: 6px 4px; }
   .topic > :first-child { width: 30px; height: 30px; border-radius: 9px; font-size: 17px; }
+  .topic > .fresh { inset-block-start: 1px; inset-inline-start: 26px; }
   .words { min-height: 30px; }
   .name { font-size: var(--ftp-fs-14); line-height: 19px; }
   .fact { font-size: var(--ftp-fs-13); line-height: 18px; }

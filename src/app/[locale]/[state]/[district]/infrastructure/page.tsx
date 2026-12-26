@@ -56,6 +56,7 @@ import {
 } from "@/lib/civic/project-facts";
 import { hasCourtMention, kindOf, stageOf } from "./components/infra-utils";
 import { useInfraText } from "./components/infra-i18n";
+import { useLinkedEntry } from "@/hooks/useLinkedEntry";
 import ProjectSheet from "./components/ProjectSheet";
 import LegalFooter from "./components/LegalFooter";
 import { NEWS_MAX_DAYS, newestUpdate } from "./components/news-age";
@@ -90,6 +91,7 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
   const [stageFilter, setStageFilter] = useState<StageFilter>("all");
   const [openId, setOpenId] = useState<string | null>(null);
   const closeSheet = useCallback(() => setOpenId(null), []);
+  useLinkedEntry("project", setOpenId); // from the overview: "#project-<id>"
 
   // News items (a renaming, a maintenance block) and doubles are left out.
   const projects = useMemo(

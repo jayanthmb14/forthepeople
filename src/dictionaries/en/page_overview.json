@@ -71,7 +71,8 @@
       "completed": "Completed",
       "stalled": "Stopped",
       "cancelled": "Cancelled"
-    }
+    },
+    "checked": "Last checked on {date}"
   },
   "news": {
     "title": "What is new",
@@ -98,9 +99,7 @@
     "new": "New",
     "fact": {
       "weather": "{temp} today",
-      "alerts": "{n, plural, one {# official warning} other {# official warnings}}",
       "water": "{dam}: {pct}% full",
-      "crops": "{crop}: {price} a kg",
       "courts": "{n, plural, one {{shown} case waiting} other {{shown} cases waiting}}",
       "taps": "{n} of 100 homes",
       "schools": "{n, plural, one {{shown} school} other {{shown} schools}}",
@@ -115,7 +114,8 @@
       "groundwater": "{n}% of the safe amount is used",
       "forest": "About {n}% of the land is forest",
       "monuments": "{n, plural, one {# protected place} other {# protected places}}"
-    }
+    },
+    "newCount": "{n, plural, one {# topic is new} other {# topics are new}}"
   },
   "contact": {
     "title": "District leaders",
@@ -160,5 +160,11 @@
     "lucknow": "City of Nawabs",
     "kolkata": "Cultural Capital of India",
     "new-delhi": "Capital of India"
+  },
+  "know": {
+    "title": "Did you know?",
+    "next": "Another fact",
+    "step": "{n} of {total}",
+    "more": "See more"
   }
 }

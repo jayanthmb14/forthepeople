@@ -14,6 +14,12 @@ describe("one event, one row on the news page", () => {
     ], "mandya")).toEqual([2, 1]);
     expect(groups([row("Mandya 160 Acres For Vehicle Testing Centre: M.B. Patil"), row("Kumaraswamy On ARAI Centre Land In Mandya, MB Patil")], "mandya")).toEqual([2]);
   });
+  it("joins one death told as eating and as food poisoning, not two different ones", () => {
+    const pune = row("Two sisters die after eating homemade chicken in Pune district", 24);
+    expect(groups([pune, row("Two girls aged four and six die of suspected food poisoning in Pune district", 24)], "pune")).toEqual([2]);
+    expect(groups([pune, row("Two girls die as wall falls on hut in Pune district", 24)], "pune")).toEqual([1, 1]);
+    expect(groups([pune, row("Food poisoning: 40 students of Pune hostel in hospital", 24)], "pune")).toEqual([1, 1]);
+  });
   it("keeps two orders of one court apart", () => {
     expect(groups([
       row("Calcutta HC Orders Bengal Govt To Confiscate All Assets Of Absconding Former Raiganj BDO"),

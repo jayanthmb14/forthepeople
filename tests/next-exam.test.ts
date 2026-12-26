@@ -31,6 +31,15 @@ describe("pickNextExam (Sept 2026 audit)", () => {
     expect(pick?.kind).toBe("exam");
   });
 
+  it("keeps the last day to apply, and the day of the exam, until that day is over in India", () => {
+    const e = { level: "state", title: "X", status: "NOTIFICATION_OUT", sourceUrls: ["https://x.gov.in/n"], endDate: "2027-01-10T00:00:00Z" };
+    const at = (time: string, row = e) => pickNextExam({ stateExams: [row] }, Date.parse(time))?.kind ?? null;
+    expect(at("2027-01-10T10:00:00+05:30")).toBe("apply");
+    expect(at("2027-01-10T23:50:00+05:30")).toBe("apply");
+    expect(at("2027-01-11T00:10:00+05:30")).toBeNull();
+    expect(at("2027-02-01T18:00:00+05:30", { ...e, examDate: "2027-02-01T00:00:00Z" } as typeof e)).toBe("exam");
+  });
+
   it("a row without any source is not trusted even when not flagged", () => {
     expect(isExamDateTrusted({ title: "X", status: "EXAM_SCHEDULED", needsVerification: false, sourceUrls: [] })).toBe(false);
     expect(isExamDateTrusted({ title: "X", status: "EXAM_SCHEDULED", needsVerification: false, notificationUrl: "https://x.gov.in/n.pdf" })).toBe(true);

@@ -1,0 +1,47 @@
+{
+  "degrees": "{n} °C",
+  "mark": "The dark line is all of India: {n}",
+  "hotter": {
+    "q": "Is {name} getting hotter?",
+    "a": "Yes, about {n} °C hotter",
+    "text": "This is the average of a whole year, so even 1 °C more is a lot. It is a computer estimate for the main town or city.",
+    "then": "in the 1960s",
+    "now": "in 2016 to 2025"
+  },
+  "hotdays": {
+    "q": "How often does {name} get as hot as 35 °C?",
+    "a": "About {n} days a year",
+    "text": "This is the average of the years 2016 to 2025. It is a computer estimate for the main town or city."
+  },
+  "groundwater": {
+    "q": "Does {name} take more water from the ground than is safe?",
+    "over": "Yes, {n} litres for every safe 100",
+    "close": "Almost, {n} of every 100 safe litres",
+    "under": "No, {n} of every 100 safe litres",
+    "text": "The safe amount is about what the rain can put back in a year. An official estimate of 2025.",
+    "mark": "The dark line is the safe limit"
+  },
+  "trees": {
+    "q": "How much of {name} is under trees?",
+    "a": "About {n} of every 100 parts",
+    "text": "Of the land, as seen from a satellite. Survey of 2023."
+  },
+  "treesTwo": {
+    "q": "Which part of {name} has more trees, the city or the suburbs?",
+    "suburbs": "The suburbs",
+    "city": "The city",
+    "text": "Of every 100 parts of land, about {suburbs} are under trees in Mumbai Suburban, and about {city} in Mumbai City. Satellite survey of 2023."
+  },
+  "places": {
+    "q": "How many old places in {name} does the country protect by law?",
+    "a": "{n, plural, one {# old place} other {# old places}}",
+    "two": "{city} in the city, {suburbs} in the suburbs",
+    "text": "They are on the national list of 2025.",
+    "known": "One of them: {place}."
+  },
+  "children": {
+    "q": "How many small children in {name} are too short for their age?",
+    "a": "About {n} of every 100",
+    "text": "Of the children under 5. Often it means too little good food, or illness, for a long time. Survey of 2019-21."
+  }
+}
