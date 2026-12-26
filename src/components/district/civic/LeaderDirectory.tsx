@@ -8,7 +8,7 @@
 //                   SP or Police Commissioner, the minister in charge, the
 //                   MP(s) and the MLA for the district headquarters seat
 //                   (rules: src/lib/leader-roles.ts)
-//    LeaderCard     initials, job, name and party on a card
+//    LeaderCard     place, job, name and party on a card
 //    LeaderRow      the same as one row of a list; both open the LeaderSheet
 //    sortOfficers   officers by department, administration first
 // Names, roles, parties and constituencies are records, shown as stored.
@@ -31,7 +31,8 @@ import {
   isPoliceCommissionerRole,
   isSPRole,
 } from "@/lib/leader-roles";
-import { RoleName, isPlaceholderName, roleParts, seatText } from "./leader-shared";
+import { rolePieces } from "@/lib/role-title";
+import { RoleName, isPlaceholderName, roleParts, seatPlace } from "./leader-shared";
 
 /** The key people, in the order citizens look for them. */
 export function pickKeyPeople(people: Person<Leader>[], district: string): Leader[] {
@@ -79,23 +80,34 @@ export function PartyName({ party }: { party: string }) {
 function useLeaderText(l: Person<Leader>, district: string) {
   const t = useTranslations("page_leadership");
   const f = useFormat();
-  const role = roleParts(l, t, f.locale, district);
-  // "MLA, Srirangapatna" already names the seat.
-  const seat = seatText(l.constituency);
-  const seatName = seat?.replace(/\s*\(.*$/, "");
-  const showSeat = Boolean(seat && seatName && !role.some((p) => p.text.includes(seatName)));
+  // Someone voters elected: the place first, as people look for it, then the
+  // posts without it ("Maddur" · "MLA").
+  const place = l.tier === 4 ? seatPlace(l.constituency) : null;
+  const elected = place ? rolePieces(l.role, district).some((p) => p.post === "mla" || p.post === "mp") : false;
+  const role = elected
+    ? [
+        ...rolePieces(l.role, district)
+          .sort((a, b) => Number(b.post === "mla" || b.post === "mp") - Number(a.post === "mla" || a.post === "mp"))
+          .map((p) => (p.post ? { text: t(`posts.${p.post}`) } : { text: p.text ?? "", lang: f.locale === "en" ? undefined : "en" })),
+        ...(l.also ? roleParts(l.also, t, f.locale, district) : []),
+      ]
+    : roleParts(l, t, f.locale, district);
+  const showSeat = Boolean(!elected && place && !role.some((p) => p.text.includes(place)));
+  // What the head officers do, in plain words.
+  const job = isCollectorRole(l.role) ? t("job.head") : isSPRole(l.role) || isPoliceCommissionerRole(l.role) ? t("job.police") : null;
   const local = l.nameLocal && !isPlaceholderName(l.name) && l.nameLocal !== l.name ? l.nameLocal : null;
-  return { role, local, party: l.party?.trim() || null, extra: [showSeat ? seat : null, isHeadquartersMla(l, district) ? t("hqBadge") : null].filter(Boolean).join(" · ") };
+  return { place: elected ? place : null, role, local, party: l.party?.trim() || null, extra: showSeat ? place : job };
 }
 
 type LeaderProps = { l: Person<Leader>; district: string; onOpen: (l: Leader) => void };
 
-export function LeaderCard({ l, district, onOpen }: LeaderProps) {
-  const { role, local, party, extra } = useLeaderText(l, district);
+export function LeaderCard({ l, district, onOpen, chosen }: LeaderProps & { chosen?: boolean }) {
+  const { place, role, local, party, extra } = useLeaderText(l, district);
   return (
     <PersonCard
       name={l.name}
-      role={<RoleName parts={role} />}
+      chosen={chosen}
+      role={<>{place && <><strong style={{ fontSize: "var(--ftp-fs-16)", color: "var(--ftp-text)" }}>{place}</strong> · </>}<RoleName parts={role} /></>}
       line={
         <>
           {local && <span lang={scriptLang(local)} style={{ display: "block" }}>{local}</span>}
@@ -109,7 +121,7 @@ export function LeaderCard({ l, district, onOpen }: LeaderProps) {
 }
 
 export function LeaderRow({ l, district, onOpen }: LeaderProps) {
-  const { role, local, party, extra } = useLeaderText(l, district);
+  const { place, role, local, party, extra } = useLeaderText(l, district);
   return (
     <Row
       media={<Initials name={l.name} size={36} />}
@@ -121,6 +133,7 @@ export function LeaderRow({ l, district, onOpen }: LeaderProps) {
       }
       sub={
         <>
+          {place && <><strong>{place}</strong> · </>}
           <RoleName parts={role} />
           {extra && ` · ${extra}`}
         </>

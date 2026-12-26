@@ -8,9 +8,9 @@
 //
 //    PageHeader (the answer: who heads the administration, how many you
 //    vote for) → a card per person, by level: district officers, people you
-//    vote for, the state, with the people most citizens need first → the
-//    other levels, one closed list each → a note on how far to trust the
-//    names → next election → news. A card opens LeaderSheet: the job in plain words, party, since when,
+//    vote for ("where do you live?" finds your MLA), the state, with the people most citizens need first → the
+//    other levels, one closed list each → why a name can be old (the
+//    officers move) → next election → news. A card opens LeaderSheet: the job in plain words, party, since when,
 //    office contact when stored, how the record was checked, and the
 //    latest news that names the person.
 //
@@ -33,17 +33,17 @@ import AIInsightCard from "@/components/common/AIInsightCard";
 import ModuleNews from "@/components/district/ModuleNews";
 import { useLeaders } from "@/hooks/useRealtimeData";
 import type { Leader } from "@/hooks/useRealtimeData";
-import { CardGrid, EmptyState, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Section, useShowAll } from "@/components/district/ui";
+import { CardGrid, Chips, EmptyState, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Section, useShowAll } from "@/components/district/ui";
 import { CalmNote } from "@/components/district/calm-parts";
 import { LevelTitle } from "@/components/district/pictures";
-import TopicNext from "@/components/facts/TopicNext";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import { PageActions } from "@/components/district/page-kit";
 import { Row, RowFold, Rows } from "@/components/services-2/rows";
 import { downloadCSV } from "@/lib/csv";
 import { LeaderSheet } from "@/components/district/civic/LeaderSheet";
-import { orderTiers, roleText, tierMeta } from "@/components/district/civic/leader-shared";
+import { orderTiers, roleText, seatPlace, tierMeta } from "@/components/district/civic/leader-shared";
 import { isCollectorRole, isHeadquartersMla } from "@/lib/leader-roles";
-import { onePerPerson } from "@/lib/leader-people";
+import { onePerPerson, type Person } from "@/lib/leader-people";
 import { ladderTier } from "@/lib/civic/leader-level";
 import { useClientNow } from "@/hooks/useClientNow";
 import { findActiveElection, useElectionText, type ElectionEvent } from "@/components/district/ElectionSection";
@@ -53,18 +53,21 @@ import { leaderSourceSummary } from "@/lib/government-checks";
 import { apiQuery } from "@/lib/api-client";
 import { electionEventsUrl } from "@/lib/page-queries";
 
+/** An outlet that is a government body itself: its website, or its news office. */
+const OFFICIAL = [/\.(gov|nic)\.in$/i, /^(PIB|MMRDA|PMRDA|Lok Bhavan|Akashvani)\b/i];
+
 /**
- * The source for the page header: the outlets the
- * shown records actually cite (Leader.source), most cited first — e.g.
- * "Wikipedia, IndiaVotes +12". Sept 2026 audit: the pill used to say "ECI"
- * although no record cites the Election Commission. No link: the records
- * cite many pages.
+ * The source for the page header: how many outlets the shown records cite
+ * (Leader.source), a government one named first when there is one. Sept 2026
+ * audit: the pill used to say "ECI" although no record cites the Election
+ * Commission. No link: the records cite many pages.
  */
-function recordsSource(rows: Leader[]): { label: string } | undefined {
+function recordsSource(rows: Leader[], t: ReturnType<typeof useTranslations>): { label: string } | undefined {
   const outlets = leaderSourceSummary(rows.map((l) => l.source));
   if (outlets.length === 0) return undefined;
-  const top = outlets.slice(0, 2).map((o) => o.name).join(", ");
-  return { label: outlets.length > 2 ? `${top} +${outlets.length - 2}` : top };
+  const official = OFFICIAL.map((re) => outlets.find((o) => re.test(o.name))).find(Boolean);
+  if (official && outlets.length > 1) return { label: t("sourcesWith", { name: official.name, n: outlets.length - 1 }) };
+  return { label: outlets.length === 1 ? outlets[0].name : t("sources", { n: outlets.length }) };
 }
 
 /** Cards within a level: President before PM, Governor before CM, MP before MLAs. */
@@ -109,17 +112,29 @@ function NextElectionRow({ row, href }: { row: ElectionRow<ElectionEvent>; href:
 }
 
 /** One level of government: its people as cards, the first six, then the rest on request. */
-function Level({ tier, people, district, onOpen, children }: { tier: number; people: Leader[]; district: string; onOpen: (l: Leader) => void; children?: React.ReactNode }) {
+function Level({ tier, people, higher = [], district, onOpen, children }: { tier: number; people: Leader[]; /** Elected here, listed at a higher level. */ higher?: Person<Leader>[]; district: string; onOpen: (l: Leader) => void; children?: React.ReactNode }) {
   const t = useTranslations("page_leadership");
   const f = useFormat();
-  const list = useShowAll(people, 6);
   const meta = tierMeta(tier, t);
+  // "Where do you live?": the MLA of the chosen seat comes first, in colour.
+  const [seat, setSeat] = useState("");
+  const seatOf = (l: Person<Leader>): string | null => (/^mla\b/i.test(l.role.trim()) ? seatPlace(l.constituency) : l.also ? seatOf(l.also) : null);
+  const seats = [...new Set([...people, ...higher].map(seatOf).filter((x): x is string => x !== null))].sort((a, b) => a.localeCompare(b));
+  const mine = seat ? [...people, ...higher].find((l) => seatOf(l) === seat) : undefined;
+  const list = useShowAll(mine && people.includes(mine) ? [mine, ...people.filter((l) => l !== mine)] : people, 6);
   return (
     <Section title={<LevelTitle icon={meta.icon} count={f.number(people.length)}>{meta.label}</LevelTitle>}>
       <p className="ftp-body ftp-prose" style={{ marginBottom: 12, color: "var(--ftp-text-2)" }}>{meta.hint}</p>
       {children}
+      {tier === 4 && seats.length > 1 && (
+        <div style={{ marginBottom: 12 }}>
+          <h3 className="ftp-title" style={{ marginBottom: 8 }}>{t("whereTitle")}</h3>
+          <Chips label={t("whereTitle")} value={seat} onChange={(v) => setSeat(v === seat ? "" : v)} items={seats.map((name) => ({ value: name, label: name }))} />
+          <p role="status" className="ftp-body" style={{ marginTop: mine ? 8 : 0 }}>{mine && t.rich("whereAnswer", { seat, name: mine.name, b: (c) => <strong>{c}</strong> })}</p>
+        </div>
+      )}
       <CardGrid cols="repeat(auto-fill, minmax(min(300px, 100%), 1fr))">
-        {list.rows.map((l) => <LeaderCard key={l.id} l={l} district={district} onOpen={onOpen} />)}
+        {list.rows.map((l) => <LeaderCard key={l.id} l={l} district={district} onOpen={onOpen} chosen={l === mine} />)}
       </CardGrid>
       {list.button}
     </Section>
@@ -159,9 +174,11 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
   for (const tier of tiers) byTier[tier].sort((a, b) => rank(a.role) - rank(b.role) || hqFirst(a) - hqFirst(b) || a.name.localeCompare(b.name));
   for (const tier of [3, 5]) if (byTier[tier]) byTier[tier] = sortOfficers(byTier[tier]);
 
-  // Names are checked one by one: the header says the oldest check of the
-  // people listed (as the overview does); each person's sheet has their own.
-  const oldestCheck = people.map((l) => l.lastVerifiedAt).filter((d): d is string => Boolean(d)).sort()[0];
+  // Names are checked one by one: the header says the first and the last
+  // check of the people listed; each person's sheet has their own.
+  const checks = people.map((l) => l.lastVerifiedAt).filter((d): d is string => Boolean(d)).sort();
+  const checkDay = (iso: string) => f.date(iso, { day: "numeric", month: "short", year: "numeric" });
+  const [firstCheck, lastCheck] = checks.length > 0 ? [checkDay(checks[0]), checkDay(checks[checks.length - 1])] : [null, null];
   // The MP and MLAs, wherever they are listed (a chief minister's row is with the state).
   const elected = people.filter((l) => l.tier === 4 || l.also?.tier === 4);
   const keyPeople = pickKeyPeople(people, district);
@@ -209,12 +226,12 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
       <PageHeader
         title={mt.label("leadership")}
         description={answer}
-        source={recordsSource(people)}
+        source={recordsSource(people, t)}
       >
-        {oldestCheck && (
+        {firstCheck && lastCheck && (
           <span className="ftp-fact">
             <Clock size={14} aria-hidden />
-            <span>{t("namesCheckedOn", { date: f.date(oldestCheck, { day: "numeric", month: "short", year: "numeric" }) })}</span>
+            <span>{firstCheck === lastCheck ? t("namesCheckedOn", { date: firstCheck }) : t("namesCheckedBetween", { first: firstCheck, last: lastCheck })}</span>
           </span>
         )}
       </PageHeader>
@@ -234,7 +251,7 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
       {!isLoading && !error && people.length === 0 && <EmptyState title={t("emptyTitle")} body={t("emptyBody")} />}
 
       {openTiers.map((tier) => (
-        <Level key={tier} tier={tier} people={keyFirst(byTier[tier])} district={district} onOpen={setSelected}>
+        <Level key={tier} tier={tier} people={keyFirst(byTier[tier])} higher={tier === 4 ? listedHigher : undefined} district={district} onOpen={setSelected}>
           {tier === 4 && byParty.length > 0 && (
             <p className="ftp-body" style={{ display: "flex", flexWrap: "wrap", gap: "2px 16px", marginBottom: 12 }}>
               <span>{t("partyLine")}</span>
@@ -264,7 +281,7 @@ function LeadershipPageInner({ params }: { params: Promise<{ locale: string; sta
           })}
         </Section>
       )}
-      {people.length > 0 && <p className="ftp-body ftp-prose" style={{ marginTop: 16, color: "var(--ftp-text-2)" }}>{t("trustNote")}</p>}
+      {people.length > 0 && <TopicWhy locale={locale} state={state} district={district} why={{ q: t("why.q"), a: t("why.a") }} />}
 
       {nextElection && <NextElectionRow row={nextElection} href={`${base}/elections`} />}
 

@@ -798,6 +798,7 @@ export function Initials({ name, size = 44 }: { name: string; size?: number }) {
  * @prop onOpen   Opens the person's DetailSheet; `href` makes it a link instead.
  * @prop hint     "See details", already translated; without it a card that
  *                opens something ends in an arrow.
+ * @prop chosen   The card the reader asked for: in the topic colour.
  */
 export function PersonCard({
   name,
@@ -808,6 +809,7 @@ export function PersonCard({
   onOpen,
   href,
   hint,
+  chosen,
 }: {
   name: string;
   nameLang?: string;
@@ -817,7 +819,9 @@ export function PersonCard({
   onOpen?: () => void;
   href?: string;
   hint?: string;
+  chosen?: boolean;
 }) {
+  const style: React.CSSProperties | undefined = chosen ? { background: "var(--hue-tint)", boxShadow: "inset 0 0 0 2px var(--hue)" } : undefined;
   const inner = (
     <>
       <Initials name={name} />
@@ -830,9 +834,9 @@ export function PersonCard({
       {!hint && (onOpen || href) && <ChevronRight size={16} aria-hidden style={{ flexShrink: 0, alignSelf: "center", color: "var(--ftp-text-2)" }} />}
     </>
   );
-  if (onOpen) return <button type="button" onClick={onOpen} aria-haspopup="dialog" className="ftp-card ftp-card-link ftp-person">{inner}</button>;
-  if (href) return <Link href={href} className="ftp-card ftp-card-link ftp-person">{inner}</Link>;
-  return <div className="ftp-card ftp-person">{inner}</div>;
+  if (onOpen) return <button type="button" onClick={onOpen} aria-haspopup="dialog" className="ftp-card ftp-card-link ftp-person" style={style}>{inner}</button>;
+  if (href) return <Link href={href} className="ftp-card ftp-card-link ftp-person" style={style}>{inner}</Link>;
+  return <div className="ftp-card ftp-person" style={style}>{inner}</div>;
 }
 
 // ─── Show all N ──────────────────────────────────────────────────────

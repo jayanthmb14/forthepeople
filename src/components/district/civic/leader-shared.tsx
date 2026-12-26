@@ -45,6 +45,17 @@ export function seatText(constituency: string | null | undefined): string | null
   return constituency?.trim().replace(/\s*—\s*(\d+)$/, " ($1)") || null;
 }
 
+/** "Malavalli (SC) — 186" as "Malavalli": a place people know. */
+export function seatPlace(constituency: string | null | undefined): string | null {
+  return constituency?.split(/\s+—\s+/)[0].replace(/\s*\((?:SC|ST)\)/i, "").trim() || null;
+}
+
+/** A seat kept for candidates of one group: "sc", "st" or null. */
+export function seatKeptFor(constituency: string | null | undefined): "sc" | "st" | null {
+  const m = constituency?.match(/\((SC|ST)\)/i);
+  return m ? (m[1].toLowerCase() as "sc" | "st") : null;
+}
+
 /** Where a leader's record came from, and when it was last checked. */
 export function leaderProvenance(
   l: { source?: string | null; lastVerifiedAt?: string | null },

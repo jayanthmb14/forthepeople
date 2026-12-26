@@ -21,7 +21,7 @@ import { useFormat } from "@/i18n/client";
 import { scriptLang } from "@/lib/utils/script-lang";
 import type { LeaderNewsPayload } from "@/app/api/data/leader-news/route";
 import { PartyName } from "./LeaderDirectory";
-import { LeaderPhoto, RoleName, leaderProvenance, roleDescription, roleParts, seatText, tierMeta } from "./leader-shared";
+import { LeaderPhoto, RoleName, leaderProvenance, roleDescription, roleParts, seatPlace, seatKeptFor, tierMeta } from "./leader-shared";
 import { ladderTier } from "@/lib/civic/leader-level";
 import { isMpRole } from "@/lib/leader-roles";
 import { apiQuery, apiUrl } from "@/lib/api-client";
@@ -94,7 +94,7 @@ export function LeaderSheet({
           { label: t("sheet.localName"), value: nameLocal && nameLocal !== l.name ? nameLocal : null, lang: nameLocal ? scriptLang(nameLocal) : undefined },
           // Officers (level 3) belong to no party; say so instead of leaving a gap.
           { label: t("sheet.party"), value: party ? <PartyName party={party} /> : l.tier === 3 ? t("sheet.noParty") : null },
-          { label: t("sheet.constituency"), value: seatText(l.constituency) },
+          { label: t("sheet.constituency"), value: seatPlace(l.constituency) },
           { label: t("sheet.since"), value: l.since?.trim() || null },
           { label: t("sheet.phone"), value: phone },
           { label: t("sheet.emailLabel"), value: email },
@@ -103,6 +103,7 @@ export function LeaderSheet({
       />
       {!phone && !email && !isLoading && <p className="ftp-body" style={quiet}>{t("sheet.noContact")}</p>}
       {party && <p className="ftp-body" style={quiet}>{t("attribution")}</p>}
+      {seatKeptFor(l.constituency) && <p className="ftp-body" style={quiet}>{t(`sheet.kept.${seatKeptFor(l.constituency)}`)}</p>}
       {l.tier === 4 && <p className="ftp-body" style={quiet}>{t("sheet.affidavitHint")}</p>}
 
       <section>

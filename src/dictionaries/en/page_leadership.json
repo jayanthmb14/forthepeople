@@ -60,7 +60,11 @@
     "newsLead": "Up to 5 news stories from the last 6 months that name {name}.",
     "newsEmpty": "No news story from the last 6 months names {name}.",
     "newsError": "We could not load the news right now. Please try again later.",
-    "newTab": "(opens the original story in a new tab)"
+    "newTab": "(opens the original story in a new tab)",
+    "kept": {
+      "sc": "Only candidates from the Scheduled Castes can stand for this seat. Every voter there can vote.",
+      "st": "Only candidates from the Scheduled Tribes can stand for this seat. Every voter there can vote."
+    }
   },
   "next": {
     "title": "Next election",
@@ -96,13 +100,11 @@
     "chairman": "Top governing officer of a board, authority or commission. Sets strategic direction.",
     "tahsildar": "Sub-district revenue officer. Handles land records, mutations and revenue collection at the taluk level."
   },
-  "hqBadge": "District headquarters seat",
-  "answerHead": "{people} {m, plural, one {heads} other {head}} the district administration.",
+  "answerHead": "{people} {m, plural, one {is the head officer of the district} other {are the head officers here}}.",
   "answerVote": "{m, plural, one {Voters elect # of the {n} people listed here.} other {Voters elect # of the {n} people listed here: MPs and MLAs.}}",
   "partyLine": "By party, as last reported:",
-  "trustNote": "We collect these names by hand from public sources, so they can lag behind. Officers are transferred often and party links change: check the official district website before you rely on a name. ForThePeople.in does not support or oppose any party or person.",
   "othersTitle": "Other levels",
-  "namesCheckedOn": "Names last checked on {date} or later",
+  "namesCheckedOn": "Names checked on {date}",
   "alsoElected": "{people} also won a seat here; see “{level}”.",
   "posts": {
     "president": "President of India",
@@ -123,5 +125,18 @@
     "mayor": "Mayor",
     "deputyMayor": "Deputy Mayor",
     "ceoZp": "Chief Executive Officer of the district council"
+  },
+  "whereTitle": "Where do you live?",
+  "whereAnswer": "<b>{seat}</b>: {name} is the MLA.",
+  "job": {
+    "head": "Head officer of the district",
+    "police": "Head of the police here"
+  },
+  "sources": "{n} sources",
+  "sourcesWith": "{name} and {n, plural, one {# more source} other {# more sources}}",
+  "namesCheckedBetween": "Names checked between {first} and {last}",
+  "why": {
+    "q": "Why can a name here be old?",
+    "a": "Officers are often moved to other places, and leaders can change party. We check the names by hand, so we can be late. Look at the official district website before you rely on a name. We do not support or oppose any party or person."
   }
 }
