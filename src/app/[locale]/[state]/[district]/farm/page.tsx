@@ -19,7 +19,7 @@ import { CardGrid, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, P
 import { ShareBar } from "@/components/district/pictures";
 import { cropIcon } from "@/components/land-water/crop-icon";
 import { AdvisorySheet, KCC_NUMBER, SHC_URL, SoilSheet } from "@/components/land-water/FarmSheets";
-import TopicNext from "@/components/facts/TopicNext";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import PageEnd from "@/components/services-1/PageEnd";
 import { CARD_COLS, LinkCard, PhoneCard } from "@/components/services-2/cards";
 import { Row, Rows } from "@/components/services-2/rows";
@@ -170,6 +170,7 @@ function FarmPageInner({ params }: { params: Promise<{ locale: string; state: st
         </CardGrid>
       </Section>
 
+      <TopicWhy locale={locale} state={state} district={district} why={{ q: t("why.q"), a: t("why.a") }} />
       <TopicNext locale={locale} state={state} district={district} topic="farm" />
       <PageEnd
         module="farm"

@@ -49,5 +49,9 @@
     "alkaline": "Alkaline"
   },
   "tapToCall": "Tap to call",
-  "openSite": "Open the website"
+  "openSite": "Open the website",
+  "why": {
+    "q": "Why test the soil?",
+    "a": "The report shows what your soil has and what it lacks. Then you can buy only the fertiliser it needs."
+  }
 }
