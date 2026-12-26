@@ -1,31 +1,4 @@
 {
-  "description": "When you vote next, how voting works, and where your polling booth is",
-  "simpleNext": "The next election on our calendar for {name} is the <b>{label}</b>, {when}. Where we have verified them, city and village council elections are listed in the box below.",
-  "simpleNone": "No coming election for {name} is on our calendar yet. Exact dates come from the Election Commission of India when it announces them.",
-  "simpleWithheld": "Past results are not shown for now, because we are checking every number against the Election Commission first.",
-  "when": {
-    "today": "with voting today",
-    "inDays": "{n, plural, one {with voting in # day} other {with voting in # days}}",
-    "about": "expected about {date}"
-  },
-  "tileNext": "Next election",
-  "tileDays": "days to go",
-  "tileNextNone": "None on our calendar yet",
-  "tileAhead": "Elections ahead",
-  "tileAheadSub": "On our calendar",
-  "tileLast": "Last election",
-  "tileLastSub": "Year of the most recent election",
-  "tileBooths": "Polling booths",
-  "tileBoothsSub": "Listed on this page",
-  "countdown": {
-    "today": "{label}: voting is today",
-    "days": "{label}: {n, plural, one {# day to go} other {# days to go}}",
-    "about": "{label}: expected about {date}",
-    "subDate": "The bar fills from the last election ({last}) to voting day ({date}).",
-    "subExpected": "The bar fills from the last election ({last}). The exact date comes when the Election Commission announces it.",
-    "subDateOnly": "Voting day: {date}.",
-    "subNoLast": "The exact date comes when the Election Commission announces it."
-  },
   "how": {
     "title": "How voting works",
     "register": "Register",
@@ -36,20 +9,13 @@
     "boothBody": "The same search shows your polling booth. Your voter slip names it too.",
     "vote": "Vote",
     "voteBody": "Take your voter ID card (EPIC) or another photo ID the Election Commission accepts. Press the button next to your choice.",
-    "helpline": "Any questions? Call the voter helpline <call>{number}</call>."
+    "helplineName": "Voter helpline",
+    "helplineSub": "Questions about your name, booth or voter ID",
+    "helplineAria": "Call the voter helpline, {number}"
   },
   "calendar": {
-    "title": "Election calendar",
-    "details": "Details",
-    "completed": "Completed",
-    "scheduled": "Scheduled",
-    "votingIn": "{n, plural, =0 {Voting today} one {Voting in # day} other {Voting in # days}}",
-    "approaching": "Coming soon",
-    "upcoming": "Upcoming",
     "pollingOn": "Voting on {date}",
     "expectedAbout": "Expected about {date}",
-    "lastHeldOn": "Last held in {date}",
-    "type": "Kind of election",
     "runBy": "Run by",
     "seatsLabel": "Seats",
     "polling": "Voting day",
@@ -61,36 +27,21 @@
     "term": "Term",
     "termYears": "{n, plural, one {# year} other {# years}}",
     "note": "Note",
-    "today": "today",
-    "daysAway": "{n, plural, one {# day} other {# days}} away",
     "about": "About {date}",
-    "seats": "{body}, {n, plural, one {# seat} other {# seats}}",
     "expectedHint": "This is an estimate from the last election and the length of the term. The exact date comes when the Election Commission announces it.",
     "liveNote": "During the election period, leadership data may change quickly. Party links and positions are shown as last reported.",
-    "checkName": "Check your name",
+    "checkName": "Check your name in the voter list",
     "officialNotice": "Official notice",
-    "types": {
-      "loksabha": "Lok Sabha (Parliament)",
-      "stateassembly": "State Assembly",
-      "municipal": "City council",
-      "panchayat": "Panchayat"
-    },
-    "disclaimer": "Election dates and schedules come from the Election Commission of India (eci.gov.in). ForThePeople.in is an independent citizen transparency platform. It is not linked to, supported by, or acting for the Election Commission of India or any political party, and it is not an official election information portal. For official election information, visit <link>eci.gov.in</link> or contact your District Election Officer."
+    "heldOn": "Held on {date}"
   },
   "booth": {
-    "lead": "Tap a booth to see its details and get directions.",
     "number": "Booth no. {n}",
-    "voters": "{n} voters",
     "taluk": "Taluk",
     "directions": "Directions",
     "findOnMap": "Find on map",
-    "checkName": "Check your name",
-    "hint": "Your booth is printed on your voter slip and shown in the voter-list search. Check the address before you go.",
-    "showAll": "Show all {n} booths",
-    "showFewer": "Show fewer"
+    "hint": "Your booth is printed on your voter slip and shown in the voter-list search. Check the address before you go."
   },
   "banner": {
-    "pollingOn": "Voting on {date}",
     "phase": "Phase {n}: {date}",
     "today": "Voting today",
     "daysLeft": "{n, plural, one {# day to go} other {# days to go}}",
@@ -99,101 +50,70 @@
   },
   "emptyTitle": "No election results or polling booths yet for this district.",
   "emptyBody": "We add constituency results and booths as the Election Commission of India publishes them.",
-  "checkNameButton": "Check your name in the voter list",
-  "simple": "In the {year} results, on average about <b>{pct}</b> of every <b>100</b> voters in {count, plural, one {this constituency} other {these # constituencies}} went out and voted.",
-  "pictogram": "About {n} of every 10 voters voted in {year}.",
-  "gaugeLabel": "Voter turnout",
-  "gaugeCaption": "Average turnout, {year}",
-  "chipsLabel": "Filter results by election type",
-  "all": "All",
+  "simple": "In the {election} election, {pct} of every 100 voters in {count, plural, one {this constituency} other {these # constituencies}} voted.",
+  "chipsLabel": "Choose an election",
   "types": {
     "assembly": "Assembly",
     "loksabha": "Lok Sabha"
   },
-  "chartTitle": "Voter turnout by constituency",
-  "chartUnits": "Per cent of registered voters who cast a vote.",
-  "chartSimple": "Turnout was highest in <b>{high}</b> ({highPct}) and lowest in <b>{low}</b> ({lowPct}).",
-  "chartLegend": "Turnout",
-  "chartRow": "{name} ({type}, {year})",
-  "seatsTitle": "Who won the seats",
-  "seatsUnits": "{type}, {year}: constituencies in this district won by each party",
-  "seatsTop": "<b>{party}</b> won {n} of the {total} seats listed here.",
-  "seatsTied": "{count} parties won {n} seats each; {total} seats are listed here.",
-  "seatsCenter": "{n, plural, one {seat} other {seats}}",
-  "seatsAria": "Ring chart of seats won by party. {summary}",
-  "seatsOther": "Other parties",
-  "results": "Results",
+  "results": "General election results",
   "turnout": "Turnout",
   "winner": "Winner",
-  "wonBy": "Won by <b>{n}</b> votes",
-  "splitCaption": "Votes for the top two candidates",
-  "splitAria": "{winner}: {wv} votes. {runner}: {rv} votes.",
-  "yearResults": "{year} results",
-  "yearsResults": "{from}–{to} results",
-  "withheldTitle": "Results are being checked",
   "withheldBody": "We found mistakes in the election results we had, so we have taken them down. They will come back once every number is checked against the Election Commission of India (results.eci.gov.in).",
-  "colBoothNo": "Booth no.",
   "colLocation": "Location",
   "colConstituency": "Constituency",
   "colVoters": "Voters",
   "boothsTitle": "Polling booths ({n})",
-  "downloadCsv": "Download CSV",
-  "share": "Share",
-  "linkCopied": "Link copied",
-  "compare": "Compare with another district",
-  "toolbar": "Page actions",
   "next": {
-    "title": "Next elections for {name} voters",
-    "lead": "When each election is due. A date or month appears only when the law or an official source fixes it. Otherwise it says \"not yet announced\". The Election Commission sets the polling day.",
-    "checked": "Statuses last checked on {date}. Local election news changes quickly, so the Election Commission's own notices have the final word.",
+    "title": "Elections for {name} voters",
     "sources": "Sources",
     "levels": {
       "lokSabha": "Parliament",
       "assembly": "State government",
       "urban": "City or town council",
-      "rural": "Village, block and district councils"
+      "rural": "Village, taluk and district councils"
     },
     "kinds": {
-      "dueBy": "Due by {when}",
-      "courtOrder": "Court order: {when}",
-      "notAnnounced": "Not yet announced",
-      "none": "No election"
+      "dueBy": "due by {when}",
+      "courtOrder": "court order: {when}",
+      "notAnnounced": "not yet announced",
+      "none": "no election"
     },
     "items": {
       "lokSabha": {
-        "name": "Lok Sabha",
+        "name": "Lok Sabha (Parliament)",
         "note": "The 18th Lok Sabha first met on 24 June 2024. Its term is five years from that day, unless it is dissolved earlier."
       },
       "assemblyKarnataka": {
-        "name": "Karnataka Legislative Assembly",
+        "name": "Karnataka Assembly (Vidhan Sabha)",
         "note": "The current assembly first met on 22 May 2023. A state assembly's term is five years from its first sitting, unless it is dissolved earlier."
       },
       "assemblyMaharashtra": {
-        "name": "Maharashtra Legislative Assembly",
+        "name": "Maharashtra Assembly (Vidhan Sabha)",
         "note": "The current assembly first met on 7 December 2024. A state assembly's term is five years from its first sitting, unless it is dissolved earlier."
       },
       "assemblyTelangana": {
-        "name": "Telangana Legislative Assembly",
+        "name": "Telangana Assembly (Vidhan Sabha)",
         "note": "The current assembly first met on 9 December 2023. A state assembly's term is five years from its first sitting, unless it is dissolved earlier."
       },
       "assemblyDelhi": {
-        "name": "Delhi Legislative Assembly",
+        "name": "Delhi Assembly (Vidhan Sabha)",
         "note": "The current assembly first met on 24 February 2025. A state assembly's term is five years from its first sitting, unless it is dissolved earlier."
       },
       "assemblyTamilNadu": {
-        "name": "Tamil Nadu Legislative Assembly",
+        "name": "Tamil Nadu Assembly (Vidhan Sabha)",
         "note": "The 2026 election has been held (counting on 4 May 2026) and the new assembly first met in May 2026. The next one is due five years after that sitting, unless the assembly is dissolved earlier."
       },
       "assemblyWestBengal": {
-        "name": "West Bengal Legislative Assembly",
+        "name": "West Bengal Assembly (Vidhan Sabha)",
         "note": "The 2026 election has been held (polling on 23 and 29 April, counting on 4 May 2026) and the new assembly first met in May 2026. The next one is due five years after that sitting, unless the assembly is dissolved earlier."
       },
       "assemblyUttarPradesh": {
-        "name": "Uttar Pradesh Legislative Assembly",
+        "name": "Uttar Pradesh Assembly (Vidhan Sabha)",
         "note": "The current assembly's five-year term ends in May 2027, so the election has to be held before then. The Election Commission has not yet announced the schedule."
       },
       "zpTpKarnataka": {
-        "name": "Zilla Panchayat and Taluk Panchayat (district and block councils)",
+        "name": "Zilla Panchayat and Taluk Panchayat (district and taluk councils)",
         "note": "Seat reservation was notified on 7 October 2026. The state government has said it hopes to hold these polls around the end of 2026 or in January 2027, but the State Election Commission has not announced a schedule."
       },
       "mysuruCorporation": {
@@ -245,5 +165,31 @@
         "note": "The MCD covers most of Delhi outside the NDMC and cantonment areas. Its council was elected on 4 December 2022 (results on 7 December) and first met on 6 January 2023. The five-year term runs to January 2028."
       }
     }
+  },
+  "answer": {
+    "due": "Next vote in {name}: {election}, by {when}.",
+    "day": "{n, plural, =0 {{name} votes today: {election}.} one {{name} votes in # day: {election}.} other {{name} votes in # days: {election}.}}",
+    "undated": "{n, plural, one {This one} other {These}} may come sooner, but {n, plural, one {has} other {have}} no date yet: {election}.",
+    "none": "No coming election for {name} has a date yet. The Election Commission of India announces the dates."
+  },
+  "runnerUp": "Second",
+  "margin": "Won by",
+  "votes": "{n} votes",
+  "electionName": "{type} {year}",
+  "resultsNote": "These are the winners of the last general elections, not a list of today's members.",
+  "resultsLeaders": "See today's MLAs and MPs",
+  "resultSource": "Source: <link>{label}</link>",
+  "resultSourceRead": "Source: <link>{label}</link>, read on {date}",
+  "covers": "Parts of this district in it",
+  "changed": {
+    "byElection": "By-election, {when}: won by {name} ({party}).",
+    "died": "Seat vacant: {name} died on {when}.",
+    "disqualified": "Seat vacant: {name} was disqualified on {when}."
+  },
+  "changedSource": "Reported by {source}. Checked on {date}.",
+  "seatsTitle": "Seats won, by party",
+  "why": {
+    "q": "Why do some elections have no exact date?",
+    "a": "The Election Commission of India sets the day for Lok Sabha and state assembly elections. The State Election Commission sets it for village, taluk, district and city elections. They tell everyone some weeks before. We show a date only when the law or an official source fixes it. This site is not linked to either Commission or to any party."
   }
 }

@@ -1,30 +1,11 @@
 {
-  "description": "Numbers to call for help, and the rights every citizen has",
-  "simple": "In any emergency, call <b>112</b>. Below are <b>{helplines}</b> helplines, grouped by what you need, and <b>{rights}</b> rights every citizen has. Tap a number to call it.",
-  "tileEmergency": "Emergency numbers",
-  "tileEmergencySub": "Police, fire, ambulance",
-  "tileRights": "Your rights",
-  "tileRightsSub": "Tap one to learn how to use it",
-  "helplinesLead": "Tap a card to call. Tap ⓘ to see when to call and what to say.",
-  "rightsLead": "Rights you have by law, in plain words. Tap a card to see how to use it.",
   "tipsTitle": "This month's civic tips",
-  "tapToCall": "Tap to call",
-  "infoAria": "When to call {name}",
-  "callNumber": "Call {number}",
-  "whenToCall": "When to call",
-  "number": "Number",
-  "group": "For",
   "sayEmergency": "Say where you are (a landmark helps), what happened, and how many people need help. Stay on the line.",
-  "sayOther": "Keep your name, your place and any reference number ready, and write down the complaint number they give you.",
-  "checkNote": "These are national numbers. Some states also run their own lines; your district office can tell you which work best where you live.",
+  "sayOther": "Keep your name, your place and any reference number ready.",
   "helplines": {
     "national": {
       "name": "National emergency",
       "when": "Any emergency: police, fire or ambulance. One number for all of them."
-    },
-    "police": {
-      "name": "Police emergency",
-      "when": "A crime is happening, someone is in danger, or you need the police fast."
     },
     "ambulance": {
       "name": "Ambulance",
@@ -70,7 +51,7 @@
   "rights": {
     "rti": {
       "title": "Right to Information (RTI)",
-      "desc": "Any citizen can ask for government information. The office must reply within 30 days. Fee: ₹10.",
+      "desc": "Ask any government office a question. It must answer.",
       "more": "Under the Right to Information Act, you can ask any government office for copies of its records, files and decisions. You do not have to say why you want them.",
       "step1": "Write your question clearly: what you want, for which period, from which office.",
       "step2": "Send it to the office's Public Information Officer, online or by post, with the ₹10 fee. People below the poverty line pay no fee.",
@@ -79,8 +60,8 @@
     },
     "food": {
       "title": "Right to Food",
-      "desc": "Families with a ration card under the National Food Security Act (NFSA) get food grain free every month: 5 kg per person, or 35 kg for an Antyodaya family.",
-      "more": "Under the National Food Security Act, families with a ration card (priority household or Antyodaya) get food grain from the ration shop every month.",
+      "desc": "Low-price or free grain from the ration shop for listed families.",
+      "more": "Families with a ration card under the National Food Security Act get free grain from the ration shop every month: 5 kg for each person, or 35 kg for each of the poorest families (Antyodaya card).",
       "step1": "Apply for a ration card at your food and civil supplies office, or on its website.",
       "step2": "Collect your grain at the ration shop every month. With One Nation One Ration Card, your card works at any ration shop in India.",
       "step3": "Refused, or given less? Complain to the food department's helpline or the district supply officer.",
@@ -88,27 +69,27 @@
     },
     "education": {
       "title": "Right to Education",
-      "desc": "Free and compulsory schooling for every child aged 6 to 14, under the RTE Act.",
+      "desc": "Free school for every child from 6 to 14.",
       "more": "Under the RTE Act, every child aged 6 to 14 can study free in a nearby government school. Private schools must keep a quarter of their entry-class seats free for children from poorer families.",
       "step1": "Enrol your child in the nearest government school. No fee and no entrance test are allowed.",
       "step2": "For the free seats in private schools, apply on your state's RTE admission portal when it opens.",
-      "step3": "Refused admission, or asked for money? Complain to the Block Education Officer.",
+      "step3": "Refused admission, or asked for money? Complain to the Block Education Officer, who looks after the schools in your area.",
       "law": "Right of Children to Free and Compulsory Education Act, 2009"
     },
     "ruralWork": {
-      "title": "Rural work guarantee (VB-G RAM G)",
-      "desc": "125 days of guaranteed paid work a year for every rural household that asks for it.",
-      "more": "From 1 July 2026 the VB-G RAM G Act replaced MGNREGA. Every rural household whose adult members ask for unskilled manual work can get up to 125 days of paid work in a financial year. If work is not given in the set time, you are owed an unemployment allowance.",
-      "step1": "Use your MGNREGA job card: it stays valid until the new Gramin Rozgar Guarantee Card is issued. No card? Register at your gram panchayat.",
+      "title": "Paid work in villages",
+      "desc": "Up to 125 days of paid work a year for a village family.",
+      "more": "From 1 July 2026 a new law, the VB-G RAM G Act, took the place of the old one (MGNREGA). A village family whose adults ask for work can get up to 125 days of paid work in a year from April to March. If no work is given in the set time, you should be paid an allowance.",
+      "step1": "Use the job card you have (the card that lets you ask for work). It stays valid until the new Gramin Rozgar Guarantee Card comes. No card? Ask for one at your village council.",
       "step2": "Ask for work in writing, and keep the dated receipt.",
-      "step3": "Wages go straight to your bank or post office account, weekly or within 15 days of the muster roll closing. If they are late, you are owed extra money for the delay.",
+      "step3": "Your pay goes straight to your bank or post office account, every week or within 15 days of the attendance list closing. If it is late, you are owed extra money for the delay.",
       "law": "Viksit Bharat – Guarantee for Rozgar and Ajeevika Mission (Gramin) Act, 2025 (VB-G RAM G)"
     },
     "gramSabha": {
-      "title": "Gram Sabha",
-      "desc": "Go to your village's Gram Sabha meetings. Every adult voter of the village can take part.",
-      "more": "The Gram Sabha is the meeting of all adult voters of the village panchayat. It approves the village plan, picks who gets scheme benefits, and checks the panchayat's spending.",
-      "step1": "Ask your panchayat office when the next Gram Sabha is. It must meet a few times every year.",
+      "title": "Village meeting (Gram Sabha)",
+      "desc": "The village meeting where every voter can speak.",
+      "more": "All adult voters of the village council can come. The meeting agrees to the village plan, helps choose who gets help from schemes, and checks how the council spends its money.",
+      "step1": "Ask your village council office when the next village meeting is. It must happen a few times every year.",
       "step2": "Go, and ask about works and spending. You can ask to see the accounts.",
       "step3": "Help choose the families who should get scheme benefits.",
       "law": "Your state's Panchayat Raj Act (73rd Amendment to the Constitution)"
@@ -142,7 +123,7 @@
     },
     "consumer": {
       "title": "Consumer rights",
-      "desc": "File a consumer complaint online at consumerhelpline.gov.in.",
+      "desc": "You can complain if you were sold something bad.",
       "more": "You are protected against faulty goods, poor service, overcharging and false adverts. You can complain online, and you do not need a lawyer for small cases.",
       "step1": "Keep the bill, the warranty and any messages with the seller.",
       "step2": "Complain to the seller first. No answer? Call 1915 or 1800-11-4000, or complain at consumerhelpline.gov.in.",
@@ -150,64 +131,24 @@
       "law": "Consumer Protection Act, 2019"
     }
   },
-  "readMore": "How to use it",
-  "whatItMeans": "What it means",
   "howToUse": "How to use it",
   "law": "The law",
   "officialSite": "Official website",
   "openPage": "Open {page}",
   "rightsNote": "This is a short, plain guide, not legal advice. Rules can differ a little from state to state.",
-  "tileTips": "Civic tips",
-  "tileTipsFor": "For {period}",
-  "tileTipsWeekly": "Written every week",
-  "tileTipsNone": "None right now",
-  "emptyTitle": "No civic tips for this district right now",
-  "emptyNext": "{n, plural, =0 {New tips are due today.} one {New tips are due in # day.} other {New tips are due in # days.}}",
-  "emptyNextWeek": "Tips appear here when they are written. Until then, use the helplines and rights above.",
-  "emptyPill": "Written automatically every Sunday",
   "tipsFor": "AI-written tips for {period}",
-  "updatedWeekly": "Updated weekly",
-  "urgency": {
-    "now": "Do now",
-    "soon": "This month",
-    "general": "Good to know"
-  },
-  "categories": {
-    "agriculture": "Agriculture",
-    "health": "Health",
-    "finance": "Money",
-    "water": "Water",
-    "rights": "Rights",
-    "safety": "Safety",
-    "education": "Education",
-    "environment": "Environment"
-  },
-  "topicsTitle": "What this month's tips are about",
-  "topicsUnits": "Number of tips in each topic",
-  "topicsTop": "Most tips are about <b>{topic}</b>: {n} of {total}.",
-  "topicsTied": "{count} topics have the most tips, {n} each.",
-  "topicsEven": "Every topic has the same number of tips: {n} each.",
-  "topicsCenter": "{n, plural, one {tip} other {tips}}",
-  "topicsAria": "Ring chart of tips by topic. {summary}",
-  "topicsOther": "Other topics",
   "tipsNote": "These tips are written by AI. Check them with official sources before you act.",
-  "kindsTitle": "{n} helplines, one tap to call",
-  "kindsLead": "What they are for. Tap a group to see its numbers.",
-  "kindsAria": "{label}: {n, plural, one {# helpline} other {# helplines}}",
   "kinds": {
     "emergency": "Emergencies",
     "care": "Women, children and elders",
-    "complaints": "Report a crime or a complaint",
-    "farmers": "Farmers"
+    "complaints": "Complaints and questions"
   },
-  "emergencyLine": "One number for any emergency. Tap to call.",
   "callAria": "Call {name}: {number}",
-  "sourceNames": {
-    "districtAdministration": "District Administration"
-  },
-  "helplinesTitle": "Emergency and important helplines",
   "rightsTitle": "Know your rights",
-  "tileHelplines": "Helplines",
-  "tileHelplinesSub": "Tap a number to call",
-  "aboutTipsTitle": "About these tips"
+  "answer": "In any emergency, call <b>112</b>. Tap a number below to call it.",
+  "tapToCall": "Tap to call",
+  "why": {
+    "q": "Why write down the complaint number?",
+    "a": "It shows that you complained, and when. If nothing happens, you can ask about it with the same number, or ask in writing with an RTI."
+  }
 }

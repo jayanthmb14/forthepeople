@@ -29,6 +29,7 @@ const DISTRICT_MODULES = [
   "services", "elections", "transport", "jjm", "housing", "power",
   "schools", "farm", "rti", "gram-panchayat", "courts", "health",
   "alerts", "offices", "citizen-corner", "news", "map",
+  "holidays", "scorecard", "income", "made-here", "groundwater", "family-health", "road-safety", "find-work", "trees", "climate", "places", "quiz",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -64,10 +65,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       });
     }
 
-    // Only ACTIVE state + district + module pages (not locked coming-soon
-    // districts — those render a preview, not data).
+    // Every state has a page with data; of the districts only the ACTIVE ones
+    // (the others render a preview, not data).
     for (const state of INDIA_STATES) {
-      if (!state.active) continue;
       const stateUrl = `${L}/${state.slug}`;
       entries.push({ url: stateUrl, changeFrequency: "monthly", priority: 0.6 });
 

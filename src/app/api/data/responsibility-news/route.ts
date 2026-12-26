@@ -20,6 +20,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { cacheGet, cacheKey, cacheSet } from "@/lib/cache";
 import { dedupeStories } from "@/lib/news-dedupe";
+import { isNotNews } from "@/lib/news-quality";
 import { topicOf, type NewsTopicId } from "@/lib/civic/news-topics";
 import { contentLocale } from "@/lib/translation/content";
 import { localizeRows } from "@/lib/translation/overlay";
@@ -90,7 +91,7 @@ export async function GET(req: NextRequest) {
       take: 300,
       select: { id: true, title: true, url: true, source: true, publisher: true, publishedAt: true, category: true, targetModule: true },
     });
-    const stories = dedupeStories(rows, [districtSlug, district.name]);
+    const stories = dedupeStories(rows.filter((r) => !isNotNews(r)), [districtSlug, district.name]);
 
     const byTopic = new Map<NewsTopicId, typeof stories>();
     for (const s of stories) {

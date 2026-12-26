@@ -3,7 +3,7 @@
  * optional social link on the support checkout form.
  */
 import { describe, it, expect } from "vitest";
-import { detectSocialPlatform, validateSocialLink } from "@/lib/social-detect";
+import { detectAndCleanSocialLink, detectSocialPlatform, validateSocialLink } from "@/lib/social-detect";
 
 describe("detectSocialPlatform", () => {
   it("returns null for empty input", () => {
@@ -49,6 +49,26 @@ describe("validateSocialLink", () => {
     expect(r.valid).toBe(true);
     expect(r.platform).toBe("website");
     expect(r.cleanUrl).toBe("https://myblog.example");
+  });
+  it("shows a website as a plain https link only", () => {
+    expect(detectAndCleanSocialLink("http://myblog.example/me")?.cleanUrl).toBe("https://myblog.example/me");
+    expect(detectAndCleanSocialLink("https://bank.example@evil.example")).toBeNull();
+    expect(detectAndCleanSocialLink("httpx://myblog.example")).toBeNull();
+  });
+
+  it("links to the person named, not to a shorter name or another site", () => {
+    const clean = (s: string) => detectAndCleanSocialLink(s)?.cleanUrl ?? null;
+    expect(clean("@priya")).toBe("https://instagram.com/priya");
+    expect(clean("https://www.instagram.com/reelsbyasha/?hl=en")).toBe("https://instagram.com/reelsbyasha");
+    expect(clean("instagram.com/stories/priya/123")).toBe("https://instagram.com/priya");
+    expect(clean("https://www.instagram.com/p/Cxyz")).toBeNull();
+    expect(clean("https://www.instagram.com/reel/Cxyz")).toBeNull();
+    expect(clean("https://netflix.com/title")).toBe("https://netflix.com/title");
+    expect(clean("https://evil.example/x.com/me")).toBe("https://evil.example/x.com/me");
+    expect(clean("https://x.com@evil.example/me")).toBeNull();
+    expect(clean("linkedin.com/company/pinnakle")).toBe("https://linkedin.com/company/pinnakle");
+    expect(clean("javascript:alert(1).x")).toBeNull();
+    expect(detectSocialPlatform("https://fedex.com")?.platform).toBe("website");
   });
 
   it("rejects input that is too short to be a handle or a link", () => {

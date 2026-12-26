@@ -50,21 +50,22 @@ old Docker files are archived in `docs/archive/docker/`.
   allowlist is applied here as defence in depth; the real admin gate is
   per-route (section 5).
 - `src/app/[locale]/layout.tsx` wraps every page in the React Query provider,
-  the progress bar, banners, header, footer and the floating Report button.
-- **Site chrome** (`src/components/home/`, design v5.1): `HeaderBar` renders
-  the disclaimer line, the sticky full-width header and the status strip.
-  - Header: logo and apps switcher (`ProductSwitcher`, `products.tsx`:
-    ForThePeople.in, plus Connect and Jobs marked "coming soon", not links),
-    search, `LanguageMenu`, Vote, GitHub stars and Support. Below 1024 px the
-    extras move into `HeaderMenu`.
-  - The GitHub star count is fetched on the server at most once an hour
-    (`github-stars.ts`) and passed down from the layout.
-  - `Footer` repeats the links and shows the coming-soon apps. On district
-    pages and India module pages `FooterFrame` shows it folded under one
-    slim line with a "More" button (`footer-mode.ts` decides; tested in
-    `tests/footer-mode.test.ts`).
-- **Status strip** (`StatusStrip.tsx`; the rules are pure and tested in
-  `status-strip.ts`). It reads three things:
+  the progress bar, banners, header, the Report link and the footer.
+- **Site chrome** (`src/components/home/`, design v6): two bars, never more.
+  - `HeaderBar` (56 px, sticky): logo, one place button, search,
+    `LanguageMenu` and `HeaderMenu`. The place button and search open the
+    same dialog, `layout/PlaceSwitcher.tsx`: states, districts, taluks
+    (`layout/place-search.ts`) and the district's topics.
+  - `common/SectionTabs` (48 px, sticky under the header): the six topic
+    groups on district pages (`district/shell/DistrictBar.tsx`) and the
+    sections of the India page.
+  - `Footer` is the same on every page. The GitHub star count is fetched on
+    the server at most once an hour (`github-stars.ts`).
+  - `DisclaimerLine` ("Independent. Not a government website.") is under the
+    title of the home, district and India pages and in the footer.
+  - The site tour (`src/components/tour/`) starts only from its footer link.
+- **Date line** (`StatusStrip.tsx`; the rules are pure and tested in
+  `status-strip.ts`), on the home page above the prices only:
   - **Clock:** the browser's time in IST, redrawn each minute. Nothing is
     drawn on the server, so there is no hydration mismatch.
   - **Share market:** NSE hours (Mon–Fri 09:15–15:30 IST) plus the newest
@@ -72,38 +73,32 @@ old Docker files are archived in `docs/archive/docker/`.
     quote is recent, "closed" outside hours or when a snapshot well into the
     session still has an older day's quote (a holiday), and nothing
     otherwise. There is no holiday calendar.
-  - **"Live data refreshed N ago":** district pages only, from
-    `/api/data/freshness` (`useFreshness`). Shown only when every live feed
-    (`LIVE_FEED_KEYS`: weather, mandi, dams, news, alerts) is on time, and
-    it uses the oldest check.
-- **Report button** (`src/components/common/ReportButton.tsx`), mounted once
+- **Report link** (`src/components/common/ReportButton.tsx`), mounted once
   in `[locale]/layout.tsx`:
   - Opens a short form that already knows the page: title, address and, on
     district pages, the state, district and dashboard. It posts to the
     existing `/api/feedback`; a 429 gets its own message.
-  - Hidden on admin pages and on India module pages, which keep
-    `IndiaReportIssueButton` in the same corner.
-  - It is the only report form on district pages too (v5.3 removed the
-    separate "Report a mistake" button from "Check this data"):
-    `reportContext()` sends the state, district and module (or taluk) with
+  - Hidden on admin pages. India pages use it too.
+  - It is the only report form. `reportContext()` sends the state, district and module (or taluk) with
     every report made there.
 - `src/app/[locale]/[state]/[district]/<module>/page.tsx` — one folder per
-  module. The district layout renders the sidebar from the module registry, so
-  adding a folder plus a registry entry adds a module.
+  module. The tabs and the "All topics" list are built from the module registry
+  (`src/lib/topics.ts`), so adding a folder plus a registry entry adds a
+  module.
 - District pages share one shell from the district layout:
-  - `DistrictBar`: state › district › taluka, below the site header, with
-    the day, date and time in IST (`shell/useIstClock.ts`) and a "N of M live
-    feeds up to date" pill from `/api/data/freshness`. Hover lists each feed;
-    a click jumps to `#verify`.
-  - `GlanceRow`: Collector, MPs, people, projects, budget and next election,
-    on the district overview only. Module pages keep just the stale notice
-    at the top.
-  - Overview: a hero, number tiles and picture cards (`shell/OverviewCard.tsx`,
-    `shell/MoneySnippet.tsx`, drawings in `shell/overview-art.tsx`).
+  - `DistrictBar`: the six topic groups in the sticky tab bar, a quiet row
+    with the open group's topics, and "All topics" (a dialog with every topic
+    by group and one "Not collected yet" list). Whether a topic has something
+    to show is one shared rule, `topicHasContent` in `src/lib/freshness.ts`.
+  - Overview: one sentence and four figures, then plain lists: news, weather
+    and prices, five people to contact, topics, taluks (`district/overview/`;
+    what each list picks is in `src/lib/overview.ts`). The state, taluk and
+    not-open-yet pages use the same lists. Topic pages say the age of their
+    data once, under the title.
   - `StaleNotice` / `StaleDataNotice`: "this data is N days old", from each
     module's expected max age in the registry.
-  - `VerifyPanel`: "Check this data" at the bottom: source, data date, last
-    checked and how it is collected. It also shows each
+  - `VerifyPanel`: "How we know this" at the end, closed until opened:
+    source, checks and limits, one line per dataset. It also shows each
     dataset's double-check status from `/api/data/verification`
     (`shell/useVerification.ts`, parsing in `shell/verification.ts`). If that
     route fails or answers something unknown, the panel stays as before.
@@ -116,16 +111,20 @@ old Docker files are archived in `docs/archive/docker/`.
   refuses.
 - `src/app/[locale]/india/...` — the national roll-up, driven by
   `src/lib/india/india-modules.ts` and statically generated with revalidation.
+  What a page shows is decided in `src/lib/india/topics.ts` (no empty value,
+  one figure per topic, no fact twice, states compared on one measure only);
+  `src/components/india/` holds one stylesheet and the shared parts
+  (`KeyFigures`, `IndiaSection`, `RowList`, `BarTable`, `Fold`). Topics
+  without figures are named once at the end and get no link.
 - `src/app/[locale]/admin/...` — the admin console (tabs are client components
   under the same folder). `/admin/review` and `/admin/security` are standalone
-  tool pages; the 2FA recovery page is `/[locale]/admin-recover`, outside the
-  admin layout so it opens while logged out.
+  tool pages. The admin is not on the public site; run the app locally.
 - Everything public lives under `src/app/[locale]/…` (about, contribute,
   feedback, support, privacy and disclaimer moved there in e505d27). Directly
   under `src/app/` there are only the root layout and page, the error and
   not-found pages, global CSS, the favicon and the SEO/metadata routes below.
 - SEO: `src/app/robots.ts`, `src/app/sitemap.ts` (built from the active
-  district list), `opengraph-image.tsx`, `manifest.ts`. `public/.well-known/`
+  district list), `share-image.png/route.tsx` (the one picture for every shared link, used by `src/lib/share-preview.ts`), `manifest.ts`. `public/.well-known/`
   holds `security.txt` and `funding-manifest-urls`; `public/funding.json` is the
   FLOSS/fund manifest.
 
@@ -167,8 +166,8 @@ old Docker files are archived in `docs/archive/docker/`.
    original jobs:
    - `scrape-alerts` reads NDMA SACHET, the official disaster-alert feed.
    - `scrape-weather` falls back to Open-Meteo when OpenWeather fails.
-   - `health-score` recomputes district report cards (a stored grade expires
-     after 7 days).
+   - `health-score` recomputes a score per district from measured items only.
+     No page shows it until most items are measured.
    - `verify-data` runs the double-check (item 7 below).
    - `dedupe-data` runs the duplicate guard (item 9 below).
    - `scrape-courts` reads NJDG; `scrape-jjm`, `scrape-schools`,
@@ -189,8 +188,7 @@ old Docker files are archived in `docs/archive/docker/`.
        `ftp:data:mgnrega:<slug>` (`src/scraper/lib/district-snapshot.ts`). No
        expiry; written only after every check passed, so a failed run keeps
        the last good one. Read with `readDistrictSnapshot()` by the data API
-       (schools, gram-panchayat), the freshness and dataset-dates routes and
-       the district report card.
+       (schools, gram-panchayat) and the freshness and dataset-dates routes.
      - The NJDG courts snapshot: `ftp:courts:njdg:<slug>`, and High Courts at
        `ftp:courts:njdg-hc:<stateCode>` (`src/lib/courts/store.ts`, 120-day
        expiry). The collector also writes this year's filed / decided /
@@ -201,8 +199,16 @@ old Docker files are archived in `docs/archive/docker/`.
 4. **Serving** — `src/app/api/data/[module]/route.ts` is the single read API.
    It normalises `?district=` / `?state=`, reads through the Redis cache
    (`src/lib/cache.ts`, short TTL) and returns `{ data, updatedAt, source }`.
-   Pages are server components that call the same loaders directly; client
-   components (charts, tickers) use React Query hooks in `src/hooks/`.
+   - **What each page needs** is one list, `src/lib/page-queries.ts`.
+     `TopicPageData` in a topic's `layout.tsx` runs those routes on the server
+     (`src/lib/page-data.ts`) and puts the answers in the page. Components ask
+     for the same address with `useQuery(apiQuery(url))` (`src/lib/api-client.ts`;
+     the address is the key) and find the answer there, so the published file
+     holds the real content without JavaScript, and one address is read once.
+   - A file is opened hours after it was drawn: `useClientNow()` is the moment
+     of drawing until the page has opened, then the reader's clock.
+     `useUrlQuery()` reads `?…` after opening; `useSearchParams()` would leave
+     the page out of the file.
    Smaller read-only routes sit beside it for single features:
    - `election-events` (election calendar)
    - `leader-news` (headlines naming a leader, for the leader detail sheet)
@@ -215,7 +221,7 @@ old Docker files are archived in `docs/archive/docker/`.
    - `dataset-dates` (newest date per dataset, for the stale notice and the
      verification panel)
    - `freshness` (how old each dataset is, for the stale notice, the
-     district bar and the status strip)
+     topic list and "How we know this")
    - `verification` (the double-check status per dataset, item 7)
    - `forecast` (today, tomorrow and the next days, item 8)
    - `court-pendency` (the NJDG snapshot; it never returns the hand-seeded
@@ -266,7 +272,7 @@ old Docker files are archived in `docs/archive/docker/`.
      time; else the old reading in grey with its age.
    - `src/components/weather/` draws it (`ForecastCards`, `ForecastStrip`,
      `ForecastDaySheet`, `WeatherArt`); the district overview shows today's
-     weather with `src/components/district/TodayWeatherTile.tsx`.
+     weather with `DailyFacts` in `district/overview/OverviewParts.tsx`.
 
 9. **Duplicates** — `src/lib/dedupe/`:
    - `keys.ts`: when two rows are the same thing (canonical names, exam
@@ -325,28 +331,25 @@ Writers: `scrape-news`, `generate-insights`, and the catch-up cron
 ## 5. Authentication and security
 
 - **Admin sessions** (`src/lib/admin-auth.ts`): login = password + TOTP. A
-  session is a random id stored in Redis (`admin:session:<id>`, short TTL,
+  session is a random id in the store, Redis or Postgres (`admin:session:<id>`, short TTL,
   delete to revoke) plus an HMAC-signed cookie `<id>.<expiry>.<hmac>` signed
-  with `ADMIN_SESSION_SECRET`. `requireAdmin()` verifies HMAC, expiry and Redis
-  presence, and is called by every admin route, page and server action. It also
-  accepts a timing-safe ops header (`x-admin-secret` = `ADMIN_PASSWORD`) so
-  curl-based tooling works; that path is rate-limited. The header skips 2FA, so
-  anything that changes security or decrypts secrets uses `requireAdminCookie()`
-  (cookie session only): 2FA setup / verify / disable, the recovery e-mail and
-  phone (plus a current code while 2FA is on), logout-all, the API-key vault
-  and revealing a stored service login. Rules: `src/lib/admin-second-factor.ts`.
+  with `ADMIN_SESSION_SECRET`. `requireAdmin()` verifies HMAC, expiry and that
+  the session still exists, and is called by every admin route, page and server
+  action. There is no other way in: a password in a header is not accepted. A
+  failed read of the 2FA state ends the login. Rules:
+  `src/lib/admin-second-factor.ts`; runbook: `docs/RUNBOOKS/admin-auth.md`.
 - **TOTP** (`src/lib/totp.ts`): secret encrypted at rest with
-  `ENCRYPTION_SECRET`; the 2FA step is bound to a signed challenge cookie so it
+  `ENCRYPTION_SECRET` (AES-256-GCM, `src/lib/encryption.ts`); a code works once; the 2FA step is bound to a signed challenge cookie so it
   cannot be reached without the password step, and is rate-limited. Every code
-  check (login, vault unlock, 2FA verify / disable, recovery change) is
-  throttled per IP and fails closed. The lost-phone page is
-  `/[locale]/admin-recover`, outside the admin layout.
+  check (login, vault unlock, 2FA verify / disable) is throttled per IP and
+  fails closed. Lost phone and codes: `scripts/turn-off-admin-2fa.ts`.
 - **API Key Vault** (`src/lib/vault-session.ts`): a separate, shorter TOTP-bound
   session for revealing stored third-party keys, bound to the admin cookie
   (`requireVaultSession()`); the unlock code is throttled and counts towards
   the login lockout; reveals are capped and audit-logged (`src/lib/audit-log.ts`).
-- **Rate limiting** (`src/lib/rate-limit.ts`): Redis counters keyed by a salted
-  hash of the IP (`VOTE_IP_SALT`, `hashIp(getClientIp(req))`). Citizens' raw
+- **Rate limiting** (`src/lib/rate-limit.ts`): counters keyed by an HMAC of the
+  address (`VOTE_IP_SALT`, `hashIp(getClientIp(req))`; IPv6 by its /64). The live
+  Worker answers 503 when the limiter, the store or the key is missing. Citizens' raw
   IPs are never stored (feedback keeps the same salted hash); only the admin's
   own login IP is kept, in `AdminAuth` and the admin audit log.
 - **Crons**: bearer `CRON_SECRET`, plus Redis locks on the slow collectors.
@@ -431,8 +434,8 @@ scripts/          reusable ops scripts (i18n index, geo rewind, health scores, a
                   archive/ = provenance only; not type-checked by the app tsconfig
 src/app/          routes (see section 2)
 src/components/   UI by area: district/ (the kit: ui.tsx, visuals.tsx, DetailSheet;
-                  shell/ = district bar, glance row, overview cards, verify panel),
-                  layout/, home/ (home page + site chrome: header, status strip,
+                  shell/ = topic tabs, glance row, overview cards, "How we know this"),
+                  layout/, home/ (home page + site chrome: header, date line,
                   footer), india/, map/, admin/, support/, site/, common/
                   (ReportButton, LanguageMenu), graphics/ (shared SVG category
                   glyphs), weather/ (forecast cards and drawings), and per-module

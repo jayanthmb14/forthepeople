@@ -1,105 +1,31 @@
 {
-  "description": "Government projects tracked through news — every fact linked to its source",
   "sourceLabel": "News reports",
-  "notice": "<b>Data transparency notice:</b> Infrastructure project data on this page is aggregated from publicly available news articles and government press releases. ForThePeople.in does not independently verify construction progress or budget figures. Each data point is linked to its source article. For official project status, contact the executing agency directly. This is not an official government tracker.",
   "empty": {
-    "title": "No infrastructure projects tracked yet.",
-    "body": "We have not added projects for this district yet."
-  },
-  "biggest": {
-    "title": "Biggest projects by money",
-    "units": "Latest budget reported in the news for each project (top 5, cancelled ones left out)",
-    "simple": "The biggest is <b>{name}</b>, at {amount}.",
-    "sub": "{category}, {status}"
-  },
-  "byCategory": {
-    "legend": "Projects"
+    "title": "We do not follow any government projects here yet."
   },
   "list": {
     "title": "Projects",
-    "category": "Category",
-    "categoryAria": "Filter projects by category",
-    "status": "Status",
     "statusAria": "Filter projects by status",
     "all": "All",
-    "sort": "Sort",
-    "sortLatest": "Latest update",
-    "sortBudget": "Budget (highest)",
-    "sortProgress": "Most complete",
-    "noMatch": "No projects match these filters.",
-    "noMatchBody": "Pick another category or status to see more projects."
+    "planned": "Promised or approved",
+    "late": "Late or stopped",
+    "isLate": "Late"
   },
-  "cancelledTitle": "Cancelled or shelved projects ({n})",
   "scope": {
     "STATE": "State project",
     "NATIONAL": "National project"
   },
-  "update": {
-    "ANNOUNCEMENT": "Announcement",
-    "APPROVAL": "Approval",
-    "TENDER": "Tender",
-    "CONSTRUCTION_START": "Construction start",
-    "BUDGET_INCREASE": "Budget increase",
-    "BUDGET_DECREASE": "Budget decrease",
-    "DELAY": "Delay",
-    "STALL": "Stall",
-    "PROGRESS_UPDATE": "Progress update",
-    "CONTROVERSY": "Concern raised",
-    "COMPLETION": "Completion",
-    "CANCELLATION": "Cancellation",
-    "PHASE_COMPLETE": "Phase complete",
-    "INAUGURATION": "Inauguration",
-    "REVIEW": "Review",
-    "SEED": "Initial record",
-    "ADMIN_EDIT": "Admin edit"
-  },
-  "people": {
-    "pending": "People & agency data pending",
-    "announcedBy": "Announced by: <name>{who}</name>",
-    "announcerPending": "Announcer pending",
-    "also": "Also:",
-    "more": "+ {n} more",
-    "announcerHint": "This attribution is based on news reports. It indicates who publicly announced this project, not who is responsible for its current status.",
-    "partyHint": "Party affiliation shown as reported in news media at the time of announcement. Shown for transparency, not as political endorsement."
-  },
   "card": {
     "court": "Subject to court proceedings",
     "courtHint": "This project is referenced in court proceedings. ForThePeople.in reports the fact, not a judgment on the matter.",
-    "statusFromNews": "Status derived from news reports.",
-    "budgetUnknown": "Budget not disclosed",
-    "asReported": "As reported in news media",
-    "noTimeline": "Timeline not announced",
     "progress": "Progress",
-    "notVerified": "Not yet cross-verified by news sources",
-    "singleSource": "Single source, awaiting additional verification",
-    "cancelReason": "Cancellation reason:",
-    "more": "See details",
-    "cardAria": "{name}: show details",
-    "late": "{months, plural, one {# month} other {# months}} late",
-    "sourcesAgree": "{n} sources agree"
+    "cancelReason": "Why it was cancelled"
   },
   "timeline": {
-    "empty": "No timeline entries yet. Updates appear here as news covers this project.",
-    "footer": "Data sourced from news articles. Not independently verified. Contact {agency} for official status.",
-    "footerNoAgency": "Data sourced from news articles. Not independently verified. Contact the executing agency for official status.",
-    "verified": "verified",
-    "verifiedHint": "Verified by the news-extraction AI verifier",
-    "complete": "{pct}% complete",
-    "source": "Source",
-    "adminEdit": "Source: Admin edit (manual update)"
-  },
-  "analysis": {
-    "loading": "Loading analysis…",
-    "soon": "AI analysis will be available soon — generated in the background once this project has news coverage.",
-    "title": "Project analysis",
-    "citizens": "For citizens",
-    "accountability": "For accountability",
-    "sources": "Source: {n, plural, one {# news article} other {# news articles}}.",
-    "byModel": "Written by {model}.",
-    "byAi": "Written by AI, reviewed against the sources listed."
+    "footer": "From news articles, not independently verified. Contact {agency} for official status.",
+    "footerNoAgency": "From news articles, not independently verified. Contact the executing agency for official status."
   },
   "legal": {
-    "heading": "Legal notice",
     "englishOnly": "The official version of this legal text is in English.",
     "p1": "Infrastructure project data on ForThePeople.in is compiled from publicly available news articles and government press releases under <hl>Article 19(1)(a)</hl> of the Indian Constitution (Right to Freedom of Speech and Expression) and India's <hl>National Data Sharing and Accessibility Policy (NDSAP)</hl>.",
     "p2": "Person and party attribution reflects public announcements as reported in news media at the time of the project's announcement and does not constitute an assessment of performance, responsibility, or current political affiliation. Political party affiliations shown may not reflect current affiliations due to party changes or restructuring. Display of political affiliations is for citizen transparency and does not constitute endorsement or opposition to any political party.",
@@ -108,23 +34,14 @@
     "p5": "News headlines are displayed under fair dealing provisions of the <hl>Indian Copyright Act, 1957 §52(1)(a)(ii)</hl> for reporting current events and public interest.",
     "p6": "For verified project information, contact the relevant executing agency directly. ForThePeople.in is an independent citizen transparency initiative and is not affiliated with, endorsed by, or opposed to any government body, political party, or executing agency."
   },
-  "noticeShort": "From news reports and government press releases, each linked to its source.",
-  "noticeMore": "Read more",
-  "explainerTap": "Tap a project to see its money, its dates and every news update.",
   "sheet": {
-    "openNews": "Open latest news",
+    "openNews": "Read the report",
     "statusNow": "Where it stands",
-    "statusLine": "{status}: {pct}% done",
-    "progressAsOf": "Progress as of {date}",
-    "progressApprox": "Progress is approximate. Last checked: {date}",
-    "contactAgency": "Contact {agency} for the official status.",
-    "sourcesAgree": "{n} news sources agree on these facts.",
-    "money": "Money",
+    "progressAsOf": "{pct}% as of {date}",
     "firstBudget": "Budget first announced",
     "budgetNow": "Budget now",
     "change": "Change in budget",
     "released": "Money released",
-    "dates": "Dates",
     "announced": "Announced",
     "approved": "Approved",
     "tender": "Tender issued",
@@ -133,18 +50,26 @@
     "revisedEnd": "New finish date",
     "finished": "Finished on",
     "cancelled": "Cancelled on",
-    "people": "Who is involved",
+    "people": "People named",
     "contractor": "Contractor",
-    "updates": "{n, plural, =0 {News updates} one {# news update, newest first} other {# news updates, newest first}}",
-    "sources": "Source articles"
+    "updates": "In the news, newest first",
+    "sources": "Sources",
+    "court": "In court",
+    "announcedBy": "Announced by",
+    "agency": "Office in charge",
+    "budget": "Budget",
+    "googleNews": "Report on Google News",
+    "firstEnd": "First promised for",
+    "how": "Who builds it",
+    "ppp": "A company and the government together (PPP)"
   },
   "v5": {
     "stage": {
-      "announced": "Announced",
-      "approved": "Approved",
-      "building": "Under construction",
-      "completed": "Completed",
-      "stalled": "Stalled",
+      "announced": "Promised",
+      "approved": "Approved, not started",
+      "building": "Being built",
+      "completed": "Finished",
+      "stalled": "Stopped",
       "cancelled": "Cancelled"
     },
     "kind": {
@@ -167,12 +92,7 @@
     },
     "point": {
       "deadlinePassed": "Deadline passed {months, plural, one {# month} other {# months}} ago",
-      "budgetUp": "Budget revised up by {pct}%",
-      "budgetDown": "Budget revised down by {pct}%",
       "noNews": "No news for {days} days",
-      "noNewsEver": "No news reports tracked yet",
-      "noNewsNoSource": "No news report or source link yet",
-      "progressUnknown": "Progress not reported",
       "noSource": "No source link yet",
       "oneSource": "Only one source so far",
       "maybeSame": "May be the same project as “{name}”",
@@ -180,44 +100,42 @@
     },
     "card": {
       "noDescription": "No description published yet.",
-      "where": "Where: {place}",
-      "lastUpdate": "Last update {n, plural, =0 {today} one {# day ago} other {# days ago}}",
-      "noUpdateDate": "Update date not known",
-      "sources": "{n, plural, =0 {no source link} one {# source} other {# sources}}",
-      "budget": "Budget {amount}",
-      "budgetUnknown": "Budget not published",
       "due": "Due {date}",
       "finished": "Finished {date}",
       "cancelled": "Cancelled {date}",
-      "noDue": "No finish date published"
+      "wasDue": "Was due {date}",
+      "moved": "First promised for {first}, now {date}",
+      "lateDue": "News reports say it is late, now due {date}"
     },
-    "tiles": {
-      "total": "Projects we follow",
-      "totalSub": "{n} under construction",
-      "late": "Late or stalled",
-      "lateSub": "Past the finish date, or stopped",
-      "completed": "Completed",
-      "budget": "Money announced",
-      "budgetSub": "{n, plural, one {# project} other {# projects}} with a budget"
-    },
-    "explainer": "We follow <num>{total}</num> {total, plural, one {project} other {projects}} in {district}: <num>{building}</num> under construction, <num>{planned}</num> announced or approved and <num>{done}</num> completed.",
-    "explainerLate": "<num>{late}</num> {late, plural, one {is} other {are}} late or stalled.",
-    "explainerQuiet": "<num>{quiet}</num> {quiet, plural, one {has} other {have}} had no news for three months or more.",
-    "stages": {
-      "title": "Where the projects stand",
-      "aria": "Projects by stage: {list}",
-      "item": "{n} {label}"
-    },
-    "hidden": "Not counted here: {n, plural, one {# news item that is not a building project} other {# news items that are not building projects}} (for example a road renaming).",
-    "sortStage": "Being built first",
+    "explainer": "We follow <num>{total}</num> {total, plural, one {project} other {projects}} in {district}: {stages}.",
+    "explainerLate": "<num>{late}</num> {late, plural, one {is} other {are}} late.",
     "pointsTitle": "Our notes",
-    "pointsHint": "Worked out by ForThePeople.in from the dates, budgets and sources above. They are not a judgement.",
-    "what": "What it is",
-    "kindChart": {
-      "title": "Projects by type",
-      "units": "Number of projects of each type, cancelled ones included",
-      "simple": "Most projects here are <b>{name}</b>: {n} of {total}."
+    "legalSummary": "Legal notice (how this page is compiled)",
+    "count": {
+      "building": "{n} being built",
+      "planned": "{n} promised or approved",
+      "completed": "{n} finished",
+      "cancelled": "{n} cancelled"
     },
-    "legalSummary": "Legal notice (how this page is compiled)"
+    "noLink": "For {n, plural, one {# project} other {# projects}} we have not found a page to link to yet.",
+    "answer": "We follow <num>{total}</num> {total, plural, one {project} other {projects}} in {district}.",
+    "stagesTitle": "How far the projects are",
+    "checked": "When we last checked, on {date}, {list}.",
+    "checkedNoDate": "When we last checked, {list}.",
+    "then": {
+      "completed": "{n, plural, one {# was} other {# were}} finished",
+      "building": "{n, plural, one {# was} other {# were}} being built",
+      "stalled": "{n} had stopped",
+      "planned": "{n, plural, one {# was} other {# were}} promised or approved, but work had not started",
+      "cancelled": "{n, plural, one {# was} other {# were}} cancelled"
+    },
+    "done": "{pct}% done"
+  },
+  "end": {
+    "share": "Government projects in {district}: stage, budget and dates."
+  },
+  "why": {
+    "q": "Why has work not started?",
+    "a": "{n, plural, one {# project is} other {# projects are}} only promised or approved. We have not found a date for the work to start, or a reason for the wait. You can ask the government, and it must answer."
   }
 }

@@ -6,13 +6,16 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/db";
+import { readBody, NOT_A_FORM } from "@/lib/read-body";
+import { errorSummary } from "@/lib/error-summary";
 import { bustSupporterCaches } from "@/lib/supporter-cache";
 import { validRazorpaySignature } from "@/lib/supporter-payment";
 import { recordOneTimePayment } from "@/lib/record-supporter-payment";
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const body = await readBody(req);
+    if (!body) return NextResponse.json({ success: false, error: NOT_A_FORM }, { status: 400 });
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature, contributionId } = body as {
       razorpay_order_id: string;
       razorpay_payment_id: string;
@@ -75,7 +78,7 @@ export async function POST(req: NextRequest) {
         contribution,
       );
     } catch (supporterErr) {
-      console.error("[verify] Supporter upsert failed:", supporterErr);
+      console.error("[verify] Supporter upsert failed:", errorSummary(supporterErr));
     }
 
     // Clear every supporter list so the walls show it at once
@@ -83,7 +86,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, message: "Payment verified" });
   } catch (err) {
-    console.error("[verify]", err);
+    console.error("[verify]", errorSummary(err));
     return NextResponse.json({ success: false, error: "Verification failed" }, { status: 500 });
   }
 }

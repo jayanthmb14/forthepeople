@@ -1,54 +1,15 @@
 {
-  "backTo": "Back to {name}",
-  "loading": "Loading {unit}…",
   "title": "{name} {unit}",
-  "descVillages": "Part of {district} district, with {n} {label}.",
-  "descUrban": "Part of {district} district. An urban zone.",
-  "tilePopulation": "Population",
-  "tileArea": "Area",
-  "unitKm2": "km²",
-  "simplePeople": "About <b>{pop}</b> people live in {name}, across <b>{n}</b> {label}.",
-  "simpleBiggestSome": "Of the {k} with a population on record, the biggest is <b>{name}</b>, with <b>{pop}</b> people.",
-  "simpleBiggestAll": "The biggest is <b>{name}</b>, with <b>{pop}</b> people.",
-  "biggestTitle": "The {n} biggest {label}",
-  "biggestUnits": "People living in each",
-  "people": "{n} people",
-  "sizesTitle": "{label} by size",
-  "sizesUnits": "How many fall in each population group",
-  "sizesSimple": "{count} of the {total} {label} with a population on record fall in one group: <b>{band}</b>.",
-  "sizesAria": "{label} of {name}, grouped by how many people live in each",
-  "bandUnder": "Under {max} people",
-  "bandRange": "{min} to {max} people",
-  "bandTop": "{min} people or more",
-  "sectionSee": "See data for this {unit}",
-  "sectionVillages": "{label} in {name}",
-  "tapHint": "Tap any one of the {label} to see all its numbers.",
-  "searchPlaceholder": "Search {label}…",
-  "noMatch": "None of the {label} match “{q}”.",
-  "openVillage": "Details of {name}",
-  "sheetSub": "In {taluk} {unit}, {district} district.",
-  "openPage": "Open the full page",
-  "viewOnMaps": "View on maps",
-  "rowLocal": "Local name",
-  "rowHomes": "Homes",
-  "rowPerHome": "People in each home",
-  "rowRank": "Rank by people, among {label}",
-  "rankValue": "{rank} of {total}",
-  "rowShare": "Share of the people in {name}",
-  "rowPin": "PIN code",
-  "sheetNoNumbers": "We do not have the number of people, homes or the PIN code for this place yet.",
-  "labels": {
-    "Villages": {
-      "title": "Villages",
-      "inline": "villages"
-    },
-    "Localities": {
-      "title": "Localities",
-      "inline": "localities"
-    },
-    "Wards": {
-      "title": "Wards",
-      "inline": "wards"
-    }
-  }
+  "oneOf": "{name} is one of the {n} {units} of {district} district.",
+  "oneOfIn": {
+    "mumbai": "{name} is one of the {n} {units} of Mumbai Suburban district.",
+    "kolkata": "{name} is one of the {n} {units} of the Kolkata Municipal Corporation."
+  },
+  "notOfficial": "{name} is in {district} district. Our list of {units} here is not the official one, and we are checking it.",
+  "police": "Police stations",
+  "allPolice": "All police stations in {district}",
+  "others": "Other {units} of {district}",
+  "whole": "{district} district",
+  "wholeNote": "News, weather, prices, officers and services are for the whole district.",
+  "open": "Open {district} district"
 }

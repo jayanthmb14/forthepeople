@@ -68,8 +68,3 @@ export function districtNameIn(locale: string, d: { slug: string; stateSlug: str
   const reg = getDistrict(d.stateSlug, d.slug);
   return reg ? placeName(reg, locale) : d.name;
 }
-
-/** Every spelling of a place (English, local script, names[*]), lower-cased, for search. */
-export function placeSearchText(p: NamedPlace): string {
-  return [p.name, p.nameLocal ?? "", ...Object.values(p.names ?? {})].join(" ").toLowerCase();
-}

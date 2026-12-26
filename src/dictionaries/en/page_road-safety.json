@@ -1,0 +1,109 @@
+{
+  "city": {
+    "bengaluru-urban": "Bengaluru",
+    "mumbai": "Mumbai",
+    "pune": "Pune",
+    "new-delhi": "Delhi",
+    "chennai": "Chennai",
+    "hyderabad": "Hyderabad",
+    "kolkata": "Kolkata",
+    "lucknow": "Lucknow"
+  },
+  "answer": {
+    "city": "{n} people died on the roads of {place} in 2024.",
+    "state": "We have no count for {district} alone. In all of {place}, {n} people died on the roads in 2024.",
+    "month": "That is about {n} people every month.",
+    "day": "That is about {n} people every day."
+  },
+  "people": {
+    "month": "One month on the roads of {place}",
+    "day": "One day on the roads of {place}",
+    "year": "In the whole of 2024, the police counted {accidents} accidents. {deaths} people died in them.",
+    "eachMonth": "Each figure is one person. About {n} people lost their lives in an average month of 2024.",
+    "eachDay": "Each figure is one person. About {n} people lost their lives on an average day of 2024."
+  },
+  "scope": {
+    "city": "The report counts the city, not the district.",
+    "delhi": "This is for all of Delhi, not only New Delhi district.",
+    "mumbai": "The report gives one count for Mumbai, not one for each of its two districts.",
+    "state": "The report does not count {district} on its own, so this is the whole state."
+  },
+  "compare": {
+    "title": "Deaths for every 100 accidents",
+    "of": "{n} deaths",
+    "better": "Fewer deaths than in {base}, for the same number of accidents",
+    "same": "About the same as in {base}",
+    "behind": "More deaths than in {base}, for the same number of accidents",
+    "note": "Counted this way, a big place and a small place can stand side by side."
+  },
+  "help": {
+    "title": "If you see an accident",
+    "n112": "Any emergency",
+    "ambulance": "Free ambulance",
+    "tap": "Tap to call",
+    "aria": "Call {name}: {number}",
+    "call": {
+      "title": "Call first",
+      "text": "Do not wait for somebody else to call."
+    },
+    "where": {
+      "title": "Say where you are",
+      "text": "Name a shop, a crossing or a milestone near you."
+    },
+    "safe": {
+      "title": "Keep yourself safe",
+      "text": "Stand where other vehicles cannot hit you."
+    },
+    "law": {
+      "title": "You may help. The law protects you.",
+      "text": "Nobody, not even the police, can force a helper to give a name or address."
+    }
+  },
+  "who": {
+    "title": "Who dies on India's roads?",
+    "intro": "In all of India, {n} people died in 2024. That is about {rate} of every 1 lakh people. Out of every 100 who died:",
+    "twoWheeler": "were on a two-wheeler",
+    "foot": "were walking",
+    "car": "were in a car, taxi or van",
+    "rest": "The other {n} were in autos, buses and trucks, on cycles, or travelling another way."
+  },
+  "helmet": {
+    "title": "People who died without a helmet",
+    "all": "people in India died in 2024 and were not wearing a helmet. That is about {n} every day.",
+    "behind": "About {n} of every 100 of them were sitting behind the driver. The person at the back needs a helmet too.",
+    "note": "The report does not say how many of them a helmet would have saved."
+  },
+  "why": {
+    "title": "Why it matters",
+    "body": "One accident can take away a mother, a father or a child in a moment. Many things help: a helmet, a seat belt, a slower speed, a safe place to cross, and street lights that work. Some of these are in our own hands. For the others, we can ask."
+  },
+  "ask": {
+    "q1": "Which roads and crossings near us have the most accidents, and is there a safe place to cross there?",
+    "q2": "Which street lights near us do not work, and when will they be repaired?",
+    "q3": "Who checks that both people on a two-wheeler wear a helmet?",
+    "who": "the traffic police, or the office that looks after the road (your city or town office, or the Public Works Department)."
+  },
+  "next": {
+    "q": "Is a road near you broken?",
+    "a": "See how to report a pothole"
+  },
+  "nextHelp": {
+    "q": "Whom can I call for help?",
+    "a": "See help lines"
+  },
+  "notes": {
+    "police": "These are the accidents the police wrote down. The report says that police, hospital and transport office counts can differ.",
+    "city": "The report counts 50 large cities. A city and a district do not always have the same border.",
+    "missing": "The report counts states and 50 large cities. {district} is not one of those cities, so we show the state and do not guess.",
+    "about": "\"Every month\" and \"every day\" are averages: the count of the year divided by 12 months or 366 days. Some months have more, some fewer.",
+    "rate": "We worked out the deaths for every 100 accidents from the two counts in the report. One accident can kill more than one person. The figure also depends on how many small accidents are reported to the police.",
+    "size": "A bigger place has more people and more vehicles, so it also has more accidents. That is why we do not rank places by the number of deaths.",
+    "bengal": "West Bengal did not send its 2024 count in the usual form. The ministry took it from another police system, so it should not be compared with earlier years."
+  },
+  "source": {
+    "report": "Road Accidents in India 2024 (report)",
+    "reportWhen": "Year 2024, published June 2026",
+    "law": "Rules that protect people who help",
+    "lawWhen": "1 October 2020"
+  }
+}

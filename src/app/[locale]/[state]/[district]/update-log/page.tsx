@@ -4,121 +4,61 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// ═══════════════════════════════════════════════════════════════════════
-//  What changed and when (Update log) — docs/LAYOUT.md page recipe
-// ═══════════════════════════════════════════════════════════════════════
-//  The question: "What changed on my district's pages, and when?"
+// What changed and when — "What changed on my district's pages, and when?"
 //
-//    PageHeader → Explainer (the newest change, in words) → 4 StatTiles →
-//    ONE picture (who made the recent changes) → filter chips → the
-//    changes GROUPED BY DAY. Inside a day, repeated changes of the same
-//    kind to the same page are one line ("News · 3 new news stories ·
-//    automatically"), so 288 weather readings are one line, not 288 rows.
-//    Tapping a line opens a DetailSheet with every entry behind it (time,
-//    the note as it was logged, records) and "Open the page" → Show older
-//    changes → Share.
+//   title → how many changes, and the newest → a filter by who made them →
+//   the changes by day, each with the emoji of its page, eight lines first, then "Show older changes" →
+//   Share. A line opens a sheet with every entry behind it.
 //
-//  Data: GET /api/data/update-log (newest first, cursor paging). `filter`
-//  narrows it to automatic updates, admin edits or data imports
-//  ("scrapers" is only the API's filter key). `?module=<slug>` on this
-//  page's URL shows one page's changes (the verification panel links here
-//  that way). The notes are shown as they were logged (English), inside the
-//  sheet only; every line on the page is built from the log's fields in the
-//  reader's language. The person behind an admin edit is never shown.
-//  Words: src/dictionaries/<locale>/page_update-log.json.
+// Data: GET /api/data/update-log (newest first, cursor paging). `filter`
+// narrows it ("scrapers" is only the API's key for automatic updates).
+// `?module=<slug>` shows one page's changes. The person behind an admin
+// edit is never shown. Notes are shown as logged (English), in the sheet.
 "use client";
 
-import type React from "react";
-import { Suspense, use, useCallback, useMemo, useState } from "react";
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { use, useCallback, useMemo, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { ChevronRight, History, X } from "lucide-react";
+import { CalendarDays, FileUp, Layers, PencilLine, RefreshCw, type LucideIcon } from "lucide-react";
+import TopicChip from "@/components/community/TopicChip";
+import IconTitle from "@/components/community/IconTitle";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
-import {
-  ModulePage,
-  PageHeader,
-  StatStrip,
-  StatTile,
-  Section,
-  Card,
-  Chips,
-  LoadingShell,
-  ErrorBlock,
-  EmptyState,
-  ProgressBar,
-  ToolbarButton,
-  formatIST,
-} from "@/components/district/ui";
-import { Explainer } from "@/components/district/visuals";
+import { Chips, EmptyState, ErrorBlock, LoadingShell, ModulePage, PageHeader, PrimaryButton, ToolbarButton, formatIST } from "@/components/district/ui";
 import { DetailSheet, DetailList } from "@/components/district/DetailSheet";
-import { PageActions, useClientNow } from "@/components/district/page-kit";
+import { PageActions } from "@/components/district/page-kit";
+import { Row, Rows } from "@/components/services-2/rows";
+import { byDay, changeLines, type ChangeRow } from "@/lib/change-lines";
 import { getModuleMeta, hueClass } from "@/lib/design/hues";
+import { useUrlQuery } from "@/hooks/useUrlQuery";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
-
-interface UpdateLogRow {
-  id: string;
-  source: string;
-  actorLabel: string | null;
-  action: string;
-  moduleName: string | null;
-  description: string | null;
-  recordCount: number | null;
-  tableName: string;
-  timestamp: string;
-}
+import { API_STALE_MS, apiKey, fetchJson } from "@/lib/api-client";
+import { updateLogUrl } from "@/lib/page-queries";
 
 interface UpdateLogResponse {
-  data: UpdateLogRow[];
+  data: ChangeRow[];
   total: number;
   nextCursor: string | null;
 }
 
-type FilterTab = "all" | "scrapers" | "admin" | "seeds";
+const FILTERS = ["all", "scrapers", "admin", "seeds"] as const;
+type Filter = (typeof FILTERS)[number];
+const FILTER_ICON: Record<Filter, LucideIcon> = { all: Layers, scrapers: RefreshCw, admin: PencilLine, seeds: FileUp };
 
-/** Who made the change → message key; `auto` = came in on its own. */
-const BY: Record<string, { key: string; auto?: boolean }> = {
-  scraper: { key: "byAuto", auto: true },
-  cron: { key: "byScheduled", auto: true },
-  admin_edit: { key: "byAdmin" },
-  api: { key: "byImport" },
-  ai_bot: { key: "byAi" },
-};
-
-/** Kind of change → message key. */
-const ACTIONS: Record<string, string> = { create: "actionCreate", update: "actionUpdate", delete: "actionDelete" };
-
+/** Who made the change → message key. */
+const BY: Record<string, string> = { scraper: "byAuto", cron: "byAuto", admin_edit: "byAdmin", api: "byImport", ai_bot: "byAi" };
+/** Kinds of change with a sentence of their own (line.<kind>). */
+const ACTIONS = new Set(["create", "update", "delete"]);
 /** Pages with their own wording for "N new …" (line.<slug>). */
 const OWN_WORDS = new Set(["news", "weather", "crops"]);
 
-/** Rows per API call (the API's maximum). */
-const PAGE_SIZE = 100;
+/** Lines shown before "Show older changes". */
+const FIRST_LINES = 8;
 /** Entries listed in one line's sheet before "and N more". */
 const SHEET_ROWS = 25;
-
-const bold = (chunks: React.ReactNode) => <strong>{chunks}</strong>;
-
-/** The IST calendar day of a timestamp, as "YYYY-MM-DD". */
-function istDay(ts: string | number | Date): string {
-  return new Date(ts).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
-}
 
 /** "Mandya Industrial Hub: ANNOUNCEMENT" → "Mandya Industrial Hub: announcement". */
 function tidyNote(note: string): string {
   return note.replace(/:\s*([A-Z][A-Z_]+)\s*$/, (_, tag: string) => `: ${tag.toLowerCase().replace(/_/g, " ")}`);
-}
-
-/** One line on the page: every change of one kind to one page on one day. */
-interface Line {
-  key: string;
-  moduleName: string | null;
-  action: string;
-  source: string;
-  records: number;
-  newest: string;
-  oldest: string;
-  rows: UpdateLogRow[];
 }
 
 function UpdateLogInner({ params }: { params: Promise<{ locale: string; state: string; district: string }> }) {
@@ -128,308 +68,132 @@ function UpdateLogInner({ params }: { params: Promise<{ locale: string; state: s
   const mt = useModuleText();
   const districtName = useDistrictName(state, district);
   const base = `/${locale}/${state}/${district}`;
-  const searchParams = useSearchParams();
-  const moduleParam = searchParams.get("module");
+  const moduleParam = useUrlQuery().get("module");
   const moduleFilter = moduleParam && getModuleMeta(moduleParam) ? moduleParam : null;
-  const [filter, setFilter] = useState<FilterTab>("all");
+  const [filter, setFilter] = useState<Filter>("all");
+  const [older, setOlder] = useState(false);
   const [openKey, setOpenKey] = useState<string | null>(null);
   // Stable, so the sheet's focus handling does not re-run on every render.
   const closeSheet = useCallback(() => setOpenKey(null), []);
-  const num = (n: number) => f.number(n);
 
   const { data, isLoading, error, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery<UpdateLogResponse>({
-    queryKey: ["update-log", district, filter, moduleFilter],
+    queryKey: apiKey({ url: updateLogUrl(district, filter, moduleFilter), part: "pages" }),
     initialPageParam: null as string | null,
-    queryFn: async ({ pageParam }) => {
-      const qs = new URLSearchParams({ district, filter, limit: String(PAGE_SIZE) });
-      if (moduleFilter) qs.set("module", moduleFilter);
-      if (pageParam) qs.set("cursor", String(pageParam));
-      const res = await fetch(`/api/data/update-log?${qs.toString()}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    },
+    queryFn: ({ pageParam }) => fetchJson<UpdateLogResponse>(updateLogUrl(district, filter, moduleFilter, pageParam as string | null)),
     getNextPageParam: (last) => last.nextCursor ?? undefined,
-    staleTime: 30_000,
+    staleTime: API_STALE_MS,
   });
 
-  const rows = useMemo(() => (data?.pages ?? []).flatMap((p) => p.data), [data]);
+  const lines = useMemo(() => changeLines((data?.pages ?? []).flatMap((p) => p.data)), [data]);
   const total = data?.pages[0]?.total ?? 0;
-  const autoCount = rows.filter((r) => BY[r.source]?.auto).length;
-  const adminCount = rows.filter((r) => r.source === "admin_edit").length;
-  const newest = rows[0] ?? null;
+  const newest = data?.pages[0]?.data[0] ?? null;
+  const shown = older ? lines : lines.slice(0, FIRST_LINES);
+  const more = lines.length > shown.length || hasNextPage;
+  const showOlder = () => {
+    if (older || lines.length <= FIRST_LINES) void fetchNextPage();
+    setOlder(true);
+  };
 
   const pageName = (slug: string | null) => (slug ? (getModuleMeta(slug) ? mt.label(slug) : slug) : t("otherData"));
-  const byLabel = (source: string) => (BY[source] ? t(BY[source].key) : source);
-  const byHow = (source: string) => (BY[source] ? t(`how.${BY[source].key}`) : source);
-  /** "3 new news stories" / "1 entry changed" — built from the log's fields. */
-  const lineWords = (moduleName: string | null, action: string, n: number) =>
-    action === "create" && moduleName && OWN_WORDS.has(moduleName)
-      ? t(`line.${moduleName}`, { n })
-      : t(`line.${ACTIONS[action] ? action : "update"}`, { n });
+  /** "3 new news stories" / "1 entry changed", built from the log's fields. */
+  const words = (moduleName: string | null, action: string, n: number) =>
+    t(action === "create" && moduleName && OWN_WORDS.has(moduleName) ? `line.${moduleName}` : `line.${ACTIONS.has(action) ? action : "update"}`, { n });
+  const how = (source: string) => (BY[source] ? t(`how.${BY[source]}`) : source);
+  const records = (r: ChangeRow) => (r.recordCount && r.recordCount > 0 ? r.recordCount : 1);
+  const hhmm = (ts: string) => f.time(ts, { hour: "numeric", minute: "2-digit" });
 
-  // Group by IST day (rows arrive newest first), then fold each day's
-  // changes of one kind to one page into one line (newest line first).
-  const days = useMemo(() => {
-    const out: Array<{ day: string; sample: string; count: number; lines: Line[] }> = [];
-    for (const r of rows) {
-      const day = istDay(r.timestamp);
-      let g = out[out.length - 1];
-      if (!g || g.day !== day) {
-        g = { day, sample: r.timestamp, count: 0, lines: [] };
-        out.push(g);
-      }
-      g.count += 1;
-      const key = `${day}|${r.moduleName ?? ""}|${r.action}|${r.source}`;
-      let line = g.lines.find((l) => l.key === key);
-      if (!line) {
-        line = { key, moduleName: r.moduleName, action: r.action, source: r.source, records: 0, newest: r.timestamp, oldest: r.timestamp, rows: [] };
-        g.lines.push(line);
-      }
-      line.records += r.recordCount && r.recordCount > 0 ? r.recordCount : 1;
-      line.oldest = r.timestamp;
-      line.rows.push(r);
-    }
-    return out;
-  }, [rows]);
-
-  // "Today" / "Yesterday" only once the page knows the time (after hydration).
-  const now = useClientNow();
-  const today = now ? istDay(now) : "";
-  const yesterday = now ? istDay(now - 86_400_000) : "";
-  const dayLabel = (day: string, sample: string) => {
-    const full = f.date(sample, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-    return day === today ? t("todayOn", { date: full }) : day === yesterday ? t("yesterdayOn", { date: full }) : full;
-  };
-  const hhmm = (ts: string) => f.time(ts, { hour: "2-digit", minute: "2-digit", hour12: false });
-
-  // The changes on screen, counted by who made them (most first).
-  const bySource = new Map<string, number>();
-  for (const r of rows) bySource.set(r.source, (bySource.get(r.source) ?? 0) + 1);
-  const bySplit = [...bySource.entries()].map(([source, count]) => ({ source, count })).sort((a, b) => b.count - a.count);
-
-  const tabs: Array<{ id: FilterTab; label: string }> = [
-    { id: "all", label: t("tabAll") },
-    { id: "scrapers", label: t("tabAuto") },
-    { id: "admin", label: t("tabAdmin") },
-    { id: "seeds", label: t("tabImports") },
-  ];
-
-  const open = openKey ? days.flatMap((d) => d.lines).find((l) => l.key === openKey) ?? null : null;
+  const open = openKey ? lines.find((l) => l.key === openKey) ?? null : null;
   const openSlug = open?.moduleName && getModuleMeta(open.moduleName) ? open.moduleName : null;
 
   return (
     <ModulePage>
       <PageHeader
-        icon={History}
         title={mt.label("update-log")}
-        description={mt.description("update-log")}
+        description={
+          newest && filter === "all" && !moduleFilter
+            ? t("answer", { total, count: f.number(total), district: districtName, page: pageName(newest.moduleName) })
+            : mt.description("update-log")
+        }
         backHref={base}
         freshness={newest ? { asOf: newest.timestamp } : undefined}
       />
 
-      {!isLoading && !error && newest && (
-        <Explainer>
-          <span suppressHydrationWarning>
-            {t.rich("explainNewestLine", {
-              ago: f.ago(newest.timestamp),
-              what: lineWords(newest.moduleName, newest.action, newest.recordCount && newest.recordCount > 0 ? newest.recordCount : 1),
-              page: pageName(newest.moduleName),
-              district: districtName,
-              b: bold,
-            })}
-          </span>
-          {filter === "all" && rows.length > 1 && (
-            <>
-              {" "}
-              {autoCount < rows.length
-                ? t.rich("explainSome", { shown: rows.length, auto: num(autoCount), b: bold })
-                : t.rich("explainAll", { shown: rows.length, b: bold })}
-            </>
-          )}
-        </Explainer>
-      )}
-
-      <StatStrip>
-        <StatTile label={t("tileTotal")} value={num(total)} sub={t("tileTotalSub", { district: districtName })} />
-        {newest && (
-          <StatTile label={t("tileNewest")} value={f.ago(newest.timestamp)} sub={formatIST(newest.timestamp, f.intl) ?? undefined} countUp={false} />
-        )}
-        <StatTile label={t("tileAuto")} value={num(autoCount)} sub={t("amongShown", { shown: rows.length })} />
-        <StatTile label={t("tileAdmin")} value={num(adminCount)} sub={t("amongShown", { shown: rows.length })} />
-      </StatStrip>
-
-      {/* ONE picture: who made the recent changes. */}
-      {!isLoading && !error && filter === "all" && bySplit.length > 0 && (
-        <Card padding={18} style={{ marginTop: 16 }}>
-          <h2 style={{ margin: "0 0 12px", fontSize: 17, lineHeight: 1.35, fontWeight: 650 }}>{t("pictureTitle")}</h2>
-          <p className="ftp-label" style={{ marginBottom: 10 }}>
-            {t("bySplit", { shown: rows.length })}
-          </p>
-          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 10, maxWidth: 560 }}>
-            {bySplit.map(({ source, count }) => (
-              <li key={source}>
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 14, lineHeight: "20px", marginBottom: 4 }}>
-                  <span>{byLabel(source)}</span>
-                  <strong className="ftp-num" style={{ color: "var(--hue-deep)" }}>
-                    {num(count)}
-                  </strong>
-                </div>
-                <ProgressBar pct={(count / rows.length) * 100} height={8} />
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
-
-      <Section title={t("changesTitle")}>
-        {moduleFilter && (
-          <p style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", margin: "0 0 12px", fontSize: 14, lineHeight: "20px" }}>
-            {t.rich("onlyPage", { page: pageName(moduleFilter), b: bold })}
-            <Link
-              href={`${base}/update-log`}
-              style={{ display: "inline-flex", alignItems: "center", gap: 4, minHeight: 44, color: "var(--hue-deep)", fontWeight: 600, textDecoration: "none" }}
-            >
-              <X size={14} aria-hidden />
-              {t("showAllPages")}
-            </Link>
-          </p>
-        )}
-        <div style={{ marginBottom: 14 }}>
-          <Chips label={t("filterLabel")} items={tabs.map((tab) => ({ value: tab.id, label: tab.label }))} value={filter} onChange={(v) => setFilter(v as FilterTab)} />
+      {moduleFilter ? (
+        <div style={{ display: "flex", alignItems: "center", gap: "8px 12px", flexWrap: "wrap" }}>
+          <p className="ftp-body">{t("onlyPage", { page: pageName(moduleFilter) })}</p>
+          <ToolbarButton href={`${base}/update-log`}>{t("showAllPages")}</ToolbarButton>
         </div>
+      ) : (
+        <Chips label={t("filterLabel")} items={FILTERS.map((id) => ({ value: id, label: t(`tabs.${id}`), icon: FILTER_ICON[id] }))} value={filter} onChange={(v) => { setFilter(v as Filter); setOlder(false); }} />
+      )}
 
+      <div style={{ marginTop: 16 }}>
         {isLoading && <LoadingShell rows={5} />}
         {error && <ErrorBlock />}
-        {!isLoading && !error && rows.length === 0 && <EmptyState title={t("emptyTitle")} body={t("emptyBody")} />}
+        {!isLoading && !error && lines.length === 0 && <EmptyState title={t("emptyTitle")} body={t("emptyBody")} />}
+      </div>
 
-        {!isLoading && !error && days.length > 0 && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-            {days.map((g) => (
-              <section key={g.day} aria-label={dayLabel(g.day, g.sample)}>
-                <h3
-                  style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap", margin: "0 0 8px", fontSize: 16, lineHeight: 1.35, fontWeight: 650 }}
-                  suppressHydrationWarning
-                >
-                  {dayLabel(g.day, g.sample)}
-                  <span style={{ fontSize: 13, fontWeight: 500, color: "var(--ftp-text-2)" }}>{t("changesCount", { n: g.count, count: num(g.count) })}</span>
-                </h3>
-                <Card padding={0}>
-                  <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
-                    {g.lines.map((l, i) => (
-                      <li key={l.key} className={hueClass(l.moduleName && getModuleMeta(l.moduleName) ? l.moduleName : "update-log")}>
-                        <button
-                          type="button"
-                          aria-haspopup="dialog"
-                          onClick={() => setOpenKey(l.key)}
-                          className="ftp-card-link"
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 12,
-                            width: "100%",
-                            minHeight: 56,
-                            padding: "10px 16px",
-                            border: 0,
-                            borderTop: i === 0 ? 0 : "1px solid var(--ftp-border)",
-                            borderRadius: 0,
-                            background: "transparent",
-                            font: "inherit",
-                            color: "var(--ftp-text)",
-                            textAlign: "start",
-                            cursor: "pointer",
-                          }}
-                        >
-                          <span aria-hidden style={{ width: 10, height: 10, borderRadius: 999, background: "var(--hue)", flexShrink: 0 }} />
-                          <span style={{ flex: 1, minWidth: 0 }}>
-                            <span style={{ display: "block", fontSize: 15, lineHeight: "21px", fontWeight: 600 }}>{pageName(l.moduleName)}</span>
-                            <span style={{ display: "block", fontSize: 13, lineHeight: "19px", color: "var(--ftp-text-2)" }}>
-                              {t("lineSummary", { what: lineWords(l.moduleName, l.action, l.records), how: byHow(l.source) })}
-                            </span>
-                          </span>
-                          <span className="ftp-num" suppressHydrationWarning style={{ fontSize: 13, color: "var(--ftp-text-2)", whiteSpace: "nowrap" }}>
-                            {l.rows.length > 1 && hhmm(l.oldest) !== hhmm(l.newest) ? t("timeRange", { from: hhmm(l.oldest), to: hhmm(l.newest) }) : hhmm(l.newest)}
-                          </span>
-                          <ChevronRight size={16} aria-hidden style={{ color: "var(--ftp-text-2)", flexShrink: 0 }} />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </Card>
-              </section>
+      {byDay(shown).map((d) => (
+        <section key={d.day} style={{ marginTop: 24 }}>
+          <h2 className="ftp-title" style={{ marginBottom: 8 }}>
+            <IconTitle icon={CalendarDays}>{f.date(d.lines[0].newest, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</IconTitle>
+          </h2>
+          <Rows>
+            {d.lines.map((l) => (
+              <Row
+                key={l.key}
+                media={<TopicChip slug={l.moduleName} />}
+                title={pageName(l.moduleName)}
+                sub={t("lineSummary", { what: words(l.moduleName, l.action, l.records), how: how(l.source) })}
+                aside={<span style={{ color: "var(--ftp-text-2)" }}>{hhmm(l.newest)}</span>}
+                onOpen={() => setOpenKey(l.key)}
+              />
             ))}
-          </div>
-        )}
+          </Rows>
+        </section>
+      ))}
 
-        {!isLoading && hasNextPage && (
-          <div style={{ display: "flex", justifyContent: "center", marginTop: 16 }}>
-            <ToolbarButton onClick={() => fetchNextPage()} disabled={isFetchingNextPage}>
-              {isFetchingNextPage ? t("loading") : t("loadMore")}
-            </ToolbarButton>
-          </div>
-        )}
-      </Section>
+      {!isLoading && lines.length > 0 && more && (
+        <div style={{ marginTop: 12 }}>
+          <ToolbarButton onClick={showOlder} disabled={isFetchingNextPage}>{isFetchingNextPage ? t("loading") : t("loadMore")}</ToolbarButton>
+        </div>
+      )}
 
-      <div style={{ marginTop: 28 }}>
+      <div style={{ marginTop: 24 }}>
         <PageActions locale={locale} district={district} moduleSlug="update-log" compare={false} />
       </div>
 
-      {/* Everything behind one line. */}
       <DetailSheet
         open={open !== null}
         onClose={closeSheet}
         title={open ? pageName(open.moduleName) : ""}
-        subtitle={open ? t("lineSummary", { what: lineWords(open.moduleName, open.action, open.records), how: byHow(open.source) }) : undefined}
-        hueClassName={openSlug ? hueClass(openSlug) : hueClass("update-log")}
-        footer={
-          openSlug ? (
-            <Link
-              href={`${base}/${openSlug}`}
-              className="ftp-btn ftp-btn-primary"
-              style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 44, padding: "0 16px", borderRadius: 12, color: "#fff", textDecoration: "none", fontWeight: 600 }}
-            >
-              {t("openPage", { page: pageName(openSlug) })}
-              <ChevronRight size={16} aria-hidden />
-            </Link>
-          ) : null
-        }
+        media={open ? <TopicChip slug={open.moduleName} /> : undefined}
+        hueClassName={openSlug ? hueClass(openSlug) : undefined}
+        subtitle={open ? t("lineSummary", { what: words(open.moduleName, open.action, open.records), how: how(open.source) }) : undefined}
+        footer={openSlug ? <PrimaryButton href={`${base}/${openSlug}`}>{t("openPage", { page: pageName(openSlug) })}</PrimaryButton> : null}
       >
         {open && (
           <>
             <DetailList
               rows={[
-                {
-                  label: t("rowWhen"),
-                  value: (
-                    <span suppressHydrationWarning>
-                      {open.rows.length > 1
-                        ? `${formatIST(open.oldest, f.intl) ?? ""} – ${formatIST(open.newest, f.intl) ?? ""}`
-                        : `${formatIST(open.newest, f.intl) ?? ""} · ${f.ago(open.newest)}`}
-                    </span>
-                  ),
-                },
-                { label: t("rowChange"), value: t(ACTIONS[open.action] ?? "actionUpdate") },
-                { label: t("rowBy"), value: byLabel(open.source) },
-                { label: t("rowEntries"), value: num(open.rows.length) },
+                { label: t("rowWhen"), value: open.oldest === open.newest ? formatIST(open.newest, f.intl) : `${formatIST(open.oldest, f.intl)} – ${formatIST(open.newest, f.intl)}` },
+                { label: t("rowEntries"), value: f.number(open.rows.length) },
                 { label: t("rowTable"), value: open.rows[0]?.tableName, lang: "en" },
               ]}
             />
-            <h3 style={{ margin: "18px 0 8px", fontSize: 14, lineHeight: "20px", fontWeight: 650 }}>{t("entriesTitle")}</h3>
-            <p style={{ margin: "0 0 8px", fontSize: 12, lineHeight: "18px", color: "var(--ftp-text-2)" }}>{t("entriesNote")}</p>
-            <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 6 }}>
+            <h3 className="ftp-title">{t("entriesTitle")}</h3>
+            <p className="ftp-label">{t("entriesNote")}</p>
+            <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8 }}>
               {open.rows.slice(0, SHEET_ROWS).map((r) => (
-                <li key={r.id} style={{ display: "flex", gap: 10, fontSize: 13, lineHeight: "19px" }}>
-                  <span className="ftp-num" suppressHydrationWarning style={{ color: "var(--ftp-text-2)", minWidth: 44 }}>
-                    {hhmm(r.timestamp)}
-                  </span>
+                <li key={r.id} className="ftp-body" style={{ display: "flex", gap: 12 }}>
+                  <span style={{ color: "var(--ftp-text-2)", minWidth: 44 }}>{hhmm(r.timestamp)}</span>
                   <span lang={r.description ? "en" : undefined} style={{ minWidth: 0, overflowWrap: "anywhere" }}>
-                    {r.description ? tidyNote(r.description) : lineWords(r.moduleName, r.action, r.recordCount && r.recordCount > 0 ? r.recordCount : 1)}
+                    {r.description ? tidyNote(r.description) : words(r.moduleName, r.action, records(r))}
                   </span>
                 </li>
               ))}
             </ul>
-            {open.rows.length > SHEET_ROWS && (
-              <p style={{ margin: "8px 0 0", fontSize: 13, color: "var(--ftp-text-2)" }}>{t("andMore", { n: open.rows.length - SHEET_ROWS })}</p>
-            )}
+            {open.rows.length > SHEET_ROWS && <p className="ftp-body">{t("andMore", { n: open.rows.length - SHEET_ROWS })}</p>}
           </>
         )}
       </DetailSheet>
@@ -441,9 +205,7 @@ export default function UpdateLogPage({ params }: { params: Promise<{ locale: st
   const mt = useModuleText();
   return (
     <ModuleErrorBoundary moduleName={mt.label("update-log")}>
-      <Suspense fallback={<LoadingShell rows={5} />}>
-        <UpdateLogInner params={params} />
-      </Suspense>
+      <UpdateLogInner params={params} />
     </ModuleErrorBoundary>
   );
 }

@@ -18,6 +18,20 @@ const SOURCE_KEY: Record<string, string> = {
 };
 
 /**
+ * The finance department of each state, where its budget papers are. Opened
+ * and read on 25 Dec 2026. Uttar Pradesh: its budget site did not answer,
+ * so none is given.
+ */
+const FINANCE_DEPARTMENT: Record<string, string> = {
+  karnataka: "https://finance.karnataka.gov.in",
+  telangana: "https://finance.telangana.gov.in",
+  "tamil-nadu": "https://financedept.tn.gov.in/en/",
+  maharashtra: "https://finance.maharashtra.gov.in",
+  "west-bengal": "https://finance.wb.gov.in",
+  delhi: "https://finance.delhi.gov.in",
+};
+
+/**
  * Official source names for a module in a district (English proper names).
  * Pass the district: its own values (power company, water board) override
  * the state's — Sept 2026 audit: Mandya's panel named BESCOM although
@@ -41,6 +55,7 @@ export function modulePortal(module: string, stateSlug: string, districtSlug?: s
     power: config?.discomPortalUrl,
     transport: config?.stateTransportUrl,
     rti: config?.rtiPortalUrl,
+    finance: FINANCE_DEPARTMENT[stateSlug],
   };
   return byState[module] ?? getFreshnessRule(module)?.portal ?? null;
 }

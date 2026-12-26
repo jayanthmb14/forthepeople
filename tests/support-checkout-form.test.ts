@@ -2,9 +2,8 @@
  * ForThePeople.in — Your District. Your Data. Your Right.
  * © 2026 Jayanth M B. MIT License.
  *
- * The checkout popup's rules (src/components/support/checkout-form.ts) and
- * the plan colours (src/components/support/tier-look.ts) and the name guard
- * (src/components/support/public-name.ts).
+ * The checkout's rules (src/components/support/checkout-form.ts) and the
+ * name guard (src/components/support/public-name.ts).
  */
 import { describe, expect, it } from "vitest";
 import {
@@ -15,7 +14,6 @@ import {
   resolveCheckout,
   type CheckoutFields,
 } from "@/components/support/checkout-form";
-import { initialsOf, supporterTierKey, tierHueClass, tierKeyFromWallLabel, tierKeyOf } from "@/components/support/tier-look";
 import { looksLikeContactInfo, publicName } from "@/components/support/public-name";
 
 const blank: CheckoutFields = {
@@ -101,32 +99,6 @@ describe("resolveCheckout", () => {
   it("normalises the phone like the API", () => {
     expect(phoneDigitsOf("+91 98765-43210")).toBe("9876543210");
     expect(resolveCheckout({ ...blank, name: "Asha", phone: "919876543210" }).phone).toBe("9876543210");
-  });
-});
-
-describe("tier-look", () => {
-  it("maps stored tiers and wall labels to a plan colour", () => {
-    expect(tierKeyOf("chai")).toBe("custom");
-    expect(tierKeyOf("patron")).toBe("patron");
-    expect(tierKeyOf(null)).toBe("custom");
-    expect(tierHueClass("founder")).toBe("ftp-hue-yellow");
-    expect(tierHueClass("district")).toBe("ftp-hue-blue");
-    expect(tierKeyFromWallLabel("🌟 All-India Patron")).toBe("patron");
-    expect(tierKeyFromWallLabel("☕ Chai Supporter")).toBe("custom");
-  });
-
-  it("colours big one-time gifts by what they gave", () => {
-    expect(supporterTierKey({ id: "1", name: "F", tier: "custom", amount: 50000 })).toBe("founder");
-    expect(supporterTierKey({ id: "2", name: "P", tier: "custom", amount: 12000 })).toBe("patron");
-    expect(supporterTierKey({ id: "3", name: "S", tier: "state", amount: null })).toBe("state");
-    expect(supporterTierKey({ id: "4", name: "C", tier: "custom", amount: 50 })).toBe("custom");
-  });
-
-  it("makes initials from the first and last words, Indic too", () => {
-    expect(initialsOf("asha kumari rao")).toBe("AR");
-    expect(initialsOf("Micah")).toBe("M");
-    expect(initialsOf("ರವಿ ಕುಮಾರ್")).toBe("ರಕ");
-    expect(initialsOf("  ")).toBe("");
   });
 });
 

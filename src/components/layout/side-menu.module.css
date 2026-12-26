@@ -1,0 +1,186 @@
+/*
+ * ForThePeople.in — Your District. Your Data. Your Right.
+ * © 2026 Jayanth M B. MIT License.
+ *
+ * side-menu.module.css — the district side menu (SideMenu.tsx), from 1024 px.
+ */
+
+.column { display: none; }
+
+@media (min-width: 1024px) {
+  /* White down to the end of the page; the menu inside stays on screen. */
+  .column {
+    display: block;
+    flex: 0 0 232px;
+    border-inline-end: 1px solid var(--ftp-border);
+    background: var(--ftp-surface);
+  }
+  .column[data-side-menu="folded"] { flex-basis: 61px; }
+}
+
+.menu {
+  position: sticky;
+  top: var(--ftp-header-h, 56px);
+  max-height: calc(100vh - var(--ftp-header-h, 56px));
+  max-height: calc(100dvh - var(--ftp-header-h, 56px));
+  padding: 12px 8px 0;
+  overflow: hidden auto;
+  scroll-padding-bottom: 56px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ftp-border) transparent;
+}
+/* The list fades out at the lower edge while there is more below. At the end
+   the fade stands under the last topic, where there is only white. */
+.menu::after {
+  content: "";
+  position: sticky;
+  bottom: 0;
+  display: block;
+  height: 40px;
+  margin-inline: -8px;
+  background: linear-gradient(to bottom, transparent, var(--ftp-surface) 85%);
+  pointer-events: none;
+}
+
+/* A group: its icon, its name, how many topics, and an arrow. */
+.section { margin-top: 4px; }
+.section[open] { padding-bottom: 6px; }
+.section summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 12px 0 13px;
+  border-radius: 8px;
+  color: var(--ftp-text);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.section summary::-webkit-details-marker { display: none; }
+.section summary > svg { flex: none; color: var(--hue); }
+.section summary > span:nth-of-type(1) { flex: 1; min-width: 0; }
+.section summary::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: solid var(--ftp-text-2);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.section[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.section summary:hover { background: var(--ftp-surface-2); }
+.count { color: var(--ftp-text-2); font-size: 13px; font-weight: 400; font-variant-numeric: tabular-nums; }
+/* Room for the button that folds the whole menu. */
+.section:first-of-type { margin-inline-end: 36px; }
+.section:first-of-type .list { margin-inline-end: -36px; }
+
+.list { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; }
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 4px 8px 4px 10px;
+  border-radius: 8px;
+  color: var(--ftp-text);
+  font-size: 14px;
+  line-height: 18px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.row:hover { background: var(--ftp-surface-2); }
+.row[data-muted] { color: var(--ftp-text-2); }
+.row[aria-current] {
+  background: var(--hue-tint);
+  box-shadow: inset 3px 0 0 var(--hue);
+  color: var(--hue-deep);
+  font-weight: 600;
+}
+.row[aria-current] > :first-child { background: var(--ftp-surface); }
+
+/* Stands in the first group's line, at the end. */
+.fold {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ftp-text-2);
+  cursor: pointer;
+}
+.fold:hover { background: var(--ftp-surface-2); color: var(--ftp-text); }
+
+.missing { margin-top: 12px; border-top: 1px solid var(--ftp-border); padding-top: 8px; }
+.missing summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px 0 10px;
+  border-radius: 8px;
+  color: var(--ftp-text-2);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.missing summary::-webkit-details-marker { display: none; }
+.missing summary::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.missing[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.missing summary:hover { background: var(--ftp-surface-2); }
+
+.row:focus-visible,
+.fold:focus-visible,
+.section summary:focus-visible,
+.missing summary:focus-visible { outline: 2px solid var(--ftp-brand); outline-offset: -2px; }
+
+/* The name beside a folded icon: fixed, so the menu's scroll box cannot cut it. */
+.tip {
+  position: fixed;
+  z-index: 45;
+  inset-inline-start: 66px;
+  max-width: 260px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--ftp-text);
+  color: var(--ftp-surface);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* Folded: icons only, a thin line between the groups. */
+.column[data-side-menu="folded"] .fold { position: static; width: 44px; height: 40px; margin-bottom: 4px; }
+.column[data-side-menu="folded"] .row { justify-content: center; padding: 4px 0; }
+.column[data-side-menu="folded"] [role="group"] + [role="group"] { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--ftp-border); }
+
+/* A tablet held sideways is pressed with a finger. */
+@media (pointer: coarse) {
+  .row, .section summary, .missing summary { min-height: 44px; }
+  .fold { width: 44px; height: 44px; top: 4px; }
+}

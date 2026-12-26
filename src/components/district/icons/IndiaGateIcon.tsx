@@ -2,19 +2,18 @@
  * ForThePeople.in — Your District. Your Data. Your Right.
  * © 2026 Jayanth M B. MIT License.
  *
- * Session 19 Phase D — New Delhi district icon (India Gate).
+ * New Delhi district icon (India Gate).
  */
 import type { DistrictIconProps } from "./SugarCaneIcon";
 
-export function IndiaGateIcon({ size = 20, className = "", ...rest }: DistrictIconProps) {
+export function IndiaGateIcon({ size = 20, className }: DistrictIconProps) {
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 64 64"
       className={className}
-      role="img"
-      aria-label={rest["aria-label"] ?? "India Gate — New Delhi"}
+      aria-hidden="true"
       xmlns="http://www.w3.org/2000/svg"
     >
       {/* Main arch silhouette */}

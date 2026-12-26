@@ -10,12 +10,15 @@ import prisma from "@/lib/db";
 import { oneTimeOrder } from "@/lib/supporter-payment";
 import { validateContributorName } from "@/lib/validators/contributor-name";
 import { validateSupporterMessage } from "@/lib/validators/supporter-message";
+import { errorSummary } from "@/lib/error-summary";
+import { checkEmail } from "@/lib/validators/email";
+import { readBody, NOT_A_FORM } from "@/lib/read-body";
 import { getClientIp, hashIp, rateLimit } from "@/lib/rate-limit";
 
 // Each call creates a Contribution row AND a Razorpay order, so cap it at
 // 10 per hour per hashed IP. Shared key with create-subscription so the two
-// endpoints cannot be alternated to double the budget. Fails open on a Redis
-// outage — a cache blip must not block donations.
+// endpoints cannot be alternated to double the budget. Fails open when the
+// counter cannot be read: that must not block donations.
 const ORDER_LIMIT = 10;
 const ORDER_WINDOW_SECONDS = 60 * 60;
 
@@ -29,18 +32,19 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body = await req.json();
+    const body = await readBody(req);
+    if (!body) return NextResponse.json({ error: NOT_A_FORM }, { status: 400 });
     const { amount, tier, name, email, phone, message, isPublic } = body as {
       amount: number;
       tier: string;
       name: string;
-      email?: string;
-      phone?: string;
+      email?: unknown;
+      phone?: unknown;
       message?: string;
       isPublic: boolean;
     };
     // Normalise phone — optional for one-time, but carry through to Razorpay notes.
-    const phoneDigits = (phone ?? "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+    const phoneDigits = (typeof phone === "string" ? phone : "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
 
     // Validate
     const nameResult = validateContributorName(name);
@@ -50,6 +54,10 @@ export async function POST(req: NextRequest) {
     const messageResult = validateSupporterMessage(message);
     if (!messageResult.ok) {
       return NextResponse.json({ error: messageResult.reason }, { status: 400 });
+    }
+    const payer = checkEmail(email);
+    if (!payer.ok) {
+      return NextResponse.json({ error: payer.reason }, { status: 400 });
     }
     // One-time orders are always stored under a one-time tier ("custom" for
     // monthly tier names and anything unknown) and must fit its bounds: the
@@ -63,7 +71,7 @@ export async function POST(req: NextRequest) {
     const contribution = await prisma.contribution.create({
       data: {
         name: nameResult.cleaned,
-        email: email?.trim() || null,
+        email: payer.email,
         amount: amount * 100, // store in paise
         tier: order.tier,
         message: messageResult.cleaned,
@@ -98,7 +106,7 @@ export async function POST(req: NextRequest) {
       contributionId: contribution.id,
     });
   } catch (err) {
-    console.error("[create-order]", err);
+    console.error("[create-order]", errorSummary(err));
     return NextResponse.json({ error: "Failed to create order" }, { status: 500 });
   }
 }

@@ -5,7 +5,7 @@
  * The support-page bio guard (src/components/support/bio-check.ts).
  */
 import { describe, expect, it } from "vitest";
-import { bioIssues } from "@/components/support/bio-check";
+import { bioIssues, shownCosts } from "@/components/support/bio-check";
 
 const facts = { activeDistricts: 10, activeStates: 7, modulesPerDistrict: 36, totalIndiaDistricts: 780 };
 
@@ -22,5 +22,14 @@ describe("bioIssues", () => {
   });
   it("passes a bio with today's counts and the all-India goal", () => {
     expect(bioIssues("Today 10 districts across 7 states, 36 dashboards each. The goal: all 780 districts.", facts)).toEqual([]);
+  });
+});
+
+describe("shownCosts", () => {
+  it("hides the list when it names a service the site no longer uses", () => {
+    expect(shownCosts([{ label: "Servers & Hosting (Vercel)", pct: 40 }, { label: "AI", pct: 60 }])).toEqual([]);
+  });
+  it("shows the shares the owner wrote, without empty ones", () => {
+    expect(shownCosts([{ label: "AI", pct: 60 }, { label: "Domain", pct: 0 }])).toEqual([{ label: "AI", pct: 60 }]);
   });
 });

@@ -53,10 +53,10 @@ Each district has 30+ modules (the sidebar on any district page is the authorita
 |-------|------------|
 | Frontend | Next.js (App Router), React, TypeScript, Tailwind CSS v4, react-simple-maps, Recharts |
 | Database | PostgreSQL (Neon), Prisma ORM (108 models) |
-| Cache | Upstash Redis (REST) |
+| Snapshots, locks, limits | PostgreSQL (Upstash Redis optional) |
 | AI | OpenRouter (free-tier models for news classification, low-cost models for insights) with Anthropic fallback — see `src/lib/ai-provider.ts` |
-| Data collection | Vercel Cron jobs, Google News RSS, Cheerio |
-| Hosting | Vercel (Mumbai region) |
+| Data collection | GitHub Actions every 4 hours, Google News RSS, Cheerio |
+| Hosting | Files on Cloudflare plus one small Worker ([how](docs/RUNBOOKS/STATIC-SITE.md)) |
 | Payments | Razorpay (supporter contributions, India only) |
 | Monitoring | Sentry (errors), Plausible (analytics, cookieless) |
 | Email | Resend (admin alerts) |

@@ -1,13 +1,5 @@
-/*
- * ForThePeople.in — Your District. Your Data. Your Right.
- * © 2026 Jayanth M B. MIT License.
- *
- * glyphs.module.css — colours for the home page's small SVG pictures
- * (HomeGlyphs.tsx). Design v5.1 "Warm Calm": pastel fills, a gold family
- * (#D4A017) for gold, a silver family (#9CA3AF) for silver, and the
- * site's own tokens for everything else. The palette lives HERE (one
- * place), never as hex inside a component.
- */
+/* Colours of the small drawings in HomeGlyphs.tsx. They live here, never as
+   hex values in a component. */
 
 .glyph {
   --g-gold-hi: #fbe7a1;

@@ -19,18 +19,23 @@
  *   code    wrong 6-digit or backup code
  *   rate    too many attempts from this IP
  *   locked  admin login locked for 15 minutes
- *   config  ADMIN_PASSWORD or Redis not configured
+ *   config  ADMIN_PASSWORD or the store is missing, or the 2FA state could not be read
  */
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { hasLocale } from "next-intl";
+import { routing } from "@/i18n/routing";
 import { prisma } from "@/lib/db";
-import { verifyTOTP, verifyBackupCode } from "@/lib/totp";
+import { verifyBackupCode } from "@/lib/totp";
+import { secondStep } from "@/lib/admin-second-factor";
+import { errorSummary } from "@/lib/error-summary";
 import {
   ADMIN_COOKIE,
   TOTP_PENDING_COOKIE,
   TOTP_PENDING_TOKEN_COOKIE,
+  acceptTotpCode,
   clearAdminAuthFailures,
   consumeTotpPendingToken,
   createAdminSession,
@@ -59,6 +64,12 @@ const TOTP_GLOBAL_KEY = "admin-totp:global";
 
 const SESSION_MAX_AGE_SECONDS = 8 * 3600;
 
+/** The form's language goes into the next address, so only ours: "/evil.com" would lead off the site. */
+function localeOf(formData: FormData): string {
+  const locale = formData.get("locale");
+  return hasLocale(routing.locales, locale) ? locale : routing.defaultLocale;
+}
+
 const cookieBase = {
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
@@ -83,9 +94,22 @@ async function mirrorFailureToDb(locked: boolean): Promise<void> {
     .catch(() => {});
 }
 
+/**
+ * The stored 2FA state. A failed read ends the login: "could not read" must
+ * never be taken for "2FA is off".
+ */
+async function readAdminAuth(locale: string) {
+  try {
+    return await prisma.adminAuth.findUnique({ where: { id: "admin" } });
+  } catch (err) {
+    console.error("[admin] could not read the 2FA state:", errorSummary(err));
+  }
+  redirect(`/${locale}/admin?error=config`);
+}
+
 export async function loginAction(formData: FormData) {
   const pw = formData.get("password");
-  const locale = String(formData.get("locale") ?? "en");
+  const locale = localeOf(formData);
 
   const hdrs = await headers();
   const ip = getClientIpFromHeaders(hdrs);
@@ -117,20 +141,22 @@ export async function loginAction(formData: FormData) {
     redirect(`/${locale}/admin?error=${locked ? "locked" : "1"}`);
   }
 
-  const adminAuth = await prisma.adminAuth
-    .findUnique({ where: { id: "admin" } })
-    .catch(() => null);
+  const next = secondStep(await readAdminAuth(locale));
+  if (next === "broken") {
+    console.error("[admin] 2FA is on but its secret is missing. See docs/RUNBOOKS/admin-auth.md.");
+    redirect(`/${locale}/admin?error=config`);
+  }
 
   const jar = await cookies();
 
-  if (adminAuth?.totpEnabled && adminAuth?.totpSecret) {
+  if (next === "code") {
     // Step 1 passed — hand the browser a signed, Redis-backed, IP-bound token
     // that is only good for finishing step 2 within 5 minutes.
     let pendingToken: string;
     try {
       pendingToken = await createTotpPendingToken(ip);
     } catch (err) {
-      console.error("[admin] could not create TOTP pending token:", err instanceof Error ? err.message : err);
+      console.error("[admin] could not create TOTP pending token:", errorSummary(err));
       redirect(`/${locale}/admin?error=config`);
     }
     jar.set(TOTP_PENDING_TOKEN_COOKIE, pendingToken, {
@@ -148,7 +174,7 @@ export async function loginAction(formData: FormData) {
 }
 
 export async function totpAction(formData: FormData) {
-  const locale = String(formData.get("locale") ?? "en");
+  const locale = localeOf(formData);
   const code = formData.get("code");
   const backupCode = formData.get("backupCode");
 
@@ -179,27 +205,27 @@ export async function totpAction(formData: FormData) {
     redirect(`/${locale}/admin?step=totp&error=rate`);
   }
 
-  const adminAuth = await prisma.adminAuth
-    .findUnique({ where: { id: "admin" } })
-    .catch(() => null);
+  const adminAuth = await readAdminAuth(locale);
   if (!adminAuth?.totpSecret) {
     redirect(`/${locale}/admin?error=1`);
   }
 
   let verified = false;
 
-  if (typeof code === "string" && code.trim() && adminAuth.totpSecret) {
-    verified = verifyTOTP(adminAuth.totpSecret, code.replace(/\s/g, ""));
+  if (typeof code === "string" && code.trim()) {
+    verified = await acceptTotpCode(adminAuth.totpSecret, code.replace(/\s/g, ""));
   } else if (typeof backupCode === "string" && backupCode.trim() && adminAuth.backupCodes) {
     const result = verifyBackupCode(adminAuth.backupCodes, backupCode);
-    verified = result.valid;
     if (result.valid) {
-      await prisma.adminAuth
-        .update({
-          where: { id: "admin" },
+      // The code counts only once it is crossed off. Matching the old value
+      // also refuses a second login that raced this one with the same code.
+      const crossedOff = await prisma.adminAuth
+        .updateMany({
+          where: { id: "admin", backupCodes: adminAuth.backupCodes },
           data: { backupCodes: result.updatedEncryptedCodes },
         })
-        .catch(() => {});
+        .catch(() => ({ count: 0 }));
+      verified = crossedOff.count === 1;
     }
   }
 
@@ -242,7 +268,7 @@ async function finishLogin(
 }
 
 export async function logoutAction(formData: FormData) {
-  const locale = String(formData.get("locale") ?? "en");
+  const locale = localeOf(formData);
   const jar = await cookies();
   await destroyAdminSession(); // deletes the Redis session record + clears the cookie
   jar.delete(TOTP_PENDING_TOKEN_COOKIE);

@@ -1,104 +1,34 @@
 {
-  "sourceLabel": "District Industries Centre",
   "season": "Season {season}",
   "units": {
-    "crore": "₹ Crore",
     "tonnes": "{n} MT"
   },
-  "meta": {
-    "tech": {
-      "title": "IT Parks & Startup Ecosystem",
-      "description": "Bengaluru's tech parks, IT clusters and startup ecosystem"
-    },
-    "heritage": {
-      "title": "Heritage, Tourism & Manufacturing",
-      "description": "Mysuru's heritage sites, tourism footfall, and major industries"
-    },
-    "hyderabad": {
-      "title": "IT, Pharma & GCCs",
-      "description": "Hyderabad's tech parks, biotech clusters, GCCs, and major markets"
-    },
-    "sugar": {
-      "title": "Local Industries",
-      "description": "Sugar factories, crushing season data, and farmer arrears tracker"
-    },
-    "general": {
-      "title": "Local Industries",
-      "description": "Major industries, business hubs, and economic activity in this district"
-    }
-  },
-  "facts": {
-    "companies": "Companies",
-    "employees": "Employees",
-    "jobsEstimate": "Jobs (estimate)",
-    "visitors": "Visitors a year"
-  },
   "sugar": {
-    "empty": {
-      "title": "No sugar factory data yet for this district.",
-      "body": "We add factories and crushing seasons as the District Industries Centre publishes them."
-    },
-    "tiles": {
-      "factories": "Sugar factories",
-      "arrears": "Total pending arrears",
-      "arrearsSub": "Payments due to sugarcane farmers",
-      "arrearsSubSeason": "Payments due to sugarcane farmers, season {season}",
-      "farmers": "Farmers",
-      "cane": "Cane crushed",
-      "caneSub": "Tonnes, latest season"
-    },
-    "explainer": "Sugar factories here still owe sugarcane farmers about <num>{amount}</num> from their latest crushing season. <num>{owing}</num> of the <num>{total}</num> factories with a recorded figure have not paid in full.",
-    "explainerNone": "None of the <num>{total}</num> factories with a recorded figure shows unpaid money to farmers for its latest crushing season.",
-    "pictogramCount": "{owing} of {total} factories still owe farmers money for their latest season.",
-    "pictogramShare": "About {n} of every 10 factories still owe farmers money for their latest season.",
-    "arrearsChart": {
-      "title": "Money still owed to farmers, by factory",
-      "units": "Pending arrears for each factory's latest crushing season, in crore rupees",
-      "simple": "<b>{name}</b> owes the most: {amount}.",
-      "legend": "Pending arrears"
-    },
-    "crushed": {
-      "title": "Sugarcane crushed, by factory",
-      "units": "Tonnes of cane crushed in each factory's latest season (top 5)",
-      "simple": "<b>{name}</b> crushed the most cane: {amount}."
-    },
-    "listTitle": "Sugar factories ({n})",
-    "explainerTap": "Tap a factory to see every season, and to call it or find it on a map.",
+    "crushed": "In their latest season they crushed {cane} tonnes of cane from {farmers} farmers.",
     "paid": "Paid in full",
     "sheet": {
-      "owed": "Still owed to farmers, season {season}",
-      "owedNone": "Nothing unpaid is recorded for this season.",
-      "owedUnknown": "No figure is recorded for this season.",
       "capacity": "Crushing capacity",
       "capacityValue": "{n} tonnes of cane a day",
-      "seasons": "Season by season",
       "cane": "Cane crushed",
       "sugar": "Sugar made",
       "recovery": "Recovery",
-      "frp": "FRP (fair price per quintal)",
-      "sap": "SAP (state price per quintal)",
+      "frp": "Fair price (FRP), for 100 kg of cane",
+      "sap": "State price (SAP), for 100 kg of cane",
       "arrears": "Still owed",
       "farmers": "Farmers",
       "started": "Crushing started",
-      "ended": "Crushing ended"
-    }
-  },
-  "tech": {
-    "companies": {
-      "title": "Companies in each IT park",
-      "units": "Number of companies reported for each park (top 5)",
-      "simple": "<b>{name}</b> hosts the most companies: {n}+.",
-      "value": "{n}+ companies"
+      "ended": "Crushing ended",
+      "status": "Season"
     },
-    "empty": "No IT park data yet for this district."
-  },
-  "general": {
-    "empty": "No industry data available for this district yet.",
-    "jobs": {
-      "title": "Biggest employers",
-      "units": "People employed at each place, as reported (top 5)",
-      "simple": "<b>{name}</b> gives work to the most people: about {n}."
-    }
+    "count": "{district} has {total, plural, one {<num>#</num> sugar factory} other {<num>#</num> sugar factories}} listed here.",
+    "owed": "Sugar factories here still owe sugarcane farmers about <num>{amount}</num> from their latest crushing season. <num>{owing}</num> of the <num>{total}</num> factories with a recorded figure have not paid in full.",
+    "none": "None of the <num>{total}</num> factories with a recorded figure shows unpaid money to farmers for its latest crushing season.",
+    "owes": "Owes {amount}",
+    "listAria": "Sugar factories",
+    "whyQ": "Why do factories still owe farmers money?",
+    "whyA": "We do not know the reason. Our records say how much is owed, not why. Farmers can ask the factory, or ask the government with an RTI.",
+    "noFigureQ": "Do these factories owe farmers money?",
+    "noFigureA": "We have no figure for that yet. A farmer can ask the factory, or ask the government with an RTI."
   },
   "cat": {
     "itpark": "IT Park",
@@ -119,7 +49,26 @@
     "itmarket": "IT market",
     "startupecosystem": "Startup ecosystem",
     "factory": "Factory",
-    "other": "Other"
+    "businessdistrict": "Business district",
+    "entertainmenthub": "Entertainment hub",
+    "creativeindustry": "Creative industry",
+    "msmecluster": "Small business cluster",
+    "tradingcentre": "Trading centre",
+    "tradinghub": "Trading hub",
+    "manufacturingcluster": "Manufacturing cluster",
+    "cluster": "Cluster",
+    "industrialarea": "Industrial area",
+    "culturalindustry": "Cultural industry",
+    "defencepsu": "Defence PSU",
+    "financialinstitution": "Financial institution",
+    "publishing": "Publishing",
+    "medicalhub": "Medical hub",
+    "exhibitioncentre": "Exhibition centre",
+    "port": "Port",
+    "incubator": "Incubator",
+    "religious": "Religious",
+    "wildlife": "Wildlife",
+    "sez": "SEZ"
   },
   "factoryType": {
     "cooperative": "Cooperative",
@@ -136,44 +85,21 @@
     "pending": "Pending"
   },
   "local": {
-    "explainer": "{district} has <num>{total}</num> {total, plural, one {place} other {places}} listed here. The most common kind is <b>{name}</b> ({n}).",
-    "explainerJobs": "About <num>{people}</num> people work in the {places, plural, one {# place} other {# places}} that report a number.",
-    "explainerTap": "Tap any place to see everything we have on it.",
-    "tiles": {
-      "listed": "Places listed",
-      "kinds": "Kinds of place",
-      "jobs": "People working",
-      "reportedBy": "{n, plural, one {# place reports it} other {# places report it}}"
-    },
-    "kindsAria": "Kinds of place on this page",
-    "listTitle": "Places ({n})",
-    "filterAria": "Filter places by kind",
-    "all": "All",
-    "more": "See details",
-    "cardAria": "{name}: show details",
-    "visitors": {
-      "title": "Most visited places",
-      "units": "Visitors a year, as reported (top 5)",
-      "simple": "<b>{name}</b> gets the most visitors: about {n} a year."
-    }
+    "count": "{district} has <num>{total}</num> {total, plural, one {place} other {places}} listed here.",
+    "top": "The most common type is {name} ({n}).",
+    "listAria": "Places",
+    "whyQ": "Why only these places?",
+    "whyA": "These are the ones we have found so far, each with its source inside. There are more in the district."
   },
   "sheet": {
-    "about": "About",
-    "category": "Category",
-    "type": "Type",
     "location": "Location",
-    "taluk": "Taluk",
     "phone": "Phone",
-    "details": "Details",
     "source": "Source",
-    "updated": "Updated",
-    "updatedLine": "Updated {date}",
     "call": "Call",
-    "directions": "Directions"
+    "directions": "Directions",
+    "localName": "Local name"
   },
   "dk": {
-    "employees": "Employees",
-    "employmentEstimate": "Jobs (estimate)",
     "established": "Started in",
     "founded": "Founded in",
     "built": "Built in",

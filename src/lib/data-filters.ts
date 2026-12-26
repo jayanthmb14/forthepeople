@@ -85,6 +85,13 @@ const NOT_ESTIMATED_CRIME = { NOT: { source: { contains: "estimat", mode: "insen
 export const SHOWN_CRIME = { AND: [NOT_FROM_NEWS, NOT_ESTIMATED_CRIME] };
 
 /**
+ * Scheme rows a page may show or count: running, and not MGNREGA. The
+ * VB-G RAM G Act replaced it on 1 July 2026 with 125 days of work (source
+ * in civic/CitizenParts.tsx); the one stored row still promises 100.
+ */
+export const SHOWN_SCHEME = { active: true, NOT: { name: { contains: "NREGA", mode: "insensitive" as const } } };
+
+/**
  * TrafficCollection rows a page may show: the source is named and is not an
  * estimate ("Estimated from Telangana Traffic Police reports" — Hyderabad).
  * A row with no source cannot be checked, so it is left out too.
@@ -116,8 +123,8 @@ export const VERIFIED_PANCHAYAT = { source: { in: VERIFIED_PANCHAYAT_SOURCES } }
  * (Census 2011: 4.6 million, 175 km²), Bengaluru Urban's to a round
  * 12,765,000 (Census: 9,621,551), Mysuru's to 8,692 km² (district: 6,307),
  * and New Delhi lists its whole-district subdivision beside its parts.
- * While this is false the taluks API sends null for both, and the map's
- * "How the land is shared" ring and the taluk tiles hide themselves.
+ * While this is false the taluks API sends null for both, and the
+ * taluk cards and tiles hide themselves.
  */
 export const SHOW_TALUK_FIGURES = false;
 
@@ -147,24 +154,60 @@ export function taluksForDisplay<T extends { population: number | null; area: nu
   return rows;
 }
 
+/**
+ * Village rows are sent only once they come from an official list (the
+ * Local Government Directory). The rows were typed into the seeds with no
+ * source: 5 "villages" for every Mysuru taluk (the district has over a
+ * thousand), city localities filed as villages, places of other taluks and
+ * districts (Doddaballapur, Heggadadevanakote), one name with Chinese
+ * characters in it, and made-up people counts and PIN codes. Counting them
+ * told readers "Mysuru has 35 villages" (Dec 2026 audit).
+ */
+export const SHOW_VILLAGES = false;
+
+/** Taluk rows without their villages while SHOW_VILLAGES is off. */
+export function villagesForDisplay<T extends { villageCount: number | null; villages: unknown[]; _count: { villages: number } }>(rows: T[], show = SHOW_VILLAGES): T[] {
+  return show ? rows : rows.map((r) => ({ ...r, villageCount: null, villages: [], _count: { villages: 0 } }));
+}
+
+/** A District row without its unsourced village count while SHOW_VILLAGES is off. */
+export function districtForDisplay<T extends { villageCount: number | null }>(row: T, show = SHOW_VILLAGES): T {
+  return show ? row : { ...row, villageCount: null };
+}
+
 // ── Government area (Sept 2026 audit) ───────────────────────────────────
 
 /**
- * Election results are WITHHELD until the ElectionResult table is re-loaded
- * from results.eci.gov.in (the seeded rows had wrong winners and round
- * vote counts). Shared by the elections API, the freshness panel and the
+ * Election results are WITHHELD unless the district is in
+ * ELECTION_RESULTS_VERIFIED (the rows seeded in 2026 had wrong winners and
+ * round vote counts). Shared by the elections API, the freshness panel and the
  * dataset dates, so no screen calls withheld results "on time".
  */
 export const ELECTION_RESULTS_WITHHELD = true;
 
 /**
- * Districts whose every ElectionResult row has been re-checked, seat by seat,
- * against the published results (Mysuru: 11 Assembly 2023 seats + Mysuru-Kodagu
- * and Chamarajanagar 2024, from the IndiaVotes tables that reproduce ECI's
- * results, read 24 Oct 2026). Only these show results; every other district
- * stays withheld until its rows get the same check.
+ * Districts whose every ElectionResult row was checked, seat by seat, against
+ * ECI's statistical reports on 25 Dec 2026: every seat of the last Assembly
+ * and Lok Sabha general elections, and no older rows
+ * (scripts/fix-records-2026-12/elections.json, scripts/fix-records-2026-12.ts).
+ * A new district is added only after the same check.
  */
-export const ELECTION_RESULTS_VERIFIED = new Set<string>(["mysuru"]);
+export const ELECTION_RESULTS_VERIFIED = new Set<string>([
+  "bengaluru-urban",
+  "chennai",
+  "hyderabad",
+  "kolkata",
+  "lucknow",
+  "mandya",
+  "mumbai",
+  "mysuru",
+  "new-delhi",
+  "pune",
+]);
+
+/** The checked rows name ECI's report as their source; seeded rows, on a database the script has not reached yet, stay out. */
+export const ECI_RESULT_SOURCE_PREFIX = "Election Commission of India, Statistical Report";
+export const ECI_RESULT = { source: { startsWith: ECI_RESULT_SOURCE_PREFIX } };
 
 /** True when this district's results must not be shown. */
 export function electionResultsWithheld(districtSlug: string): boolean {
@@ -315,6 +358,18 @@ export function bySeverity(a: { severity?: string | null }, b: { severity?: stri
 export const BORN_HERE_PERSONALITY = { active: true, bornInDistrict: true };
 
 /**
+ * A stored life story without the sentences that say an office is still held
+ * ("Chief Minister (2013–18, 2023–present)"): nothing refreshes these texts,
+ * so such a sentence goes wrong the day the office changes hands. Who holds
+ * which office is on the Leadership page, with its date. Null when nothing is left.
+ */
+export function lastingBio(bio: string | null): string | null {
+  if (!bio) return bio;
+  // No lookbehind: Safari before 16.4 cannot read it.
+  return bio.replace(/([.!?])\s+(?=[A-Z])/g, "$1\n").split("\n").filter((sentence) => !/[–-]\s*present\b|\bincumbent\b/i.test(sentence)).join(" ") || null;
+}
+
+/**
  * BusRoute / TrainSchedule rows a page may show: active ones. Every row
  * was hand- or AI-seeded (no NTES / KSRTC feed) and many were wrong
  * (train numbers of the opposite direction, invented route codes), so
@@ -351,3 +406,25 @@ export const GOVERNMENT_URL_PATTERN = "^(https?://)?([a-z0-9-]+\\.)*(gov\\.in|ni
 export function isOfficialStaffingRow(row: { sourceUrl: string | null }): boolean {
   return isGovernmentUrl(row.sourceUrl);
 }
+
+/**
+ * LocalIndustry rows that stand in another district: Nhava Sheva port is in
+ * Raigad, Siruseri and Thalambur are in Chengalpattu, Howrah is its own
+ * district and Brindavan Gardens is in Mandya (Dec 2026 audit). Kept in the
+ * table, never shown or counted for the wrong district.
+ */
+const OUTSIDE_DISTRICT_INDUSTRIES: Readonly<Record<string, readonly string[]>> = {
+  mumbai: ["Nhava Sheva / JNPT Port"],
+  chennai: ["SIPCOT IT Park (Siruseri)", "Zoho Corporation"],
+  kolkata: ["Howrah Small-Scale Engineering"],
+  mysuru: ["Brindavan Gardens (KRS Dam)"],
+};
+
+/** LocalIndustry rows a district page may show: active, and inside the district. */
+export function shownIndustries(districtSlug: string): { active: true; name?: { notIn: string[] } } {
+  const outside = OUTSIDE_DISTRICT_INDUSTRIES[districtSlug];
+  return outside ? { active: true, name: { notIn: [...outside] } } : { active: true };
+}
+
+/** School rows a page may show: places, not the education departments seeded among them. */
+export const SHOWN_SCHOOL = { type: { not: "AGGREGATE" } };

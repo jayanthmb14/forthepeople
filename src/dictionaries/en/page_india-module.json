@@ -1,41 +1,234 @@
 {
   "meta": {
-    "title": "{module}: India statistics",
-    "description": "{tagline} Figures from {sources}, each with its date. A free, independent citizen platform."
+    "title": "{module}: India",
+    "description": "{answer} With date and source, on a free, independent citizen platform.",
+    "descriptionNone": "What we know about {module} in India, and where to find the official figures."
   },
-  "crumbs": {
-    "aria": "Breadcrumb"
+  "about": {
+    "national-snapshot": "How India is divided, and the languages its Constitution lists.",
+    "demographics-population": "How many people there are, how fast that grows and how close together they live.",
+    "economy-gdp": "The size of India's economy, how fast it grows and its place in the world.",
+    "economy-inflation": "How fast prices rise, from the consumer price index.",
+    "budget-union": "The size of the central government's budget for the year.",
+    "budget-gst": "What the goods and services tax brings in each month.",
+    "know-india-geography-physical": "The size of the country and its place in the world by area.",
+    "know-india-parliament": "The two houses of Parliament and how many seats each has.",
+    "health-overview": "Life expectancy and infant deaths, for India and for Kerala.",
+    "health-pmjay": "Ayushman cards, and the hospitals that are on the scheme.",
+    "education-higher": "How many people study after school.",
+    "wildlife-forests": "Forests, trees and elephants, and how close India is to its forest goal.",
+    "wildlife-tigers": "How many tigers live in the wild, by year and by state, and the tiger reserves.",
+    "agriculture-production": "How much grain farmers grow in a year, with rice, and wheat by state.",
+    "agriculture-pmkisan": "How many farmers the PM-KISAN scheme reaches.",
+    "livestock-fisheries": "How much fish India produces.",
+    "energy-power": "How much power India's plants can make, by source and by state.",
+    "energy-renewables": "Power from the sun, the wind and other sources that do not run out.",
+    "infra-roads": "How long the national highways and expressways are, and the airports of the UDAN scheme.",
+    "infra-aviation": "How many airports the country uses.",
+    "infra-telecom": "How many mobile and landline connections there are.",
+    "justice-pendency": "How many cases wait in the country's courts below the high courts.",
+    "elections-loksabha": "How many members the Lok Sabha has.",
+    "elections-rajyasabha": "How many members the Rajya Sabha has.",
+    "defence-budget": "The part of the Union Budget that goes to defence.",
+    "defence-exports": "How much India earns by selling defence goods abroad.",
+    "defence-dpsu": "How many defence companies the government owns.",
+    "science-startups": "Startups the government recognises, by state, and unicorns: young companies worth a billion dollars or more.",
+    "science-digital": "How much UPI, Aadhaar and DigiLocker are used.",
+    "science-rd": "What India spends on research.",
+    "trade-diaspora": "How much money people abroad send home to India in a year.",
+    "tourism-heritage": "India's World Heritage Sites, and since when some of them are on the list.",
+    "sports-olympics": "India's medals at the Olympic Games.",
+    "tourism-gi-tags": "Products protected by the name of the place they come from.",
+    "economy-employment": "How many people work, and how many look for work and find none.",
+    "education-schools": "What schools have, and how many children leave school early."
   },
-  "hero": {
-    "figures": "Latest published figures",
-    "emptyTitle": "No published figures for this module yet.",
-    "emptyBody": "Figures appear here as soon as {source} publishes them and we record them with their date.",
-    "tapHint": "Tap a figure to see its date, source and the figure before it."
+  "answer": "{label}: {value}.",
+  "simple": {
+    "economy-gdp": {
+      "gdp_nominal_usd_trillion": "The value of everything the country makes in a year."
+    },
+    "economy-inflation": {
+      "cpi_inflation": "How much more everyday things cost than a year ago."
+    },
+    "demographics-population": {
+      "population_total": "How many people live in India."
+    },
+    "budget-union": {
+      "total_outlay_inr_lakh_crore": "What the central government plans to spend in the year."
+    },
+    "budget-gst": {
+      "monthly_collection_inr_lakh_crore": "Tax on goods and services that came in during one month."
+    },
+    "national-snapshot": {
+      "states_count": "India is made up of states and union territories."
+    },
+    "know-india-geography-physical": {
+      "area_total_million_km2": "How big India is."
+    },
+    "know-india-parliament": {
+      "lok_sabha_seats": "Parliament has two houses. The people elect the members of the Lok Sabha."
+    },
+    "health-overview": {
+      "life_expectancy_years": "How long a baby born now can expect to live, on average."
+    },
+    "health-pmjay": {
+      "cards_issued_crore": "The card is for free hospital treatment under the Ayushman Bharat scheme."
+    },
+    "education-higher": {
+      "higher_ed_enrolment_crore": "Students in colleges and universities."
+    },
+    "wildlife-forests": {
+      "forest_cover_pct": "The share of India's land that is under forest."
+    },
+    "wildlife-tigers": {
+      "tiger_population_total": "An estimate from the count made every four years."
+    },
+    "agriculture-production": {
+      "foodgrain_output_million_tonnes": "Rice, wheat, other cereals and pulses grown in a year."
+    },
+    "agriculture-pmkisan": {
+      "farmers_count_crore": "Farmers who get money from the PM-KISAN scheme."
+    },
+    "livestock-fisheries": {
+      "fish_production_lakh_tonnes": "Fish caught or farmed in a year, at sea and inland."
+    },
+    "energy-power": {
+      "installed_capacity_gw": "The most power that all plants together can make at one time."
+    },
+    "energy-renewables": {
+      "renewable_installed_gw": "The most power that solar, wind and other renewable plants can make at one time. Large hydro is counted separately."
+    },
+    "infra-roads": {
+      "nh_length_km": "The length of all national highways together."
+    },
+    "infra-aviation": {
+      "airports_operational_count": "Airports that are open and in use."
+    },
+    "infra-telecom": {
+      "subscribers_crore": "These are connections, not people: one person can have two."
+    },
+    "justice-pendency": {
+      "total_pending_crore_cases": "Cases that still wait for a decision."
+    },
+    "defence-budget": {
+      "defence_allocation_lakh_cr": "What the central government sets aside for defence in the year."
+    },
+    "defence-exports": {
+      "defence_exports_thousand_cr": "Defence goods sold to other countries in a year."
+    },
+    "elections-loksabha": {
+      "loksabha_seats_total": "The lower house of Parliament. The people elect its members."
+    },
+    "elections-rajyasabha": {
+      "rajyasabha_seats_total": "The upper house of Parliament. State legislators elect most of its members."
+    },
+    "science-startups": {
+      "dpiit_recognised_lakh": "Young companies that the government has recognised as startups."
+    },
+    "science-digital": {
+      "upi_txn_per_month_billion": "How many times people paid with UPI in one month."
+    },
+    "science-rd": {
+      "rd_pct_gdp": "How much of the country's economy goes into research."
+    },
+    "trade-diaspora": {
+      "remittances_annual_billion_usd": "Money that people abroad sent home to India."
+    },
+    "tourism-heritage": {
+      "unesco_sites_count": "Places in India that UNESCO lists as important to the whole world."
+    },
+    "sports-olympics": {
+      "olympic_medals_total": "All medals India has won at the Olympic Games."
+    },
+    "tourism-gi-tags": {
+      "gi_tags_count": "The tag protects a product known by its place, such as Darjeeling tea."
+    },
+    "economy-employment": {
+      "workers_pct": "Of every 100 people aged 15 or more, this many do some work."
+    },
+    "education-schools": {
+      "schools_with_electricity_pct": "Of every 100 schools, this many have electricity that works."
+    }
   },
-  "soon": {
-    "title": "This module is still being set up.",
-    "body": "Automatic updates for {module} are not connected yet. Once {source} is connected, new figures will appear here as soon as they are published. The sources we plan to use are listed below.",
-    "theSource": "the official source"
+  "dateCap": "Checked {date}",
+  "old": "{year}, the newest figure we have",
+  "topicsIn": "Topics in {group}",
+  "more": "More figures",
+  "showAll": "Show all {n}",
+  "showLess": "Show fewer",
+  "states": {
+    "title": "{measure} by state",
+    "crop": {
+      "wheat": "Wheat by state",
+      "rice": "Rice by state"
+    },
+    "takeaway": "{first} has the most of the states listed: {value}.",
+    "note": "Only the states whose figure we have are listed, so this is not a full ranking. {when}, {source}.",
+    "name": "State",
+    "value": "Figure"
   },
-  "vis": {
-    "heading": "In pictures",
-    "topTitle": "Top states",
-    "topSimple": "{first} is on top with {value}. Each bar shows a state next to the leader.",
-    "mixTitle": "Where the power comes from",
-    "mixSimple": "{part} gives {pct} of the total.",
-    "mixCenter": "from {part}",
-    "mixOther": "Other sources",
-    "ringsTitle": "Out of every 100",
-    "ringsSimple": "Each ring fills up to its share out of 100.",
-    "goalTitle": "How close to the goal",
-    "goalSimple": "{label} has reached {pct} of its goal.",
-    "goalLine": "Now {now}, goal {goal}",
-    "trendTitle": "Change over time",
-    "trendSimple": "It went from {from} in {fromYear} to {to} in {toYear}.",
-    "goalLabel": {
+  "mix": {
+    "title": "Installed capacity by source",
+    "takeaway": "{part}: {pct} of installed capacity, the largest share.",
+    "other": "Other sources",
+    "note": "Capacity is the most that power plants can make, not what they made. Other sources is what is left of 100. {when}, {source}.",
+    "name": "Source of power",
+    "value": "Share"
+  },
+  "goal": {
+    "title": "How close to the goal",
+    "takeaway": "{label} has reached {pct} of its goal.",
+    "now": "Now",
+    "goal": "Goal",
+    "name": "Stage",
+    "value": "Figure",
+    "label": {
       "nonFossil": "Non-fossil power (renewables, hydro and nuclear)",
       "forestTree": "Forest and tree cover"
     }
+  },
+  "compare": {
+    "lifeExpectancy": "Life expectancy in India and in Kerala",
+    "infantDeaths": "Infant deaths in India and in Kerala",
+    "roads": "How long the roads are"
+  },
+  "trend": {
+    "title": "Change over time",
+    "takeaway": "It went from {from} in {fromYear} to {to} in {toYear}.",
+    "name": "Year",
+    "value": "Figure",
+    "note": "Source: {source}."
+  },
+  "how": {
+    "title": "How we know this",
+    "dates": "The date beside a figure is the period it covers, when the source names one. If not, it is the date the source gives, or the day we last checked a fact that rarely changes.",
+    "derived": "Worked out from the source's figures: {labels}.",
+    "estimated": "Estimates: {labels}.",
+    "sources": "Where each figure comes from",
+    "openPdf": "Open the report (PDF)"
+  },
+  "constitution": {
+    "lead": "The Constitution was adopted on 26 November 1949 and came into force on 26 January 1950.",
+    "timeline": "How it was written",
+    "articles": "Well-known articles",
+    "article": "Article {n}",
+    "steps": {
+      "assembly": "Constituent Assembly meets",
+      "drafting": "Drafting Committee set up",
+      "adopted": "Constitution adopted",
+      "inForce": "Comes into force"
+    },
+    "named": {
+      "a14": "Equality before law",
+      "a19": "Freedom of speech",
+      "a21": "Right to life",
+      "a32": "Right to go to court",
+      "a370": "Former J&K status"
+    }
+  },
+  "none": {
+    "lead": "We do not have figures for {module} yet.",
+    "body": "We add them when a reliable source publishes them and we have checked them. Until then, see <a>{source}</a>."
   },
   "parts": {
     "coal": "Coal",
@@ -43,45 +236,19 @@
     "hydro": "Hydro",
     "nuclear": "Nuclear"
   },
-  "crop": {
-    "wheat": "{state} (wheat)",
-    "rice": "{state} (rice)"
-  },
-  "news": {
-    "title": "News on {module}",
-    "emptyTitle": "No news about {module} yet.",
-    "emptyBody": "We collect district news today; national news is not connected yet.",
-    "india": "India"
-  },
-  "next": {
-    "title": "Coming next to {module}",
-    "tag": "Planned",
-    "f1": "A longer history, back to 2016",
-    "f2": "Each state compared with similar states",
-    "f3": "Download as a spreadsheet or through an open API"
-  },
-  "related": {
-    "title": "Related modules"
-  },
-  "sources": {
-    "title": "Sources for {module}",
-    "type": {
-      "API": "Live data link",
-      "Static": "Fixed reference",
-      "Collected": "Collected from reports",
-      "RSS": "News feed",
-      "Institutional": "Institution"
+  "tigers": {
+    "camera": {
+      "title": "How the camera-trap count works",
+      "body": "NTCA's All India Tiger Estimation places camera traps across tiger habitats in the country. Each tiger is identified by its stripe pattern. The estimate combines tigers seen on camera with density estimates from sign surveys in areas without cameras. The 2022 round used cameras at 32,588 locations in 20 tiger states."
     },
-    "refresh": {
-      "Daily": "Daily",
-      "Weekly": "Weekly",
-      "Monthly": "Monthly",
-      "Quarterly": "Every three months",
-      "Annual": "Yearly",
-      "Event-driven": "When something happens",
-      "Manual": "Updated by hand"
+    "meaning": {
+      "title": "What the tiger number means",
+      "body": "The headline figure, 3,682, is the average estimate of the All India Tiger Estimation 2022. NTCA publishes a range around it, from 3,167 to 3,925; 3,167 is the estimate for the areas with camera traps only. The methodology PDF explains the full range."
     },
-    "ofFigures": "Where each figure on this page comes from."
+    "gaps": {
+      "title": "Uncertainty and known gaps",
+      "body": "Areas with few cameras carry more uncertainty. The Northeast and parts of central India are sampled less densely. Because the count happens every four years, the change between two counts reflects both real change in tiger numbers and better counting methods."
+    }
   },
   "metric": {
     "wildlife-tigers": {
@@ -98,7 +265,7 @@
     "economy-gdp": {
       "gdp_nominal_usd_trillion": "GDP in US dollars",
       "gdp_growth_yoy": "GDP growth in a year",
-      "gdp_per_capita_inr": "Income per person",
+      "gdp_per_capita_inr": "GDP per person",
       "gdp_ppp_usd_trillion": "GDP at purchasing power",
       "world_rank_gdp_nominal": "World rank: GDP",
       "world_rank_gdp_ppp": "World rank: GDP at purchasing power",
@@ -112,12 +279,15 @@
     "national-snapshot": {
       "states_count": "States",
       "uts_count": "Union territories",
-      "scheduled_languages": "Scheduled languages",
+      "scheduled_languages": "Languages listed in the Constitution",
       "smartphone_users_millions": "Smartphone users",
       "world_rank_smartphone_users": "World rank: smartphone users"
     },
     "economy-employment": {
-      "workforce_size": "Workforce"
+      "workforce_size": "Workforce",
+      "workers_pct": "People aged 15 or more who work",
+      "unemployed_pct": "Find no work, of all who work or look for it",
+      "unemployed_young_pct": "Find no work, of all aged 15 to 29 who work or look for it"
     },
     "budget-union": {
       "total_outlay_inr_lakh_crore": "Total budget"
@@ -151,7 +321,7 @@
     "health-overview": {
       "life_expectancy_years": "Life expectancy",
       "life_expectancy_target_2030": "Life expectancy goal",
-      "life_expectancy_change_1990": "Years gained since 1990",
+      "life_expectancy_change_1990": "Life expectancy gained since 1990",
       "infant_mortality_rate": "Infant deaths",
       "doctors_per_1000": "Doctors",
       "state_leader_kerala_imr": "Kerala: infant deaths",
@@ -171,7 +341,12 @@
       "pmkvy_trained_crore": "People trained under PMKVY"
     },
     "education-schools": {
-      "schools_total_lakh": "Schools"
+      "schools_total_lakh": "Schools",
+      "schools_with_electricity_pct": "Schools with working electricity",
+      "schools_with_computers_pct": "Schools with computers",
+      "schools_with_internet_pct": "Schools with internet",
+      "school_leavers_9_10_pct": "Children who leave school in classes 9 and 10",
+      "school_students_per_teacher": "Students for each teacher in classes 9 and 10"
     },
     "education-higher": {
       "higher_ed_enrolment_crore": "Students in higher education"
@@ -289,7 +464,7 @@
       "change_yoy_lakh": "Change in a year"
     },
     "justice-pendency": {
-      "total_pending_crore_cases": "Cases pending"
+      "total_pending_crore_cases": "Cases waiting in district and lower courts"
     },
     "justice-prisons": {
       "prison_population_lakh": "People in prison"
@@ -305,7 +480,7 @@
       "defence_exports_thousand_cr": "Defence exports"
     },
     "defence-dpsu": {
-      "dpsu_count": "Defence PSUs"
+      "dpsu_count": "Government defence companies"
     },
     "elections-loksabha": {
       "loksabha_seats_total": "Lok Sabha seats"
@@ -328,7 +503,7 @@
       "top_state_tg_startups_thousand": "Telangana: startups"
     },
     "science-digital": {
-      "upi_txn_per_month_billion": "UPI payments a month",
+      "upi_txn_per_month_billion": "UPI payments",
       "aadhaar_enrolled_crore": "Aadhaar holders",
       "digilocker_users_crore": "DigiLocker users",
       "fastag_active_crore": "FASTags in use"
@@ -353,7 +528,7 @@
       "unesco_sites_count": "UNESCO World Heritage Sites",
       "global_rank_unesco": "World rank: UNESCO sites",
       "bollywood_films_per_year": "Films certified a year",
-      "scheduled_languages_count": "Scheduled languages",
+      "scheduled_languages_count": "Languages listed in the Constitution",
       "museums_count": "Museums",
       "data_year": "Data year",
       "unesco_taj_mahal_year": "Taj Mahal: World Heritage since",
@@ -374,89 +549,5 @@
     "sports-khelo-india": {
       "khelo_athletes_thousand": "Khelo India athletes"
     }
-  },
-  "data": {
-    "sourceLine": "Source: <a>{source}</a>, {date}",
-    "recorded": "Recorded {ago}",
-    "methodology": "How it is measured",
-    "sources": "Sources",
-    "changeYear": "{dir, select, up {Up} down {Down} other {Same}} {pct} since {year}",
-    "changePrior": "{dir, select, up {Up} down {Down} other {Same}} {pct} since the last count",
-    "points": "{n, plural, one {# count so far} other {# counts so far}}",
-    "topTitle": "Top 5 states",
-    "methodTitle": "How the count is done",
-    "viewPdf": "Open the source PDF",
-    "cadenceLine": "{refresh}, {type}",
-    "differ": "Do sources disagree?",
-    "differYes": "{n, plural, one {# source differs} other {# sources differ}}",
-    "differNo": "No differences found",
-    "updateLog": "Update log",
-    "continue": "Keep exploring",
-    "allIn": "All {category} modules",
-    "news": {
-      "title": "Related news",
-      "ai": "AI summaries",
-      "readAt": "Read the original at {site}",
-      "tierGov": "Government source",
-      "tierMajor": "Major news outlet",
-      "tierSpecialist": "Specialist source",
-      "about": "About these summaries: AI writes them for quick context; they are not the original article. Follow the link to read the full report. ForThePeople is not the author of the original news."
-    },
-    "health": {
-      "firstLoad": "First dataset, entered by hand. Automatic updates are planned.",
-      "onTime": "Updated on its expected {cadence} schedule.",
-      "late": "The source is a little late.",
-      "veryLate": "The source is more than twice as late as expected.",
-      "aria": "How fresh the source is: {status}"
-    },
-    "cadence": {
-      "daily": "daily",
-      "weekly": "weekly",
-      "monthly": "monthly",
-      "quarterly": "three-monthly",
-      "annual": "yearly",
-      "quadrennial": "four-yearly",
-      "event-driven": "as-it-happens"
-    }
-  },
-  "tigers": {
-    "camera": {
-      "title": "How the camera-trap count works",
-      "body": "NTCA's All India Tiger Estimation places camera traps across tiger habitats in the country. Each tiger is identified by its stripe pattern. The estimate combines tigers seen on camera with density estimates from sign surveys in areas without cameras. The 2022 round used cameras at 32,588 locations in 20 tiger states."
-    },
-    "meaning": {
-      "title": "What the tiger number means",
-      "body": "The headline figure, 3,682, is the average estimate of the All India Tiger Estimation 2022. NTCA publishes a range around it, from 3,167 to 3,925; 3,167 is the minimum number of tigers actually photographed by camera traps. The methodology PDF explains the full range."
-    },
-    "gaps": {
-      "title": "Uncertainty and known gaps",
-      "body": "Areas with few cameras carry more uncertainty. The Northeast and parts of central India are sampled less densely. Because the count happens every four years, the change between two counts reflects both real change in tiger numbers and better counting methods."
-    },
-    "report": {
-      "title": "The full report",
-      "body": "NTCA, Status of Tigers in India 2022: the official report (PDF)."
-    }
-  },
-  "explain": {
-    "figure": "The most recent figure we have: {label} is {value}, as of {date} ({source}).",
-    "none": "No official figures for {module} are shown here yet. We add them only when {source} publishes them; nothing is guessed.",
-    "fact": "{label} is {value} ({source}). This does not change often; we last checked it on {date}."
-  },
-  "sheet": {
-    "open": "Details: {label}",
-    "asOf": "True as of",
-    "before": "Figure before",
-    "beforeValue": "{value} ({date})",
-    "change": "Change",
-    "kind": "Kind of figure",
-    "source": "Source",
-    "recorded": "We recorded it on",
-    "openSource": "Open the source",
-    "place": "Place",
-    "placeRank": "#{n} in India",
-    "vsTop": "Compared with the top state",
-    "vsTopValue": "{pct} of {leader}",
-    "checked": "Last checked",
-    "checkedOn": "Checked {date}"
   }
 }

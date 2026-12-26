@@ -100,9 +100,9 @@ thing that looks like the answer. So:
 |---|---|---|
 | Home | `/[locale]` | price ticker; hero (the H1, search, "Find your district", "Use my location", count-up stats) with the clickable India map; **Explore all of India** (four checked national figures, big button); live districts as chips; prices today; "How we get and check the data"; a support band with a few supporters' names |
 | India | `/[locale]/india/…` | national roll-up by category and module (`src/lib/india/india-modules.ts`, `api/india/*`, `India*` models); coming-soon modules say so |
-| State | `/[locale]/[state]` | state map, its live districts, locked previews for the rest |
+| State | `/[locale]/[state]` | all 36: capital, people, districts, reading; at a glance; who runs it, money and work, children, schools, nature, symbols, holidays, help numbers; the state map with its live districts and previews |
 | District overview | `/[locale]/[state]/[district]` | name + local-script name, glance row, basics, all topics grouped |
-| Module pages | `/[locale]/[state]/[district]/<module>` | 36 modules in 9 groups (section 4) |
+| Module pages | `/[locale]/[state]/[district]/<module>` | 48 modules in 6 groups (section 4) |
 | Taluk and village | `…/[district]/[taluk]`, `…/[taluk]/[village]` | where data exists |
 | Prices today | `/[locale]/prices` | gold, silver, rupee, crude, Sensex, Nifty with trends (IBJA, Yahoo Finance) |
 | Support and supporters | `/[locale]/support`, `/[locale]/contributors` | tiers, how to subscribe, supporters (section 11) |
@@ -116,7 +116,7 @@ soon"; they are not links. Today jobs live in each district's Exams & jobs
 module; whether Jobs becomes its own app is an owner decision
 (`docs/OWNER-TODO.md` §6).
 
-## 4. Modules — 36 in 9 groups
+## 4. Modules — 48 in 6 groups
 
 Order, labels and groups live in `SIDEBAR_MODULES` / `MODULE_GROUPS`
 (`src/lib/constants/sidebar-modules.ts`); translated names in `moduleNames`,
@@ -125,74 +125,42 @@ Order, labels and groups live in `SIDEBAR_MODULES` / `MODULE_GROUPS`
 
 | Group | Modules | The question it answers |
 |---|---|---|
-| Start here | Overview · News · Alerts & warnings · Weather & rain | What is happening in my district today? |
-| You can help | What you can do · Helplines & your rights · Ask the government (RTI) · RTI replies tracker | What can I do, and who do I call? |
-| Who runs it | Leaders & officers · Elections · Village councils · Courts · Police & safety | Who is in charge? |
-| Money & projects | Budget · Projects being built · Govt contracts (tenders) · Local industries | Where does the money go? |
-| Help for you | Govt schemes · Housing schemes · How to get certificates · Govt offices near you · Exams & jobs | What can I get, and how do I apply? |
-| Daily needs | Tap water (JJM) · Dams & rivers · Power cuts · Buses & trains · Hospitals & health · Schools | Water, power, a bus, a doctor, a school? |
-| Farming | Crop prices · Farm & soil advice | What will my crop fetch? |
-| Know your district | People (census) · Map · Famous people · Supporters | What is my district like? |
-| Check our work | Where our data comes from · What changed and when | Can I trust this? |
+| Today | Overview · News · Alerts & warnings · Weather & rain | What is happening in my district today? |
+| Who runs it | Leaders & officers · Elections · Village councils · Courts · Police & safety | Who is in charge, and are they doing their job? |
+| Money | Budget · Projects being built · Govt contracts (tenders) · Local industries | Where does the money go? |
+| Daily life | Tap water (JJM) · Dams & rivers · Power cuts · Buses & trains · Hospitals & health · Schools · Crop prices · Farm & soil advice | Do I have water, power, a bus, a doctor, a school, a fair crop price? |
+| Get help | Helplines & your rights · How to get certificates · Govt offices near you · Govt schemes · Housing schemes · Exams & jobs · What you can do · Ask the government (RTI) · RTI replies tracker | What can I get, who do I call, and how do I apply? |
+| About | People (census) · Map · Famous people · Supporters · Where our data comes from · What changed and when | What is my district like, and can I trust these figures? |
 
-Routes (slugs) never change when labels do. A module with no data for a
-district says "coming soon" in the menus instead of showing an empty page.
+Routes (slugs) never change when labels do. A topic with nothing
+to show in a district (`topicHasContent` in `src/lib/freshness.ts`) is left out
+of the tabs and named under "Not collected yet" in the "All topics" list.
 
-## 5. Design — v5.1 "Warm Calm"
+## 5. Design — v6 "Organised"
 
-Full rules: `docs/DESIGN-SYSTEM.md` (tokens, kit, chrome, pictures, stale
-notice, verification section) and `docs/LAYOUT.md` (phone / tablet / laptop /
-PC, page recipe, DetailSheet).
+Full rules: `docs/DESIGN-SYSTEM.md` (tokens, components) and `docs/LAYOUT.md`
+(page order, phone to computer). In short:
 
-- **Feel:** calm, clear, trustworthy, and warmer than v5. A soft blue-white
-  page (`#F5F8FC`), white cards, one blue for actions (`#2563EB`, deep
-  `#1E40AF`, tint `#E8F0FE`). Text `#0F1B2D` / `#4A5A70`. Support is a soft
-  rose, never a crimson slab. v5.1 adds soft pastel washes (the home hero,
-  the district overview's hero, tiles and cards), a 2 px pastel ribbon under
-  the header and footer, and gold / silver accents for money and metals.
-  v5 "Calm" replaced v4 "Rang" (called "cartoonish"); v5.1 keeps its rules.
-- **Chrome:** a full-width header with an apps switcher (ForThePeople.in;
-  Connect and Jobs "coming soon"), a slim status strip (IST clock, share
-  market open / closed, "live data refreshed" on district pages), a floating
-  "Report a problem" button on every page, and a light footer.
-- **Module hues are identity only:** 14 pastel hues (`src/lib/design/hues.ts`,
-  applied by `HueScope`). Big areas use the tint; the deep tone is for small
-  icons, numbers and titles. No saturated gradient bands.
-- **Emoji:** only as module identity — the sidebar/drawer item, the module
-  chip in `PageHeader`, the module tile on the overview. Categories (news
-  topics, crime types, kinds of project) use the crafted SVG glyphs in
-  `src/components/graphics`; the weather page uses drawn SVG weather
-  pictures (`src/components/weather`); support plans each have a drawn
-  picture. Other data pictures use monochrome Lucide icons in the hue.
-- **Type:** Plus Jakarta Sans for everything; Bricolage Grotesque only for a
-  page H1 (optional). Sentence case. Tabular numbers.
-- **Motion:** subtle, and each piece has a job: one fade-rise, bars grow,
-  numbers count up once; on home a 1.2 s branded intro once per session
-  (skippable), a running price ticker (pauses on hover or focus, has a pause
-  button) and pinging live-district pins; a gentle sway or drift on weather
-  and court drawings. `prefers-reduced-motion` turns it all off (the ticker
-  becomes a still row you can scroll).
-- **Kit:** `src/components/district/ui.tsx` (`ModulePage`, `PageHeader`,
-  `StaleNotice`, `StatTile`, `Card`, `Section`, `Chips`, `DataTable`,
-  `EmptyState`, `PrimaryButton`), `visuals.tsx` (`Explainer`, `Pictogram`,
-  `Gauge`, `WaterTank`, `ChartCard`, `HowItWorks`, `CountdownBar`),
-  `DetailSheet.tsx`, and `src/components/graphics` (`CategoryGlyph`,
-  `GlyphChips`, `GlyphBarList`, `GlyphEmptyState`, `GlyphStack`). Use the kit;
-  tokens and hue variables only, no hex values in components.
-- **Page recipe:** header (+ stale notice) → the answer in one sentence →
-  3–4 numbers → one picture (only when real data supports it) → the list as
-  cards that open a detail sheet → charts in `ChartCard` → the verification
-  section. The first four fit on one phone screen.
-- **Devices:** phone and tablet get a top bar and drawer; laptop and PC get
-  the sidebar and a 1320 px frame. 44 px touch targets; nothing scrolls
-  sideways at 320 px.
+- **One idea:** a citizen finds one answer without reading the rest.
+- **Look:** white cards on light grey, one thin border, dark or grey text.
+  Blue means "you can press this". No emoji, drawings, gradients, tinted
+  boxes or coloured edges, and nothing moves by itself.
+- **Chrome:** a 56 px header (logo, one place switcher for state, district
+  and taluk, search, language, menu) and a 48 px sticky tab bar. "Report a
+  problem with this page" is a link at the end of each page.
+  "Independent. Not a government website." is under the title of the home,
+  district and India pages and in every footer.
+- **A page:** title → the answer in one sentence, with one date and source →
+  at most four key figures → the main list, five to eight rows and "Show
+  all" → a chart only when it shows something a sentence cannot.
+- **Devices:** 44 px touch targets; nothing scrolls sideways at 320 px.
 
 ## 6. Data honesty rules (binding)
 
 1. **Every dataset shows its own date** ("As of …"). A big number keeps its
    date visible next to it.
 2. **Old data says so in words.** When a dataset is older than it should be,
-   a calm amber notice under the page title says, for example: "This data is
+   a line under the page title says, for example: "This data is
    160 days old. The newest data we have is from 20 Apr 2026. We could not
    find newer data." Never red, never animated.
 3. **No date is not hidden.** Undated data says "Date not published by the
@@ -203,7 +171,7 @@ PC, page recipe, DetailSheet).
    estimate), whether a second source agreed ("Double-checked", "One source
    only", "Sources disagree", "Not double-checked yet"), a direct "check it
    yourself" link and the "not a government website" line — once. Mistakes
-   are reported with the floating "Report a problem" button, which knows
+   are reported with "Report a problem with this page", which knows
    the district and module.
 5. **Never fabricate.** When a source fails, write nothing and show the empty
    state. No invented, interpolated or padded numbers; no fake zeros.
@@ -243,7 +211,7 @@ notes: `docs/DATA-SOURCES.md`.
 
 | Method | What | Where |
 |---|---|---|
-| Automatic feed | a Vercel cron fetches a source and upserts rows | `src/app/api/cron/*` → `src/scraper/jobs/*` |
+| Automatic feed | a scheduled job fetches a source and upserts rows | `src/app/api/cron/*` → `src/scraper/jobs/*` |
 | Entered by hand | researched rows with their source, seeded by the owner | `prisma/seed-*.ts`, admin Content Editor |
 | From news | AI reads headlines; high confidence (> 0.85) updates, 0.60–0.85 goes to review, < 0.60 is skipped; leaders, police and power always go to review | `src/lib/news-action-engine.ts`, admin review |
 | Estimate | only when the source row says so, and always labelled | — |
@@ -268,13 +236,13 @@ Details: `docs/VERIFICATION.md`.
 | `/api/cron/scrape-weather` | `*/30 * * * *` | one weather reading per district (OpenWeather, Open-Meteo fallback) |
 | `/api/cron/scrape-dams` | `0 */6 * * *` | reservoir levels (Karnataka water portal) |
 | `/api/cron/scrape-alerts` | `*/30 * * * *` | official disaster alerts (NDMA SACHET) |
-| `/api/cron/generate-insights` | `0 0,12 * * *` | AI module insights, only when data changed; infra analyses |
+| `/api/cron/generate-insights` | `0 0,12 * * *` | AI module insights, only when data changed |
 | `/api/cron/news-intelligence` | `0 */4 * * *` | AI classification and extraction of fresh news |
 | `/api/cron/scrape-budget` | `0 6 * * 1` | returns "skipped" until a real dataset exists |
 | `/api/cron/generate-citizen-tips` | `0 6 * * 0` | AI tips per district into Redis |
 | `/api/cron/update-exams` | `30 6 * * *` | official UPSC / SSC exam pages; moves exam status forward by date |
 | `/api/cron/platform-report` | `0 0 * * 0` | weekly platform report |
-| `/api/cron/health-score` | `30 1 * * *` | recompute every district's report card (grades expire after 7 days) |
+| `/api/cron/health-score` | `30 1 * * *` | recompute every district's score from measured items only (not shown on any page yet) |
 | `/api/cron/verify-data` | `45 6 * * *` | the daily double-check (above) |
 | `/api/cron/scrape-courts` | `40 1,13 * * *` | court cases waiting, their age, filed and decided per year (NJDG) |
 | `/api/cron/scrape-jjm` | `15 4 * * *` | rural homes with a tap (JJM dashboard) |
@@ -306,7 +274,7 @@ old the data is rather than pretend.
   - `news-analysis` (after a keyword classifier): Jev Router (free while it
     routes to a free model), then free Gemma, then OpenRouter's free router,
     then GPT-5.6 Luna as a paid backstop in the last slot. The backstop runs
-    only with `AI_PAID_FALLBACK=1`, which is set in Vercel.
+    only with `AI_PAID_FALLBACK=1`, which has to be set where the jobs run.
   - `insight` (only after `hasDataChanged()`): GPT-5.6 Luna, then Gemini 3.1
     Flash-Lite, then the free chain.
   - `fact-check` (manual, admin only): Claude Sonnet 5, then Claude Haiku 4.5;
@@ -350,9 +318,10 @@ Full picture: `docs/ARCHITECTURE.md`.
   next-intl, Prisma 7 on Neon PostgreSQL, Upstash Redis (REST only), recharts,
   react-simple-maps, React Query, Razorpay, Resend, Sentry, Plausible. Fonts
   are self-hosted (`src/fonts`, `next/font/local`). Node 24.
-- **Hosting:** Vercel, Mumbai region (`bom1`). Deploy = `git push origin main`
-  (owner only). The build runs `prisma generate && next build` and never
-  touches the database. Schema changes: edit `prisma/schema.prisma`, run
+- **Hosting:** files on Cloudflare plus one small Worker for forms and
+  donations. GitHub Actions collects, builds and publishes every 4 hours from
+  `main` (`docs/RUNBOOKS/STATIC-SITE.md`); a push alone publishes nothing. The
+  build runs `prisma generate && next build` and never touches the database. Schema changes: edit `prisma/schema.prisma`, run
   `npm run db:push` against prod, then push the code.
 - **Routing:** `src/proxy.ts` (Next 16's middleware) runs next-intl; every
   public page is under `src/app/[locale]/`.
@@ -432,10 +401,9 @@ Full picture: `docs/ARCHITECTURE.md`.
 
 - react-simple-maps only (hand-written D3 and Leaflet were tried and
   dropped). Components: `map/DrillDownMap` (India), `map/GenericStateMap`,
-  `map/TalukMap`; colours only from
+  `map/DistrictLocator` (district map page); colours only from
   `map/mapTheme.tsx`.
-- Files: `public/geo/<state>-districts.json`, `india-states.json`,
-  `<district-slug>-taluks.json`. Outer rings must be clockwise for d3-geo:
+- Files: `public/geo/<state>-districts.json`, `india-states.json`. Outer rings must be clockwise for d3-geo:
   run `npm run geo:rewind` (`--check` in CI) after replacing a file and bump
   `GEO_VERSION` in `src/lib/geo/aliases.ts` for district files. Map names are
   matched to page names in `aliases.ts`.
@@ -468,9 +436,10 @@ The short list is in `CLAUDE.md`; these are the ones that bite most often.
 | Structure, routes, data flow, auth | `docs/ARCHITECTURE.md` |
 | Colours, type, kit, chrome, pictures, stale notice, verification section | `docs/DESIGN-SYSTEM.md` (v5.1 "Warm Calm") |
 | Device layouts, page recipe, DetailSheet | `docs/LAYOUT.md` |
-| The 36 modules and their groups | `docs/MODULE-MAP.md` |
+| The 48 modules and their groups | `docs/MODULE-MAP.md` |
 | Languages and translation | `docs/I18N.md` |
 | Crons, AI models, admin auth operations | `docs/RUNBOOKS/` |
+| The checked facts in the repository (12 topics, state pages, India jobs and schools) | `docs/RUNBOOKS/facts-files.md` |
 | Sources and provenance | `docs/DATA-SOURCES.md`, `docs/MODULE-POPULATION.md` |
 | The daily double-check (verifiers, statuses, reason codes) | `docs/VERIFICATION.md` |
 | Who holds each post, checked Sept 2026 (two sources each) | `docs/LEADERS-VERIFIED-2026-09.md` |

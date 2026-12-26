@@ -295,11 +295,6 @@ export function personNames(reply: WdEntitiesReply, qid: string): string[] {
   return [...new Set(names.map((n) => n.trim()).filter(Boolean))];
 }
 
-/** The English Wikipedia title of a Wikidata item, if any. */
-export function enwikiTitle(reply: WdEntitiesReply, qid: string): string | null {
-  return reply.entities?.[qid]?.sitelinks?.enwiki?.title ?? null;
-}
-
 // ── SPARQL (P39 position held) ──────────────────────────────
 
 export interface SparqlReply {

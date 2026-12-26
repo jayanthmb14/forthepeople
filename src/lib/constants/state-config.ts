@@ -127,7 +127,7 @@ const TELANGANA: StateConfig = {
   boardExamName: "SSC",
   boardName: "Telangana Board of Secondary Education (BSE Telangana)",
   stateInformationCommission: "Telangana State Information Commission",
-  rtiPortalUrl: "https://tsic.cgg.gov.in",
+  rtiPortalUrl: "https://tgic.telangana.gov.in",
   agroClimaticZone: "Southern Plateau and Hills",
   districtHeadTitle: "Collector & District Magistrate",
   subDistrictUnit: "Mandal",
@@ -160,8 +160,8 @@ const DELHI: StateConfig = {
   stateTransportUrl: "https://dtc.delhi.gov.in",
   boardExamName: "CBSE",
   boardName: "Central Board of Secondary Education (CBSE)",
-  stateInformationCommission: "Delhi Information Commission",
-  rtiPortalUrl: "https://dic.delhi.gov.in",
+  stateInformationCommission: "Central Information Commission",
+  rtiPortalUrl: "https://cic.gov.in",
   agroClimaticZone: "Trans-Gangetic Plains",
   districtHeadTitle: "District Magistrate",
   subDistrictUnit: "Tehsil",
@@ -198,7 +198,7 @@ const MAHARASHTRA: StateConfig = {
   boardExamName: "SSC",
   boardName: "Maharashtra State Board of Secondary Education",
   stateInformationCommission: "Maharashtra State Information Commission",
-  rtiPortalUrl: "https://maic.gov.in",
+  rtiPortalUrl: "https://sic.maharashtra.gov.in",
   agroClimaticZone: "Western Plateau and Hills",
   districtHeadTitle: "Collector & District Magistrate",
   subDistrictUnit: "Taluka",
@@ -274,7 +274,7 @@ const TAMIL_NADU: StateConfig = {
   boardExamName: "SSLC",
   boardName: "Tamil Nadu Directorate of Government Examinations",
   stateInformationCommission: "Tamil Nadu Information Commission",
-  rtiPortalUrl: "https://www.tnic.gov.in",
+  rtiPortalUrl: "https://tnsic.gov.in",
   agroClimaticZone: "East Coast Plains and Hills",
   districtHeadTitle: "Collector",
   subDistrictUnit: "Taluk",
@@ -301,14 +301,14 @@ const UTTAR_PRADESH: StateConfig = {
   discomFullName: "Uttar Pradesh Power Corporation Limited / Lucknow Electricity Supply Administration",
   discomPortalUrl: "https://www.uppcl.org",
   waterPortalName: "UP Jal Nigam / Jal Kal Vibhag",
-  waterPortalUrl: "https://upjn.up.gov.in",
+  waterPortalUrl: "https://jn.upsdc.gov.in",
   stateTransportName: "UPSRTC / LMRC",
   stateTransportFullName: "Uttar Pradesh State Road Transport Corporation (UPSRTC) / Lucknow Metro Rail Corporation",
   stateTransportUrl: "https://www.upsrtc.com",
   boardExamName: "UP Board",
   boardName: "Uttar Pradesh Madhyamik Shiksha Parishad",
   stateInformationCommission: "UP State Information Commission",
-  rtiPortalUrl: "https://upsic.up.nic.in",
+  rtiPortalUrl: "https://upsic.up.gov.in",
   agroClimaticZone: "Upper Gangetic Plains",
   districtHeadTitle: "District Magistrate",
   subDistrictUnit: "Tehsil",
@@ -364,6 +364,11 @@ const DISTRICT_OVERRIDES: Record<string, DistrictOverride> = {
     jjmApplicable: false,
     municipalBody: "BMC",
     waterBoard: "BMC Water Dept",
+  },
+  // Kolkata has no blocks; the city corporation is divided into boroughs.
+  "west-bengal/kolkata": {
+    subDistrictUnit: "Borough",
+    subDistrictUnitPlural: "Boroughs",
   },
   // Pune: two city corporations (PMC, PCMC) plus about 1,400 gram
   // panchayats in the rural talukas; MSEDCL supplies power; PMPML runs
@@ -433,9 +438,9 @@ const SOURCE_LINKS: Record<string, string> = {
   "Election Commission of India (ECI)": "https://eci.gov.in",
   "NJDG (National Judicial Data Grid)": "https://njdg.ecourts.gov.in",
   "MyScheme.gov.in": "https://www.myscheme.gov.in",
-  "AwaasSoft (PMAY Dashboard)": "https://pmayg.nic.in",
+  "AwaasSoft (PMAY Dashboard)": "https://pmayg.dord.gov.in",
   eGramSwaraj: "https://egramswaraj.gov.in",
-  "NREGA.nic.in": "https://nrega.dord.gov.in/MGNREGA_new/Nrega_home.aspx",
+  "NREGA.nic.in": "https://nrega.dord.gov.in",
   UPSC: "https://upsc.gov.in",
   SSC: "https://ssc.gov.in",
   "Jal Jeevan Mission National Dashboard (eJalShakti)": "https://ejalshakti.gov.in/jjmreport",
@@ -520,6 +525,19 @@ export function getModuleSources(moduleName: string, stateSlug: string, district
     "responsibility":  { sources: ["District Administration"], frequency: "Quarterly" },
     "update-log":      { sources: ["ForThePeople.in Admin & Data Refresh"], frequency: "When the source publishes" },
     services:          { sources: ["District NIC Portal", "State Government Directory", "MyScheme.gov.in"], frequency: "When the source publishes" },
+    // Checked facts kept in the repository (src/lib/facts).
+    holidays: { sources: ["State government holiday lists for 2027", "Department of Personnel and Training (DoPT)"], frequency: "When the source publishes" },
+    scorecard: { sources: ["National Family Health Survey 5 (2019-21)", "State Economic Surveys", "Central Ground Water Board", "Forest Survey of India"], frequency: "When the source publishes" },
+    income: { sources: ["State Economic Surveys", "State Level Bankers' Committee"], frequency: "When the source publishes" },
+    "made-here": { sources: ["DPIIT One District One Product list", "Geographical Indications Registry", "Ministry of Food Processing Industries"], frequency: "When the source publishes" },
+    groundwater: { sources: ["Central Ground Water Board"], frequency: "When the source publishes" },
+    "family-health": { sources: ["National Family Health Survey 5 (2019-21)", "National Family Health Survey 6 (2023-24)"], frequency: "When the source publishes" },
+    "road-safety": { sources: ["Ministry of Road Transport and Highways"], frequency: "When the source publishes" },
+    "find-work": { sources: ["National Career Service", "Periodic Labour Force Survey 2025"], frequency: "When the source publishes" },
+    trees: { sources: ["Forest Survey of India"], frequency: "When the source publishes" },
+    climate: { sources: ["Open-Meteo"], frequency: "When the source publishes" },
+    places: { sources: ["Archaeological Survey of India"], frequency: "When the source publishes" },
+    quiz: { sources: ["The same official sources as the pages it asks about"], frequency: "When the source publishes" },
     // Every Tender row comes from the state's GePNIC portal (Tender.sourcePortal
     // is its host); states without one have no tender collector, so no source
     // is named (Sept 2026: the list named six portals none of which supplied
@@ -548,5 +566,17 @@ export function getStateConfig(stateSlug: string, districtSlug?: string): StateC
   if (!base || !districtSlug) return base;
   const override = DISTRICT_OVERRIDES[`${stateSlug}/${districtSlug}`];
   return override ? { ...base, ...override } : base;
+}
+
+/**
+ * False when a topic is about something a fully urban district does not have:
+ * village councils, or the rural tap-water mission. The page says so itself,
+ * so "no figures yet" would be wrong there.
+ */
+export function topicApplies(topic: string, stateSlug: string, districtSlug: string): boolean {
+  const c = getStateConfig(stateSlug, districtSlug);
+  if (topic === "gram-panchayat") return c?.gramPanchayatApplicable !== false;
+  if (topic === "jjm") return c?.jjmApplicable !== false;
+  return true;
 }
 

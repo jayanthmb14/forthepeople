@@ -6,8 +6,8 @@
 // ═══════════════════════════════════════════════════════════
 // Which office a Leader row holds, from its role text — PURE, unit-tested
 // in tests/leader-roles.test.ts. One rule for the glance tile
-// (/api/data/glance) and the overview's "District leaders" card
-// (LeadersSnippet), so the two never disagree.
+// (/api/data/glance) and the overview's "Who to contact" list
+// (src/lib/overview.ts), so the two never disagree.
 //
 // Sept 2026 audit: the card only knew "District Collector …" and "Deputy
 // Commissioner …", so "Collector & District Magistrate, Hyderabad",
@@ -55,7 +55,12 @@ export function isHeadquartersMla(l: { role: string; constituency?: string | nul
   return key(seat) !== "" && key(seat) === key(districtSlug);
 }
 
-/** The state minister put in charge of the district ("Minister in charge of Mandya district"). */
+/** The state minister put in charge of the district ("Minister in charge of Mandya district"; in Maharashtra "Guardian Minister, Pune"). */
 export function isInChargeMinisterRole(role: string): boolean {
-  return /^minister in charge of\b|^district in-charge minister\b/i.test(role.trim());
+  return /^minister in charge of\b|^district in-charge minister\b|\bguardian minister\b/i.test(role.trim());
+}
+
+/** A member of Parliament: "Member of Parliament (Lok Sabha)", "Union Minister …; MP, Mandya". */
+export function isMpRole(role: string): boolean {
+  return /\bmp\b|member of parliament/i.test(role);
 }

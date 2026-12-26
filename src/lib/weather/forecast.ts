@@ -41,10 +41,24 @@ export const FORECAST_SOURCES: Record<ForecastSourceKey, { label: string; url: s
 export const FORECAST_CACHE_SECONDS = 60 * 60;
 /** A failed fetch is remembered this long, so a dead source is not hammered. */
 export const FORECAST_FAIL_CACHE_SECONDS = 5 * 60;
+/** Two current readings can be compared only when they were taken about the same time. */
+const SAME_TIME_MS = 90 * 60_000;
+
+/** True when two readings are close enough in time to compare (an afternoon and a night value are not). */
+export function aboutSameTime(a: string, b: string): boolean {
+  return Math.abs(Date.parse(a) - Date.parse(b)) <= SAME_TIME_MS;
+}
+
 /** Two sources "agree" on a day when max and min differ by at most this (°C). */
 export const AGREE_TOLERANCE_C = 3;
-/** A stored reading newer than this counts as "now"; older → prefer the live value. */
-export const STORED_FRESH_HOURS = 3;
+/**
+ * A reading or forecast value at most this old still describes today. The
+ * site is published every 4 hours at best and a run can be missed, so the
+ * limit covers two runs. It is the one limit: the overview, the home page,
+ * the weather page and the data-sources page (MODULE_FRESHNESS) share it.
+ * Every place prints the time of the value, never "now".
+ */
+export const STORED_FRESH_HOURS = 9;
 /** OpenWeather slots per day (every 3 h); fewer = a part day (today, or the last day). */
 export const FULL_DAY_SLOTS = 6;
 
@@ -476,7 +490,8 @@ export type CurrentChoice = "stored" | "live" | "storedOld" | "none";
 /**
  * Which "right now" to show:
  *  - our stored reading when it is at most STORED_FRESH_HOURS old;
- *  - otherwise the live forecast service's current value, when it is newer;
+ *  - otherwise the forecast service's current value, when it is newer and
+ *    itself at most that old (on a published page it is a saved value);
  *  - otherwise the old stored reading (shown grey, with its age);
  *  - otherwise nothing.
  */
@@ -491,17 +506,7 @@ export function chooseCurrent(
   const hasStored = Number.isFinite(s);
   const hasLive = Number.isFinite(l);
   if (hasStored && nowMs - s <= freshHours * 3_600_000) return "stored";
-  if (hasLive && (!hasStored || l > s)) return "live";
+  if (hasLive && nowMs - l <= freshHours * 3_600_000 && (!hasStored || l > s)) return "live";
   if (hasStored) return "storedOld";
   return "none";
-}
-
-/** The warmest max and coolest min across days (for the range bars). */
-export function weekRange(days: readonly ForecastDay[]): { lo: number; hi: number } | null {
-  const lows = days.map((d) => d.tMin).filter((v): v is number => v !== null);
-  const highs = days.map((d) => d.tMax).filter((v): v is number => v !== null);
-  if (!lows.length || !highs.length) return null;
-  const lo = Math.min(...lows);
-  const hi = Math.max(...highs);
-  return hi > lo ? { lo, hi } : { lo: lo - 1, hi: hi + 1 };
 }

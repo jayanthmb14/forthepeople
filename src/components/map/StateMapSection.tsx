@@ -4,18 +4,13 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// State page map card: a label row, the state's district map (Karnataka
-// has a hand-tuned map; every other state uses the generic one) and the
+// State page map card: a label row, the state's district map and the
 // DataMeet attribution. Design v3 chrome: plain Card look, tokens only.
 "use client";
 
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
-
-const KarnatakaMap = dynamic(() => import("@/components/map/KarnatakaMap"), {
-  ssr: false,
-  loading: () => <MapSkeleton />,
-});
+import { MapLegend } from "@/components/map/mapTheme";
 
 const GenericStateMap = dynamic(() => import("@/components/map/GenericStateMap"), {
   ssr: false,
@@ -59,14 +54,15 @@ export default function StateMapSection({ locale, stateSlug, activeDistrictSlugs
       <div style={{ padding: "10px 16px 0", display: "flex", alignItems: "center", gap: 8 }}>
         <span className="ftp-label">{t("clickDistrict")}</span>
       </div>
-      <div style={{ height: "clamp(300px, 55vw, 460px)", padding: "8px 16px" }}>
-        {stateSlug === "karnataka" ? (
-          <KarnatakaMap locale={locale} activeDistricts={new Set(activeDistrictSlugs)} />
-        ) : (
-          <GenericStateMap locale={locale} stateSlug={stateSlug} activeDistricts={new Set(activeDistrictSlugs)} />
-        )}
+      {/* The page lists the same districts as links, so the picture is
+          left out for keyboards and screen readers. */}
+      <div aria-hidden style={{ height: "clamp(300px, 55vw, 460px)", padding: "8px 16px" }}>
+        <GenericStateMap locale={locale} stateSlug={stateSlug} activeDistricts={new Set(activeDistrictSlugs)} />
       </div>
-      <div style={{ padding: "0 16px 6px", fontSize: 11, lineHeight: "16px", color: "var(--ftp-text-2)" }}>
+      <div style={{ padding: "0 16px 6px" }}>
+        <MapLegend />
+      </div>
+      <div style={{ padding: "0 16px 10px", fontSize: 13, lineHeight: "18px", color: "var(--ftp-text-2)" }}>
         {t("credit")}
       </div>
     </div>

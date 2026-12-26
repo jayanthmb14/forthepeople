@@ -1,54 +1,15 @@
 {
-  "backTo": "ಹಿಂತಿರುಗಿ: {name}",
-  "loading": "{unit} ಮಾಹಿತಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
   "title": "{name} {unit}",
-  "descVillages": "{district} ಜಿಲ್ಲೆಯ ಭಾಗ. ಇಲ್ಲಿ {n} {label} ಇವೆ.",
-  "descUrban": "{district} ಜಿಲ್ಲೆಯ ಭಾಗ. ಇದು ನಗರ ವಲಯ.",
-  "tilePopulation": "ಜನಸಂಖ್ಯೆ",
-  "tileArea": "ವಿಸ್ತೀರ್ಣ",
-  "unitKm2": "ಚ.ಕಿ.ಮೀ",
-  "simplePeople": "ಇಲ್ಲಿ ಸುಮಾರು <b>{pop}</b> ಜನರು ವಾಸಿಸುತ್ತಾರೆ. ಒಟ್ಟು <b>{n}</b> {label} ಇವೆ.",
-  "simpleBiggestSome": "ಜನಸಂಖ್ಯೆ ದಾಖಲಾಗಿರುವ {k} ಪೈಕಿ ಅತಿ ದೊಡ್ಡದು <b>{name}</b>. ಇಲ್ಲಿ <b>{pop}</b> ಜನರಿದ್ದಾರೆ.",
-  "simpleBiggestAll": "ಅತಿ ದೊಡ್ಡದು <b>{name}</b>. ಇಲ್ಲಿ <b>{pop}</b> ಜನರಿದ್ದಾರೆ.",
-  "biggestTitle": "ಅತಿ ದೊಡ್ಡ {n} {label}",
-  "biggestUnits": "ಪ್ರತಿಯೊಂದರಲ್ಲಿ ವಾಸಿಸುವ ಜನರು",
-  "people": "{n} ಜನರು",
-  "sizesTitle": "ಗಾತ್ರದ ಪ್ರಕಾರ {label}",
-  "sizesUnits": "ಪ್ರತಿ ಜನಸಂಖ್ಯಾ ಗುಂಪಿನಲ್ಲಿ ಎಷ್ಟು ಇವೆ",
-  "sizesSimple": "ಜನಸಂಖ್ಯೆ ದಾಖಲಾಗಿರುವ {total} ಪೈಕಿ {count}, <b>{band}</b> ಗುಂಪಿನಲ್ಲಿವೆ.",
-  "sizesAria": "{name}: ಜನಸಂಖ್ಯೆಯ ಪ್ರಕಾರ ಗುಂಪು ಮಾಡಿದ {label}",
-  "bandUnder": "{max}ಕ್ಕಿಂತ ಕಡಿಮೆ ಜನರು",
-  "bandRange": "{min} ರಿಂದ {max} ಜನರು",
-  "bandTop": "{min} ಅಥವಾ ಹೆಚ್ಚು ಜನರು",
-  "sectionSee": "{unit} ಮಟ್ಟದ ಮಾಹಿತಿ ನೋಡಿ",
-  "sectionVillages": "{name}: {label}",
-  "tapHint": "ಪ್ರತಿಯೊಂದರ ಎಲ್ಲಾ ಅಂಕಿಅಂಶಗಳನ್ನು ನೋಡಲು ಯಾವುದೇ ಹೆಸರಿನ ಮೇಲೆ ಒತ್ತಿ ({label}).",
-  "searchPlaceholder": "{label} ಹುಡುಕಿ…",
-  "noMatch": "“{q}” ಹೆಸರಿಗೆ ಹೊಂದುವ {label} ಇಲ್ಲ.",
-  "openVillage": "{name}: ವಿವರಗಳು",
-  "sheetSub": "{district} ಜಿಲ್ಲೆ, {taluk} {unit}.",
-  "openPage": "ಪೂರ್ಣ ಪುಟ ತೆರೆಯಿರಿ",
-  "viewOnMaps": "ನಕ್ಷೆಯಲ್ಲಿ ನೋಡಿ",
-  "rowLocal": "ಸ್ಥಳೀಯ ಹೆಸರು",
-  "rowHomes": "ಮನೆಗಳು",
-  "rowPerHome": "ಪ್ರತಿ ಮನೆಯಲ್ಲಿ ಜನರು",
-  "rowRank": "ಜನಸಂಖ್ಯೆಯಲ್ಲಿ ಸ್ಥಾನ ({label} ಪೈಕಿ)",
-  "rankValue": "{total} ಪೈಕಿ {rank}",
-  "rowShare": "{name} ಜನರಲ್ಲಿ ಪಾಲು",
-  "rowPin": "ಪಿನ್ ಕೋಡ್",
-  "sheetNoNumbers": "ಈ ಸ್ಥಳದ ಜನಸಂಖ್ಯೆ, ಮನೆಗಳು ಅಥವಾ ಪಿನ್ ಕೋಡ್ ಮಾಹಿತಿ ನಮ್ಮಲ್ಲಿ ಇನ್ನೂ ಇಲ್ಲ.",
-  "labels": {
-    "Villages": {
-      "title": "ಗ್ರಾಮಗಳು",
-      "inline": "ಗ್ರಾಮಗಳು"
-    },
-    "Localities": {
-      "title": "ಬಡಾವಣೆಗಳು",
-      "inline": "ಬಡಾವಣೆಗಳು"
-    },
-    "Wards": {
-      "title": "ವಾರ್ಡ್‌ಗಳು",
-      "inline": "ವಾರ್ಡ್‌ಗಳು"
-    }
-  }
+  "oneOf": "{district} ಜಿಲ್ಲೆಯಲ್ಲಿ {n} {units} ಇವೆ. {name} ಅವುಗಳಲ್ಲಿ ಒಂದು.",
+  "oneOfIn": {
+    "mumbai": "ಮುಂಬೈ ಉಪನಗರ ಜಿಲ್ಲೆಯಲ್ಲಿ {n} {units} ಇವೆ. {name} ಅವುಗಳಲ್ಲಿ ಒಂದು.",
+    "kolkata": "ಕೋಲ್ಕತ್ತಾ ಮಹಾನಗರ ಪಾಲಿಕೆಯಲ್ಲಿ {n} {units} ಇವೆ. {name} ಅವುಗಳಲ್ಲಿ ಒಂದು."
+  },
+  "notOfficial": "{name}, {district} ಜಿಲ್ಲೆಯಲ್ಲಿದೆ. ಇಲ್ಲಿನ {units} ಕುರಿತ ನಮ್ಮ ಪಟ್ಟಿ ಅಧಿಕೃತ ಪಟ್ಟಿಯಲ್ಲ, ಅದನ್ನು ಪರಿಶೀಲಿಸುತ್ತಿದ್ದೇವೆ.",
+  "police": "ಪೊಲೀಸ್ ಠಾಣೆಗಳು",
+  "allPolice": "{district} ಜಿಲ್ಲೆಯ ಎಲ್ಲಾ ಪೊಲೀಸ್ ಠಾಣೆಗಳು",
+  "others": "{district} ಜಿಲ್ಲೆಯ ಇತರ {units}",
+  "whole": "{district} ಜಿಲ್ಲೆ",
+  "wholeNote": "ಸುದ್ದಿ, ಹವಾಮಾನ, ಬೆಲೆಗಳು, ಅಧಿಕಾರಿಗಳು ಮತ್ತು ಸೇವೆಗಳು ಇಡೀ ಜಿಲ್ಲೆಗೆ ಸಂಬಂಧಿಸಿವೆ.",
+  "open": "{district} ಜಿಲ್ಲೆಯನ್ನು ತೆರೆಯಿರಿ"
 }

@@ -1,89 +1,43 @@
 {
-  "description": "How many village homes in the district have a tap at home, from the Jal Jeevan Mission dashboard",
   "urban": {
-    "title": "Municipal water supply",
-    "body": "Jal Jeevan Mission gives tap water connections to rural homes. {district} is an urban district, so its water supply is run by {board}.",
-    "contact": "For water supply complaints and information, contact {board} or visit the {body} portal.",
-    "fallbackBody": "municipal corporation"
+    "body": "{district} is a city district. {board} brings the water here. The tap count on this page is only for village homes.",
+    "contact": "To ask or complain about water, contact {board} or see the {body} website.",
+    "fallbackBody": "municipal corporation",
+    "title": "Water in the city"
   },
   "answer": {
-    "district": "About <b>{tenths} of every 10</b> village homes in {district} have a tap at home: <b>{taps}</b> of <b>{homes}</b> rural homes, as counted on the Jal Jeevan Mission dashboard.",
-    "districtHundred": "About <b>{n} of every 100</b> village homes in {district} have a tap at home: <b>{taps}</b> of <b>{homes}</b> rural homes, as counted on the Jal Jeevan Mission dashboard.",
-    "main": "About <b>{tenths} of every 10</b> homes in {district} have a tap at home: <b>{taps}</b> of <b>{homes}</b> homes in the {count, plural, one {area} other {{areas} areas}} we track.",
-    "mainHundred": "About <b>{n} of every 100</b> homes in {district} have a tap at home: <b>{taps}</b> of <b>{homes}</b> homes in the {count, plural, one {area} other {{areas} areas}} we track.",
-    "noHomes": "We track {count, plural, one {one area} other {{areas} areas}} here, but the number of homes has not been published yet.",
-    "allSafe": "Every area that was tested has water that is safe to drink.",
-    "someIssue": "{issue, plural, one {One area} other {{issueN} areas}} had a water quality problem in the latest test.",
-    "someSafe": "{safeN} of the {testedN} areas tested have water that is safe to drink."
-  },
-  "tiles": {
-    "coverage": "Homes with a tap",
-    "taps": "Tap connections",
-    "tapsSub": "of {homes} homes",
-    "waiting": "Homes still waiting",
-    "waitingSub": "no tap at home yet",
-    "tested": "Water tested",
-    "testedSub": "{tested} of {areas} areas"
-  },
-  "picture": {
-    "title": "Out of every 10 homes",
-    "homes": "About {n} of every 10 homes have a tap at home.",
-    "homesHundred": "About {n} of every 100 homes have a tap at home.",
-    "tank": "Homes with a tap at home"
+    "district": "About <num>{n} of every {per}</num> village homes in {district} have a tap at home.",
+    "areas": "About <num>{n} of every {per}</num> homes in the areas listed for {district} have a tap at home.",
+    "waiting": "About <num>{homes}</num> homes are still waiting."
   },
   "list": {
     "title": "Find your area",
     "searchLabel": "Type your village or area",
-    "searchPlaceholder": "Village or area name",
-    "sortAria": "Order of the list",
-    "sortLow": "Fewest taps first",
-    "sortHigh": "Most taps first",
-    "sortName": "A to Z",
-    "talukAria": "Taluk",
-    "all": "All",
     "noMatch": "No area called “{query}” in our list",
     "noMatchBody": "Check the spelling, or try the name of your taluk.",
-    "count": "{count, plural, one {One area} other {{n} areas}}",
-    "taluk": "In {taluk}",
-    "open": "See details",
     "tapsOfHomes": "{taps} of {homes} homes",
-    "showAll": "Show all {n}",
     "unknownArea": "Area without a name"
   },
   "quality": {
-    "title": "Is the water safe?",
-    "units": "Areas by the result of their latest water test",
-    "safe": "Safe to drink",
-    "issue": "Quality problem",
     "other": "Tested, result not given",
-    "untested": "Not tested yet",
-    "center": "{count, plural, one {area} other {areas}}",
-    "aria": "Water test results: {safe} safe, {issue} with a quality problem, {other} without a result, {untested} not tested.",
-    "simpleIssue": "<b>{issue} of the {tested}</b> areas tested had a water quality problem in the latest test.",
-    "simpleAllSafe": "Every area that was tested, <b>{tested}</b> in all, has water that is safe to drink.",
-    "simpleSome": "<b>{safe} of the {tested}</b> areas tested have water that is safe to drink."
-  },
-  "waiting": {
-    "title": "Where homes are still waiting",
-    "units": "Share of homes with a tap, the areas with the fewest first",
-    "simple": "<b>{name}</b> has the fewest taps: only {pct} of homes have one."
+    "untested": "Not tested yet"
   },
   "sheet": {
-    "full": "Every home here has a tap at home: <b>{homes}</b> homes.",
-    "some": "<b>{taps}</b> of <b>{homes}</b> homes here have a tap at home. <b>{waiting}</b> homes are still waiting.",
     "homes": "Homes",
     "taps": "Homes with a tap",
-    "waiting": "Homes still waiting",
-    "coverage": "Share with a tap",
     "test": "Latest water test",
-    "testAsPublished": "Result as published: {result}",
-    "taluk": "Taluk",
     "updated": "Updated on",
-    "sourceRow": "Source",
-    "source": "Check on eJalShakti"
+    "source": "Source"
   },
-  "end": {
-    "shareWithData": "Tap water in {district}: {pct} of homes have a tap at home",
-    "shareNoData": "Tap water information for {district}"
+  "village": "Look up your own village (government site)",
+  "share": "Tap water in {district}: {taps} of {homes} village homes have a tap at home",
+  "picture": {
+    "title": "Out of every {per} homes",
+    "waiting": "Homes still waiting for a tap",
+    "all": "{homes} homes were counted in all."
+  },
+  "why": {
+    "q": "Why do some homes still wait?",
+    "a": "We do not know yet: the government count does not give a reason. Look up your village below, or ask your village council."
   }
 }

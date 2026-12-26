@@ -2,23 +2,21 @@
  * ForThePeople.in — Your District. Your Data. Your Right.
  * © 2026 Jayanth M B. MIT License.
  *
- * Session 19 Phase D — Mandya district icon (sugar cane).
+ * Mandya district icon (sugar cane).
  */
 export interface DistrictIconProps {
   size?: number;
   className?: string;
-  "aria-label"?: string;
 }
 
-export function SugarCaneIcon({ size = 20, className = "", ...rest }: DistrictIconProps) {
+export function SugarCaneIcon({ size = 20, className }: DistrictIconProps) {
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 64 64"
       className={className}
-      role="img"
-      aria-label={rest["aria-label"] ?? "Sugar cane — Mandya"}
+      aria-hidden="true"
       xmlns="http://www.w3.org/2000/svg"
     >
       {/* 3 vertical stalks */}

@@ -20,21 +20,9 @@ function SecurityExtrasInline() {
 interface AdminAuthInfo {
   totpEnabled: boolean;
   totpVerifiedAt: string | null;
-  recoveryEmail: string;
-  recoveryPhone: string;
   lastLoginAt: string | null;
   lastLoginIp: string | null;
   backupCodeCount: number;
-}
-
-function maskEmail(email: string): string {
-  const [local, domain] = email.split("@");
-  if (!domain) return email;
-  return local.substring(0, 3) + "••••••" + "@" + domain;
-}
-
-function maskPhone(phone: string): string {
-  return phone.substring(0, 4) + "•••••" + phone.substring(phone.length - 5);
 }
 
 export default function SecurityPage() {
@@ -52,15 +40,6 @@ export default function SecurityPage() {
   const [disableCode, setDisableCode] = useState("");
   const [disableError, setDisableError] = useState("");
   const [showDisable, setShowDisable] = useState(false);
-
-  // Recovery email
-  const [recoveryEmailInput, setRecoveryEmailInput] = useState("");
-  // While 2FA is on, changing the recovery e-mail needs a current code.
-  const [recoveryCode, setRecoveryCode] = useState("");
-  const [recoveryEmailSaving, setRecoveryEmailSaving] = useState(false);
-  const [recoveryEmailMsg, setRecoveryEmailMsg] = useState("");
-  const [showChangeEmail, setShowChangeEmail] = useState(false);
-  const [testEmailSent, setTestEmailSent] = useState(false);
 
   const [toast, setToast] = useState<{ msg: string; ok: boolean } | null>(null);
 
@@ -111,50 +90,8 @@ export default function SecurityPage() {
     });
     const json = await res.json();
     if (!res.ok) { setDisableError(json.error); return; }
-    setShowDisable(false);
-    setDisableCode("");
-    showToast("2FA disabled");
-    loadAuthInfo();
-  }
-
-  async function saveRecoveryEmail() {
-    if (!recoveryEmailInput.trim()) return;
-    setRecoveryEmailSaving(true);
-    try {
-      const res = await fetch("/api/admin/security", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ recoveryEmail: recoveryEmailInput.trim(), code: recoveryCode.replace(/\s/g, "") }),
-      });
-      const json = await res.json();
-      if (res.ok) {
-        showToast("Recovery email updated");
-        setShowChangeEmail(false);
-        setRecoveryEmailInput("");
-        setRecoveryCode("");
-        setRecoveryEmailMsg("");
-        loadAuthInfo();
-      } else {
-        setRecoveryEmailMsg(json.error);
-      }
-    } finally {
-      setRecoveryEmailSaving(false);
-    }
-  }
-
-  async function sendTestEmail() {
-    const res = await fetch("/api/admin/2fa/recover", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: authInfo?.recoveryEmail }),
-    });
-    const json = await res.json();
-    if (res.ok) {
-      setTestEmailSent(true);
-      showToast("Test recovery email sent");
-    } else {
-      showToast(json.error ?? "Failed to send email", false);
-    }
+    // Turning 2FA off ends every session, this one too.
+    window.location.href = window.location.href.replace("/security", "");
   }
 
   const cardStyle: React.CSSProperties = {
@@ -184,9 +121,9 @@ export default function SecurityPage() {
       )}
 
       <div style={{ marginBottom: 20 }}>
-        <h1 style={{ fontSize: 20, fontWeight: 700, color: "#1A1A1A", margin: 0 }}>🔐 Security</h1>
+        <h1 style={{ fontSize: 20, fontWeight: 700, color: "#1A1A1A", margin: 0 }}>Security</h1>
         <div style={{ fontSize: 13, color: "#6B6B6B", marginTop: 4 }}>
-          Two-factor authentication, recovery options, team members, and audit log.
+          Two-factor login, lost phone, team members and the audit log.
         </div>
       </div>
 
@@ -357,83 +294,14 @@ export default function SecurityPage() {
         )}
       </div>
 
-      {/* Card 2: Recovery Options */}
+      {/* Card 2: Recovery */}
       <div style={cardStyle}>
-        <div style={{ fontSize: 13, fontWeight: 700, color: "#1A1A1A", marginBottom: 16 }}>
-          Recovery Options
+        <div style={{ fontSize: 13, fontWeight: 700, color: "#1A1A1A", marginBottom: 12 }}>
+          Lost your phone?
         </div>
-
-        <div style={{ marginBottom: 16 }}>
-          <div style={{ fontSize: 12, color: "#9B9B9B", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 6 }}>
-            Recovery Email
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 12px", background: "#F5F7FF", borderRadius: 8 }}>
-            <div>
-              <span style={{ fontSize: 13, fontFamily: "monospace", color: "#1A1A1A" }}>
-                {authInfo?.recoveryEmail ? maskEmail(authInfo.recoveryEmail) : "Not set"}
-              </span>
-              <span style={{ marginLeft: 8, fontSize: 11, color: "#16A34A", fontWeight: 600 }}>✅ Active</span>
-            </div>
-            <div style={{ display: "flex", gap: 6 }}>
-              <button
-                onClick={sendTestEmail}
-                disabled={testEmailSent}
-                style={{ padding: "4px 10px", background: "#E8E8E4", color: "#1A1A1A", border: "none", borderRadius: 5, fontSize: 11, cursor: testEmailSent ? "not-allowed" : "pointer" }}
-              >
-                {testEmailSent ? "Sent ✓" : "Send Test"}
-              </button>
-              <button
-                onClick={() => setShowChangeEmail(!showChangeEmail)}
-                style={{ padding: "4px 10px", background: "#E8E8E4", color: "#1A1A1A", border: "none", borderRadius: 5, fontSize: 11, cursor: "pointer" }}
-              >
-                Change
-              </button>
-            </div>
-          </div>
-          {showChangeEmail && (
-            <div style={{ marginTop: 8, display: "flex", gap: 6 }}>
-              <input
-                type="email"
-                value={recoveryEmailInput}
-                onChange={(e) => setRecoveryEmailInput(e.target.value)}
-                placeholder="new@email.com"
-                style={{ flex: 1, padding: "6px 10px", border: "1px solid #E8E8E4", borderRadius: 6, fontSize: 13 }}
-              />
-              {authInfo?.totpEnabled && (
-                <input
-                  type="text"
-                  value={recoveryCode}
-                  onChange={(e) => setRecoveryCode(e.target.value)}
-                  placeholder="2FA code"
-                  aria-label="Current 6-digit code from your authenticator app"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  maxLength={7}
-                  style={{ width: 100, padding: "6px 10px", border: "1px solid #E8E8E4", borderRadius: 6, fontSize: 13, fontFamily: "monospace" }}
-                />
-              )}
-              <button
-                onClick={saveRecoveryEmail}
-                disabled={recoveryEmailSaving}
-                style={{ padding: "6px 14px", background: "#2563EB", color: "#fff", border: "none", borderRadius: 6, fontSize: 13, fontWeight: 600, cursor: "pointer" }}
-              >
-                Save
-              </button>
-            </div>
-          )}
-          {recoveryEmailMsg && <div style={{ fontSize: 12, color: "#DC2626", marginTop: 4 }}>{recoveryEmailMsg}</div>}
-        </div>
-
-        <div>
-          <div style={{ fontSize: 12, color: "#9B9B9B", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 6 }}>
-            Recovery Phone
-          </div>
-          <div style={{ padding: "10px 12px", background: "#F5F5F0", borderRadius: 8 }}>
-            <span style={{ fontSize: 13, fontFamily: "monospace", color: "#1A1A1A" }}>
-              {authInfo?.recoveryPhone ? maskPhone(authInfo.recoveryPhone) : "Not set"}
-            </span>
-            <span style={{ marginLeft: 8, fontSize: 11, color: "#9B9B9B" }}>Emergency reference (SMS/WhatsApp coming soon)</span>
-          </div>
+        <div style={{ fontSize: 13, color: "#6B6B6B" }}>
+          Sign in with a backup code. If those are gone too, run{" "}
+          <code>npx tsx scripts/turn-off-admin-2fa.ts</code> in the project folder.
         </div>
       </div>
 

@@ -8,18 +8,12 @@
 //  Market prices — the list of prices, and one cached snapshot of them
 // ═══════════════════════════════════════════════════════════════════════
 //
-//  Used by the /[locale]/prices page (server component), /api/data/prices
-//  and the home page ticker. One snapshot = every series with ~4 months
-//  of daily values, fetched in parallel. Two ways to cache it:
-//    • API routes: a Redis snapshot, kept
-//        – 15 min while Indian markets are open (Mon–Fri 09:15–15:30 IST),
-//        – 60 min otherwise,
-//        – 5 min when some series failed (so they are retried soon),
-//        – not at all when every source failed.
-//    • The /prices page: `getPricesSnapshot({ revalidate: 900 })` skips
-//      Redis (its client fetches with no-store, which would make the page
-//      dynamic) and lets each upstream fetch sit in Next's data cache, so the
-//      page stays statically generated and is rebuilt at most every 15 min.
+//  Used by the /[locale]/prices page, /api/data/prices and the home page
+//  ticker. One snapshot = every series with ~4 months of daily values,
+//  fetched in parallel. All three read the same upstream answers from
+//  Next's data cache (kept REVALIDATE seconds), so one published copy of
+//  the site shows one value for each price. (Until Dec 2026 the data file
+//  had its own Redis copy: the page said Sensex 82,141 and the file 82,179.)
 //
 //  No history is stored in the database: both upstreams return their own
 //  history on every call, so nothing needs a cron or a backfill.
@@ -29,7 +23,6 @@
 //  (/api/cron/scrape-fuel → src/lib/markets/fuel.ts), which /api/data/prices
 //  adds beside this snapshot.
 
-import { cacheGet, cacheSet } from "@/lib/cache";
 import { brentFrontMonthSymbol, dayOf, scaleSeries, type PricePoint } from "./compute";
 import { fetchIbjaSeries, fetchYahooSeries, IBJA_URL, yahooQuoteUrl, type FetchCacheOptions } from "./sources";
 
@@ -86,17 +79,6 @@ export interface PricesSnapshot {
   fetchedAt: string;
 }
 
-// v2 (28 Sep 2026): Brent moved from BZ=F to the front-month contract.
-const CACHE_KEY = "ftp:prices:v2";
-
-/** NSE hours: Mon–Fri 09:15–15:30 IST (no holiday calendar). */
-export function isIndianMarketOpen(nowMs: number = Date.now()): boolean {
-  const ist = new Date(nowMs + 5.5 * 3600 * 1000);
-  const day = ist.getUTCDay();
-  const minutes = ist.getUTCHours() * 60 + ist.getUTCMinutes();
-  return day >= 1 && day <= 5 && minutes >= 9 * 60 + 15 && minutes < 15 * 60 + 30;
-}
-
 /** Keep ~4 months: the 3-month window plus its starting point, and a little slack. */
 function trim(points: PricePoint[], keep = 110): PricePoint[] {
   return points.length > keep ? points.slice(points.length - keep) : points;
@@ -113,7 +95,12 @@ export function yahooSymbolOf(item: PriceItem, nowMs: number = Date.now()): stri
   return item.symbolFor ? item.symbolFor(newYorkDay(nowMs)) : (item.symbol ?? null);
 }
 
-async function fetchSnapshot(opts?: FetchCacheOptions): Promise<PricesSnapshot> {
+/** Seconds one upstream answer is reused. */
+const REVALIDATE = 900;
+
+/** Every price series. Never throws; a series whose source failed is simply missing from `series`. */
+export async function getPricesSnapshot(): Promise<PricesSnapshot> {
+  const opts: FetchCacheOptions = { revalidate: REVALIDATE };
   const yahooItems = PRICE_ITEMS.map((item) => ({ item, symbol: yahooSymbolOf(item) })).filter(
     (x): x is { item: PriceItem; symbol: string } => x.symbol !== null,
   );
@@ -143,23 +130,4 @@ async function fetchSnapshot(opts?: FetchCacheOptions): Promise<PricesSnapshot> 
   });
 
   return { series, fetchedAt: new Date().toISOString() };
-}
-
-/**
- * The cached snapshot, or a fresh one. Never throws; a series whose source
- * failed is simply missing from `series`. Pass `{ revalidate }` from a page
- * to use Next's data cache instead of Redis (see the note at the top).
- */
-export async function getPricesSnapshot(opts?: FetchCacheOptions): Promise<PricesSnapshot> {
-  if (opts?.revalidate) return fetchSnapshot(opts);
-  const cached = await cacheGet<PricesSnapshot>(CACHE_KEY);
-  if (cached && cached.series) return cached;
-
-  const snap = await fetchSnapshot();
-  const got = Object.keys(snap.series).length;
-  if (got > 0) {
-    const ttl = got < PRICE_ITEMS.length ? 300 : isIndianMarketOpen() ? 900 : 3600;
-    await cacheSet(CACHE_KEY, snap, ttl);
-  }
-  return snap;
 }

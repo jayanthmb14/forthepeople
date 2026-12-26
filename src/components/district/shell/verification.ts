@@ -37,7 +37,7 @@ export interface VerificationCheck {
 }
 
 /** How the panel words one check. */
-export type CheckKind = "agrees" | "disagrees" | "noData" | "sameSource" | "shownOnly";
+export type CheckKind = "agrees" | "disagrees" | "partly" | "noData" | "sameSource" | "shownOnly";
 
 /**
  * One check in plain words:
@@ -47,13 +47,25 @@ export type CheckKind = "agrees" | "disagrees" | "noData" | "sameSource" | "show
  *  - noData      the check had nothing to compare (no figure);
  *  - sameSource  the same data read again (a re-read or a mirror) — not
  *                an independent second source;
+ *  - partly      a real comparison that differs on some of the rows
+ *                (one leader of five) while the dataset does not disagree;
  *  - agrees / disagrees for a real comparison.
  */
 export function checkKind(c: VerificationCheck, status: VerificationStatus): CheckKind {
   if (c.role === "shown" && (c.agreed === null || status === "single-source")) return "shownOnly";
   if (c.agreed === null) return "noData";
   if (!c.independent) return "sameSource";
-  return c.agreed ? "agrees" : "disagrees";
+  if (c.agreed) return "agrees";
+  return status === "disagreement" ? "disagrees" : "partly";
+}
+
+/**
+ * The sentence for a dataset. "single-source" means "not everything could be
+ * confirmed", so "only one source publishes this" is said only when no
+ * second source was compared at all (leaders: Wikipedia and Wikidata were).
+ */
+export function comparisonText(v: DatasetVerification): VerificationStatus | "partly" {
+  return v.status === "single-source" && v.checks.some((c) => c.role !== "shown" && c.independent && c.agreed !== null) ? "partly" : v.status;
 }
 
 export interface DatasetVerification {
@@ -122,15 +134,6 @@ export function verificationFor(
 ): DatasetVerification | null {
   if (!map) return null;
   return map[d.key.toLowerCase()] ?? (d.primary ? (map[d.module.toLowerCase()] ?? null) : null);
-}
-
-/** Newest check date among a dataset's checks (ISO), or null. */
-export function newestCheck(v: DatasetVerification): string | null {
-  let best: string | null = null;
-  for (const c of v.checks) {
-    if (c.checkedAt && (!best || new Date(c.checkedAt).getTime() > new Date(best).getTime())) best = c.checkedAt;
-  }
-  return best;
 }
 
 /** How many datasets are in each status. */

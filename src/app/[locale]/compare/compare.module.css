@@ -1,0 +1,22 @@
+/* /compare: one table, two districts. It fits a phone: the name of the figure
+   takes what the two numbers leave. */
+.pickers { max-width: 640px; margin-bottom: 24px; }
+.box { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: var(--ftp-fs-14); line-height: 21px; color: var(--ftp-text); }
+.table th, .table td { padding: 10px 16px; text-align: start; font-weight: 400; vertical-align: baseline; }
+.table th:not(:first-child), .table td { width: 28%; text-align: end; }
+.table td { font-size: var(--ftp-fs-16); font-weight: 600; font-variant-numeric: tabular-nums; }
+.table thead th { font-size: var(--ftp-fs-16); line-height: 24px; font-weight: 600; }
+.place { display: inline-flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.place > :first-child { width: 40px; height: 40px; }
+.table tbody tr { border-top: 1px solid var(--ftp-border); }
+.table .group > span { display: flex; align-items: center; gap: 10px; }
+.table .group { padding-top: 20px; font-size: var(--ftp-fs-16); line-height: 24px; font-weight: 600; }
+.table .when, .none { font-size: var(--ftp-fs-14); font-weight: 400; color: var(--ftp-text-2); }
+.help { margin: 0; max-width: 72ch; font-size: var(--ftp-fs-14); line-height: 21px; color: var(--ftp-text); }
+.help dt { font-weight: 600; }
+.help dd { margin: 0 0 12px; }
+@media (max-width: 639px) { .place { flex-direction: column; align-items: flex-end; gap: 4px; } .table th, .table td { padding-inline: 12px; } .table th:first-child { padding-inline-end: 4px; } .table th + td, .table td + td { padding-inline-start: 4px; } }
+
+.answer { margin-bottom: 16px; }
+.note { margin: 12px 0 0; font-size: 13px; line-height: 18px; color: var(--ftp-text-2); }

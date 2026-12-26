@@ -22,7 +22,8 @@ function matches(row: Row, where: Row): boolean {
     if (key === "OR") return (want as Row[]).some((w) => matches(row, w));
     const have = row[key];
     if (want && typeof want === "object") {
-      const w = want as { equals?: string; endsWith?: string; gte?: Date; lte?: Date };
+      const w = want as { equals?: string; endsWith?: string; gte?: Date; lte?: Date; lt?: Date };
+      if (w.lt) return have instanceof Date && have < w.lt;
       if (w.gte && w.lte) return have instanceof Date && have >= w.gte && have <= w.lte;
       if (w.equals !== undefined) return String(have ?? "").toLowerCase() === w.equals.toLowerCase();
       if (w.endsWith !== undefined) return String(have ?? "").endsWith(w.endsWith);
@@ -47,15 +48,26 @@ const supporter = {
     return row ? Object.assign(row, update) : insert(create);
   },
 };
-const contribution = { findFirst: async ({ where }: { where: Row }) => checkouts.find((r) => matches(r, where)) ?? null };
-const db = { supporter, contribution };
+const contribution = {
+  findFirst: async ({ where }: { where: Row }) => checkouts.find((r) => matches(r, where)) ?? null,
+  count: async ({ where }: { where: Row }) => checkouts.filter((r) => matches(r, where)).length,
+  deleteMany: async ({ where }: { where: Row }) => {
+    const before = checkouts.length;
+    checkouts = checkouts.filter((r) => !matches(r, where));
+    return { count: before - checkouts.length };
+  },
+};
+/** The places in the database: district d1 in state s1. */
+const place = (known: string) => ({ findUnique: async ({ where }: { where: Row }) => (where.id === known ? { id: known, stateId: "s1" } : null) });
+const db = { supporter, contribution, district: place("d1"), state: place("s1") };
 vi.mock("@/lib/db", () => ({ prisma: db, default: db }));
 vi.mock("@/lib/redis", () => ({ redis: null, default: null }));
 vi.mock("@/lib/admin-alerts", () => ({ alertPaymentReceived: async () => {} }));
 vi.mock("@/lib/background", () => ({ inBackground: () => {} }));
 
 const { reconcilePayments } = await import("@/lib/reconcile-payments");
-const { subscriptionExpiry, subscriptionState, SUBSCRIPTION_GRACE_DAYS } = await import("@/lib/supporter-payment");
+const { recordOneTimePayment } = await import("@/lib/record-supporter-payment");
+const { capturedPaymentFromRazorpay, subscriptionExpiry, subscriptionState, SUBSCRIPTION_GRACE_DAYS } = await import("@/lib/supporter-payment");
 const { POST: webhook } = await import("@/app/api/webhooks/razorpay/route");
 const { POST: verifySubscription } = await import("@/app/api/payment/verify-subscription/route");
 
@@ -143,6 +155,39 @@ describe("one-time payments", () => {
     expect(rows).toHaveLength(1);
   });
 
+  it("takes a gift refunded in full off the wall, and a repeated checkout does not bring it back", async () => {
+    checkouts = [{ razorpayOrderId: "order_pay_1", name: "Ravi Kumar", isPublic: true, tier: "custom", message: null, email: null }];
+    payments = [payment("pay_1")];
+    await run();
+    payments = [payment("pay_1", { amount_refunded: 20_000 })];
+    expect((await run()).payments.refunded).toBe(0);
+    expect(rows[0].status).toBe("success");
+    payments = [payment("pay_1", { status: "refunded", amount_refunded: 50_000 })];
+    expect((await run()).payments.refunded).toBe(1);
+    expect(rows[0].status).toBe("refunded");
+    expect((await run()).payments.refunded).toBe(0);
+    expect(await recordOneTimePayment(capturedPaymentFromRazorpay(payment("pay_1")))).toBe(false);
+    expect(rows[0].status).toBe("refunded");
+  });
+
+  it("leaves a monthly supporter alone when the mandate's test charge is refunded", async () => {
+    insert({ paymentId: "pay_m", isRecurring: true, status: "success", razorpaySubscriptionId: "sub_1" });
+    payments = [payment("pay_m", { status: "refunded", amount_refunded: 50_000 })];
+    expect((await run()).payments.refunded).toBe(0);
+    expect(rows[0].status).toBe("success");
+  });
+
+  it("deletes checkouts never paid once no payment for them can be read any more", async () => {
+    const at = (days: number) => new Date((NOW_S - days * DAY) * 1000);
+    checkouts = [
+      { status: "created", createdAt: at(101) },
+      { status: "created", createdAt: at(89) },
+      { status: "paid", createdAt: at(400) },
+    ];
+    expect((await run()).unpaidCheckouts).toBe(1);
+    expect(checkouts).toHaveLength(2);
+  });
+
   it("records a second gift from someone added by hand long ago", async () => {
     insert({ source: "manual", isRecurring: false, amount: 500, email: "a@example.test", createdAt: new Date((NOW_S - 300 * DAY) * 1000) });
     payments = [payment("again", { email: "a@example.test", notes: { platform: "forthepeople.in" } })];
@@ -179,6 +224,12 @@ describe("subscriptions", () => {
     subscriptions = [subscription({ status: "cancelled" })];
     await run();
     expect(rows[0]).toMatchObject({ subscriptionStatus: "cancelled", expiresAt: new Date(END * 1000) });
+  });
+
+  it("saves a paid subscription whose district does not exist without a place, for the owner to look at", async () => {
+    subscriptions = [subscription({ notes: { ...(subscription().notes as Row), districtId: "gone" } })];
+    expect((await run()).subscriptions).toMatchObject({ created: 0, review: 1 });
+    expect(rows[0]).toMatchObject({ name: "Asha Rao", districtId: null, stateId: null });
   });
 
   it("writes nothing on a dry run", async () => {
@@ -235,10 +286,52 @@ describe("webhook and verify-subscription", () => {
     expect(rows[0]).toMatchObject({ paymentId: "pay_s1", expiresAt: END_WITH_GRACE, isPublic: false });
   });
 
+  const captured = async (extra: Row, signedWith = "test_hook") => {
+    const body = JSON.stringify({ event: "payment.captured", payload: { payment: { entity: payment("pay_1", extra) } } });
+    const signature = createHmac("sha256", signedWith).update(body).digest("hex");
+    return (await webhook(new Request("http://test", { method: "POST", body, headers: { "x-razorpay-signature": signature } }) as never)).status;
+  };
+
+  it("records a gift from our checkout once, however often the event is sent", async () => {
+    checkouts = [{ razorpayOrderId: "order_pay_1", name: "Asha Rao", isPublic: true, message: null, tier: "chai", email: null }];
+    expect(await captured({}, "guess")).toBe(401);
+    expect(rows).toHaveLength(0);
+    for (let i = 0; i < 3; i++) expect(await captured({})).toBe(200);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ name: "Asha Rao", amount: 500, isPublic: true });
+  });
+
+  it("leaves out payments made elsewhere, other currencies, refunds and mandates", async () => {
+    const ours = { platform: "forthepeople.in" };
+    for (const extra of [{}, { notes: ours, currency: "USD" }, { notes: ours, amount_refunded: 100 }, { notes: { ...ours, tier: "district" } }, { notes: ours, status: "failed" }]) {
+      expect(await captured(extra)).toBe(200);
+    }
+    expect(rows).toHaveLength(0);
+    expect(await captured({ notes: ours })).toBe(200);
+    expect(rows).toHaveLength(1);
+  });
+
   it("verify sets an expiry at creation", async () => {
     subscriptions = [subscription()];
     await verify("pay_v");
     expect(rows[0]).toMatchObject({ expiresAt: END_WITH_GRACE, isPublic: true });
+  });
+
+  it("a mandate without a paid month waits, unlisted, until the month is paid", async () => {
+    subscriptions = [subscription({ status: "authenticated", paid_count: 0, current_end: null })];
+    await verify("pay_v");
+    expect(rows[0].status).toBe("pending");
+    await run();
+    expect(rows[0].status).toBe("pending");
+    subscriptions = [subscription()];
+    await run();
+    expect(rows[0]).toMatchObject({ status: "success", expiresAt: END_WITH_GRACE });
+  });
+
+  it("the charged event also lists a waiting supporter", async () => {
+    insert({ razorpaySubscriptionId: "sub_1", status: "pending", activatedAt: NOW });
+    await charged();
+    expect(rows[0].status).toBe("success");
   });
 
   it("a late verify updates the job's row instead of adding a second one", async () => {

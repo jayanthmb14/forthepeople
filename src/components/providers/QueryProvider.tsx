@@ -8,6 +8,8 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
+import { API_STALE_MS } from "@/lib/api-client";
+import { UrlQueryWatcher } from "@/hooks/useUrlQuery";
 
 export default function QueryProvider({
   children,
@@ -19,11 +21,12 @@ export default function QueryProvider({
       new QueryClient({
         defaultOptions: {
           queries: {
-            staleTime: 4_000,        // 4 seconds before data is considered stale
+            staleTime: API_STALE_MS,
             // No gcTime here. The default is 5 min in the browser and no timer
             // on the server; setting it made the server hold every rendered
             // page's data for 5 min, which ran it out of memory (Dec 2026).
-            retry: 2,
+            // A missing file will not appear by asking again.
+            retry: (count, err) => count < 2 && !/^HTTP 4/.test(err.message),
             refetchOnWindowFocus: false,
           },
         },
@@ -31,6 +34,9 @@ export default function QueryProvider({
   );
 
   return (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    <QueryClientProvider client={queryClient}>
+      <UrlQueryWatcher />
+      {children}
+    </QueryClientProvider>
   );
 }

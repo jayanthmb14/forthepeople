@@ -4,6 +4,46 @@ All notable changes to ForThePeople.in are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). One dated entry per push to `main`.
 This file replaces the scattered "current state" blocks in `CLAUDE.md`, `docs/LIVE-STATE.md` and the vault.
 
+## [Unreleased] — 2026-12-26 easier to read, 12 new topics, real state pages (branch `design/v8-modules`)
+
+Not published yet. The look is the hybrid below.
+
+- **Small page end.** The footer is one line (49 px on a computer, was 368). Each district page closes with one row: how we know this, supporters, report a problem.
+- **12 new district topics:** Holidays 2027, How is my district doing?, Income & banks, Made here, Water under the ground, Road safety, Family health, Find work, Trees & forest, Is it getting hotter?, Old places to see, Quiz. Each gives the answer first, a picture, a comparison with the state and India, why it matters, questions to ask, one next step and its sources.
+- **State pages** for all 36 states and union territories: at a glance, who runs it and the budget (7 states), money and work, children, schools, nature and roads, symbols and holidays, help numbers.
+- **Checked facts as files** (`src/data/facts`, `docs/RUNBOOKS/facts-files.md`): read twice from official documents, no database, job or AI cost.
+- **District overview:** "right now" tiles with dates, a "Did you know?" card, topic cards by group with one live fact each. The side menu's groups open and close.
+- **Search** finds everyday words in three languages (sugarcane, farmer loan, hospital near me).
+- **The update job** names missing keys within seconds.
+- **Easier to read, 26 Dec 2026 (branch `design/v8-modules`):** the readers' test (vault note 87) fixed on every older topic page. Each page now answers one "Why?" from the data we hold, or says "we do not know", and ends with one "What next?" step. Exams only for people already in government service stand apart; the village jobs scheme has its new name and 125 days; projects say when we last checked; crop prices are for 100 kg and beside the government's support price. Hard words (job card, FIR, quintal, mandi, CSV) are said plainly in English, Hindi and Kannada.
+
+## [Unreleased] — 2026-12-25 hybrid design: the old look on the new order (branch `design/hybrid`)
+
+Not published yet. The plain version below was hard to follow for the owner, so the old site's guides are back. Rules: `docs/DESIGN-SYSTEM.md`.
+
+- **Side menu** from 1024 px: six groups, an icon and a colour per topic, folds to icons. Topics without data stand apart as "Not collected yet". Phones keep the tab bar, now with icons.
+- **Topic identity:** 14 topic colours and one emoji per topic, the same in the menu, the page header and every card.
+- **Pictures for the facts:** rings, bars, dam tanks, ten homes for tap water, person cards, phone numbers as cards, numbered steps on white cards. An "In simple words" box opens every topic page.
+- **Home** is centred again with the flag, and the map stands beside the live districts. **Explore India** has coloured cards and a button in the header.
+- **Topics without figures** say why and where to look, instead of a near-empty page.
+- **Corrected on the way:** train and bus news was counted as road accidents; two dates for the next election; leaders shown as checked today on one page and in September on another; Delhi counted as a state; five India topics pointed to the wrong office; the dam chart drew lines across days without a reading.
+- Kept from the plain version: one bar on a computer, no repeated facts, no empty boxes, 13 px smallest text, 44 px phone targets.
+
+## [Unreleased] — 2026-12-25 one calm design, correct data, stronger security (branch `design/calm-organised`)
+
+Not published yet. Rules: `docs/DESIGN-SYSTEM.md`, `docs/LAYOUT.md`.
+
+- **Two bars.** One header with one place switcher, and one sticky tab bar (`SectionTabs`). Six topic groups replace the 36-item side menu; topics without data are listed once as "Not collected yet".
+- **Calm pages.** Every page has the same order: title, answer in a sentence, date and source, key figures, list, "How we know this". White cards, one blue, five text sizes, nothing under 13 px, no emoji, drawings, gradients or count-up numbers.
+- **Explore India** is plain lists under the same tab bar: about 4,900 px on a phone, was 16,000.
+- **Wrong or misleading content removed.** Report-card grades (they scored our own missing data), village counts, "real-time" promises, price and advert pages in news, old readings shown as today's.
+- **Election results** of the last general elections for all ten districts, from the Election Commission's statistical reports. Seats that changed since are named.
+- **Data corrections** as a reviewed list with sources (`scripts/fix-records-2026-12.ts`: trial run by default, backup, `--undo`). Not yet run on the live database.
+- **Security.** Hourly limits work on the Worker, and forms refuse when a limit cannot be set up. Anonymous donors' exact amount and time are hidden. Stricter admin login and one-time codes. Only payments made on this site are recorded. Size limits on every public write.
+- **Pages carry their content** in the file, so they read without JavaScript. Moving between pages no longer reloads. Average page 131 KB, was 282 KB (measured before the last font and chart savings).
+- **New, inside existing parts:** share button and link preview, CSV beside the table view, literacy and sex ratio compared with the state and India, search by everyday words, Hindi and Kannada word list (`docs/I18N.md`).
+- About 74,000 fewer lines in the repository.
+
 ## [Unreleased] — 2026-12-24 the site no longer needs a server (branch `host/cloudflare-static`)
 
 The site was down from 21 to 24 December: Render's free plan suspends a service after 5 GB of traffic a month.

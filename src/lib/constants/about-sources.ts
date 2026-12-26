@@ -22,26 +22,25 @@
 export interface AboutSource {
   name: string;
   key: string;
-  emoji: string;
   /** The source's own site; omitted when the name covers several portals. */
   url?: string;
 }
 
 export const ABOUT_DATA_SOURCES: AboutSource[] = [
-  { name: "AGMARKNET", key: "agmarknet", emoji: "🌾", url: "https://agmarknet.gov.in" },
-  { name: "Karnataka Water Resources Department", key: "kwrd", emoji: "💧", url: "https://water.karnataka.gov.in" },
-  { name: "OpenWeatherMap", key: "owm", emoji: "🌦️", url: "https://openweathermap.org" },
-  { name: "Open-Meteo", key: "openmeteo", emoji: "🌤️", url: "https://open-meteo.com" },
-  { name: "NDMA SACHET", key: "sachet", emoji: "🚨", url: "https://sachet.ndma.gov.in" },
-  { name: "NJDG", key: "njdg", emoji: "⚖️", url: "https://njdg.ecourts.gov.in" },
-  { name: "Jal Jeevan Mission dashboard", key: "jjm", emoji: "🚰", url: "https://ejalshakti.gov.in/jjmreport/JJMIndia.aspx" },
-  { name: "UDISE+", key: "udise", emoji: "🎓", url: "https://udiseplus.gov.in" },
-  { name: "NREGASoft (MGNREGA)", key: "nrega", emoji: "🏘️", url: "https://nrega.dord.gov.in" },
-  { name: "GePNIC e-procurement portals", key: "tenders", emoji: "📑" },
-  { name: "Election Commission of India", key: "eci", emoji: "🗳️", url: "https://eci.gov.in" },
-  { name: "myScheme", key: "myscheme", emoji: "🎒", url: "https://www.myscheme.gov.in" },
-  { name: "IBJA", key: "ibja", emoji: "🪙", url: "https://www.ibjarates.com" },
-  { name: "PPAC / BPCL", key: "fuel", emoji: "⛽", url: "https://ppac.gov.in" },
-  { name: "Yahoo Finance", key: "yahoo", emoji: "📈", url: "https://finance.yahoo.com" },
-  { name: "Google News", key: "news", emoji: "📰", url: "https://news.google.com" },
+  { name: "AGMARKNET", key: "agmarknet", url: "https://agmarknet.gov.in" },
+  { name: "Karnataka Water Resources Department", key: "kwrd", url: "https://waterresources.karnataka.gov.in" },
+  { name: "OpenWeatherMap", key: "owm", url: "https://openweathermap.org" },
+  { name: "Open-Meteo", key: "openmeteo", url: "https://open-meteo.com" },
+  { name: "NDMA SACHET", key: "sachet", url: "https://sachet.ndma.gov.in" },
+  { name: "NJDG", key: "njdg", url: "https://njdg.ecourts.gov.in" },
+  { name: "Jal Jeevan Mission dashboard", key: "jjm", url: "https://ejalshakti.gov.in/jjmreport/JJMIndia.aspx" },
+  { name: "UDISE+", key: "udise", url: "https://udiseplus.gov.in" },
+  { name: "NREGASoft (MGNREGA)", key: "nrega", url: "https://nrega.dord.gov.in" },
+  { name: "GePNIC e-procurement portals", key: "tenders" },
+  { name: "Election Commission of India", key: "eci", url: "https://eci.gov.in" },
+  { name: "myScheme", key: "myscheme", url: "https://www.myscheme.gov.in" },
+  { name: "IBJA", key: "ibja", url: "https://www.ibjarates.com" },
+  { name: "PPAC / BPCL", key: "fuel", url: "https://ppac.gov.in" },
+  { name: "Yahoo Finance", key: "yahoo", url: "https://finance.yahoo.com" },
+  { name: "Google News", key: "news", url: "https://news.google.com" },
 ];

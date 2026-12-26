@@ -4,25 +4,11 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// ═══════════════════════════════════════════════════════════════════════
-//  HomeGlyphs — small crafted pictures for the home page's prices
-// ═══════════════════════════════════════════════════════════════════════
-//
-//  A gold coin, a silver bar, a rising chart (Sensex, Nifty), a money note
-//  (US dollar) and a fuel pump (petrol, diesel; drawn in its parent's hue,
-//  .ftp-hue-<name>); and
-//  four step pictures for "How we get and check the data" (collect, check,
-//  compare, show), drawn in the hue of their parent (.ftp-hue-<name>).
-//  Drawn on a 24 × 24 grid, flat pastel fills, colours from
-//  glyphs.module.css (never hex here). Decorative: the price's name is
-//  always written next to the picture, so every glyph is aria-hidden.
-//
-//  Page-local on purpose: shared site graphics live in
-//  src/components/graphics/ (owned by the module visuals).
+// Small drawings for prices (coin, silver bar, fuel pump, note, chart) and for
+// the four steps of "How we get and check the data". The colours are in
+// glyphs.module.css; the pump and the steps take the hue of their parent
+// (.ftp-hue-<name>). Hidden from screen readers: the name stands beside each.
 import styles from "./glyphs.module.css";
-import type { MarketKey } from "./home-types";
-
-export type GlyphKind = "gold" | "silver" | "chart" | "note" | "fuel";
 
 interface GlyphProps {
   size?: number;
@@ -103,37 +89,7 @@ export function FuelPump(p: GlyphProps) {
   );
 }
 
-/** The picture for a market price. */
-export function glyphFor(key: MarketKey): GlyphKind {
-  switch (key) {
-    case "gold24":
-    case "gold22":
-      return "gold";
-    case "silver":
-      return "silver";
-    case "usdInr":
-      return "note";
-    default:
-      return "chart";
-  }
-}
-
-export function Glyph({ kind, ...p }: GlyphProps & { kind: GlyphKind }) {
-  switch (kind) {
-    case "gold":
-      return <GoldCoin {...p} />;
-    case "silver":
-      return <SilverBar {...p} />;
-    case "note":
-      return <MoneyNote {...p} />;
-    case "fuel":
-      return <FuelPump {...p} />;
-    default:
-      return <RisingChart {...p} />;
-  }
-}
-
-// ── "How we get and check the data" — four step pictures (48 × 48) ─────
+// ── "How we get and check the data": four step pictures (48 × 48) ──────
 
 function Step({ size = 48, children }: { size?: number; children: React.ReactNode }) {
   return (

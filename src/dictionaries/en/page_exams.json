@@ -1,14 +1,5 @@
 {
-  "title": "Exams and jobs",
   "description": "Government exams you can apply for, every date from notice to result, and how many posts are filled",
-  "phase": {
-    "announced": "Announced",
-    "applyOpen": "Applications open",
-    "applyClosed": "Applications closed",
-    "examSoon": "Exam soon",
-    "resultWait": "Waiting for result",
-    "done": "Finished"
-  },
   "whenLower": "{n, plural, =0 {today} =1 {tomorrow} other {in # days}}",
   "countdown": {
     "notification": "{name} notification {when}",
@@ -16,7 +7,8 @@
     "lastDate": "Last date to apply for {name} {when}",
     "admitCard": "{name} admit card {when}",
     "exam": "{name} exam {when}",
-    "result": "{name} result {when}"
+    "result": "{name} result {when}",
+    "mainExam": "{name}: main exam {when}"
   },
   "countdownShort": {
     "notification": "Notification {when}",
@@ -24,12 +16,10 @@
     "lastDate": "Last date to apply {when}",
     "admitCard": "Admit card {when}",
     "exam": "Exam {when}",
-    "result": "Result {when}"
+    "result": "Result {when}",
+    "mainExam": "Main exam {when}"
   },
-  "onDate": "On {date}",
-  "details": "See details",
-  "postsLine": "<b>{count}</b> {n, plural, one {post} other {posts}}",
-  "notGiven": "Not announced yet",
+  "postsLine": "{count} {n, plural, one {post} other {posts}}",
   "applyNow": "Apply now",
   "notification": "Official notice",
   "syllabus": "Syllabus",
@@ -53,8 +43,7 @@
     "fee": "Application fee",
     "pay": "Pay",
     "selection": "How they choose",
-    "reach": "Open to",
-    "department": "Run by"
+    "reach": "Open to"
   },
   "reach": {
     "national": "People from all over India",
@@ -62,108 +51,89 @@
     "district": "People of this district"
   },
   "newsMeta": "{publisher} · {when}",
-  "opensNewTab": "(opens in a new tab)",
-  "lastFromNews": "Last confirmed by a news report: <n>{when}</n>",
-  "lastChecked": "Last checked against the official source: <n>{when}</n>",
-  "groupCount": "({n})",
-  "noData": "No exam information yet.",
-  "noDataBody": "Exams appear here once the recruitment boards announce them.",
-  "simpleNext": "<b>{open}</b> {open, plural, one {exam is} other {exams are}} taking applications right now. The next date: <b>{next}</b>.",
-  "simpleNoNext": "<b>{open}</b> {open, plural, one {exam is} other {exams are}} taking applications right now. No new dates have been announced yet.",
-  "statOpen": "Open for applications",
-  "statNext": "Next date in",
-  "todayWord": "Today",
-  "daysUnit": "{n, plural, one {day} other {days}}",
-  "statNextSub": "{name}: {step}",
-  "statNextNone": "No date announced",
-  "statPosts": "Posts announced",
-  "statPostsSub": "In {n, plural, one {# exam} other {# exams}} that gave a number",
-  "statTracked": "Exams listed",
-  "statTrackedSub": "{n, plural, =0 {None finished yet} one {# already finished} other {# already finished}}",
-  "filterLabel": "Show exams run by",
-  "categories": {
-    "all": "All",
-    "central": "Central (UPSC, SSC, NTA)",
-    "state": "State PSC",
-    "banking": "Banks (IBPS, SBI)"
-  },
   "comingTitle": "Coming up",
-  "comingIntro": "Soonest first. These dates were checked against an official notice in the last 30 days. The bar fills up as the date comes closer.",
-  "waitingTitle": "Dates not announced yet",
-  "waitingIntro": "These exams are on, but the board has not given the next date yet.",
-  "finishedTitle": "Finished",
-  "hideFinished": "Hide finished exams",
-  "showFinished": "Show {n, plural, one {# finished exam} other {# finished exams}}",
-  "noExams": "No exams of this kind right now.",
-  "noExamsBody": "Pick \"All\" to see every exam.",
-  "chartsTitle": "The bigger picture",
-  "whoTitle": "Who is hiring",
-  "whoUnits": "Exams listed here, by who runs them",
-  "whoSimple": "<b>{name}</b> runs the most exams listed here: {n} of {total}.",
-  "whoAria": "A ring of the exams listed here, split by who runs them. {name} runs the most: {n} of {total}.",
-  "categoryShort": {
-    "central": "Central government",
-    "state": "State government",
-    "banking": "Banks"
-  },
-  "examsWord": "{n, plural, one {exam} other {exams}}",
+  "waitingTitle": "We do not have the next date",
   "staffingTitle": "Government posts in {name}",
-  "staffingUnits": "Posts the government approved, and how many have someone working",
   "staffingSentence": "Of the <b>{sanctioned}</b> government posts listed here, <b>{working}</b> have someone working in them and <b>{vacant}</b> are empty.",
-  "source": "Source",
   "tableFilled": "{working} of {sanctioned} filled",
-  "gaugeLabel": "Posts filled",
-  "gaugeCaption": "Posts filled, across {n, plural, one {# role} other {# roles}}",
-  "ringAria": "{role}: {pct} of approved posts filled",
-  "rowCounts": "{working} working, {vacant} empty",
   "sourcePill": "Recruitment boards and news reports",
   "stepper": {
-    "aria": "Exam dates",
     "notification": "Notification",
     "applyOpen": "Applications open",
     "lastDate": "Last date to apply",
     "admitCard": "Admit card",
     "exam": "Exam",
     "result": "Result",
-    "today": "Today",
-    "todayRow": "Today, {date}",
     "done": "Done",
-    "tba": "Not announced yet",
     "when": "{n, plural, =0 {Today} =1 {Tomorrow} other {In # days}}",
-    "summaryNone": "Exam dates: none announced yet.",
-    "summaryNext": "Exam dates: {done} of {total} steps done. Next: {step} on {date}.",
-    "summaryAllDone": "Exam dates: {done} of {total} steps done. No date left to wait for."
-  },
-  "widget": {
-    "title": "{role}: posts approved and filled",
-    "overall": "All posts together",
-    "filledEmpty": "{filled} filled, {empty} empty",
-    "counts": "{working} working of {sanctioned} approved",
-    "shortage": "{n, plural, one {{count} post is empty} other {{count} posts are empty}}",
-    "rowAria": "{role}: {pct} of approved posts filled",
-    "rowCounts": "{working} working, {vacant} empty",
-    "source": "Official data"
+    "tbaList": "We have no date yet for: {steps}.",
+    "firstRound": "First round",
+    "mainExam": "Main exam"
   },
   "v5": {
     "notConfirmed": "Dates not confirmed",
-    "unconfirmedHint": "Not re-checked against an official notice in the last 30 days. Check the board's website before you apply or pay.",
     "neverChecked": "Not checked against an official notice yet",
     "checked": "Last checked {n, plural, =0 {today} one {# day ago} other {# days ago}}",
-    "noOfficialLink": "no official link yet",
     "noticeLink": "Notice (not an official site)",
     "datesAsStored": "These are the dates we last saw. We could not re-check them in the last 30 days, so we show no countdown. Check the official notice before you apply or pay a fee.",
-    "unconfirmedTitle": "Dates not confirmed",
-    "unconfirmedIntro": "These exams are on our list, but we could not re-check their dates against an official notice in the last 30 days. So we do not show them as open and we show no countdown. Check the board's website before you apply.",
-    "explainerNone": "We list <b>{total}</b> {total, plural, one {exam} other {exams}}. None of the ones still running was re-checked against an official notice in the last 30 days, so we do not show any as open. Check the board's website before you apply.",
-    "explainerSome": "<b>{n}</b> more {n, plural, one {exam is} other {exams are}} listed with dates we could not confirm.",
-    "statOpenSub": "Dates confirmed in the last 30 days",
-    "statUnconfirmedSub": "Check the official website",
-    "bar": {
-      "title": "How sure are these dates?",
-      "confirmed": "confirmed in the last 30 days",
-      "unconfirmed": "not confirmed",
-      "finished": "finished",
-      "aria": "{confirmed} exams with dates confirmed in the last 30 days, {unconfirmed} not confirmed, {finished} finished."
-    }
+    "explainerNone": "We list <b>{total}</b> {total, plural, one {exam} other {exams}}. None of the ones still running was re-checked against an official notice in the last 30 days, so we do not show any as open. Check the board's website before you apply."
+  },
+  "openPill": "Open",
+  "finishedTitle": "Finished exams",
+  "staffingShare": "of the posts are filled",
+  "answer": {
+    "none": "No exam on our list is open to everyone right now.",
+    "some": "You can apply for <b>{n, plural, one {# exam} other {# exams}}</b> right now.",
+    "next": "Next: <b>{next}</b>.",
+    "waiting": "For <b>{n, plural, one {# exam} other {# exams}}</b> we do not have the next date.",
+    "over": "<b>{n, plural, one {# exam} other {# exams}}</b> on our list {n, plural, one {is} other {are}} over, and the next step is awaited."
+  },
+  "staffOnly": {
+    "title": "Only for people already in government service",
+    "note": "The public cannot apply for these. They are for staff who want a higher post."
+  },
+  "why": {
+    "q": "Why are some dates not confirmed?",
+    "a": "We call a date sure only after checking it on an official notice. In the last 30 days we could do that for {sure, plural, =0 {none of the exams} one {# exam} other {# exams}}. For {n, plural, one {# more} other {# more}} we could not, so look at the board's own website before you apply."
+  },
+  "names": {
+    "ssc-steno-staff": "Stenographer posts, for serving staff (SSC)",
+    "ssc-chsl": "Central office jobs after class 12 (SSC CHSL)",
+    "ssc-cpo": "Police sub-inspector: Delhi and central forces (SSC)",
+    "ugc-net": "Test to teach in colleges (UGC-NET)",
+    "kpsc-kas": "KAS officers exam (KPSC Group A and B)",
+    "kpsc-audit": "Audit officer jobs (KPSC)",
+    "gp-secretary": "Village council secretary jobs",
+    "tnpsc-1": "Senior state officers exam (TNPSC Group 1)",
+    "tnpsc-2": "State office jobs after a degree (TNPSC Group 2)",
+    "tnpsc-4": "Village officer, clerk and typist jobs (TNPSC Group 4)",
+    "tnpsc-tech": "Technical jobs after a diploma or ITI (TNPSC)",
+    "tnpsc-interview": "Technical jobs with an interview (TNPSC)",
+    "dsssb-06": "Junior engineer and helper jobs in Delhi (DSSSB)",
+    "ibps-po": "Bank officer jobs (IBPS PO)",
+    "ibps-clerk": "Bank clerk jobs (IBPS Clerk)",
+    "ibps-rrb": "Jobs in village banks (IBPS RRB)",
+    "ibps-so": "Expert jobs in banks: IT, law, farming (IBPS SO)",
+    "rbi-b": "Reserve Bank officer jobs (RBI Grade B)",
+    "sbi-po": "State Bank officer jobs (SBI PO)",
+    "sbi-clerk": "State Bank clerk jobs (SBI Clerk)",
+    "rrb-alp": "Train driver and technician jobs (RRB ALP)",
+    "rrb-d": "Railway jobs after class 10 (RRB Group D)",
+    "rrb-je": "Railway junior engineer jobs (RRB JE)",
+    "rrb-ntpc": "Railway office and station jobs (RRB NTPC)",
+    "upsc-cds": "Army, navy and air force officers (UPSC CDS)",
+    "upsc-nda": "Army, navy and air force after class 12 (UPSC NDA)",
+    "mpsc-state": "State officers exam (MPSC Rajyaseva)",
+    "talathi": "Village land officer jobs (Talathi)",
+    "tet": "Test you must pass to become a school teacher (TET)",
+    "neet-ug": "Entrance exam to study medicine (NEET UG)",
+    "wbjee": "Entrance exam to study engineering (WBJEE)",
+    "wbcs": "State officers exam (WBPSC Civil Service)"
+  },
+  "overTitle": "The exam is over",
+  "held": {
+    "all": "{days, select, none {} other {Held: {days}. }}Waiting for the result.",
+    "first": "{days, select, none {} other {First round: {days}. }}Waiting for its result.",
+    "mainNext": "{days, select, none {} other {First round: {days}. }}Its result is out. We do not have the main exam date."
   }
 }

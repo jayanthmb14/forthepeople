@@ -13,10 +13,10 @@
 //    outline along the coast; it opens its own page (/[locale]/[state])
 //    and turns a clearer brand blue on hover or tap. States are never
 //    painted "live": only districts are (DESIGN-SYSTEM §2).
-//  - Each live district is a pin in its own hue with a slow "ping" and a
+//  - Each live district is a brand-blue point with a
 //    small name beside it (right, left, above or below — wherever it fits;
 //    a name that does not fit appears once you zoom in). Pins keep the same
-//    size on every screen (a 40 px touch target). Pins that sit close
+//    size on every screen (a 44 px touch target). Pins that sit close
 //    together (Bengaluru Urban, Mandya, Mysuru) fan out on a small ring in
 //    their own compass order, tied to their real place by a thin line
 //    (pin-layout.ts).
@@ -29,7 +29,7 @@
 //    wheel still scrolls the page (the map never traps it); once zoomed
 //    in, one finger pans the map.
 //  - Pins are real links (Tab reaches them, Enter opens the district).
-//  - Reduced motion: no ping.
+//  - Nothing moves on its own.
 //
 //  All words come from the caller (`labels`), so the map has no text of
 //  its own. Colours: mapTheme.tsx (shapes) and drilldown.module.css (pins).
@@ -40,7 +40,6 @@ import { useRouter } from "next/navigation";
 import { ComposableMap, Geographies, Geography, Line, Marker, ZoomableGroup } from "react-simple-maps";
 import { Minus, Plus, RotateCcw, X, ArrowRight } from "lucide-react";
 import { DISTRICT_CENTROIDS } from "@/lib/geo/district-centroids";
-import { getDistrictHue, type Hue } from "@/lib/design/hues";
 import { INDIA_STATE_TONE, indiaStateStyle, MAP_CARD_STYLE } from "@/components/map/mapTheme";
 import { INDIA_STATES } from "@/lib/constants/districts";
 import { INDIA_STATE_NAME_TO_SLUG } from "@/lib/geo/aliases";
@@ -60,7 +59,6 @@ export interface MapPin {
   pinLat: number;
   pinLng: number;
   moved: boolean;
-  hue: Hue;
 }
 
 /** A live district before crowded pins are spread (fanOut adds pinLat / pinLng / moved). */
@@ -70,7 +68,7 @@ const BASE_PINS: BasePin[] = INDIA_STATES.flatMap((st) =>
   st.districts.flatMap((d) => {
     const c = d.active ? DISTRICT_CENTROIDS[`${st.slug}/${d.slug}`] : undefined;
     return c
-      ? [{ key: `${st.slug}/${d.slug}`, slug: d.slug, name: d.name, stateSlug: st.slug, stateName: st.name, lat: c.lat, lng: c.lng, hue: getDistrictHue(d.slug) }]
+      ? [{ key: `${st.slug}/${d.slug}`, slug: d.slug, name: d.name, stateSlug: st.slug, stateName: st.name, lat: c.lat, lng: c.lng }]
       : [];
   }),
 );
@@ -85,7 +83,7 @@ const DEFAULT_CENTER: [number, number] = MAP_CENTER;
 const MAX_ZOOM = 6;
 
 /** Pin geometry in screen pixels (the pin group is scaled so these hold at any width or zoom). */
-const PIN = { hit: 20, halo: 11, dot: 7, core: 2.6, ring: 10, ping: 7, label: 11.5, labelGap: 11 } as const;
+const PIN = { hit: 22, dot: 6, ring: 10, label: 13, labelGap: 11 } as const;
 /** Pins closer than this many pixels (at full view) are spread on a ring of this radius. */
 const CROWD_PX = 30;
 const RING_PX = 24;
@@ -176,11 +174,11 @@ export default function DrillDownMap({ locale, labels, renderCard }: DrillDownMa
     });
     return placeLabels(items, {
       font: PIN.label,
-      dot: PIN.halo,
+      dot: PIN.ring,
       gap: PIN.labelGap,
       bounds: { w: MAP_W / unitsPerPx, h: MAP_H / unitsPerPx },
-      // The zoom buttons, top left (8 px in, three 40 px buttons; 36 px on phones).
-      avoid: [{ x0: 0, y0: 0, x1: 54, y1: 134 }],
+      // The zoom buttons, top left (8 px in, three 44 px buttons).
+      avoid: [{ x0: 0, y0: 0, x1: 58, y1: 146 }],
     });
   }, [pins, names, pinName, unitsPerPx, view.zoom, view.center]);
 
@@ -361,7 +359,7 @@ export default function DrillDownMap({ locale, labels, renderCard }: DrillDownMa
             </Geographies>
           </g>
 
-          {pins.map((pin, i) => {
+          {pins.map((pin) => {
             const on = sel?.kind === "pin" && sel.key === pin.key;
             const side = sides[pin.key] ?? null;
             const name = side ? names.get(pin.key) : "";
@@ -375,7 +373,7 @@ export default function DrillDownMap({ locale, labels, renderCard }: DrillDownMa
                     ? { x: 0, y: -g - 2, anchor: "middle" as const, baseline: "auto" as const }
                     : { x: 0, y: g + 2, anchor: "middle" as const, baseline: "hanging" as const };
             return (
-              <g key={pin.key} className={`ftp-hue-${pin.hue}`}>
+              <g key={pin.key}>
                 {pin.moved && (
                   <>
                     <Line from={[pin.lng, pin.lat]} to={[pin.pinLng, pin.pinLat]} className={styles.leader} strokeWidth={1.5 * pinScale} />
@@ -404,12 +402,9 @@ export default function DrillDownMap({ locale, labels, renderCard }: DrillDownMa
                     }}
                   >
                     <g transform={`scale(${pinScale})`}>
-                      {/* An invisible, larger target for fingers (40 px) */}
+                      {/* An invisible, larger target for fingers (44 px) */}
                       <circle r={PIN.hit} className={styles.pinHit} />
-                      <circle r={PIN.ping} className={styles.pinPing} style={{ animationDelay: `${(i % 5) * 0.55}s` }} />
-                      <circle r={PIN.halo} className={styles.pinHalo} />
                       <circle r={PIN.dot} className={styles.pinDot} data-dot="" />
-                      <circle r={PIN.core} className={styles.pinCore} />
                       <circle r={PIN.ring} className={styles.pinRing} />
                       {name ? (
                         <text

@@ -1,0 +1,83 @@
+{
+  "answer": {
+    "more": "An average year in {district} is now about {n} °C hotter than in the 1960s.",
+    "same": "In {district}, an average year is about as hot now as it was in the 1960s.",
+    "less": "An average year in {district} is now about {n} °C cooler than in the 1960s.",
+    "days": "Very hot days (35 °C or more) went up from about {then} to {now} a year.",
+    "none": "We have no heat and rain figures for {district} yet."
+  },
+  "then": "1961 to 1970",
+  "now": "2016 to 2025",
+  "chart": {
+    "title": "One bar for each year",
+    "up": "Up: hotter than the 1960s",
+    "down": "Down: cooler than the 1960s",
+    "zero": "0 = an average year in the 1960s",
+    "label": "Bars for each year from {first} to {last}: how much hotter or cooler it was than an average year in the 1960s.",
+    "hottest": "{count, plural, one {The hottest year was} other {The hottest years were}} {years}: {n} °C on average.",
+    "recent": "Of the 10 hottest years since 1960, {n} came after 2015.",
+    "model": "A computer estimate of past weather at the main town or city of {district}. Not a thermometer reading.",
+    "credit": "Weather data by Open-Meteo.com"
+  },
+  "table": {
+    "open": "See every year in numbers",
+    "year": "Year",
+    "mean": "Average °C",
+    "hot": "Days of 35 °C or more",
+    "rain": "Rain, mm"
+  },
+  "heat": {
+    "n": "{n} °C",
+    "explain": "This is the average of every day and night of the year. That is why even 1 °C more is a lot."
+  },
+  "days": {
+    "title": "Very hot days in a year",
+    "n": "{n, plural, one {# day} other {# days}}",
+    "more": "{n, plural, one {# more very hot day} other {# more very hot days}}",
+    "less": "{n, plural, one {# fewer very hot day} other {# fewer very hot days}}",
+    "same": "About the same",
+    "explain": "One dot is one day that reached 35 °C or more.",
+    "care": "Take this with care. The average year is hotter, and this estimate can miss very hot days near the sea or in a big city."
+  },
+  "rain": {
+    "title": "Rain in a year",
+    "n": "{n} mm",
+    "more": "About {n} mm more rain",
+    "less": "About {n} mm less rain",
+    "same": "About the same",
+    "explain": "1 mm of rain is 1 litre of water on every square metre of ground."
+  },
+  "why": {
+    "title": "Why it matters",
+    "body": "Heat is hardest on small children, old people and those who work outside. Crops and animals need more water when it is hot. Trees give shade, cool the air around them and help rain water go into the ground."
+  },
+  "ask": {
+    "q1": "Is there a plan for very hot days, with drinking water, shade and changed school and work hours?",
+    "q2": "Which bus stops, markets and schools here have no shade?",
+    "q3": "Where can a person go to rest and cool down on a very hot day?",
+    "who": "the district disaster management authority, or your village council or city corporation."
+  },
+  "next": {
+    "q": "How much of the land is under trees?",
+    "a": "See trees and forest"
+  },
+  "nextWater": {
+    "q": "Is there enough water under the ground?",
+    "a": "See water under the ground"
+  },
+  "nextSky": {
+    "q": "How is the weather now?",
+    "a": "See weather and rain"
+  },
+  "notes": {
+    "model": "A computer model worked out the past weather from old records. It can differ a lot from real thermometers and rain gauges, most of all for very hot days, rain, places by the sea and big cities.",
+    "place": "It is for one spot at the main town or city, a square about 25 km wide. It is not for the whole district.",
+    "swing": "Heat and rain go up and down from year to year. So we compare ten years with ten years. We say \"about the same\" when heat changed by 0.3 °C or less, rain by less than 5 of every 100 mm, or very hot days by less than 3 days or 5 of every 100.",
+    "old": "There were fewer weather records in the 1960s, so the older years are less sure.",
+    "why": "These numbers do not say why it changed here.",
+    "round": "We round the numbers only at the end. So the change can be 0.1 °C away from what the two averages on the page give."
+  },
+  "source": "Heat and rain for each day since 1960",
+  "when": "1960 to 2025. We compare 1961 to 1970 with 2016 to 2025.",
+  "checked": "We worked out the averages from the figures for each year. They are not official figures of the India Meteorological Department (IMD)."
+}

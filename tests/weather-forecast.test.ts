@@ -8,9 +8,10 @@
 // "right now" the page shows. The fixtures are trimmed REAL replies for
 // Mandya (12.524 N, 76.897 E) fetched on 27 Sep 2026 around 22:30 IST.
 import { describe, expect, it } from "vitest";
-import { KIND_SEVERITY, WEATHER_KINDS, hasNightPicture, kindFromOwm, kindFromText, kindFromWmo, worstKind } from "@/lib/weather/codes";
+import { KIND_SEVERITY, WEATHER_KINDS, kindFromOwm, kindFromText, kindFromWmo, worstKind } from "@/lib/weather/codes";
 import {
   addDays,
+  aboutSameTime,
   chooseCurrent,
   compareForecasts,
   compass,
@@ -28,7 +29,6 @@ import {
   todayOf,
   tomorrowOf,
   upcomingDays,
-  weekRange,
   wholeDays,
   type ForecastDay,
   type SourceForecast,
@@ -185,11 +185,8 @@ describe("weather codes → kind", () => {
     expect(worstKind([])).toBe("unknown");
   });
 
-  it("has a severity for every kind, and night pictures only for sky kinds", () => {
+  it("has a severity for every kind", () => {
     for (const k of WEATHER_KINDS) expect(typeof KIND_SEVERITY[k]).toBe("number");
-    expect(hasNightPicture("clear")).toBe(true);
-    expect(hasNightPicture("partly")).toBe(true);
-    expect(hasNightPicture("rain")).toBe(false);
   });
 });
 
@@ -377,7 +374,16 @@ describe("days and choices", () => {
     expect(chooseCurrent("2026-04-20T09:00:00Z", null, NOW)).toBe("storedOld");
     expect(chooseCurrent(null, null, NOW)).toBe("none");
     // A live value older than the stored one never wins.
-    expect(chooseCurrent("2026-09-27T12:00:00Z", { time: "2026-09-27T11:00:00Z" }, NOW)).toBe("storedOld");
+    expect(chooseCurrent("2026-09-27T12:00:00Z", { time: "2026-09-27T11:00:00Z" }, NOW)).toBe("stored");
+  });
+
+  it("covers two publishing runs, and drops a saved forecast value older than that", () => {
+    const at = (h: number) => new Date(NOW - h * 3_600_000).toISOString();
+    expect(chooseCurrent(at(8.5), null, NOW)).toBe("stored");
+    expect(chooseCurrent(at(9.5), null, NOW)).toBe("storedOld");
+    expect(chooseCurrent(at(30), { time: at(8) }, NOW)).toBe("live");
+    expect(chooseCurrent(at(30), { time: at(10) }, NOW)).toBe("storedOld");
+    expect(chooseCurrent(null, { time: at(10) }, NOW)).toBe("none");
   });
 
   it("puts rain chance into words", () => {
@@ -398,11 +404,6 @@ describe("days and choices", () => {
     expect(dayTip(day("d", { tMin: 8 }))).toBe("cold");
     expect(dayTip(day("d"))).toBeNull();
     expect(dayTip(null)).toBeNull();
-  });
-
-  it("gives the week's temperature range for the bars", () => {
-    expect(weekRange([day("a", { tMin: 19.9, tMax: 30.3 }), day("b", { tMin: 21, tMax: 31.2 })])).toEqual({ lo: 19.9, hi: 31.2 });
-    expect(weekRange([day("a", { tMin: null, tMax: null })])).toBeNull();
   });
 });
 
@@ -443,3 +444,9 @@ describe("dayKind (Sept 2026 audit: 'Light drizzle' next to 'Rain unlikely')", (
   });
 });
 
+describe("aboutSameTime", () => {
+  it("never compares a 4:34 pm reading with a 1 am value (Mandya, 25 Dec 2026)", () => {
+    expect(aboutSameTime("2026-12-24T11:04:00Z", "2026-12-24T19:30:00Z")).toBe(false);
+    expect(aboutSameTime("2026-12-24T11:04:00Z", "2026-12-24T12:00:00Z")).toBe(true);
+  });
+});

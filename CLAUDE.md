@@ -8,13 +8,14 @@ and `docs/ARCHITECTURE.md` (how it fits together).
 ## Project
 ForThePeople.in — free, open-source citizen transparency platform for Indian
 districts. Built by Jayanth M B. Next.js App Router + TypeScript + Tailwind v4 +
-Prisma + Neon PostgreSQL + Upstash Redis, hosted on Vercel.
+Prisma + Neon PostgreSQL. The public site is a set of files on Cloudflare; the
+app runs only to build them (`docs/RUNBOOKS/STATIC-SITE.md`).
 
 ## Read first
 1. `docs/BLUEPRINT-UNIFIED.md` — the one-page overview: vision, who it is for,
    modules, design, data honesty rules, crons, languages.
 2. `docs/ARCHITECTURE.md` — routes, crons, data flow, auth, AI, where state lives.
-3. For any UI work: `docs/DESIGN-SYSTEM.md` (v5.1 "Warm Calm"), `docs/LAYOUT.md`,
+3. For any UI work: `docs/DESIGN-SYSTEM.md`, `docs/LAYOUT.md`,
    `docs/MODULE-MAP.md`, `docs/I18N.md`.
 4. `CHANGELOG.md` — the top "Unreleased" entry is the live work-in-progress.
 5. `.env.example` — the ONLY list of environment variables the code reads.
@@ -49,15 +50,23 @@ Prefer existing tables or Redis keys over new columns when a fix allows it.
   `getTotalActiveDistrictCount()` from `src/lib/constants/districts.ts`.
 - NEVER store budget values in crores — always whole rupees.
 - NEVER fabricate data when a source fails: write nothing, show the empty state.
-- NEVER use ioredis on Vercel — `@upstash/redis` (REST) only.
+- Snapshots, locks and limits go through `src/lib/redis.ts` (Postgres on the live
+  site, `STATE_STORE=postgres`); never open a Redis connection of your own.
 - NEVER use middleware.ts — Next.js 16 uses `src/proxy.ts`.
-- NEVER deploy with `npx vercel --prod` — deploys happen via `git push origin main`.
+- A push does not publish. `.github/workflows/refresh.yml` collects, builds and
+  publishes every 4 hours from `main`; how and by hand: `docs/RUNBOOKS/STATIC-SITE.md`.
+- What a page shows must be in its file: list the data it needs in
+  `src/lib/page-queries.ts` and read it with `useQuery(apiQuery(url))`. A new read
+  address also needs a line in `scripts/static-site/export.mjs`.
+- In client components: `useClientNow()` instead of `Date.now()`, `useUrlQuery()`
+  instead of `useSearchParams()` (which leaves the whole page out of the file).
 - NEVER run `npm audit fix`. Bump versions deliberately, one at a time.
 - NEVER commit `.env.local` or any real secret; never print secret values.
 - NEVER hard-code citizen-facing text — every new string ships in en + hi + kn
   (`src/dictionaries/<locale>/page_<name>.json`, then `node scripts/gen-i18n-namespaces.mjs`).
-- Emoji only as module identity (sidebar item, module chip, overview tile); tokens
-  and hue variables only, no hex in components (`docs/DESIGN-SYSTEM.md`).
+- Emoji only as topic identity (menu, title chip, tile, search result), never in
+  sentences; icons, topic colours and pictures as in `docs/DESIGN-SYSTEM.md` (v7
+  Hybrid); tokens only, no hex in components.
 - Every dataset shows its own date; old data says how old in words; undated data
   says "date not published by the source". Sources are "government portals and
   other reputed sources" — never claim "official only".
@@ -70,7 +79,7 @@ Prefer existing tables or Redis keys over new columns when a fix allows it.
   one request every 2–3 s per source domain.
 - Admin auth: signed, expiring, Redis-revocable sessions in `src/lib/admin-auth.ts`;
   `requireAdmin()` is the single gate for every admin route, page and action.
-- Cron auth: `Authorization: Bearer <CRON_SECRET>` (what Vercel Cron sends).
+- Cron auth: `Authorization: Bearer <CRON_SECRET>`.
 
 ## Quality gates (all must pass before a push)
 - `npm run lint` → 0 errors (React-Compiler rules are warnings; burn them down).

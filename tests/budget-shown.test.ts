@@ -3,7 +3,7 @@
  * © 2026 Jayanth M B. MIT License.
  */
 import { describe, expect, it } from "vitest";
-import { hasEstimatedSpend, rowsSource, withPublishedSpend } from "@/lib/money/budget-shown";
+import { budgetTotals, hasEstimatedSpend, rowsSource, withPublishedSpend } from "@/lib/money/budget-shown";
 import { COLLECTED_BUDGET_SOURCES, SHOWN_BUDGET_ALLOCATION, SHOWN_BUDGET_ENTRY } from "@/lib/data-filters";
 
 describe("withPublishedSpend", () => {
@@ -96,5 +96,12 @@ describe("seeded budget labels (v54/fix-news)", () => {
   });
   it("collector labels are not on the seeded list", () => {
     for (const label of COLLECTED_BUDGET_SOURCES) expect(SEEDED_BUDGET_SOURCES).not.toContain(label);
+  });
+});
+
+describe("budgetTotals", () => {
+  it("counts the rows whose spending is published, so a missing figure is not read as unspent money", () => {
+    expect(budgetTotals([{ allocated: 100, spent: 80 }, { allocated: 50, spent: 0 }])).toEqual({ given: 150, spent: 80, published: 1, rows: 2 });
+    expect(budgetTotals([])).toEqual({ given: 0, spent: 0, published: 0, rows: 0 });
   });
 });

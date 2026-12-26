@@ -40,9 +40,6 @@ export const STATE_PROJECTION_SOURCE = {
   url: "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
 } as const;
 
-/** Year of the projection shown on the page. */
-export const PROJECTION_YEAR = 2026;
-
 /** State population, in thousands: Census 2011 base and projection for 1 March 2026. */
 export interface StateProjection {
   census2011: number;

@@ -4,55 +4,23 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
+// NoDataCard — one sentence where a topic's list would be, when we have no
+// rows for it. When the topic has nothing at all, the line under the title
+// (StaleDataNotice) already says so with the official link, so nothing is
+// drawn here: the same fact is never on the page twice.
 "use client";
 
-// ═══════════════════════════════════════════════════════════
-//  NoDataCard — the honest "no data yet" block for a module page.
-//  Design v3: renders the kit <EmptyState> (one honest sentence as the
-//  title, what is being done about it as the body). No amber box, no
-//  stripe. The per-module wording below is unchanged from v2.
-// ═══════════════════════════════════════════════════════════
-
 import { useTranslations } from "next-intl";
-import { EmptyState } from "@/components/district/ui";
-import { getStateConfig } from "@/lib/constants/state-config";
+import { useFreshness } from "@/hooks/useFreshness";
 import { useDistrictName } from "@/i18n/client";
+import { topicHasContent } from "@/lib/freshness";
 
-interface NoDataCardProps {
-  module: string;
-  district: string;
-  state: string;
-  isUrban?: boolean;
-  customMessage?: string;
-}
-
-/** Modules with a separate "not applicable in an urban district" message. */
-const URBAN_VARIANT = new Set(["crops", "farm", "gram-panchayat", "jjm"]);
-
-export default function NoDataCard({ module, district, state, isUrban = false, customMessage }: NoDataCardProps) {
+export default function NoDataCard({ module, district, state }: { module: string; district: string; state: string }) {
   const t = useTranslations("noData");
-  const stateConfig = getStateConfig(state, district);
-  // In the page language (ಮಂಡ್ಯ / मंड्या), not a title-cased slug.
   const districtName = useDistrictName(state, district);
-  const values = {
-    district: districtName,
-    discom: stateConfig?.discomFullName ?? t("fallbackDiscom"),
-    portal: stateConfig?.waterPortalName ?? t("fallbackWaterPortal"),
-    transport: stateConfig?.stateTransportFullName ?? t("fallbackTransport"),
-    url: stateConfig?.discomPortalUrl ?? "",
-  };
-  const key = URBAN_VARIANT.has(module) && isUrban ? `${module}Urban` : module;
-  const known = t.has(`${key}.title`);
-  const title = customMessage ? t("generic.title") : known ? t(`${key}.title`, values) : t("generic.title");
-  const body = customMessage ?? (known ? t(`${key}.body`, values) : t("generic.body", values));
+  const fresh = useFreshness(state, district);
 
-  return (
-    <div style={{ marginBottom: 20 }}>
-      <EmptyState
-        title={title}
-        body={body}
-        action={<p style={{ fontSize: 12, lineHeight: "16px", color: "var(--ftp-text-2)", margin: 0 }}>{t("footer")}</p>}
-      />
-    </div>
-  );
+  if (fresh.loading && fresh.datasets.length === 0) return null;
+  if (fresh.primary(module)?.status === "not_collected" && !topicHasContent(module, fresh.datasets)) return null;
+  return <p className="ftp-body ftp-prose">{t("generic.body", { district: districtName })}</p>;
 }

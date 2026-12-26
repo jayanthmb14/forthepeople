@@ -5,6 +5,8 @@
  * Pure helpers behind /prices and the market ticker (src/lib/markets/compute.ts).
  */
 import { describe, expect, it } from "vitest";
+import { makePriceViewBuilder } from "@/components/prices/price-view";
+import { PRICE_ITEMS } from "@/lib/markets/prices";
 import {
   ageInDays,
   beforeNow,
@@ -198,5 +200,23 @@ describe("Brent front-month contract", () => {
   it("crosses the year end", () => {
     expect(brentFrontMonthSymbol("2026-12-15")).toBe("BZG27.NYM");
     expect(brentFrontMonthSymbol("2027-01-04")).toBe("BZH27.NYM");
+  });
+});
+
+describe("the price page never says \"today\" (its file is published once and read for hours)", () => {
+  const item = PRICE_ITEMS.find((i) => i.key === "sensex")!;
+  const NOW = Date.parse("2026-12-24T11:00:00Z");
+  const days = Array.from({ length: 40 }, (_, i) => ({ d: new Date(NOW - (39 - i) * 86400_000).toISOString().slice(0, 10), v: 80000 + i }));
+  const t = (key: string, values?: Record<string, string | number>) => `${key} ${JSON.stringify(values ?? {})}`;
+
+  it("prints the date, for a price of the same day too", () => {
+    const view = makePriceViewBuilder(t, "en", NOW)(item, { key: "sensex", points: days, asOf: null, sourceUrl: "x" });
+    expect(view.data?.asOf).toBe('asOfDate {"date":"24 Dec 2026"}');
+    expect(JSON.stringify(view)).not.toMatch(/today/i);
+  });
+
+  it("an old price says its date, not an age that would grow stale", () => {
+    const view = makePriceViewBuilder(t, "en", NOW + 9 * 86400_000)(item, { key: "sensex", points: days, asOf: null, sourceUrl: "x" });
+    expect(view.data?.stale).toBe('stale {"date":"24 Dec 2026"}');
   });
 });

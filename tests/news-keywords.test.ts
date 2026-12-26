@@ -54,6 +54,14 @@ describe("classifyModule — Sept 2026 audit headlines", () => {
     expect(classifyModule("Youth dies by suicide at relative's house")).toBe("news");
   });
 
+  it("reads 'road' as roadworks only when it is about a road", () => {
+    expect(classifyModule("Ather Konarc price in Mandya - December 2026 on road price of Konarc in Mandya")).toBe("news");
+    expect(classifyModule("Three minors on a drive kill 23-year-old man in Delhi road rage, 2 apprehended")).toBe("police");
+    expect(classifyModule("Four die in road accident near Maddur")).toBe("transport");
+    expect(classifyModule("Delhi govt. says over 250 km of roads restrengthened since February 2025")).toBe("infrastructure");
+    expect(classifyModule("Hyderabad’s Old City metro road widening completion by March")).toBe("infrastructure");
+  });
+
   it("leaves sport and festival events without a data page", () => {
     expect(classifyModule("Pune wins historic bid to host UCI Road World Championships 2032")).toBe("news");
     expect(classifyModule("Mysuru Kambala: 150–160 buffalo pairs to participate")).toBe("news");

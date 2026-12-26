@@ -29,7 +29,7 @@ GITHUB:         https://github.com/jayanthmb14/forthepeople (PUBLIC, MIT with At
 STACK:          Next.js 16 + TypeScript + Tailwind v4 + Prisma 7 + Neon PostgreSQL + Upstash Redis
 MAPS:           react-simple-maps (D3-based, GeoJSON per district)
 AI ENGINE:      Anthropic Claude (default) + Google Gemini (fallback)
-DEPLOYMENT:     Vercel Pro (zurvoapp) + Railway (scraper)
+DEPLOYMENT:     Vercel Pro ((owner)) + Railway (scraper)
 MODULES:        30 dashboard modules
 ACTIVE:         8 districts across 6 states
                 Karnataka: Mandya, Mysuru, Bengaluru Urban

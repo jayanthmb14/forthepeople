@@ -10,7 +10,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { ComposableMap, Geographies, Geography, Marker, ZoomableGroup } from "react-simple-maps";
 import { useTranslations } from "next-intl";
-import { geoStyle, MapLegend, MapTooltip } from "@/components/map/mapTheme";
+import { geoStyle, MapTooltip } from "@/components/map/mapTheme";
 import { getState } from "@/lib/constants/districts";
 import { fitMercator, pinPoint, type GeoFeature } from "@/lib/geo/fit";
 import { geoToRegistrySlug, stateGeoUrl } from "@/lib/geo/aliases";
@@ -91,6 +91,7 @@ export default function GenericStateMap({ locale, stateSlug, activeDistricts }: 
                   <Geography
                     key={geo.rsmKey}
                     geography={geo}
+                    tabIndex={-1}
                     onClick={() => {
                       if (hasPage) router.push(`/${locale}/${stateSlug}/${slug}`);
                     }}
@@ -113,7 +114,6 @@ export default function GenericStateMap({ locale, stateSlug, activeDistricts }: 
           </Geographies>
           {pins.map((p) => (
             <Marker key={p.slug} coordinates={p.at} style={{ default: { pointerEvents: "none" } }}>
-              <circle r={11} className="ftp-map-ping" fill="var(--ftp-map-live)" opacity={0.35} />
               <circle r={6} fill="var(--ftp-map-live)" stroke="#fff" strokeWidth={2} />
             </Marker>
           ))}
@@ -123,8 +123,6 @@ export default function GenericStateMap({ locale, stateSlug, activeDistricts }: 
       {tooltip && (
         <MapTooltip name={tooltip.name} active={tooltip.active} x={tooltip.x} y={tooltip.y} maxLeft={260} lockedHint={tooltip.hint} />
       )}
-
-      <MapLegend />
     </div>
   );
 }

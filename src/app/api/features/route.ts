@@ -11,24 +11,18 @@
 // ═══════════════════════════════════════════════════════════
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { createHash } from "crypto";
 import { getClientIp, hashIp, rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
-// Votes are public writes: 20 per hour per hashed IP. Fails OPEN on a Redis
-// outage (a cache blip should not block citizens from voting; the
-// fingerprint dedupe below still prevents double votes).
+// Votes are public writes: 20 per hour per address.
 const VOTE_LIMIT = 20;
 const VOTE_WINDOW_SECONDS = 60 * 60;
-
-// Build a simple fingerprint from IP + User-Agent (the one-vote key; the
-// rate limit above uses the IP alone, so a new User-Agent cannot dodge it).
-function buildFingerprint(req: NextRequest): string {
-  const ip = getClientIp(req);
-  const ua = req.headers.get("user-agent") ?? "unknown";
-  return createHash("sha256").update(`${ip}:${ua}`).digest("hex").slice(0, 32);
-}
+// One vote per idea from one browser (address + User-Agent). The User-Agent can
+// be changed at will, so one address also has a cap per idea a month: more than
+// one, because many people on a mobile network share an address.
+const VOTES_PER_ADDRESS = 10;
+const VOTES_PER_ADDRESS_SECONDS = 30 * 24 * 60 * 60;
 
 export async function GET() {
   const features = await prisma.featureRequest.findMany({
@@ -57,7 +51,7 @@ export async function POST(req: NextRequest) {
   }
 
   const featureId = req.nextUrl.searchParams.get("id");
-  if (!featureId) {
+  if (!featureId || !/^[\w-]{1,64}$/.test(featureId)) {
     return NextResponse.json({ error: "id required" }, { status: 400 });
   }
 
@@ -66,7 +60,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Feature not found" }, { status: 404 });
   }
 
-  const fingerprint = buildFingerprint(req);
+  const fingerprint = hashIp(getClientIp(req), req.headers.get("user-agent") ?? "unknown");
 
   // Check for existing vote
   const existing = await prisma.featureVote.findUnique({
@@ -76,15 +70,29 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Already voted", votes: feature.votes }, { status: 409 });
   }
 
+  const cap = await rateLimit(`feature-vote:${featureId}:${hashIp(getClientIp(req))}`, VOTES_PER_ADDRESS, VOTES_PER_ADDRESS_SECONDS);
+  if (!cap.success) {
+    return NextResponse.json({ error: "Too many votes from this network", votes: feature.votes }, { status: 429 });
+  }
+
   // Record vote + increment counter in a transaction
-  const [, updated] = await prisma.$transaction([
-    prisma.featureVote.create({ data: { featureId, fingerprint } }),
-    prisma.featureRequest.update({
-      where: { id: featureId },
-      data: { votes: { increment: 1 } },
-      select: { votes: true },
-    }),
-  ]);
+  let updated: { votes: number };
+  try {
+    [, updated] = await prisma.$transaction([
+      prisma.featureVote.create({ data: { featureId, fingerprint } }),
+      prisma.featureRequest.update({
+        where: { id: featureId },
+        data: { votes: { increment: 1 } },
+        select: { votes: true },
+      }),
+    ]);
+  } catch (err) {
+    // Two taps at the same moment: the unique key let one through.
+    if ((err as { code?: string }).code === "P2002") {
+      return NextResponse.json({ error: "Already voted", votes: feature.votes }, { status: 409 });
+    }
+    throw err;
+  }
 
   return NextResponse.json({ success: true, votes: updated.votes });
 }

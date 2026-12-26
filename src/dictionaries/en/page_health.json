@@ -1,87 +1,59 @@
 {
-  "description": "Where to go when someone is sick, whom to call, and whether the doctors' posts are filled",
-  "answer": {
-    "hospitals": "{district} has <b>{n}</b> {count, plural, one {hospital or health centre} other {hospitals and health centres}} listed here. In an emergency, call <b>108</b> for a free ambulance.",
-    "noHospitals": "In an emergency, call <b>108</b> for a free ambulance, or <b>112</b> for any emergency.",
-    "staff": "About <b>{n} of every 10</b> health posts the government has sanctioned here are filled."
-  },
-  "emergency": {
-    "aria": "Emergency numbers"
-  },
   "helplines": {
-    "title": "More helplines",
+    "title": "Numbers to call",
     "call": "Call {name}: {number}",
     "emergency": "Any emergency (police, fire, ambulance)",
     "ambulance": "Ambulance, free, 24 hours",
     "icall": "iCALL (mental health)",
     "poison": "Poison help (AIIMS)",
     "ayushman": "Ayushman Bharat",
-    "nhh": "National health helpline"
-  },
-  "tiles": {
-    "places": "Hospitals listed",
-    "placesSub": "and health centres",
-    "filled": "Health posts filled",
-    "filledSub": "{pct} empty",
-    "working": "Health staff working",
-    "workingSub": "of {n} sanctioned",
-    "vacant": "Empty health posts",
-    "shortage": "Shortage"
+    "tap": "Tap to call"
   },
   "care": {
     "title": "Where to go for care",
-    "hint": "Start at the centre nearest you. Each step up treats more serious illness and can send you to the next.",
     "subCentre": "Sub-health centres",
     "subCentreDesc": "Basic care close to home, at village level",
     "phc": "Primary health centres (PHC)",
-    "phcDesc": "A doctor for common illness; one centre serves about 30,000 people",
+    "phcDesc": "A doctor for common illness",
     "subDesc": "Bigger hospitals for more serious illness, at {unit} level",
     "district": "District hospital",
     "districtDesc": "The main government hospital, with emergency care and specialist doctors",
-    "private": "Private hospitals",
-    "privateDesc": "Some are empanelled under Ayushman Bharat PM-JAY for cashless treatment",
     "sub": {
       "taluk": "Taluk hospitals",
       "area": "Area hospitals",
       "zonal": "Zonal hospitals",
       "subDistrict": "Sub-district hospitals",
       "block": "Block hospitals",
-      "chc": "Community health centres"
+      "chc": "Community health centres",
+      "city": "City hospitals"
     }
   },
   "list": {
     "title": "Hospitals and health centres",
-    "empty": "No hospitals are listed for {district} yet",
-    "emptyBody": "We are adding government hospitals and health centres. Until then, the National Health Mission portal lists them.",
-    "emptyButton": "NHM portal",
+    "empty": "We have no list of hospitals for {district} yet",
+    "mapQuery": "government hospital {district}",
+    "onMap": "Find hospitals on a map",
     "searchLabel": "Find a hospital",
     "searchPlaceholder": "Name, place or service",
-    "typeAria": "Kind of hospital",
-    "all": "All",
-    "noMatch": "Nothing matches “{query}”",
-    "noMatchBody": "Try the name of the town, or a service such as maternity.",
-    "open": "Phone, directions and hours",
-    "today": "Today {hours}",
-    "hasPhone": "Phone number",
-    "services": "{count, plural, one {One service} other {{n} services}}",
-    "showAll": "Show all {n}"
+    "noMatch": "Nothing matches “{query}”. Try the name of the town, or a service such as maternity.",
+    "today": "Today {hours}"
   },
   "schemes": {
     "title": "Government health schemes",
     "central": "Central scheme",
     "stateScheme": "{state} scheme",
-    "site": "Official website",
     "desc": {
-      "pmjay": "Health cover of ₹5 lakh per family each year",
+      "pmjay": "Hospital bills paid, up to ₹5 lakh a year for a family",
       "jsy": "Cash help for mothers who give birth in a hospital",
       "rbsk": "Free health check-ups and treatment for children",
-      "karnataka": "Karnataka's health assurance scheme for its residents",
-      "telangana": "Health cover of up to ₹10 lakh per family a year for eligible families (raised from ₹5 lakh in December 2023)",
-      "tamil-nadu": "Chief Minister's Comprehensive Health Insurance Scheme, with cashless treatment up to ₹5 lakh",
+      "karnataka": "Karnataka's scheme that helps its people pay hospital bills",
+      "telangana": "Hospital bills paid, up to ₹10 lakh for each family that qualifies",
+      "tamil-nadu": "The Chief Minister's health insurance: the hospital does not ask you for cash",
       "delhi": "Money for the treatment of serious illness for Delhi residents",
-      "maharashtra": "Mahatma Jyotiba Phule Jan Arogya Yojana: cashless treatment up to ₹5 lakh per family a year for every family with a ration card or domicile certificate (since July 2024)",
-      "west-bengal": "Health cover for every family in West Bengal, ₹5 lakh per family",
-      "uttar-pradesh": "Health cover for BPL families in UP, ₹5 lakh per family, with extra state cover"
+      "maharashtra": "Mahatma Jyotirao Phule Jan Arogya Yojana: treatment without paying cash, for families that qualify",
+      "west-bengal-new": "For families that Ayushman Bharat does not cover. Started in August 2026.",
+      "west-bengal": "Hospital bills paid, up to ₹5 lakh a year for a family. The state started new schemes in August 2026, so ask the hospital first if it still takes this card.",
+      "uttar-pradesh": "Help with hospital bills for families that qualify in Uttar Pradesh"
     }
   },
   "sheet": {
@@ -91,7 +63,6 @@
     "site": "Website",
     "today": "Open today: <b>{hours}</b>.",
     "callFirst": "Call before you go to check the timings.",
-    "kind": "Kind",
     "department": "Department",
     "address": "Address",
     "phone": "Phone",
@@ -107,6 +78,11 @@
     "note": "Details are as the government office list gives them. Call before you go: timings can change on holidays."
   },
   "end": {
-    "share": "Hospitals and health help for {district}: ambulance 108, emergency 112"
+    "share": "{ambulance, select, 112 {Hospitals and health help for {district}: emergency 112} other {Hospitals and health help for {district}: ambulance {ambulance}, emergency 112}}"
+  },
+  "answer": "{ambulance, select, 112 {In an emergency, call <b>112</b>. One number brings the police, fire service or ambulance. For anything else, start at the health centre nearest you.} other {In an emergency, call <b>{ambulance}</b> for a free ambulance or <b>112</b> for any emergency. For anything else, start at the health centre nearest you.}}",
+  "why": {
+    "q": "Why is my hospital not here?",
+    "a": "We have only some of the hospitals of {district} so far. <a>The government's hospital list</a> has many more."
   }
 }

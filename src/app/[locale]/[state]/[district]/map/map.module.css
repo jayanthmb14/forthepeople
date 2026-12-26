@@ -1,0 +1,20 @@
+/* The map page: the map and the list of taluks side by side where the page
+   itself (not the window) is wide enough. Tokens only. */
+.fit { container-type: inline-size; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 16px; }
+.pair > :only-child { max-width: 640px; }
+@container (min-width: 720px) { .pair:has(> :nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.places { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.places li { display: grid; min-width: 0; }
+.place { display: flex; align-items: center; gap: 10px; min-height: 60px; min-width: 0; padding: 8px 12px; box-sizing: border-box; color: var(--ftp-text); text-decoration: none; }
+.names { display: grid; flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.note { font-size: 14px; line-height: 20px; color: var(--ftp-text-2); }
+.end { flex-shrink: 0; color: var(--ftp-text-2); }
+/* On a phone two in a row: a bare pin, no arrow. */
+@media (max-width: 639px) {
+  .places { grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr)); }
+  .place { align-items: flex-start; gap: 8px; min-height: 56px; padding: 8px 10px; }
+  .place > :first-child { width: 20px !important; height: 24px !important; background: none; }
+  .end { display: none; }
+}

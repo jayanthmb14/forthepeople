@@ -1,0 +1,42 @@
+/* HueCards: white cards, each with a line of its own colour on top. */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+/* Five plans: one row on a computer, three and two on a tablet, no empty place. */
+@media (min-width: 768px) {
+  .cards[data-fit="pair"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cards[data-fit="row"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .cards[data-fit="row"] > li { grid-column: span 2; }
+  .cards[data-fit="row"] > li:nth-child(n + 4) { grid-column: span 3; }
+}
+@media (min-width: 1000px) {
+  .cards[data-fit="row"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .cards[data-fit="row"] > li, .cards[data-fit="row"] > li:nth-child(n + 4) { grid-column: auto; padding: 16px; }
+}
+.card { position: relative; display: flex; flex-direction: column; padding: 18px; }
+.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.price { margin: 6px 0 2px; font-size: var(--ftp-fs-14); line-height: 20px; }
+.price > strong { margin-inline-end: 2px; }
+.price > span { display: block; color: var(--ftp-text-2); }
+.title { margin: 0; }
+.link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-block: -10px; color: var(--hue-deep); text-decoration: none; }
+.link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.link > svg { flex-shrink: 0; }
+.link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.card:has(.link):hover { border-color: var(--hue); }
+.link:focus-visible { outline: 2px solid var(--ftp-focus); outline-offset: 2px; border-radius: 8px; }
+.text { margin: 4px 0 0; font-size: var(--ftp-fs-14); line-height: 21px; color: var(--ftp-text-2); }
+.foot { display: grid; margin-top: auto; padding-top: 14px; }
+@media (max-width: 767px) {
+  /* The picture beside the words: six cards stay one short scroll. */
+  .card { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-content: start; padding: 14px; }
+  .top { display: contents; }
+  .top > :first-child { grid-row: 1 / span 4; }
+  .price { margin: 6px 0 2px; font-size: var(--ftp-fs-14); line-height: 20px; }
+.price > strong { margin-inline-end: 2px; }
+.price > span { display: block; color: var(--ftp-text-2); }
+  .title, .price, .text, .foot { grid-column: 2; }
+  .foot { padding-top: 12px; }
+  /* Only a name: level with its picture. */
+  .title:last-child { grid-row: 1 / span 3; align-self: center; }
+}
+/* "₹50,000 a month" stays on one line in the narrow cards of a small computer. */
+@media (min-width: 1000px) and (max-width: 1199px) { .cards[data-fit="row"] .price > strong { font-size: 22px; letter-spacing: -0.02em; } }

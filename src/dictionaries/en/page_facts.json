@@ -1,0 +1,25 @@
+{
+  "india": "India",
+  "area": {
+    "mumbai-city": "Mumbai City",
+    "mumbai-suburban": "Mumbai Suburban"
+  },
+  "verdict": {
+    "better": "{place} is doing better than {base}.",
+    "same": "{place} is about the same as {base}.",
+    "behind": "{place} is behind {base}."
+  },
+  "ask": {
+    "title": "Questions you can ask",
+    "who": "Who to ask:",
+    "rti": "Write it as an RTI request"
+  },
+  "next": "What next?",
+  "notes": {
+    "title": "Where this comes from, and what it cannot tell",
+    "source": "Source",
+    "checked": "We read these figures from the official document twice before putting them here."
+  },
+  "outOf100": "{n} of every 100",
+  "more": "Read more"
+}

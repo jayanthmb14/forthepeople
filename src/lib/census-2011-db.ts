@@ -18,3 +18,17 @@ export async function loadCensus2011(districtId: string): Promise<CensusHistoryR
   });
   return pickCensus2011(rows);
 }
+
+/** Checked Census 2011 population of every live district in a state, by district slug. */
+export async function loadCensusPopulations(stateSlug: string): Promise<Map<string, number>> {
+  const districts = await prisma.district.findMany({
+    where: { active: true, state: { slug: stateSlug } },
+    select: { slug: true, populationHistory: { where: { year: 2011 } } },
+  });
+  return new Map(
+    districts.flatMap((d) => {
+      const row = pickCensus2011(d.populationHistory);
+      return row ? [[d.slug, row.population] as const] : [];
+    }),
+  );
+}

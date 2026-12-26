@@ -4,8 +4,7 @@
  */
 
 // Small browser-only helpers for the tour (the maths is in src/lib/tour).
-import { TOUR_STEPS, availableSteps, tourSelector, type TourStep } from "@/lib/tour/steps";
-import type { TourKind } from "@/lib/tour/memory";
+import { TOUR_STEPS, availableSteps, tourSelector, type TourKind, type TourStep } from "@/lib/tour/steps";
 
 /** On screen and not hidden by CSS (display, visibility, opacity, zero size). */
 export function isShown(el: Element): boolean {
@@ -36,10 +35,10 @@ export function isPinned(el: HTMLElement): boolean {
   return false;
 }
 
-/** Bottom edge of the sticky header and district bar, plus a little air. */
+/** Bottom edge of the sticky header and tab bar, plus a little air. */
 export function stickyTop(): number {
   let bottom = 0;
-  for (const el of Array.from(document.querySelectorAll<HTMLElement>('header[role="banner"], .ftp-dbar'))) {
+  for (const el of Array.from(document.querySelectorAll<HTMLElement>('header[role="banner"], [data-section-tabs]'))) {
     const p = window.getComputedStyle(el).position;
     if (p !== "sticky" && p !== "fixed") continue;
     const r = el.getBoundingClientRect();
@@ -48,28 +47,6 @@ export function stickyTop(): number {
   return Math.round(bottom) + 8;
 }
 
-/**
- * Something else has the visitor's attention: the home intro is playing,
- * a dialog or sheet is open, the page scroll is locked, or the tab is in
- * the background. The offer waits (it never covers another pop-up).
- */
-export function pageIsBusy(): boolean {
-  const d = document;
-  if (d.visibilityState !== "visible") return true;
-  if (d.documentElement.hasAttribute("data-ftp-intro")) return true;
-  if (d.body.style.overflow === "hidden") return true;
-  return d.querySelector('[role="dialog"][aria-modal="true"], [role="alertdialog"], .ftp-sheet-root') !== null;
-}
-
 export function prefersReducedMotion(): boolean {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-/** localStorage / sessionStorage, or null when the browser blocks them. */
-export function safeStorage(kind: "local" | "session"): Storage | null {
-  try {
-    return kind === "local" ? window.localStorage : window.sessionStorage;
-  } catch {
-    return null;
-  }
 }

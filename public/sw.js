@@ -5,12 +5,19 @@
 // /<locale>/ — cache.addAll() rejects the whole install when any entry is
 // not a plain 200, so the service worker never installed and the offline
 // page never worked. Bumping CACHE_NAME evicts the old broken cache.
-const CACHE_NAME = "ftp-v3";
-const OFFLINE_URL = "/en/offline";
+// v4 (2026-12): pages marked private or no-store (the admin panel) are never
+// kept; the new name removes any that v3 kept.
+// v5 (2026-12): the offline page comes in the language of the page asked for.
+const CACHE_NAME = "ftp-v5";
+const OFFLINE_LOCALES = ["en", "hi", "kn"];
+const offlineUrl = (pathname) => {
+  const locale = pathname.split("/")[1];
+  return `/${OFFLINE_LOCALES.includes(locale) ? locale : "en"}/offline`;
+};
 const STATIC_ASSETS = [
   "/en",
   "/en/about",
-  OFFLINE_URL,
+  ...OFFLINE_LOCALES.map((l) => `/${l}/offline`),
   "/android-chrome-192x192.png",
   "/android-chrome-512x512.png",
 ];
@@ -33,29 +40,21 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// ── Fetch: network-first for API, cache-first for assets ──
+// ── Fetch: network-first for pages, cache-first for assets ──
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // API calls: network-first, offline JSON response on failure
-  if (url.pathname.startsWith("/api/")) {
-    event.respondWith(
-      fetch(request).catch(() =>
-        new Response(JSON.stringify({ error: "offline", cached: false }), {
-          headers: { "Content-Type": "application/json" },
-        })
-      )
-    );
-    return;
-  }
+  // API calls go straight to the network. Offline they must fail like any other
+  // call: this used to answer 200, so a form said "sent" when nothing was.
+  if (url.pathname.startsWith("/api/")) return;
 
   // Navigation requests: network-first, offline page fallback
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
         .then((res) => {
-          if (res.ok) {
+          if (res.ok && !/no-store|private/.test(res.headers.get("Cache-Control") ?? "")) {
             const clone = res.clone();
             caches.open(CACHE_NAME).then((c) => c.put(request, clone));
           }
@@ -63,7 +62,7 @@ self.addEventListener("fetch", (event) => {
         })
         .catch(() =>
           caches.match(request).then(
-            (cached) => cached ?? caches.match(OFFLINE_URL).then((off) => off ?? caches.match("/en"))
+            (cached) => cached ?? caches.match(offlineUrl(url.pathname)).then((off) => off ?? caches.match("/en"))
           )
         )
     );

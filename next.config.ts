@@ -6,13 +6,20 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Content-Security-Policy (REPORT-ONLY)
+// Content-Security-Policy: a small part is enforced, the rest only reports
 // ─────────────────────────────────────────────────────────────────────────────
-// This policy is deliberately shipped as `Content-Security-Policy-Report-Only`.
-// Browsers LOG violations (and POST them to Sentry when a DSN is configured)
-// but never block anything, so it cannot break the site. Watch the reports for
-// a few weeks, tighten the list, and only then consider switching the header
-// key to the enforcing `Content-Security-Policy`.
+// Enforced: no plugins, no <base> to another site, no framing of our pages.
+// Nothing on the site uses any of them, so nothing can break.
+const CSP_ENFORCED = "object-src 'none'; base-uri 'self'; frame-ancestors 'none'";
+
+// Report only: browsers log violations (and post them to Sentry when a DSN is
+// set) and block nothing. Two things keep it from being enforced:
+//   1. Every exported page has its own inline scripts (3,702 different ones in
+//      2,317 pages, up to 16 a page, Dec 2026), and files cannot carry a nonce.
+//      It needs a <meta> policy with that page's hashes, written by export.mjs.
+//   2. Razorpay's checkout.js runs inside our page and may add scripts, frames
+//      or a form post of its own (form-action). Only a test payment on a phone
+//      and on a computer can show what it needs.
 //
 // Hosts explained:
 //   plausible.io               analytics script + event beacon (src/app/layout.tsx)
@@ -27,8 +34,7 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 //   data: / blob:              QR codes (2FA setup), inline SVG maps, CSV downloads
 //
 // 'unsafe-inline' is required by Next.js for its bootstrap scripts and by our
-// inline JSON-LD / service-worker snippets. Moving to nonces is a separate,
-// larger task and is not needed for a report-only rollout.
+// inline JSON-LD / service-worker snippets.
 const CSP_REPORT_ONLY = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://plausible.io https://checkout.razorpay.com",
@@ -111,6 +117,7 @@ const nextConfig: NextConfig = {
           // X-XSS-Protection was removed: the header is deprecated, ignored by
           // every current browser, and could itself introduce side-channels in
           // old ones. CSP (below) is the modern replacement.
+          { key: "Content-Security-Policy", value: CSP_ENFORCED },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           // geolocation=(self): "Use my location" on the home page and the district
           // finder asks the browser for a position. geolocation=() blocked it for
@@ -199,14 +206,14 @@ const nextConfig: NextConfig = {
 };
 
 export default withSentryConfig(withNextIntl(nextConfig), {
-  // Match the dashboard project Jayanth uses to view events
-  // (forthepeoplein.sentry.io/issues/?project=javascript-nextjs).
-  // If org/project ever change, update both here AND in Vercel env so
-  // source-map upload at build time still finds the right project.
-  org: "forthepeoplein",
-  project: "javascript-nextjs",
+  // Only for uploading source maps at build time, and only when all three are
+  // set (docs/RUNBOOKS/STATIC-SITE.md). Reports go to NEXT_PUBLIC_SENTRY_DSN.
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
   authToken: process.env.SENTRY_AUTH_TOKEN,
-  silent: !process.env.CI,
+  sourcemaps: { disable: !(process.env.SENTRY_AUTH_TOKEN && process.env.SENTRY_ORG && process.env.SENTRY_PROJECT) },
+  telemetry: false,
+  silent: true,
   widenClientFileUpload: true,
   disableLogger: true,
   // Keep Vercel's per-cron monitoring off — we already have admin dashboards

@@ -5,8 +5,7 @@
  * Canonical source registry for the India National Dashboard.
  *
  * Every numeric value rendered on /[locale]/india must cite a source
- * from this list. Adding a new source = adding one entry here so the
- * Data Sources Index (page section 14) can list it without duplication.
+ * from this list.
  *
  * Sources are limited to: .gov.in / .nic.in / NDSAP-published / accredited
  * institutional (e.g. NCAER, NPCI). See docs/india/32 §15 for the legal
@@ -182,6 +181,49 @@ export const INDIA_SOURCES: Record<string, IndiaSource> = {
     url: "https://mnre.gov.in/",
     domain: "ministry",
     blurb: "Renewable energy capacity (solar, wind, bio, small hydro).",
+  },
+  // Offices of topics that have no figures yet (addresses checked 25 Dec 2026).
+  PPAC: {
+    key: "PPAC",
+    name: "Petroleum Planning & Analysis Cell",
+    url: "https://ppac.gov.in/",
+    domain: "ministry",
+    blurb: "Monthly snapshot of India's oil and gas.",
+  },
+  MOCOAL: {
+    key: "MOCOAL",
+    name: "Ministry of Coal",
+    url: "https://coal.gov.in/",
+    domain: "ministry",
+    blurb: "Coal production and supply.",
+  },
+  SHIPMIN: {
+    key: "SHIPMIN",
+    name: "Ministry of Ports, Shipping and Waterways",
+    url: "https://shipmin.gov.in/",
+    domain: "ministry",
+    blurb: "Major ports, cargo and inland waterways.",
+  },
+  MOHUA: {
+    key: "MOHUA",
+    name: "Ministry of Housing and Urban Affairs",
+    url: "https://www.mohua.gov.in/",
+    domain: "ministry",
+    blurb: "Smart Cities Mission and urban schemes.",
+  },
+  MSDE: {
+    key: "MSDE",
+    name: "Ministry of Skill Development and Entrepreneurship",
+    url: "https://www.msde.gov.in/",
+    domain: "ministry",
+    blurb: "Skill India and PMKVY.",
+  },
+  DAHD: {
+    key: "DAHD",
+    name: "Department of Animal Husbandry and Dairying",
+    url: "https://www.dahd.gov.in/",
+    domain: "ministry",
+    blurb: "Livestock census and milk output.",
   },
   MOHFW: {
     key: "MOHFW",
@@ -402,6 +444,13 @@ export const INDIA_SOURCES: Record<string, IndiaSource> = {
     domain: "ministry",
     blurb: "Geographic area and territorial measurement.",
   },
+  NCERT: {
+    key: "NCERT",
+    name: "NCERT textbooks",
+    url: "https://ncert.nic.in/textbook.php",
+    domain: "institutional",
+    blurb: "School textbooks on history, geography, polity and the economy.",
+  },
   CONSTITUTION: {
     key: "CONSTITUTION",
     name: "Constitution of India",
@@ -412,12 +461,3 @@ export const INDIA_SOURCES: Record<string, IndiaSource> = {
 };
 
 export type IndiaSourceKey = keyof typeof INDIA_SOURCES;
-
-export function getSource(key: string): IndiaSource | undefined {
-  return INDIA_SOURCES[key as IndiaSourceKey];
-}
-
-/** Sorted alphabetically by name — for the Data Sources Index section. */
-export function getAllSources(): IndiaSource[] {
-  return Object.values(INDIA_SOURCES).sort((a, b) => a.name.localeCompare(b.name));
-}

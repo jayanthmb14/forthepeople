@@ -6,7 +6,7 @@
 // LanguageMenu — the header language switcher (Design v5.1).
 //
 // Always in the header row, on every width (never inside another menu):
-//   PC / tablet  [🌐 English ▾]      phone  [🌐 EN ▾] / [🌐 हि ▾] / [🌐 ಕ ▾]
+//   PC / tablet  [🌐 English ▾]      phone  [🌐 EN] / [🌐 हि] / [🌐 ಕ]
 //
 // Built entirely from the language registry (src/i18n/languages.ts): every
 // "live" or "beta" language is listed in its own script; the "planned" ones
@@ -22,7 +22,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, ChevronDown, Globe, Lock } from "lucide-react";
 import { DEFAULT_LOCALE, LANGUAGES, ROUTED_LOCALES, getLanguage } from "@/i18n/languages";
@@ -30,13 +30,16 @@ import type { Language } from "@/i18n/languages";
 import { focusFirstItem, onMenuKeyDown, usePopover } from "@/components/home/use-popover";
 import s from "./LanguageMenu.module.css";
 
-/** Replace the locale segment of a path (works for 2- and 3-letter codes). */
-export function switchLocalePath(pathname: string | null, code: string): string {
+/**
+ * The same page in another language (2- and 3-letter codes). `search` is what
+ * the visitor chose on it ("?a=mandya&b=mysuru" on Compare), kept as it is.
+ */
+export function switchLocalePath(pathname: string | null, code: string, search = ""): string {
   const parts = (pathname ?? "/").split("/");
   if (parts.length > 1 && ROUTED_LOCALES.includes(parts[1])) parts[1] = code;
   else parts.splice(1, 0, code);
   const out = parts.join("/").replace(/\/+$/, "");
-  return out || `/${code}`;
+  return (out || `/${code}`) + search;
 }
 
 const byEnglishName = new Intl.Collator("en", { sensitivity: "base" });
@@ -67,6 +70,13 @@ export default function LanguageMenu() {
   const routed = LANGUAGES.filter((l) => l.status !== "planned").sort(displayOrder);
   const planned = LANGUAGES.filter((l) => l.status === "planned").sort(displayOrder);
 
+  // The script in the page sets this on a full load only. After a change of
+  // language the dialogs (drawn on <body>) and screen readers still go by it.
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.documentElement.dir = getLanguage(locale).dir;
+  }, [locale]);
+
   const close = useCallback(() => setOpen(false), []);
   usePopover(open, close, wrap, button);
 
@@ -95,7 +105,7 @@ export default function LanguageMenu() {
         <span lang={current.code} className={s.short}>
           {shortLabel(current)}
         </span>
-        <ChevronDown size={14} aria-hidden />
+        <ChevronDown size={14} aria-hidden className={s.caret} />
       </button>
       {open && (
         <div ref={panel} id={panelId} className={s.panel} role="group" aria-label={t("menuLabel")} onKeyDown={onMenuKeyDown}>
@@ -104,7 +114,7 @@ export default function LanguageMenu() {
             {routed.map((l) => (
               <li key={l.code}>
                 <Link
-                  href={switchLocalePath(pathname, l.code)}
+                  href={switchLocalePath(pathname, l.code, window.location.search)}
                   hrefLang={l.code}
                   lang={l.code}
                   aria-current={l.code === locale ? "true" : undefined}

@@ -1,61 +1,14 @@
 {
   "description": "Step-by-step guides: which office to go to, the documents to carry, the fee and how long it takes",
-  "explainer": "We have {total, plural, one {<b>#</b> step-by-step guide} other {<b>#</b> step-by-step guides}} for {district}. <b>{online}</b> of them link to an official page where you can apply online. For the rest, go to the office named in the guide.",
+  "explainer": "We have {total, plural, one {<b>#</b> step-by-step guide} other {<b>#</b> step-by-step guides}} for {district}. <b>{online}</b> of them link to an official page where you can apply online.",
+  "explainerAll": "We have {total, plural, one {<b>#</b> step-by-step guide} other {<b>#</b> step-by-step guides}} for {district}. {total, plural, one {It links} other {Each one links}} to an official page where you can start online, and names the office to go to.",
   "explainerNone": "We have {total, plural, one {<b>#</b> step-by-step guide} other {<b>#</b> step-by-step guides}} for {district}. None of them has an online link yet, so each one names the office to go to.",
-  "tiles": {
-    "guides": "Guides",
-    "guidesSub": "Step-by-step how-tos",
-    "online": "Start online",
-    "onlineSub": "With an official link",
-    "free": "Free",
-    "freeSub": "Fee listed as free",
-    "offices": "Offices",
-    "officesSub": "Where you apply in person"
-  },
-  "picture": {
-    "title": "Out of every 10 guides, you can start online"
-  },
-  "pictogram": "{n, plural, =0 {Fewer than 1 in every 10 guides can be started online.} one {About 1 in every 10 guides can be started online.} other {About # of every 10 guides can be started online.}}",
-  "pictogramNone": "None of the guides can be started online yet.",
-  "usual": {
-    "title": "Getting any certificate",
-    "docs": "Collect your documents",
-    "apply": "Apply online or at the office",
-    "pay": "Pay the fee, keep the receipt",
-    "collect": "Collect your certificate"
-  },
   "list": {
     "title": "Find your certificate or service",
     "searchLabel": "What do you need?",
     "searchPlaceholder": "For example: caste, birth, land record",
-    "chipsLabel": "Kind of service",
-    "all": "All",
     "noMatch": "No guide matches your search.",
-    "noMatchBody": "Try a shorter word, or pick All.",
-    "hint": "See steps and documents",
-    "online": "Apply online",
-    "docs": "{n, plural, one {# document} other {# documents}}",
-    "steps": "{n, plural, one {# step} other {# steps}}"
-  },
-  "toOffices": {
-    "title": "Where are these offices?",
-    "body": "Addresses, phone numbers and opening hours: see Govt offices near you."
-  },
-  "charts": {
-    "title": "At a glance"
-  },
-  "cats": {
-    "title": "Kinds of service",
-    "units": "Number of guides of each kind",
-    "simple": "Most guides are about <b>{category}</b>: {n} of {total}.",
-    "other": "Other kinds",
-    "aria": "{total, plural, one {# guide} other {# guides}}, split by the kind of service."
-  },
-  "docs": {
-    "title": "Documents asked for most",
-    "units": "How many guides ask for each document",
-    "simple": "<b>{doc}</b> is asked for in {n} of the {total} guides. Keep a copy ready.",
-    "count": "{n} of {total}"
+    "online": "You can apply online"
   },
   "sheet": {
     "apply": "Apply online",
@@ -67,12 +20,33 @@
     "time": "Time taken",
     "online": "Apply online",
     "onlineNo": "Not listed: apply at the office",
-    "kind": "Kind of service",
     "steps": "Step by step",
     "docs": "Documents to carry",
     "ready": "{done} of {total} ready",
     "tip": "Tip",
-    "check": "Fees and papers can change: confirm at the office before you go.",
-    "updated": "Guide updated {date}"
+    "check": "Fees and papers can change: confirm at the office before you go."
+  },
+  "facts": {
+    "days": "{range} days",
+    "day": "1 day",
+    "daysPlus": "More than {range} days",
+    "free": "Free",
+    "varies": "Varies",
+    "more": "and other fees"
+  },
+  "usual": {
+    "title": "Getting any certificate",
+    "docs": "Collect your documents",
+    "apply": "Apply online or at the office",
+    "pay": "Pay the fee, keep the receipt",
+    "collect": "Collect your certificate"
+  },
+  "toOffices": {
+    "title": "Where are these offices?",
+    "body": "Addresses, phone numbers and opening hours"
+  },
+  "why": {
+    "q": "Why check before I go?",
+    "a": "Fees and papers can change. One call to the office can save you a second trip."
   }
 }

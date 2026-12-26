@@ -1,61 +1,59 @@
-/* Legal pages (Disclaimer, Privacy) — Design v4.1 layout.
-   Phone / tablet (< 1024 px): one column; the clause list is a "Jump to a
-   part" drop-down above the text.
-   Laptop / PC (≥ 1024 px): the clause list sits in a sticky column on the
-   left, the text keeps a 72-character measure beside it — no empty band. */
+/* Legal pages (Disclaimer, Privacy policy). One column on phones and
+   tablets, with a closed clause list; from 1024 px the list stays beside
+   the text, which keeps a 72-character measure. */
 
 .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .toc { display: none; }
-.tocMobile { margin: 0 0 24px; border: 1px solid var(--ftp-border); border-radius: var(--ftp-radius-card); background: var(--ftp-surface); }
-.tocMobile > summary {
-  display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px;
-  cursor: pointer; font-size: 14px; font-weight: 600; color: var(--hue-deep); list-style: none;
-}
-.tocMobile > summary::-webkit-details-marker { display: none; }
+.tocMobile { margin: 0 0 24px; }
 .tocMobile[open] > summary { border-bottom: 1px solid var(--ftp-border); }
-.tocMobile .tocList { padding: 6px; }
-
+.tocMobile .tocList { padding: 8px 16px; }
+.tocTitle { padding-bottom: 8px; font-weight: 600; }
+.tocList { list-style: none; margin: 0; padding: 0; }
+.tocLink {
+  display: flex; gap: 8px; align-items: center; min-height: 36px; padding: 6px 0; box-sizing: border-box;
+  color: var(--ftp-brand); text-decoration: none; font-size: var(--ftp-fs-14); line-height: 20px;
+}
+.tocLink:hover { text-decoration: underline; }
+.tocNum { min-width: 22px; color: var(--ftp-text-2); font-variant-numeric: tabular-nums; }
+@media (max-width: 1023px), (pointer: coarse) { .tocLink { min-height: 44px; } }
 @media (min-width: 1024px) {
-  .layout { grid-template-columns: 250px minmax(0, 72ch); justify-content: start; column-gap: 48px; }
-  .toc { display: block; position: sticky; top: 88px; align-self: start; max-height: calc(100vh - 110px); overflow-y: auto; }
+  .layout { grid-template-columns: 260px minmax(0, 72ch); justify-content: start; column-gap: 48px; }
+  .toc { display: block; position: sticky; top: 80px; align-self: start; max-height: calc(100vh - 100px); overflow-y: auto; }
   .tocMobile { display: none; }
 }
 
-.tocTitle { margin: 0 0 8px; padding: 0 8px; font-size: 12px; font-weight: 700; color: var(--ftp-text-2); }
-.tocList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.tocLink {
-  display: flex; gap: 8px; align-items: baseline; min-height: 36px; padding: 7px 8px;
-  border-radius: 10px; color: var(--ftp-text-2); text-decoration: none; font-size: 13px; line-height: 1.4;
-}
-.tocLink:hover { background: var(--hue-tint); color: var(--hue-deep); }
-.tocNum { min-width: 18px; font-weight: 700; color: var(--hue-deep); font-variant-numeric: tabular-nums; }
+/* The main points, before the full text. */
+.points { list-style: disc; max-width: 72ch; margin: 0 0 32px; padding-inline-start: 20px; display: grid; gap: 6px; font-size: var(--ftp-fs-16); line-height: 24px; color: var(--ftp-text); }
 
-/* "At a glance": the page in four emoji cards. */
-.glance { list-style: none; margin: 0 0 28px; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); }
-.glanceItem {
-  display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px;
-  background: linear-gradient(135deg, var(--hue-tint) 0%, var(--ftp-surface) 90%);
-  border: 1px solid color-mix(in srgb, var(--hue) 22%, var(--ftp-border));
-  font-size: 14px; line-height: 1.5; color: var(--ftp-text);
-}
-.glanceEmoji { font-size: 22px; line-height: 1.1; flex-shrink: 0; }
+.clause { margin-bottom: 32px; }
+.clause > * + * { margin-top: 12px; }
+.englishNote { margin-bottom: 24px; }
 
-/* Tables: a real table from 640 px up, one card per row on phones. */
+/* The text of a clause: 16 px, one gap between paragraphs. */
+.text { display: grid; gap: 12px; font-size: var(--ftp-fs-16); line-height: 26px; color: var(--ftp-text); overflow-wrap: anywhere; }
+.text p { margin: 0; line-height: inherit; }
+.text ul { list-style: disc; margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; }
+.text li { line-height: inherit; }
+.text a, .table a, .cardRows a { color: var(--ftp-brand); text-decoration: underline; text-underline-offset: 2px; }
+
+.seeAlso { display: flex; align-items: center; flex-wrap: wrap; gap: 0 20px; padding-top: 12px; border-top: 1px solid var(--ftp-border); font-size: var(--ftp-fs-14); color: var(--ftp-text-2); }
+.seeAlsoLink { display: inline-flex; align-items: center; min-height: 44px; color: var(--ftp-brand); text-decoration: underline; text-underline-offset: 2px; }
+
+/* Tables: a real table from 640 px up, one box with
+   a part per row on phones. */
 .tableWrap { display: none; }
 .phoneOnly { display: block; }
-.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cards { list-style: none; margin: 8px 0 0; padding: 0 16px; }
 @media (min-width: 640px) {
-  .tableWrap { display: block; overflow-x: auto; border: 1px solid var(--ftp-border); border-radius: var(--ftp-radius-card); background: var(--ftp-surface); }
+  .tableWrap { display: block; overflow-x: auto; }
   .phoneOnly { display: none; }
 }
-.table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; }
-.table caption { caption-side: top; text-align: start; padding: 10px 12px 6px; font-size: 13px; color: var(--ftp-text-2); }
-.table th { text-align: start; padding: 8px 12px; background: var(--hue-tint); color: var(--hue-deep); font-weight: 600; font-size: 13px; }
-.table td { padding: 9px 12px; border-top: 1px solid var(--ftp-border); vertical-align: top; color: var(--ftp-text-2); }
-.table td:first-child { color: var(--ftp-text); font-weight: 600; }
-.cardsCaption { margin: 0 0 6px; font-size: 13px; color: var(--ftp-text-2); }
-.card { padding: 12px 14px; border: 1px solid var(--ftp-border); border-radius: var(--ftp-radius-card); background: var(--ftp-surface); }
-.cardTitle { margin: 0 0 6px; font-size: 15px; font-weight: 650; color: var(--hue-deep); }
-.cardRows { margin: 0; display: grid; gap: 6px; }
-.cardRows dt { font-size: 12px; color: var(--ftp-text-2); }
-.cardRows dd { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ftp-text); overflow-wrap: anywhere; }
+.table { width: 100%; border-collapse: collapse; font-size: var(--ftp-fs-14); line-height: 21px; color: var(--ftp-text); }
+.table caption { caption-side: top; text-align: start; padding: 12px 12px 4px; font-weight: 600; }
+.table th { text-align: start; padding: 8px 12px; color: var(--ftp-text-2); font-size: var(--ftp-fs-13); font-weight: 500; }
+.table td { padding: 10px 12px; border-top: 1px solid var(--ftp-border); vertical-align: top; }
+.table td:first-child { font-weight: 600; }
+.row { padding: 12px 0; }
+.row + .row { border-top: 1px solid var(--ftp-border); }
+.cardRows { margin: 8px 0 0; display: grid; gap: 8px; }
+.cardRows dd { margin: 0; overflow-wrap: anywhere; }

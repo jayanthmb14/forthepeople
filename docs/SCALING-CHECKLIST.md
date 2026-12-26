@@ -21,7 +21,7 @@
 ## 2026-06-11 — Public POST endpoint rate limits (Session 4 audit fix)
 
 All public POST endpoints now use the Upstash-backed `rateLimit()` helper
-(`src/lib/rate-limit.ts`), IP-hashed via `sha256(ip + VOTE_IP_SALT)`. These limits
+(`src/lib/rate-limit.ts`), with the address hashed (HMAC, key `VOTE_IP_SALT`). These limits
 are also a load-shedding control — keep them in mind when load-testing / under a
 viral spike:
 
@@ -30,7 +30,6 @@ viral spike:
 | `/api/district-request` (votes) | 120 / min |
 | `/api/suggestions` | 3 / hour |
 | `/api/feedback` | 10 / hour |
-| `/api/tenders/alerts/subscribe` | 5 / hour |
 | admin login (`actions.ts`) | 5 / 15 min |
 
 - The old in-memory `Map` limiters (suggestions, admin login) were a no-op on
@@ -460,7 +459,7 @@ npx tsx prisma/seed-features.ts
   - CRITICAL DATE RULE enforced: events >2 days old → module=news, confidence ≤ 0.4, no alerts
 
 ### Admin Cleanup Endpoint
-- `POST /api/admin/cleanup-news` (x-admin-password header) performs:
+- `POST /api/admin/cleanup-news` (signed in to the admin) performs:
   1. Delete NewsItems older than 7 days
   2. Delete future-dated NewsItems (RSS parse errors)
   3. Delete duplicate articles by title prefix (keeps oldest per district+prefix)
@@ -494,7 +493,7 @@ npx tsx prisma/seed-features.ts
 - [x] `/api/admin/fact-check` — uses dynamic districtLabel from DB
 - [x] `/api/admin/verify-data` — uses dynamic state name from DB (not hardcoded "Karnataka")
 - [x] `/api/data/homepage-preview` — includes stateSlug in districtPreviews response
-- [x] `/api/data/health-score` — calculates per active district from DB
+- [x] `/api/cron/health-score` — calculates per active district from DB (score not shown on any page yet)
 
 ### Components — Dynamic
 - [x] `OverviewClient.tsx` — generic (not Mandya-specific)

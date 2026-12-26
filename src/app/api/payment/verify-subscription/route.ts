@@ -6,8 +6,11 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/db";
-import { subscriptionExpiry, subscriptionFieldsFromNotes, validRazorpaySignature } from "@/lib/supporter-payment";
+import { RAZORPAY_NOTE_MAX, subscriptionExpiry, subscriptionFieldsFromNotes, validRazorpaySignature } from "@/lib/supporter-payment";
 import { detectAndCleanSocialLink } from "@/lib/social-detect";
+import { readBody, NOT_A_FORM } from "@/lib/read-body";
+import { errorSummary } from "@/lib/error-summary";
+import { checkEmail } from "@/lib/validators/email";
 import { validateContributorName } from "@/lib/validators/contributor-name";
 import { validateSupporterMessage } from "@/lib/validators/supporter-message";
 import { bustSupporterCaches } from "@/lib/supporter-cache";
@@ -17,7 +20,7 @@ import { bustSupporterCaches } from "@/lib/supporter-cache";
  * create-subscription after checking tier, amount and place), or null when
  * Razorpay cannot be reached. One retry; 8 s each.
  */
-async function fetchSubscription(subscriptionId: string): Promise<{ notes?: unknown; current_end?: unknown } | null> {
+async function fetchSubscription(subscriptionId: string): Promise<{ notes?: unknown; current_end?: unknown; paid_count?: unknown } | null> {
   const keyId = process.env.RAZORPAY_KEY_ID;
   const keySecret = process.env.RAZORPAY_KEY_SECRET;
   if (!keyId || !keySecret) return null;
@@ -30,7 +33,7 @@ async function fetchSubscription(subscriptionId: string): Promise<{ notes?: unkn
         cache: "no-store",
       });
       if (res.ok) {
-        const sub = (await res.json()) as { id?: string; notes?: unknown; current_end?: unknown };
+        const sub = (await res.json()) as { id?: string; notes?: unknown; current_end?: unknown; paid_count?: unknown };
         return sub.id === subscriptionId ? sub : null;
       }
       if (res.status < 500) return null; // not found / not ours: no point retrying
@@ -43,7 +46,8 @@ async function fetchSubscription(subscriptionId: string): Promise<{ notes?: unkn
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const body = await readBody(req);
+    if (!body) return NextResponse.json({ success: false, error: NOT_A_FORM }, { status: 400 });
     const {
       razorpay_subscription_id,
       razorpay_payment_id,
@@ -59,15 +63,15 @@ export async function POST(req: NextRequest) {
       razorpay_payment_id: string;
       razorpay_signature: string;
       name: string;
-      email?: string;
-      phone?: string;
-      socialLink?: string;
+      email?: unknown;
+      phone?: unknown;
+      socialLink?: unknown;
       message?: string;
       isPublic?: boolean;
     };
 
     // Normalise phone to 10-digit Indian number for DB storage.
-    const phoneDigits = (phone ?? "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+    const phoneDigits = (typeof phone === "string" ? phone : "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
     const phoneToStore = phoneDigits.length === 10 ? phoneDigits : null;
 
     if (!razorpay_subscription_id || !razorpay_payment_id || !razorpay_signature) {
@@ -99,7 +103,8 @@ export async function POST(req: NextRequest) {
 
     // Clean + detect social link: "@handle" → "https://instagram.com/handle",
     // bare "foo.com" → "https://foo.com", noisy post URLs normalized, etc.
-    const social = socialLink?.trim() ? detectAndCleanSocialLink(socialLink.trim()) : null;
+    const link = typeof socialLink === "string" ? socialLink.trim() : "";
+    const social = link && link.length <= RAZORPAY_NOTE_MAX ? detectAndCleanSocialLink(link) : null;
     const cleanedSocialUrl = social?.cleanUrl ?? null;
 
     // Tier, amount, district and state come from the subscription itself —
@@ -120,11 +125,14 @@ export async function POST(req: NextRequest) {
     }
     const { tier, amount, districtId, stateId, badgeType } = plan.fields;
 
+    // Already paid: a bad address is left out, it does not lose the supporter.
+    const payer = checkEmail(email);
+
     // What the supporter chose about their own row (name, contact, link,
     // message, anonymity) may come from the body.
     const shownAs = {
       name: cleanedName,
-      email: email?.trim() || null,
+      email: payer.ok ? payer.email : null,
       phone: phoneToStore,
       socialLink: cleanedSocialUrl,
       socialPlatform: social?.platform ?? null,
@@ -147,7 +155,9 @@ export async function POST(req: NextRequest) {
       stateId,
       badgeType,
       badgeLevel: null,
-      status: "success",
+      // A mandate can be signed and cancelled before any money moves. Such a row
+      // waits, unlisted, until a month is paid (webhook or reconcile job).
+      status: Number(sub.paid_count) > 0 ? "success" : "pending",
     };
 
     // Upsert by payment id. A replay of this call (or a double submit) only
@@ -183,7 +193,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, message: "Subscription verified" });
   } catch (err) {
-    console.error("[verify-subscription]", err);
+    console.error("[verify-subscription]", errorSummary(err));
     return NextResponse.json({ success: false, error: "Verification failed" }, { status: 500 });
   }
 }

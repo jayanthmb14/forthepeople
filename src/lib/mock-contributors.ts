@@ -301,23 +301,6 @@ export function mockLeaderboard(): PublicMock[] {
     .map(publicView);
 }
 
-export function mockGrowthTrend(): Array<{ month: string; newCount: number; cumulative: number }> {
-  const LAUNCH = new Date("2026-04-01T00:00:00Z");
-  const months: Record<string, number> = {};
-  for (const c of getPool()) {
-    const d = new Date(c.createdAt);
-    if (d < LAUNCH) continue;
-    const m = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-    months[m] = (months[m] ?? 0) + 1;
-  }
-  const sorted = Object.keys(months).sort();
-  let cum = 0;
-  return sorted.map((month) => {
-    cum += months[month];
-    return { month, newCount: months[month], cumulative: cum };
-  });
-}
-
 export function mockDistrictRankings() {
   const pool = getPool().filter((c) => c.isRecurring && c.tier === "district" && c.districtSlug);
   const byDistrict: Record<string, { districtName: string; districtSlug: string; stateName: string; stateSlug: string; active: boolean; count: number; monthlyTotal: number }> = {};

@@ -1,0 +1,24 @@
+/* PlainList: rows in one white box. Picture, name, sentence and end part side
+   by side when the list is wide; in a narrow one the sentence goes under the
+   name. */
+.list { container: plain-list / inline-size; list-style: none; margin: 0; padding: 0; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; align-items: center; padding: 12px 16px; overflow-wrap: anywhere; }
+.row[data-media] { grid-template-columns: 44px minmax(0, 1fr) auto; column-gap: 14px; }
+.row + .row { border-top: 1px solid var(--ftp-border); }
+.media { grid-row: 1 / span 2; display: flex; justify-content: center; }
+.name { font-size: var(--ftp-fs-16); line-height: 24px; font-weight: 600; color: var(--ftp-text); }
+.link { color: var(--ftp-brand); text-decoration: none; }
+.link:hover { text-decoration: underline; }
+.text { grid-column: 1 / -1; font-size: var(--ftp-fs-14); line-height: 21px; color: var(--ftp-text-2); }
+.row[data-media] > .text { grid-column: 2 / -1; }
+.text a:not([class]) { color: var(--ftp-brand); text-decoration: underline; text-underline-offset: 2px; }
+.aside { grid-column: -2; grid-row: 1; font-size: var(--ftp-fs-14); line-height: 21px; text-align: end; }
+.name:only-child, .media + .name:last-child { grid-row: 1 / span 2; }
+@media (pointer: coarse), (max-width: 767px) { .link { padding-block: 10px; margin-block: -10px; } }
+@container plain-list (min-width: 700px) {
+  .row { grid-template-columns: 250px minmax(0, 1fr) auto; }
+  .row[data-media] { grid-template-columns: 44px 230px minmax(0, 1fr) auto; }
+  .text { grid-column: 2; }
+  .row[data-media] > .text { grid-column: 3; }
+  .media { grid-row: 1; }
+}

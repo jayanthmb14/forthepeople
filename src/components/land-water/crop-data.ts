@@ -28,6 +28,20 @@ export function daysBetween(a: string, b: string): number {
   return Math.round((Date.parse(dayOf(b)) - Date.parse(dayOf(a))) / 86_400_000);
 }
 
+/** What most kitchens buy, then what most farmers sell: shown first, in this order. */
+const EVERYDAY = ["Onion", "Tomato", "Potato", "Rice", "Paddy", "Ragi", "Wheat", "Gur"];
+
+/** A crop's place among the everyday ones ("Paddy (Common)" is Paddy), -1 for the others. */
+export function everydayRank(commodity: string): number {
+  return EVERYDAY.findIndex((c) => commodity === c || commodity.startsWith(`${c} (`));
+}
+
+/** The everyday crops first, the rest in the order they came. */
+export function everydayFirst<T extends { commodity: string }>(rows: readonly T[]): T[] {
+  const known = rows.filter((r) => everydayRank(r.commodity) >= 0).sort((a, b) => everydayRank(a.commodity) - everydayRank(b.commodity));
+  return [...known, ...rows.filter((r) => everydayRank(r.commodity) < 0)];
+}
+
 /** Newest row per commodity, in the API order (newest day first, then name). */
 export function latestPerCrop(prices: CropPrice[]): CropPrice[] {
   const seen = new Map<string, CropPrice>();
@@ -36,6 +50,23 @@ export function latestPerCrop(prices: CropPrice[]): CropPrice[] {
     if (!seen.has(k)) seen.set(k, p);
   }
   return Array.from(seen.values());
+}
+
+/** Prices older than this many days say nothing about which way prices are moving now. */
+export const MOVES_MAX_AGE_DAYS = 7;
+
+/**
+ * The newest market day on its own, and every crop whose last price is
+ * from an earlier day. Mandya's list once put 24 Oct and 1 Apr prices under
+ * one "latest" heading (Dec 2026 audit).
+ */
+export function byMarketDay(latest: CropPrice[]): { day: string | null; onDay: CropPrice[]; earlier: CropPrice[] } {
+  const day = latest.reduce<string | null>((best, p) => (!best || dayOf(p.date) > best ? dayOf(p.date) : best), null);
+  return {
+    day,
+    onDay: latest.filter((p) => dayOf(p.date) === day),
+    earlier: latest.filter((p) => dayOf(p.date) !== day).sort((a, b) => b.date.localeCompare(a.date)),
+  };
 }
 
 /** Rows for one commodity (newest first). */

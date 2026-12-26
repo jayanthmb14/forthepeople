@@ -3,29 +3,16 @@
  * © 2026 Jayanth M B. MIT License.
  */
 
-// ═══════════════════════════════════════════════════════════════════════
-//  Category glyphs — the drawings (pure data, no React)
-// ═══════════════════════════════════════════════════════════════════════
-//  One small, crafted picture per category, so a 5-year-old and a
-//  60-year-old can tell news, crime and project kinds apart at a glance
-//  without reading (v5.1 "Warm Calm": illustrated SVG marks, no emoji).
+// The drawings of the category pictures (data only, no React), on a 24 × 24
+// grid with round caps and joins. Each part has a tone:
 //
-//  Every glyph is drawn on the same 24 × 24 grid, 2–3 units of padding,
-//  round caps and joins, in a soft duotone:
+//    b  light fill (--hue-pop) with an outline (--hue-deep)
+//    s  outline only          f  light fill only
+//    i  solid, dark           a  solid, --hue
+//    p  white fill with an outline            w  white line, a highlight
 //
-//    b  body     pastel fill (--hue-pop) + ink outline (--hue-deep)
-//    s  stroke   ink outline only (details, lines)
-//    f  fill     pastel fill only (soft shapes)
-//    i  ink      solid ink (wheels, dots)
-//    a  accent   solid mid tone (--hue): a small highlight
-//    p  paper    white fill (--ftp-surface) + ink outline (windows, doors)
-//    w  shine    white line only (a highlight on a pastel shape)
-//
-//  A part may name another hue ("yellow" for the sun, "cyan" for water);
-//  it is drawn with that hue's variables (.ftp-hue-<name> on the path), so
-//  colours still come only from the design tokens. Rendered by
-//  <Glyph> / <CategoryGlyph> (./CategoryGlyph.tsx); chosen for a category
-//  by ./category-map.ts.
+// A part may name another colour ("yellow" for the sun, "cyan" for water).
+// Drawn by CategoryGlyph.tsx, chosen for a category by category-map.ts.
 
 import type { Hue } from "@/lib/design/hues";
 

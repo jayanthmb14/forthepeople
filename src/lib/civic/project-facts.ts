@@ -15,10 +15,13 @@
 //                           stalled | cancelled
 //    projectKind(cat, name) the ~90 category spellings → one short closed
 //                           list (road, rail, metro, water, …)
+//    projectName(name)      a stored headline as a short project name
+//    isRecordKeeping(u)     our own bookkeeping rows among the news updates
 //    isNonProject(p)        a clear, safe rule for rows that are news
 //                           items, not building work (a road RENAMING, a
 //                           one-day railway MAINTENANCE BLOCK)
-//    oneLine(description)   the first plain sentence of the description
+//    realProjects(rows)     the rows without news items and doubles
+//    stageCounts(rows)      how many are being built, planned, completed …
 //    projectPoints(p, all)  our own helpful points, computed only from the
 //                           row: deadline passed, budget revised, no news
 //                           for N days, progress not reported, only one
@@ -124,11 +127,11 @@ const KIND_RULES: Array<[ProjectKind, RegExp]> = [
   ["parks", /\b(parks?|gardens?|heritage|tourism|museum|memorial|stadium|sports?|culture|cultural|entertainment|wetlands?|safari|beautification)\b/],
   ["water", /\b(water|jjm|irrigation|dam|canal|desalination|river|riverfront|pipeline|lake|lakes)\b/],
   ["power", /\b(power|electric\w*|energy|gas|cng|lng|fuel|solar|street\s*lights?|ev)\b/],
-  ["housing", /\b(housing|pmay|township|redevelopment|slum|flats|homes|2bhk)\b/],
+  ["housing", /\b(housing|pmay|township|slum|flats|homes|2bhk)\b/],
   ["health", /\b(health\w*|hospitals?|medical|clinics?|aiims|medcity|oxygen)\b/],
   ["education", /\b(education|schools?|colleges?|university|classrooms?)\b/],
   ["road", /\b(roads?|highways?|expressway|freeway|bypass|ring\s*road|corridor|traffic|nh[-\s]?\d+|sh[-\s]?\d+|link\s*road)\b/],
-  ["city", /\b(smart\s*city|urban|governance|planning|building|cctv|safe\s*city|fire|emergency|telecom|wi-?fi|bus\s*shelter|convention|parliament|command|transport\s*hub|supercomputer)\b/],
+  ["city", /\b(smart\s*city|urban|governance|planning|building|cctv|safe\s*city|fire|emergency|telecom|wi-?fi|bus\s*shelter|convention|mandapam|parliament|command|transport\s*hub|supercomputer)\b/],
 ];
 
 function kindFrom(text: string): ProjectKind | null {
@@ -143,6 +146,8 @@ function kindFrom(text: string): ProjectKind | null {
  * project name decides; otherwise "other".
  */
 export function projectKind(category: string | null | undefined, name?: string | null): ProjectKind {
+  // "18 Namo Oxygen Parks" (Delhi) are parks; the row is filed under "Hospital".
+  if (/\boxygen\s+parks?\b/i.test(name ?? "")) return "parks";
   const generic =
     !category ||
     /^(other|others|mega\s*project|misc\w*|general|environment|infrastructure(\s*corridor)?|urban\s*infrastructure|transport)$/i.test(category.trim());
@@ -163,27 +168,53 @@ export function projectKind(category: string | null | undefined, name?: string |
  */
 export const NON_PROJECT_RE = /\b(renam(e|ed|es|ing)|maintenance\s+block)\b/i;
 
-export function isNonProject(p: Pick<ProjectLike, "name">): boolean {
-  return NON_PROJECT_RE.test(p.name ?? "");
+/**
+ * Tidying up for a visitor is an event, not a public project: Mandya's
+ * "road facelift" came from one report about a former U.S. President's
+ * visit (Dec 2026 audit).
+ */
+const FOR_A_VISIT_RE = /\b(upcoming|planned|scheduled)\s+visit\s+(of|by)\b/i;
+
+export function isNonProject(p: Pick<ProjectLike, "name" | "description">): boolean {
+  return NON_PROJECT_RE.test(p.name ?? "") || FOR_A_VISIT_RE.test(p.description ?? "");
+}
+
+const DONE_NOUN: Record<string, string> = { upgraded: "upgrade", widened: "widening", expanded: "expansion", redeveloped: "redevelopment" };
+
+/**
+ * Some rows carry a news headline as their name ("Mandya railway station
+ * to be upgraded; additional railway station planned for Maddur"). The
+ * page shows the first project named, as a name: "Mandya railway station
+ * upgrade". The description holds the rest; any other name is unchanged.
+ */
+export function projectName(name: string): string {
+  const cut = /^([^(;]+);\s/.exec(name);
+  const first = (cut ? cut[1] : name).trim();
+  // "… — PPP" says how it is built (isPpp), not what it is called; a dash joins as a colon.
+  const plain = first.replace(/\s*[—–-]\s*PPP$/i, "").replace(/\s+—\s+/g, ": ");
+  return plain.replace(/^(.+?)\s+to be (upgraded|widened|expanded|redeveloped)$/i, (_, what: string, done: string) => `${what} ${DONE_NOUN[done.toLowerCase()]}`);
+}
+
+/** The name says a company and the government build it together ("… — PPP"). */
+export function isPpp(name: string): boolean {
+  return /\bPPP\b/.test(name);
+}
+
+/**
+ * An update that is our own record keeping ("Initial record for …",
+ * "Manual research filled 5 missing fields"), not news about the project.
+ */
+export function isRecordKeeping(u: { updateType?: string | null; newsUrl?: string | null; headline?: string | null }): boolean {
+  return (
+    /^(SEED|MANUAL_RESEARCH|AI_ENRICHMENT|ADMIN_EDIT)$/.test(u.updateType ?? "") ||
+    /^(admin-panel|seed-data|manual-research|ai-enrichment)$/.test(u.newsUrl ?? "") ||
+    /^(initial record for|manual research filled|seed (enrichment|record)|new project seeded)/i.test(u.headline ?? "")
+  );
 }
 
 // ─────────────────────────────────────────────────────────────────────
-//  Words and dates
+//  Dates and money
 // ─────────────────────────────────────────────────────────────────────
-
-/** First sentence of a description, cut at a word boundary to `max` characters. */
-export function oneLine(description: string | null | undefined, max = 160): string | null {
-  if (!description) return null;
-  const text = description.replace(/\s+/g, " ").trim();
-  if (!text) return null;
-  // End of the first sentence: ". " followed by a capital letter or digit.
-  const m = /^(.+?[.!?])\s+(?=[A-Z0-9“"(])/.exec(text);
-  const first = m ? m[1] : text;
-  if (first.length <= max) return first;
-  const cut = first.slice(0, max);
-  const space = cut.lastIndexOf(" ");
-  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[,;:–—-]\s*$/, "")}…`;
-}
 
 /** The date the work is due to finish: revised, else original, else expected. */
 export function finishDate(p: ProjectLike): string | Date | null {
@@ -224,11 +255,6 @@ export function budgetChange(p: ProjectLike): { amount: number; pct: number } | 
   return { amount: now - first, pct: ((now - first) / first) * 100 };
 }
 
-/** Change from the first to the latest budget, in %, when both are known. */
-export function budgetChangePct(p: ProjectLike): number | null {
-  return budgetChange(p)?.pct ?? null;
-}
-
 /**
  * Whether a new budget figure can be a revision of the first one. A
  * figure more than 3× or less than half the first is far more often a
@@ -242,15 +268,14 @@ export function plausibleBudgetRevision(first: number | null | undefined, next: 
 }
 
 /**
- * Progress to show: a finished project is 100% whatever the row says (a
- * stored 70/80/85 next to "Completed" came from old news); a cancelled
- * one has none; otherwise the reported figure, if any.
+ * Progress to show: only a reported figure above zero for a project that
+ * is being built. "Progress 0%" on an announced project said nothing (the
+ * 0 was a default), and "Completed" needs no bar (Dec 2026 audit).
  */
 export function shownProgress(p: Pick<ProjectLike, "status" | "progressPct">): number | null {
-  const stage = projectStage(p.status);
-  if (stage === "completed") return 100;
-  if (stage === "cancelled") return null;
-  return p.progressPct ?? null;
+  if (projectStage(p.status) !== "building") return null;
+  const v = p.progressPct ?? null;
+  return v !== null && v > 0 && v <= 100 ? Math.round(v) : null;
 }
 
 // ─────────────────────────────────────────────────────────────────────
@@ -345,12 +370,7 @@ export function sourceCount(p: ProjectLike): number {
 
 export type ProjectPoint =
   | { kind: "deadlinePassed"; months: number }
-  | { kind: "budgetUp"; pct: number }
-  | { kind: "budgetDown"; pct: number }
   | { kind: "noNews"; days: number }
-  | { kind: "noNewsEver" }
-  | { kind: "noNewsNoSource" }
-  | { kind: "progressUnknown" }
   | { kind: "noSource" }
   | { kind: "oneSource" }
   | { kind: "maybeSame"; name: string }
@@ -358,8 +378,6 @@ export type ProjectPoint =
 
 /** News older than this many days earns "No news for N days". */
 export const NO_NEWS_DAYS = 90;
-/** Budget changes smaller than this (in %) are not called out. */
-const BUDGET_POINT_PCT = 5;
 
 const STOP = new Set(["the", "and", "of", "to", "in", "at", "for", "a", "an", "project", "projects", "scheme", "new", "with", "from", "on", "by", "km"]);
 const ROMAN: Record<string, string> = { i: "1", ii: "2", iii: "3", iv: "4", v: "5" };
@@ -397,6 +415,65 @@ export function lookalike(p: ProjectLike, all: ProjectLike[]): { kind: "maybeSam
   return null;
 }
 
+/** Same work under two names: the name without its bracketed part and the word "rail". */
+function sameWorkKey(name: string): string | null {
+  const t = tokens(name.replace(/\([^)]*\)/g, " "));
+  t.delete("rail");
+  return t.size >= 3 ? [...t].sort().join(" ") : null;
+}
+
+const filledFacts = (p: ProjectLike): number =>
+  [p.description, budgetNow(p), finishDate(p), p.progressPct].filter((v) => v !== null && v !== undefined && v !== "").length + sourceCount(p);
+
+/**
+ * The rows that are projects, each once: news items are left out, and a
+ * project stored under two names ("Chennai Metro Phase 2 (3 corridors)"
+ * and "Chennai Metro Rail Phase II") is one row, the fuller one, with the
+ * newest news date and the news updates of both.
+ */
+export function realProjects<T extends ProjectLike>(rows: readonly T[]): T[] {
+  const out: T[] = [];
+  const at = new Map<string, number>();
+  for (const row of rows) {
+    if (isNonProject(row)) continue;
+    const key = sameWorkKey(row.name ?? "");
+    const seen = key === null ? undefined : at.get(key);
+    if (seen === undefined) {
+      if (key !== null) at.set(key, out.length);
+      out.push(row);
+      continue;
+    }
+    const other = out[seen];
+    const [keep, drop] = filledFacts(row) > filledFacts(other) ? [row, other] : [other, row];
+    const newer = (toTime(drop.lastNewsAt) ?? 0) > (toTime(keep.lastNewsAt) ?? 0);
+    out[seen] = {
+      ...keep,
+      lastNewsAt: newer ? drop.lastNewsAt : keep.lastNewsAt,
+      updates: keep.updates || drop.updates ? [...(keep.updates ?? []), ...(drop.updates ?? [])] : keep.updates,
+    };
+  }
+  return out;
+}
+
+/** The order of the stages in every bar and legend: what is done, then what is on its way. */
+export const STAGE_BAR = ["completed", "building", "stalled", "planned", "cancelled"] as const;
+
+/** How many projects stand where. Every row is in exactly one of the first five. */
+export function stageCounts(projects: ReadonlyArray<Pick<ProjectLike, "status">>): {
+  building: number;
+  stalled: number;
+  planned: number;
+  completed: number;
+  cancelled: number;
+} {
+  const n = { building: 0, stalled: 0, planned: 0, completed: 0, cancelled: 0 };
+  for (const p of projects) {
+    const s = projectStage(p.status);
+    n[s === "announced" || s === "approved" ? "planned" : s]++;
+  }
+  return n;
+}
+
 /**
  * Our own points about a project, most useful first. Each one needs its
  * data: no finish date → no "deadline passed"; no budgets → no "revised".
@@ -411,27 +488,11 @@ export function projectPoints(p: ProjectLike, all: ProjectLike[] = [], now: numb
     out.push({ kind: "deadlinePassed", months: Math.max(1, Math.round((now - due) / (30.44 * DAY))) });
   }
 
-  const change = budgetChangePct(p);
-  if (change !== null && Math.abs(change) >= BUDGET_POINT_PCT) {
-    out.push(change > 0 ? { kind: "budgetUp", pct: Math.round(change) } : { kind: "budgetDown", pct: Math.round(-change) });
-  }
-
-  const sources = sourceCount(p);
   const news = toTime(p.lastNewsAt);
-  if (news === null && sources === 0) out.push({ kind: "noNewsNoSource" });
-  else {
-    if (stage !== "cancelled") {
-      if (news === null) out.push({ kind: "noNewsEver" });
-      else {
-        const days = daysAgo(news, now) ?? 0;
-        if (days > NO_NEWS_DAYS) out.push({ kind: "noNews", days });
-      }
-    }
-    if (sources === 0) out.push({ kind: "noSource" });
-    else if (sources === 1) out.push({ kind: "oneSource" });
-  }
-
-  if (stage === "building" && (p.progressPct === null || p.progressPct === undefined)) out.push({ kind: "progressUnknown" });
+  const days = news === null ? null : daysAgo(news, now);
+  if (stage !== "cancelled" && days !== null && days > NO_NEWS_DAYS) out.push({ kind: "noNews", days });
+  const sources = sourceCount(p);
+  if (sources < 2) out.push({ kind: sources === 0 ? "noSource" : "oneSource" });
 
   const look = all.length ? lookalike(p, all) : null;
   if (look) out.push(look);
@@ -439,12 +500,14 @@ export function projectPoints(p: ProjectLike, all: ProjectLike[] = [], now: numb
   return out;
 }
 
-/** True when the point is about a delay (drives the "late or stalled" count). */
+/**
+ * True when the work is behind: stopped, reported late, or past a finish
+ * date, the first one counts too (drives the "late" count).
+ */
 export function isLate(p: ProjectLike, now: number = Date.now()): boolean {
   const stage = projectStage(p.status);
   if (stage === "stalled") return true;
   if (stage === "completed" || stage === "cancelled") return false;
   if ((p.delayMonths ?? 0) > 0 || /^DELAYED$/i.test((p.status ?? "").trim())) return true;
-  const due = toTime(finishDate(p));
-  return due !== null && due < now;
+  return [p.originalEndDate, finishDate(p)].some((d) => (toTime(d) ?? now) < now);
 }

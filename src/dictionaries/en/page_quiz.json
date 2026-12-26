@@ -1,0 +1,92 @@
+{
+  "intro": "{n} short questions about {place}. Pick an answer and see at once if it is right. Nothing is saved and nothing is sent.",
+  "progress": "Question {i} of {n}",
+  "ask": {
+    "place": "Which of these old places is in {place}?",
+    "product": "Which of these did the government choose as a special product of {place}?",
+    "climate": "Think of an average year in {place} now and in the 1960s. How is it now?",
+    "hotdays": "On about how many days a year does {place} now reach 35 degrees or more?",
+    "cooking": "Out of 100 homes in {place}, how many cook with gas or electricity?",
+    "reading": "Out of 100 women in {place}, how many can read?",
+    "water": "In {place}, for every 100 litres that can safely be taken from the ground, how many are taken?"
+  },
+  "unit": {
+    "cooking": "{n} homes",
+    "reading": "{n} women",
+    "water": "{n} litres",
+    "hotdays": "{n} days"
+  },
+  "way": {
+    "warmer": "Warmer",
+    "same": "About the same",
+    "cooler": "Cooler"
+  },
+  "fact": {
+    "place": "{name}. Where it stands: {at}.",
+    "placeHere": "It is {name}.",
+    "product": "The government's list for {place} has this: {name}.",
+    "climate": "In {place} the average was {then} degrees in the 1960s. In the last ten years it was {now} degrees.",
+    "hotdays": "{place} reaches 35 degrees or more on about {n} days a year. This is the average of the last ten years.",
+    "cooking": "In {place}, {n} of 100 homes cook with gas or electricity.",
+    "reading": "In {place}, {n} of 100 women aged 15 to 49 can read.",
+    "water": "In {place}, about {n} litres are taken for every 100 safe litres."
+  },
+  "more": {
+    "place": "The other two are elsewhere. {xIn}: {x}. {yIn}: {y}.",
+    "product": "The other two were chosen for other districts. {xIn}: {x}. {yIn}: {y}.",
+    "climate": "This is a computer estimate for the main town or city.",
+    "over": "That is more than can safely be taken in a year. Letting rain water soak into the ground helps.",
+    "india": "For all of India it is {n}."
+  },
+  "mark": {
+    "yours": "Your answer, and it is right",
+    "right": "Right answer",
+    "wrong": "Your answer"
+  },
+  "right": "Right!",
+  "notQuite": "Not quite.",
+  "next": "Next question",
+  "result": "See my result",
+  "topic": {
+    "places": "More old places",
+    "made-here": "More about what is made here",
+    "family-health": "More about homes and health",
+    "climate": "More about heat and rain",
+    "groundwater": "More about ground water"
+  },
+  "done": "Your result",
+  "score": "{n} of {total} right",
+  "cheer": {
+    "all": "Every answer right. You know {place} very well!",
+    "most": "Well done! You know a lot about {place}.",
+    "some": "Thank you for playing. Now you know more about {place}."
+  },
+  "learned": "Now you know this about {place}",
+  "knew": "You knew this",
+  "newToYou": "New to you",
+  "again": "Play again",
+  "share": "I got {n} of {total} right in the quiz about {place}. How many can you get?",
+  "shareStart": "How well do you know {place}? 5 short questions.",
+  "nextScore": {
+    "q": "How is your district doing?",
+    "a": "See it next to the state and India"
+  },
+  "nextPlaces": {
+    "q": "Which old places are near you?",
+    "a": "See the old places"
+  },
+  "notes": {
+    "choices": "The right answers come from the government lists and reports below. The heat figures are a computer estimate. The wrong numbers are made up only for the quiz.",
+    "private": "Your answers stay on this page. They are gone when you close it.",
+    "old": "Some figures are a few years old. Things may have changed since then.",
+    "mumbai": "Mumbai City and Mumbai Suburban are two districts. The number questions are about Mumbai City only.",
+    "delhi": "These questions are about New Delhi district, not all of Delhi."
+  },
+  "source": {
+    "places": "List of old places the country protects",
+    "made-here": "One District One Product list",
+    "family-health": "Family health survey 5",
+    "climate": "Estimate of past weather",
+    "groundwater": "Ground water report of India, 2025"
+  }
+}

@@ -1,6 +1,6 @@
 {
   "metaTitle": "Privacy policy",
-  "metaDescription": "How ForThePeople.in handles your data. Fully compliant with India's Digital Personal Data Protection (DPDP) Act, 2023.",
+  "metaDescription": "What ForThePeople.in stores about you, why, and your rights under India's Digital Personal Data Protection Act, 2023.",
   "title": "Privacy policy",
   "simple": "We collect as little about you as we can, we never sell it, and you can ask us to show, correct or delete it.",
   "glanceLabel": "The privacy policy at a glance",
@@ -27,7 +27,6 @@
   "t2What": "What exactly",
   "t2Purpose": "Purpose",
   "t2Basis": "Legal basis under DPDP Act",
-  "notCollected": "Not collected",
   "t4Caption": "How long we keep each kind of data, and why",
   "t4Data": "Data",
   "t4HowLong": "How long",
@@ -49,9 +48,9 @@
     "s1contact": "Contact: <mail>support@forthepeople.in</mail>",
     "t2": {
       "r1": {
-        "data": "Vote fingerprint",
-        "what": "SHA-256 hash of IP + browser user-agent (not reversible)",
-        "purpose": "Prevent duplicate votes on the features page",
+        "data": "Visitor code",
+        "what": "A keyed code made from your network address and browser. The address itself is not stored.",
+        "purpose": "Only to stop double votes and floods of messages",
         "basis": "Legitimate interest (platform integrity)"
       },
       "r2": {

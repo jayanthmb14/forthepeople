@@ -9,8 +9,27 @@ on:
 # Node version is pinned in ONE place (.nvmrc) so CI, Vercel and local dev agree.
 # package.json "engines" says >=24 for the same reason.
 
+# Nothing here writes to the repository. Actions are pinned to a commit: a tag
+# can be moved to other code.
+permissions:
+  contents: read
+
 jobs:
-  build:
+  # Branch protection on main waits for one check with this exact name. It is
+  # green only when the three jobs below are, so their names can change freely.
+  required:
+    name: build
+    needs: [compile, lint, test]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Every job must have passed
+        run: test "$RESULTS" = "success success success"
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+
+  compile:
     name: Type-check & Build
     runs-on: ubuntu-latest
 
@@ -41,10 +60,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: ".nvmrc"
           cache: "npm"
@@ -78,8 +99,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: ".nvmrc"
           cache: "npm"
@@ -92,11 +115,20 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: ".nvmrc"
           cache: "npm"
       - run: npm ci
       - name: Run vitest
         run: npm test
+      # Lists known holes in the libraries the site and the jobs run, and fails
+      # on a critical one. "high" is not the limit: the parsers under cheerio
+      # carry denial-of-service notes with no fixed version cheerio accepts, and
+      # they only read government pages inside the jobs. Update one library at a
+      # time; never `npm audit fix`.
+      - name: Known holes in shipped libraries
+        run: npm audit --omit=dev --audit-level=critical

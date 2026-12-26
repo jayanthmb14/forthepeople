@@ -7,9 +7,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/db";
 import { cacheGet, cacheSet } from "@/lib/cache";
-import { calculateBadgeLevel, getMonthsActive } from "@/lib/badge-level";
 import { TIER_PRIORITY } from "@/lib/constants/razorpay-plans";
-import { publicDisplayName } from "@/lib/supporter-name";
+import { errorSummary } from "@/lib/error-summary";
+import { toPublicContributor, unnamedLast, type PublicContributor } from "@/lib/supporter-public";
 import { CONTRIBUTOR_KEYS } from "@/lib/supporter-cache";
 import {
   isMockEnabled,
@@ -19,86 +19,10 @@ import {
   mockLeaderboard,
   mockDistrictRankings,
   mockAll,
-  mockGrowthTrend,
 } from "@/lib/mock-contributors";
 
 const CACHE_TTL = 120; // 2 minutes
 const HARD_MAX = 500; // absolute ceiling per page
-
-// Public-safe fields only — never expose email, phone, paymentId, razorpayData
-interface PublicContributor {
-  id: string;
-  name: string;
-  amount: number | null; // only for one-time
-  tier: string;
-  badgeType: string | null;
-  badgeLevel: string | null;
-  socialLink: string | null;
-  socialPlatform: string | null;
-  districtId: string | null;
-  stateId: string | null;
-  districtName: string | null;
-  stateName: string | null;
-  districtSlug: string | null;
-  stateSlug: string | null;
-  activatedAt: string | null;
-  expiresAt: string | null;
-  isRecurring: boolean;
-  monthsActive: number;
-  message: string | null;
-  createdAt: string;
-}
-
-function toPublic(s: {
-  id: string;
-  name: string;
-  amount: number;
-  tier: string;
-  badgeType: string | null;
-  badgeLevel: string | null;
-  socialLink: string | null;
-  socialPlatform: string | null;
-  districtId: string | null;
-  stateId: string | null;
-  activatedAt: Date | null;
-  expiresAt: Date | null;
-  isRecurring: boolean;
-  message: string | null;
-  isPublic: boolean;
-  createdAt: Date;
-  sponsoredDistrict?: { name: string; slug: string; state?: { name: string; slug: string } | null } | null;
-  sponsoredState?: { name: string; slug: string } | null;
-}): PublicContributor {
-  const isAnon = !s.isPublic;
-  // Never a phone number or e-mail as a name: those become "Supporter"
-  // (src/lib/supporter-name.ts). email / phone columns are never selected.
-  const districtName = s.sponsoredDistrict?.name ?? null;
-  const districtSlug = s.sponsoredDistrict?.slug ?? null;
-  const stateName = s.sponsoredState?.name ?? s.sponsoredDistrict?.state?.name ?? null;
-  const stateSlug = s.sponsoredState?.slug ?? s.sponsoredDistrict?.state?.slug ?? null;
-  return {
-    id: s.id,
-    name: publicDisplayName(s.name, s.isPublic),
-    amount: s.isRecurring ? null : s.amount,
-    tier: s.tier,
-    badgeType: s.badgeType,
-    badgeLevel: s.badgeLevel ?? calculateBadgeLevel(s.activatedAt),
-    socialLink: isAnon ? null : s.socialLink,
-    socialPlatform: isAnon ? null : s.socialPlatform,
-    districtId: s.districtId,
-    stateId: s.stateId,
-    districtName,
-    stateName,
-    districtSlug,
-    stateSlug,
-    activatedAt: s.activatedAt?.toISOString() ?? null,
-    expiresAt: s.expiresAt?.toISOString() ?? null,
-    isRecurring: s.isRecurring,
-    monthsActive: getMonthsActive(s.activatedAt),
-    message: isAnon ? null : s.message,
-    createdAt: s.createdAt.toISOString(),
-  };
-}
 
 const SELECT_FIELDS = {
   id: true,
@@ -162,9 +86,8 @@ function tierPrioritySort(a: PublicContributor, b: PublicContributor): number {
   const pa = TIER_PRIORITY[a.tier] ?? 0;
   const pb = TIER_PRIORITY[b.tier] ?? 0;
   if (pa !== pb) return pb - pa;
-  // DB already ordered within a tier by amount desc + tenure — preserve that
-  // order by only sorting on priority here (return 0 for same tier).
-  return 0;
+  // Within a tier the database's order (amount, then tenure) stays.
+  return unnamedLast(a, b);
 }
 
 export async function GET(req: NextRequest) {
@@ -185,9 +108,6 @@ export async function GET(req: NextRequest) {
         const { limit, offset } = parsePaging(url, 60);
         const full = mockStatePage(stateSlug);
         return NextResponse.json({ contributors: full.slice(offset, offset + limit), total: full.length });
-      }
-      if (type === "growth-trend") {
-        return NextResponse.json({ points: mockGrowthTrend() });
       }
       if (districtSlug || stateSlug) {
         const { limit, offset } = parsePaging(url, 120);
@@ -245,7 +165,7 @@ export async function GET(req: NextRequest) {
           select: SELECT_FIELDS,
           orderBy: [{ amount: "desc" }, { activatedAt: "asc" }],
         });
-        sortedAll = contributors.map(toPublic).sort(tierPrioritySort);
+        sortedAll = contributors.map(toPublicContributor).sort(tierPrioritySort);
         await cacheSet(cacheKey, sortedAll, CACHE_TTL);
       }
 
@@ -253,33 +173,6 @@ export async function GET(req: NextRequest) {
         contributors: sortedAll.slice(offset, offset + limit),
         total: sortedAll.length,
       });
-    }
-
-    // ── Growth trend — monthly new supporters + cumulative ──
-    if (type === "growth-trend") {
-      const cacheKey = CONTRIBUTOR_KEYS.growthTrend;
-      const cached = await cacheGet<Array<{ month: string; newCount: number; cumulative: number }>>(cacheKey);
-      if (cached) return NextResponse.json({ points: cached });
-
-      const LAUNCH = new Date("2026-04-01T00:00:00Z");
-      const rows = await prisma.supporter.findMany({
-        where: { status: "success", createdAt: { gte: LAUNCH } },
-        select: { createdAt: true },
-      });
-      const monthly: Record<string, number> = {};
-      for (const r of rows) {
-        const d = r.createdAt;
-        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-        monthly[key] = (monthly[key] ?? 0) + 1;
-      }
-      const sorted = Object.keys(monthly).sort();
-      let cum = 0;
-      const points = sorted.map((month) => {
-        cum += monthly[month];
-        return { month, newCount: monthly[month], cumulative: cum };
-      });
-      await cacheSet(cacheKey, points, CACHE_TTL);
-      return NextResponse.json({ points });
     }
 
     // ── Top-tier (national visibility) — homepage + every district page ──
@@ -306,7 +199,7 @@ export async function GET(req: NextRequest) {
               select: SELECT_FIELDS,
               orderBy: [{ amount: "desc" }, { activatedAt: "asc" }],
             });
-            const sorted = top.map(toPublic).sort(tierPrioritySort);
+            const sorted = top.map(toPublicContributor).sort(tierPrioritySort);
             await cacheSet(cacheKey, sorted, CACHE_TTL);
             return sorted;
           })());
@@ -383,7 +276,7 @@ export async function GET(req: NextRequest) {
         // Dedupe (the OR can match the same row through multiple branches)
         const byId = new Map<string, typeof rows[number]>();
         for (const r of rows) byId.set(r.id, r);
-        combined = [...byId.values()].map(toPublic).sort(tierPrioritySort);
+        combined = [...byId.values()].map(toPublicContributor).sort(tierPrioritySort);
 
         await cacheSet(cacheKey, combined, CACHE_TTL);
       }
@@ -415,7 +308,7 @@ export async function GET(req: NextRequest) {
               take: 50, // cache a bit more than default so first pages come from cache
             });
             const sorted = leaders
-              .map(toPublic)
+              .map(toPublicContributor)
               .sort((a, b) => {
                 if (a.monthsActive !== b.monthsActive) return b.monthsActive - a.monthsActive;
                 const pa = TIER_PRIORITY[a.tier] ?? 0;
@@ -527,8 +420,8 @@ export async function GET(req: NextRequest) {
           ]);
 
           const result = {
-            subscribers: subscribers.map(toPublic).sort(tierPrioritySort),
-            oneTime: oneTime.map(toPublic),
+            subscribers: subscribers.map(toPublicContributor).sort(tierPrioritySort),
+            oneTime: oneTime.map(toPublicContributor).sort(unnamedLast),
           };
 
           await cacheSet(cacheKey, result, CACHE_TTL);
@@ -542,7 +435,8 @@ export async function GET(req: NextRequest) {
       oneTimeTotal: full.oneTime.length,
     });
   } catch (err) {
-    console.error("[data/contributors]", err);
-    return NextResponse.json({ contributors: [], subscribers: [], oneTime: [], total: 0 });
+    console.error("[data/contributors]", errorSummary(err));
+    // Never an empty list: a page would say that nobody supports us.
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

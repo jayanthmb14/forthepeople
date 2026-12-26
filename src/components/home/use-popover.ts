@@ -8,7 +8,7 @@
 //  usePopover — the behaviour every small header menu shares
 // ═══════════════════════════════════════════════════════════════════════
 //
-//  Used by the product switcher, the header's "Menu" and the language menu:
+//  Used by the header's "Menu" and the language menu:
 //    - a click or tap outside closes it;
 //    - Escape closes it and puts focus back on its button;
 //    - tabbing out of it closes it;
@@ -56,7 +56,7 @@ export function usePopover(
 export function onMenuKeyDown(e: React.KeyboardEvent<HTMLElement>) {
   const keys = ["ArrowDown", "ArrowUp", "Home", "End"];
   if (!keys.includes(e.key)) return;
-  const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>("[data-menu-item]"));
+  const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>("[data-menu-item]")).filter((x) => x.offsetParent !== null);
   if (items.length === 0) return;
   e.preventDefault();
   const i = items.indexOf(document.activeElement as HTMLElement);
@@ -74,7 +74,7 @@ export function onMenuKeyDown(e: React.KeyboardEvent<HTMLElement>) {
 export function focusFirstItem(panel: RefObject<HTMLElement | null>) {
   let tries = 0;
   const go = () => {
-    const el = panel.current?.querySelector<HTMLElement>("[data-menu-item]");
+    const el = Array.from(panel.current?.querySelectorAll<HTMLElement>("[data-menu-item]") ?? []).find((x) => x.offsetParent !== null);
     if (el) el.focus();
     else if (tries++ < 10) window.setTimeout(go, 16);
   };

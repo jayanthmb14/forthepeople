@@ -21,11 +21,9 @@ export default function LegalFooter() {
   const t = useTranslations("page_infrastructure");
   const locale = useLocale();
   return (
-    <details role="note" style={{ marginTop: 24, borderTop: "1px solid var(--ftp-border)", paddingTop: 12 }}>
-      <summary style={{ cursor: "pointer", minHeight: 32, display: "flex", alignItems: "center", fontSize: 13, lineHeight: "20px", color: "var(--ftp-text-2)", fontWeight: 600 }}>
-        {t("v5.legalSummary")}
-      </summary>
-      <div style={{ marginTop: 8 }}>
+    <details className="ftp-fold" style={{ marginTop: 24 }}>
+      <summary>{t("v5.legalSummary")}</summary>
+      <div className="ftp-fold-body">
         {locale !== "en" && (
           <p className="ftp-body" style={{ color: "var(--ftp-text-2)", marginBottom: 10 }}>
             {t("legal.englishOnly")}

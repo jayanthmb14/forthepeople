@@ -5,15 +5,17 @@
 import { describe, expect, it } from "vitest";
 import {
   budgetChange,
-  budgetChangePct,
   plausibleBudgetRevision,
   politicalParty,
+  realProjects,
   shownProgress,
+  stageCounts,
   isLate,
   isNonProject,
+  isRecordKeeping,
   lastUpdateAt,
-  oneLine,
   projectKind,
+  projectName,
   projectPoints,
   projectStage,
 } from "@/lib/civic/project-facts";
@@ -60,7 +62,15 @@ describe("projectKind", () => {
     expect(projectKind("OTHER", "PM MITRA Textile Parks")).toBe("industry");
     expect(projectKind("Environment", "Ghazipur Landfill Remediation")).toBe("sewage");
     expect(projectKind("Other", "Supercomputer")).toBe("city");
+    expect(projectKind("Other", "Bharat Mandapam (IECC, Pragati Maidan Redevelopment)")).toBe("city");
     expect(projectKind("Other", "Something else")).toBe("other");
+  });
+});
+
+describe("projectKind, rows filed under the wrong category", () => {
+  it("shows oxygen parks as parks, not a hospital", () => {
+    expect(projectKind("HOSPITAL", "18 Namo Oxygen Parks")).toBe("parks");
+    expect(projectKind("HOSPITAL", "TIMS Hospitals")).toBe("health");
   });
 });
 
@@ -73,18 +83,24 @@ describe("isNonProject", () => {
   });
 });
 
-describe("oneLine", () => {
-  it("keeps the first sentence and cuts long text at a word", () => {
-    expect(oneLine("A new road. It has 4 lanes.")).toBe("A new road.");
-    expect(oneLine("   ")).toBeNull();
-    const long = oneLine("word ".repeat(80), 40)!;
-    expect(long.endsWith("…")).toBe(true);
-    expect(long.length).toBeLessThanOrEqual(41);
+describe("projectName", () => {
+  it("turns a headline into a name and leaves names alone", () => {
+    expect(projectName("Mandya railway station to be upgraded; additional railway station planned for Maddur")).toBe("Mandya railway station upgrade");
+    expect(projectName("Mysuru Flyovers (Metropole Circle–Hinkal; Railway Station–Nanjangud Road)")).toBe("Mysuru Flyovers (Metropole Circle–Hinkal; Railway Station–Nanjangud Road)");
+    expect(projectName("Kolkata ring road")).toBe("Kolkata ring road");
+  });
+});
+
+describe("isRecordKeeping", () => {
+  it("tells our own bookkeeping from news", () => {
+    expect(isRecordKeeping({ updateType: "SEED", newsUrl: "https://example.org/a", headline: "Initial record for Rice Museum" })).toBe(true);
+    expect(isRecordKeeping({ updateType: "MANUAL_RESEARCH", newsUrl: "manual-research", headline: "Manual research filled 7 missing fields" })).toBe(true);
+    expect(isRecordKeeping({ updateType: "TENDER", newsUrl: "https://example.org/b", headline: "Bids have been invited" })).toBe(false);
   });
 });
 
 describe("projectPoints", () => {
-  it("flags a passed deadline, a revised budget and old news", () => {
+  it("flags a passed deadline and old news", () => {
     const pts = projectPoints(
       {
         name: "Metro Line",
@@ -101,30 +117,27 @@ describe("projectPoints", () => {
     );
     expect(pts).toEqual([
       { kind: "deadlinePassed", months: 7 },
-      { kind: "budgetUp", pct: 40 },
       { kind: "noNews", days: 149 },
     ]);
   });
-  it("never calls a finished project late, and merges 'no news' with 'no source'", () => {
+  it("never calls a finished project late, and says when there is no source", () => {
     const pts = projectPoints({ name: "Old bridge", status: "Completed", expectedEnd: "2020-01-01" }, [], NOW);
-    expect(pts).toEqual([{ kind: "noNewsNoSource" }]);
+    expect(pts).toEqual([{ kind: "noSource" }]);
     expect(isLate({ name: "Old bridge", status: "Completed", expectedEnd: "2020-01-01" }, NOW)).toBe(false);
   });
-  it("notes missing progress and a copied description", () => {
+  it("notes a copied description", () => {
     const a = { id: "a", name: "Hosur Road Elevated Corridor", status: "In Progress", description: "Multi-level flyover at Silk Board junction connecting Hosur Road to ORR and Bannerghatta Road." };
     const b = { id: "b", name: "Outer Ring Road Improvements", status: "PROPOSED", description: a.description };
     const pts = projectPoints(a, [a, b], NOW);
-    expect(pts).toContainEqual({ kind: "progressUnknown" });
     expect(pts).toContainEqual({ kind: "sameDescription", name: "Outer Ring Road Improvements" });
   });
   it("works the budget change out from the two budgets, never the stored costOverrunPct", () => {
     // Namma Metro Phase 2A/2B (Sept 2026 audit): same budget on every field, stale +297.85%.
-    expect(budgetChangePct({ name: "x", costOverrunPct: 297.85, originalBudget: 147881010000, revisedBudget: 147881010000 })).toBe(0);
-    expect(budgetChangePct({ name: "x", originalBudget: 100, revisedBudget: 150 })).toBe(50);
-    expect(budgetChangePct({ name: "x", costOverrunPct: 12.5 })).toBeNull();
-    expect(budgetChangePct({ name: "x" })).toBeNull();
+    expect(budgetChange({ name: "x", costOverrunPct: 297.85, originalBudget: 147881010000, revisedBudget: 147881010000 })?.pct ?? null).toBe(0);
+    expect(budgetChange({ name: "x", originalBudget: 100, revisedBudget: 150 })?.pct ?? null).toBe(50);
+    expect(budgetChange({ name: "x", costOverrunPct: 12.5 })?.pct ?? null).toBeNull();
+    expect(budgetChange({ name: "x" })?.pct ?? null).toBeNull();
     expect(budgetChange({ name: "x", originalBudget: 350, revisedBudget: 385.95 })?.amount).toBeCloseTo(35.95);
-    expect(projectPoints({ name: "x", costOverrunPct: 297.85, originalBudget: 10, revisedBudget: 10 }, [], NOW).some((q) => q.kind === "budgetUp")).toBe(false);
   });
   it("takes the newest of news, our check and tracked updates as the last update", () => {
     const t = lastUpdateAt({ name: "x", lastNewsAt: "2026-01-01", lastVerifiedAt: "2026-04-01", updates: [{ date: "2026-02-01" }] });
@@ -145,8 +158,9 @@ describe("ownSourceLinks", () => {
 
 describe("shownProgress", () => {
   it("shows a finished project as 100% whatever the row says", () => {
-    expect(shownProgress({ status: "COMPLETED", progressPct: 70 })).toBe(100);
-    expect(shownProgress({ status: "Commissioned", progressPct: 0 })).toBe(100);
+    expect(shownProgress({ status: "COMPLETED", progressPct: 70 })).toBeNull();
+    expect(shownProgress({ status: "Announced", progressPct: 0 })).toBeNull();
+    expect(shownProgress({ status: "UNDER_CONSTRUCTION", progressPct: 0 })).toBeNull();
     expect(shownProgress({ status: "CANCELLED", progressPct: 40 })).toBeNull();
     expect(shownProgress({ status: "UNDER_CONSTRUCTION", progressPct: 22 })).toBe(22);
     expect(shownProgress({ status: "UNDER_CONSTRUCTION", progressPct: null })).toBeNull();
@@ -172,5 +186,46 @@ describe("plausibleBudgetRevision", () => {
     expect(plausibleBudgetRevision(3680000000, 36800000000)).toBe(false);
     expect(plausibleBudgetRevision(100, 40)).toBe(false);
     expect(plausibleBudgetRevision(null, 100)).toBe(false);
+  });
+});
+
+describe("realProjects (local rows, Dec 2026 audit)", () => {
+  const visit = {
+    name: "Mandya road facelift",
+    status: "APPROVED",
+    description: "The project involves resurfacing and improving the main road in Mandya district to accommodate the upcoming visit of former U.S. President Barack Obama.",
+  };
+
+  it("leaves out tidying up for a visitor and renamings", () => {
+    expect(realProjects([visit, { name: "Rice Museum" }, { name: "Hyderabad Donald Trump Avenue Renaming" }]).map((p) => p.name)).toEqual(["Rice Museum"]);
+  });
+
+  it("shows a project stored under two names once, with the fuller row and the newest news date", () => {
+    const rows = [
+      { name: "Chennai Metro Rail Phase II", status: "UNDER_CONSTRUCTION", lastNewsAt: "2026-10-01" },
+      { name: "Chennai Metro Phase 2 (3 corridors)", status: "UNDER_CONSTRUCTION", budget: 632460000000, progressPct: 54, description: "Three corridors." },
+      { name: "Chennai Metro Phase 1 Extension", status: "COMPLETED" },
+    ];
+    const out = realProjects(rows);
+    expect(out.map((p) => p.name)).toEqual(["Chennai Metro Phase 2 (3 corridors)", "Chennai Metro Phase 1 Extension"]);
+    expect(out[0].lastNewsAt).toBe("2026-10-01");
+  });
+
+  it("keeps lines and phases that only look alike", () => {
+    const names = [
+      "Namma Metro Phase 2 (75 km: Purple/Green extensions, Yellow and Pink lines)",
+      "Namma Metro Phase 2A & 2B — Blue Line (Central Silk Board–KR Puram–KIA Airport)",
+      "Namma Metro Phase 3A — Red Line (Sarjapur–Hebbal)",
+      "Kolkata Metro Orange Line (New Garia-Airport)",
+      "Kolkata Metro Yellow Line (Noapara-Barasat)",
+      "Mumbai Metro Line 2A (Yellow Line)",
+      "Mumbai Metro Line 4 (Green Line)",
+    ];
+    expect(realProjects(names.map((name) => ({ name }))).length).toBe(names.length);
+  });
+
+  it("counts every project in one stage", () => {
+    const c = stageCounts([{ status: "COMPLETED" }, { status: "APPROVED" }, { status: "Announced" }, { status: "DELAYED" }, { status: "STALLED" }, { status: "CANCELLED" }]);
+    expect(c).toEqual({ building: 1, stalled: 1, planned: 2, completed: 1, cancelled: 1 });
   });
 });

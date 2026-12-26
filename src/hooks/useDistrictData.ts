@@ -12,6 +12,8 @@
 
 import { useQuery, UseQueryOptions } from "@tanstack/react-query";
 import { useLocale } from "next-intl";
+import { apiQuery } from "@/lib/api-client";
+import { moduleUrl } from "@/lib/page-queries";
 
 export interface ApiMeta {
   module: string;
@@ -32,49 +34,21 @@ export interface ApiResponse<T> {
   snapshot?: unknown;
 }
 
-async function fetchDistrictData<T>(
-  module: string,
-  district: string,
-  state: string,
-  taluk?: string,
-  locale?: string
-): Promise<ApiResponse<T>> {
-  const params = new URLSearchParams({ district, state });
-  if (taluk) params.set("taluk", taluk);
-  // Modules with live text (news) return the STORED translation for this
-  // language; the server ignores it for every other module.
-  if (locale && locale !== "en") params.set("locale", locale);
-
-  const res = await fetch(`/api/data/${module}?${params.toString()}`);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
-}
-
+/**
+ * One district's data for a module. The address is the cache key, so every
+ * part of a page that asks for the same module shares one read, and the
+ * page as published already holds the answer (src/lib/page-queries.ts).
+ */
 export function useDistrictData<T>(
   module: string,
   district: string,
   state: string,
   options?: Partial<UseQueryOptions<ApiResponse<T>, Error>>,
-  taluk?: string
 ) {
   const locale = useLocale();
   return useQuery<ApiResponse<T>, Error>({
-    queryKey: ["district", district, module, taluk, locale],
-    queryFn: () => fetchDistrictData<T>(module, district, state, taluk, locale),
+    ...apiQuery<ApiResponse<T>>(moduleUrl(module, state, district, locale)),
     enabled: Boolean(district && state),
-    staleTime: getStaleTime(module),
-    refetchInterval: getRefetchInterval(module),
     ...options,
   });
-}
-
-// Keep in sync with getModuleTTL in src/lib/cache.ts
-const LIVE_MODULES = ["crops", "weather", "water", "dam", "alerts", "news", "power"];
-
-function getStaleTime(module: string): number {
-  return LIVE_MODULES.includes(module) ? 30_000 : 120_000;
-}
-
-function getRefetchInterval(module: string): number | false {
-  return LIVE_MODULES.includes(module) ? 60_000 : false;
 }

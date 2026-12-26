@@ -3,266 +3,145 @@
  * © 2026 Jayanth M B. MIT License.
  */
 
-// ═══════════════════════════════════════════════════════════════════════
-//  Leaders & officers — the directory (v5.5, owner, 28 Sep 2026: "a clean
-//  ordered directory", mostly white)
-// ═══════════════════════════════════════════════════════════════════════
-//
-//    KeyPeople     the people most citizens need first, as white cards:
-//                  Collector / DC, SP and Police Commissioner, the minister
-//                  in charge, the MP(s) and the MLA for the district
-//                  headquarters seat (same rules as the overview's
-//                  LeadersSnippet, src/lib/leader-roles.ts)
-//    LeaderCard    one person as a white card (key people)
-//    LeaderRows    one level as a list in a white card: on a laptop a
-//                  table (name and role · constituency · party), on a phone
-//                  two lines. Officers are grouped by department when there
-//                  is more than one. Every row opens the same LeaderSheet.
-//
-//  Party colour appears only as a small dot. Names, roles, parties and
-//  constituencies are records and are shown as stored.
+// Leaders & officers as cards and lists.
+//    pickKeyPeople  whom most citizens need first: the Collector / DC, the
+//                   SP or Police Commissioner, the minister in charge, the
+//                   MP(s) and the MLA for the district headquarters seat
+//                   (rules: src/lib/leader-roles.ts)
+//    LeaderCard     place, job, name and party on a card
+//    LeaderRow      the same as one row of a list; both open the LeaderSheet
+//    sortOfficers   officers by department, administration first
+// Names, roles, parties and constituencies are records, shown as stored.
+// Party colour appears only as a small dot beside the party's name.
 "use client";
 
 import { useTranslations } from "next-intl";
-import { ChevronRight } from "lucide-react";
 import type { Leader } from "@/hooks/useRealtimeData";
-import { getPartyColor } from "@/lib/constants/party-colors";
+import type { Person } from "@/lib/leader-people";
+import { Initials, PersonCard } from "@/components/district/ui";
+import { Row } from "@/components/services-2/rows";
+import { getPartyColor, partyName } from "@/lib/constants/party-colors";
 import { useFormat } from "@/i18n/client";
 import { scriptLang } from "@/lib/utils/script-lang";
 import {
   isCollectorRole,
   isHeadquartersMla,
   isInChargeMinisterRole,
+  isMpRole,
   isPoliceCommissionerRole,
   isSPRole,
 } from "@/lib/leader-roles";
-import { LeaderAvatar, isPlaceholderName, roleText } from "./leader-shared";
-import s from "./LeaderDirectory.module.css";
+import { rolePieces } from "@/lib/role-title";
+import { townName } from "@/i18n/town-name";
+import { RoleName, isPlaceholderName, roleParts, seatPlace } from "./leader-shared";
 
-// ── Key people ─────────────────────────────────────────────────────────
-
-const isMP = (l: Leader) => /\bmp\b|member of parliament/i.test(l.role);
-
-/**
- * The key people, in the order citizens look for them. A person listed at
- * two levels (a minister who is also an MLA) appears once.
- */
-export function pickKeyPeople(people: Leader[], district: string): Leader[] {
+/** The key people, in the order citizens look for them. */
+export function pickKeyPeople(people: Person<Leader>[], district: string): Leader[] {
   const picks: Leader[] = [
     ...people.filter((l) => isCollectorRole(l.role)),
     ...people.filter((l) => isSPRole(l.role)),
     ...people.filter((l) => isPoliceCommissionerRole(l.role)),
-    ...people.filter((l) => isInChargeMinisterRole(l.role)),
-    ...people.filter(isMP),
+    ...people.filter((l) => isInChargeMinisterRole(l.role) || isInChargeMinisterRole(l.also?.role ?? "")),
+    ...people.filter((l) => isMpRole(l.role)),
     ...people.filter((l) => isHeadquartersMla(l, district)),
   ];
   return picks.filter((l, i) => picks.findIndex((x) => x.id === l.id) === i && !isPlaceholderName(l.name));
 }
 
-/** One person, as a white tappable card. The whole card opens the detail sheet. */
-export function LeaderCard({ l, onOpen, hq = false }: { l: Leader; onOpen: (l: Leader) => void; hq?: boolean }) {
-  const t = useTranslations("page_leadership");
-  const f = useFormat();
-  const role = roleText(l, f.locale);
-  const placeholder = isPlaceholderName(l.name);
-  return (
-    <button
-      type="button"
-      onClick={() => onOpen(l)}
-      className="ftp-card-link"
-      aria-haspopup="dialog"
-      aria-label={t("card.openAria", { name: l.name, role: role.text })}
-      style={{
-        display: "flex",
-        alignItems: "flex-start",
-        gap: 12,
-        width: "100%",
-        height: "100%",
-        minHeight: 44,
-        padding: 14,
-        textAlign: "left",
-        font: "inherit",
-        color: "var(--ftp-text)",
-        cursor: "pointer",
-        background: "var(--ftp-surface)",
-        border: "1px solid var(--ftp-border)",
-        borderRadius: "var(--ftp-radius-card)",
-        boxShadow: "var(--ftp-shadow-1)",
-      }}
-    >
-      <LeaderAvatar name={l.name} photoUrl={l.photoUrl} size={48} />
-      <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 1, alignSelf: "stretch" }}>
-        <span lang={role.lang} style={{ fontSize: 12, lineHeight: "16px", fontWeight: 600, color: "var(--ftp-text-2)" }}>
-          {role.text}
-        </span>
-        <span
-          className="ftp-title"
-          style={{ fontSize: 16, lineHeight: "22px", fontWeight: 650, color: placeholder ? "var(--ftp-text-2)" : "var(--ftp-text)", fontStyle: placeholder ? "italic" : "normal" }}
-        >
-          {l.name}
-        </span>
-        {l.nameLocal && !placeholder && l.nameLocal !== l.name && (
-          <span lang={scriptLang(l.nameLocal)} style={{ fontSize: 13, lineHeight: "19px", color: "var(--ftp-text-2)" }}>
-            {l.nameLocal}
-          </span>
-        )}
-        {hq && <span style={{ fontSize: 12, lineHeight: "18px", fontWeight: 600, color: "var(--hue-deep)" }}>{t("hqBadge")}</span>}
-        <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginTop: "auto", paddingTop: 6 }}>
-          {l.party ? <PartyTag party={l.party} /> : <span />}
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 2, fontSize: 12, lineHeight: "18px", fontWeight: 600, color: "var(--hue-deep)" }}>
-            {t("card.details")}
-            <ChevronRight size={14} aria-hidden />
-          </span>
-        </span>
-      </span>
-    </button>
-  );
+/** Department order for officers: administration, police, development, health, education, city. */
+const DEPT_RULES: RegExp[] = [
+  /collector|deputy commissioner(?! of police)|magistrate|tahsildar|assistant commissioner(?! of police)|revenue|sub-divisional|\bias\b/i,
+  /police|\bsp\b|\bdysp\b|\bips\b|\bssp\b/i,
+  /zilla|panchayat|\bceo\b|development|rural/i,
+  /health|medical|hospital|\bdho\b/i,
+  /education|school|\bddpi\b|\bdeo\b/i,
+  /mayor|municipal|corporation|city/i,
+];
+function deptRank(role: string): number {
+  const i = DEPT_RULES.findIndex((re) => re.test(role));
+  return i === -1 ? DEPT_RULES.length : i;
+}
+/** Officers by department; the order inside a department stays as it was. */
+export function sortOfficers<T extends { role: string }>(officers: readonly T[]): T[] {
+  return [...officers].sort((a, b) => deptRank(a.role) - deptRank(b.role));
 }
 
-export function KeyPeople({ people, district, onOpen }: { people: Leader[]; district: string; onOpen: (l: Leader) => void }) {
-  if (people.length === 0) return null;
+/** A party's name, with its colour as a small dot. */
+export function PartyName({ party }: { party: string }) {
+  const name = partyName(party);
   return (
-    <div className="ftp-grid" style={{ ["--ftp-grid-min" as string]: "200px", gap: 12 } as React.CSSProperties}>
-      {people.map((l) => (
-        <LeaderCard key={l.id} l={l} onOpen={onOpen} hq={isHeadquartersMla(l, district)} />
-      ))}
-    </div>
-  );
-}
-
-// ── The directory ──────────────────────────────────────────────────────
-
-/** Party as a small dot and its name (party colour appears only as the dot). */
-function PartyTag({ party }: { party: string }) {
-  return (
-    <span className={s.party} style={{ fontSize: 13, lineHeight: "18px" }}>
-      <span aria-hidden className={s.dot} style={{ background: getPartyColor(party).border }} />
-      {party}
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+      <span aria-hidden style={{ width: 8, height: 8, borderRadius: "50%", background: getPartyColor(name).border, flexShrink: 0 }} />
+      {name}
     </span>
   );
 }
 
-export type DeptId = "admin" | "police" | "development" | "health" | "education" | "city" | "other";
-
-/** Which department an officer's role belongs to (plain word rules, English roles). */
-export function officerDept(role: string): DeptId {
-  const r = role.toLowerCase();
-  if (/police|\bsp\b|\bdysp\b|\bips\b|\bssp\b/.test(r)) return "police";
-  if (/zilla|panchayat|\bceo\b|development|rural/.test(r)) return "development";
-  if (/health|medical|hospital|\bdho\b/.test(r)) return "health";
-  if (/education|school|\bddpi\b|\bdeo\b/.test(r)) return "education";
-  if (/mayor|municipal|corporation|city/.test(r)) return "city";
-  if (/collector|deputy commissioner|magistrate|tahsildar|assistant commissioner|revenue|sub-divisional|\bias\b/.test(r)) return "admin";
-  return "other";
-}
-const DEPT_ORDER: DeptId[] = ["admin", "police", "development", "health", "education", "city", "other"];
-
-function LeaderRow({
-  l,
-  onOpen,
-  hq,
-  showSeat,
-  showParty,
-}: {
-  l: Leader;
-  onOpen: (l: Leader) => void;
-  hq: boolean;
-  showSeat: boolean;
-  showParty: boolean;
-}) {
+/** What a card or a row says about a person. */
+function useLeaderText(l: Person<Leader>, state: string, district: string) {
   const t = useTranslations("page_leadership");
   const f = useFormat();
-  const role = roleText(l, f.locale);
-  const placeholder = isPlaceholderName(l.name);
-  const seat = l.constituency?.trim() || null;
+  // Someone voters elected: the place first, as people look for it, then the
+  // posts without it ("Maddur" · "MLA").
+  const place = l.tier === 4 ? seatPlace(l.constituency) : null;
+  const elected = place ? rolePieces(l.role, district).some((p) => p.post === "mla" || p.post === "mp") : false;
+  const role = elected
+    ? [
+        ...rolePieces(l.role, district)
+          .sort((a, b) => Number(b.post === "mla" || b.post === "mp") - Number(a.post === "mla" || a.post === "mp"))
+          .map((p) => (p.post ? { text: t(`posts.${p.post}`) } : { text: p.text ?? "", lang: f.locale === "en" ? undefined : "en" })),
+        ...(l.also ? roleParts(l.also, t, f.locale, district) : []),
+      ]
+    : roleParts(l, t, f.locale, district);
+  const town = place && townName(place, state, district, f.locale);
+  const showSeat = Boolean(!elected && place && !role.some((p) => p.text.includes(place)));
+  // What the head officers do, in plain words.
+  const job = isCollectorRole(l.role) ? t("job.head") : isSPRole(l.role) || isPoliceCommissionerRole(l.role) ? t("job.police") : null;
+  const local = l.nameLocal && !isPlaceholderName(l.name) && l.nameLocal !== l.name ? l.nameLocal : null;
+  return { place: elected ? town : null, role, local, party: l.party?.trim() || null, extra: showSeat ? town : job };
+}
+
+type LeaderProps = { l: Person<Leader>; state: string; district: string; onOpen: (l: Leader) => void };
+
+export function LeaderCard({ l, state, district, onOpen, chosen }: LeaderProps & { chosen?: boolean }) {
+  const { place, role, local, party, extra } = useLeaderText(l, state, district);
   return (
-    <li className={s.item}>
-      <button
-        type="button"
-        className={s.row}
-        onClick={() => onOpen(l)}
-        aria-haspopup="dialog"
-        aria-label={t("card.openAria", { name: l.name, role: role.text })}
-      >
-        <LeaderAvatar name={l.name} photoUrl={l.photoUrl} size={40} />
-        <span className={s.who}>
-          <span className={`${s.name} ${placeholder ? s.placeholder : ""}`}>
-            {l.name}
-            {l.nameLocal && !placeholder && l.nameLocal !== l.name && (
-              <span lang={scriptLang(l.nameLocal)} style={{ fontWeight: 400, color: "var(--ftp-text-2)" }}>
-                {" · "}
-                {l.nameLocal}
-              </span>
-            )}
-          </span>
-          <span className={s.sub} lang={role.lang}>
-            {role.text}
-          </span>
-          <span className={s.meta}>
-            {seat && <span>{seat}</span>}
-            {hq && <span className={s.hq}>{t("hqBadge")}</span>}
-            {l.party && <PartyTag party={l.party} />}
-          </span>
-        </span>
-        <span className={showSeat ? s.cell : s.off}>
-          {seat ?? <span style={{ color: "var(--ftp-text-2)" }}>—</span>}
-          {hq && <span className={s.hq}>{t("hqBadge")}</span>}
-        </span>
-        <span className={showParty ? s.cell : s.off}>
-          {l.party ? <PartyTag party={l.party} /> : <span style={{ color: "var(--ftp-text-2)" }}>—</span>}
-        </span>
-        <ChevronRight size={18} aria-hidden className={s.chev} />
-      </button>
-    </li>
+    <PersonCard
+      name={l.name}
+      chosen={chosen}
+      role={<>{place && <><strong style={{ fontSize: "var(--ftp-fs-16)", color: "var(--ftp-text)" }}>{place}</strong> · </>}<RoleName parts={role} /></>}
+      line={
+        <>
+          {local && <span lang={scriptLang(local)} style={{ display: "block" }}>{local}</span>}
+          {extra && <span style={{ display: "block" }}>{extra}</span>}
+          {party && <PartyName party={party} />}
+        </>
+      }
+      onOpen={() => onOpen(l)}
+    />
   );
 }
 
-/**
- * One level of government as a list. `groupByDept` splits officers into
- * departments (only when there is more than one department).
- */
-export function LeaderRows({
-  leaders,
-  district,
-  onOpen,
-  groupByDept = false,
-}: {
-  leaders: Leader[];
-  district: string;
-  onOpen: (l: Leader) => void;
-  groupByDept?: boolean;
-}) {
-  const t = useTranslations("page_leadership");
-  // A column nobody in this list fills (officers have no party, the
-  // President no constituency) is left out instead of a row of dashes.
-  const showSeat = leaders.some((l) => l.constituency?.trim());
-  const showParty = leaders.some((l) => l.party?.trim());
-  const cols = ["40px", "minmax(0, 2.2fr)", showSeat ? "minmax(0, 1.4fr)" : null, showParty ? "minmax(0, 0.9fr)" : null, "20px"]
-    .filter(Boolean)
-    .join(" ");
-  const groups = new Map<DeptId, Leader[]>();
-  if (groupByDept) for (const l of leaders) groups.set(officerDept(l.role), [...(groups.get(officerDept(l.role)) ?? []), l]);
-  const split = groupByDept && groups.size > 1;
-  const row = (l: Leader) => (
-    <LeaderRow key={l.id} l={l} onOpen={onOpen} hq={isHeadquartersMla(l, district)} showSeat={showSeat} showParty={showParty} />
-  );
+export function LeaderRow({ l, state, district, onOpen }: LeaderProps) {
+  const { place, role, local, party, extra } = useLeaderText(l, state, district);
   return (
-    <ul className={s.list} style={{ ["--cols" as string]: cols } as React.CSSProperties}>
-      <li className={s.head} aria-hidden>
-        <span />
-        <span>{t("table.name")}</span>
-        {showSeat && <span>{t("table.seat")}</span>}
-        {showParty && <span>{t("table.party")}</span>}
-        <span />
-      </li>
-      {split
-        ? DEPT_ORDER.filter((d) => groups.has(d)).flatMap((d) => [
-            <li key={`g-${d}`} className={s.group}>
-              {t(`dept.${d}`)}
-            </li>,
-            ...(groups.get(d) ?? []).map(row),
-          ])
-        : leaders.map(row)}
-    </ul>
+    <Row
+      media={<Initials name={l.name} size={36} />}
+      title={
+        <>
+          {l.name}
+          {local && <span lang={scriptLang(local)} style={{ fontWeight: 400, color: "var(--ftp-text-2)" }}>{" · "}{local}</span>}
+        </>
+      }
+      sub={
+        <>
+          {place && <><strong>{place}</strong> · </>}
+          <RoleName parts={role} />
+          {extra && ` · ${extra}`}
+        </>
+      }
+      aside={party ? <PartyName party={party} /> : undefined}
+      onOpen={() => onOpen(l)}
+    />
   );
 }

@@ -1,14 +1,11 @@
 /**
  * ForThePeople.in — Your District. Your Data. Your Right.
  * © 2026 Jayanth M B. MIT License.
- *
- * Session 19 Phase D — district slug → icon registry.
- *
- * Each active district gets a small SVG icon evocative of its identity.
- * Used by the homepage HeroSection district rows + (optionally) by
- * DistrictHeroIllustration on each district overview page.
+ * https://github.com/jayanthmb14/forthepeople
  */
 
+// District slug → its landmark drawing. Use them through
+// src/components/district/DistrictLandmark.tsx.
 import type React from "react";
 import { SugarCaneIcon, type DistrictIconProps } from "./SugarCaneIcon";
 import { CharminarIcon } from "./CharminarIcon";
@@ -23,34 +20,15 @@ import { MarinaTempleIcon } from "./MarinaTempleIcon";
 
 export type { DistrictIconProps };
 
-type DistrictIcon = React.FC<DistrictIconProps>;
-
-export const DISTRICT_ICONS: Record<string, DistrictIcon> = {
-  "mandya": SugarCaneIcon,
-  "hyderabad": CharminarIcon,
+export const DISTRICT_ICONS: Record<string, React.FC<DistrictIconProps>> = {
+  mandya: SugarCaneIcon,
+  hyderabad: CharminarIcon,
   "new-delhi": IndiaGateIcon,
-  "mumbai": GatewayOfIndiaIcon,
-  "kolkata": HowrahBridgeIcon,
+  mumbai: GatewayOfIndiaIcon,
+  kolkata: HowrahBridgeIcon,
   "bengaluru-urban": CircuitIcon,
-  "mysuru": MysorePalaceIcon,
-  "lucknow": ImambaraIcon,
-  "pune": ShaniwarWadaIcon,
-  "chennai": MarinaTempleIcon,
-};
-
-export function getDistrictIcon(slug: string): DistrictIcon | null {
-  return DISTRICT_ICONS[slug] ?? null;
-}
-
-export {
-  SugarCaneIcon,
-  CharminarIcon,
-  IndiaGateIcon,
-  GatewayOfIndiaIcon,
-  HowrahBridgeIcon,
-  CircuitIcon,
-  MysorePalaceIcon,
-  ImambaraIcon,
-  ShaniwarWadaIcon,
-  MarinaTempleIcon,
+  mysuru: MysorePalaceIcon,
+  lucknow: ImambaraIcon,
+  pune: ShaniwarWadaIcon,
+  chennai: MarinaTempleIcon,
 };

@@ -9,8 +9,8 @@
 //    notification → applications open → last date to apply → admit card
 //    → exam → result
 //
-//  Pure helpers (no React) used by the Exams page, its detail sheet and
-//  ExamStepper (tests/exam-timeline.test.ts). Dates are the boards'
+//  Pure helpers (no React) used by the Exams page
+//  (tests/exam-timeline.test.ts). Dates are the boards'
 //  published dates as stored; a missing date stays missing ("not
 //  announced"), never guessed. Days are counted in India time (IST), so
 //  "today" matches the reader's calendar.
@@ -97,12 +97,6 @@ export function nextExamStep(e: ExamDates, now: number): ExamStep | null {
   return examSteps(e, now).find((s) => s.state === "next") ?? null;
 }
 
-/** The most recent step date that has passed (the start of the current wait), or null. */
-export function lastPassedDate(e: ExamDates, now: number): string | null {
-  const done = examSteps(e, now).filter((s) => s.state === "done" && s.date);
-  return done.length ? (done[done.length - 1].date as string) : null;
-}
-
 const STATUS_PHASE: Record<string, ExamPhase> = {
   upcoming: "announced",
   NOTIFICATION_OUT: "announced",
@@ -142,9 +136,26 @@ export function examPhase(e: ExamDates, now: number): ExamPhase {
   return EXAM_PHASES.indexOf(byDate) >= EXAM_PHASES.indexOf(byStatus) ? byDate : byStatus;
 }
 
-/** True while people can still apply or the notice is just out. */
-export function canApply(phase: ExamPhase): boolean {
-  return phase === "announced" || phase === "applyOpen";
+/**
+ * True only while applications are open: the phase says so, or a last date is
+ * still to come and no later opening date is known. A notice alone is not enough
+ * (Dec 2026: "Apply now" stood on an exam that had already been held).
+ */
+export function canApply(e: ExamDates, now: number): boolean {
+  const phase = examPhase(e, now);
+  if (phase !== "announced") return phase === "applyOpen";
+  const has = (d: string | null | undefined): d is string => validMs(d) !== null;
+  return has(e.endDate) && calendarDaysUntil(now, e.endDate) >= 0 && !has(e.startDate);
+}
+
+/**
+ * The steps with no date that can still come: nothing before a step that is
+ * already over (after the exam, an admit card is not "awaited"), and nothing
+ * before the exam once a round has been held.
+ */
+export function pendingSteps(steps: readonly ExamStep[], roundHeld = false): ExamStep[] {
+  const over = steps.reduce((last, s, i) => (s.state === "done" ? Math.max(last, i) : last), roundHeld ? EXAM_STEPS.indexOf("admitCard") : -1);
+  return steps.filter((s, i) => s.state === "tba" && i > over);
 }
 
 // ─────────────────────────────────────────────────────────────────────
@@ -157,7 +168,7 @@ export const CONFIRM_DAYS = 30;
 /** Government sites (.gov.in, .nic.in, .gov) … */
 const OFFICIAL_TLD = /(^|\.)(gov\.in|nic\.in|gov)$/i;
 /** … and recruiters whose own sites are not on a government domain. */
-const OFFICIAL_HOSTS = new Set(["ibps.in", "sbi.co.in", "rbi.org.in", "opportunities.rbi.org.in", "wbbpe.org"]);
+const OFFICIAL_HOSTS = new Set(["ibps.in", "sbi.co.in", "rbi.org.in", "opportunities.rbi.org.in", "wbbpe.org", "nta.ac.in"]);
 
 export interface ExamLinks {
   notificationUrl?: string | null;

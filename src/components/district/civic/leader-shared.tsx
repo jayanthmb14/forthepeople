@@ -3,31 +3,28 @@
  * © 2026 Jayanth M B. MIT License.
  */
 
-// Small shared pieces of the Leadership page: the level (tier) names and
-// small line icons (v5: no emoji), the "how we checked" line, the plain-words role description, and
-// the avatar. Text comes from the "page_leadership" namespace.
+// Small shared pieces of the Leadership page: the level (tier) names and icons, the
+// "how we checked" line, the plain-words role description and the photo.
+// Text comes from the "page_leadership" namespace.
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import Image from "next/image";
+import { BriefcaseBusiness, Building2, Flag, Landmark, Scale, Vote, type LucideIcon } from "lucide-react";
 import type { useTranslations } from "next-intl";
-import { Building, Building2, Landmark, Map as MapIcon, Scale, Users, Vote } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 import type { Leader } from "@/hooks/useRealtimeData";
+import type { Person } from "@/lib/leader-people";
 import { getRoleDescriptionId, getRoleDescriptionIdForText } from "@/lib/constants/role-descriptions";
 import { scriptLang } from "@/lib/utils/script-lang";
 import { localRoleFits } from "@/lib/government-checks";
+import { rolePieces } from "@/lib/role-title";
 
 export type T = ReturnType<typeof useTranslations>;
 
-/** One small line icon per level of government (drawn in the page hue); 6 = the courts (src/lib/civic/leader-level.ts). */
-export const TIER_ICON: Record<number, LucideIcon> = { 1: Landmark, 2: MapIcon, 3: Building2, 4: Vote, 5: Building, 6: Scale };
-
 /**
- * Top-to-bottom order for the "who is above whom" picture and the lists:
- * country → state → the MP and MLAs you vote for → district officers →
- * city and departments, then the courts (listed apart). Unknown levels
- * follow in number order.
+ * Top-to-bottom order of the lists: country → state → the MP and MLAs you
+ * vote for → district officers → city and departments, then the courts
+ * (src/lib/civic/leader-level.ts). Unknown levels follow in number order.
  */
 export const LEVEL_ORDER = [1, 2, 4, 3, 5, 6];
 export function orderTiers(tiers: number[]): number[] {
@@ -36,23 +33,22 @@ export function orderTiers(tiers: number[]): number[] {
   return [...known, ...rest];
 }
 
-export interface TierMeta {
-  label: string;
-  /** Short name for the picture ("Country", "State", …). */
-  short: string;
-  icon: LucideIcon;
-  hint: string;
+const LEVEL_ICON: Record<number, LucideIcon> = { 1: Flag, 2: Landmark, 3: BriefcaseBusiness, 4: Vote, 5: Building2, 6: Scale };
+
+export function tierMeta(tier: number, t: T): { label: string; hint: string; icon: LucideIcon } {
+  const known = LEVEL_ORDER.includes(tier) ? tier : 5;
+  return { icon: LEVEL_ICON[known], label: t(`tiers.${known}.label`), hint: t(`tiers.${known}.hint`) };
 }
-export function tierMeta(tier: number, t: T): TierMeta {
-  if (TIER_ICON[tier]) {
-    return {
-      label: t(`tiers.${tier}.label`),
-      short: t(`tiers.${tier}.short`),
-      icon: TIER_ICON[tier],
-      hint: t(`tiers.${tier}.hint`),
-    };
-  }
-  return { label: t("tiers.other.label", { n: tier }), short: t("tiers.other.short", { n: tier }), icon: Users, hint: "" };
+
+/** "Malavalli (SC) — 186" as "Malavalli": a place people know. */
+export function seatPlace(constituency: string | null | undefined): string | null {
+  return constituency?.split(/\s+—\s+/)[0].replace(/\s*\((?:SC|ST)\)/i, "").trim() || null;
+}
+
+/** A seat kept for candidates of one group: "sc", "st" or null. */
+export function seatKeptFor(constituency: string | null | undefined): "sc" | "st" | null {
+  const m = constituency?.match(/\((SC|ST)\)/i);
+  return m ? (m[1].toLowerCase() as "sc" | "st") : null;
 }
 
 /** Where a leader's record came from, and when it was last checked. */
@@ -81,13 +77,32 @@ export function roleDescription(l: Leader, t: T): string {
   return roleId && t.has(`roles.${roleId}`) ? t(`roles.${roleId}`) : stored ?? t("roleFallback");
 }
 
-/** The role in the reader's language when the record has it (ಜಿಲ್ಲಾಧಿಕಾರಿ on /kn/),
+/** The role in the reader's language: as the record has it (ಜಿಲ್ಲಾಧಿಕಾರಿ on /kn/),
  *  and only while it still fits the English role (localRoleFits: a stale
- *  "(Chief Minister)" in the local role is not shown). */
-export function roleText(l: Leader, locale: string, roleLocal?: string | null): { text: string; lang?: string } {
+ *  "(Chief Minister)" in the local role is not shown), else the translated
+ *  post (src/lib/role-title.ts). What stays English says so. */
+export function roleParts(l: Person<Leader>, t: T, locale: string, district?: string, roleLocal?: string | null): { text: string; lang?: string }[] {
+  // One person, two offices: both on the same card.
+  if (l.also) return [...roleParts({ ...l, also: undefined }, t, locale, district, roleLocal), ...roleParts(l.also, t, locale, district)];
   const local = roleLocal ?? l.roleLocal;
-  if (local && scriptLang(local) === locale && localRoleFits(l.role, local)) return { text: local, lang: scriptLang(local) };
-  return { text: l.role };
+  if (local && scriptLang(local) === locale && localRoleFits(l.role, local)) return [{ text: local }];
+  if (locale === "en") return [{ text: l.role }];
+  const seen = new Set<string>();
+  return rolePieces(l.role, district)
+    .map((p) => (p.post ? { text: [t(`posts.${p.post}`), p.text].filter(Boolean).join(", ") } : { text: p.text ?? "", lang: "en" }))
+    .filter((p) => !seen.has(p.text) && Boolean(seen.add(p.text)));
+}
+
+export const roleText = (...args: Parameters<typeof roleParts>): string => roleParts(...args).map((p) => p.text).join("; ");
+
+/** The role as it is shown, each part with its language. */
+export function RoleName({ parts }: { parts: { text: string; lang?: string }[] }) {
+  return parts.map((p, i) => (
+    <Fragment key={p.text}>
+      {i > 0 && "; "}
+      <span lang={p.lang}>{p.text}</span>
+    </Fragment>
+  ));
 }
 
 /** Placeholder rows are stored as "[To be updated]" and shown in italics. */
@@ -95,58 +110,19 @@ export function isPlaceholderName(name: string): boolean {
   return name.trim().startsWith("[");
 }
 
-/** Photo when we have one; otherwise the person's initials on a disc in the page hue. */
-export function LeaderAvatar({ name, photoUrl, size = 56 }: { name: string; photoUrl?: string | null; size?: number }) {
-  const [imgError, setImgError] = useState(false);
-  const initials = isPlaceholderName(name)
-    ? "?"
-    : name
-        .replace(/[^\p{L}\s]/gu, " ")
-        .split(/\s+/)
-        .filter(Boolean)
-        .map((w) => w[0])
-        .join("")
-        .slice(0, 2)
-        .toUpperCase();
-  const ring: React.CSSProperties = {
-    width: size,
-    height: size,
-    borderRadius: "50%",
-    flexShrink: 0,
-    overflow: "hidden",
-    border: "2px solid color-mix(in srgb, var(--hue) 28%, #fff)",
-  };
-  if (photoUrl && !imgError) {
-    return (
-      <span style={{ ...ring, display: "block" }}>
-        <Image
-          src={photoUrl}
-          alt=""
-          width={size}
-          height={size}
-          onError={() => setImgError(true)}
-          style={{ width: "100%", height: "100%", objectFit: "cover" }}
-          unoptimized
-        />
-      </span>
-    );
-  }
+/** The person's photo, when we have one. */
+export function LeaderPhoto({ photoUrl, size = 56 }: { photoUrl?: string | null; size?: number }) {
+  const [failed, setFailed] = useState(false);
+  if (!photoUrl || failed) return null;
   return (
-    <span
-      aria-hidden
-      style={{
-        ...ring,
-        background: "var(--hue-tint)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        fontFamily: "var(--ftp-font-display)",
-        fontSize: Math.round(size * 0.34),
-        fontWeight: 650,
-        color: "var(--hue-deep)",
-      }}
-    >
-      {initials}
-    </span>
+    <Image
+      src={photoUrl}
+      alt=""
+      width={size}
+      height={size}
+      onError={() => setFailed(true)}
+      style={{ width: size, height: size, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }}
+      unoptimized
+    />
   );
 }

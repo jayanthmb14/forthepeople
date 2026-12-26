@@ -1,0 +1,28 @@
+/*
+ * ForThePeople.in — Your District. Your Data. Your Right.
+ * © 2026 Jayanth M B. MIT License.
+ *
+ * "Did you know?" on the overview (DidYouKnow.tsx). Tokens only; the colour
+ * is that of the fact's topic.
+ */
+.body { display: flex; flex-direction: column; gap: 6px; min-height: 172px; }
+.body > * { margin: 0; }
+.question { font-size: 16px; line-height: 23px; font-weight: 600; color: var(--ftp-text); overflow-wrap: anywhere; }
+.answer { font-size: 22px; line-height: 30px; font-weight: 700; letter-spacing: -0.01em; color: var(--hue-deep); overflow-wrap: anywhere; }
+.text { font-size: 14px; line-height: 21px; color: var(--ftp-text-2); overflow-wrap: anywhere; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: auto; }
+.step { font-size: 13px; line-height: 19px; color: var(--ftp-text-2); }
+
+.thenNow { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.thenNow > span { flex: 1 1 0; min-width: 0; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--hue-tint) 55%, var(--ftp-surface)); font-size: 13px; line-height: 19px; color: var(--ftp-text); }
+.thenNow > [data-now] { background: var(--hue-pop); }
+.thenNow b { display: block; font-size: 18px; line-height: 25px; color: var(--hue-deep); }
+.thenNow svg { flex: none; color: var(--hue); }
+
+.barBox { display: grid; gap: 6px; padding: 6px 0 2px; }
+.track { position: relative; display: block; height: 14px; border-radius: 7px; background: var(--ftp-surface-2); }
+.fill, .over { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: 7px; background: var(--hue); }
+.over { border-start-start-radius: 0; border-end-start-radius: 0; background: var(--ftp-warn); }
+.mark { position: absolute; inset-block: -4px; width: 3px; margin-inline-start: -1px; border-radius: 2px; background: var(--ftp-text); }
+.markText { font-size: 13px; line-height: 19px; color: var(--ftp-text-2); }
+.count { display: flex; flex-wrap: wrap; gap: 3px; font-size: 17px; line-height: 1.25; }

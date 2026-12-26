@@ -35,6 +35,12 @@ describe("client message scopes", () => {
     expect(scopes["state/district/finance"]).toContain("page_finance");
   });
 
+  it("a topic does not send again what the district and the site already sent", () => {
+    const around = new Set([...scopes.root, ...scopes["state/district"]]);
+    expect(scopes["state/district"].filter((n) => scopes.root.includes(n))).toEqual([]);
+    for (const [k, list] of Object.entries(scopes)) if (k.startsWith("state/district/")) expect(list.filter((n) => around.has(n)), k).toEqual([]);
+  });
+
   it("pickNamespaces keeps only the named, present namespaces", () => {
     expect(pickNamespaces({ a: { x: "1" }, b: { y: "2" }, c: "3" }, ["a", "c", "missing"])).toEqual({ a: { x: "1" }, c: "3" });
   });

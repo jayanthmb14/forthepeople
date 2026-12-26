@@ -72,9 +72,6 @@ export const KIND_SEVERITY: Record<WeatherKind, number> = {
   thunder: 10,
 };
 
-/** Kinds that mean "wet": the rain-drop pictures and the umbrella tip. */
-export const WET_KINDS: ReadonlySet<WeatherKind> = new Set<WeatherKind>(["drizzle", "rain", "showers", "heavyRain", "thunder", "snow"]);
-
 /** WMO weather code (Open-Meteo `weather_code`) → kind. */
 export function kindFromWmo(code: number | null | undefined): WeatherKind {
   if (code === null || code === undefined || !Number.isFinite(code)) return "unknown";
@@ -142,9 +139,4 @@ export function worstKind(kinds: readonly WeatherKind[]): WeatherKind {
   let out: WeatherKind = "unknown";
   for (const k of kinds) if (KIND_SEVERITY[k] > KIND_SEVERITY[out]) out = k;
   return out;
-}
-
-/** True for kinds whose picture changes at night (sun → moon). */
-export function hasNightPicture(kind: WeatherKind): boolean {
-  return kind === "clear" || kind === "mostlyClear" || kind === "partly";
 }

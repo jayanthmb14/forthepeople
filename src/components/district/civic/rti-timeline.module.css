@@ -1,0 +1,16 @@
+/* Three stops on a line: across on a wide page, down on a narrow one. */
+.line { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.stop { position: relative; display: grid; grid-template-rows: auto 1fr; gap: 10px; min-width: 0; }
+.stop:not(:last-child)::before { content: ""; position: absolute; top: 19px; left: 40px; right: -12px; height: 2px; background: var(--hue-pop); }
+.mark { position: relative; }
+.mark > :first-child { box-sizing: border-box; border: 1px solid var(--hue-pop); }
+.card { padding: 16px; display: grid; gap: 4px; align-content: start; }
+@media (max-width: 767px) {
+  .line { grid-template-columns: minmax(0, 1fr); }
+  .stop { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto; gap: 12px; }
+  .stop:not(:last-child)::before { top: 40px; bottom: -12px; left: 19px; right: auto; width: 2px; height: auto; }
+}
+/* The date field: Chrome drops the ring while its calendar button has the focus. */
+.date { max-width: 240px; }
+.date:focus-within { outline: 2px solid var(--ftp-focus); outline-offset: 2px; }
+.date::-webkit-calendar-picker-indicator:focus-visible { outline: 2px solid var(--ftp-focus); }

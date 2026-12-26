@@ -5,20 +5,14 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { recordAdminAuthFailure, requireAdminCookie } from "@/lib/admin-auth";
+import { acceptTotpCode, recordAdminAuthFailure, requireAdmin } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
-import { verifyTOTP } from "@/lib/totp";
+import { logAuditAuto } from "@/lib/audit-log";
 import { getClientIp, hashIp, rateLimit, resetRateLimit } from "@/lib/rate-limit";
-
-// Cookie-only — see setup/route.ts for why the header path is excluded.
-async function isAuthed() {
-  const { ok } = await requireAdminCookie();
-  return ok;
-}
 
 // POST: { code: "123456" } — verify and enable 2FA
 export async function POST(req: NextRequest) {
-  if (!(await isAuthed())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await requireAdmin()).ok) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   // A code check is a credential check: throttle it (fail closed), like
   // 2fa/disable and the vault unlock.
@@ -31,7 +25,8 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const { code } = await req.json() as { code: string };
+  const body = await req.json().catch(() => ({}));
+  const code = typeof body.code === "string" ? body.code.replace(/\s+/g, "") : "";
   if (!code) return NextResponse.json({ error: "code required" }, { status: 400 });
 
   const adminAuth = await prisma.adminAuth.findUnique({ where: { id: "admin" } });
@@ -44,8 +39,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "2FA is already on" }, { status: 409 });
   }
 
-  const valid = verifyTOTP(adminAuth.totpSecret, code);
-  if (!valid) {
+  if (!(await acceptTotpCode(adminAuth.totpSecret, code))) {
     await recordAdminAuthFailure();
     return NextResponse.json({
       error: "Code doesn't match. Make sure your app shows the latest code.",
@@ -60,5 +54,6 @@ export async function POST(req: NextRequest) {
     data: { totpEnabled: true, totpVerifiedAt: new Date() },
   });
 
+  await logAuditAuto({ action: "2fa_enabled", resource: "AdminAuth" });
   return NextResponse.json({ enabled: true, message: "2FA is now active" });
 }

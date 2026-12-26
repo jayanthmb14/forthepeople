@@ -6,6 +6,7 @@
 
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { errorSummary, responseSummary } from "@/lib/error-summary";
 import { requireAdmin } from "@/lib/admin-auth";
 import { capturedPaymentFromRazorpay } from "@/lib/supporter-payment";
 import { recordOneTimePayment } from "@/lib/record-supporter-payment";
@@ -33,8 +34,7 @@ export async function POST() {
       { headers: { Authorization: `Basic ${auth}` } }
     );
     if (!res.ok) {
-      const err = await res.text();
-      return NextResponse.json({ error: `Razorpay API error: ${err}` }, { status: 500 });
+      return NextResponse.json({ error: `Razorpay refused the request (${await responseSummary(res)})` }, { status: 502 });
     }
 
     const data = await res.json() as { items: Record<string, unknown>[] };
@@ -49,7 +49,7 @@ export async function POST() {
     // message and tier typed at checkout, an expiry, and never a row for a
     // monthly subscription debit (src/lib/supporter-payment.ts).
     for (const item of payments) {
-      if (item.status !== "captured") { skipped++; continue; }
+      if (item.status !== "captured" || Number(item.amount_refunded ?? 0) > 0) { skipped++; continue; }
       const payment = capturedPaymentFromRazorpay(item);
       if (!payment.paymentId || payment.invoiceId) { skipped++; continue; }
 
@@ -69,10 +69,7 @@ export async function POST() {
       total: payments.length,
     });
   } catch (err) {
-    console.error("[sync-razorpay]", err);
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Sync failed" },
-      { status: 500 }
-    );
+    console.error("[sync-razorpay]", errorSummary(err));
+    return NextResponse.json({ error: "Sync failed" }, { status: 500 });
   }
 }

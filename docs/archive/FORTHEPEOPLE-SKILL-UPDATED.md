@@ -11,7 +11,7 @@ description: "Complete blueprint for ForThePeople.in — India's citizen transpa
 STATUS:           Sections 1-10 COMPLETE + Contributor system + All states unlocked. Fully deployed.
 LIVE URL:         https://forthepeople.in
 GITHUB:           https://github.com/jayanthmb14/forthepeople (PUBLIC — clean history, MIT with Attribution)
-VERCEL:           zurvoapp Pro (scope: zurvoapps-projects)
+VERCEL:           (owner) Pro (scope: (team))
 ACTIVE DISTRICTS: 10 across 7 states (Karnataka: Mandya, Mysuru, Bengaluru Urban;
                   Delhi: New Delhi; Maharashtra: Mumbai + Pune;
                   West Bengal: Kolkata; Tamil Nadu: Chennai;
@@ -467,7 +467,7 @@ NEVER change map without testing all 36 states render correctly in browser
 ```bash
 git push origin main     # triggers auto-deploy via Vercel GitHub integration
 # NEVER: npx vercel --prod (scope issues)
-# Git email MUST be: jayanthmbj@gmail.com
+# Git email MUST be: (owner's address)
 ```
 
 ### Watermarking — always preserve
@@ -768,7 +768,7 @@ scripts/cleanup-test-contributors.ts   — Removes [TEST] records before deploy
 
 7. **Deploy via git push** — Never `npx vercel --prod`. Uses wrong scope.
 
-8. **git email** — Must be `jayanthmbj@gmail.com`. Vercel rejects other authors.
+8. **git email** — Must be `(owner's address)`. Vercel rejects other authors.
 
 9. **ANTHROPIC_BASE_URL env priority** — Env var ALWAYS beats DB setting. Never change the priority order.
 

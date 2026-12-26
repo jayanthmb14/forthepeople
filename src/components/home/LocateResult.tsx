@@ -26,12 +26,11 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowRight, LocateFixed, X } from "lucide-react";
+import { X } from "lucide-react";
 import { getDistrict } from "@/lib/constants/districts";
 import { usePlaceText } from "@/i18n/client";
 import { districtNameIn, placeNamePair } from "@/i18n/place-name";
 import type { LocateStatus } from "./useLocate";
-import DistrictLandmark, { hasLandmark } from "./DistrictLandmark";
 import s from "./finder.module.css";
 
 export interface LocateResultProps {
@@ -77,9 +76,6 @@ export default function LocateResult({ status, floating = false, onClose, onRetr
     body = (
       <>
         <div className={s.resultHead}>
-          <span className={s.resultBadge} aria-hidden>
-            {d && hasLandmark(d.slug) ? <DistrictLandmark slug={d.slug} size={30} /> : <LocateFixed size={22} />}
-          </span>
           <div style={{ minWidth: 0 }}>
             <p className={s.resultEyebrow}>{tp("youAreIn")}</p>
             <Heading ref={headingRef} tabIndex={-1} className={s.resultTitle}>
@@ -95,11 +91,9 @@ export default function LocateResult({ status, floating = false, onClose, onRetr
         </div>
         {status.kind === "found-live" && d ? (
           <>
-            {reg?.tagline && <p className={s.resultTag}>{place.label(reg.tagline)}</p>}
             <div className={s.resultActions}>
               <Link href={`/${locale}/${d.stateSlug}/${d.slug}`} className={s.btnPrimary} onClick={onNavigate}>
                 {tp("open", { name: title })}
-                <ArrowRight size={16} aria-hidden />
               </Link>
             </div>
           </>
@@ -131,9 +125,6 @@ export default function LocateResult({ status, floating = false, onClose, onRetr
     body = (
       <>
         <div className={s.resultHead}>
-          <span className={`${s.resultBadge} ${s.resultBadgeWarn}`} aria-hidden>
-            <LocateFixed size={22} />
-          </span>
           <Heading ref={headingRef} tabIndex={-1} className={s.resultTitle}>
             {denied ? t("deniedTitle") : t("errorTitle")}
           </Heading>

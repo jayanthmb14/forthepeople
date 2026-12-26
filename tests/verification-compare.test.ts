@@ -23,7 +23,7 @@ import {
   withinAbs,
   withinRel,
 } from "@/lib/verification/compare";
-import { classifyStateOffice, coreOffices, roleIsForState, roleSlug } from "@/lib/verification/offices";
+import { classifyStateOffice, coreOffices, roleIsForState } from "@/lib/verification/offices";
 import type { SourceCheck } from "@/lib/verification/types";
 
 const at = (iso: string) => new Date(iso);
@@ -226,9 +226,5 @@ describe("state offices", () => {
     expect(roleIsForState("Chief Secretary, GNCTD", "Delhi")).toBe(true);
     expect(roleIsForState("Lieutenant Governor of NCT of Delhi", "Delhi")).toBe(true);
     expect(roleIsForState("MLA, Kanakapura (Deputy CM", "Karnataka")).toBe(true);
-  });
-  it("roleSlug", () => {
-    expect(roleSlug("MLA, Kanakapura (Deputy CM)")).toBe("mla-kanakapura");
-    expect(roleSlug("Superintendent of Police, Mandya")).toBe("superintendent-of-police-mandya");
   });
 });

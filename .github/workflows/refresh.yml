@@ -5,8 +5,9 @@
 # database's free plan allows 5 GB of reading a month.
 #
 # This repository is public, so:
-#  - it never runs for pull requests, and the secrets belong to the
-#    "production" environment, which only the main branch may use;
+#  - it never runs for pull requests, and the job runs only on the main branch;
+#  - the secrets belong to the "Production" environment. GitHub limits that to
+#    main only after the owner says so there (STATIC-SITE.md, "Set up once");
 #  - each secret is given only to the step that needs it;
 #  - the jobs print names, outcomes and counts only.
 name: Refresh data and publish
@@ -53,6 +54,23 @@ jobs:
       NEXT_TELEMETRY_DISABLED: "1"
 
     steps:
+      # First, so that a missing key is named within seconds. This step only
+      # learns whether each secret exists, never its value.
+      - name: Check that the keys are set
+        run: |
+          missing=""
+          for name in DATABASE_URL CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            test "${!name}" = true || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Not set yet:$missing. The live site is unchanged. See docs/RUNBOOKS/STATIC-SITE.md, \"Set up once\"."
+            exit 1
+          fi
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL != '' }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
@@ -71,6 +89,7 @@ jobs:
         id: collect
         if: inputs.jobs != 'none'
         continue-on-error: true
+        timeout-minutes: 40 # a job that hangs must not stop the publishing
         run: node scripts/run-jobs.mjs $JOBS
         env:
           JOBS: ${{ inputs.jobs || 'due' }}
@@ -116,7 +135,7 @@ jobs:
 
       - name: Publish
         working-directory: scripts/static-site
-        run: npx -y wrangler@4.177.0 deploy
+        run: npx --no-install wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

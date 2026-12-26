@@ -20,6 +20,8 @@ describe("tapShare", () => {
   it("uses tenths in between, and per 100 instead of a false 0", () => {
     expect(tapShare(82, 100)).toEqual({ per: 10, n: 8 });
     expect(tapShare(3, 100)).toEqual({ per: 100, n: 3 });
+    expect(tapShare(380318, 401102)).toEqual({ per: 100, n: 95 }); // Mandya, Dec 2026
+    expect(tapShare(870, 1000)).toEqual({ per: 100, n: 87 });
     expect(tapShare(0, 100)).toEqual({ per: 10, n: 0 });
     expect(tapShare(0, 0)).toEqual({ per: 10, n: 0 });
   });

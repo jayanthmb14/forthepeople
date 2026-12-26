@@ -9,6 +9,8 @@
 // Query params: ?district=mandya&state=karnataka&taluk=...
 // Response: { data: T, meta: { district, module, updatedAt, fromCache } }
 // ═══════════════════════════════════════════════════════════
+import { workingLink } from "@/lib/working-link";
+import { cropName } from "@/lib/crop-names";
 import { NextRequest, NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/db";
@@ -19,6 +21,8 @@ import { localizeRows } from "@/lib/translation/overlay";
 import {
   ACTIVE_TRANSPORT,
   BORN_HERE_PERSONALITY,
+  lastingBio,
+  ECI_RESULT,
   electionResultsWithheld,
   JJM_DISTRICT_TOTAL,
   LOCAL_INFRA,
@@ -32,12 +36,17 @@ import {
   SHOWN_BUDGET_ALLOCATION,
   SHOWN_BUDGET_ENTRY,
   SHOWN_CRIME,
+  SHOWN_SCHEME,
   SHOWN_TRAFFIC,
   VERIFIED_PANCHAYAT,
   VERIFIED_SUGAR_SEASON,
   bySeverity,
   shownCropPrices,
+  SHOWN_SCHOOL,
+  shownIndustries,
   taluksForDisplay,
+  districtForDisplay,
+  villagesForDisplay,
 } from "@/lib/data-filters";
 import { withPublishedSpend } from "@/lib/money/budget-shown";
 import { readDistrictSnapshot } from "@/scraper/lib/district-snapshot";
@@ -53,6 +62,7 @@ import { loadCensus2011 } from "@/lib/census-2011-db";
 import { schoolForDisplay } from "@/lib/school-rows";
 import { displayHeadline, newsForDisplay } from "@/lib/news-quality";
 import { districtAliases } from "@/lib/news-keywords";
+import { realProjects } from "@/lib/civic/project-facts";
 
 // Modules whose payload carries live text with stored translations
 // (src/lib/translation). Every other module ignores ?locale=.
@@ -174,10 +184,11 @@ async function fetchModule(module: string, districtSlug: string, stateSlug: stri
         include: {
           taluks: { select: { id: true, name: true, nameLocal: true, slug: true } },
           leaders: { where: { active: true, ...NOT_FROM_NEWS_OPTIONAL }, orderBy: { tier: "asc" } },
+          // Counted below by the Projects page's rule (no news items, no doubles).
+          infraProjects: { where: LOCAL_INFRA, select: { name: true, status: true, description: true } },
           _count: {
             select: {
-              infraProjects: { where: LOCAL_INFRA },
-              schemes: true,
+              schemes: { where: SHOWN_SCHEME },
               policeStations: true,
               schools: true,
             },
@@ -193,7 +204,17 @@ async function fetchModule(module: string, districtSlug: string, stateSlug: stri
       // (Sept 2026 audit — src/lib/census-2011.ts).
       const census = await loadCensus2011(did);
       const shown = d ? withCensusFigures(d, census) : d;
-      return { data: shown ? { ...shown, schoolsFrom: udise ? "udise" : "listed", figuresFrom: census ? "census-2011" : "district" } : shown, meta };
+      if (!shown) return { data: shown, meta };
+      const { infraProjects, ...fields } = shown;
+      return {
+        data: {
+          ...districtForDisplay(fields),
+          _count: { ...shown._count, infraProjects: realProjects(infraProjects).length },
+          schoolsFrom: udise ? "udise" : "listed",
+          figuresFrom: census ? "census-2011" : "district",
+        },
+        meta,
+      };
     }
 
     // ══════════════════════════════════════════════════
@@ -283,7 +304,8 @@ async function fetchModule(module: string, districtSlug: string, stateSlug: stri
         orderBy: [{ date: "desc" }, { commodity: "asc" }],
         take: 100,
       });
-      return { data, meta: { ...meta, lastUpdated: newestDate(data, "date") } };
+      const named = data.map((r) => ({ ...r, commodity: cropName(r.commodity) }));
+      return { data: named, meta: { ...meta, lastUpdated: newestDate(data, "date") } };
     }
 
     // ══════════════════════════════════════════════════
@@ -385,10 +407,10 @@ async function fetchModule(module: string, districtSlug: string, stateSlug: stri
       // Bhandar); the page never showed the flag, so retired schemes looked
       // current (Sept 2026 audit).
       const data = await prisma.scheme.findMany({
-        where: { districtId: did, active: true },
+        where: { districtId: did, ...SHOWN_SCHEME },
         orderBy: [{ category: "asc" }, { name: "asc" }],
       });
-      return { data, meta };
+      return { data: data.map((s) => ({ ...s, applyUrl: workingLink(s.applyUrl) })), meta };
     }
 
     // ══════════════════════════════════════════════════
@@ -401,6 +423,8 @@ async function fetchModule(module: string, districtSlug: string, stateSlug: stri
         where: { districtId: did, duplicateOf: null },
         orderBy: { publishedAt: "desc" },
         take: 60,
+        // The feed's raw HTML text; no page uses it.
+        omit: { originalSummary: true },
       });
       const stateName = district.state.name || getStateConfig(stateSlug)?.name || "";
       // Sept 2026 audit (src/lib/news-quality.ts): no promotions, no
@@ -481,22 +505,17 @@ async function fetchModule(module: string, districtSlug: string, stateSlug: stri
     // 16. ELECTIONS
     // ══════════════════════════════════════════════════
     case "elections": {
-      // Results are WITHHELD until checked against ECI (Sept 2026). The
-      // ElectionResult rows were seeded, not taken from ECI: wrong winners
-      // (Mandya 2024 lists Nikhil Kumaraswamy; H.D. Kumaraswamy won), a
-      // Mysuru seat filed under Mandya, round "votes" (520000), placeholder
-      // runners-up ("AIADMK candidate"), rows marked "approximate", and the
-      // same seat twice with different counts — all labelled "ECI". Showing
-      // them would break the no-fabrication rule. Flip ELECTION_RESULTS_WITHHELD
-      // (src/lib/data-filters.ts) to false once the table is re-loaded from
-      // results.eci.gov.in.
+      // Only districts whose every row was re-checked against ECI's
+      // statistical reports send results (ELECTION_RESULTS_VERIFIED in
+      // src/lib/data-filters.ts); the rows seeded in 2026 had wrong winners
+      // and rounded votes.
       const withheld = electionResultsWithheld(districtSlug);
       const [results, booths] = await Promise.all([
         withheld
           ? Promise.resolve([])
           : prisma.electionResult.findMany({
-              where: { districtId: did },
-              orderBy: [{ year: "desc" }, { constituency: "asc" }],
+              where: { districtId: did, ...ECI_RESULT },
+              orderBy: [{ year: "desc" }, { electionType: "asc" }, { constituency: "asc" }],
               take: 100,
             }),
         prisma.pollingBooth.findMany({
@@ -505,7 +524,7 @@ async function fetchModule(module: string, districtSlug: string, stateSlug: stri
           take: 50,
         }),
       ]);
-      return { data: { results, booths, resultsWithheld: withheld }, meta };
+      return { data: { results, booths, resultsWithheld: withheld || results.length === 0 }, meta };
     }
 
     // ══════════════════════════════════════════════════
@@ -536,7 +555,7 @@ async function fetchModule(module: string, districtSlug: string, stateSlug: stri
       // figures come from it whenever it exists, never from adding up the list.
       const [rows, snapshot] = await Promise.all([
         prisma.school.findMany({
-          where: { districtId: did },
+          where: { districtId: did, ...SHOWN_SCHOOL },
           include: { results: { orderBy: { year: "desc" }, take: 3 } },
           orderBy: { name: "asc" },
           take: 200,
@@ -638,7 +657,7 @@ async function fetchModule(module: string, districtSlug: string, stateSlug: stri
     // ══════════════════════════════════════════════════
     case "local-industries": {
       const data = await prisma.localIndustry.findMany({
-        where: { districtId: did, active: true },
+        where: { districtId: did, ...shownIndustries(districtSlug) },
         orderBy: [{ category: "asc" }, { name: "asc" }],
       });
       return { data, meta };
@@ -746,18 +765,18 @@ async function fetchModule(module: string, districtSlug: string, stateSlug: stri
         },
         orderBy: { name: "asc" },
       });
-      // Seeded taluk people and areas are never sent (SHOW_TALUK_FIGURES).
+      // Seeded taluk people, areas and villages are never sent (SHOW_TALUK_FIGURES, SHOW_VILLAGES).
       const census = SHOW_TALUK_FIGURES ? await loadCensus2011(did) : null;
-      return { data: taluksForDisplay(rows, { census }), meta };
+      return { data: villagesForDisplay(taluksForDisplay(rows, { census })), meta };
     }
 
     case "famous-personalities": {
       // Born in the district only (BORN_HERE_PERSONALITY).
-      const data = await prisma.famousPersonality.findMany({
+      const rows = await prisma.famousPersonality.findMany({
         where: { districtId: did, ...BORN_HERE_PERSONALITY },
         orderBy: [{ category: "asc" }, { name: "asc" }],
       });
-      return { data, meta };
+      return { data: rows.map((p) => ({ ...p, bio: lastingBio(p.bio), wikiUrl: workingLink(p.wikiUrl) })), meta };
     }
 
     default:

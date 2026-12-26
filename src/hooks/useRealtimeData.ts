@@ -11,6 +11,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { apiQuery } from "@/lib/api-client";
+import { moduleUrl } from "@/lib/page-queries";
 import { useDistrictData } from "./useDistrictData";
 
 // ── Types ────────────────────────────────────────────────
@@ -259,6 +261,7 @@ export interface NewsItem {
 
 export interface PoliceStation {
   id: string;
+  talukId?: string | null;
   name: string;
   nameLocal?: string | null;
   address?: string | null;
@@ -320,6 +323,8 @@ export interface ElectionResult {
   runnerUpParty?: string | null;
   runnerUpVotes?: number | null;
   turnoutPct?: number | null;
+  votesPolled?: number | null;
+  totalVoters?: number | null;
   margin?: number | null;
   source: string;
 }
@@ -700,16 +705,8 @@ export interface PopulationProfileResponse {
 
 export function usePopulationProfile(district: string, state: string) {
   return useQuery<PopulationProfileResponse, Error>({
-    queryKey: ["population-profile", district, state],
-    queryFn: async () => {
-      const res = await fetch(
-        `/api/data/population/profile?district=${encodeURIComponent(district)}&state=${encodeURIComponent(state)}`,
-      );
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    },
+    ...apiQuery<PopulationProfileResponse>(moduleUrl("population/profile", state, district)),
     enabled: Boolean(district && state),
-    staleTime: 10 * 60_000,
   });
 }
 
@@ -785,8 +782,4 @@ export interface ExamsData {
     upcomingExams: number;
     totalStaffingRecords: number;
   };
-}
-
-export function useExams(district: string, state: string) {
-  return useDistrictData<ExamsData>("exams", district, state);
 }

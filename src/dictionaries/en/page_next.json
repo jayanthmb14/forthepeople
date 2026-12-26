@@ -1,0 +1,208 @@
+{
+  "alerts": {
+    "weather": {
+      "q": "Will it rain in the next few days?",
+      "a": "See the weather"
+    }
+  },
+  "weather": {
+    "alerts": {
+      "q": "Is there a government warning now?",
+      "a": "See alerts and warnings"
+    }
+  },
+  "news": {
+    "infrastructure": {
+      "q": "What is the government building here?",
+      "a": "See the projects"
+    }
+  },
+  "crops": {
+    "water": {
+      "q": "Is there enough water for the fields?",
+      "a": "See how full the dams are"
+    },
+    "farm": {
+      "q": "Not sure what to grow next?",
+      "a": "See farm and soil advice"
+    },
+    "weather": {
+      "q": "Will it rain in the next few days?",
+      "a": "See the weather"
+    }
+  },
+  "farm": {
+    "crops": {
+      "q": "What are crops selling for?",
+      "a": "See the market prices"
+    }
+  },
+  "water": {
+    "jjm": {
+      "q": "Does this water reach every home?",
+      "a": "See tap water in the villages"
+    },
+    "groundwater": {
+      "q": "How much water is left under the ground?",
+      "a": "See water under the ground"
+    }
+  },
+  "jjm": {
+    "gram-panchayat": {
+      "q": "Who looks after the water in my village?",
+      "a": "See the village councils"
+    },
+    "groundwater": {
+      "q": "How much water is left under the ground?",
+      "a": "See water under the ground"
+    }
+  },
+  "schools": {
+    "schemes": {
+      "q": "Can my child get a scholarship?",
+      "a": "See the government schemes"
+    }
+  },
+  "infrastructure": {
+    "file-rti": {
+      "q": "Want to know when work will start?",
+      "a": "Ask the government with an RTI"
+    }
+  },
+  "courts": {
+    "citizen-corner": {
+      "q": "Need free legal help?",
+      "a": "See the helplines and your rights"
+    }
+  },
+  "police": {
+    "citizen-corner": {
+      "q": "Whom do I call for other help?",
+      "a": "See all the helplines"
+    }
+  },
+  "citizen-corner": {
+    "services": {
+      "q": "Need a certificate?",
+      "a": "See which papers to take"
+    }
+  },
+  "exams": {
+    "services": {
+      "q": "Which certificates will I need?",
+      "a": "See how to get them"
+    }
+  },
+  "services": {
+    "offices": {
+      "q": "Where do I go for this?",
+      "a": "See the government offices"
+    }
+  },
+  "offices": {
+    "services": {
+      "q": "Which papers should I take with me?",
+      "a": "See how to get certificates"
+    }
+  },
+  "schemes": {
+    "services": {
+      "q": "Do I need a caste or income certificate?",
+      "a": "See how to get one"
+    }
+  },
+  "housing": {
+    "schemes": {
+      "q": "What other help can my family get?",
+      "a": "See the government schemes"
+    }
+  },
+  "health": {
+    "schemes": {
+      "q": "Can the government pay part of the bill?",
+      "a": "See the government schemes"
+    }
+  },
+  "population": {
+    "schools": {
+      "q": "Are there enough teachers for the children?",
+      "a": "See the schools"
+    }
+  },
+  "gram-panchayat": {
+    "jjm": {
+      "q": "Do the village homes have a tap?",
+      "a": "See tap water in the villages"
+    },
+    "leadership": {
+      "q": "Who else runs this district?",
+      "a": "See the leaders and officers"
+    }
+  },
+  "leadership": {
+    "infrastructure": {
+      "q": "What is the government building here?",
+      "a": "See the projects"
+    }
+  },
+  "elections": {
+    "leadership": {
+      "q": "Who won, and who are they?",
+      "a": "See the leaders and officers"
+    }
+  },
+  "finance": {
+    "infrastructure": {
+      "q": "What is the government building here?",
+      "a": "See the projects"
+    }
+  },
+  "tenders": {
+    "infrastructure": {
+      "q": "Which big works are planned here?",
+      "a": "See the projects"
+    }
+  },
+  "industries": {
+    "exams": {
+      "q": "Looking for a government job?",
+      "a": "See the exams and jobs"
+    }
+  },
+  "power": {
+    "citizen-corner": {
+      "q": "Whom do I call when the lights go out?",
+      "a": "See the helplines"
+    }
+  },
+  "transport": {
+    "infrastructure": {
+      "q": "Are new roads or lines coming?",
+      "a": "See the projects"
+    }
+  },
+  "responsibility": {
+    "file-rti": {
+      "q": "Have a question for the government?",
+      "a": "See how to ask with an RTI"
+    }
+  },
+  "rti": {
+    "file-rti": {
+      "q": "Want to ask your own question?",
+      "a": "See how to write an RTI"
+    }
+  },
+  "file-rti": {
+    "offices": {
+      "q": "Where is the office I want to ask?",
+      "a": "See the government offices"
+    }
+  },
+  "famous-personalities": {
+    "leadership": {
+      "q": "Who runs the district today?",
+      "a": "See the leaders and officers"
+    }
+  }
+}

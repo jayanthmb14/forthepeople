@@ -34,7 +34,7 @@ This is a solo-maintained project. Reviews happen in batches; small PRs get merg
 
 ## Prerequisites
 
-- **Node.js 24** — the version is pinned in `.nvmrc` (`nvm use`) and enforced by `package.json` `engines`. Vercel builds on 24 too.
+- **Node.js 24** — the version is pinned in `.nvmrc` (`nvm use`) and enforced by `package.json` `engines`. The publishing job builds on 24 too.
 - **npm** (comes with Node.js)
 - **PostgreSQL** — We recommend [Neon](https://neon.tech/) (free tier available) for a cloud-hosted database
 - **Git** — [Download here](https://git-scm.com/)

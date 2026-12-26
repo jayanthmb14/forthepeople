@@ -35,7 +35,7 @@ export async function checkoutFor(orderId: string | null): Promise<CheckoutAnswe
  * keyed by the payment id, so the verify route and the webhook can both run
  * (in either order) and an existing row only gets status "success" — it is
  * never overwritten. Returns false when no row may be written (a monthly
- * subscription debit, no payment id, no amount).
+ * subscription debit, no payment id, no amount, refunded).
  *
  * `checkout` may be passed when the caller already has the order's
  * Contribution; otherwise it is looked up by order id.
@@ -44,6 +44,9 @@ export async function recordOneTimePayment(payment: CapturedPayment, checkout?: 
   const answers = checkout !== undefined ? checkout : await checkoutFor(payment.orderId);
   const data = oneTimeSupporterData(payment, answers);
   if (!data) return false;
+  // A gift refunded in full stays off the wall, also when its checkout or event is sent again.
+  const existing = await prisma.supporter.findUnique({ where: { paymentId: data.paymentId }, select: { status: true } });
+  if (existing?.status === "refunded") return false;
   await prisma.supporter.upsert({
     where: { paymentId: data.paymentId },
     update: { status: "success" },
@@ -72,19 +75,24 @@ export async function addedByHand(
 
 /**
  * Add the row of a subscription that has none. The caller has already looked
- * for one by subscription id. "review": a hand-typed row looks like the same
- * person, so nothing is written and the owner decides.
+ * for one by subscription id. "review": the owner has something to decide —
+ * a hand-typed row looks like the same person, so nothing is written; or the
+ * district in the notes does not exist, so the row is saved without a place
+ * (the money was taken: it must not be lost over a wrong id).
  */
 export async function createSubscriptionSupporter(
   sub: Record<string, unknown>,
   paymentId: string | null = null,
 ): Promise<"created" | "skipped" | "review"> {
-  const data = subscriptionSupporterData(sub);
-  if (!data) return "skipped";
-  if (await addedByHand(data, { isRecurring: true })) return "review";
+  const fromNotes = subscriptionSupporterData(sub);
+  if (!fromNotes) return "skipped";
+  if (await addedByHand(fromNotes, { isRecurring: true })) return "review";
+  const known = await placeExists(fromNotes);
+  const data = known ? fromNotes : { ...fromNotes, districtId: null, stateId: null };
+  const saved = known ? "created" : "review";
   if (!paymentId) {
     await prisma.supporter.create({ data });
-    return "created";
+    return saved;
   }
   // A row for this payment may already exist without its subscription: link
   // it, keeping the name and visibility it has.
@@ -94,5 +102,13 @@ export async function createSubscriptionSupporter(
     update: { razorpaySubscriptionId, isRecurring, subscriptionStatus, expiresAt, activatedAt, tier, amount, districtId, stateId, badgeType },
     create: { ...data, paymentId },
   });
-  return "created";
+  return saved;
+}
+
+async function placeExists(place: { districtId: string | null; stateId: string | null }): Promise<boolean> {
+  const [district, state] = await Promise.all([
+    place.districtId ? prisma.district.findUnique({ where: { id: place.districtId }, select: { id: true } }) : true,
+    place.stateId ? prisma.state.findUnique({ where: { id: place.stateId }, select: { id: true } }) : true,
+  ]);
+  return Boolean(district && state);
 }

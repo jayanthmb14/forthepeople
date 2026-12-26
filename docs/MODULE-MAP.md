@@ -1,42 +1,52 @@
-# Module map — where each module lives and what it is for
+# Module map
 
-36 modules, one job each. Where two modules sounded alike, the label now
-says what each is for, and each links to the other. Routes do not change.
+48 topics in six groups. A topic has one name, one emoji and one colour,
+the same in the menu, the title, the tiles and the search. Routes (slugs)
+never change.
 
-## Groups (sidebar, overview tiles and drawer, in this order)
-
-| Group | Modules (slug → label) | The question it answers |
+| Group | Topics (emoji, slug → name, colour) | The question it answers |
 |---|---|---|
-| 🏠 Start here | overview → Overview · news → News · alerts → Alerts & warnings · weather → Weather & rain | "What is happening in my district today?" |
-| 🙋 You can help | responsibility → What you can do · citizen-corner → Helplines & your rights · file-rti → Ask the government (RTI) · rti → RTI replies tracker | "What can I do, and who do I call?" |
-| 👥 Who runs it | leadership → Leaders & officers · elections → Elections · gram-panchayat → Village councils · courts → Courts · police → Police & safety | "Who is in charge, and are they doing their job?" |
-| 💰 Money & projects | finance → Budget · infrastructure → Projects being built · tenders → Govt contracts (tenders) · industries → Local industries | "Where does the money go?" |
-| 🤲 Help for you | schemes → Govt schemes · housing → Housing schemes · services → How to get certificates · offices → Govt offices near you · exams → Exams & jobs | "What can I get, and how do I apply?" |
-| 🚰 Daily needs | jjm → Tap water (JJM) · water → Dams & rivers · power → Power cuts · transport → Buses & trains · health → Hospitals & health · schools → Schools | "Do I have water, power, a bus, a doctor, a school?" |
-| 🌾 Farming | crops → Crop prices · farm → Farm & soil advice | "What will my crop fetch, and how do I grow it better?" |
-| 📚 Know your district | population → People (census) · map → Map · famous-personalities → Famous people · contributors → Supporters | "What is my district like?" |
-| 🔍 Check our work | data-sources → Where our data comes from · update-log → What changed and when | "Can I trust this?" |
+| Today | 📊 overview → Overview (blue) · 📰 news → News (blue) · ⚠️ alerts → Alerts & warnings (rose) · 🌦️ weather → Weather & rain (sky) · 📅 holidays → Holidays 2027 (orange) | What is happening in my district today? |
+| Who runs it | 👥 leadership → Leaders & officers (indigo) · 🗳️ elections → Elections (violet) · 🏘️ gram-panchayat → Village councils (teal) · ⚖️ courts → Courts (violet) · 👮 police → Police & safety (blue) · 🧭 scorecard → How is my district doing? (teal) | Who is in charge, and are they doing their job? |
+| Money | 💰 finance → Budget (amber) · 🏗️ infrastructure → Government projects (orange) · 📑 tenders → Govt contracts (tenders) (indigo) · 🏭 industries → Local industries (amber) · 🪙 income → Income & banks (amber) · 🧺 made-here → Made here (lime) | Where does the money go? |
+| Daily life | 🚰 jjm → Tap water (sky) · 🌊 water → Dams & rivers (cyan) · 💧 groundwater → Water under the ground (sky) · ⚡ power → Power cuts (yellow) · 🚌 transport → Buses & trains (indigo) · 🚦 road-safety → Road safety (orange) · 🏥 health → Hospitals & health (rose) · 👶 family-health → Family health (pink) · 🎓 schools → Schools (violet) · 🌾 crops → Crop prices (green) · 🚜 farm → Farm & soil advice (lime) | Do I have water, power, a bus, a doctor, a school, a fair crop price? |
+| Get help | 📞 citizen-corner → Helplines & your rights (pink) · 🧾 services → How to get certificates (teal) · 🏢 offices → Govt offices near you (sky) · 📋 schemes → Govt schemes (violet) · 🏠 housing → Housing schemes (orange) · 📝 exams → Exams & jobs (violet) · 💼 find-work → Find work (teal) · 🌱 responsibility → What you can do (green) · 📜 file-rti → Ask the government (RTI) (amber) · 🏛️ rti → RTI replies tracker (indigo) | What can I get, who do I call, and how do I apply? |
+| About | 📈 population → People (census) (teal) · 🌳 trees → Trees & forest (green) · 🌡️ climate → Is it getting hotter? (rose) · 🗺️ map → Map (green) · 🏰 places → Old places to see (violet) · 🌟 famous-personalities → Famous people (amber) · 🧩 quiz → Quiz: know your district (indigo) · 🤝 contributors → Supporters (pink) · 🔗 data-sources → Where our data comes from (blue) · 🕒 update-log → What changed and when (teal) | What is my district like, and can I trust these figures? |
 
-## Pairs that used to be confusing
+A topic with nothing to show is left out of the menu and listed once, at its
+end, under "Not collected yet".
 
-| Pair | Now |
+## Topics people mix up
+
+Each links to the other at the end of its page.
+
+| Pair | The difference |
 |---|---|
-| Offices & Services vs Services Guide | **Govt offices near you** (where and when it is open) vs **How to get certificates** (steps and documents). Each links to the other. |
-| Water & Dams vs Water Supply (JJM) | **Dams & rivers** (storage, canals) vs **Tap water (JJM)** (home connections). |
-| My Responsibility vs Citizen Corner | **What you can do** (actions, changing with the news) vs **Helplines & your rights** (numbers to call, rights). |
-| Gov. Schemes vs Housing Schemes | Both are in *Help for you*. Housing links to Schemes for everything else. |
-| Crop Prices vs Farm Advisory (same 🌾) | Crop prices 🌾, Farm & soil advice 🚜. |
-| Elections vs Overview (same 📊) | Elections 🗳️. |
-| Tap water vs Dams (both 💧/🚰) | Tap water 🚰, Dams & rivers 🌊. |
-| Citizen Corner vs Contributors (same 🤝) | Helplines & your rights 📞. |
-| Gov. Schemes vs Services Guide (same 📋) | Schemes 📋, certificates 🧾. |
-| File RTI vs RTI Tracker | Both are in *You can help*, next to each other; each links to the other. |
-| News vs Alerts | News = what the papers say. Alerts = official warnings to act on. |
+| Govt offices near you / How to get certificates | where an office is and when it is open / the steps and documents |
+| Tap water (JJM) / Dams & rivers | home connections / storage and canals |
+| Helplines & your rights / What you can do | numbers to call / actions you can take |
+| Govt schemes / Housing schemes | every scheme / homes only |
+| Ask the government (RTI) / RTI replies tracker | write a request / see how requests are answered |
+| Dams & rivers / Water under the ground | what the dams hold / whether wells take out more than the rain puts back |
+| Hospitals & health / Family health | where to go / how mothers, children and homes are doing |
+| Exams & jobs / Find work | government exams with dates / where to look for work |
+| Weather & rain / Is it getting hotter? | today and the days ahead / every year since 1960 |
+| Local industries / Made here | companies and factories / what the district is known for |
+| News / Alerts & warnings | what the papers say / official warnings to act on |
 
-Labels, descriptions and group names live in `moduleNames`,
-`moduleDescriptions` and `moduleGroups` (en/kn/hi); `SIDEBAR_MODULES` in
-`src/lib/constants/sidebar-modules.ts` holds the order and the group.
+## Topics that read checked files
 
-"See also" tiles for these pairs are rendered by the district layout
-(`src/components/layout/RelatedModules.tsx`, from each module's `related`
-list in the registry). Pages must not add their own "See also" links.
+`holidays`, `scorecard`, `income`, `made-here`, `groundwater`, `family-health`,
+`road-safety`, `find-work`, `trees`, `climate`, `places` and `quiz` (added
+December 2026) read files in the repository, not the database. Where each comes from, how
+to add a year and which run out: `docs/RUNBOOKS/facts-files.md`.
+
+## Where it lives in the code
+
+- `src/lib/constants/sidebar-modules.ts`: groups, order, emoji, line icon,
+  `related` topics and how old the data of a topic may get.
+- `src/lib/design/hues.ts`: the 14 colours (mirrored in `globals.css`) and the
+  colour of each topic. Topics that link to each other differ in colour.
+- `moduleNames`, `moduleDescriptions` and `moduleGroups` in
+  `src/dictionaries/<en|hi|kn>.json`: every name a visitor reads.
+- `src/components/layout/RelatedModules.tsx`: "See also" at the end of a page.

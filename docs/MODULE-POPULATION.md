@@ -85,37 +85,19 @@ model DemographicProfile {
 
 Future: `"NFHS-6"` (2027+), `"Census 2027"` (~2028-29).
 
-## Chart primitives
+## Lists
 
-Located in `src/components/demographics/charts/`. All use Recharts. Every
-chart exports a `canRender{Name}(profile)` helper for page-level gating.
-
-11 primitives:
-
-1. AgePyramidStacked (4 groups: 0-6 / 7-14 / 15-59 / 60+)
-2. ReligionDonut
-3. CasteStackedBar
-4. LiteracyDumbbell
-5. EmploymentStackedBar
-6. EducationBreakdownBar
-7. HouseholdAmenitiesWaffle
-8. MigrationBreakdown
-9. LanguageBarChart
-10. SexRatioGauge
-11. MPIIndicatorCard (with 2019-21 → 2015-16 trend)
-
-`PopulationPyramid` (5-year bands), `UrbanRuralDonut` and
-`KarnatakaChoropleth` were never mounted and were removed in the Sept 2026
-clean-up; `git log -- src/components/demographics/charts/` finds them if the
-5-year bands are ever extracted.
-
-Palette: `src/components/demographics/types.ts` — `OKABE_ITO`, `VIRIDIS`,
-`CASTE_COLORS`, `SEX_COLORS`.
+`src/components/demographics/census-lists.ts` decides which lists a district
+gets (literacy by sex, age, education, work, what homes have, mother tongue,
+migration, religion A to Z, caste categories) and names what is missing. The
+page draws each as a plain list with bars (`GlyphBarList`), six cards first.
+`tests/census-lists.test.ts` covers it. The Recharts drawings of 2026-04 were
+removed in Dec 2026; git history has them.
 
 ## Legal wrapper
 
-Component: `<DemographicDisclaimer>` — renders at the top of every population
-page.
+Component: `<DemographicDisclaimer>` — renders near the end of every population
+page as one closed list, "Notes on this data".
 
 Sections (stable IDs for legal cross-reference, see LEGAL-COMPLIANCE.md):
 
@@ -165,8 +147,8 @@ prisma/
   seed-karnataka-nfhs5-placeholders.ts              (3 placeholder rows)
 
 src/app/
-  [locale]/[state]/[district]/population/page.tsx   (16-section dashboard)
-  [locale]/[state]/[district]/page.tsx              (overview with PopulationSnippet)
+  [locale]/[state]/[district]/population/page.tsx   (answer, key figures, lists)
+  [locale]/[state]/[district]/page.tsx              (overview: people, in the key figures)
   [locale]/admin/population/page.tsx                (admin audit grid)
   api/data/[module]/route.ts  case "population"     (population history, backward-compatible)
   api/data/population/profile/route.ts              (default: Census 2011 + MPI overlay)
@@ -174,12 +156,8 @@ src/app/
 
 src/components/
   common/EmptyBlock.tsx                             (compact, chart-level)
-  demographics/DemographicDisclaimer.tsx            (7-section legal wrapper)
-  demographics/DataSourceCard.tsx                   (per-chart provenance)
-  demographics/DataAgeChip.tsx                      (green/amber/red traffic light)
-  demographics/types.ts                             (palettes + guards)
-  demographics/charts/*.tsx                         (14 chart primitives)
-  district/PopulationSnippet.tsx                    (overview card)
+  demographics/DemographicDisclaimer.tsx            (legal notes)
+  demographics/census-lists.ts                      (which lists a district gets)
   admin/AdminSidebar.tsx                            (nav item added)
 
 src/hooks/

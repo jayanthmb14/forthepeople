@@ -41,7 +41,7 @@ import * as cheerio from "cheerio";
 import { normName } from "./source-districts";
 
 export const NREGA_GLANCE_URL = "https://mnregaweb4.dord.gov.in/netnrega/nrega_ataglance/At_a_glance.aspx";
-export const NREGA_PUBLIC_URL = "https://nrega.dord.gov.in/MGNREGA_new/Nrega_home.aspx";
+export const NREGA_PUBLIC_URL = "https://nrega.dord.gov.in/";
 export const NREGA_SOURCE = "MGNREGA “At a glance” (Ministry of Rural Development, NREGASoft)";
 
 // ── ASP.NET form helpers ─────────────────────────────────────

@@ -18,6 +18,13 @@ const RENAMED = {
   "farm-advisory": "farm",
   overview: "",
 };
+/** Invented areas that had a page until Dec 2026 → the district's map (same list as FORMER_TALUKS in src/lib/constants/districts.ts). */
+export const FORMER_TALUKS = {
+  "delhi/new-delhi": ["connaught-place", "chanakyapuri", "lodhi-road"],
+  "maharashtra/mumbai": ["south-mumbai", "western-suburbs", "eastern-suburbs", "navi-mumbai-zone", "north-mumbai"],
+  "tamil-nadu/chennai": ["chennai-north", "chennai-south", "chennai-central", "chennai-west"],
+  "west-bengal/kolkata": ["kolkata-north", "kolkata-south", "kolkata-central", "kolkata-east"],
+};
 const LIVE_LOCALES = ["en", "hi", "kn"];
 /** Languages in the registry that are not switched on (src/i18n/languages.ts); checked by tests/static-site.test.ts. */
 export const PLANNED = "ta te mr bn gu ml pa or as ur mai sa ne kok sd doi ks mni brx sat".split(" ");
@@ -36,6 +43,7 @@ export function redirectFor(pathname) {
   if (district && module !== undefined && state !== "india") {
     const home = `/${locale}/${state}/${district}`;
     if (!rest.length && module in RENAMED) return { to: RENAMED[module] ? `${home}/${RENAMED[module]}` : home, status: 308 };
+    if (FORMER_TALUKS[`${state}/${district}`]?.includes(module)) return { to: `${home}/map`, status: 308 };
     return { to: home, status: 307, onlyIfPage: true };
   }
   return null;

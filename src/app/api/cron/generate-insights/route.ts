@@ -30,18 +30,14 @@ import { prisma } from "@/lib/db";
 import { MODULE_INSIGHT_CONFIGS } from "@/lib/insight-config";
 import { generateInsightDetailed, hasDataChanged } from "@/lib/insight-generator";
 import { alertCronFailed } from "@/lib/admin-alerts";
-import { selectProjectsNeedingAnalysis, generateInfraAnalysis } from "@/lib/infra-analysis";
 import { translatePendingContent } from "@/lib/translation/job";
 import { verifyCron, cronStarted, cronFinished } from "@/lib/cron-auth";
 import { insightExpired, leadersNeedsRefresh } from "@/lib/insight-refresh";
 import { AI_KEY_REJECTED_MESSAGE } from "@/lib/ai-key";
 
-const INFRA_ANALYSIS_CAP_PER_RUN = 10;
 const CRON_NAME = "generate-insights";
-/** No new module insight starts after this… */
+/** No new module insight starts after this (translation gets what is left of 270 s). */
 const INSIGHTS_BUDGET_MS = 230_000;
-/** …and no infra analysis after this (translation gets what is left of 270 s). */
-const INFRA_BUDGET_MS = 255_000;
 
 export const runtime = "nodejs";
 export const maxDuration = 300; // 5 min max
@@ -177,23 +173,6 @@ export async function POST(req: NextRequest) {
     const succeeded = results.filter((r) => r.ok).length;
     const failed = results.filter((r) => !r.ok).length;
 
-    // ── Pre-compute infra project analyses (zero user-triggered AI) ──
-    // Pick up to 10 projects that have real (non-SEED) news updates and no
-    // cached analysis; regenerate via Gemini 2.5 Pro and cache for 24h.
-    let infraAnalysed = 0;
-    let infraFailed = 0;
-    try {
-      const pending = keyRejected ? [] : await selectProjectsNeedingAnalysis(INFRA_ANALYSIS_CAP_PER_RUN);
-      for (const projectId of pending) {
-        if (Date.now() - startTime > INFRA_BUDGET_MS) break;
-        const out = await generateInfraAnalysis(projectId);
-        if (out) infraAnalysed++; else infraFailed++;
-        await sleep(2000);
-      }
-    } catch (err) {
-      console.error("[generate-insights] infra analysis pass failed:", err);
-    }
-
     // A run where every attempted insight failed means the AI layer is
     // down — record it as an error so /api/health reports "degraded".
     // A run with nothing to do (all insights still fresh) is a success.
@@ -211,7 +190,7 @@ export async function POST(req: NextRequest) {
     const outcomeStatus = allFailed || keyRejected ? "error" : runError ? "partial" : "ok";
     await cronFinished(CRON_NAME, startTime, {
       status: outcomeStatus,
-      count: succeeded + infraAnalysed,
+      count: succeeded,
       error: runError,
     });
     if (allFailed && !keyRejected) alertCronFailed(CRON_NAME, `${failed} insight(s) attempted, 0 succeeded. ${firstError ?? ""}`.trim()).catch(() => {});
@@ -233,7 +212,6 @@ export async function POST(req: NextRequest) {
       failed,
       skipped,
       errors: results.filter((r) => r.error).slice(0, 5),
-      infra: { analysed: infraAnalysed, failed: infraFailed, cap: INFRA_ANALYSIS_CAP_PER_RUN },
       translation,
       durationMs: Date.now() - startTime,
     });

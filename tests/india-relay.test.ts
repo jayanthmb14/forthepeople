@@ -6,6 +6,10 @@
 // The India relay (scripts/india-fetch/worker.js): a closed list that covers
 // every address the collectors ask for, passes session cookies both ways and
 // marks its own refusals. And fetchSource() sends those hosts through it.
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import worker, { findTarget, isAllowed } from "../scripts/india-fetch/worker.js";
 import { needsIndia } from "@/scraper/lib/india-fetch";
@@ -101,6 +105,13 @@ describe("relay requests", () => {
     expect(unlisted.headers.get("x-relay-refused")).toBe("target not allowed");
     expect(upstream).not.toHaveBeenCalled();
   });
+
+  it("takes only its own key once it has one", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("ok")));
+    const status = async (token: string) =>
+      (await worker.fetch(new Request("https://relay.example", { headers: { authorization: `Bearer ${token}`, "x-target-url": NREGA_GLANCE_URL } }), { INDIA_FETCH_SECRET: "own", CRON_SECRET: "s" })).status;
+    expect([await status("own"), await status("s")]).toEqual([200, 401]);
+  });
 });
 
 describe("fetchSource india option", () => {
@@ -142,5 +153,17 @@ describe("fetchSource india option", () => {
     const res = await fetchSource("https://ssc.gov.in/unlisted", { minGapMs: 0, retries: 2, retryDelayMs: 1 });
     expect(res).toMatchObject({ ok: false, status: 0, error: "India relay: target not allowed" });
     expect(calls).toHaveLength(1);
+  });
+});
+
+describe("set-secrets.mjs relay", () => {
+  it("never hands the relay CRON_SECRET as its own key", () => {
+    const file = path.join(mkdtempSync(path.join(tmpdir(), "relay-")), "secrets.env");
+    writeFileSync(file, "CRON_SECRET=test-cron\n");
+    // An empty PATH: were it to go on, npx would not be found and nothing would be sent.
+    const res = spawnSync(process.execPath, ["scripts/static-site/set-secrets.mjs", "relay"], { env: { ...process.env, SECRETS_FILE: file, PATH: "" }, encoding: "utf8" });
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain("INDIA_FETCH_SECRET");
+    expect(res.stderr).not.toContain("npx failed");
   });
 });

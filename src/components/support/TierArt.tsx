@@ -4,25 +4,14 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// ═══════════════════════════════════════════════════════════════════════
-//  TierArt — a small drawn picture for each support plan (no emoji)
-// ═══════════════════════════════════════════════════════════════════════
-//
-//    one-time gift      a glass of chai, its steam curling into a heart
-//    District Champion  a map pin with a little house, on its patch of land
-//    State Champion     three pins joined across one state
-//    All-India Patron   a star medal in a ring of many districts
-//    Founding Builder   foundation bricks under a gold star
-//
-//  Inline SVG painted only from the plan hue (--hue, --hue-deep, --hue-pop,
-//  --hue-tint) and the gold family in look.module.css, so the same picture
-//  works in every plan colour. Decorative: always aria-hidden, the plan
-//  name next to it says what it is. Works in server and client components
-//  (no hooks). Wrap it in the plan's hue class (tier-look.ts) — or pass
-//  `hue` to have this component add it.
-
-import { tierHueClass, type TierKey } from "./tier-look";
-import look from "./look.module.css";
+// A small drawing for each support plan: a glass of chai whose steam makes a
+// heart (one-time gift), a map pin with a house (district), three joined pins
+// (state), a star in a ring of districts (all India), bricks under a gold star
+// (Founding Builder). Painted from the hue of its parent (tier-look.ts) and the
+// gold in tier-art.module.css. Hidden from screen readers: the plan's name
+// stands beside it.
+import type { TierKey } from "./tier-look";
+import look from "./tier-art.module.css";
 
 function Chai() {
   return (
@@ -122,23 +111,10 @@ const DRAWINGS: Record<TierKey, () => React.ReactElement> = {
   founder: FounderBricks,
 };
 
-export default function TierArt({
-  tier,
-  size = 64,
-  hue = false,
-  className,
-}: {
-  tier: TierKey;
-  /** Tile size in px (the drawing fills 80 % of it). */
-  size?: number;
-  /** Add the plan's hue class here (when the parent does not set it). */
-  hue?: boolean;
-  className?: string;
-}) {
+export default function TierArt({ tier, size = 64 }: { tier: TierKey; size?: number }) {
   const Drawing = DRAWINGS[tier];
-  const classes = [look.art, look.metal, hue ? tierHueClass(tier) : null, className].filter(Boolean).join(" ");
   return (
-    <span aria-hidden className={classes} data-tier={tier} style={{ width: size, height: size }}>
+    <span aria-hidden className={look.art} style={{ width: size, height: size }}>
       <svg viewBox="0 0 64 64" focusable="false">
         <Drawing />
       </svg>

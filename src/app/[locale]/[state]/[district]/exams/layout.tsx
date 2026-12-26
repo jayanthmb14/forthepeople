@@ -10,6 +10,7 @@
 import type { Metadata } from "next";
 import { generateModuleMetadata } from "@/lib/seo";
 import ScopedMessages from "@/i18n/ScopedMessages";
+import { TopicPageData } from "@/components/providers/PageData";
 
 type Params = Promise<{ locale: string; state: string; district: string }>;
 
@@ -22,11 +23,13 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
   return children;
 }
 
-export default async function Layout(props: Parameters<typeof LayoutContent>[0] & { params: Promise<{ locale: string }> }) {
+export default async function Layout(props: Parameters<typeof LayoutContent>[0] & { params: Params }) {
   const { locale } = await props.params;
   return (
     <ScopedMessages scope="state/district/exams" locale={locale}>
-      <LayoutContent {...props} />
+      <TopicPageData topic="exams" params={props.params}>
+        <LayoutContent {...props} />
+      </TopicPageData>
     </ScopedMessages>
   );
 }

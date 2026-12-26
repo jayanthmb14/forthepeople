@@ -17,43 +17,6 @@ const CRORE = 10_000_000;
 const LAKH = 100_000;
 const LAKH_CRORE = CRORE * LAKH;
 
-/** English source-registry text (getModuleSources) → message key. Official portal names are not listed: they stay as published. */
-const SOURCE_KEY: Record<string, string> = {
-  "State scheme portals": "stateSchemePortals",
-  "News articles (Google News RSS + regional media)": "newsArticles",
-  "Government press releases": "pressReleases",
-  "State Industrial Dev. Corp.": "stateIndustrialCorp",
-  "State Treasury / eGramSwaraj": "stateTreasury",
-  "District Administration": "districtAdmin",
-  "District NIC Portal": "districtNic",
-  "State Government Directory": "stateDirectory",
-  "District Industries Centre": "districtIndustries",
-  "State PSC / Recruitment Boards": "statePsc",
-  "Government public data portals": "govPortals",
-  "News reports": "newsReports",
-  "State police websites": "statePolice",
-};
-const FREQ_KEY: Record<string, string> = {
-  "When the source publishes": "whenPublished",
-  Daily: "daily",
-  Monthly: "monthly",
-  Quarterly: "quarterly",
-  Annual: "annual",
-};
-
-/**
- * Translated source lines for SourcesFooter: descriptive names ("State
- * scheme portals") and refresh words ("Quarterly") are translated; official
- * portal names (PFMS, MyScheme.gov.in) stay as they are.
- */
-export function useSourceText() {
-  const t = useTranslations("page_money");
-  return {
-    name: (s: string) => (SOURCE_KEY[s] ? t(`source.${SOURCE_KEY[s]}`) : s),
-    freq: (s: string | undefined) => (s && FREQ_KEY[s] ? t(`freq.${FREQ_KEY[s]}`) : s),
-  };
-}
-
 export function useMoney() {
   const t = useTranslations("page_money");
   const f = useFormat();

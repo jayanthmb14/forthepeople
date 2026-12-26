@@ -17,9 +17,7 @@
 //   datasets  one row per dataset (src/lib/freshness.ts DATASETS): rows,
 //             data date or period, last checked, the rule, and a status —
 //             current | late | unknown | not_collected | reference.
-//             StaleDataNotice, VerifyPanel, the sidebar "coming soon" state
-//             and the district bar's live-feed link all read this.
-//   live      { current, total } for the five fast feeds.
+//             The topic tabs, StaleDataNotice and VerifyPanel read this.
 //   modules   the older traffic-light shape (weather, crops, dam, news,
 //             alerts, aiInsights) kept for the data-sources and news pages.
 //             Thresholds are now realistic (v5): weather 6 h, crops 7 d,
@@ -29,7 +27,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { cacheGet, cacheKey, cacheSet } from "@/lib/cache";
-import { liveFeedSummary } from "@/lib/freshness";
 import { buildDatasets, courtsReadAt, iso, type FreshnessRow } from "@/lib/freshness-facts";
 import { COURTSTAT_SOURCE_PREFIX } from "@/lib/courts/snapshot";
 import { readCourtsSnapshot } from "@/lib/courts/store";
@@ -38,6 +35,7 @@ import { readDistrictSnapshot } from "@/scraper/lib/district-snapshot";
 import {
   COLLECTED_BUDGET_SOURCES,
   DATA_GOV_BUDGET_PREFIX,
+  ECI_RESULT_SOURCE_PREFIX,
   GOVERNMENT_URL_PATTERN,
   LOCAL_INFRA_SCOPES,
   NEWS_SOURCE_PREFIX,
@@ -119,13 +117,17 @@ async function queryRow(districtId: string): Promise<FreshnessRow | null> {
       (SELECT count(*) FROM "RtiStat" x WHERE x."districtId" = d.id)::int AS rti_rows,
       (SELECT max(x."lastVerifiedAt") FROM "Leader" x WHERE x."districtId" = d.id AND x.active AND (x.source IS NULL OR x.source NOT LIKE ${NEWS_SOURCE_LIKE})) AS leaders_date,
       (SELECT count(*) FROM "Leader" x WHERE x."districtId" = d.id AND x.active AND (x.source IS NULL OR x.source NOT LIKE ${NEWS_SOURCE_LIKE}))::int AS leaders_rows,
-      (SELECT max(x.year) FROM "ElectionResult" x WHERE x."districtId" = d.id) AS elections_year,
-      (SELECT count(*) FROM "ElectionResult" x WHERE x."districtId" = d.id)::int AS elections_rows,
+      (SELECT max(x.year) FROM "ElectionResult" x WHERE x."districtId" = d.id AND x.source LIKE ${`${ECI_RESULT_SOURCE_PREFIX}%`}) AS elections_year,
+      (SELECT count(*) FROM "ElectionResult" x WHERE x."districtId" = d.id AND x.source LIKE ${`${ECI_RESULT_SOURCE_PREFIX}%`})::int AS elections_rows,
       (SELECT max(COALESCE(e."resultDate", e."pollingDate", e."lastHeld")) FROM "ElectionEvent" e
         WHERE e."isActive" AND e.type IN ('LOK_SABHA', 'STATE_ASSEMBLY')
           AND (e.state IS NULL OR e.state = (SELECT s.slug FROM "State" s WHERE s.id = d."stateId"))
           AND (e.district IS NULL OR e.district = d.slug)
           AND COALESCE(e."resultDate", e."pollingDate", e."lastHeld") <= now()) AS elections_held,
+      (SELECT count(*) FROM "ElectionEvent" e
+        WHERE e."isActive"
+          AND (e.state IS NULL OR e.state = (SELECT s.slug FROM "State" s WHERE s.id = d."stateId"))
+          AND (e.district IS NULL OR e.district = d.slug))::int AS election_dates_rows,
       (SELECT max(x.source) FROM "CourtStat" x WHERE x."districtId" = d.id AND x.source LIKE ${NJDG_COURTSTAT_LIKE}) AS courts_source,
       (SELECT count(*) FROM "CourtStat" x WHERE x."districtId" = d.id AND x.source LIKE ${NJDG_COURTSTAT_LIKE})::int AS courts_rows,
       (SELECT max(x.year) FROM "CrimeStat" x WHERE x."districtId" = d.id AND x.source NOT LIKE ${NEWS_SOURCE_LIKE} AND x.source NOT ILIKE '%estimat%') AS crime_year,
@@ -157,7 +159,7 @@ async function queryRow(districtId: string): Promise<FreshnessRow | null> {
         AND (x."rawHtmlSnapshot" IS NULL OR x."rawHtmlSnapshot" <> ${TENDER_STUB_MARKER}))::int AS tenders_rows,
       ((SELECT count(*) FROM "LocalIndustry" x WHERE x."districtId" = d.id AND x.active)
         + (SELECT count(*) FROM "SugarFactory" x WHERE x."districtId" = d.id AND x.active))::int AS industries_rows,
-      (SELECT count(*) FROM "Scheme" x WHERE x."districtId" = d.id AND x.active)::int AS schemes_rows,
+      (SELECT count(*) FROM "Scheme" x WHERE x."districtId" = d.id AND x.active AND x.name NOT ILIKE '%NREGA%')::int AS schemes_rows,
       (SELECT max(x."fiscalYear") FROM "HousingScheme" x WHERE x."districtId" = d.id) AS housing_fy,
       (SELECT max(x."updatedAt") FROM "HousingScheme" x WHERE x."districtId" = d.id) AS housing_checked,
       (SELECT count(*) FROM "HousingScheme" x WHERE x."districtId" = d.id)::int AS housing_rows,
@@ -225,7 +227,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "district required" }, { status: 400 });
   }
 
-  const key = cacheKey(districtSlug, "freshness:v8");
+  const key = cacheKey(districtSlug, "freshness:v9");
   const cached = await cacheGet<Record<string, unknown>>(key);
   if (cached) {
     return NextResponse.json(cached, {
@@ -330,7 +332,6 @@ export async function GET(req: NextRequest) {
     districtSlug,
     checkedAt: now.toISOString(),
     datasets,
-    live: liveFeedSummary(datasets),
     modules,
     summary,
   };

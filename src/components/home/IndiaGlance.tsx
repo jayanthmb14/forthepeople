@@ -4,97 +4,77 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// ═══════════════════════════════════════════════════════════════════════
-//  IndiaGlance — "Explore the whole India", a slim band under the dashboard
-// ═══════════════════════════════════════════════════════════════════════
-//
-//   ┌─ white band, thin border ───────────────────────────────────────────┐
-//   │ [ Explore the whole India → ]  │ 28 + 8        543        22     32.9 lakh sq km │
-//   │ Parliament, the Union Budget…  │ States & UTs  Lok Sabha  Langs  Area            │
-//   │                                │ MHA · checked … (source + date under each)      │
-//   └─────────────────────────────────────────────────────────────────────┘
-//
-//  Sits directly under the map and the live districts (the June site had
-//  the same "Explore the whole India →" pill near its map). The pill is
-//  the band's heading, so the words are not repeated. Four figures that
-//  stay true until the Constitution or the map changes, from the
-//  IndiaIndicator rows the India dashboard uses (home-data.ts →
-//  loadIndiaFigures), each with its source (linked) and the date it was
-//  checked. A missing row leaves its figure out; the band and its pill
-//  always show. Numbers count up once. Phones: the pill full width, the
-//  figures two a row.
-//
-//  Server component (CountUp is the only client piece).
-import Link from "next/link";
+// Four national figures that stay true until the Constitution or the map
+// changes, one line with their sources, and the way to the India page, in one
+// card under the colours of the flag. A figure whose row is missing is left out.
 import { useTranslations } from "next-intl";
-import { ArrowRight } from "lucide-react";
 import { intlLocale } from "@/i18n/languages";
 import { formatDate } from "@/i18n/format-date";
-import CountUp from "./CountUp";
+import { Armchair, ArrowRight, Languages, Map, Ruler } from "lucide-react";
+import { PrimaryButton } from "@/components/district/ui";
+import { hueClass } from "@/lib/design/hues";
+import { sourceText } from "@/components/india/figure-text";
+import { sourceLine } from "./home-picks";
 import type { IndiaFigure } from "./home-types";
 import styles from "./home.module.css";
 
+const LOOK = {
+  states: { icon: Map, hue: "orange" },
+  seats: { icon: Armchair, hue: "indigo" },
+  languages: { icon: Languages, hue: "pink" },
+  area: { icon: Ruler, hue: "green" },
+};
+
 export default function IndiaGlance({ locale, figures }: { locale: string; figures: IndiaFigure[] }) {
   const t = useTranslations("page_home");
-  const date = (iso: string) =>
-    formatDate(iso, intlLocale(locale), { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
-
-  const value = (f: IndiaFigure) => {
-    switch (f.id) {
-      case "states":
-        return (
-          <>
-            <CountUp value={f.values.a} />
-            <span className={styles.figurePlus}>+</span>
-            <CountUp value={f.values.b} />
-          </>
-        );
-      case "area":
-        return (
-          <>
-            <CountUp value={f.values.n} decimals={1} />
-            <span className={styles.figureUnit}>{t("india.areaUnit")}</span>
-          </>
-        );
-      default:
-        return <CountUp value={f.values.n} />;
-    }
-  };
-
+  const tIndia = useTranslations("page_india");
+  const date = (iso: string) => formatDate(iso, intlLocale(locale), { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+  const { sources, checked } = sourceLine(figures);
   return (
-    <section aria-labelledby="home-india" className={`ftp-container ${styles.indiaWrap}`} data-reveal data-tour="home-india">
-      <div className={styles.india}>
-        <div className={styles.indiaText}>
-          <h2 id="home-india" className={styles.indiaTitle}>
-            <Link href={`/${locale}/india`} className={styles.indiaPill}>
-              {t("india.cta")}
-              <ArrowRight size={17} aria-hidden className={styles.indiaArrow} />
-            </Link>
-          </h2>
-          <p className={styles.indiaBody}>{t("india.body")}</p>
+    <section id="explore-india" data-section="" data-tour="home-india" aria-labelledby="explore-india-title" className={`ftp-card ${styles.india}`}>
+      <div className={styles.indiaHead}>
+        <div>
+          <h2 id="explore-india-title" className="ftp-h2">{t("india.title")}</h2>
+          <p>{t("india.body")}</p>
         </div>
-        {figures.length > 0 && (
-          <dl className={styles.indiaFigures}>
-            {figures.map((f) => (
-              <div key={f.id} className={styles.figure}>
-                <dt className={styles.figureLabel}>{t(`india.fig.${f.id}`)}</dt>
-                <dd className={styles.figureValue}>{value(f)}</dd>
-                <dd className={styles.figureSource}>
-                  {f.sourceUrl ? (
-                    <a href={f.sourceUrl} target="_blank" rel="noopener noreferrer">
-                      {f.source}
-                    </a>
-                  ) : (
-                    f.source
-                  )}
-                  {" · "}
-                  {t("india.checked", { date: date(f.asOf) })}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
+        <PrimaryButton href={`/${locale}/india`}>
+          {t("india.cta")}
+          <ArrowRight size={16} aria-hidden />
+        </PrimaryButton>
       </div>
+      {figures.length > 0 && (
+        <>
+          <ul className={styles.indiaFigures}>
+            {figures.map((f) => {
+              const { icon: Icon, hue } = LOOK[f.id];
+              return (
+                <li key={f.id} className={hueClass(hue)}>
+                  <span className="ftp-icon-chip" aria-hidden>
+                    <Icon size={20} />
+                  </span>
+                  <span>
+                    <strong className="ftp-stat-value">
+                      {f.id === "states" ? `${f.values.a} + ${f.values.b}` : f.values.n}
+                      {f.id === "area" && <small> {t("india.areaUnit")}</small>}
+                    </strong>
+                    <span className={styles.figureLabel}>{t(`india.fig.${f.id}`)}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="ftp-source">
+            {t("india.sources")}{" "}
+            {sources.map((s, i) => (
+              <span key={s.name}>
+                {i > 0 && ", "}
+                {s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer">{sourceText(tIndia, s.name)}</a> : sourceText(tIndia, s.name)}
+              </span>
+            ))}
+            {checked && <> · {t("india.checked", { date: date(checked) })}</>}
+          </p>
+        </>
+      )}
     </section>
   );
 }

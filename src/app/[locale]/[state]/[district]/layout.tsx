@@ -4,21 +4,28 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
+import ReportButton from "@/components/common/ReportButton";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Script from "next/script";
 import { getTranslations } from "next-intl/server";
-import HueScope from "@/components/district/HueScope";
-import Sidebar from "@/components/layout/Sidebar";
-import RelatedModules from "@/components/layout/RelatedModules";
 import DistrictBar from "@/components/district/shell/DistrictBar";
-import { ShellBottom, ShellTop } from "@/components/district/shell/ShellSlots";
+import HueScope from "@/components/district/shell/HueScope";
+import { ShellBottom } from "@/components/district/shell/ShellSlots";
+import SideMenu from "@/components/layout/SideMenu";
 import "./district-shell.css";
 import { getDistrict, getState } from "@/lib/constants/districts";
 import { generateDistrictMetadata, localName } from "@/lib/seo";
 import ScopedMessages from "@/i18n/ScopedMessages";
+import PageData from "@/components/providers/PageData";
+import { supporterNames } from "@/lib/overview";
+import { districtQueries } from "@/lib/page-queries";
 
 type Params = Promise<{ locale: string; state: string; district: string }>;
+
+// Pages hold data, so a running server draws them again every hour. The
+// public site is built afresh from the database (docs/RUNBOOKS/STATIC-SITE.md).
+export const revalidate = 3600;
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://forthepeople.in";
 
@@ -26,7 +33,10 @@ const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://forthepeople.in";
 // Module pages and taluk pages override it from their own layouts.
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale, state: stateSlug, district: districtSlug } = await params;
-  return generateDistrictMetadata(stateSlug, districtSlug, locale);
+  const { title, ...rest } = await generateDistrictMetadata(stateSlug, districtSlug, locale);
+  // A plain title here would switch the site's title template off for every
+  // page below, so the template is passed on.
+  return title ? { ...rest, title: { default: String(title), template: "%s | ForThePeople.in" } } : rest;
 }
 
 async function DistrictLayoutContent({
@@ -44,17 +54,19 @@ async function DistrictLayoutContent({
   if (!districtData) notFound();
   const ts = await getTranslations({ locale, namespace: "sidebar" });
 
-  // JSON-LD structured data
+  // JSON-LD structured data. We are not the district administration, so this
+  // describes our page about the district, never a government body.
   const districtUrl = `${BASE_URL}/en/${stateSlug}/${districtSlug}`;
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "GovernmentOrganization",
-    "name": `${districtData!.name} District Administration`,
-    "description": `Government data dashboard for ${districtData!.name} district${stateData ? `, ${stateData.name}` : ""}`,
+    "@type": "WebPage",
+    "name": `${districtData.name} district data`,
+    "description": `Public data about ${districtData.name} district${stateData ? `, ${stateData.name}` : ""}`,
     "url": districtUrl,
-    "areaServed": {
+    "isPartOf": { "@type": "WebSite", "name": "ForThePeople.in", "url": BASE_URL },
+    "about": {
       "@type": "AdministrativeArea",
-      "name": districtData!.name,
+      "name": districtData.name,
       "containedInPlace": stateData ? { "@type": "State", "name": stateData.name } : undefined,
     },
   };
@@ -65,12 +77,13 @@ async function DistrictLayoutContent({
     "itemListElement": [
       { "@type": "ListItem", "position": 1, "name": "Home", "item": BASE_URL },
       { "@type": "ListItem", "position": 2, "name": stateData?.name ?? "Karnataka", "item": `${BASE_URL}/en/${stateSlug}` },
-      { "@type": "ListItem", "position": 3, "name": districtData!.name, "item": districtUrl },
+      { "@type": "ListItem", "position": 3, "name": districtData.name, "item": districtUrl },
     ],
   };
 
-  return (
-    <div className="ftp-dshell">
+  const base = `/${locale}/${stateSlug}/${districtSlug}`;
+  const shell = (
+    <HueScope className="ftp-dshell">
       <Script
         id="district-jsonld"
         type="application/ld+json"
@@ -82,45 +95,25 @@ async function DistrictLayoutContent({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
       />
 
-      {/* v5: ONE district bar under the site header, sticky on every width:
-          state › district › taluk switchers, plus the topics drawer
-          (below 1024 px) or a link to the verification section (PC). */}
-      <DistrictBar locale={locale} stateSlug={stateSlug} districtSlug={districtSlug} />
+      {/* The topics: a side menu from 1024 px, tabs and pills below. A
+          district that is not live yet has no topics to open, so neither. */}
+      {districtData.active && <SideMenu base={base} stateSlug={stateSlug} districtSlug={districtSlug} />}
+      {districtData.active && <DistrictBar locale={locale} stateSlug={stateSlug} districtSlug={districtSlug} />}
 
-      {/* HueScope: the open module's colour (Design v4) for sidebar + page. */}
-      <HueScope
-        style={{
-          display: "flex",
-          alignItems: "flex-start",
-          minHeight: "calc(100vh - var(--ftp-shell-top, 104px))", // viewport - header - district bar
-        }}
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="ftp-dshell-main"
+        aria-label={ts("mainAria", { district: localName(locale, districtData) })}
       >
-        {/* Sidebar — laptops and PCs (≥ 1024 px) only */}
-        <Sidebar locale={locale} stateSlug={stateSlug} districtSlug={districtSlug} />
-
-        {/* Main content (v5):
-              ShellTop     — stale-data notice for the open module (the
-                             glance tiles are overview-only since v5.1)
-              the page
-              See also     — modules people mix up with this one
-              ShellBottom  — "Check this data" (#verify). Reports go
-                             through the site-wide floating "Report a
-                             problem" button (it knows the district).
-            The overview places its own glance row and verification panel. */}
-        <main
-          className="ftp-dshell-main"
-          style={{ flex: 1, minWidth: 0 }}
-          role="main"
-          aria-label={ts("mainAria", { district: localName(locale, districtData!) })}
-        >
-          <ShellTop stateSlug={stateSlug} districtSlug={districtSlug} />
-          {children}
-          <RelatedModules locale={locale} stateSlug={stateSlug} districtSlug={districtSlug} />
-          <ShellBottom stateSlug={stateSlug} districtSlug={districtSlug} />
-        </main>
-      </HueScope>
-    </div>
+        {children}
+        {districtData.active ? <ShellBottom base={base} stateSlug={stateSlug} districtSlug={districtSlug} /> : <ReportButton />}
+      </main>
+    </HueScope>
   );
+  // The menu, the age line, "How we know this" and the supporters have their facts in the page.
+  if (!districtData.active) return shell;
+  return <PageData queries={[...districtQueries({ locale, state: stateSlug, district: districtSlug }), supporterNames(stateSlug, districtSlug)]}>{shell}</PageData>;
 }
 
 export default async function DistrictLayout(props: Parameters<typeof DistrictLayoutContent>[0] & { params: Promise<{ locale: string }> }) {

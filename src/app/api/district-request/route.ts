@@ -13,16 +13,21 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { cacheGet, cacheSet } from "@/lib/cache";
 import redis from "@/lib/redis";
+import { errorSummary } from "@/lib/error-summary";
 import { getClientIp, hashIp, rateLimit } from "@/lib/rate-limit";
+import { readBody, NOT_A_FORM } from "@/lib/read-body";
 import { waitingDistrict } from "@/lib/waiting-district";
 
 const TOP_CACHE_KEY = "ftp:district-requests:top";
 const ALL_CACHE_KEY = "ftp:district-requests:all";
 
-// 120 votes / IP / minute. Generous enough that no enthusiastic human ever
-// hits it; restrictive enough that scripts can't hammer.
-const VOTE_RATE_LIMIT = 120;
-const VOTE_RATE_WINDOW_SECONDS = 60;
+// 60 votes an hour from one address, for any districts. For one district, ten a
+// month: more than one, because many people on a mobile network share an
+// address, but few enough that one computer cannot put a district on top.
+const VOTE_RATE_LIMIT = 60;
+const VOTE_RATE_WINDOW_SECONDS = 60 * 60;
+const VOTES_PER_DISTRICT = 10;
+const VOTES_PER_DISTRICT_SECONDS = 30 * 24 * 60 * 60;
 
 export async function GET(req: NextRequest) {
   const wantAll = req.nextUrl.searchParams.get("all") === "1";
@@ -40,7 +45,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ all, fromCache: false });
     } catch (err) {
       console.error("[district-request GET ?all]", err);
-      return NextResponse.json({ all: [], fromCache: false, error: true });
+      return NextResponse.json({ error: "Internal server error" }, { status: 500 });
     }
   }
 
@@ -58,14 +63,15 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ top, fromCache: false });
   } catch (err) {
     console.error("[district-request GET]", err);
-    return NextResponse.json({ top: [], fromCache: false, error: true });
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    if (!body?.stateName || !body?.districtName) {
+    const body = await readBody(req);
+    if (!body) return NextResponse.json({ error: NOT_A_FORM }, { status: 400 });
+    if (!body.stateName || !body.districtName) {
       return NextResponse.json({ error: "stateName and districtName required" }, { status: 400 });
     }
     // Only districts the vote page lists (in the registry, not live yet),
@@ -86,6 +92,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const cap = await rateLimit(`vote:${stateName}:${districtName}:${ipHash}`, VOTES_PER_DISTRICT, VOTES_PER_DISTRICT_SECONDS);
+    if (!cap.success) {
+      return NextResponse.json({ error: "rate_limited" }, { status: 429 });
+    }
+
     // Upsert — increment count
     const record = await prisma.districtRequest.upsert({
       where: { stateName_districtName: { stateName, districtName } },
@@ -99,7 +110,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, requestCount: record.requestCount });
   } catch (err) {
-    console.error("[district-request POST]", err);
+    console.error("[district-request POST]", errorSummary(err));
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

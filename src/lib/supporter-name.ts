@@ -52,6 +52,9 @@ export function publicDisplayName(raw: string | null | undefined, isPublic: bool
   return name;
 }
 
+/** True for a name publicDisplayName() sent in place of a real one: that gift then says nothing personal. */
+export const isUnnamed = (shown: string): boolean => shown === ANONYMOUS_NAME || shown === MASKED_NAME;
+
 /**
  * The name to show on screen, or null when it must not be shown
  * (anonymous, a placeholder, or contact details) — the caller then shows

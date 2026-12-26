@@ -48,7 +48,6 @@ export type FuelCity = (typeof FUEL_CITIES)[number];
 export const PPAC_HOME_URL = "https://ppac.gov.in/";
 export const PPAC_METRO_PAGE_URL =
   "https://ppac.gov.in/retail-selling-price-rsp-of-petrol-diesel-and-domestic-lpg/rsp-of-petrol-and-diesel-in-metro-cities-since-16-6-2017";
-export const BPCL_PRICES_PAGE_URL = "https://www.bharatpetroleum.in/our-businesses/fuels-and-services/petro-prices.aspx";
 export const BPCL_BUILDUP_URL: Record<Fuel, string> = {
   // Lower-case file names: the mixed-case names the page links to answer
   // "301 Object Moved" to exactly these (one request saved per run).

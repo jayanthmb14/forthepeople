@@ -1,22 +1,10 @@
 {
-  "staleTitle": "यह डेटा {days, plural, =1 {# दिन} other {# दिन}} पुराना है।",
-  "staleBody": "हमारे पास सबसे नया डेटा {date} का है। हमें इससे नया डेटा नहीं मिला।",
-  "staleSource": "स्रोत देखें",
-  "unknownDate": "स्रोत ने तारीख़ प्रकाशित नहीं की है।",
-  "aiSummary": "AI सारांश",
-  "confidence": "{n}% भरोसा",
-  "written": "लिखा गया",
-  "readMore": "और पढ़ें",
+  "unknownDate": "स्रोत ने इस जानकारी की तारीख़ नहीं दी है।",
+  "showAll": "सभी {n} दिखाएँ",
   "showLess": "कम दिखाएँ",
-  "sourceN": "स्रोत {n}",
-  "sentiment": {
-    "positive": "सकारात्मक",
-    "negative": "नकारात्मक",
-    "neutral": "तटस्थ"
-  },
-  "cached": "सहेजा हुआ",
-  "refresh": "डेटा ताज़ा करें",
-  "noDataYet": "इस जिले का डेटा अभी नहीं है।",
   "pageActions": "पेज के विकल्प",
-  "healthScore": "जिला रिपोर्ट कार्ड स्कोर"
+  "viewAll": "सभी देखें",
+  "daysOld": "{days, plural, other {# दिन}} पुरानी जानकारी",
+  "percentFull": "{label}: {n}% भरा",
+  "details": "पूरी जानकारी देखें"
 }

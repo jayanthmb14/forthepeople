@@ -3,10 +3,8 @@
 // Client-side eligibility matcher. CRITICAL: does NOT submit to server.
 // Runs pure comparisons against the tender's published eligibility JSON.
 // Advocates Act §33 constraint: this is information, not legal advice.
-
 //
-// A kit Card, 44 px form controls, Lucide result icons, semantic colour as
-// text only. The matching logic below is unchanged; each result line is a
+// Each result line is a
 // message key plus values so it reads right in every language
 // (page_tenders.wizard). Registration values stay in English because they
 // are matched against the English words the tender publishes; only their
@@ -14,8 +12,8 @@
 
 import type React from "react";
 import { useMemo, useState } from "react";
+import { CircleAlert, CircleCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Calculator, CheckCircle2, CircleDashed, XCircle, Info } from "lucide-react";
 import { Card } from "@/components/district/ui";
 import { useMoney } from "@/components/money/useMoney";
 
@@ -127,25 +125,11 @@ export default function EligibilityWizard({ eligibility, tenderMseReserved, tend
 
   const toggleReg = (r: string) => setProfile((p) => ({ ...p, registrationTypes: p.registrationTypes.includes(r) ? p.registrationTypes.filter((x) => x !== r) : [...p.registrationTypes, r] }));
 
-
-  // Result wording + icon + colour. Semantic colour is used for the icon and
-  // heading text only — no tinted result box.
-  const RESULT: Record<string, { key: string; icon: typeof CheckCircle2; color: string }> = {
-    "no-criteria": { key: "noCriteria", icon: Info, color: "var(--ftp-text-2)" },
-    match: { key: "match", icon: CheckCircle2, color: "var(--ftp-live-text)" },
-    borderline: { key: "borderline", icon: CircleDashed, color: "var(--ftp-warn)" },
-    "not-match": { key: "notMatch", icon: XCircle, color: "var(--ftp-danger)" },
-  };
-  const result = RESULT[matches.status];
-  const ResultIcon = result.icon;
+  const RESULT: Record<string, string> = { "no-criteria": "noCriteria", match: "match", borderline: "borderline", "not-match": "notMatch" };
 
   return (
     <Card>
-      <div className="ftp-title" style={{ marginBottom: 4, display: "flex", alignItems: "center", gap: 8 }}>
-        <span className="ftp-icon-chip" aria-hidden style={{ width: 28, height: 28, borderRadius: 9 }}><Calculator size={15} /></span>
-        {t("wizard.title")}
-      </div>
-      <p style={{ fontSize: 11, lineHeight: "16px", color: "var(--ftp-text-2)", margin: "0 0 14px" }}>
+      <p className="ftp-body" style={{ margin: "0 0 16px" }}>
         {t("wizard.privacy")}
       </p>
 
@@ -156,7 +140,8 @@ export default function EligibilityWizard({ eligibility, tenderMseReserved, tend
             id="elig-turnover"
             value={profile.turnoverBand}
             onChange={(e) => setProfile((p) => ({ ...p, turnoverBand: Number(e.target.value) as UserProfile["turnoverBand"] }))}
-            style={formField}
+            className="ftp-input"
+            style={{ width: "100%" }}
           >
             {TURNOVER_OPTIONS.map((o) => <option key={o.value} value={o.value}>{t(`wizard.turnover.${o.key}`)}</option>)}
           </select>
@@ -170,84 +155,63 @@ export default function EligibilityWizard({ eligibility, tenderMseReserved, tend
             max={50}
             value={profile.yearsInBusiness}
             onChange={(e) => setProfile((p) => ({ ...p, yearsInBusiness: Math.max(0, parseInt(e.target.value || "0", 10)) }))}
-            style={{ ...formField, fontFamily: "var(--ftp-font-mono)" }}
+            className="ftp-input"
+            style={{ width: "100%" }}
           />
         </div>
         <div>
           <div className="ftp-label" style={formLabel} id="elig-reg">{t("wizard.regLabel")}</div>
-          <div role="group" aria-labelledby="elig-reg" style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-            {REG_OPTIONS.map((r) => {
-              const on = profile.registrationTypes.includes(r.value);
-              return (
-                <button
-                  key={r.value}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => toggleReg(r.value)}
-                  className="ftp-chip"
-                  style={{
-                    padding: "0 12px",
-                    fontSize: 13,
-                    fontFamily: "var(--ftp-font-sans)",
-                    borderRadius: "var(--ftp-radius-pill)",
-                    border: `1px solid ${on ? "var(--hue)" : "var(--ftp-border)"}`,
-                    background: on ? "var(--hue-tint)" : "var(--ftp-surface)",
-                    color: on ? "var(--hue-deep)" : "var(--ftp-text)",
-                    cursor: "pointer",
-                  }}
-                >
-                  {t(`wizard.reg.${r.key}`)}
-                </button>
-              );
-            })}
+          <div role="group" aria-labelledby="elig-reg" style={{ display: "flex", flexWrap: "wrap", columnGap: 16 }}>
+            {REG_OPTIONS.map((r) => (
+              <label key={r.value} style={checkboxLabel}>
+                <input type="checkbox" checked={profile.registrationTypes.includes(r.value)} onChange={() => toggleReg(r.value)} style={{ width: 20, height: 20 }} /> {t(`wizard.reg.${r.key}`)}
+              </label>
+            ))}
           </div>
         </div>
         <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
-          <label style={checkboxLabel}><input type="checkbox" checked={profile.isMse} onChange={(e) => setProfile((p) => ({ ...p, isMse: e.target.checked }))} style={{ accentColor: "var(--hue)" }} /> {t("wizard.isMse")}</label>
-          <label style={checkboxLabel}><input type="checkbox" checked={profile.isStartup} onChange={(e) => setProfile((p) => ({ ...p, isStartup: e.target.checked }))} style={{ accentColor: "var(--hue)" }} /> {t("wizard.isStartup")}</label>
-          <label style={checkboxLabel}><input type="checkbox" checked={profile.hasDsc} onChange={(e) => setProfile((p) => ({ ...p, hasDsc: e.target.checked }))} style={{ accentColor: "var(--hue)" }} /> {t("wizard.hasDsc")}</label>
+          <label style={checkboxLabel}><input type="checkbox" checked={profile.isMse} onChange={(e) => setProfile((p) => ({ ...p, isMse: e.target.checked }))} style={{ width: 20, height: 20 }} /> {t("wizard.isMse")}</label>
+          <label style={checkboxLabel}><input type="checkbox" checked={profile.isStartup} onChange={(e) => setProfile((p) => ({ ...p, isStartup: e.target.checked }))} style={{ width: 20, height: 20 }} /> {t("wizard.isStartup")}</label>
+          <label style={checkboxLabel}><input type="checkbox" checked={profile.hasDsc} onChange={(e) => setProfile((p) => ({ ...p, hasDsc: e.target.checked }))} style={{ width: 20, height: 20 }} /> {t("wizard.hasDsc")}</label>
         </div>
       </div>
 
-      {/* Result — separated by a rule, not a tinted box. */}
       <div role="status" style={{ marginTop: 20, paddingTop: 14, borderTop: "1px solid var(--ftp-border)" }}>
-        <div style={{ display: "flex", alignItems: "flex-start", gap: 8, fontSize: 13, lineHeight: "20px", fontWeight: 500, color: result.color, marginBottom: 8 }}>
-          <ResultIcon size={16} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
-          <span>{t(`wizard.result.${result.key}`)}</span>
-        </div>
+        <p className="ftp-title">{t(`wizard.result.${RESULT[matches.status]}`)}</p>
         {"passes" in matches && matches.passes && matches.passes.length > 0 && (
-          <ul style={{ fontSize: 13, lineHeight: "20px", color: "var(--ftp-live-text)", margin: "4px 0", paddingLeft: 18 }}>
-            {matches.passes.map((p, i) => <li key={i}>{t(`wizard.line.${p.key}`, p.values)}</li>)}
-          </ul>
+          <Lines met title={t("wizard.met")} lines={matches.passes.map((p) => t(`wizard.line.${p.key}`, p.values))} />
         )}
         {"issues" in matches && matches.issues && matches.issues.length > 0 && (
-          <ul style={{ fontSize: 13, lineHeight: "20px", color: "var(--ftp-danger)", margin: "4px 0", paddingLeft: 18 }}>
-            {matches.issues.map((p, i) => <li key={i}>{t(`wizard.line.${p.key}`, p.values)}</li>)}
-          </ul>
+          <Lines title={t("wizard.notMet")} lines={matches.issues.map((p) => t(`wizard.line.${p.key}`, p.values))} />
         )}
         {(tenderStartupExempt || tenderMseReserved) && (
-          <div style={{ fontSize: 11, lineHeight: "16px", color: "var(--ftp-text-2)", marginTop: 8 }}>
+          <p className="ftp-body" style={{ marginTop: 8 }}>
             {tenderStartupExempt && t("wizard.startupNote")}
             {tenderStartupExempt && tenderMseReserved && " "}
             {tenderMseReserved && t("wizard.mseNote")}
-          </div>
+          </p>
         )}
       </div>
     </Card>
   );
 }
 
+function Lines({ title, lines, met }: { title: string; lines: string[]; met?: boolean }) {
+  const Icon = met ? CircleCheck : CircleAlert;
+  return (
+    <div className="ftp-body" style={{ marginTop: 8 }}>
+      <p style={{ fontWeight: 600 }}>{title}</p>
+      <ul style={{ listStyle: "none", margin: "4px 0 0", padding: 0, display: "grid", gap: 6 }}>
+        {lines.map((l) => (
+          <li key={l} style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+            <Icon size={18} aria-hidden style={{ flexShrink: 0, marginTop: 2, color: met ? "var(--ftp-live)" : "var(--ftp-warn)" }} />
+            <span>{l}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 const formLabel: React.CSSProperties = { display: "block", marginBottom: 4 };
-const formField: React.CSSProperties = {
-  width: "100%",
-  minHeight: 44,
-  padding: "0 10px",
-  fontSize: 13,
-  fontFamily: "var(--ftp-font-sans)",
-  borderRadius: "var(--ftp-radius-tile)",
-  border: "1px solid var(--ftp-border)",
-  background: "var(--ftp-surface)",
-  color: "var(--ftp-text)",
-  boxSizing: "border-box",
-};
-const checkboxLabel: React.CSSProperties = { display: "flex", alignItems: "center", gap: 6, minHeight: 44, fontSize: 13, color: "var(--ftp-text)", cursor: "pointer" };
+const checkboxLabel: React.CSSProperties = { display: "flex", alignItems: "center", gap: 8, minHeight: 44, fontSize: "var(--ftp-fs-14)", color: "var(--ftp-text)", cursor: "pointer" };

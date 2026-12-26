@@ -23,11 +23,15 @@ import {
   NOT_SEEDED_RAINFALL,
   OFFICIAL_ALERTS,
   SHOWN_CRIME,
+  SHOWN_SCHEME,
   SHOWN_BUDGET_ALLOCATION,
   SHOWN_BUDGET_ENTRY,
   VERIFIED_PANCHAYAT,
+  ECI_RESULT,
   electionResultsWithheld,
   shownCropPrices,
+  SHOWN_SCHOOL,
+  shownIndustries,
 } from "@/lib/data-filters";
 import { readDistrictSnapshot } from "@/scraper/lib/district-snapshot";
 import type { DatasetDate } from "@/lib/constants/dataset-collection";
@@ -85,7 +89,7 @@ export async function collectDatasetDates(
     prisma.rtiStat.count({ where: d }),
     prisma.rtiStat.aggregate({ where: d, _max: { year: true } }),
     prisma.leader.aggregate({ where: { ...d, active: true, ...NOT_FROM_NEWS_OPTIONAL }, _count: { _all: true }, _max: { lastVerifiedAt: true } }),
-    prisma.electionResult.aggregate({ where: d, _count: { _all: true }, _max: { year: true } }),
+    prisma.electionResult.aggregate({ where: { ...d, ...ECI_RESULT }, _count: { _all: true }, _max: { year: true } }),
     prisma.gramPanchayat.aggregate({ where: { ...d, ...VERIFIED_PANCHAYAT }, _count: { _all: true }, _max: { updatedAt: true } }),
     // Only the rows the NJDG collector wrote; "· read YYYY-MM-DD" sorts by date.
     prisma.courtStat.aggregate({ where: { ...d, ...NJDG_COURTSTAT }, _count: { _all: true }, _max: { source: true } }),
@@ -97,10 +101,10 @@ export async function collectDatasetDates(
     prisma.infraProject.aggregate({ where: { ...d, ...LOCAL_INFRA }, _count: { _all: true }, _max: { lastVerifiedAt: true, updatedAt: true } }),
     // The industries page lists both (active rows only).
     Promise.all([
-      prisma.localIndustry.count({ where: { ...d, active: true } }),
+      prisma.localIndustry.count({ where: { ...d, ...shownIndustries(districtSlug) } }),
       prisma.sugarFactory.count({ where: { ...d, active: true } }),
     ]).then(([local, sugar]) => local + sugar),
-    prisma.scheme.count({ where: { ...d, active: true } }),
+    prisma.scheme.count({ where: { ...d, ...SHOWN_SCHEME } }),
     prisma.housingScheme.aggregate({ where: d, _count: { _all: true }, _max: { updatedAt: true } }),
     prisma.housingScheme.aggregate({ where: d, _max: { fiscalYear: true } }),
     prisma.serviceGuide.aggregate({ where: { ...d, active: true }, _count: { _all: true } }),
@@ -115,7 +119,7 @@ export async function collectDatasetDates(
     prisma.powerOutage.aggregate({ where: { ...d, ...NOT_FROM_NEWS }, _count: { _all: true }, _max: { createdAt: true } }),
     prisma.busRoute.count({ where: { ...d, ...ACTIVE_TRANSPORT } }),
     prisma.trainSchedule.count({ where: { ...d, ...ACTIVE_TRANSPORT } }),
-    prisma.school.count({ where: d }),
+    prisma.school.count({ where: { ...d, ...SHOWN_SCHOOL } }),
     prisma.cropPrice.aggregate({ where: { ...d, ...shownCropPrices(districtSlug) }, _count: { _all: true }, _max: { date: true } }),
     prisma.soilHealth.aggregate({ where: d, _count: { _all: true }, _max: { testedAt: true } }),
     prisma.agriAdvisory.aggregate({ where: d, _count: { _all: true }, _max: { weekOf: true } }),

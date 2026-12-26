@@ -10,6 +10,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { workingLink } from "@/lib/working-link";
 import { censusOnlyProfile, reconcileCensusProfile } from "@/lib/census-2011";
 import { loadCensus2011 } from "@/lib/census-2011-db";
 
@@ -131,7 +132,7 @@ export async function GET(req: NextRequest) {
     : null;
 
   return NextResponse.json({
-    data,
+    data: data && { ...data, sourceUrl: workingLink(data.sourceUrl) },
     allDatasets,
     meta: {
       lastUpdated: data?.updatedAt?.toISOString() ?? null,

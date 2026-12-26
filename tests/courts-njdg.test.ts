@@ -22,6 +22,8 @@ import {
   closeEnough,
   courtStatReadDate,
   courtStatRows,
+  checkTextKey,
+  mergeChecks,
   courtStatSource,
   istYear,
   summarise,
@@ -297,5 +299,32 @@ describe("sources", () => {
     expect(highCourtFor("karnataka")?.stateCode).toBe("29~3");
     expect(highCourtFor("nowhere")).toBeNull();
     expect(njdgUnitsFor("mumbai").length).toBe(4);
+  });
+});
+
+describe("mergeChecks", () => {
+  it("adds up the same check of several courts and keeps a failed one apart", () => {
+    const out = mergeChecks([
+      { id: "ageMatches", ok: true, expected: 10, found: 10 },
+      { id: "decidedMatches", ok: true, expected: 4, found: 4 },
+      { id: "ageMatches", ok: true, expected: 5, found: 6 },
+      { id: "ageMatches", ok: false, expected: 100, found: 7 },
+    ]);
+    expect(out).toEqual([
+      { id: "ageMatches", ok: true, expected: 15, found: 16 },
+      { id: "decidedMatches", ok: true, expected: 4, found: 4 },
+      { id: "ageMatches", ok: false, expected: 100, found: 7 },
+    ]);
+  });
+});
+
+describe("checkTextKey", () => {
+  it("says 'the same' only for equal counts, a gap when they differ, and 'did not agree' for a failed check", () => {
+    // Mysuru, 24 Dec 2026: 1,30,453 on the page, 1,30,491 in the age count.
+    expect(checkTextKey({ id: "ageMatches", ok: true, expected: 130453, found: 130491 })).toBe("checkAgeMatchesClose");
+    expect(checkTextKey({ id: "ageMatches", ok: true, expected: 10, found: 10 })).toBe("checkAgeMatches");
+    expect(checkTextKey({ id: "ageAddsUp", ok: true, expected: 10, found: 11 })).toBe("checkAgeAddsUpClose");
+    expect(checkTextKey({ id: "decidedMatches", ok: true, expected: 10, found: 11 })).toBe("checkDecidedClose");
+    expect(checkTextKey({ id: "decidedMatches", ok: false, expected: 10, found: 90 })).toBe("checkFailed");
   });
 });

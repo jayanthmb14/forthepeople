@@ -22,7 +22,7 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
   return children;
 }
 
-export default async function Layout(props: Parameters<typeof LayoutContent>[0] & { params: Promise<{ locale: string }> }) {
+export default async function Layout(props: Parameters<typeof LayoutContent>[0] & { params: Params }) {
   const { locale } = await props.params;
   return (
     <ScopedMessages scope="state/district/tenders" locale={locale}>

@@ -1,205 +1,174 @@
 /**
  * ForThePeople.in — Your District. Your Data. Your Right.
  * © 2026 Jayanth M B. MIT License.
+ * https://github.com/jayanthmb14/forthepeople
  *
- * Projects being built — "Where does the money go, and is the work done?"
- * News-driven: every fact links to a news article or press release; the
- * platform presents facts, never judgment. The API sends only this
- * district's own projects (LOCAL_INFRA).
+ * Government projects — every project the news and our records follow in
+ * this district. Whole-country and whole-state projects are left out by
+ * the API (LOCAL_INFRA).
  *
- * The answer in one line: "We follow 23 projects in Hyderabad: 12 under
- * construction, 9 announced or approved and 1 completed. 5 are late or
- * stalled."
- * Page recipe (docs/LAYOUT.md, v5 calm):
- *   ModulePage → PageHeader (the district shell adds the "N days old" note
- *   above it when the list is stale) → Explainer → 4 StatTiles (followed, late or stalled, completed,
- *   money announced) → the picture (one stage bar) → one provenance line →
- *   filters + descriptive project cards (what it is, kind, where, stage,
- *   budget in rupees, finish date, our own points, last update); tapping a
- *   card opens the project's DetailSheet → cancelled projects → charts
- *   (biggest by money, by kind) → AI insight → legal notice (collapsed) →
- *   Share / CSV / Compare → related news.
- * v5.1: every kind of project has its own crafted glyph and pastel colour
- * (src/components/graphics, projectKindGlyph) on the kind chips, the
- * cards, the sheet and both charts.
- * Stage and kind come from src/lib/civic/project-facts (closed lists), and
- * rows that are clearly not building projects (a renaming, a railway
- * maintenance block) are left out and counted in one quiet line. Sources
- * and "not an official website" live in the district shell's
- * verification panel.
+ *   header   the answer: how many projects, and how far they were on the
+ *            day we last checked (never "now"), how many late
+ *   stages   one bar: how many are being built, planned, finished, stopped
+ *   list     one row per project: a picture of its kind, name, place, date,
+ *            budget, stage and how much is done; being built first, the biggest
+ *            first inside a stage; a row opens everything we know about that
+ *            project (ProjectSheet)
+ *   notes    how many have no source link
+ *   why      why work has not started, when projects are only promised
+ *   legal    the legal notice, closed
+ *
+ * Stage and kind come from src/lib/civic/project-facts (closed lists);
+ * rows that are not building projects are left out there and counted here.
  */
 
 "use client";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import { use, useCallback, useMemo, useState } from "react";
-import { CheckCircle2, Clock, HardHat, Wallet } from "lucide-react";
+import { Ban, ChartNoAxesColumn, ClipboardCheck, Hammer, Megaphone, type LucideIcon } from "lucide-react";
 import { useInfrastructure, useOverview } from "@/hooks/useRealtimeData";
 import type { InfraProject } from "@/hooks/useRealtimeData";
-import {
-  ModulePage,
-  PageHeader,
-  StatStrip,
-  StatTile,
-  Section,
-  Card,
-  Chips,
-  LoadingShell,
-  ErrorBlock,
-  EmptyState,
-} from "@/components/district/ui";
-import { GlyphBarList, GlyphChips, GlyphEmptyState, projectKindGlyph } from "@/components/graphics";
+import { ModulePage, PageHeader, Chips, LoadingShell, ErrorBlock, EmptyState, PictureCard, Pill, useShowAll } from "@/components/district/ui";
+import { ShareBar } from "@/components/district/pictures";
+import css from "@/components/district/pictures.module.css";
+import s from "./infra.module.css";
+import { CategoryGlyph, projectKindGlyph } from "@/components/graphics";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
+import { PageActions } from "@/components/district/page-kit";
+import { Row, Rows } from "@/components/services-2/rows";
 import AIInsightCard from "@/components/common/AIInsightCard";
-import { ChartCard, Explainer } from "@/components/district/visuals";
 import ModuleNews from "@/components/district/ModuleNews";
+import { useClientNow } from "@/hooks/useClientNow";
 import { useDistrictName, useModuleText } from "@/i18n/client";
-import { StageBar } from "@/components/money/visuals";
-import MoneyToolbar, { downloadCsv } from "@/components/money/MoneyToolbar";
-import { CalmNote } from "@/components/district/calm-parts";
-import knDict from "@/dictionaries/kn.json";
+import { downloadCSV } from "@/lib/csv";
+import { scriptLang } from "@/lib/utils/script-lang";
 import {
-  NO_NEWS_DAYS,
   STAGE_ORDER,
-  daysAgo,
+  budgetNow,
+  finishDate,
   isLate,
-  isNonProject,
+  projectName,
   projectPoints,
-  type ProjectKind,
-  type ProjectPoint,
+  shownProgress,
+  realProjects,
+  sourceCount,
   type ProjectStage,
 } from "@/lib/civic/project-facts";
-import { STAGE_FILL, isCancelled, isCompleted, kindOf, stageOf } from "./components/infra-utils";
+import { hasCourtMention, kindOf, stageOf } from "./components/infra-utils";
 import { useInfraText } from "./components/infra-i18n";
-import ProjectCard, { budgetOf } from "./components/ProjectCard";
+import { useLinkedEntry } from "@/hooks/useLinkedEntry";
 import ProjectSheet from "./components/ProjectSheet";
 import LegalFooter from "./components/LegalFooter";
-import DisclaimerBanner from "./components/DisclaimerBanner";
-import { NEWS_MAX_DAYS, newestUpdate } from "./components/DataFreshnessIndicator";
+import { NEWS_MAX_DAYS, newestUpdate } from "./components/news-age";
 
-type StageFilter = "all" | "building" | "planned" | "late" | "completed";
-type SortOption = "stage" | "latest" | "budget" | "progress";
+type StageFilter = "all" | "building" | "planned" | "late" | "completed" | "cancelled";
 
-/** The API row carries taluk and update columns the shared type leaves out. */
-type Row = InfraProject & { talukId?: string | null };
+/** The API row carries the taluk, which the shared type leaves out. */
+type ProjectRow = InfraProject & { talukId?: string | null };
 
-const GRID_CARDS = { ["--ftp-grid-min" as string]: "300px" } as React.CSSProperties;
-const GRID_CHARTS = { ["--ftp-grid-min" as string]: "360px", alignItems: "start" } as React.CSSProperties;
-/** Stage bar order: what is moving first, then what is waiting, then what is done. */
-const BAR_STAGES: ProjectStage[] = ["building", "stalled", "approved", "announced", "completed"];
+/** Rows before "Show all"; a longer list also gets the stage filter. */
+const FIRST_ROWS = 6;
+
+/** The look of a stage: green when finished, red when stalled, else the page's colour or grey. */
+const STAGE_PILL: Record<ProjectStage, { tone: "brand" | "live" | "danger" | "neutral"; icon?: LucideIcon }> = {
+  building: { tone: "brand", icon: Hammer },
+  announced: { tone: "neutral", icon: Megaphone },
+  approved: { tone: "neutral", icon: ClipboardCheck },
+  completed: { tone: "live" },
+  stalled: { tone: "danger" },
+  cancelled: { tone: "neutral", icon: Ban },
+};
 
 const num = (c: React.ReactNode) => <strong className="ftp-num">{c}</strong>;
-const b = (c: React.ReactNode) => <strong>{c}</strong>;
 
 function InfrastructurePageInner({ params }: { params: Promise<{ locale: string; state: string; district: string }> }) {
   const { locale, state, district } = use(params);
-  const { t, m, kind, stage, inr } = useInfraText();
-  const mt = useModuleText();
+  const { t, f, m, kind, stage, scope, inr, monthYear, fullDate } = useInfraText();
   const districtName = useDistrictName(state, district);
   const { data, isLoading, error } = useInfrastructure(district, state);
   const { data: overview } = useOverview(district, state);
-  const all = useMemo<Row[]>(() => (data?.data ?? []) as Row[], [data]);
-
-  // Clear non-projects (a renaming, a railway maintenance block) are left out.
-  const projects = useMemo(() => all.filter((p) => !isNonProject(p)), [all]);
-  const hiddenCount = all.length - projects.length;
-
-  const [kindFilter, setKindFilter] = useState<string>("all");
+  const all = useMemo<ProjectRow[]>(() => (data?.data ?? []) as ProjectRow[], [data]);
   const [stageFilter, setStageFilter] = useState<StageFilter>("all");
-  const [sortBy, setSortBy] = useState<SortOption>("stage");
   const [openId, setOpenId] = useState<string | null>(null);
-  // Stable, so the open sheet does not re-run its focus effect on every render.
   const closeSheet = useCallback(() => setOpenId(null), []);
+  useLinkedEntry("project", setOpenId); // from the overview: "#project-<id>"
 
-  // Our points, worked out once per project from its own row (+ the list, for look-alikes).
-  const points = useMemo(() => {
-    const out = new Map<string, ProjectPoint[]>();
-    for (const p of projects) out.set(p.id, projectPoints(p, projects));
-    return out;
-  }, [projects]);
-  const late = useMemo(() => new Set(projects.filter((p) => isLate(p)).map((p) => p.id)), [projects]);
+  // News items (a renaming, a maintenance block) and doubles are left out.
+  const projects = useMemo(
+    () =>
+      realProjects(all).sort(
+        (a, c) => STAGE_ORDER[stageOf(a)] - STAGE_ORDER[stageOf(c)] || (budgetNow(c) ?? 0) - (budgetNow(a) ?? 0) || a.name.localeCompare(c.name),
+      ),
+    [all],
+  );
+  const now = useClientNow();
+  const late = useMemo(() => new Set(projects.filter((p) => stageOf(p) !== "stalled" && isLate(p, now)).map((p) => p.id)), [projects, now]);
+
+  const inFilter = (p: ProjectRow, x: StageFilter) => {
+    const st: ProjectStage = stageOf(p);
+    if (x === "all") return true;
+    if (x === "late") return late.has(p.id) || st === "stalled";
+    if (x === "planned") return st === "announced" || st === "approved";
+    return st === x;
+  };
+  const countIn = (x: StageFilter) => projects.filter((p) => inFilter(p, x)).length;
+  const counts = { building: countIn("building"), planned: countIn("planned"), completed: countIn("completed"), cancelled: countIn("cancelled") };
+  const stalled = projects.filter((p) => stageOf(p) === "stalled").length;
+  const noLink = projects.filter((p) => sourceCount(p) === 0).length;
+
+  const { rows: shown, button } = useShowAll(projects.filter((p) => inFilter(p, stageFilter)), FIRST_ROWS);
 
   // Taluk names from the district overview (by id), in the reader's script when it matches.
   const taluks = overview?.data?.taluks ?? [];
-  const placeOf = (p: Row) => {
+  const placeOf = (p: ProjectRow) => {
     const tk = p.talukId ? taluks.find((x) => x.id === p.talukId) : undefined;
     if (!tk) return null;
-    return locale === "kn" && tk.nameLocal ? tk.nameLocal : tk.name;
+    return tk.nameLocal && scriptLang(tk.nameLocal) === locale ? tk.nameLocal : tk.name;
   };
 
-  const { kindOrder, kindCounts } = useMemo(() => {
-    const counts = new Map<ProjectKind, number>();
-    for (const p of projects) {
-      const k = kindOf(p);
-      counts.set(k, (counts.get(k) ?? 0) + 1);
-    }
-    const ordered = [...counts.entries()].sort((a, c) => c[1] - a[1]).map(([k]) => k);
-    return { kindOrder: ordered, kindCounts: counts };
-  }, [projects]);
+  /** The name in the reader's script, when the row has one. */
+  const ownName = (p: ProjectRow) => (p.nameLocal && scriptLang(p.nameLocal) === locale ? p.nameLocal : null);
 
-  const activeList = useMemo(() => projects.filter((p) => !isCancelled(p)), [projects]);
-  const cancelledList = projects.filter((p) => isCancelled(p));
-  // The kind chips filter the active list, so they count only active projects
-  // (the "by kind" chart below counts every project, like the page total).
-  const activeKindCounts = new Map<ProjectKind, number>();
-  for (const p of activeList) activeKindCounts.set(kindOf(p), (activeKindCounts.get(kindOf(p)) ?? 0) + 1);
-
-  const stageCounts = new Map<ProjectStage, number>();
-  for (const p of projects) stageCounts.set(stageOf(p), (stageCounts.get(stageOf(p)) ?? 0) + 1);
-  const count = (s: ProjectStage) => stageCounts.get(s) ?? 0;
-
-  const totalBudget = activeList.reduce((s, p) => s + (budgetOf(p) ?? 0), 0);
-  const withBudget = activeList.filter((p) => (budgetOf(p) ?? 0) > 0).length;
-  const quiet = activeList.filter((p) => {
-    if (isCompleted(p)) return false;
-    const d = daysAgo(p.lastNewsAt ? new Date(p.lastNewsAt).getTime() : null);
-    return d === null || d > NO_NEWS_DAYS;
-  }).length;
-  const counts = {
-    total: projects.length,
-    building: count("building"),
-    planned: count("announced") + count("approved"),
-    completed: count("completed"),
-    late: late.size,
-    cancelled: cancelledList.length,
+  /** "Finished Mar 2023", "Due Dec 2027", "Was due Jun 2025"; null when no date is published. */
+  const dateOf = (p: ProjectRow): string | null => {
+    const st = stageOf(p);
+    if (st === "cancelled") return p.cancelledDate ? t("v5.card.cancelled", { date: monthYear(p.cancelledDate) }) : null;
+    if (st === "completed") return p.completionDate ? t("v5.card.finished", { date: monthYear(p.completionDate) }) : null;
+    const due = finishDate(p);
+    if (!due) return null;
+    const when = new Date(due);
+    // Both dates known: say both. Reported late without a first date: say who says so.
+    const first = p.originalEndDate ? new Date(p.originalEndDate) : null;
+    if (first && when > first) return t("v5.card.moved", { first: monthYear(first.toISOString()), date: monthYear(when.toISOString()) });
+    if (late.has(p.id) && when.getTime() >= now) return t("v5.card.lateDue", { date: monthYear(when.toISOString()) });
+    return t(when.getTime() < now ? "v5.card.wasDue" : "v5.card.due", { date: monthYear(when.toISOString()) });
   };
-
-  // Chart rows: projects of each kind (largest first).
-  const kindChart = kindOrder.map((k) => ({ key: k, kind: kind(k), count: kindCounts.get(k) ?? 0 }));
-  // Biggest projects by money (latest reported budget), cancelled ones left out.
-  const biggest = activeList.filter((p) => (budgetOf(p) ?? 0) > 0).sort((a, c) => (budgetOf(c) ?? 0) - (budgetOf(a) ?? 0));
-
-  const filtered = useMemo(() => {
-    const list = activeList.filter((p) => {
-      if (kindFilter !== "all" && kindOf(p) !== kindFilter) return false;
-      const st = stageOf(p);
-      if (stageFilter === "building" && st !== "building") return false;
-      if (stageFilter === "planned" && st !== "announced" && st !== "approved") return false;
-      if (stageFilter === "late" && !late.has(p.id)) return false;
-      if (stageFilter === "completed" && st !== "completed") return false;
-      return true;
-    });
-    const sorted = [...list];
-    const byBudget = (a: Row, c: Row) => (budgetOf(c) ?? 0) - (budgetOf(a) ?? 0);
-    if (sortBy === "stage") sorted.sort((a, c) => STAGE_ORDER[stageOf(a)] - STAGE_ORDER[stageOf(c)] || byBudget(a, c));
-    if (sortBy === "latest") sorted.sort((a, c) => (c.lastNewsAt ? new Date(c.lastNewsAt).getTime() : 0) - (a.lastNewsAt ? new Date(a.lastNewsAt).getTime() : 0));
-    if (sortBy === "budget") sorted.sort(byBudget);
-    if (sortBy === "progress") sorted.sort((a, c) => (c.progressPct ?? -1) - (a.progressPct ?? -1));
-    return sorted;
-  }, [activeList, kindFilter, stageFilter, sortBy, late]);
 
   const open = openId ? projects.find((p) => p.id === openId) ?? null : null;
-  // Page date = the newest update of any kind (news, our check, tracked update).
   const asOf = newestUpdate(projects);
-  // The module's own name (same as the sidebar), in the reader's language.
-  const title = mt.label("infrastructure");
-  // Local-script title: the module name in the state's language (Kannada
-  // only for now). PageHeader hides it when it is already the title.
-  const titleLocal = state === "karnataka" ? knDict.moduleNames.infrastructure : undefined;
-
-  const stageParts = BAR_STAGES.map((s) => ({ key: s, label: stage(s), value: count(s), fill: STAGE_FILL[s] }));
+  const joined = (list: string[]) => new Intl.ListFormat(f.intl, { type: "conjunction" }).format(list);
+  // "1 was finished and 4 were promised or approved, but work had not started".
+  const then = [
+    ...(["completed", "building"] as const).map((k) => [k, counts[k]] as const),
+    ["stalled", stalled] as const,
+    ...(["planned", "cancelled"] as const).map((k) => [k, counts[k]] as const),
+  ].filter(([, n]) => n > 0).map(([k, n]) => t(`v5.then.${k}`, { n }));
+  // "5 announced or approved and 1 completed": only the stages that have projects.
+  const stages = joined(
+    (["building", "planned", "completed", "cancelled"] as const).filter((k) => counts[k] > 0).map((k) => t(`v5.count.${k}`, { n: m.num(counts[k]) })),
+  );
+  const answer =
+    projects.length > 0 ? (
+      <>
+        {t.rich("v5.answer", { district: districtName, total: projects.length, num })}
+{" "}
+        {t(asOf ? "v5.checked" : "v5.checkedNoDate", { date: asOf ? fullDate(asOf) : "", list: joined(then) })}
+        {late.size > 0 && <> {t.rich("v5.explainerLate", { late: late.size, num })}</>}
+      </>
+    ) : undefined;
 
   const onCsv = () =>
-    downloadCsv(
-      `${district}-infrastructure.csv`,
+    downloadCSV(
       projects.map((p) => ({
         name: p.name,
         kind: kindOf(p),
@@ -208,222 +177,122 @@ function InfrastructurePageInner({ params }: { params: Promise<{ locale: string;
         status_as_published: p.status,
         executing_agency: p.executingAgency ?? "",
         announced_by: p.announcedBy ?? "",
-        budget_inr: budgetOf(p) ?? "",
+        budget_inr: budgetNow(p) ?? "",
         progress_pct: p.progressPct ?? "",
         delay_months: p.delayMonths ?? "",
         last_news: p.lastNewsAt ?? "",
         last_checked: p.lastVerifiedAt ?? "",
       })),
+      `${district}-infrastructure.csv`,
     );
 
   return (
     <ModulePage>
       <PageHeader
-        icon={HardHat}
-        title={title}
-        titleLocal={titleLocal}
-        description={t("description")}
-        freshness={asOf ? { asOf, thresholdHours: NEWS_MAX_DAYS * 24 } : undefined}
-        source={{ label: t("sourceLabel") }}
+        title={t("list.title")}
+        description={answer}
+        freshness={asOf ? { asOf, maxAgeDays: NEWS_MAX_DAYS } : undefined}
+        source={projects.length > 0 ? { label: t("sourceLabel") } : undefined}
       />
 
       {isLoading && <LoadingShell rows={4} />}
       {error && <ErrorBlock />}
-      {!isLoading && !error && projects.length === 0 && (
-        <GlyphEmptyState
-          pick={projectKindGlyph("other")}
-          companions={[projectKindGlyph("road"), projectKindGlyph("bridge")]}
-          title={t("empty.title")}
-          body={t("empty.body")}
-        />
+      {!isLoading && !error && projects.length === 0 && <EmptyState title={t("empty.title")} />}
+
+      {projects.length > 0 && (
+        <PictureCard icon={ChartNoAxesColumn} title={t("v5.stagesTitle")}>
+          <ShareBar
+            label={t("v5.stagesTitle")}
+            parts={[
+              { key: "completed", label: stage("completed"), value: counts.completed, text: m.num(counts.completed), tone: "done" },
+              { key: "building", label: stage("building"), value: counts.building, text: m.num(counts.building), tone: "main" },
+              { key: "stalled", label: stage("stalled"), value: stalled, text: m.num(stalled), color: "var(--ftp-danger)" },
+              { key: "planned", label: t("list.planned"), value: counts.planned, text: m.num(counts.planned), tone: "light" },
+              { key: "cancelled", label: stage("cancelled"), value: counts.cancelled, text: m.num(counts.cancelled), tone: "stopped" },
+            ]}
+          />
+        </PictureCard>
       )}
 
-      {!isLoading && projects.length > 0 && (
-        <>
-          {/* 1. The answer in one sentence (plus what needs attention). */}
-          <Explainer>
-            {t.rich("v5.explainer", { district: districtName, total: counts.total, building: counts.building, planned: counts.planned, done: counts.completed, num })}{" "}
-            {counts.late > 0 && <>{t.rich("v5.explainerLate", { late: counts.late, num })} </>}
-            {quiet > 0 && <>{t.rich("v5.explainerQuiet", { quiet, num })} </>}
-            {t("explainerTap")}
-          </Explainer>
-
-          {/* 2. Four big numbers. */}
-          <StatStrip cols={4}>
-            <StatTile icon={HardHat} label={t("v5.tiles.total")} value={m.num(counts.total)} sub={t("v5.tiles.totalSub", { n: counts.building })} asOf={asOf} />
-            <StatTile icon={Clock} label={t("v5.tiles.late")} value={m.num(counts.late)} sub={t("v5.tiles.lateSub")} />
-            <StatTile icon={CheckCircle2} label={t("v5.tiles.completed")} value={m.num(counts.completed)} />
-            <StatTile
-              icon={Wallet}
-              label={t("v5.tiles.budget")}
-              value={totalBudget > 0 ? inr(totalBudget) : "—"}
-              sub={totalBudget > 0 ? t("v5.tiles.budgetSub", { n: withBudget }) : t("v5.card.budgetUnknown")}
-              countUp={false}
-            />
-          </StatStrip>
-
-          {/* 3. The picture: where the projects stand, in one bar. */}
-          {counts.total >= 2 && (
-            <Card padding={18} style={{ marginTop: 16 }}>
-              <p className="ftp-title" style={{ margin: "0 0 12px", fontWeight: 650 }}>{t("v5.stages.title")}</p>
-              <StageBar
-                parts={stageParts}
-                format={(n) => m.num(n)}
-                ariaLabel={t("v5.stages.aria", { list: stageParts.map((s) => t("v5.stages.item", { n: s.value, label: s.label })).join(", ") })}
+      {projects.length > 0 && (
+        <section aria-label={t("list.title")} style={{ marginTop: 24 }}>
+          {projects.length > FIRST_ROWS && (
+            <div style={{ marginBottom: 12 }}>
+              <Chips
+                label={t("list.statusAria")}
+                value={stageFilter}
+                onChange={(v) => setStageFilter(v as StageFilter)}
+                items={[
+                  { value: "all", label: t("list.all"), n: projects.length },
+                  { value: "building", label: stage("building"), n: counts.building },
+                  { value: "planned", label: t("list.planned"), n: counts.planned },
+                  { value: "late", label: t("list.late"), n: late.size + stalled },
+                  { value: "completed", label: stage("completed"), n: counts.completed },
+                  { value: "cancelled", label: stage("cancelled"), n: counts.cancelled },
+                ].filter((x) => x.n > 0).map(({ value, label }) => ({ value, label }))}
               />
-            </Card>
-          )}
-
-          {/* Where the facts come from, in one line; the full notice one tap away. */}
-          <DisclaimerBanner />
-
-          {/* 4. The list: every project as a card; tap for the full story. */}
-          <Section title={t("list.title")}>
-            <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 16 }}>
-              {kindOrder.length >= 2 && (
-                <div>
-                  <div className="ftp-label" style={{ marginBottom: 6 }}>{t("list.category")}</div>
-                  <GlyphChips
-                    label={t("list.categoryAria")}
-                    value={kindFilter}
-                    onChange={setKindFilter}
-                    items={[
-                      { value: "all", label: t("list.all"), count: activeList.length },
-                      ...kindOrder
-                        .filter((k) => (activeKindCounts.get(k) ?? 0) > 0)
-                        .map((k) => ({ value: k, label: kind(k), count: activeKindCounts.get(k) ?? 0, pick: projectKindGlyph(k) })),
-                    ]}
-                  />
-                </div>
-              )}
-              <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "flex-end" }}>
-                <div style={{ minWidth: 0 }}>
-                  <div className="ftp-label" style={{ marginBottom: 6 }}>{t("list.status")}</div>
-                  <Chips
-                    label={t("list.statusAria")}
-                    value={stageFilter}
-                    onChange={(v) => setStageFilter(v as StageFilter)}
-                    items={[
-                      { value: "all", label: t("list.all"), count: activeList.length },
-                      { value: "building", label: stage("building"), count: counts.building },
-                      { value: "planned", label: `${stage("announced")} / ${stage("approved")}`, count: counts.planned },
-                      { value: "late", label: t("v5.tiles.late"), count: counts.late },
-                      { value: "completed", label: stage("completed"), count: counts.completed },
-                    ]}
-                  />
-                </div>
-                <label style={{ marginInlineStart: "auto", display: "flex", alignItems: "center", gap: 8 }}>
-                  <span className="ftp-label">{t("list.sort")}</span>
-                  {/* ftp-chip = 32 px tall on desktop, 44 px tap target on phones. */}
-                  <select
-                    className="ftp-chip"
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value as SortOption)}
-                    style={{
-                      padding: "0 10px",
-                      border: "1px solid var(--ftp-border-strong)",
-                      borderRadius: "var(--ftp-radius-pill)",
-                      fontSize: 13,
-                      background: "var(--ftp-surface)",
-                      color: "var(--ftp-text)",
-                      fontFamily: "var(--ftp-font-sans)",
-                    }}
-                  >
-                    <option value="stage">{t("v5.sortStage")}</option>
-                    <option value="budget">{t("list.sortBudget")}</option>
-                    <option value="latest">{t("list.sortLatest")}</option>
-                    <option value="progress">{t("list.sortProgress")}</option>
-                  </select>
-                </label>
-              </div>
-            </div>
-
-            {filtered.length > 0 ? (
-              <div className="ftp-grid" style={GRID_CARDS}>
-                {filtered.map((p) => (
-                  <ProjectCard key={p.id} p={p} points={points.get(p.id) ?? []} place={placeOf(p)} onOpen={() => setOpenId(p.id)} />
-                ))}
-              </div>
-            ) : (
-              <EmptyState title={t("list.noMatch")} body={t("list.noMatchBody")} />
-            )}
-
-            {hiddenCount > 0 && (
-              <CalmNote tone="quiet" style={{ marginTop: 16, fontSize: 13 }}>
-                {t("v5.hidden", { n: hiddenCount })}
-              </CalmNote>
-            )}
-          </Section>
-
-          {cancelledList.length > 0 && (
-            <Section title={t("cancelledTitle", { n: cancelledList.length })}>
-              <div className="ftp-grid" style={GRID_CARDS}>
-                {cancelledList.map((p) => (
-                  <ProjectCard key={p.id} p={p} points={points.get(p.id) ?? []} place={placeOf(p)} onOpen={() => setOpenId(p.id)} />
-                ))}
-              </div>
-            </Section>
-          )}
-
-          {/* 5. Charts, two to a row on wide screens. */}
-          {(biggest.length >= 2 || kindChart.length >= 2) && (
-            <div className="ftp-grid" style={{ ...GRID_CHARTS, marginTop: 28 }}>
-              {biggest.length >= 2 && (
-                <ChartCard
-                  title={t("biggest.title")}
-                  units={t("biggest.units")}
-                  simple={t.rich("biggest.simple", { name: biggest[0].name, amount: inr(budgetOf(biggest[0])), b })}
-                  source={{ label: t("sourceLabel") }}
-                  asOf={asOf}
-                  table={biggest.slice(0, 5).map((p) => ({ label: p.name, value: inr(budgetOf(p)) }))}
-                >
-                  {/* Bars in the page colour (a money ranking); each chip shows the kind. */}
-                  <GlyphBarList
-                    colour="page"
-                    max={5}
-                    rows={biggest.map((p) => ({
-                      key: p.id,
-                      label: p.name,
-                      sub: t("biggest.sub", { category: kind(kindOf(p)), status: stage(stageOf(p)) }),
-                      pick: projectKindGlyph(kindOf(p)),
-                      value: budgetOf(p) ?? 0,
-                      display: inr(budgetOf(p)),
-                    }))}
-                  />
-                </ChartCard>
-              )}
-              {kindChart.length >= 2 && (
-                <ChartCard
-                  title={t("v5.kindChart.title")}
-                  units={t("v5.kindChart.units")}
-                  simple={t.rich("v5.kindChart.simple", { name: kindChart[0].kind, n: kindChart[0].count, total: counts.total, b })}
-                  source={{ label: t("sourceLabel") }}
-                  asOf={asOf}
-                  table={kindChart.map((r) => ({ label: r.kind, value: m.num(r.count) }))}
-                >
-                  {/* One row per kind, each in its own colour, matching the chips and cards. */}
-                  <GlyphBarList
-                    dense
-                    rows={kindChart.map((r) => ({ key: r.key, label: r.kind, value: r.count, display: m.num(r.count), pick: projectKindGlyph(r.key) }))}
-                  />
-                </ChartCard>
-              )}
             </div>
           )}
-        </>
+          <Rows label={t("list.title")}>
+            {shown.map((p) => {
+              const budget = budgetNow(p);
+              const done = shownProgress(p);
+              const facts = [
+                kind(kindOf(p)),
+                placeOf(p),
+                p.scope && p.scope !== "DISTRICT" && p.scope !== "CITY" ? scope(p.scope) : null,
+                dateOf(p),
+                hasCourtMention(p) ? t("card.court") : null,
+              ].filter(Boolean);
+              return (
+                <Row
+                  key={p.id}
+                  longTitle
+                  media={<CategoryGlyph pick={projectKindGlyph(kindOf(p))} size={36} chip />}
+                  title={ownName(p) ?? projectName(p.name)}
+                  titleLang={locale === "en" || ownName(p) ? undefined : "en"}
+                  sub={
+                    <>
+                      {facts.join(" · ")}
+                      {done !== null && (
+                        <span className={s.done}>
+                          <span aria-hidden className={s.bar}><span style={{ width: `${done}%` }} /></span>
+                          {t("v5.done", { pct: m.num(done) })}
+                        </span>
+                      )}
+                    </>
+                  }
+                  aside={
+                    <span className={css.tags}>
+                      {budget !== null && <strong className="ftp-num">{inr(budget)}</strong>}
+                      {late.has(p.id) && <Pill tone="warn">{t("list.isLate")}</Pill>}
+                      <Pill {...STAGE_PILL[stageOf(p)]}>{stage(stageOf(p))}</Pill>
+                    </span>
+                  }
+                  onOpen={() => setOpenId(p.id)}
+                />
+              );
+            })}
+          </Rows>
+          {button}
+          {noLink > 0 && <p className="ftp-body" style={{ marginTop: 12, maxWidth: "72ch", color: "var(--ftp-text-2)" }}>{t("v5.noLink", { n: noLink })}</p>}
+        </section>
       )}
 
-      <div style={{ marginTop: 24 }}>
-        <AIInsightCard module="infrastructure" district={district} />
-      </div>
+      {counts.planned > 0 && (
+        <TopicWhy locale={locale} state={state} district={district} why={{ q: t("why.q"), a: t("why.a", { n: counts.planned }) }} />
+      )}
+      <TopicNext locale={locale} state={state} district={district} topic="infrastructure" />
 
+      <AIInsightCard module="infrastructure" district={district} />
+      <ModuleNews district={district} state={state} locale={locale} module="infrastructure" />
       <LegalFooter />
 
-      <MoneyToolbar shareTitle={title} onCsv={onCsv} csvDisabled={projects.length === 0} compareHref={`/${locale}/compare?module=infrastructure&a=${district}`} />
+      <div style={{ marginTop: 24 }}>
+        <PageActions locale={locale} district={district} moduleSlug="infrastructure" shareText={projects.length > 0 ? t.markup("v5.explainer", { district: districtName, total: projects.length, stages, num: (c) => c }) : t("end.share", { district: districtName })} onCsv={projects.length > 0 ? onCsv : undefined} />
+      </div>
 
-      <ModuleNews district={district} state={state} locale={locale} module="infrastructure" />
-
-      <ProjectSheet p={open} points={open ? points.get(open.id) ?? [] : []} place={open ? placeOf(open) : null} onClose={closeSheet} />
+      <ProjectSheet p={open} points={open ? projectPoints(open, projects) : []} place={open ? placeOf(open) : null} onClose={closeSheet} />
     </ModulePage>
   );
 }

@@ -1,0 +1,87 @@
+{
+  "answer": {
+    "district": "If everything earned in {district} in a year were shared equally, each person would get about {n} a month. That is an average, not a salary.",
+    "state": "We found no official income figure for {district} alone. If everything earned in {state} in a year were shared equally, each person would get about {n} a month.",
+    "banks": "For every ₹100 people keep in banks here, the banks lend about ₹{n} here."
+  },
+  "month": {
+    "title": "{place}: income shared equally",
+    "each": "a month for each person",
+    "explain": "This is what each person would get if everyone got the same: children, grandparents, rich and poor. In real life some earn much more and many earn less.",
+    "year": "{n} for each person in the year {year}, divided by 12 months."
+  },
+  "compare": {
+    "both": "Next to the state and India",
+    "state": "Next to the state",
+    "india": "Next to India",
+    "oldCount": "Average for each person in a month. India's figure is from the older count, the one that fits the others here.",
+    "noIndia": "Average for each person in a month, {year}. The India figure we have is for another year, so it is left out."
+  },
+  "verdict": {
+    "better": "The average in {place} is higher than in {base}.",
+    "same": "The average in {place} is about the same as in {base}.",
+    "behind": "The average in {place} is lower than in {base}."
+  },
+  "banks": {
+    "title": "Money kept and money lent",
+    "kept": "People keep in banks",
+    "lent": "Banks lend here",
+    "more": "The banks lend more here than people here keep with them. The extra money comes from other places. A high or low figure is not good or bad by itself.",
+    "less": "The banks lend the rest in other places or keep it. A high or low figure is not good or bad by itself.",
+    "total": "In all: {kept} crore kept and {lent} crore lent, on 30 September 2026.",
+    "none": "We have no bank figure for {district}. This is the money in banks in all of India.",
+    "keptAll": "Kept in banks",
+    "lentAll": "Lent by banks",
+    "allIndia": "All of India, 30 September 2026.",
+    "lakhCrore": "₹{n} lakh crore"
+  },
+  "how": {
+    "title": "How does a bank work?",
+    "s1": "People keep money",
+    "b1": "Families, shops and offices put their savings in the bank.",
+    "s2": "The bank lends it",
+    "b2": "It keeps a part and lends the rest for farms, homes, shops and studies.",
+    "s3": "The money comes back",
+    "b3": "People who borrow pay it back with a little extra, called interest."
+  },
+  "why": {
+    "title": "Why it matters",
+    "body": "With a good income a family can pay for food, school and medicine. A fair loan can help a farmer buy seeds or a small shop grow. An average hides who has little, so it is good to ask."
+  },
+  "ask": {
+    "q1": "Which kinds of work bring the most income to {district}?",
+    "q2": "How many families and small shops here got a bank loan last year?",
+    "q3": "Which papers does a bank need for a small loan, and how long does it take?",
+    "who": "the district statistics office about income, and the lead bank of the district about loans."
+  },
+  "next": {
+    "q": "Looking for work?",
+    "a": "See free government sites for jobs and skills"
+  },
+  "nextLoan": {
+    "q": "Need money help or a loan?",
+    "a": "See the government schemes"
+  },
+  "nextMade": {
+    "q": "What is made here?",
+    "a": "See the products of your district"
+  },
+  "notes": {
+    "average": "An average mixes rich and poor. A few big offices or factories can lift it, even if many families nearby earn little.",
+    "estimate": "The government works these figures out. They are not counted person by person, and later books can correct them.",
+    "noDistrict": "We found no official income figure for {district} alone.",
+    "mumbai": "The book gives one figure for Mumbai City and Mumbai Suburban together.",
+    "india": "The India figure is from the older count (base year 2011-12) and is worked out in a slightly different way. India also has a newer count with another figure. The two must not be mixed.",
+    "banks": "The bank figures come from the bankers' committee of the state and count all accounts together. The Reserve Bank counts in its own way, so we do not set the district beside the state or India.",
+    "noBanks": "We could not read the bankers' report for {state}, so {district} has no bank figure here. That does not mean zero."
+  },
+  "source": {
+    "districtIncome": "Income per person in the district",
+    "stateIncome": "Income per person in the states and India",
+    "india": "Income per person in India, older count",
+    "banks": "Money in banks and loans",
+    "banksIndia": "Money in banks and loans, all of India",
+    "year": "Year {year}",
+    "banksWhen": "30 September 2026"
+  }
+}

@@ -39,11 +39,6 @@ export interface Taluk {
   villages?: Village[];
 }
 
-export interface DistrictBadge {
-  emoji: string;
-  label: string;
-}
-
 export interface District {
   slug: string;
   name: string;
@@ -56,14 +51,12 @@ export interface District {
   area?: number; // sq km
   /**
    * The official sub-district count. Pages read it through shownSubUnits()
-   * (SUB_UNIT_CHECKS below), which also hides invented metro lists
-   * (Sept 2026 audit).
+   * (SUB_UNIT_CHECKS below).
    */
   talukCount?: number;
   villageCount?: number;
   literacy?: number;
   sexRatio?: number;
-  badges?: DistrictBadge[];
   taluks: Taluk[];
 }
 
@@ -86,11 +79,6 @@ const MANDYA_DISTRICT: District = {
   tagline: "Sugar Capital of Karnataka",
   taglineLocal: "ಕರ್ನಾಟಕದ ಸಕ್ಕರೆ ನಗರ",
   active: true,
-  badges: [
-    { emoji: "🏭", label: "Sugar Capital of Karnataka" },
-    { emoji: "🌊", label: "Home of KRS Dam" },
-    { emoji: "🌾", label: "Kaveri Basin Heartland" },
-  ],
   // Census 2011 (Primary Census Abstract via census2011.co.in; same as the
   // checked PopulationHistory row), checked 28 Sep 2026 — Sept 2026 audit.
   population: 1805769,
@@ -216,12 +204,6 @@ const BENGALURU_URBAN_DISTRICT: District = {
   tagline: "Silicon Valley of India",
   taglineLocal: "ಭಾರತದ ಸಿಲಿಕಾನ್ ಕಣಿವೆ",
   active: true,
-  badges: [
-    { emoji: "💻", label: "Startup Capital of India" },
-    { emoji: "🌳", label: "Garden City" },
-    { emoji: "🔬", label: "ISRO & HAL Headquarters" },
-    { emoji: "🚀", label: "India's Silicon Valley" },
-  ],
   // Census 2011 (Primary Census Abstract via census2011.co.in; same as the
   // checked PopulationHistory row), checked 28 Sep 2026 — Sept 2026 audit.
   population: 9621551,
@@ -315,12 +297,6 @@ const MYSURU_DISTRICT: District = {
   // Swachh Survekshan in 2015 and 2016 only; Indore has ranked first every
   // year since 2017, and in Swachh Survekshan 2024-25 Mysuru is in the
   // 3–10 lakh Super Swachh League after Noida and Chandigarh (PIB, July 2025).
-  badges: [
-    { emoji: "🏛️", label: "City of Palaces" },
-    { emoji: "🎪", label: "Dasara Heritage" },
-    { emoji: "🐘", label: "Wildlife Capital" },
-    { emoji: "🧼", label: "Mysore Sandal Soap" },
-  ],
   // Census 2011 (Primary Census Abstract via census2011.co.in; same as the
   // checked PopulationHistory row), checked 28 Sep 2026 — Sept 2026 audit.
   population: 3001127,
@@ -460,34 +436,34 @@ const KARNATAKA_DISTRICTS: District[] = [
   MANDYA_DISTRICT,
   BENGALURU_URBAN_DISTRICT,
   MYSURU_DISTRICT,
-  { slug: "bengaluru-rural", name: "Bengaluru Rural", nameLocal: "ಬೆಂಗಳೂರು ಗ್ರಾಮಾಂತರ", active: false, population: 990923, area: 2259, talukCount: 4, villageCount: 1078, taluks: [] },
-  { slug: "tumakuru", name: "Tumakuru", nameLocal: "ತುಮಕೂರು", active: false, population: 2678980, area: 10597, talukCount: 10, villageCount: 2741, taluks: [] },
-  { slug: "kolar", name: "Kolar", nameLocal: "ಕೋಲಾರ", active: false, population: 1540231, area: 3969, talukCount: 5, villageCount: 1396, taluks: [] },
-  { slug: "ramanagara", name: "Ramanagara", nameLocal: "ರಾಮನಗರ", active: false, population: 1082739, area: 3510, talukCount: 4, villageCount: 1029, taluks: [] },
-  { slug: "chikkaballapur", name: "Chikkaballapur", nameLocal: "ಚಿಕ್ಕಬಳ್ಳಾಪುರ", active: false, population: 1255104, area: 4207, talukCount: 6, villageCount: 1543, taluks: [] },
-  { slug: "hassan", name: "Hassan", nameLocal: "ಹಾಸನ", active: false, population: 1776421, area: 6814, talukCount: 8, villageCount: 2447, taluks: [] },
-  { slug: "chikkamagaluru", name: "Chikkamagaluru", nameLocal: "ಚಿಕ್ಕಮಗಳೂರು", active: false, population: 1137961, area: 7201, talukCount: 7, villageCount: 1710, taluks: [] },
-  { slug: "kodagu", name: "Kodagu", nameLocal: "ಕೊಡಗು", active: false, population: 554762, area: 4102, talukCount: 3, villageCount: 282, taluks: [] },
-  { slug: "shivamogga", name: "Shivamogga", nameLocal: "ಶಿವಮೊಗ್ಗ", active: false, population: 1755512, area: 8477, talukCount: 7, villageCount: 2035, taluks: [] },
-  { slug: "davanagere", name: "Davanagere", nameLocal: "ದಾವಣಗೆರೆ", active: false, population: 1945497, area: 5926, talukCount: 6, villageCount: 1551, taluks: [] },
-  { slug: "chitradurga", name: "Chitradurga", nameLocal: "ಚಿತ್ರದುರ್ಗ", active: false, population: 1660378, area: 8440, talukCount: 6, villageCount: 1839, taluks: [] },
-  { slug: "ballari", name: "Ballari", nameLocal: "ಬಳ್ಳಾರಿ", active: false, population: 2530068, area: 8447, talukCount: 7, villageCount: 1481, taluks: [] },
-  { slug: "vijayanagara", name: "Vijayanagara", nameLocal: "ವಿಜಯನಗರ", active: false, population: 1300000, area: 3000, talukCount: 5, villageCount: 600, taluks: [] },
-  { slug: "raichur", name: "Raichur", nameLocal: "ರಾಯಚೂರು", active: false, population: 1924773, area: 6827, talukCount: 5, villageCount: 786, taluks: [] },
-  { slug: "koppal", name: "Koppal", nameLocal: "ಕೊಪ್ಪಳ", active: false, population: 1391292, area: 5490, talukCount: 4, villageCount: 651, taluks: [] },
-  { slug: "gadag", name: "Gadag", nameLocal: "ಗದಗ", active: false, population: 1065235, area: 4656, talukCount: 5, villageCount: 696, taluks: [] },
-  { slug: "dharwad", name: "Dharwad", nameLocal: "ಧಾರವಾಡ", active: false, population: 1847023, area: 4263, talukCount: 4, villageCount: 570, taluks: [] },
-  { slug: "haveri", name: "Haveri", nameLocal: "ಹಾವೇರಿ", active: false, population: 1598506, area: 4851, talukCount: 7, villageCount: 1025, taluks: [] },
-  { slug: "belagavi", name: "Belagavi", nameLocal: "ಬೆಳಗಾವಿ", active: false, population: 4779661, area: 13415, talukCount: 14, villageCount: 2929, taluks: [] },
-  { slug: "vijayapura", name: "Vijayapura", nameLocal: "ವಿಜಯಪುರ", active: false, population: 2175097, area: 10534, talukCount: 5, villageCount: 1038, taluks: [] },
-  { slug: "bagalkot", name: "Bagalkot", nameLocal: "ಬಾಗಲಕೋಟೆ", active: false, population: 1890826, area: 6575, talukCount: 6, villageCount: 1114, taluks: [] },
-  { slug: "bidar", name: "Bidar", nameLocal: "ಬೀದರ್", active: false, population: 1700018, area: 5448, talukCount: 5, villageCount: 852, taluks: [] },
-  { slug: "kalaburagi", name: "Kalaburagi", nameLocal: "ಕಲಬುರಗಿ", active: false, population: 2566326, area: 10951, talukCount: 7, villageCount: 1408, taluks: [] },
-  { slug: "yadgir", name: "Yadgir", nameLocal: "ಯಾದಗಿರಿ", active: false, population: 1173170, area: 5117, talukCount: 3, villageCount: 537, taluks: [] },
-  { slug: "dakshina-kannada", name: "Dakshina Kannada", nameLocal: "ದಕ್ಷಿಣ ಕನ್ನಡ", active: false, population: 2089649, area: 4560, talukCount: 5, villageCount: 793, taluks: [] },
-  { slug: "udupi", name: "Udupi", nameLocal: "ಉಡುಪಿ", active: false, population: 1177908, area: 3880, talukCount: 3, villageCount: 479, taluks: [] },
-  { slug: "uttara-kannada", name: "Uttara Kannada", nameLocal: "ಉತ್ತರ ಕನ್ನಡ", active: false, population: 1437169, area: 10291, talukCount: 11, villageCount: 1085, taluks: [] },
-  { slug: "chamarajanagar", name: "Chamarajanagar", nameLocal: "ಚಾಮರಾಜನಗರ", active: false, population: 1020791, area: 5101, talukCount: 4, villageCount: 743, taluks: [] },
+  { slug: "bengaluru-rural", name: "Bengaluru Rural", nameLocal: "ಬೆಂಗಳೂರು ಗ್ರಾಮಾಂತರ", names: { hi: "बेंगलुरु ग्रामीण" }, active: false, population: 990923, area: 2259, talukCount: 4, villageCount: 1078, taluks: [] },
+  { slug: "tumakuru", name: "Tumakuru", nameLocal: "ತುಮಕೂರು", names: { hi: "तुमकूरु" }, active: false, population: 2678980, area: 10597, talukCount: 10, villageCount: 2741, taluks: [] },
+  { slug: "kolar", name: "Kolar", nameLocal: "ಕೋಲಾರ", names: { hi: "कोलार" }, active: false, population: 1540231, area: 3969, talukCount: 5, villageCount: 1396, taluks: [] },
+  { slug: "ramanagara", name: "Ramanagara", nameLocal: "ರಾಮನಗರ", names: { hi: "रामनगर" }, active: false, population: 1082739, area: 3510, talukCount: 4, villageCount: 1029, taluks: [] },
+  { slug: "chikkaballapur", name: "Chikkaballapur", nameLocal: "ಚಿಕ್ಕಬಳ್ಳಾಪುರ", names: { hi: "चिक्कबल्लापुर" }, active: false, population: 1255104, area: 4207, talukCount: 6, villageCount: 1543, taluks: [] },
+  { slug: "hassan", name: "Hassan", nameLocal: "ಹಾಸನ", names: { hi: "हासन" }, active: false, population: 1776421, area: 6814, talukCount: 8, villageCount: 2447, taluks: [] },
+  { slug: "chikkamagaluru", name: "Chikkamagaluru", nameLocal: "ಚಿಕ್ಕಮಗಳೂರು", names: { hi: "चिक्कमगलूरु" }, active: false, population: 1137961, area: 7201, talukCount: 7, villageCount: 1710, taluks: [] },
+  { slug: "kodagu", name: "Kodagu", nameLocal: "ಕೊಡಗು", names: { hi: "कोडगु" }, active: false, population: 554762, area: 4102, talukCount: 3, villageCount: 282, taluks: [] },
+  { slug: "shivamogga", name: "Shivamogga", nameLocal: "ಶಿವಮೊಗ್ಗ", names: { hi: "शिवमोगा" }, active: false, population: 1755512, area: 8477, talukCount: 7, villageCount: 2035, taluks: [] },
+  { slug: "davanagere", name: "Davanagere", nameLocal: "ದಾವಣಗೆರೆ", names: { hi: "दावणगेरे" }, active: false, population: 1945497, area: 5926, talukCount: 6, villageCount: 1551, taluks: [] },
+  { slug: "chitradurga", name: "Chitradurga", nameLocal: "ಚಿತ್ರದುರ್ಗ", names: { hi: "चित्रदुर्ग" }, active: false, population: 1660378, area: 8440, talukCount: 6, villageCount: 1839, taluks: [] },
+  { slug: "ballari", name: "Ballari", nameLocal: "ಬಳ್ಳಾರಿ", names: { hi: "बल्लारी" }, active: false, population: 2530068, area: 8447, talukCount: 7, villageCount: 1481, taluks: [] },
+  { slug: "vijayanagara", name: "Vijayanagara", nameLocal: "ವಿಜಯನಗರ", names: { hi: "विजयनगर" }, active: false, population: 1300000, area: 3000, talukCount: 5, villageCount: 600, taluks: [] },
+  { slug: "raichur", name: "Raichur", nameLocal: "ರಾಯಚೂರು", names: { hi: "रायचूर" }, active: false, population: 1924773, area: 6827, talukCount: 5, villageCount: 786, taluks: [] },
+  { slug: "koppal", name: "Koppal", nameLocal: "ಕೊಪ್ಪಳ", names: { hi: "कोप्पल" }, active: false, population: 1391292, area: 5490, talukCount: 4, villageCount: 651, taluks: [] },
+  { slug: "gadag", name: "Gadag", nameLocal: "ಗದಗ", names: { hi: "गदग" }, active: false, population: 1065235, area: 4656, talukCount: 5, villageCount: 696, taluks: [] },
+  { slug: "dharwad", name: "Dharwad", nameLocal: "ಧಾರವಾಡ", names: { hi: "धारवाड़" }, active: false, population: 1847023, area: 4263, talukCount: 4, villageCount: 570, taluks: [] },
+  { slug: "haveri", name: "Haveri", nameLocal: "ಹಾವೇರಿ", names: { hi: "हावेरी" }, active: false, population: 1598506, area: 4851, talukCount: 7, villageCount: 1025, taluks: [] },
+  { slug: "belagavi", name: "Belagavi", nameLocal: "ಬೆಳಗಾವಿ", names: { hi: "बेलगावी" }, active: false, population: 4779661, area: 13415, talukCount: 14, villageCount: 2929, taluks: [] },
+  { slug: "vijayapura", name: "Vijayapura", nameLocal: "ವಿಜಯಪುರ", names: { hi: "विजयपुर" }, active: false, population: 2175097, area: 10534, talukCount: 5, villageCount: 1038, taluks: [] },
+  { slug: "bagalkot", name: "Bagalkot", nameLocal: "ಬಾಗಲಕೋಟೆ", names: { hi: "बागलकोट" }, active: false, population: 1890826, area: 6575, talukCount: 6, villageCount: 1114, taluks: [] },
+  { slug: "bidar", name: "Bidar", nameLocal: "ಬೀದರ್", names: { hi: "बीदर" }, active: false, population: 1700018, area: 5448, talukCount: 5, villageCount: 852, taluks: [] },
+  { slug: "kalaburagi", name: "Kalaburagi", nameLocal: "ಕಲಬುರಗಿ", names: { hi: "कलबुर्गी" }, active: false, population: 2566326, area: 10951, talukCount: 7, villageCount: 1408, taluks: [] },
+  { slug: "yadgir", name: "Yadgir", nameLocal: "ಯಾದಗಿರಿ", names: { hi: "यादगीर" }, active: false, population: 1173170, area: 5117, talukCount: 3, villageCount: 537, taluks: [] },
+  { slug: "dakshina-kannada", name: "Dakshina Kannada", nameLocal: "ದಕ್ಷಿಣ ಕನ್ನಡ", names: { hi: "दक्षिण कन्नड़" }, active: false, population: 2089649, area: 4560, talukCount: 5, villageCount: 793, taluks: [] },
+  { slug: "udupi", name: "Udupi", nameLocal: "ಉಡುಪಿ", names: { hi: "उडुपी" }, active: false, population: 1177908, area: 3880, talukCount: 3, villageCount: 479, taluks: [] },
+  { slug: "uttara-kannada", name: "Uttara Kannada", nameLocal: "ಉತ್ತರ ಕನ್ನಡ", names: { hi: "उत्तर कन्नड़" }, active: false, population: 1437169, area: 10291, talukCount: 11, villageCount: 1085, taluks: [] },
+  { slug: "chamarajanagar", name: "Chamarajanagar", nameLocal: "ಚಾಮರಾಜನಗರ", names: { hi: "चामराजनगर" }, active: false, population: 1020791, area: 5101, talukCount: 4, villageCount: 743, taluks: [] },
 ];
 
 // ── New Delhi District ───────────────────────────────────
@@ -499,68 +475,19 @@ const NEW_DELHI_DISTRICT: District = {
   tagline: "Capital of India",
   taglineLocal: "भारत की राजधानी",
   active: true,
-  badges: [
-    { emoji: "🇮🇳", label: "National Capital" },
-    { emoji: "🏛️", label: "UNESCO World Heritage" },
-    { emoji: "🏗️", label: "Lutyens Architecture" },
-  ],
   // Census 2011 (Primary Census Abstract via census2011.co.in; same as the
   // checked PopulationHistory row), checked 28 Sep 2026 — Sept 2026 audit.
   population: 142004,
   area: 35,
-  // The list below (Connaught Place, Lodhi Road …) is not the official
-  // units. The DM site says "three Tehsils" but names two (New Delhi, Delhi
-  // Cantt); Wikipedia names Chanakyapuri, Delhi Cantonment, Vasant Vihar.
-  // talukCount removed (Sept 2026 audit) — see SUB_UNIT_CHECKS below.
+  // Two tehsils since the Revenue Department's notification of 25 Dec 2025
+  // (SUB_UNIT_CHECKS below).
+  talukCount: 2,
   villageCount: 0,
   literacy: 88.34,
   sexRatio: 822,
   taluks: [
-    {
-      slug: "connaught-place",
-      name: "Connaught Place",
-      nameLocal: "कनॉट प्लेस",
-      tagline: "Heart of Lutyens Delhi",
-      population: 350000,
-      area: 12,
-      villageCount: 0,
-      villages: [
-        { slug: "cp-inner", name: "Inner Circle CP", nameLocal: "इनर सर्कल सीपी", population: 45000, pincode: "110001" },
-        { slug: "janpath", name: "Janpath", nameLocal: "जनपथ", population: 62000, pincode: "110001" },
-        { slug: "barakhamba", name: "Barakhamba Road", nameLocal: "बाराखंबा रोड", population: 48000, pincode: "110001" },
-        { slug: "mandi-house", name: "Mandi House", nameLocal: "मंडी हाउस", population: 38000, pincode: "110001" },
-      ],
-    },
-    {
-      slug: "chanakyapuri",
-      name: "Chanakyapuri",
-      nameLocal: "चाणक्यपुरी",
-      tagline: "Diplomatic Enclave",
-      population: 280000,
-      area: 11,
-      villageCount: 0,
-      villages: [
-        { slug: "chanakyapuri-area", name: "Chanakyapuri", nameLocal: "चाणक्यपुरी", population: 95000, pincode: "110021" },
-        { slug: "rashtrapati-bhavan", name: "Rashtrapati Bhavan Area", nameLocal: "राष्ट्रपति भवन क्षेत्र", population: 32000, pincode: "110004" },
-        { slug: "india-gate", name: "India Gate", nameLocal: "इंडिया गेट", population: 55000, pincode: "110003" },
-      ],
-    },
-    {
-      slug: "lodhi-road",
-      name: "Lodhi Road",
-      nameLocal: "लोधी रोड",
-      tagline: "Institutional Hub",
-      population: 543000,
-      area: 12,
-      villageCount: 0,
-      villages: [
-        { slug: "lodhi-colony", name: "Lodhi Colony", nameLocal: "लोधी कॉलोनी", population: 82000, pincode: "110003" },
-        { slug: "jor-bagh", name: "Jor Bagh", nameLocal: "जोर बाग", population: 45000, pincode: "110003" },
-        { slug: "khan-market", name: "Khan Market", nameLocal: "खान मार्केट", population: 68000, pincode: "110003" },
-        { slug: "laxmibai-nagar", name: "Laxmibai Nagar", nameLocal: "लक्ष्मीबाई नगर", population: 120000, pincode: "110023" },
-        { slug: "sarojini-nagar", name: "Sarojini Nagar", nameLocal: "सरोजिनी नगर", population: 228000, pincode: "110023" },
-      ],
-    },
+    { slug: "new-delhi-subdivision", name: "New Delhi", nameLocal: "नई दिल्ली", names: { kn: "ನವದೆಹಲಿ" } },
+    { slug: "delhi-cantt", name: "Delhi Cantt", nameLocal: "दिल्ली कैंट", names: { kn: "ದೆಹಲಿ ಕ್ಯಾಂಟ್" } },
   ],
 };
 
@@ -573,102 +500,20 @@ const MUMBAI_DISTRICT: District = {
   tagline: "Financial Capital of India",
   taglineLocal: "भारत की वित्तीय राजधानी",
   active: true,
-  badges: [
-    { emoji: "💰", label: "Financial Capital of India" },
-    { emoji: "🎬", label: "Bollywood" },
-    { emoji: "🌊", label: "Gateway of India" },
-    { emoji: "🚂", label: "World's Busiest Suburban Rail" },
-  ],
   // Census 2011 (Primary Census Abstract via census2011.co.in; same as the
   // checked PopulationHistory row), checked 28 Sep 2026 — Sept 2026 audit.
   // Mumbai = Mumbai City + Mumbai Suburban; no checked combined literacy
   // figure, so none is given.
   population: 12442373,
   area: 603,
-  // The units below are zones, not the talukas of Mumbai City + Mumbai
-  // Suburban. talukCount removed (Sept 2026 audit) — see SUB_UNIT_CHECKS below.
+  // The three talukas are those of Mumbai Suburban; we found no official list
+  // for Mumbai City, so no count is given for the two together (SUB_UNIT_CHECKS).
   villageCount: 0,
   sexRatio: 853,
   taluks: [
-    {
-      slug: "south-mumbai",
-      name: "South Mumbai",
-      nameLocal: "दक्षिण मुंबई",
-      tagline: "Historic Gateway of India",
-      population: 2100000,
-      area: 68,
-      villageCount: 0,
-      villages: [
-        { slug: "colaba", name: "Colaba", nameLocal: "कोलाबा", population: 180000, pincode: "400005" },
-        { slug: "fort", name: "Fort", nameLocal: "फोर्ट", population: 95000, pincode: "400001" },
-        { slug: "marine-drive", name: "Marine Drive", nameLocal: "मरीन ड्राइव", population: 250000, pincode: "400020" },
-        { slug: "dadar", name: "Dadar", nameLocal: "दादर", population: 380000, pincode: "400014" },
-        { slug: "worli", name: "Worli", nameLocal: "वरळी", population: 290000, pincode: "400018" },
-      ],
-    },
-    {
-      slug: "western-suburbs",
-      name: "Western Suburbs",
-      nameLocal: "पश्चिम उपनगर",
-      names: { hi: "पश्चिमी उपनगर" },
-      tagline: "Bollywood & Business Hub",
-      population: 3800000,
-      area: 155,
-      villageCount: 0,
-      villages: [
-        { slug: "bandra", name: "Bandra", nameLocal: "वांद्रे", population: 420000, pincode: "400050" },
-        { slug: "andheri", name: "Andheri", nameLocal: "अंधेरी", population: 580000, pincode: "400058" },
-        { slug: "goregaon", name: "Goregaon", nameLocal: "गोरेगांव", population: 380000, pincode: "400062" },
-        { slug: "malad", name: "Malad", nameLocal: "मालाड", population: 520000, pincode: "400064" },
-        { slug: "borivali", name: "Borivali", nameLocal: "बोरीवली", population: 450000, pincode: "400066" },
-      ],
-    },
-    {
-      slug: "eastern-suburbs",
-      name: "Eastern Suburbs",
-      nameLocal: "पूर्व उपनगर",
-      names: { hi: "पूर्वी उपनगर" },
-      tagline: "Industrial & Residential Belt",
-      population: 3200000,
-      area: 140,
-      villageCount: 0,
-      villages: [
-        { slug: "kurla", name: "Kurla", nameLocal: "कुर्ला", population: 480000, pincode: "400070" },
-        { slug: "ghatkopar", name: "Ghatkopar", nameLocal: "घाटकोपर", population: 520000, pincode: "400077" },
-        { slug: "mulund", name: "Mulund", nameLocal: "मुलुंड", population: 380000, pincode: "400080" },
-        { slug: "bhandup", name: "Bhandup", nameLocal: "भांडुप", population: 420000, pincode: "400078" },
-        { slug: "vikhroli", name: "Vikhroli", nameLocal: "विक्रोळी", population: 350000, pincode: "400083" },
-      ],
-    },
-    {
-      slug: "navi-mumbai-zone",
-      name: "Harbour Zone",
-      nameLocal: "हार्बर क्षेत्र",
-      tagline: "Port & Trade Gateway",
-      population: 1800000,
-      area: 120,
-      villageCount: 0,
-      villages: [
-        { slug: "chembur", name: "Chembur", nameLocal: "चेंबूर", population: 420000, pincode: "400071" },
-        { slug: "mankhurd", name: "Mankhurd", nameLocal: "मानखुर्द", population: 280000, pincode: "400088" },
-        { slug: "govandi", name: "Govandi", nameLocal: "गोवंडी", population: 350000, pincode: "400043" },
-        { slug: "trombay", name: "Trombay", nameLocal: "ट्रॉम्बे", population: 180000, pincode: "400088" },
-      ],
-    },
-    {
-      slug: "north-mumbai",
-      name: "North Mumbai",
-      nameLocal: "उत्तर मुंबई",
-      tagline: "Green Lung of the City",
-      population: 1542373,
-      area: 120,
-      villageCount: 0,
-      villages: [
-        { slug: "dahisar", name: "Dahisar", nameLocal: "दहिसर", population: 350000, pincode: "400068" },
-        { slug: "kandivali", name: "Kandivali", nameLocal: "कांदिवली", population: 480000, pincode: "400067" },
-        { slug: "mira-road", name: "Mira Road", nameLocal: "मीरा रोड", population: 380000, pincode: "401107" },
-      ],
-    },
+    { slug: "andheri", name: "Andheri", nameLocal: "अंधेरी", names: { kn: "ಅಂಧೇರಿ" } },
+    { slug: "borivali", name: "Borivali", nameLocal: "बोरीवली", names: { kn: "ಬೋರಿವಲಿ" } },
+    { slug: "kurla", name: "Kurla", nameLocal: "कुर्ला", names: { kn: "ಕುರ್ಲಾ" } },
   ],
 };
 
@@ -681,89 +526,33 @@ const CHENNAI_DISTRICT: District = {
   tagline: "Gateway to South India",
   taglineLocal: "தென்னிந்தியாவின் நுழைவாயில்",
   active: true,
-  badges: [
-    { emoji: "🚗", label: "Detroit of India" },
-    { emoji: "🏖️", label: "Marina Beach" },
-    { emoji: "🏥", label: "India's Health Capital" },
-    { emoji: "🎵", label: "Carnatic Music Heritage" },
-  ],
   // Census 2011 (Primary Census Abstract via census2011.co.in; same as the
   // checked PopulationHistory row), checked 28 Sep 2026 — Sept 2026 audit.
   population: 4646732,
   area: 175,
-  // Chennai has 3 revenue divisions and 16-17 taluks (chennai.nic.in);
-  // the four "taluks" below are not them. talukCount removed (Sept 2026
-  // audit) — see SUB_UNIT_CHECKS below.
+  // Revenue taluks on chennai.nic.in (SUB_UNIT_CHECKS below).
+  talukCount: 17,
   villageCount: 0,
   literacy: 90.18,
   sexRatio: 989,
   taluks: [
-    {
-      slug: "chennai-north",
-      name: "Chennai North",
-      nameLocal: "வடக்கு சென்னை",
-      names: { hi: "उत्तरी चेन्नई" },
-      tagline: "Historic Port & Trade Hub",
-      population: 2100000,
-      area: 110,
-      villageCount: 0,
-      villages: [
-        { slug: "george-town", name: "George Town", nameLocal: "ஜார்ஜ் டவுன்", population: 180000, pincode: "600001" },
-        { slug: "tondiarpet", name: "Tondiarpet", nameLocal: "தொண்டியார்பேட்டை", population: 420000, pincode: "600081" },
-        { slug: "royapuram", name: "Royapuram", nameLocal: "இராயபுரம்", population: 380000, pincode: "600013" },
-        { slug: "perambur", name: "Perambur", nameLocal: "பெரம்பூர்", population: 350000, pincode: "600011" },
-        { slug: "kolathur", name: "Kolathur", nameLocal: "கொளத்தூர்", population: 290000, pincode: "600099" },
-      ],
-    },
-    {
-      slug: "chennai-south",
-      name: "Chennai South",
-      nameLocal: "தெற்கு சென்னை",
-      names: { hi: "दक्षिणी चेन्नई" },
-      tagline: "Cultural & IT Corridor",
-      population: 2300000,
-      area: 130,
-      villageCount: 0,
-      villages: [
-        { slug: "mylapore", name: "Mylapore", nameLocal: "மயிலாப்பூர்", population: 280000, pincode: "600004" },
-        { slug: "adyar", name: "Adyar", nameLocal: "அடையாறு", population: 350000, pincode: "600020" },
-        { slug: "velachery", name: "Velachery", nameLocal: "வேளச்சேரி", population: 420000, pincode: "600042" },
-        { slug: "tambaram", name: "Tambaram", nameLocal: "தாம்பரம்", population: 380000, pincode: "600045" },
-        { slug: "sholinganallur", name: "Sholinganallur", nameLocal: "சோளிங்கநல்லூர்", population: 350000, pincode: "600119" },
-      ],
-    },
-    {
-      slug: "chennai-central",
-      name: "Chennai Central",
-      nameLocal: "மத்திய சென்னை",
-      names: { hi: "मध्य चेन्नई" },
-      tagline: "Heart of the City",
-      population: 1500000,
-      area: 86,
-      villageCount: 0,
-      villages: [
-        { slug: "t-nagar", name: "T. Nagar", nameLocal: "தி. நகர்", population: 320000, pincode: "600017" },
-        { slug: "nungambakkam", name: "Nungambakkam", nameLocal: "நுங்கம்பாக்கம்", population: 250000, pincode: "600034" },
-        { slug: "egmore", name: "Egmore", nameLocal: "எழும்பூர்", population: 180000, pincode: "600008" },
-        { slug: "anna-nagar", name: "Anna Nagar", nameLocal: "அண்ணா நகர்", population: 380000, pincode: "600040" },
-      ],
-    },
-    {
-      slug: "chennai-west",
-      name: "Chennai West",
-      nameLocal: "மேற்கு சென்னை",
-      names: { hi: "पश्चिमी चेन्नई" },
-      tagline: "Industrial & Manufacturing Zone",
-      population: 1188000,
-      area: 100,
-      villageCount: 0,
-      villages: [
-        { slug: "ambattur", name: "Ambattur", nameLocal: "அம்பத்தூர்", population: 450000, pincode: "600053" },
-        { slug: "avadi", name: "Avadi", nameLocal: "ஆவடி", population: 380000, pincode: "600054" },
-        { slug: "poonamallee", name: "Poonamallee", nameLocal: "பூந்தமல்லி", population: 220000, pincode: "600056" },
-        { slug: "porur", name: "Porur", nameLocal: "போரூர்", population: 138000, pincode: "600116" },
-      ],
-    },
+    { slug: "thiruvottiyur", name: "Thiruvottiyur", nameLocal: "திருவொற்றியூர்", names: { hi: "तिरुवोट्टियूर", kn: "ತಿರುವೊಟ್ಟಿಯೂರ್" } },
+    { slug: "tondiarpet", name: "Tondiarpet", nameLocal: "தண்டையார்பேட்டை", names: { hi: "तोंडियारपेट", kn: "ತೊಂಡಿಯಾರ್‌ಪೇಟ್" } },
+    { slug: "madhavaram", name: "Madhavaram", nameLocal: "மாதவரம்", names: { hi: "माधवरम", kn: "ಮಾಧವರಂ" } },
+    { slug: "perambur", name: "Perambur", nameLocal: "பெரம்பூர்", names: { hi: "पेरंबूर", kn: "ಪೆರಂಬೂರ್" } },
+    { slug: "purasawalkam", name: "Purasawalkam", nameLocal: "புரசைவாக்கம்", names: { hi: "पुरसवाक्कम", kn: "ಪುರಸವಾಕ್ಕಂ" } },
+    { slug: "ambattur", name: "Ambattur", nameLocal: "அம்பத்தூர்", names: { hi: "अंबत्तूर", kn: "ಅಂಬತ್ತೂರ್" } },
+    { slug: "ayanavaram", name: "Ayanavaram", nameLocal: "அயனாவரம்", names: { hi: "अयनावरम", kn: "ಅಯನಾವರಂ" } },
+    { slug: "aminjikarai", name: "Aminjikarai", nameLocal: "அமைந்தகரை", names: { hi: "अमिंजिकरै", kn: "ಅಮಿಂಜಿಕರೈ" } },
+    { slug: "maduravoyal", name: "Maduravoyal", nameLocal: "மதுரவாயல்", names: { hi: "मदुरवायल", kn: "ಮದುರವಾಯಲ್" } },
+    { slug: "mambalam", name: "Mambalam", nameLocal: "மாம்பலம்", names: { hi: "माम्बलम", kn: "ಮಾಂಬಲಂ" } },
+    { slug: "egmore", name: "Egmore", nameLocal: "எழும்பூர்", names: { hi: "एग्मोर", kn: "ಎಗ್ಮೋರ್" } },
+    { slug: "kolathur", name: "Kolathur", nameLocal: "கொளத்தூர்", names: { hi: "कोलत्तूर", kn: "ಕೊಳತ್ತೂರ್" } },
+    { slug: "guindy", name: "Guindy", nameLocal: "கிண்டி", names: { hi: "गिंडी", kn: "ಗಿಂಡಿ" } },
+    { slug: "mylapore", name: "Mylapore", nameLocal: "மயிலாப்பூர்", names: { hi: "मयिलापुर", kn: "ಮೈಲಾಪುರ" } },
+    { slug: "velachery", name: "Velachery", nameLocal: "வேளச்சேரி", names: { hi: "वेलाचेरी", kn: "ವೇಳಚೇರಿ" } },
+    { slug: "alandur", name: "Alandur", nameLocal: "ஆலந்தூர்", names: { hi: "आलंदूर", kn: "ಆಲಂದೂರ್" } },
+    { slug: "sholinganallur", name: "Sholinganallur", nameLocal: "சோழிங்கநல்லூர்", names: { hi: "शोलिंगनल्लूर", kn: "ಶೋಲಿಂಗನಲ್ಲೂರ್" } },
   ],
 };
 
@@ -776,88 +565,33 @@ const KOLKATA_DISTRICT: District = {
   tagline: "Cultural Capital of India",
   taglineLocal: "ভারতের সংস্কৃতি রাজধানী",
   active: true,
-  badges: [
-    { emoji: "🎭", label: "Cultural Capital of India" },
-    { emoji: "🏆", label: "Nobel Laureate City" },
-    { emoji: "🎊", label: "Durga Puja UNESCO Heritage" },
-  ],
   // Census 2011 (Primary Census Abstract via census2011.co.in; same as the
   // checked PopulationHistory row), checked 28 Sep 2026 — Sept 2026 audit.
   population: 4496694,
   area: 185,
-  // Kolkata is fully urban with no CD blocks; the units below are not
-  // official sub-districts. talukCount removed (Sept 2026 audit) — see
-  // SUB_UNIT_CHECKS below.
+  // Fully urban, no blocks: the parts are the boroughs of the Kolkata
+  // Municipal Corporation (SUB_UNIT_CHECKS below).
+  talukCount: 16,
   villageCount: 0,
   literacy: 86.31,
   sexRatio: 908,
   taluks: [
-    {
-      slug: "kolkata-north",
-      name: "North Kolkata",
-      nameLocal: "উত্তর কলকাতা",
-      names: { hi: "उत्तर कोलकाता" },
-      tagline: "Heritage & Literature Hub",
-      population: 1200000,
-      area: 55,
-      villageCount: 0,
-      villages: [
-        { slug: "shyambazar", name: "Shyambazar", nameLocal: "শ্যামবাজার", population: 180000, pincode: "700004" },
-        { slug: "college-street", name: "College Street", nameLocal: "কলেজ স্ট্রিট", population: 120000, pincode: "700073" },
-        { slug: "baranagar", name: "Baranagar", nameLocal: "বরানগর", population: 250000, pincode: "700036" },
-        { slug: "dumdum", name: "Dum Dum", nameLocal: "দমদম", population: 320000, pincode: "700028" },
-        { slug: "bagbazar", name: "Bagbazar", nameLocal: "বাগবাজার", population: 95000, pincode: "700003" },
-      ],
-    },
-    {
-      slug: "kolkata-south",
-      name: "South Kolkata",
-      nameLocal: "দক্ষিণ কলকাতা",
-      names: { hi: "दक्षिण कोलकाता" },
-      tagline: "Modern & Residential Hub",
-      population: 1400000,
-      area: 60,
-      villageCount: 0,
-      villages: [
-        { slug: "ballygunge", name: "Ballygunge", nameLocal: "বালিগঞ্জ", population: 280000, pincode: "700019" },
-        { slug: "jadavpur", name: "Jadavpur", nameLocal: "যাদবপুর", population: 320000, pincode: "700032" },
-        { slug: "tollygunge", name: "Tollygunge", nameLocal: "টালিগঞ্জ", population: 250000, pincode: "700033" },
-        { slug: "garia", name: "Garia", nameLocal: "গড়িয়া", population: 280000, pincode: "700084" },
-        { slug: "behala", name: "Behala", nameLocal: "বেহালা", population: 270000, pincode: "700034" },
-      ],
-    },
-    {
-      slug: "kolkata-central",
-      name: "Central Kolkata",
-      nameLocal: "মধ্য কলকাতা",
-      names: { hi: "मध्य कोलकाता" },
-      tagline: "Commercial & Business Centre",
-      population: 900000,
-      area: 40,
-      villageCount: 0,
-      villages: [
-        { slug: "esplanade", name: "Esplanade", nameLocal: "এসপ্ল্যানেড", population: 150000, pincode: "700069" },
-        { slug: "park-street", name: "Park Street", nameLocal: "পার্ক স্ট্রিট", population: 180000, pincode: "700016" },
-        { slug: "dalhousie", name: "Dalhousie / BBD Bagh", nameLocal: "ডালহৌসি / বি.বি.ডি বাগ", population: 95000, pincode: "700001" },
-        { slug: "maidan", name: "Maidan Area", nameLocal: "ময়দান", population: 120000, pincode: "700021" },
-      ],
-    },
-    {
-      slug: "kolkata-east",
-      name: "East Kolkata",
-      nameLocal: "পূর্ব কলকাতা",
-      names: { hi: "पूर्व कोलकाता" },
-      tagline: "Wetlands & IT Corridor",
-      population: 996694,
-      area: 50,
-      villageCount: 0,
-      villages: [
-        { slug: "salt-lake", name: "Salt Lake / Bidhannagar", nameLocal: "সল্ট লেক / বিধাননগর", population: 350000, pincode: "700091" },
-        { slug: "new-town", name: "New Town / Rajarhat", nameLocal: "নিউ টাউন / রাজারহাট", population: 280000, pincode: "700156" },
-        { slug: "em-bypass", name: "EM Bypass Area", nameLocal: "ই.এম বাইপাস", population: 220000, pincode: "700107" },
-        { slug: "tangra", name: "Tangra", nameLocal: "ট্যাংরা", population: 146694, pincode: "700015" },
-      ],
-    },
+    { slug: "borough-1", name: "Borough 1", nameLocal: "বরো ১", names: { hi: "बोरो 1", kn: "ಬರೋ 1" } },
+    { slug: "borough-2", name: "Borough 2", nameLocal: "বরো ২", names: { hi: "बोरो 2", kn: "ಬರೋ 2" } },
+    { slug: "borough-3", name: "Borough 3", nameLocal: "বরো ৩", names: { hi: "बोरो 3", kn: "ಬರೋ 3" } },
+    { slug: "borough-4", name: "Borough 4", nameLocal: "বরো ৪", names: { hi: "बोरो 4", kn: "ಬರೋ 4" } },
+    { slug: "borough-5", name: "Borough 5", nameLocal: "বরো ৫", names: { hi: "बोरो 5", kn: "ಬರೋ 5" } },
+    { slug: "borough-6", name: "Borough 6", nameLocal: "বরো ৬", names: { hi: "बोरो 6", kn: "ಬರೋ 6" } },
+    { slug: "borough-7", name: "Borough 7", nameLocal: "বরো ৭", names: { hi: "बोरो 7", kn: "ಬರೋ 7" } },
+    { slug: "borough-8", name: "Borough 8", nameLocal: "বরো ৮", names: { hi: "बोरो 8", kn: "ಬರೋ 8" } },
+    { slug: "borough-9", name: "Borough 9", nameLocal: "বরো ৯", names: { hi: "बोरो 9", kn: "ಬರೋ 9" } },
+    { slug: "borough-10", name: "Borough 10", nameLocal: "বরো ১০", names: { hi: "बोरो 10", kn: "ಬರೋ 10" } },
+    { slug: "borough-11", name: "Borough 11", nameLocal: "বরো ১১", names: { hi: "बोरो 11", kn: "ಬರೋ 11" } },
+    { slug: "borough-12", name: "Borough 12", nameLocal: "বরো ১২", names: { hi: "बोरो 12", kn: "ಬರೋ 12" } },
+    { slug: "borough-13", name: "Borough 13", nameLocal: "বরো ১৩", names: { hi: "बोरो 13", kn: "ಬರೋ 13" } },
+    { slug: "borough-14", name: "Borough 14", nameLocal: "বরো ১৪", names: { hi: "बोरो 14", kn: "ಬರೋ 14" } },
+    { slug: "borough-15", name: "Borough 15", nameLocal: "বরো ১৫", names: { hi: "बोरो 15", kn: "ಬರೋ 15" } },
+    { slug: "borough-16", name: "Borough 16", nameLocal: "বরো ১৬", names: { hi: "बोरो 16", kn: "ಬರೋ 16" } },
   ],
 };
 
@@ -870,12 +604,6 @@ const LUCKNOW_DISTRICT: District = {
   tagline: "City of Nawabs",
   taglineLocal: "नवाबों का शहर",
   active: true,
-  badges: [
-    { emoji: "🏛️", label: "City of Nawabs" },
-    { emoji: "🧵", label: "Chikankari Heritage" },
-    { emoji: "🍢", label: "Kebab Capital" },
-    { emoji: "🏛️", label: "State Capital of UP" },
-  ],
   // Census 2011 (Primary Census Abstract via census2011.co.in; same as the
   // checked PopulationHistory row), checked 28 Sep 2026 — Sept 2026 audit.
   population: 4589838,
@@ -960,13 +688,6 @@ const HYDERABAD_DISTRICT: District = {
   tagline: "City of Pearls",
   taglineLocal: "ముత్యాల నగరం",
   active: true,
-  badges: [
-    { emoji: "💎", label: "City of Pearls" },
-    { emoji: "🧬", label: "Genome Valley" },
-    { emoji: "🏰", label: "Nizam Heritage" },
-    { emoji: "💻", label: "India's GCC Hub" },
-    { emoji: "🍗", label: "Biryani Capital" },
-  ],
   // Census 2011 (Primary Census Abstract via census2011.co.in; same as the
   // checked PopulationHistory row), checked 28 Sep 2026 — Sept 2026 audit.
   population: 3943323,
@@ -1129,8 +850,8 @@ const HYDERABAD_DISTRICT: District = {
 };
 
 // ── Helper to create a locked district ───────────────────
-function lockedDistrict(slug: string, name: string): District {
-  return { slug, name, nameLocal: name, active: false, taluks: [] };
+function lockedDistrict(slug: string, name: string, hi: string, kn: string): District {
+  return { slug, name, nameLocal: name, names: { hi, kn }, active: false, taluks: [] };
 }
 
 // ── All 36 States + UTs ───────────────────────────────────
@@ -1151,11 +872,11 @@ export const INDIA_STATES: State[] = [
     slug: "andhra-pradesh", name: "Andhra Pradesh", nameLocal: "ఆంధ్రప్రదేశ్",
     active: false, capital: "Amaravati", type: "state",
     districts: [
-      lockedDistrict("visakhapatnam", "Visakhapatnam"),
-      lockedDistrict("vijayawada", "Vijayawada"),
-      lockedDistrict("tirupati", "Tirupati"),
-      lockedDistrict("guntur", "Guntur"),
-      lockedDistrict("kurnool", "Kurnool"),
+      lockedDistrict("visakhapatnam", "Visakhapatnam", "विशाखापट्टनम", "ವಿಶಾಖಪಟ್ಟಣಂ"),
+      lockedDistrict("vijayawada", "Vijayawada", "विजयवाड़ा", "ವಿಜಯವಾಡ"),
+      lockedDistrict("tirupati", "Tirupati", "तिरुपति", "ತಿರುಪತಿ"),
+      lockedDistrict("guntur", "Guntur", "गुंटूर", "ಗುಂಟೂರು"),
+      lockedDistrict("kurnool", "Kurnool", "कुरनूल", "ಕರ್ನೂಲು"),
     ],
   },
   {
@@ -1163,10 +884,10 @@ export const INDIA_STATES: State[] = [
     active: true, capital: "Hyderabad", type: "state",
     districts: [
       HYDERABAD_DISTRICT,
-      lockedDistrict("warangal", "Warangal"),
-      lockedDistrict("nizamabad", "Nizamabad"),
-      lockedDistrict("karimnagar", "Karimnagar"),
-      lockedDistrict("khammam", "Khammam"),
+      lockedDistrict("warangal", "Warangal", "वारंगल", "ವಾರಂಗಲ್"),
+      lockedDistrict("nizamabad", "Nizamabad", "निज़ामाबाद", "ನಿಜಾಮಾಬಾದ್"),
+      lockedDistrict("karimnagar", "Karimnagar", "करीमनगर", "ಕರೀಂನಗರ"),
+      lockedDistrict("khammam", "Khammam", "खम्मम", "ಖಮ್ಮಂ"),
     ],
   },
   {
@@ -1174,21 +895,21 @@ export const INDIA_STATES: State[] = [
     active: true, capital: "Chennai", type: "state",
     districts: [
       CHENNAI_DISTRICT,
-      lockedDistrict("coimbatore", "Coimbatore"),
-      lockedDistrict("madurai", "Madurai"),
-      lockedDistrict("tiruchirappalli", "Tiruchirappalli"),
-      lockedDistrict("salem", "Salem"),
+      lockedDistrict("coimbatore", "Coimbatore", "कोयंबटूर", "ಕೊಯಮತ್ತೂರು"),
+      lockedDistrict("madurai", "Madurai", "मदुरै", "ಮಧುರೈ"),
+      lockedDistrict("tiruchirappalli", "Tiruchirappalli", "तिरुचिरापल्ली", "ತಿರುಚಿರಾಪಳ್ಳಿ"),
+      lockedDistrict("salem", "Salem", "सेलम", "ಸೇಲಂ"),
     ],
   },
   {
     slug: "kerala", name: "Kerala", nameLocal: "കേരളം",
     active: false, capital: "Thiruvananthapuram", type: "state",
     districts: [
-      lockedDistrict("thiruvananthapuram", "Thiruvananthapuram"),
-      lockedDistrict("kochi", "Ernakulam"),
-      lockedDistrict("kozhikode", "Kozhikode"),
-      lockedDistrict("thrissur", "Thrissur"),
-      lockedDistrict("malappuram", "Malappuram"),
+      lockedDistrict("thiruvananthapuram", "Thiruvananthapuram", "तिरुवनंतपुरम", "ತಿರುವನಂತಪುರಂ"),
+      lockedDistrict("kochi", "Ernakulam", "एर्नाकुलम", "ಎರ್ನಾಕುಲಂ"),
+      lockedDistrict("kozhikode", "Kozhikode", "कोझिकोड", "ಕೋಝಿಕ್ಕೋಡ್"),
+      lockedDistrict("thrissur", "Thrissur", "त्रिशूर", "ತ್ರಿಶೂರ್"),
+      lockedDistrict("malappuram", "Malappuram", "मलप्पुरम", "ಮಲಪ್ಪುರಂ"),
     ],
   },
   {
@@ -1203,12 +924,6 @@ export const INDIA_STATES: State[] = [
         slug: "pune", name: "Pune", nameLocal: "पुणे", names: { kn: "ಪುಣೆ" },
         tagline: "Oxford of the East",
         active: true,
-        badges: [
-          { emoji: "🎓", label: "Education Hub of India" },
-          { emoji: "🏍️", label: "Detroit of India" },
-          { emoji: "💻", label: "IT Corridor — Hinjawadi" },
-          { emoji: "🎭", label: "Cultural Capital of Maharashtra" },
-        ],
         population: 9426959,
         area: 15643,
         talukCount: 16,
@@ -1236,42 +951,42 @@ export const INDIA_STATES: State[] = [
           { slug: "purandar", name: "Purandar", nameLocal: "पुरंदर" },
         ],
       },
-      lockedDistrict("nagpur", "Nagpur"),
-      lockedDistrict("nashik", "Nashik"),
-      lockedDistrict("chhatrapati-sambhajinagar", "Chhatrapati Sambhajinagar"),
+      lockedDistrict("nagpur", "Nagpur", "नागपुर", "ನಾಗ್ಪುರ"),
+      lockedDistrict("nashik", "Nashik", "नासिक", "ನಾಸಿಕ್"),
+      lockedDistrict("chhatrapati-sambhajinagar", "Chhatrapati Sambhajinagar", "छत्रपति संभाजीनगर", "ಛತ್ರಪತಿ ಸಂಭಾಜಿನಗರ"),
     ],
   },
   {
     slug: "gujarat", name: "Gujarat", nameLocal: "ગુજરાત",
     active: false, capital: "Gandhinagar", type: "state",
     districts: [
-      lockedDistrict("ahmedabad", "Ahmedabad"),
-      lockedDistrict("surat", "Surat"),
-      lockedDistrict("vadodara", "Vadodara"),
-      lockedDistrict("rajkot", "Rajkot"),
-      lockedDistrict("gandhinagar", "Gandhinagar"),
+      lockedDistrict("ahmedabad", "Ahmedabad", "अहमदाबाद", "ಅಹಮದಾಬಾದ್"),
+      lockedDistrict("surat", "Surat", "सूरत", "ಸೂರತ್"),
+      lockedDistrict("vadodara", "Vadodara", "वडोदरा", "ವಡೋದರ"),
+      lockedDistrict("rajkot", "Rajkot", "राजकोट", "ರಾಜಕೋಟ್"),
+      lockedDistrict("gandhinagar", "Gandhinagar", "गांधीनगर", "ಗಾಂಧಿನಗರ"),
     ],
   },
   {
     slug: "rajasthan", name: "Rajasthan", nameLocal: "राजस्थान",
     active: false, capital: "Jaipur", type: "state",
     districts: [
-      lockedDistrict("jaipur", "Jaipur"),
-      lockedDistrict("jodhpur", "Jodhpur"),
-      lockedDistrict("udaipur", "Udaipur"),
-      lockedDistrict("kota", "Kota"),
-      lockedDistrict("ajmer", "Ajmer"),
+      lockedDistrict("jaipur", "Jaipur", "जयपुर", "ಜೈಪುರ"),
+      lockedDistrict("jodhpur", "Jodhpur", "जोधपुर", "ಜೋಧ್‌ಪುರ"),
+      lockedDistrict("udaipur", "Udaipur", "उदयपुर", "ಉದಯಪುರ"),
+      lockedDistrict("kota", "Kota", "कोटा", "ಕೋಟಾ"),
+      lockedDistrict("ajmer", "Ajmer", "अजमेर", "ಅಜ್ಮೇರ್"),
     ],
   },
   {
     slug: "madhya-pradesh", name: "Madhya Pradesh", nameLocal: "मध्य प्रदेश",
     active: false, capital: "Bhopal", type: "state",
     districts: [
-      lockedDistrict("bhopal", "Bhopal"),
-      lockedDistrict("indore", "Indore"),
-      lockedDistrict("jabalpur", "Jabalpur"),
-      lockedDistrict("gwalior", "Gwalior"),
-      lockedDistrict("ujjain", "Ujjain"),
+      lockedDistrict("bhopal", "Bhopal", "भोपाल", "ಭೋಪಾಲ್"),
+      lockedDistrict("indore", "Indore", "इंदौर", "ಇಂದೋರ್"),
+      lockedDistrict("jabalpur", "Jabalpur", "जबलपुर", "ಜಬಲ್ಪುರ"),
+      lockedDistrict("gwalior", "Gwalior", "ग्वालियर", "ಗ್ವಾಲಿಯರ್"),
+      lockedDistrict("ujjain", "Ujjain", "उज्जैन", "ಉಜ್ಜಯಿನಿ"),
     ],
   },
   {
@@ -1279,21 +994,21 @@ export const INDIA_STATES: State[] = [
     active: true, capital: "Lucknow", type: "state",
     districts: [
       LUCKNOW_DISTRICT,
-      lockedDistrict("kanpur", "Kanpur"),
-      lockedDistrict("agra", "Agra"),
-      lockedDistrict("varanasi", "Varanasi"),
-      lockedDistrict("meerut", "Meerut"),
+      lockedDistrict("kanpur", "Kanpur", "कानपुर", "ಕಾನ್ಪುರ"),
+      lockedDistrict("agra", "Agra", "आगरा", "ಆಗ್ರಾ"),
+      lockedDistrict("varanasi", "Varanasi", "वाराणसी", "ವಾರಾಣಸಿ"),
+      lockedDistrict("meerut", "Meerut", "मेरठ", "ಮೀರತ್"),
     ],
   },
   {
     slug: "bihar", name: "Bihar", nameLocal: "बिहार",
     active: false, capital: "Patna", type: "state",
     districts: [
-      lockedDistrict("patna", "Patna"),
-      lockedDistrict("gaya", "Gaya"),
-      lockedDistrict("bhagalpur", "Bhagalpur"),
-      lockedDistrict("muzaffarpur", "Muzaffarpur"),
-      lockedDistrict("darbhanga", "Darbhanga"),
+      lockedDistrict("patna", "Patna", "पटना", "ಪಾಟ್ನಾ"),
+      lockedDistrict("gaya", "Gaya", "गया", "ಗಯಾ"),
+      lockedDistrict("bhagalpur", "Bhagalpur", "भागलपुर", "ಭಾಗಲ್ಪುರ"),
+      lockedDistrict("muzaffarpur", "Muzaffarpur", "मुज़फ़्फ़रपुर", "ಮುಜಫರ್‌ಪುರ"),
+      lockedDistrict("darbhanga", "Darbhanga", "दरभंगा", "ದರ್ಭಂಗಾ"),
     ],
   },
   {
@@ -1301,132 +1016,132 @@ export const INDIA_STATES: State[] = [
     active: true, capital: "Kolkata", type: "state",
     districts: [
       KOLKATA_DISTRICT,
-      lockedDistrict("howrah", "Howrah"),
-      lockedDistrict("darjeeling", "Darjeeling"),
-      lockedDistrict("murshidabad", "Murshidabad"),
-      lockedDistrict("bardhaman", "Bardhaman"),
+      lockedDistrict("howrah", "Howrah", "हावड़ा", "ಹೌರಾ"),
+      lockedDistrict("darjeeling", "Darjeeling", "दार्जिलिंग", "ಡಾರ್ಜಿಲಿಂಗ್"),
+      lockedDistrict("murshidabad", "Murshidabad", "मुर्शिदाबाद", "ಮುರ್ಷಿದಾಬಾದ್"),
+      lockedDistrict("bardhaman", "Bardhaman", "बर्धमान", "ಬರ್ಧಮಾನ್"),
     ],
   },
   {
     slug: "odisha", name: "Odisha", nameLocal: "ଓଡ଼ିଶା",
     active: false, capital: "Bhubaneswar", type: "state",
     districts: [
-      lockedDistrict("bhubaneswar", "Khordha"),
-      lockedDistrict("cuttack", "Cuttack"),
-      lockedDistrict("puri", "Puri"),
-      lockedDistrict("sambalpur", "Sambalpur"),
+      lockedDistrict("bhubaneswar", "Khordha", "खोर्धा", "ಖೋರ್ಧಾ"),
+      lockedDistrict("cuttack", "Cuttack", "कटक", "ಕಟಕ್"),
+      lockedDistrict("puri", "Puri", "पुरी", "ಪುರಿ"),
+      lockedDistrict("sambalpur", "Sambalpur", "संबलपुर", "ಸಂಬಲ್ಪುರ"),
     ],
   },
   {
     slug: "punjab", name: "Punjab", nameLocal: "ਪੰਜਾਬ",
     active: false, capital: "Chandigarh", type: "state",
     districts: [
-      lockedDistrict("ludhiana", "Ludhiana"),
-      lockedDistrict("amritsar", "Amritsar"),
-      lockedDistrict("jalandhar", "Jalandhar"),
-      lockedDistrict("patiala", "Patiala"),
+      lockedDistrict("ludhiana", "Ludhiana", "लुधियाना", "ಲುಧಿಯಾನ"),
+      lockedDistrict("amritsar", "Amritsar", "अमृतसर", "ಅಮೃತಸರ"),
+      lockedDistrict("jalandhar", "Jalandhar", "जालंधर", "ಜಲಂಧರ್"),
+      lockedDistrict("patiala", "Patiala", "पटियाला", "ಪಟಿಯಾಲ"),
     ],
   },
   {
     slug: "haryana", name: "Haryana", nameLocal: "हरियाणा",
     active: false, capital: "Chandigarh", type: "state",
     districts: [
-      lockedDistrict("gurugram", "Gurugram"),
-      lockedDistrict("faridabad", "Faridabad"),
-      lockedDistrict("ambala", "Ambala"),
-      lockedDistrict("rohtak", "Rohtak"),
+      lockedDistrict("gurugram", "Gurugram", "गुरुग्राम", "ಗುರುಗ್ರಾಮ"),
+      lockedDistrict("faridabad", "Faridabad", "फ़रीदाबाद", "ಫರಿದಾಬಾದ್"),
+      lockedDistrict("ambala", "Ambala", "अंबाला", "ಅಂಬಾಲ"),
+      lockedDistrict("rohtak", "Rohtak", "रोहतक", "ರೋಹ್ಟಕ್"),
     ],
   },
   {
     slug: "himachal-pradesh", name: "Himachal Pradesh", nameLocal: "हिमाचल प्रदेश",
     active: false, capital: "Shimla", type: "state",
     districts: [
-      lockedDistrict("shimla", "Shimla"),
-      lockedDistrict("kangra", "Kangra"),
-      lockedDistrict("mandi", "Mandi"),
+      lockedDistrict("shimla", "Shimla", "शिमला", "ಶಿಮ್ಲಾ"),
+      lockedDistrict("kangra", "Kangra", "कांगड़ा", "ಕಾಂಗ್ರಾ"),
+      lockedDistrict("mandi", "Mandi", "मंडी", "ಮಂಡಿ"),
     ],
   },
   {
     slug: "uttarakhand", name: "Uttarakhand", nameLocal: "उत्तराखंड",
     active: false, capital: "Dehradun", type: "state",
     districts: [
-      lockedDistrict("dehradun", "Dehradun"),
-      lockedDistrict("haridwar", "Haridwar"),
-      lockedDistrict("nainital", "Nainital"),
+      lockedDistrict("dehradun", "Dehradun", "देहरादून", "ಡೆಹ್ರಾಡೂನ್"),
+      lockedDistrict("haridwar", "Haridwar", "हरिद्वार", "ಹರಿದ್ವಾರ"),
+      lockedDistrict("nainital", "Nainital", "नैनीताल", "ನೈನಿತಾಲ್"),
     ],
   },
   {
     slug: "jharkhand", name: "Jharkhand", nameLocal: "झारखंड",
     active: false, capital: "Ranchi", type: "state",
     districts: [
-      lockedDistrict("ranchi", "Ranchi"),
-      lockedDistrict("dhanbad", "Dhanbad"),
-      lockedDistrict("jamshedpur", "East Singhbhum"),
+      lockedDistrict("ranchi", "Ranchi", "रांची", "ರಾಂಚಿ"),
+      lockedDistrict("dhanbad", "Dhanbad", "धनबाद", "ಧನಬಾದ್"),
+      lockedDistrict("jamshedpur", "East Singhbhum", "पूर्वी सिंहभूम", "ಪೂರ್ವ ಸಿಂಗ್‌ಭೂಮ್"),
     ],
   },
   {
     slug: "chhattisgarh", name: "Chhattisgarh", nameLocal: "छत्तीसगढ़",
     active: false, capital: "Raipur", type: "state",
     districts: [
-      lockedDistrict("raipur", "Raipur"),
-      lockedDistrict("bilaspur", "Bilaspur"),
-      lockedDistrict("durg", "Durg"),
+      lockedDistrict("raipur", "Raipur", "रायपुर", "ರಾಯಪುರ"),
+      lockedDistrict("bilaspur", "Bilaspur", "बिलासपुर", "ಬಿಲಾಸ್‌ಪುರ"),
+      lockedDistrict("durg", "Durg", "दुर्ग", "ದುರ್ಗ್"),
     ],
   },
   {
     slug: "assam", name: "Assam", nameLocal: "অসম",
     active: false, capital: "Dispur", type: "state",
     districts: [
-      lockedDistrict("guwahati", "Kamrup Metro"),
-      lockedDistrict("dibrugarh", "Dibrugarh"),
-      lockedDistrict("jorhat", "Jorhat"),
+      lockedDistrict("guwahati", "Kamrup Metro", "कामरूप महानगर", "ಕಾಮರೂಪ ಮೆಟ್ರೋ"),
+      lockedDistrict("dibrugarh", "Dibrugarh", "डिब्रूगढ़", "ದಿಬ್ರುಗಢ"),
+      lockedDistrict("jorhat", "Jorhat", "जोरहाट", "ಜೋರ್ಹಾಟ್"),
     ],
   },
   {
     slug: "goa", name: "Goa", nameLocal: "गोंय",
     active: false, capital: "Panaji", type: "state",
     districts: [
-      lockedDistrict("north-goa", "North Goa"),
-      lockedDistrict("south-goa", "South Goa"),
+      lockedDistrict("north-goa", "North Goa", "उत्तर गोवा", "ಉತ್ತರ ಗೋವಾ"),
+      lockedDistrict("south-goa", "South Goa", "दक्षिण गोवा", "ದಕ್ಷಿಣ ಗೋವಾ"),
     ],
   },
   {
     slug: "arunachal-pradesh", name: "Arunachal Pradesh", nameLocal: "অৰুণাচল প্ৰদেশ",
     active: false, capital: "Itanagar", type: "state",
     districts: [
-      lockedDistrict("itanagar", "Papum Pare"),
-      lockedDistrict("tawang", "Tawang"),
+      lockedDistrict("itanagar", "Papum Pare", "पापुम पारे", "ಪಾಪುಮ್ ಪಾರೆ"),
+      lockedDistrict("tawang", "Tawang", "तवांग", "ತವಾಂಗ್"),
     ],
   },
   {
     slug: "manipur", name: "Manipur", nameLocal: "মণিপুর",
     active: false, capital: "Imphal", type: "state",
-    districts: [lockedDistrict("imphal-west", "Imphal West"), lockedDistrict("imphal-east", "Imphal East")],
+    districts: [lockedDistrict("imphal-west", "Imphal West", "इंफाल पश्चिम", "ಇಂಫಾಲ ಪಶ್ಚಿಮ"), lockedDistrict("imphal-east", "Imphal East", "इंफाल पूर्व", "ಇಂಫಾಲ ಪೂರ್ವ")],
   },
   {
     slug: "meghalaya", name: "Meghalaya", nameLocal: "মেঘালয়",
     active: false, capital: "Shillong", type: "state",
-    districts: [lockedDistrict("east-khasi-hills", "East Khasi Hills"), lockedDistrict("ri-bhoi", "Ri Bhoi")],
+    districts: [lockedDistrict("east-khasi-hills", "East Khasi Hills", "पूर्वी खासी हिल्स", "ಪೂರ್ವ ಖಾಸಿ ಹಿಲ್ಸ್"), lockedDistrict("ri-bhoi", "Ri Bhoi", "री भोई", "ರಿ ಭೋಯ್")],
   },
   {
     slug: "mizoram", name: "Mizoram", nameLocal: "Mizoram",
     active: false, capital: "Aizawl", type: "state",
-    districts: [lockedDistrict("aizawl", "Aizawl"), lockedDistrict("lunglei", "Lunglei")],
+    districts: [lockedDistrict("aizawl", "Aizawl", "आइज़ोल", "ಐಜ್ವಾಲ್"), lockedDistrict("lunglei", "Lunglei", "लुंगलेई", "ಲುಂಗ್ಲೇ")],
   },
   {
     slug: "nagaland", name: "Nagaland", nameLocal: "Nagaland",
     active: false, capital: "Kohima", type: "state",
-    districts: [lockedDistrict("kohima", "Kohima"), lockedDistrict("dimapur", "Dimapur")],
+    districts: [lockedDistrict("kohima", "Kohima", "कोहिमा", "ಕೊಹಿಮಾ"), lockedDistrict("dimapur", "Dimapur", "दीमापुर", "ದಿಮಾಪುರ")],
   },
   {
     slug: "sikkim", name: "Sikkim", nameLocal: "Sikkim",
     active: false, capital: "Gangtok", type: "state",
-    districts: [lockedDistrict("gangtok", "East Sikkim"), lockedDistrict("gyalshing", "West Sikkim")],
+    districts: [lockedDistrict("gangtok", "East Sikkim", "पूर्वी सिक्किम", "ಪೂರ್ವ ಸಿಕ್ಕಿಂ"), lockedDistrict("gyalshing", "West Sikkim", "पश्चिम सिक्किम", "ಪಶ್ಚಿಮ ಸಿಕ್ಕಿಂ")],
   },
   {
     slug: "tripura", name: "Tripura", nameLocal: "ত্রিপুরা",
     active: false, capital: "Agartala", type: "state",
-    districts: [lockedDistrict("west-tripura", "West Tripura"), lockedDistrict("gomati", "Gomati")],
+    districts: [lockedDistrict("west-tripura", "West Tripura", "पश्चिम त्रिपुरा", "ಪಶ್ಚಿಮ ತ್ರಿಪುರಾ"), lockedDistrict("gomati", "Gomati", "गोमती", "ಗೋಮತಿ")],
   },
 
   // ── Union Territories ────────────────────────────────────
@@ -1435,52 +1150,52 @@ export const INDIA_STATES: State[] = [
     active: true, capital: "New Delhi", type: "ut",
     districts: [
       NEW_DELHI_DISTRICT,
-      { slug: "central-delhi", name: "Central Delhi", nameLocal: "मध्य दिल्ली", active: false, taluks: [] },
-      { slug: "north-delhi", name: "North Delhi", nameLocal: "उत्तर दिल्ली", active: false, taluks: [] },
-      { slug: "north-west-delhi", name: "North West Delhi", nameLocal: "उत्तर पश्चिम दिल्ली", active: false, taluks: [] },
-      { slug: "north-east-delhi", name: "North East Delhi", nameLocal: "उत्तर पूर्व दिल्ली", active: false, taluks: [] },
-      { slug: "east-delhi", name: "East Delhi", nameLocal: "पूर्व दिल्ली", active: false, taluks: [] },
-      { slug: "south-delhi", name: "South Delhi", nameLocal: "दक्षिण दिल्ली", active: false, taluks: [] },
-      { slug: "south-west-delhi", name: "South West Delhi", nameLocal: "दक्षिण पश्चिम दिल्ली", active: false, taluks: [] },
-      { slug: "south-east-delhi", name: "South East Delhi", nameLocal: "दक्षिण पूर्व दिल्ली", active: false, taluks: [] },
-      { slug: "west-delhi", name: "West Delhi", nameLocal: "पश्चिम दिल्ली", active: false, taluks: [] },
-      { slug: "shahdara", name: "Shahdara", nameLocal: "शाहदरा", active: false, taluks: [] },
+      { slug: "central-delhi", name: "Central Delhi", nameLocal: "मध्य दिल्ली", names: { kn: "ಮಧ್ಯ ದೆಹಲಿ" }, active: false, taluks: [] },
+      { slug: "north-delhi", name: "North Delhi", nameLocal: "उत्तर दिल्ली", names: { kn: "ಉತ್ತರ ದೆಹಲಿ" }, active: false, taluks: [] },
+      { slug: "north-west-delhi", name: "North West Delhi", nameLocal: "उत्तर पश्चिम दिल्ली", names: { kn: "ವಾಯವ್ಯ ದೆಹಲಿ" }, active: false, taluks: [] },
+      { slug: "north-east-delhi", name: "North East Delhi", nameLocal: "उत्तर पूर्व दिल्ली", names: { kn: "ಈಶಾನ್ಯ ದೆಹಲಿ" }, active: false, taluks: [] },
+      { slug: "east-delhi", name: "East Delhi", nameLocal: "पूर्व दिल्ली", names: { kn: "ಪೂರ್ವ ದೆಹಲಿ" }, active: false, taluks: [] },
+      { slug: "south-delhi", name: "South Delhi", nameLocal: "दक्षिण दिल्ली", names: { kn: "ದಕ್ಷಿಣ ದೆಹಲಿ" }, active: false, taluks: [] },
+      { slug: "south-west-delhi", name: "South West Delhi", nameLocal: "दक्षिण पश्चिम दिल्ली", names: { kn: "ನೈಋತ್ಯ ದೆಹಲಿ" }, active: false, taluks: [] },
+      { slug: "south-east-delhi", name: "South East Delhi", nameLocal: "दक्षिण पूर्व दिल्ली", names: { kn: "ಆಗ್ನೇಯ ದೆಹಲಿ" }, active: false, taluks: [] },
+      { slug: "west-delhi", name: "West Delhi", nameLocal: "पश्चिम दिल्ली", names: { kn: "ಪಶ್ಚಿಮ ದೆಹಲಿ" }, active: false, taluks: [] },
+      { slug: "shahdara", name: "Shahdara", nameLocal: "शाहदरा", names: { kn: "ಶಾಹದರಾ" }, active: false, taluks: [] },
     ],
   },
   {
     slug: "jammu-kashmir", name: "Jammu & Kashmir", nameLocal: "جموں و کشمیر",
     active: false, capital: "Srinagar / Jammu", type: "ut",
-    districts: [lockedDistrict("srinagar", "Srinagar"), lockedDistrict("jammu", "Jammu")],
+    districts: [lockedDistrict("srinagar", "Srinagar", "श्रीनगर", "ಶ್ರೀನಗರ"), lockedDistrict("jammu", "Jammu", "जम्मू", "ಜಮ್ಮು")],
   },
   {
     slug: "ladakh", name: "Ladakh", nameLocal: "Ladakh",
     active: false, capital: "Leh", type: "ut",
-    districts: [lockedDistrict("leh", "Leh"), lockedDistrict("kargil", "Kargil")],
+    districts: [lockedDistrict("leh", "Leh", "लेह", "ಲೇಹ್"), lockedDistrict("kargil", "Kargil", "कारगिल", "ಕಾರ್ಗಿಲ್")],
   },
   {
     slug: "puducherry", name: "Puducherry", nameLocal: "புதுச்சேரி",
     active: false, capital: "Puducherry", type: "ut",
-    districts: [lockedDistrict("puducherry", "Puducherry"), lockedDistrict("karaikal", "Karaikal")],
+    districts: [lockedDistrict("puducherry", "Puducherry", "पुदुचेरी", "ಪುದುಚೇರಿ"), lockedDistrict("karaikal", "Karaikal", "कराईकल", "ಕಾರೈಕಲ್")],
   },
   {
     slug: "chandigarh", name: "Chandigarh", nameLocal: "ਚੰਡੀਗੜ੍ਹ",
     active: false, capital: "Chandigarh", type: "ut",
-    districts: [lockedDistrict("chandigarh", "Chandigarh")],
+    districts: [lockedDistrict("chandigarh", "Chandigarh", "चंडीगढ़", "ಚಂಡೀಗಢ")],
   },
   {
     slug: "andaman-nicobar", name: "Andaman & Nicobar", nameLocal: "Andaman & Nicobar",
-    active: false, capital: "Port Blair", type: "ut",
-    districts: [lockedDistrict("south-andaman", "South Andaman"), lockedDistrict("north-middle-andaman", "N & M Andaman")],
+    active: false, capital: "Sri Vijaya Puram (Port Blair)", type: "ut",
+    districts: [lockedDistrict("south-andaman", "South Andaman", "दक्षिण अंडमान", "ದಕ್ಷಿಣ ಅಂಡಮಾನ್"), lockedDistrict("north-middle-andaman", "N & M Andaman", "उत्तर और मध्य अंडमान", "ಉತ್ತರ ಮತ್ತು ಮಧ್ಯ ಅಂಡಮಾನ್")],
   },
   {
     slug: "lakshadweep", name: "Lakshadweep", nameLocal: "Lakshadweep",
     active: false, capital: "Kavaratti", type: "ut",
-    districts: [lockedDistrict("lakshadweep", "Lakshadweep")],
+    districts: [lockedDistrict("lakshadweep", "Lakshadweep", "लक्षद्वीप", "ಲಕ್ಷದ್ವೀಪ")],
   },
   {
-    slug: "dadra-nagar-haveli", name: "Dadra & Nagar Haveli and Daman & Diu", nameLocal: "Dadra & NH-DD",
+    slug: "dadra-nagar-haveli", name: "Dadra & Nagar Haveli and Daman & Diu", nameLocal: "Dadra & Nagar Haveli and Daman & Diu",
     active: false, capital: "Daman", type: "ut",
-    districts: [lockedDistrict("daman", "Daman"), lockedDistrict("dadra", "Dadra & NH")],
+    districts: [lockedDistrict("daman", "Daman", "दमण", "ದಮನ್"), lockedDistrict("dadra", "Dadra & NH", "दादरा और नगर हवेली", "ದಾದ್ರಾ ಮತ್ತು ನಗರ್ ಹವೇಲಿ")],
   },
 ];
 
@@ -1510,13 +1225,11 @@ export function getTaluk(
 // "Verified or hidden". The hand-written taluk lists above feed the hero
 // ("Karnataka · 7 taluks"), the taluk chips and the district bar's taluk
 // switcher. The audit checked them against the district portals:
-//   • Chennai, Mumbai, Kolkata and New Delhi: our units were invented
-//     (no "Chennai West", no "Harbour Zone" taluka, no Kolkata blocks,
-//     Connaught Place and Lodhi Road are not tehsils) — no count, no list
-//     until the official units are loaded with pages of their own.
+//   • Chennai, Mumbai, Kolkata and New Delhi: our units were invented and
+//     were replaced in Dec 2026 by the official ones. FORMER_TALUKS keeps
+//     the old addresses.
 //   • Mysuru, Lucknow and Pune: our units are real but some are missing —
 //     the portal's count, our pages as links, the rest as plain names.
-// Taluk pages that already exist keep working by URL (getTaluk).
 
 export interface SubUnitName {
   name: string;
@@ -1524,7 +1237,7 @@ export interface SubUnitName {
 }
 
 export interface SubUnitCheck {
-  /** The number the district portal publishes; null = shown as nothing. */
+  /** The number the official page gives for the whole district; null = shown as nothing. */
   count: number | null;
   /** false = our list does not match the portal: no chips, no switcher. */
   listShown: boolean;
@@ -1563,36 +1276,34 @@ export const SUB_UNIT_CHECKS: Record<string, SubUnitCheck> = {
     source: "https://pune.gov.in/about-district/",
     checked: "2026-09-28",
   },
-  // chennai.nic.in lists 16 revenue taluks in 3 divisions but its own summary
-  // table says 17 — the count is not certain, so none is shown.
   "tamil-nadu/chennai": {
-    count: null,
-    listShown: false,
+    count: 17,
+    listShown: true,
     source: "https://chennai.nic.in/about-district/administrative-setup/revenue-administration/",
-    checked: "2026-09-28",
+    checked: "2026-12-25",
   },
-  // Our "Mumbai" covers Mumbai City and Mumbai Suburban; Mumbai Suburban has
-  // 3 talukas (Andheri, Borivali, Kurla).
+  // Our "Mumbai" is Mumbai City and Mumbai Suburban together; the talukas are
+  // those of Mumbai Suburban, so there is a list and no count for the whole.
   "maharashtra/mumbai": {
     count: null,
-    listShown: false,
-    source: "https://mumbaisuburban.gov.in/about-district/",
-    checked: "2026-09-28",
+    listShown: true,
+    source: "https://mumbaisuburban.gov.in/तहसील/",
+    checked: "2026-12-25",
   },
-  // Kolkata district has no subdivisions or blocks (144 KMC wards).
+  // Boroughs of the Kolkata Municipal Corporation. Which wards they hold is not
+  // shown: the ward list on this page is from before the change of Sept 2026.
   "west-bengal/kolkata": {
-    count: null,
-    listShown: false,
-    source: "https://en.wikipedia.org/wiki/Kolkata_district",
-    checked: "2026-09-28",
+    count: 16,
+    listShown: true,
+    source: "https://www.kmcgov.in/KMCPortal/jsp/BasicStatistics.jsp",
+    checked: "2026-12-25",
   },
-  // dmnewdelhi.delhi.gov.in/tehsil says "three Tehsils" and names two
-  // (New Delhi, Delhi Cantt).
+  // Notification F.223/SDM-II(HQ)/Land/2025/285 of 25 Dec 2025.
   "delhi/new-delhi": {
-    count: null,
-    listShown: false,
-    source: "https://dmnewdelhi.delhi.gov.in/tehsil/",
-    checked: "2026-09-28",
+    count: 2,
+    listShown: true,
+    source: "https://revenue.delhi.gov.in/sites/default/files/revenue/generic_multiple_files/268793_list.pdf",
+    checked: "2026-12-25",
   },
 };
 
@@ -1613,6 +1324,18 @@ export function shownSubUnits(
     missing: check.listShown ? (check.missing ?? []) : [],
   };
 }
+
+/**
+ * Invented areas that had a page until Dec 2026, by district. Their addresses
+ * lead to the district's map, which lists the official areas. The same list is
+ * in scripts/static-site/worker.mjs (tests/static-site.test.ts compares them).
+ */
+export const FORMER_TALUKS: Record<string, readonly string[]> = {
+  "delhi/new-delhi": ["connaught-place", "chanakyapuri", "lodhi-road"],
+  "maharashtra/mumbai": ["south-mumbai", "western-suburbs", "eastern-suburbs", "navi-mumbai-zone", "north-mumbai"],
+  "tamil-nadu/chennai": ["chennai-north", "chennai-south", "chennai-central", "chennai-west"],
+  "west-bengal/kolkata": ["kolkata-north", "kolkata-south", "kolkata-central", "kolkata-east"],
+};
 
 export function getActiveDistricts(stateSlug: string): District[] {
   return getState(stateSlug)?.districts.filter((d) => d.active) ?? [];

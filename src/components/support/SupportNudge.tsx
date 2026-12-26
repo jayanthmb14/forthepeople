@@ -6,30 +6,25 @@
 
 "use client";
 
-// ═══════════════════════════════════════════════════════════════════════
-//  SupportNudge — a small, once-in-a-while "Sorry to interrupt" card
-// ═══════════════════════════════════════════════════════════════════════
+// SupportNudge — a small, once-in-a-while "Sorry to interrupt" card, bottom
+// left on a PC, across the bottom on a phone.
 //
-//  PC / tablet   a 360 px white card in the bottom-LEFT corner (the
-//                "Report a problem" button owns the bottom-right).
-//  Phone         a card across the bottom, sitting above the 44 px round
-//                report button and the safe area.
+// Not a modal: no backdrop, no scroll lock, and it never takes the focus.
+// A polite live region tells screen-reader users it appeared; Escape, ✕
+// and "Maybe later" close it. When and whether it appears is decided by
+// decideNudge() in nudge-logic.ts (active time, snoozes, routes, a paid
+// flag, open dialogs, the site tour); storage lives in
+// nudge-store.ts. Loaded lazily by SupportNudgeMount after the page is up.
 //
-//  Not a modal: no backdrop, no scroll lock, and it never takes the focus.
-//  A polite live region tells screen-reader users it appeared; Escape, ✕
-//  and "Maybe later" close it. When and whether it appears is decided by
-//  decideNudge() in nudge-logic.ts (active time, snoozes, routes, a paid
-//  flag, open dialogs, the first-visit tour); storage lives in
-//  nudge-store.ts. Loaded lazily by SupportNudgeMount after the page is up.
-//
-//  Development only: `?nudge=1` shows it at once (ignored in production).
+// Development only: `?nudge=1` shows it at once (ignored in production).
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Heart, X } from "lucide-react";
+import { X } from "lucide-react";
 import { NUMBER_LOCALE } from "@/i18n/languages";
+import { TOUR_ACTIVE_ATTR } from "@/lib/tour/coordination";
 import {
   addActiveTime,
   decideNudge,
@@ -37,8 +32,6 @@ import {
   onNudgeDismissed,
   onNudgeShown,
   onNudgeSupportClicked,
-  TOUR_FIRST_SESSION_KEY,
-  tourBusyFrom,
 } from "./nudge-logic";
 import { readNudgeSession, readNudgeState, writeNudgeSession, writeNudgeState } from "./nudge-store";
 import s from "./nudge.module.css";
@@ -59,22 +52,8 @@ function otherDialogOpen(): boolean {
   }
 }
 
-/** The first-visit tour is on screen, or was offered this session. */
-function tourBusy(): boolean {
-  let htmlTour: string | undefined;
-  let firstSession: string | null = null;
-  try {
-    htmlTour = document.documentElement.dataset.ftpTour;
-  } catch {
-    htmlTour = undefined;
-  }
-  try {
-    firstSession = window.sessionStorage.getItem(TOUR_FIRST_SESSION_KEY);
-  } catch {
-    firstSession = null;
-  }
-  return tourBusyFrom(htmlTour, firstSession);
-}
+/** The site tour is on screen (src/lib/tour/coordination.ts). */
+const tourBusy = () => document.documentElement.getAttribute(TOUR_ACTIVE_ATTR) === "active";
 
 export default function SupportNudge({ monthlyFrom, onceFrom }: { monthlyFrom: number | null; onceFrom: number | null }) {
   const t = useTranslations("page_support-nudge");
@@ -218,7 +197,7 @@ export default function SupportNudge({ monthlyFrom, onceFrom }: { monthlyFrom: n
   }, [hide]);
 
   // While open: Escape closes (unless another dialog owns the Escape key),
-  // and the card steps aside if the first-visit tour starts.
+  // and the card steps aside if the site tour starts.
   useEffect(() => {
     if (!visible) return;
     const onKey = (e: KeyboardEvent) => {
@@ -230,9 +209,9 @@ export default function SupportNudge({ monthlyFrom, onceFrom }: { monthlyFrom: n
     let observer: MutationObserver | null = null;
     try {
       observer = new MutationObserver(() => {
-        if (tourBusyFrom(document.documentElement.dataset.ftpTour, null)) hide();
+        if (tourBusy()) hide();
       });
-      observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-ftp-tour"] });
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: [TOUR_ACTIVE_ATTR] });
     } catch {
       observer = null;
     }
@@ -263,21 +242,15 @@ export default function SupportNudge({ monthlyFrom, onceFrom }: { monthlyFrom: n
           <button type="button" className={s.close} aria-label={t("close")} onClick={dismiss}>
             <X size={18} aria-hidden />
           </button>
-          <div className={s.head}>
-            <span className={s.heart} aria-hidden>
-              <Heart size={18} />
-            </span>
-            <h2 id={titleId} className={s.title}>
-              {t("title")}
-            </h2>
-          </div>
+          <h2 id={titleId} className={s.title}>
+            {t("title")}
+          </h2>
           <div id={bodyId}>
             <p className={s.body}>{t("body")}</p>
             {priceLine && <p className={s.price}>{priceLine}</p>}
           </div>
           <div className={s.actions}>
             <Link href={`/${locale}/support`} className={s.primary} onClick={supportClicked}>
-              <Heart size={16} aria-hidden className={s.primaryHeart} />
               {t("support")}
             </Link>
             <button type="button" className={s.secondary} onClick={dismiss}>

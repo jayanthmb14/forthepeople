@@ -1,0 +1,17 @@
+/* The paint of the plan drawings (TierArt.tsx). Gold has no token of its own,
+   so its two tones are named here. */
+.art { --gold: #d4a017; --gold-soft: #f4de94; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 16px; background: var(--hue-tint); }
+.art svg { display: block; width: 82%; height: 82%; overflow: visible; }
+.fWhite { fill: var(--ftp-surface); }
+.fPop { fill: var(--hue-pop); }
+.fHue { fill: var(--hue); }
+.fDeep { fill: var(--hue-deep); }
+.fGold { fill: var(--gold); }
+.fGoldSoft { fill: var(--gold-soft); }
+.sDeep, .sHue, .sPop, .sGold { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sDeep { stroke: var(--hue-deep); }
+.sHue { stroke: var(--hue); }
+.sPop { stroke: var(--hue-pop); }
+.sGold { stroke: var(--hue-deep); stroke-width: 1.6; }
+.thin { stroke-width: 1.6; }
+.dash { stroke-dasharray: 3 4; }

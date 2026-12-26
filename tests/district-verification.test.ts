@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import {
   checkKind,
-  newestCheck,
+  comparisonText,
   normaliseVerification,
   summariseVerification,
   verificationFor,
@@ -95,7 +95,7 @@ describe("checkKind (Sept 2026 audit)", () => {
   });
 });
 
-describe("verificationFor / newestCheck / summariseVerification", () => {
+describe("verificationFor / summariseVerification", () => {
   const map = normaliseVerification([
     ROW,
     { dataset: "finance", status: "single-source", checks: [] },
@@ -110,13 +110,30 @@ describe("verificationFor / newestCheck / summariseVerification", () => {
   });
 
   it("finds the newest check and counts statuses", () => {
-    expect(newestCheck(map!.mandi)).toBe("2026-09-26T10:00:00Z");
-    expect(newestCheck(map!.finance)).toBeNull();
     expect(summariseVerification([map!.mandi, map!.finance, map!.weather, null])).toEqual({
       verified: 1,
       "single-source": 1,
       disagreement: 1,
       unchecked: 0,
     });
+  });
+});
+
+describe("comparisonText", () => {
+  const leaders = (checks: unknown[]) => normaliseVerification([{ dataset: "leaders", status: "single-source", checks }])!.leaders;
+
+  it("does not claim there is one source when a second one was compared", () => {
+    // Mandya, Dec 2026: Wikidata agrees on all, Wikipedia differs on one of five.
+    const v = leaders([
+      { source: "Wikipedia", role: "check", agreed: false, independent: true },
+      { source: "Wikidata", role: "check", agreed: true, independent: true },
+    ]);
+    expect(comparisonText(v)).toBe("partly");
+    expect(v.checks.map((c) => checkKind(c, v.status))).toEqual(["partly", "agrees"]);
+  });
+
+  it("keeps the plain status when nothing independent was compared", () => {
+    expect(comparisonText(leaders([{ source: "WRD", role: "shown", agreed: true, independent: true }, { source: "WRD (read again)", role: "check", agreed: true, independent: false }]))).toBe("single-source");
+    expect(comparisonText(leaders([{ source: "A", role: "check", agreed: null, independent: true }]))).toBe("single-source");
   });
 });

@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 // data-filters imports collector modules that pull in the Prisma client.
 vi.mock("@/lib/db", () => ({ prisma: {} }));
 
-import { ACTIVE_TRANSPORT, BORN_HERE_PERSONALITY, GOVERNMENT_URL_PATTERN, isOfficialStaffingRow } from "@/lib/data-filters";
+import { ACTIVE_TRANSPORT, BORN_HERE_PERSONALITY, GOVERNMENT_URL_PATTERN, SHOWN_SCHEME, isOfficialStaffingRow, lastingBio } from "@/lib/data-filters";
 import { cleanSchoolAddress, schoolForDisplay } from "@/lib/school-rows";
 
 describe("listed schools (Sept 2026 audit)", () => {
@@ -58,5 +58,22 @@ describe("GOVERNMENT_URL_PATTERN (the freshness SQL's copy of isOfficialStaffing
   ];
   it.each(urls)("agrees with isOfficialStaffingRow on %s", (u) => {
     expect(re.test(u)).toBe(isOfficialStaffingRow({ sourceUrl: u }));
+  });
+});
+
+describe("shown schemes", () => {
+  it("leaves out retired rows and MGNREGA, which VB-G RAM G replaced on 1 July 2026", () => {
+    expect(SHOWN_SCHEME).toEqual({ active: true, NOT: { name: { contains: "NREGA", mode: "insensitive" } } });
+  });
+});
+
+describe("life stories", () => {
+  it("drops a sentence that says an office is still held, and keeps the rest", () => {
+    expect(lastingBio("Chief Minister of Karnataka (2013–18, 2023–present) and MLA from Varuna. Known for Anna Bhagya. A leader from Karnataka.")).toBe(
+      "Known for Anna Bhagya. A leader from Karnataka.",
+    );
+    expect(lastingBio("Chief Minister (1972–77, 1978–80). He represented the state.")).toBe("Chief Minister (1972–77, 1978–80). He represented the state.");
+    expect(lastingBio("MP (2024–present).")).toBeNull();
+    expect(lastingBio(null)).toBeNull();
   });
 });

@@ -1,5 +1,4 @@
 {
-  "backHome": "Back to ForThePeople.in",
   "seeAlso": "See also",
   "lastUpdated": "Last updated: {date}",
   "legalEnglishNote": "The official version of the legal text on this page is in English.",
@@ -9,9 +8,7 @@
     "founder": "Founding Builder",
     "patron": "India Patron",
     "state": "{place} Champion",
-    "stateAny": "State Champion",
     "district": "{place} Champion",
-    "districtAny": "District Champion",
     "chai": "Chai Supporter",
     "supporter": "Supporter"
   },
@@ -23,30 +20,11 @@
     "business": "Please enter a personal name (first and last), not a business name.",
     "spam": "Please enter your name only: no phone numbers, business names or promotional text."
   },
-  "badges": {
-    "title": "How badges and tiers work",
-    "simple": "The longer you keep supporting, the higher your badge. Badges show next to your name on the supporter pages.",
-    "ladderTitle": "Badges you earn by supporting every month",
-    "level_bronze": "Bronze",
-    "level_silver": "Silver",
-    "level_gold": "Gold",
-    "level_platinum": "Platinum",
-    "months": "{n}+ months",
-    "showTiers": "Show the tiers and prices",
-    "hideTiers": "Hide the tiers and prices",
-    "perMonth": "{amount} a month",
-    "oneTimeFrom": "One time, from {amount}"
-  },
-  "growth": {
-    "title": "Supporters over time",
-    "units": "Total supporters at the end of each month",
-    "simple": "<b>{n}</b> new this month, <b>{total}</b> in all.",
-    "oneMonth": "{month}: <b>{n, plural, one {# new supporter} other {# new supporters}}</b>. We started counting in April 2026.",
-    "oneMonthNote": "The chart appears once there is a second month of data.",
-    "tableValue": "{total} in all (+{n} new)",
-    "tooltipTotal": "{n} in all",
-    "tooltipName": "Supporters",
-    "tooltipNew": "{month}: +{n} new",
-    "source": "ForThePeople.in supporter records"
+  "send": {
+    "limit": "Too many messages from this network. Please try again in an hour.",
+    "off": "We cannot take messages here right now. Please try again later, or write to <mail>support@forthepeople.in</mail>. What you typed is still in the form.",
+    "check": "Something in the form was not accepted. Please check what you wrote and send it again.",
+    "failed": "It could not be sent. What you typed is still here; please try again in a minute.",
+    "email": "Please check the email address, or leave it empty."
   }
 }

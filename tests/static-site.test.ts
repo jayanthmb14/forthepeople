@@ -2,8 +2,10 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PLANNED_LOCALES } from "@/i18n/languages";
 import { routing } from "@/i18n/routing";
-import { answer, dataFile, needsAnswer, pageScript } from "../scripts/static-site/data-files.mjs";
-import { PLANNED, createWorker, redirectFor } from "../scripts/static-site/worker.mjs";
+import { FORMER_TALUKS as REGISTRY_FORMER_TALUKS } from "@/lib/constants/districts";
+import { answer, dataFile, needsAnswer, pageFile, pageScript, saysFailed } from "../scripts/static-site/data-files.mjs";
+import { districtPages, sitePages } from "../scripts/static-site/routes.mjs";
+import { FORMER_TALUKS, PLANNED, createWorker, redirectFor } from "../scripts/static-site/worker.mjs";
 
 describe("dataFile", () => {
   it("ignores parameter order, English locale and locale on language-free data", () => {
@@ -57,8 +59,34 @@ describe("page script", () => {
     await window.fetch("/api/data/crops?district=mysuru&state=karnataka");
     await window.fetch("/api/feedback", { method: "POST" });
     expect(calls).toEqual(["/_data/data/crops/district-mysuru_state-karnataka.json", "/api/feedback"]);
-    await expect(window.fetch("/en/about?_rsc=abc")).rejects.toThrow("static site");
     expect(pageScript()).not.toMatch(/<\/script/i);
+  });
+  it("changes pages in place from the content file, and opens the page normally when it cannot", async () => {
+    const calls: string[] = [];
+    const answers: Record<string, Response> = {
+      "/_rsc/en/about.rsc": new Response("0:{}", { headers: { "Content-Type": "text/x-component" } }),
+      "/_rsc/en/gone.rsc": new Response("<html>", { status: 404 }),
+    };
+    const window = { fetch: async (u: string) => (calls.push(u), answers[u]) } as unknown as Window & { fetch: typeof fetch };
+    new Function("window", "location", pageScript())(window, new URL("https://forthepeople.in/en"));
+    expect((await window.fetch("/en/about?_rsc=abc", { headers: { rsc: "1" } })).ok).toBe(true);
+    await expect(window.fetch("/en/gone?_rsc=abc", { headers: { rsc: "1" } })).rejects.toThrow("full page load");
+    // One guess per visible link would be thousands of reads: refused without asking.
+    await expect(window.fetch("/en/about?_rsc=abc", { headers: { rsc: "1", "next-router-prefetch": "1" } })).rejects.toThrow("no guesses");
+    expect(calls).toEqual(["/_rsc/en/about.rsc", "/_rsc/en/gone.rsc"]);
+  });
+  it("names a content file for pages of the site only", () => {
+    expect(pageFile("/kn/karnataka/mandya/")).toBe("/_rsc/kn/karnataka/mandya.rsc");
+    for (const p of ["/", "/admin", "/en/manifest.json", "/en/../x", "/api/data/x"]) expect(pageFile(p)).toBeNull();
+  });
+});
+
+describe("content security policy", () => {
+  it("enforces only what cannot break a page or a payment", () => {
+    const config = readFileSync("next.config.ts", "utf8");
+    expect(config).toContain(`CSP_ENFORCED = "object-src 'none'; base-uri 'self'; frame-ancestors 'none'"`);
+    expect(config).toContain('{ key: "Content-Security-Policy", value: CSP_ENFORCED }');
+    expect(readFileSync("scripts/static-site/export.mjs", "utf8")).toMatch(/for \(const must of \[.*"content-security-policy"\]/);
   });
 });
 
@@ -70,6 +98,14 @@ describe("worker", () => {
     for (const [, from, to] of config.matchAll(/^\s+\["([a-z-]+)", "([a-z-]+)"\],$/gm)) {
       expect(redirectFor(`/en/karnataka/mandya/${from}`)).toEqual({ to: `/en/karnataka/mandya/${to}`, status: 308 });
     }
+  });
+  it("sends the invented areas of four cities, and their villages, to the district's map", () => {
+    expect(FORMER_TALUKS).toEqual(REGISTRY_FORMER_TALUKS);
+    for (const [place, slugs] of Object.entries(FORMER_TALUKS)) for (const slug of slugs) {
+      expect(redirectFor(`/kn/${place}/${slug}`)).toEqual({ to: `/kn/${place}/map`, status: 308 });
+    }
+    expect(redirectFor("/en/maharashtra/mumbai/south-mumbai/colaba")).toEqual({ to: "/en/maharashtra/mumbai/map", status: 308 });
+    expect(redirectFor("/en/maharashtra/pune/south-mumbai")).toMatchObject({ to: "/en/maharashtra/pune", status: 307 });
   });
   it("redirects old addresses and leaves unknown ones alone", () => {
     expect(redirectFor("/")).toEqual({ to: "/en", status: 307 });
@@ -91,5 +127,30 @@ describe("worker", () => {
     expect((await get("/en/bihar/patna/crops")).headers.get("location")).toBe("/en/bihar/patna");
     expect((await get("/en/no/where/crops")).status).toBe(404);
     expect((await get("/en/zzz")).status).toBe(404);
+  });
+});
+
+describe("pages saved for every district", () => {
+  it("covers every page folder, linked or not, and never the admin panel", () => {
+    expect(sitePages()).toEqual(expect.arrayContaining(["about", "offline", "india/updates", "prices"]));
+    expect(sitePages().some((p) => p.includes("admin") || p.includes("["))).toBe(false);
+    expect(districtPages()).toEqual(expect.arrayContaining(["crops", "tenders", "tenders/apply-guide"]));
+    expect(districtPages().some((p) => p.includes("["))).toBe(false);
+  });
+  it("includes every page the service worker keeps for offline use", () => {
+    const worker = readFileSync("public/sw.js", "utf8");
+    const kept = [...worker.matchAll(/"\/en\/([a-z-]+)"/g)].map((m) => m[1]);
+    expect(worker).toContain("OFFLINE_LOCALES.map((l) => `/${l}/offline`)");
+    kept.push("offline");
+    expect(sitePages()).toEqual(expect.arrayContaining(kept));
+  });
+});
+
+describe("answers that say they failed", () => {
+  it("are never saved as data, whatever their status code", () => {
+    expect(saysFailed({ all: [], error: true })).toBe(true);
+    expect(saysFailed({ data: [], meta: { error: "unavailable" } })).toBe(true);
+    expect(saysFailed({ data: [], meta: { count: 0 } })).toBe(false);
+    expect(saysFailed(null)).toBe(false);
   });
 });

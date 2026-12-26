@@ -4,174 +4,142 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// ═══════════════════════════════════════════════════════════════════════
-//  Crop prices — layout v4.1 (docs/LAYOUT.md recipe)
-// ═══════════════════════════════════════════════════════════════════════
+// Crop prices: what will my crop fetch?
+//   what the first crop sold for, where and when, beside the government's
+//   support price when we hold a verified one (lib/crops/support-price)
+//   → one card per crop sold that day (price, change); a card opens the crop's sheet → crops
+//   last sold earlier, each with its own date → why the price is old → news, CSV, share.
 //
-//  The question: "What will my crop fetch?"
-//  The answer, in one line: "The latest prices are from 26 Sep: 14 crops
-//  at 3 mandis in Mandya." Then tap any crop to see everything about it.
-//
-//    PageHeader → Explainer (the answer) → 4 StatTiles → picture: how
-//    many crops went up / stayed / went down since their last market day
-//    → one price card per crop (tap → CropSheet: price, week-ago
-//    comparison, trend, each mandi, detail rows) → AI insight → charts
-//    (which crops cost the most · biggest changes) → news → CSV · Share.
-//
-//  Honesty: the market day of the newest prices sits right above the big
-//  numbers; older than a week (src/lib/constants/dataset-collection.ts) it
-//  turns amber — "N days old; we could not find newer data" — the prices
-//  turn grey, and the simple-words line says so. Sources and "report a
-//  mistake" are in the layout's verification panel.
-//
-//  Data: useCropPrices() → the newest ≤ 100 AGMARKNET rows (the collector
-//  keeps only 100 per district). Prices arrive in ₹ per quintal (100 kg);
-//  the Kg / Quintal chips only change how they are SHOWN (÷100 for kg).
-//  Every word comes from "page_crops"; numbers and dates go through
-//  useFormat(). Commodity and mandi names stay as AGMARKNET publishes them.
+// Only the newest market day is "the latest". When that day is over a week
+// old nothing is said about prices going up or down.
+// Data: useCropPrices() → the newest ≤ 100 AGMARKNET rows, in rupees per
+// quintal (100 kg), which is how farmers sell, so 100 kg comes first; the
+// switch only changes how prices are shown.
 "use client";
 
-import { use, useMemo, useState } from "react";
-import type React from "react";
+import React, { use, useCallback, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Equal, Search, TrendingDown, TrendingUp, Wheat } from "lucide-react";
-import { useCropPrices } from "@/hooks/useRealtimeData";
-import type { CropPrice } from "@/hooks/useRealtimeData";
-import { useFormat, useModuleText } from "@/i18n/client";
-import {
-  ModulePage,
-  PageHeader,
-  Section,
-  Card,
-  Chips,
-  StatTile,
-  StatStrip,
-  LoadingShell,
-  ErrorBlock,
-  EmptyState,
-} from "@/components/district/ui";
-import { ChartCard, Explainer } from "@/components/district/visuals";
-import AIInsightCard from "@/components/common/AIInsightCard";
+import { ArrowDown, ArrowUp, Equal, type LucideIcon } from "lucide-react";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
-import ModuleNews from "@/components/district/ModuleNews";
-import { MoveSplit, PriceMoves } from "@/components/crops/CropVisuals";
-import type { PriceMove } from "@/components/crops/CropVisuals";
-import { HueBarList, useDistrictName } from "@/components/land-water/visuals";
-import { fitGrid, Chip, Sparkline, TapCard, TapHint } from "@/components/land-water/cards";
+import { CardGrid, Chips, EmptyState, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Section, useShowAll } from "@/components/district/ui";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
+import { ageInDays, useClientNow } from "@/components/district/page-kit";
+import { TapPicture } from "@/components/district/pictures";
+import s from "@/components/district/pictures.module.css";
+import { townName } from "@/i18n/town-name";
+import { cropIcon } from "@/components/land-water/crop-icon";
 import { CropSheet } from "@/components/land-water/CropSheet";
-import { PageActions, ReadingAge, ageInDays, isOlderThan, useClientNow } from "@/components/district/page-kit";
+import { marketPlace, useCropMoney, type CropUnit } from "@/components/land-water/useCropMoney";
+import { MOVES_MAX_AGE_DAYS, byMarketDay, commodityKey, dayOf, everydayFirst, latestPerCrop, previousDay, weekBefore } from "@/components/land-water/crop-data";
+import NotCollected, { useNotCollected } from "@/components/district/NotCollected";
+import PageEnd from "@/components/services-1/PageEnd";
+import { SearchBox } from "@/components/services-2/kit";
+import { Row, Rows } from "@/components/services-2/rows";
+import { useCropName } from "@/hooks/useCropName";
+import { useFreshness } from "@/hooks/useFreshness";
+import { useCropPrices, type CropPrice } from "@/hooks/useRealtimeData";
+import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
+import { cropMatches } from "@/lib/crop-names";
+import { supportPrice } from "@/lib/crops/support-price";
 import { maxAgeHoursOf } from "@/lib/constants/dataset-collection";
-import { commodityKey, dailySeries, dayOf, latestPerCrop, latestPerMarket, previousDay } from "@/components/land-water/crop-data";
 import { downloadCSV, todayISO } from "@/lib/csv";
 import { agmarknetMarketsInDistrict } from "@/scraper/lib/district-aliases";
 
-type Unit = "kg" | "quintal";
-
 const AGMARKNET = { label: "AGMARKNET", href: "https://agmarknet.gov.in" };
-/** Mandi prices older than this are not current (src/lib/constants/dataset-collection.ts). */
-const MAX_AGE_HOURS = maxAgeHoursOf("crops") ?? 168;
-
-/** Bold runs inside translated sentences (<b>…</b> in the messages). */
-const bold = (chunks: React.ReactNode) => <strong>{chunks}</strong>;
-
-/** How many crops the "which crops cost the most" bars show. */
-const LADDER_MAX = 8;
-/** How many crops the "biggest changes" bars show. */
-const MOVES_MAX = 5;
-/** Show the crop search box when there are more cards than this. */
+const MAX_AGE_DAYS = (maxAgeHoursOf("crops") ?? 168) / 24;
+const FIRST_SHOWN = 6;
+const EARLIER_FIRST = 5;
+/** Show the crop search box when there are more rows than this. */
 const SEARCH_FROM = 12;
 
 function CropsPageInner({ params }: { params: Promise<{ locale: string; state: string; district: string }> }) {
   const { locale, state, district } = use(params);
   const t = useTranslations("page_crops");
   const f = useFormat();
+  const crop = useCropName();
   const mt = useModuleText();
-  const base = `/${locale}/${state}/${district}`;
   const districtName = useDistrictName(state, district);
+  const { missing, why } = useNotCollected("crops", state, district);
   const { data, isLoading, error } = useCropPrices(district, state);
-  const [unit, setUnit] = useState<Unit>("kg");
+  const [unit, setUnit] = useState<CropUnit>("quintal");
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const closeSheet = useCallback(() => setOpenKey(null), []);
   const now = useClientNow();
+  const isLate = useFreshness(state, district).primary("crops")?.status === "late";
 
-  // Display helpers: ₹/quintal → ₹/kg when the Kg chip is on.
-  const dp = (price: number) => Math.round(unit === "kg" ? price / 100 : price);
-  const rupees = (n: number) => f.number(n, { style: "currency", currency: "INR", maximumFractionDigits: 0 });
-  /** "₹42/kg" — a display-unit price with its unit. */
-  const perUnit = (quintalPrice: number) => t("pricePer", { price: rupees(dp(quintalPrice)), unit });
+  // ₹ for 100 kg → the unit the reader picked.
+  const { dp, rupees, perUnit } = useCropMoney(unit);
+  const hundredKg = useCropMoney("quintal").rupees;
   const shortDay = (iso: string) => f.date(iso, { day: "numeric", month: "short" });
   const fullDay = (iso: string) => f.date(iso, { day: "numeric", month: "short", year: "numeric" });
-  const pctText = (pct: number) => f.number(Math.abs(pct) / 100, { style: "percent", maximumFractionDigits: 1 });
 
   const prices = useMemo(() => data?.data ?? [], [data]);
   const latestByCrop = useMemo(() => latestPerCrop(prices), [prices]);
+  const { onDay, earlier } = useMemo(() => {
+    const byDay = byMarketDay(latestByCrop);
+    return { ...byDay, onDay: everydayFirst(byDay.onDay) };
+  }, [latestByCrop]);
   const openCrop = openKey ? latestByCrop.find((p) => commodityKey(p.commodity) === openKey) ?? null : null;
+  const day = onDay[0]?.date ?? null;
+  // The crop the simple words speak about, and the support price of its season.
+  const lead = onDay[0] ?? null;
+  const support = lead ? supportPrice(lead.commodity, lead.date) : null;
+  const gap = lead && support !== null ? Math.round(lead.modalPrice) - support : null;
+  const bold = (c: React.ReactNode) => <strong>{c}</strong>;
+  /** "K.R. Pet APMC" → "K R Pete", or its name in Hindi or Kannada. */
+  const town = (market: string) => townName(marketPlace(market), state, district, locale);
+  const marketName = (market: string) => t("marketName", { market: town(market) });
 
-  // Each crop's newest price next to its price on the market day before
-  // (same mandi). Crops with only one day have nothing to compare.
-  const compared = latestByCrop.flatMap((p) => {
-    const prev = previousDay(prices, p);
-    return prev ? [{ p, prev }] : [];
+  // Next to the market day before at the same mandi, only while the prices are recent.
+  const canCompare = day !== null && now > 0 && ageInDays(day, now) <= MOVES_MAX_AGE_DAYS;
+  const before = (p: CropPrice) => (canCompare ? previousDay(prices, p) : undefined);
+  const compared = onDay.flatMap((p) => {
+    const prev = before(p);
+    return prev ? [p.modalPrice - prev.modalPrice] : [];
   });
-  const up = compared.filter(({ p, prev }) => p.modalPrice > prev.modalPrice).length;
-  const down = compared.filter(({ p, prev }) => p.modalPrice < prev.modalPrice).length;
-  const same = compared.length - up - down;
+  const up = compared.filter((d) => d > 0).length;
+  const down = compared.filter((d) => d < 0).length;
 
-  const markets = new Set(prices.map((p) => p.market)).size;
-  const newestDate = latestByCrop.reduce<string | null>((best, p) => (!best || p.date > best ? p.date : best), null);
-  const cropsOnNewest = newestDate ? latestByCrop.filter((p) => dayOf(p.date) === dayOf(newestDate)).length : 0;
-  const marketsOnNewest = newestDate ? new Set(prices.filter((p) => dayOf(p.date) === dayOf(newestDate)).map((p) => p.market)).size : 0;
-  // The tiles count every stored row, over several market days; the
-  // simple-words line counts the newest day only. Each tile says which days
-  // it covers so the two never seem to disagree (Sept 2026 audit).
-  const oldestDate = prices.reduce<string | null>((best, p) => (!best || p.date < best ? p.date : best), null);
-  const oneDay = !oldestDate || !newestDate || dayOf(oldestDate) === dayOf(newestDate);
-  // Old prices are not today's: the numbers turn grey and carry their date and age.
-  const isOld = newestDate ? isOlderThan(newestDate, MAX_AGE_HOURS, now) : false;
-  const oldDays = newestDate && isOld ? ageInDays(newestDate, now) : 0;
+  /** The change since the market day before, or since about a week before (the date is said), else the day's range; none when the price stood alone. */
+  const change = (p: CropPrice): { icon?: LucideIcon; text: string } | null => {
+    const prev = before(p) ?? (canCompare ? weekBefore(prices, p) : undefined);
+    if (prev) {
+      const by = dp(Math.abs(p.modalPrice - prev.modalPrice));
+      if (by === 0) return { icon: Equal, text: t("cardSame", { date: shortDay(prev.date) }) };
+      const more = p.modalPrice > prev.modalPrice;
+      return { icon: more ? ArrowUp : ArrowDown, text: t(more ? "cardMore" : "cardLess", { amount: rupees(by), date: shortDay(prev.date) }) };
+    }
+    const [min, max] = [rupees(dp(p.minPrice)), rupees(dp(p.maxPrice))];
+    return min === max ? null : { text: t("cardRange", { min, max }) };
+  };
 
-  // Chart: latest typical price per crop, dearest first.
-  const ladder = [...latestByCrop].sort((a, b) => b.modalPrice - a.modalPrice);
-  // Chart: the biggest changes (in %) since each crop's previous market day.
-  const moves: PriceMove[] = compared
-    .filter(({ p, prev }) => prev.modalPrice > 0 && p.modalPrice !== prev.modalPrice)
-    .map(({ p, prev }) => ({
-      key: commodityKey(p.commodity),
-      crop: p.commodity,
-      pct: ((p.modalPrice - prev.modalPrice) / prev.modalPrice) * 100,
-      sub: t("movesSub", { from: perUnit(prev.modalPrice), to: perUnit(p.modalPrice), date: shortDay(prev.date) }),
-    }))
-    .sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct))
-    .slice(0, MOVES_MAX);
-  const showLadder = ladder.length >= 3;
-  const showMoves = moves.length >= 2;
+  const list = useShowAll(onDay.filter((p) => cropMatches(search, crop(p.commodity), p.commodity)), FIRST_SHOWN);
+  const older = useShowAll(earlier, EARLIER_FIRST);
 
-  const q = search.trim().toLowerCase();
-  const shownCrops = q ? latestByCrop.filter((p) => p.commodity.toLowerCase().includes(q)) : latestByCrop;
+  const onCsv = () =>
+    downloadCSV(
+      prices.map((p) => ({
+        [t("csvDate")]: dayOf(p.date),
+        [t("csvCommodity")]: p.commodity,
+        [t("csvMarket")]: p.market,
+        [t("csvMin")]: p.minPrice,
+        [t("csvModal")]: p.modalPrice,
+        [t("csvMax")]: p.maxPrice,
+      })),
+      `forthepeople_${district}_crop-prices_${todayISO()}.csv`,
+    );
 
-  function handleDownload() {
-    const rows = prices.map((p) => ({
-      [t("csvDate")]: dayOf(p.date),
-      [t("csvCommodity")]: p.commodity,
-      [t("csvMarket")]: p.market,
-      [t("csvMin")]: p.minPrice,
-      [t("csvModal")]: p.modalPrice,
-      [t("csvMax")]: p.maxPrice,
-    }));
-    downloadCSV(rows, `forthepeople_${district}_crop-prices_${todayISO()}.csv`);
-  }
+  const shareText = day
+    ? t("share", {
+        date: fullDay(day),
+        district: districtName,
+        list: new Intl.ListFormat(f.intl, { style: "short", type: "unit" }).format(
+          onDay.slice(0, 3).map((p) => t("shareItem", { crop: crop(p.commodity), price: perUnit(p.modalPrice) })),
+        ),
+      })
+    : undefined;
 
-  const shareText =
-    latestByCrop.length > 0
-      ? t("share", {
-          district: districtName,
-          list: new Intl.ListFormat(f.intl, { style: "short", type: "unit" }).format(
-            latestByCrop.slice(0, 3).map((p) => t("shareItem", { crop: p.commodity, price: perUnit(p.modalPrice) })),
-          ),
-        })
-      : t("shareEmpty", { district: districtName });
-
-  const hasData = !isLoading && !error && latestByCrop.length > 0;
   // No AGMARKNET mandi is inside this district (New Delhi): say so, rather
   // than "not yet" (src/scraper/lib/district-aliases.ts, Sept 2026 audit).
   const noMandiHere = agmarknetMarketsInDistrict(district)?.length === 0;
@@ -179,300 +147,135 @@ function CropsPageInner({ params }: { params: Promise<{ locale: string; state: s
   return (
     <ModulePage>
       <PageHeader
-        icon={Wheat}
+        about={missing ? null : undefined}
         title={mt.label("crops")}
-        description={t("description")}
-        backHref={base}
-        freshness={{ asOf: data?.meta?.lastUpdated }}
-        source={AGMARKNET}
+        description={
+          lead ? (
+            <>
+              {t.rich("answer.sold", {
+                crop: crop(lead.commodity).replace(/\s*\(.*\)$/, ""),
+                price: hundredKg(Math.round(lead.modalPrice)),
+                market: town(lead.market),
+                date: fullDay(lead.date),
+                b: bold,
+              })}
+              {gap !== null && support !== null && <> {t("answer.support", { gap: hundredKg(Math.abs(gap)), dir: gap === 0 ? "same" : gap > 0 ? "more" : "less", support: hundredKg(support) })}</>}
+              {isLate ? <> {t("answer.noNewer")}</> : onDay.length > 1 && <> {t("answer.others", { n: onDay.length - 1 })}</>}
+              {up + down > 0 && <> {t("answer.moved", { up, down })}</>}
+            </>
+          )
+            : isLoading
+              ? undefined
+              : noMandiHere
+                ? t("emptyNoMandiBody")
+                : missing
+                  ? why
+                  : undefined
+        }
+        freshness={day ? { asOf: day, maxAgeDays: MAX_AGE_DAYS } : undefined}
+        source={day ? AGMARKNET : undefined}
       />
 
       {isLoading && <LoadingShell rows={5} />}
       {error && <ErrorBlock />}
-      {!isLoading && !error && latestByCrop.length === 0 && (
-        <EmptyState
-          title={t(noMandiHere ? "emptyNoMandiTitle" : "emptyTitle", { district: districtName })}
-          body={t(noMandiHere ? "emptyNoMandiBody" : "emptyBody")}
-        />
+      {!isLoading && !error && !day && (
+        <NotCollected topic="crops" state={state} district={district} rti={false} />
       )}
 
-      {hasData && newestDate && (
+      {day && (
         <>
-          {/* 1 · The answer in plain words. */}
-          <Explainer>
-            {t.rich("answer", {
-              b: bold,
-              date: fullDay(newestDate),
-              n: cropsOnNewest,
-              markets: marketsOnNewest,
-              district: districtName,
-            })}{" "}
-            {isOld ? <>{t.rich("answerOld", { b: bold, n: oldDays })} </> : null}
-            {t("tapHint")}
-          </Explainer>
-
-          {/* 2 · The big numbers, with the market day they are from right above them. */}
-          <div style={{ margin: "0 0 10px" }}>
-            <ReadingAge at={newestDate} maxAgeHours={MAX_AGE_HOURS} what="prices" now={now} />
-          </div>
-          <StatStrip cols={4}>
-            <StatTile
-              label={t("tileCrops")}
-              value={f.number(latestByCrop.length)}
-              sub={oneDay || !oldestDate ? t("tileSpanOne", { date: shortDay(newestDate) }) : t("tileSpan", { from: shortDay(oldestDate), to: shortDay(newestDate) })}
-            />
-            <StatTile label={t("tileMarkets")} value={f.number(markets)} sub={t("tileMarketsSub", { days: oneDay ? 1 : 2 })} />
-            {compared.length > 0 ? (
-              <StatTile label={t("tileUp")} value={f.number(up)} sub={t("tileMovesSub", { n: compared.length })} />
-            ) : (
-              <StatTile label={t("tileLatest")} value={shortDay(newestDate)} countUp={false} />
-            )}
-            {compared.length > 0 && <StatTile label={t("tileDown")} value={f.number(down)} sub={t("tileMovesSub", { n: compared.length })} />}
-          </StatStrip>
-
-          {/* 3 · The picture: up / same / down since the last market day. */}
-          {compared.length >= 2 && (
-            <Card tinted padding={18} style={{ marginTop: 16, ...fitGrid(300, { alignItems: "center", gap: 18 }) }}>
-              <div>
-                <p className="ftp-display" style={{ margin: "0 0 4px", fontSize: 19, lineHeight: "24px", fontWeight: 650 }}>
-                  {t("pictureTitle")}
-                </p>
-                <p style={{ margin: 0, fontSize: 14, lineHeight: "21px", color: "var(--ftp-text-2)" }}>{t("pictureSub")}</p>
-              </div>
-              <MoveSplit
-                up={up}
-                same={same}
-                down={down}
-                labels={{ up: t("splitUp"), same: t("splitSame"), down: t("splitDown") }}
-                ariaLabel={t("splitAria", { total: compared.length, up, same, down })}
-              />
-            </Card>
-          )}
-
-          {/* 4 · One card per crop. Tap → everything about it. */}
-          <Section
-            title={t("latestTitle")}
-            action={
+          <Section title={t("latestTitle", { date: fullDay(day) })}>
+            <div style={{ marginBottom: 12 }}>
               <Chips
                 label={t("unitGroup")}
                 value={unit}
-                onChange={(v) => setUnit(v as Unit)}
+                onChange={(v) => setUnit(v as CropUnit)}
                 items={[
-                  { value: "kg", label: t("perKg") },
-                  { value: "quintal", label: t("perQuintal") },
+                  { value: "quintal", label: t("unitQuintal") },
+                  { value: "kg", label: t("unitKg") },
                 ]}
               />
-            }
-          >
-            {latestByCrop.length > SEARCH_FROM && (
-              <label style={{ position: "relative", display: "block", marginBottom: 14, maxWidth: 420 }}>
-                <span className="sr-only">{t("searchLabel")}</span>
-                <Search size={16} aria-hidden style={{ position: "absolute", insetInlineStart: 12, top: 14, color: "var(--hue)" }} />
-                <input
-                  type="search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder={t("searchPlaceholder")}
-                  style={{
-                    width: "100%",
-                    minHeight: 44,
-                    paddingBlock: 0,
-                    paddingInline: "36px 14px",
-                    borderRadius: 12,
-                    border: "1px solid color-mix(in srgb, var(--hue) 28%, var(--ftp-border))",
-                    fontSize: 15,
-                    fontFamily: "var(--ftp-font-sans)",
-                    background: "var(--ftp-surface)",
-                    color: "var(--ftp-text)",
-                    boxSizing: "border-box",
-                  }}
-                />
-              </label>
+            </div>
+            {onDay.length > SEARCH_FROM && (
+              <div style={{ marginBottom: 12 }}>
+                <SearchBox id="crop-search" label={t("searchLabel")} placeholder={t("searchPlaceholder")} value={search} onChange={setSearch} />
+              </div>
             )}
-            {shownCrops.length === 0 && <EmptyState title={t("noMatch", { q: search })} />}
-            <ul className="ftp-grid" style={{ listStyle: "none", margin: 0, padding: 0, ["--ftp-grid-min" as string]: "260px" }}>
-              {shownCrops.map((p) => (
-                <li key={p.id}>
-                  <PriceCard
-                    row={p}
-                    prices={prices}
-                    unit={unit}
-                    old={isOlderThan(p.date, MAX_AGE_HOURS, now)}
-                    onOpen={() => setOpenKey(commodityKey(p.commodity))}
-                    fmt={{ rupees, dp, perUnit, shortDay }}
-                  />
-                </li>
-              ))}
-            </ul>
+            {list.rows.length === 0 ? (
+              <EmptyState title={t("noMatch", { q: search })} />
+            ) : (
+              <CardGrid cols="repeat(auto-fill, minmax(min(300px, 100%), 1fr))">
+                {list.rows.map((p) => {
+                  const c = change(p);
+                  return (
+                    <TapPicture
+                      key={p.id}
+                      media={<IconChip icon={cropIcon(p.commodity)} size={40} />}
+                      title={crop(p.commodity)}
+                      local={marketName(p.market)}
+                      onOpen={() => setOpenKey(commodityKey(p.commodity))}
+                    >
+                      <span>
+                        <span className={s.price}>
+                          <span className={s.priceValue}>{rupees(dp(p.modalPrice))}</span>
+                          <span className={s.unit}>{t(unit === "kg" ? "perKg" : "perQuintal")}</span>
+                        </span>
+                        {c && (
+                          <span className={`ftp-body ${s.move}`}>
+                            {c.icon && <c.icon size={16} aria-hidden />}
+                            {c.text}
+                          </span>
+                        )}
+                      </span>
+                    </TapPicture>
+                  );
+                })}
+              </CardGrid>
+            )}
+            {list.button}
+            {/* Ours are old: say where today's price is. */}
+            {isLate && (
+              <a href={AGMARKNET.href} target="_blank" rel="noopener noreferrer" className="ftp-link">
+                {t("todayElsewhere")}
+              </a>
+            )}
           </Section>
 
-          <div style={{ marginTop: 24 }}>
-            <AIInsightCard module="crops" district={district} />
-          </div>
-
-          {/* 5 · Charts, each with its one-line takeaway. */}
-          {(showLadder || showMoves) && (
-            <div style={fitGrid(340, { marginTop: 8 })}>
-              {showLadder && (
-                <ChartCard
-                  title={t("ladderTitle")}
-                  units={t("ladderUnits", { unit })}
-                  simple={t.rich("ladderSimple", {
-                    b: bold,
-                    top: ladder[0].commodity,
-                    topPrice: perUnit(ladder[0].modalPrice),
-                    bottom: ladder[ladder.length - 1].commodity,
-                    bottomPrice: perUnit(ladder[ladder.length - 1].modalPrice),
-                  })}
-                  source={AGMARKNET}
-                  asOf={newestDate}
-                  table={ladder.map((p) => ({
-                    label: p.commodity,
-                    value: t("ladderRow", { price: perUnit(p.modalPrice), market: p.market, date: fullDay(p.date) }),
-                  }))}
-                >
-                  <HueBarList
-                    rows={ladder.slice(0, LADDER_MAX).map((p) => ({
-                      key: commodityKey(p.commodity),
-                      label: p.commodity,
-                      value: p.modalPrice,
-                      display: perUnit(p.modalPrice),
-                      sub: t("ladderSub", { market: p.market, date: shortDay(p.date) }),
-                    }))}
-                    onSelect={(k) => setOpenKey(k)}
-                    selectAria={(row) => t("ladderPick", { crop: row.label })}
+          {earlier.length > 0 && (
+            <Section title={t("earlierTitle", { unit })}>
+              <Rows label={t("earlierTitle", { unit })}>
+                {older.rows.map((p) => (
+                  <Row
+                    key={p.id}
+                    media={<IconChip icon={cropIcon(p.commodity)} size={36} />}
+                    title={crop(p.commodity)}
+                    sub={`${marketName(p.market)} · ${fullDay(p.date)}`}
+                    aside={<span className="ftp-num">{rupees(dp(p.modalPrice))}</span>}
+                    ariaLabel={`${crop(p.commodity)}, ${perUnit(p.modalPrice)}, ${marketName(p.market)}, ${fullDay(p.date)}`}
+                    onOpen={() => setOpenKey(commodityKey(p.commodity))}
                   />
-                  {ladder.length > LADDER_MAX && (
-                    <p style={{ margin: "10px 0 0", fontSize: 12, lineHeight: "16px", color: "var(--ftp-text-2)" }}>
-                      {t("ladderMore", { shown: LADDER_MAX, total: ladder.length })}
-                    </p>
-                  )}
-                </ChartCard>
-              )}
-              {showMoves && (
-                <ChartCard
-                  title={t("movesTitle")}
-                  units={t("movesUnits")}
-                  simple={t.rich("movesSimple", {
-                    b: bold,
-                    crop: moves[0].crop,
-                    dir: moves[0].pct > 0 ? "up" : "down",
-                    pct: pctText(moves[0].pct),
-                  })}
-                  source={AGMARKNET}
-                  asOf={newestDate}
-                  table={moves.map((m) => ({
-                    label: m.crop,
-                    value: t("movesRow", { dir: m.pct > 0 ? "up" : "down", pct: pctText(m.pct), detail: m.sub }),
-                  }))}
-                >
-                  <PriceMoves moves={moves} />
-                </ChartCard>
-              )}
-            </div>
+                ))}
+              </Rows>
+              {older.button}
+            </Section>
           )}
         </>
       )}
 
-      <ModuleNews district={district} state={state} locale={locale} module="crops" />
+      {day && <TopicWhy locale={locale} state={state} district={district} why={isLate ? { q: t("why.q"), a: t("why.a", { district: districtName, date: fullDay(day) }) } : { q: t("why.freshQ"), a: t("why.freshA") }} />}
+      <TopicNext locale={locale} state={state} district={district} topic="crops" />
+      <PageEnd
+        module="crops"
+        locale={locale}
+        state={state}
+        district={district}
+        shareText={shareText}
+        onCsv={prices.length > 0 ? onCsv : undefined}
+        csvLabel={t("csvButton")}
+      />
 
-      <div style={{ marginTop: 28 }}>
-        <PageActions
-          locale={locale}
-          district={district}
-          moduleSlug="crops"
-          shareText={shareText}
-          onCsv={prices.length > 0 ? handleDownload : undefined}
-          csvLabel={t("csvButton")}
-        />
-      </div>
-
-      <CropSheet crop={openCrop} prices={prices} unit={unit} onClose={() => setOpenKey(null)} />
+      {openCrop && <CropSheet crop={openCrop} prices={prices} unit={unit} town={town} onClose={closeSheet} />}
     </ModulePage>
-  );
-}
-
-/**
- * One crop's price card: name, the typical price big (grey when the
- * market day is older than the crops max age), the day's
- * low–high, mandi and date, the change since the market day before, and a
- * small line of recent prices. A tap anywhere on the card opens the
- * crop's sheet.
- */
-function PriceCard({
-  row,
-  prices,
-  unit,
-  old,
-  onOpen,
-  fmt,
-}: {
-  row: CropPrice;
-  prices: CropPrice[];
-  unit: Unit;
-  old: boolean;
-  onOpen: () => void;
-  fmt: {
-    rupees: (n: number) => string;
-    dp: (q: number) => number;
-    perUnit: (q: number) => string;
-    shortDay: (iso: string) => string;
-  };
-}) {
-  const t = useTranslations("page_crops");
-  const prev = previousDay(prices, row);
-  const change = prev ? row.modalPrice - prev.modalPrice : 0;
-  const shownChange = fmt.dp(Math.abs(change));
-  const otherMarkets = latestPerMarket(prices, commodityKey(row.commodity)).length - 1;
-  const { rows: series } = dailySeries(prices, row);
-  return (
-    <TapCard onClick={onOpen} label={t("detailsFor", { name: row.commodity })}>
-      <span style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
-        <span style={{ minWidth: 0, flex: 1 }}>
-          <h3 className="ftp-display" style={{ margin: 0, fontSize: 17, lineHeight: "22px", fontWeight: 650, overflowWrap: "anywhere" }}>
-            {row.commodity}
-          </h3>
-          <span style={{ display: "block", fontSize: 12, lineHeight: "16px", color: "var(--ftp-text-2)", overflowWrap: "anywhere" }}>
-            {t("cardMarket", { market: row.market, date: fmt.shortDay(row.date) })}
-          </span>
-        </span>
-      </span>
-
-      <span style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 10 }}>
-        <span style={{ minWidth: 0 }}>
-          <span style={{ display: "flex", alignItems: "baseline", gap: 4, flexWrap: "wrap" }}>
-            <span className="ftp-bignum" style={{ fontSize: 30, lineHeight: "34px", color: old ? "var(--ftp-text-2)" : "var(--hue-deep)" }}>
-              {fmt.rupees(fmt.dp(row.modalPrice))}
-            </span>
-            <span style={{ fontSize: 13, fontWeight: 600, color: "var(--ftp-text-2)" }}>{t("unitShort", { unit })}</span>
-          </span>
-          <span style={{ display: "block", fontSize: 12, lineHeight: "16px", color: "var(--ftp-text-2)" }}>
-            {t("cardRange", { min: fmt.rupees(fmt.dp(row.minPrice)), max: fmt.rupees(fmt.dp(row.maxPrice)) })}
-          </span>
-        </span>
-        <Sparkline values={series.map((s) => s.modalPrice)} width={88} height={32} />
-      </span>
-
-      <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-        {prev && (
-          <Chip tone={change > 0 && shownChange > 0 ? "hue" : "quiet"}>
-            {change > 0 && shownChange > 0 ? (
-              <TrendingUp size={13} aria-hidden />
-            ) : change < 0 && shownChange > 0 ? (
-              <TrendingDown size={13} aria-hidden />
-            ) : (
-              <Equal size={13} aria-hidden />
-            )}
-            {shownChange === 0
-              ? t("cardSame", { date: fmt.shortDay(prev.date) })
-              : t(change > 0 ? "cardMore" : "cardLess", { amount: fmt.rupees(shownChange), date: fmt.shortDay(prev.date) })}
-          </Chip>
-        )}
-        {otherMarkets > 0 && <Chip tone="quiet">{t("moreMarkets", { n: otherMarkets })}</Chip>}
-      </span>
-
-      <TapHint>{t("details")}</TapHint>
-    </TapCard>
   );
 }
 

@@ -48,14 +48,6 @@ export function isStandingFact(metricKey: string): boolean {
   return STANDING.has(metricKey) || STANDING_FACT_PATTERN.test(metricKey);
 }
 
-/** Prisma `where` for IndiaIndicator rows that are dated data, not standing facts. */
-export const NOT_STANDING_FACT = {
-  AND: [
-    { metricKey: { notIn: [...STANDING_FACT_KEYS] } },
-    { NOT: { metricKey: { startsWith: "unesco_", endsWith: "_year" } } },
-  ],
-};
-
 /** A figure older than this many months shows its year beside the number. */
 export const OLD_FIGURE_MONTHS = 18;
 

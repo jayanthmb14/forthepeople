@@ -6,21 +6,14 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { verifyTOTP } from "@/lib/totp";
-import { requireAdminCookie } from "@/lib/admin-auth";
+import { acceptTotpCode, recordAdminAuthFailure, requireAdmin, revokeAllAdminSessions } from "@/lib/admin-auth";
+import { logAuditAuto } from "@/lib/audit-log";
 import { getClientIp, hashIp, rateLimit } from "@/lib/rate-limit";
 
-// Cookie-only: disabling 2FA with just the password header would let a
-// password-only attacker downgrade the account. A browser session that
-// already passed 2FA is required, PLUS a fresh valid code below.
-async function isAuthed() {
-  const { ok } = await requireAdminCookie();
-  return ok;
-}
-
-// POST: { code: "123456" } — must provide valid TOTP code to disable
+// POST: { code: "123456" } — a signed-in browser AND a fresh code. Afterwards
+// every session ends, so a session somebody else holds does not outlive 2FA.
 export async function POST(req: NextRequest) {
-  if (!(await isAuthed())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await requireAdmin()).ok) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   // The code check is a credential check, so throttle it (fail closed).
   const rl = await rateLimit(`admin-2fa-disable:${hashIp(getClientIp(req))}`, 5, 15 * 60, {
@@ -33,7 +26,8 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const { code } = await req.json() as { code: string };
+  const body = await req.json().catch(() => ({}));
+  const code = typeof body.code === "string" ? body.code.replace(/\s+/g, "") : "";
   if (!code) return NextResponse.json({ error: "code required" }, { status: 400 });
 
   const adminAuth = await prisma.adminAuth.findUnique({ where: { id: "admin" } });
@@ -41,15 +35,18 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "2FA is not enabled" }, { status: 400 });
   }
 
-  const valid = verifyTOTP(adminAuth.totpSecret, code);
-  if (!valid) {
-    return NextResponse.json({ error: "Invalid code" }, { status: 400 });
+  if (!(await acceptTotpCode(adminAuth.totpSecret, code))) {
+    await recordAdminAuthFailure();
+    return NextResponse.json({ error: "Wrong or already used code. Wait for the next one." }, { status: 400 });
   }
 
   await prisma.adminAuth.update({
     where: { id: "admin" },
     data: { totpEnabled: false, totpSecret: null, backupCodes: null, totpVerifiedAt: null },
   });
+
+  await logAuditAuto({ action: "2fa_disabled", resource: "AdminAuth" });
+  await revokeAllAdminSessions();
 
   return NextResponse.json({ disabled: true });
 }

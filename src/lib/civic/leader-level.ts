@@ -25,7 +25,11 @@ export function isJudicialRole(role: string | null | undefined): boolean {
   return JUDICIAL_ROLE.test(role?.trim() ?? "");
 }
 
+/** City and departments. Records below the courts (7 and up) are department heads too. */
+const DEPARTMENTS_TIER = 5;
+
 /** The level to list a person under: the courts for judges, else the record's tier. */
 export function ladderTier(l: { tier: number; role: string }): number {
-  return isJudicialRole(l.role) ? COURTS_TIER : l.tier;
+  if (isJudicialRole(l.role)) return COURTS_TIER;
+  return l.tier > COURTS_TIER ? DEPARTMENTS_TIER : l.tier;
 }

@@ -24,6 +24,7 @@
 //  counts. The glyph only draws the category the data already carries.
 
 import type { Hue } from "@/lib/design/hues";
+import { newsSubject, type NewsSubject } from "@/lib/news-subject";
 import { projectKind, type ProjectKind } from "@/lib/civic/project-facts";
 import { GLYPHS, type GlyphName } from "./glyph-data";
 
@@ -134,24 +135,37 @@ export const NEWS_TOPIC_GLYPH: Record<string, GlyphName> = {
   civic: "civic",
 };
 
-/** Topics that say little on their own, so a story's module tag may say more. */
-const VAGUE_TOPICS = new Set(["general", "development", ""]);
-
 export function newsTopicGlyph(category: string | null | undefined): GlyphPick {
   const key = (category ?? "").trim().toLowerCase();
   return glyphPick(NEWS_TOPIC_GLYPH[key] ?? "general");
 }
 
-/**
- * One story. Its topic decides, unless the topic is vague ("general",
- * "development") and the pipeline tagged the story with a module page
- * (courts, housing, water …) — then that page's glyph says more.
- */
-export function newsStoryGlyph(story: { category?: string | null; targetModule?: string | null }): GlyphPick {
-  const topic = (story.category ?? "").trim().toLowerCase();
-  const mod = (story.targetModule ?? "").trim();
-  if (VAGUE_TOPICS.has(topic) && mod && mod !== "news" && MODULE_GLYPH[mod]) return moduleGlyph(mod);
-  return newsTopicGlyph(topic);
+/** What a story is about (src/lib/news-subject.ts) → picture and colour. */
+const SUBJECT_PICK: Record<NewsSubject, GlyphPick> = {
+  politics: glyphPick("politics"),
+  protest: { glyph: "speech", hue: "orange" },
+  government: glyphPick("civic"),
+  crime: glyphPick("crime"),
+  accident: glyphPick("accident"),
+  courts: glyphPick("justice"),
+  weather: glyphPick("weather"),
+  water: glyphPick("water"),
+  farming: glyphPick("farming"),
+  health: glyphPick("health"),
+  education: glyphPick("education"),
+  transport: { glyph: "bus", hue: "blue" },
+  infrastructure: glyphPick("construction"),
+  business: glyphPick("business"),
+  sport: glyphPick("medal"),
+  nature: glyphPick("parks"),
+  culture: { glyph: "people", hue: "lime" },
+  general: glyphPick("general"),
+};
+export const newsSubjectGlyph = (subject: NewsSubject): GlyphPick => SUBJECT_PICK[subject];
+
+/** One story: its headline decides, then its category, then its module tag. */
+export function newsStoryGlyph(story: { headline?: string | null; category?: string | null; targetModule?: string | null }): GlyphPick {
+  return newsSubjectGlyph(newsSubject(story));
 }
 
 // ─────────────────────────────────────────────────────────────────────
@@ -194,6 +208,18 @@ export const MODULE_GLYPH: Record<string, GlyphName> = {
   farm: "farming",
   soil: "farming",
   population: "city",
+  holidays: "civic",
+  scorecard: "growth",
+  income: "money",
+  "made-here": "industry",
+  groundwater: "water",
+  "family-health": "health",
+  "road-safety": "accident",
+  "find-work": "business",
+  trees: "parks",
+  climate: "weather",
+  places: "city",
+  quiz: "school",
 };
 
 export function moduleGlyph(slug: string | null | undefined): GlyphPick {

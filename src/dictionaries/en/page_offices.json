@@ -2,71 +2,24 @@
   "description": "Where each Govt office is, whether it is open now, and how to call or reach it",
   "range": "{open} – {close}",
   "usualHours": "{from}–{to}, {hours}",
-  "answer": "{district} has {offices, plural, one {<b>#</b> Govt office} other {<b>#</b> Govt offices}} in this directory, in {departments, plural, one {# department} other {# departments}}.",
+  "answer": "{offices, plural, one {<b>#</b> Govt office} other {<b>#</b> Govt offices}} in {district}, with address, phone and directions where we have them.",
   "now": {
-    "open": "It is {day}, {time} in India: most offices are usually <b>open</b> now ({hours}).",
-    "closed": "It is {day}, {time} in India: most offices are usually <b>closed</b> now. They usually open {hours}.",
+    "open": "It is {day}, {time} in India: most offices should be <b>open</b> now ({hours}).",
+    "closed": "It is {day}, {time} in India: most offices should be <b>closed</b> now. They usually open {hours}.",
     "someSat": "It is {day}, {time} in India. <b>Offices open on some Saturdays only</b>, so call before you go.",
     "sunday": "It is {day} in India: Govt offices are <b>closed</b> on Sundays.",
     "closedDay": "It is {day} in India: Govt offices are usually <b>closed</b> today."
-  },
-  "tiles": {
-    "offices": "Offices",
-    "officesSub": "In this directory",
-    "departments": "Departments",
-    "departmentsSub": "Kinds of office",
-    "phone": "List a phone",
-    "phoneSub": "Out of {total}",
-    "now": "Right now",
-    "nowSub": "Usual hours, India time",
-    "nowSubNone": "Hours differ by office",
-    "usuallyOpen": "Usually open",
-    "usuallyClosed": "Usually closed",
-    "callFirst": "Call first",
-    "closed": "Closed"
-  },
-  "week": {
-    "title": "A usual office week",
-    "aria": "Usually open {hours}.{some, select, yes { Open on some Saturdays only.} other {}} Closed on other days and public holidays.",
-    "caption": "Coloured days: usually open, {hours}, India time.{some, select, yes { Pale day: open on some Saturdays only.} other {}} Grey days: closed, as on public holidays. The ringed day is today."
   },
   "list": {
     "title": "Find an office",
     "searchLabel": "Which office are you looking for?",
     "searchPlaceholder": "Office, department or service",
-    "chipsLabel": "Department",
-    "all": "All",
-    "noMatch": "No office matches your search.",
-    "noMatchBody": "Try a different word, or pick All.",
-    "hint": "Call, directions and hours"
+    "noMatch": "No office matches your search."
   },
   "status": {
     "open": "Open now",
     "lunch": "Lunch break",
     "closed": "Closed now"
-  },
-  "toGuides": {
-    "title": "Need a certificate?",
-    "body": "See the steps, documents and fees in How to get certificates."
-  },
-  "charts": {
-    "title": "At a glance"
-  },
-  "dept": {
-    "title": "Offices by department",
-    "units": "Number of offices in each department",
-    "simple": "<b>{dept}</b> has the most offices: {n} of {total}."
-  },
-  "reach": {
-    "title": "How you can reach them",
-    "units": "Offices that list each way to contact them",
-    "simple": "<b>{n}</b> of {total} offices list a phone number.",
-    "simpleNoPhone": "None of the {total} offices lists a phone number yet.",
-    "phone": "Phone",
-    "email": "Email",
-    "website": "Website",
-    "count": "{n} of {total}",
-    "ringAria": "{what}: {n} of {total} offices"
   },
   "sheet": {
     "call": "Call",
@@ -94,7 +47,19 @@
     "ist": "All times are India time (IST).",
     "services": "Services handled here",
     "guides": "Step-by-step guides for an office like this",
-    "callFirst": "Hours and phone numbers can change: call before you go.",
-    "updated": "Details updated {date}"
+    "callFirst": "Hours and phone numbers can change: call before you go."
+  },
+  "week": {
+    "title": "A usual office week",
+    "open": "Open",
+    "some": "Some weeks",
+    "closed": "Closed",
+    "today": "today",
+    "hours": "Usually {hours}, India time.",
+    "note": "{some, select, yes {Open on some Saturdays only. } other {}}The ringed day is today."
+  },
+  "why": {
+    "q": "Why call before I go?",
+    "a": "So that you do not go for nothing. Offices close on public holidays, and hours can change. Ask which papers to bring too."
   }
 }

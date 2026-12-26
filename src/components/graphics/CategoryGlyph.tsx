@@ -3,24 +3,12 @@
  * © 2026 Jayanth M B. MIT License.
  */
 
-// ═══════════════════════════════════════════════════════════════════════
-//  <Glyph> and <CategoryGlyph> — the crafted category pictures
-// ═══════════════════════════════════════════════════════════════════════
-//  <Glyph name="metro" size={24} />
-//      the bare drawing, coloured by the hue variables around it
-//      (--hue-pop fill, --hue-deep outline, --hue accent).
-//
-//  <CategoryGlyph glyph="metro" size={40} chip />
-//  <CategoryGlyph category="Cyber Crimes" domain="crime" size={32} chip />
-//  <CategoryGlyph pick={newsStoryGlyph(story)} size={40} chip />
-//      the same drawing in its own pastel colour; `chip` puts it on a soft
-//      rounded tile (tint → white wash, hairline border in the hue).
-//
-//  Sizes: 16 / 20 / 24 inline, 32 / 40 / 48 as chips; the outline stays
-//  near 2 px at every size. Decorative by default (aria-hidden): the text
-//  next to it says what it is. Pass `title` only when the glyph stands
-//  alone. No hooks, no text of its own: safe in server and client
-//  components. Tokens and hue classes only, never hex.
+// Glyph and CategoryGlyph: one small picture per category (news topic, crime
+// type, kind of project), in the colour of its topic.
+//    <Glyph name="metro" size={24} />            in the colour around it
+//    <CategoryGlyph pick={…} size={36} chip />   in its own colour, on a tile
+// Decorative by default; pass `title` only when the picture stands alone.
+// No hooks and no words of its own, so server components can use it.
 
 import type React from "react";
 import type { Hue } from "@/lib/design/hues";

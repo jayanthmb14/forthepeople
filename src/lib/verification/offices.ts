@@ -73,18 +73,6 @@ export function coreOffices(found: ReadonlySet<StateOffice>): StateOffice[] {
   return ["chief-minister", head];
 }
 
-/** "Chief Minister of Karnataka" → "chief-minister" style slug for any role (datasetKey part). */
-export function roleSlug(role: string): string {
-  return (
-    role
-      .toLowerCase()
-      .replace(/\([^)]*\)/g, " ")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 60) || "role"
-  );
-}
-
 /** False when a role names a different state ("Governor of Kerala" on a Karnataka page). */
 export function roleIsForState(role: string, stateName: string): boolean {
   const m = /\bof\s+([a-z .&-]+)$/i.exec(role.replace(/\([^)]*\)?/g, "").trim());

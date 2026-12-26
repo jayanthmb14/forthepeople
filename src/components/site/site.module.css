@@ -1,0 +1,46 @@
+/* Shared by the site pages (About, Contribute, Feedback, …). */
+
+/* Running text: 16 px, at most 72 characters a line. */
+.prose { display: grid; gap: 12px; max-width: 72ch; font-size: var(--ftp-fs-16); line-height: 26px; color: var(--ftp-text); overflow-wrap: anywhere; }
+.prose p { margin: 0; line-height: inherit; }
+.prose a:not([class]) { color: var(--ftp-brand); text-decoration: underline; text-underline-offset: 2px; }
+
+.prose ul, ul.prose { list-style: disc; padding-left: 20px; margin: 0; }
+
+/* A few links in a row; easy to press on a phone. */
+.links { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; font-size: var(--ftp-fs-14); line-height: 20px; }
+.links a { min-width: 24px; } /* "पुणे" is narrower than a fingertip */
+
+/* Forms: one column, label above the field. */
+.form { display: grid; gap: 20px; max-width: 640px; }
+.fields { display: grid; gap: 20px 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.field { display: grid; gap: 6px; align-content: start; min-width: 0; border: 0; margin: 0; padding: 0; }
+.label { padding: 0; font-size: var(--ftp-fs-14); line-height: 21px; font-weight: 600; color: var(--ftp-text); }
+.hint { margin: 0; font-size: var(--ftp-fs-14); line-height: 21px; font-weight: 400; color: var(--ftp-text-2); }
+.error { margin: 0; font-size: var(--ftp-fs-14); line-height: 21px; color: var(--ftp-danger); }
+.form textarea { min-height: 132px; padding: 10px 12px; line-height: 24px; resize: vertical; }
+
+/* A search box and a menu above a list. */
+.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; max-width: 640px; margin-bottom: 12px; }
+.filters > label { margin: 0 !important; max-width: none !important; }
+
+/* A form or a text in a white card. */
+.panel { padding: 20px; }
+@media (max-width: 767px) { .panel { padding: 16px; } }
+
+/* How much, as a bar in the page's colour. The figure stands beside it. */
+.bar { display: block; height: 8px; margin-top: 6px; border-radius: 4px; background: var(--hue-tint); overflow: hidden; }
+.bar > span { display: block; height: 100%; min-width: 4px; border-radius: 4px; background: var(--hue); }
+
+/* A place with its landmark, as a pill. */
+.places { display: flex; flex-wrap: wrap; gap: 8px; }
+.place { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 5px 14px 5px 6px; border: 1px solid var(--ftp-border); border-radius: 999px; background: var(--ftp-surface); color: var(--ftp-text); font-size: var(--ftp-fs-14); line-height: 20px; font-weight: 600; text-decoration: none; }
+.place:hover { border-color: var(--hue); color: var(--hue-deep); }
+.place > :first-child { width: 32px; height: 32px; border-radius: 50%; }
+
+/* The place of a row in an order: 1, 2, 3. */
+.rank { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--hue-tint); color: var(--hue-deep); font-size: var(--ftp-fs-14); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* A picture beside a text. */
+.person { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: start; }
+.formWide { max-width: 760px; }

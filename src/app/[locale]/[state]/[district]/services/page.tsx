@@ -4,341 +4,190 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// ═══════════════════════════════════════════════════════════════════════
-//  How to get certificates — "How do I get this certificate or service,
-//  what do I carry, what does it cost, and where do I go?"
-//  (docs/LAYOUT.md recipe)
-// ═══════════════════════════════════════════════════════════════════════
-//
-//  The answer: "We have 24 step-by-step guides for Mandya. 9 of them link
-//  to an official page where you can apply online; for the rest, go to the
-//  office named in the guide."
-//
-//  Order: PageHeader → Explainer → 4 tiles → the picture (10 laptops, lit
-//  for the share you can start online, beside the four usual steps) →
-//  search + kind chips → one card per guide. Tapping a card opens a
-//  DetailSheet: where to go, fee, time taken, the guide's own steps as
-//  pictures, a documents checklist to tick, the tip, and Apply online /
-//  Find the office (Govt offices near you, searched for that office) →
-//  link to Govt offices → charts (kinds of service, documents asked for
-//  most) → Share / Compare → news. v5: no emoji (a small line icon per
-//  kind of service, numbered steps); sources, "not an official website"
-//  and the stale note come from the district shell.
-//
-//  Deep link: ?open=<guide id> opens that guide's sheet (the Govt offices
-//  page links here). Data: useServices() (ServiceGuide rows; only active
-//  ones are shown). Every word is in page_services (en / kn / hi); guide
-//  names, offices, fees, documents and steps are data and stay as
-//  published.
+// How to get certificates: which office, which papers, what it costs.
+//   title and the answer → the guides as cards (a search field only when
+//   there are more than SEARCH_FROM) → the four steps every certificate takes
+//   → where the offices are → news, share.
+// A card opens the guide in a sheet: where to go, fee, time, steps, papers to
+// tick, Apply online and Find the office. ?open=<guide id> opens it directly
+// (Govt offices links here).
+// Guide names, offices, fees and steps are data and stay as published.
 "use client";
 
 import { use, useState } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import {
-  Briefcase, Building2, Car, Clock, Droplets, FileText, GraduationCap, HandHeart, Hospital, House, IdCard, IndianRupee, Laptop, ListChecks,
-  Map as MapIcon, Receipt, ScrollText, ShieldCheck, Sprout, Zap,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { Banknote, Building2, Clock, Globe, Laptop, MapPinned } from "lucide-react";
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
-import NoDataCard from "@/components/common/NoDataCard";
-import ModuleNews from "@/components/district/ModuleNews";
 import { useServices } from "@/hooks/useRealtimeData";
 import type { ServiceGuide } from "@/hooks/useRealtimeData";
-import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
-import { Card, Chips, EmptyState, ErrorBlock, LoadingShell, ModulePage, PageHeader, Section, StatStrip, StatTile } from "@/components/district/ui";
-import { ChartCard, Explainer, HowItWorks } from "@/components/district/visuals";
-import { IconPictogram } from "@/components/district/calm-parts";
-import MoneyToolbar from "@/components/money/MoneyToolbar";
+import { useDistrictName, useModuleText } from "@/i18n/client";
+import { CardGrid, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Section, useShowAll } from "@/components/district/ui";
+import { HowItWorks } from "@/components/district/visuals";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
-import { BarList, HueDonut, MUTED_SHADE, type DonutSegment } from "@/components/district/daily-services/HueCharts";
+import { TapPicture } from "@/components/district/pictures";
+import NotCollected, { useNotCollected } from "@/components/district/NotCollected";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
+import PageEnd from "@/components/services-1/PageEnd";
+import { usePlaceName } from "@/components/services-1/kit";
+import { CARD_COLS, Lines } from "@/components/services-2/cards";
+import { serviceIcon } from "@/components/services-2/kind-icons";
+import { Row, Rows } from "@/components/services-2/rows";
 import {
   ActionLink,
   Checklist,
-  Chip,
-  LinkCard,
-  MetaLine,
   SearchBox,
   SheetBlock,
   SheetNote,
   SheetSmall,
-  TapCard,
   dataLang,
   extUrl,
   hostOf,
   searchRows,
 } from "@/components/services-2/kit";
+import { useServiceName } from "@/hooks/useServiceName";
+import { useUrlQuery } from "@/hooks/useUrlQuery";
+import { plainFact, shortFee } from "@/lib/service-facts";
 
 /** The API sends every column; the shared type leaves a few out. */
-type Guide = ServiceGuide & { officeLocal?: string | null; onlinePortal?: string | null; updatedAt?: string | null };
+type Guide = ServiceGuide & { officeLocal?: string | null; onlinePortal?: string | null };
 
-/** How many categories the ring names before "Other kinds". */
-const TOP_CATEGORIES = 5;
-/** How many documents the bar list shows. */
-const TOP_DOCUMENTS = 5;
+/** A list longer than this gets a search field. */
+const SEARCH_FROM = 8;
+/** Cards before "Show all". */
+const FIRST_SHOWN = 6;
 
 const bold = (c: React.ReactNode) => <strong>{c}</strong>;
-
-/** One small line icon per guide, from keywords in its free-text category (v5: no emoji). */
-function categoryIcon(category: string): LucideIcon {
-  const c = category.toLowerCase();
-  if (/certif|caste|income|birth|death|domicile/.test(c)) return ScrollText;
-  if (/land|revenue|property|survey|record/.test(c)) return MapIcon;
-  if (/health|hospital|medical/.test(c)) return Hospital;
-  if (/educat|school|scholar/.test(c)) return GraduationCap;
-  if (/transport|licen|vehicle|driving/.test(c)) return Car;
-  if (/water/.test(c)) return Droplets;
-  if (/power|electric/.test(c)) return Zap;
-  if (/hous/.test(c)) return House;
-  if (/agri|farm/.test(c)) return Sprout;
-  if (/police|safety/.test(c)) return ShieldCheck;
-  if (/pension|welfare|social|ration/.test(c)) return HandHeart;
-  if (/tax|business|trade|shop/.test(c)) return Receipt;
-  if (/identity|aadhaar|passport|voter/.test(c)) return IdCard;
-  return FileText;
-}
-
-/** The fee as published says it costs nothing ("Free", "Nil", "No fee"). */
-function isFree(fees: string | null | undefined): boolean {
-  return /^\s*(free|nil|no fee|free of cost)\s*\.?\s*$/i.test(fees ?? "");
-}
-
-/**
- * The documents most guides ask for. Each guide counts a document once;
- * names are matched ignoring case and extra spaces, and shown the way
- * they were first written. Only documents asked for by 2+ guides count.
- */
-function topDocuments(guides: Guide[]): Array<{ key: string; label: string; count: number }> {
-  const map = new Map<string, { label: string; count: number }>();
-  for (const g of guides) {
-    const seen = new Set<string>();
-    for (const raw of g.documentsNeeded) {
-      const label = raw.replace(/\s+/g, " ").trim();
-      const key = label.toLowerCase();
-      if (!key || seen.has(key)) continue;
-      seen.add(key);
-      const cur = map.get(key);
-      if (cur) cur.count += 1;
-      else map.set(key, { label, count: 1 });
-    }
-  }
-  return [...map.entries()]
-    .map(([key, v]) => ({ key, ...v }))
-    .filter((d) => d.count >= 2)
-    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
-    .slice(0, TOP_DOCUMENTS);
-}
 
 function ServicesPageInner({ params }: { params: Promise<{ locale: string; state: string; district: string }> }) {
   const { locale, state, district } = use(params);
   const base = `/${locale}/${state}/${district}`;
   const t = useTranslations("page_services");
-  const f = useFormat();
   const mt = useModuleText();
+  const localName = usePlaceName();
+  const serviceName = useServiceName();
   const districtName = useDistrictName(state, district);
+  const { missing, why } = useNotCollected("services", state, district);
   const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const asked = useUrlQuery().get("open");
   const { data, isLoading, error } = useServices(district, state);
-  const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
   // ?open=<id> from another page opens that guide straight away.
-  const [openId, setOpenId] = useState<string | null>(() => searchParams.get("open"));
+  const [picked, setOpenId] = useState<string | null | undefined>(undefined);
+  const openId = picked === undefined ? asked : picked;
 
-  const n = (v: number) => f.number(v);
-  const pct = (share: number) => f.number(share, { style: "percent", maximumFractionDigits: 0 });
-
-  const guides: Guide[] = ((data?.data ?? []) as Guide[]).filter((s) => s.active);
   // No page date: ServiceGuide.updatedAt moves on any bulk edit, so it is
   // not the day the fees and steps were checked (Sept 2026 audit).
-  const onlineCount = guides.filter((s) => Boolean(extUrl(s.onlineUrl))).length;
-  const freeCount = guides.filter((s) => isFree(s.fees)).length;
-  const officeCount = new Set(guides.map((s) => s.office.trim().toLowerCase()).filter(Boolean)).size;
-  const onlineTenths = guides.length > 0 ? (onlineCount / guides.length) * 10 : 0;
-
-  // Guides per category, biggest first (also the chip order).
-  const categoryCounts = Object.entries(
-    guides.reduce<Record<string, number>>((acc, s) => {
-      acc[s.category] = (acc[s.category] ?? 0) + 1;
-      return acc;
-    }, {}),
-  ).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-
-  const byCategory = filter === "all" ? guides : guides.filter((s) => s.category === filter);
-  const shown = searchRows(byCategory, search, (s) => [s.serviceName, s.serviceNameLocal, s.category, s.office, s.officeLocal]);
-
-  // The ring: the top categories by name, the rest folded into "Other kinds".
-  const otherCount = categoryCounts.slice(TOP_CATEGORIES).reduce((s, [, c]) => s + c, 0);
-  const catSegments: DonutSegment[] = [
-    ...categoryCounts.slice(0, TOP_CATEGORIES).map(([c, count]) => ({ key: c, label: c, value: count, display: n(count) })),
-    ...(otherCount > 0 ? [{ key: "__other", label: t("cats.other"), value: otherCount, display: n(otherCount), color: MUTED_SHADE }] : []),
-  ];
-  const topCat = categoryCounts[0];
-  const docs = topDocuments(guides);
+  const guides: Guide[] = ((data?.data ?? []) as Guide[]).filter((s) => s.active);
+  const online = guides.filter((s) => extUrl(s.onlineUrl)).length;
+  const found = searchRows(guides, search, (s) => [s.serviceName, s.serviceNameLocal, serviceName(s.serviceName, s.serviceNameLocal), s.category, s.office, s.officeLocal]);
+  const list = useShowAll(found, FIRST_SHOWN);
 
   const open = guides.find((g) => g.id === openId) ?? null;
   const closeSheet = () => {
     setOpenId(null);
     // Drop ?open= so a refresh does not reopen the sheet.
-    if (searchParams.get("open")) window.history.replaceState(null, "", pathname);
+    if (asked) window.history.replaceState(null, "", pathname);
   };
-
   const openUrl = open ? extUrl(open.onlineUrl) : null;
+  // The sheet's title is the name in the page language, the other name under it.
+  const openName = open ? localName(open.serviceName, serviceName(open.serviceName, open.serviceNameLocal)) : null;
+  const otherName = open && openName ? (openName.text === open.serviceName ? open.serviceNameLocal : open.serviceName) : null;
+  /** A time or fee: the plain ones in the page language, the rest as stored. */
+  const fact = (text: string | null | undefined): { text: string | null; lang?: string } => {
+    const plain = plainFact(text);
+    return plain ? { text: t(`facts.${plain.key}`, { range: plain.range }) } : { text: text ?? null, lang: dataLang(text, locale) };
+  };
   const officesHref = (office: string) => `${base}/offices?q=${encodeURIComponent(office)}`;
 
   return (
     <ModulePage>
       <PageHeader
-        icon={Briefcase}
+        about={missing ? null : undefined}
         title={mt.label("services")}
-        description={t("description")}
+        description={
+          guides.length > 0
+            ? t.rich(online === 0 ? "explainerNone" : online === guides.length ? "explainerAll" : "explainer", { total: guides.length, online, district: districtName, b: bold })
+            : missing
+              ? why
+              : t("description")
+        }
       />
 
       {isLoading && <LoadingShell rows={4} />}
       {error && <ErrorBlock />}
-      {!isLoading && !error && guides.length === 0 && <NoDataCard module="services" district={district} state={state} />}
+      {!isLoading && !error && guides.length === 0 && <NotCollected topic="services" state={state} district={district} rti={false} />}
 
       {!isLoading && !error && guides.length > 0 && (
-        <>
-          {/* 2. The answer in one sentence. */}
-          <Explainer>
-            {t.rich(onlineCount > 0 ? "explainer" : "explainerNone", { total: guides.length, online: n(onlineCount), district: districtName, b: bold })}
-          </Explainer>
-
-          {/* 3. Four big numbers. */}
-          <StatStrip cols={4}>
-            <StatTile icon={ListChecks} label={t("tiles.guides")} value={n(guides.length)} sub={t("tiles.guidesSub")} />
-            <StatTile icon={Laptop} label={t("tiles.online")} value={n(onlineCount)} sub={t("tiles.onlineSub")} />
-            <StatTile icon={IndianRupee} label={t("tiles.free")} value={n(freeCount)} sub={t("tiles.freeSub")} />
-            <StatTile icon={Building2} label={t("tiles.offices")} value={n(officeCount)} sub={t("tiles.officesSub")} />
-          </StatStrip>
-
-          {/* 4. The picture: 10 laptops lit for the share you can start
-              online, beside the four usual steps for any certificate. */}
-          <div className="ftp-picture-row" style={{ marginTop: 16 }}>
-            <Card padding={18}>
-              <p className="ftp-label" style={{ margin: "0 0 10px", color: "var(--hue-deep)" }}>
-                {t("picture.title")}
-              </p>
-              <IconPictogram filled={onlineTenths} icon={Laptop} label={onlineCount === 0 ? t("pictogramNone") : t("pictogram", { n: Math.round(onlineTenths) })} />
-            </Card>
-            <Card padding={18}>
-              <HowItWorks
-                title={t("usual.title")}
-                steps={[
-                  { emoji: "", title: t("usual.docs") },
-                  { emoji: "", title: t("usual.apply") },
-                  { emoji: "", title: t("usual.pay") },
-                  { emoji: "", title: t("usual.collect") },
-                ]}
-              />
-            </Card>
-          </div>
-
-          {/* 5. Find a guide; tap a card for everything. */}
-          <Section title={t("list.title")}>
-            <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 16 }}>
+        <Section title={t("list.title")}>
+          {guides.length > SEARCH_FROM && (
+            <div style={{ marginBottom: 12 }}>
               <SearchBox id="guide-search" label={t("list.searchLabel")} placeholder={t("list.searchPlaceholder")} value={search} onChange={setSearch} />
-              {categoryCounts.length > 1 && (
-                <Chips
-                  label={t("list.chipsLabel")}
-                  value={filter}
-                  onChange={setFilter}
-                  items={[{ value: "all", label: t("list.all"), count: guides.length }, ...categoryCounts.map(([c, count]) => ({ value: c, label: c, count }))]}
-                />
-              )}
             </div>
-            {shown.length === 0 ? (
-              <EmptyState title={t("list.noMatch")} body={t("list.noMatchBody")} />
-            ) : (
-              <div className="ftp-grid">
-                {shown.map((s) => (
-                  <TapCard
+          )}
+          {found.length === 0 ? (
+            <p className="ftp-body" role="status">{t("list.noMatch")}</p>
+          ) : (
+            <CardGrid cols={CARD_COLS}>
+              {list.rows.map((s) => {
+                const name = localName(s.serviceName, serviceName(s.serviceName, s.serviceNameLocal));
+                const other = name.text === s.serviceName ? s.serviceNameLocal : s.serviceName;
+                const office = localName(s.office, s.officeLocal);
+                const time = fact(s.timeline);
+                const fee = shortFee(s.fees);
+                const feeText = fact(fee?.text);
+                return (
+                  <TapPicture
                     key={s.id}
-                    icon={categoryIcon(s.category)}
-                    title={s.serviceName}
-                    titleLang={dataLang(s.serviceName, locale)}
-                    subtitle={s.serviceNameLocal ?? undefined}
-                    subtitleLang={dataLang(s.serviceNameLocal, locale)}
-                    hint={t("list.hint")}
+                    media={<IconChip icon={serviceIcon(s.serviceName, s.category)} size={40} />}
+                    title={name.text}
+                    titleLang={name.lang ?? dataLang(name.text, locale)}
+                    local={other}
+                    localLang={dataLang(other, locale)}
                     onOpen={() => setOpenId(s.id)}
                   >
-                    <MetaLine icon={Building2} lang={dataLang(s.office, locale)}>
-                      {s.office}
-                    </MetaLine>
-                    {s.fees && (
-                      <MetaLine icon={IndianRupee} lang={dataLang(s.fees, locale)} clamp={2}>
-                        {s.fees}
-                      </MetaLine>
-                    )}
-                    {s.timeline && (
-                      <MetaLine icon={Clock} lang={dataLang(s.timeline, locale)} clamp={2}>
-                        {s.timeline}
-                      </MetaLine>
-                    )}
-                    <span style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                      {extUrl(s.onlineUrl) && <Chip>{t("list.online")}</Chip>}
-                      {s.documentsNeeded.length > 0 && <Chip>{t("list.docs", { n: s.documentsNeeded.length })}</Chip>}
-                      {s.steps.length > 0 && <Chip>{t("list.steps", { n: s.steps.length })}</Chip>}
-                    </span>
-                  </TapCard>
-                ))}
-              </div>
-            )}
-          </Section>
-
-          <div style={{ marginTop: 20 }}>
-            <LinkCard href={`${base}/offices`} icon={Building2} title={t("toOffices.title")} body={t("toOffices.body")} />
-          </div>
-
-          {/* 6. Charts: which kinds of service, and which papers to carry. */}
-          {(catSegments.length > 1 || docs.length > 0) && (
-            <Section title={t("charts.title")}>
-              <div className="ftp-grid" style={{ ["--ftp-grid-min" as string]: "340px" }}>
-                {catSegments.length > 1 && topCat && (
-                  <ChartCard
-                    title={t("cats.title")}
-                    units={t("cats.units")}
-                    simple={t.rich("cats.simple", { category: topCat[0], n: n(topCat[1]), total: n(guides.length), b: bold })}
-                    table={catSegments.map((s) => ({ label: s.label, value: s.display }))}
-                  >
-                    <HueDonut segments={catSegments} center={n(guides.length)} centerSub={t("tiles.guides")} ariaLabel={t("cats.aria", { total: guides.length })} percentOf={pct} />
-                  </ChartCard>
-                )}
-                {docs.length > 0 && (
-                  <ChartCard
-                    title={t("docs.title")}
-                    units={t("docs.units")}
-                    simple={t.rich("docs.simple", { doc: docs[0].label, n: n(docs[0].count), total: n(guides.length), b: bold })}
-                    table={docs.map((d) => ({ label: d.label, value: t("docs.count", { n: n(d.count), total: n(guides.length) }) }))}
-                  >
-                    <BarList
-                      items={docs.map((d) => ({
-                        key: d.key,
-                        label: d.label,
-                        lang: dataLang(d.label, locale),
-                        value: d.count,
-                        display: t("docs.count", { n: n(d.count), total: n(guides.length) }),
-                      }))}
+                    <Lines
+                      rows={[
+                        { icon: Building2, text: office.text, lang: office.lang ?? dataLang(office.text, locale) },
+                        { icon: Banknote, text: feeText.text && <><span lang={feeText.lang}>{feeText.text}</span>{fee?.more && ` ${t("facts.more")}`}</> },
+                        { icon: Clock, ...time },
+                        { icon: Laptop, text: extUrl(s.onlineUrl) && online < guides.length && t("list.online") },
+                      ]}
                     />
-                  </ChartCard>
-                )}
-              </div>
-            </Section>
+                  </TapPicture>
+                );
+              })}
+            </CardGrid>
           )}
+          {list.button}
+        </Section>
+      )}
+
+      {guides.length > 0 && (
+        <>
+          <TopicWhy locale={locale} state={state} district={district} why={{ q: t("why.q"), a: t("why.a") }} />
+          <Section title={t("usual.title")}>
+            <HowItWorks steps={(["docs", "apply", "pay", "collect"] as const).map((k) => ({ title: t(`usual.${k}`) }))} />
+          </Section>
+          <div style={{ marginTop: 12 }}>
+            <Rows>
+              <Row media={<IconChip icon={MapPinned} size={36} />} title={t("toOffices.title")} sub={t("toOffices.body")} href={`${base}/offices`} />
+            </Rows>
+          </div>
         </>
       )}
 
-      <MoneyToolbar shareTitle={mt.label("services")} compareHref={`/${locale}/compare?module=services&a=${district}`} />
-
-      <ModuleNews district={district} state={state} locale={locale} module="services" />
+      <TopicNext locale={locale} state={state} district={district} topic="services" />
+      <PageEnd module="services" locale={locale} state={state} district={district} />
 
       {/* Everything about one guide. */}
       <DetailSheet
         open={!!open}
         onClose={closeSheet}
-        title={open?.serviceName ?? ""}
-        titleLang={open ? dataLang(open.serviceName, locale) : undefined}
-        subtitle={open?.serviceNameLocal ? <span lang={dataLang(open.serviceNameLocal, locale)}>{open.serviceNameLocal}</span> : undefined}
+        icon={open ? serviceIcon(open.serviceName, open.category) : undefined}
+        title={openName?.text ?? ""}
+        titleLang={openName ? openName.lang ?? dataLang(openName.text, locale) : undefined}
+        subtitle={otherName ? <span lang={dataLang(otherName, locale)}>{otherName}</span> : undefined}
         footer={
           open && (
             <>
@@ -347,7 +196,7 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
                   {t("sheet.apply")}
                 </ActionLink>
               )}
-              <ActionLink href={officesHref(open.office)} internal primary={!openUrl}>
+              <ActionLink href={officesHref(open.office)} primary={!openUrl}>
                 {t("sheet.findOffice")}
               </ActionLink>
             </>
@@ -357,17 +206,18 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
         {open && (
           <>
             <SheetNote>
-              {t.rich(openUrl ? "sheet.noteOnline" : "sheet.noteOffice", { office: open.office, docs: open.documentsNeeded.length, b: bold })}
+              {t.rich(openUrl ? "sheet.noteOnline" : "sheet.noteOffice", { office: localName(open.office, open.officeLocal).text, docs: open.documentsNeeded.length, b: bold })}
             </SheetNote>
             <DetailList
               rows={[
                 {
+                  icon: Building2,
                   label: t("sheet.where"),
                   value: open.officeLocal && open.officeLocal !== open.office ? (
                     <>
                       {open.office}
                       <br />
-                      <span lang={dataLang(open.officeLocal, locale)} style={{ color: "var(--hue-deep)" }}>
+                      <span lang={dataLang(open.officeLocal, locale)}>
                         {open.officeLocal}
                       </span>
                     </>
@@ -376,20 +226,20 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
                   ),
                   lang: dataLang(open.office, locale),
                 },
-                { label: t("sheet.fee"), value: open.fees, lang: dataLang(open.fees, locale) },
-                { label: t("sheet.time"), value: open.timeline, lang: dataLang(open.timeline, locale) },
+                { icon: Banknote, label: t("sheet.fee"), value: fact(open.fees).text, lang: fact(open.fees).lang },
+                { icon: Clock, label: t("sheet.time"), value: fact(open.timeline).text, lang: fact(open.timeline).lang },
                 {
+                  icon: Globe,
                   label: t("sheet.online"),
                   value: openUrl ? (open.onlinePortal?.trim() || hostOf(openUrl)) : t("sheet.onlineNo"),
                 },
-                { label: t("sheet.kind"), value: open.category, lang: dataLang(open.category, locale) },
               ]}
             />
 
             {open.steps.length > 0 && (
               <SheetBlock title={t("sheet.steps")}>
                 <div lang={dataLang(open.steps[0], locale)}>
-                  <HowItWorks steps={open.steps.map((s) => ({ emoji: "", title: s }))} />
+                  <HowItWorks steps={open.steps.map((s) => ({ title: s }))} />
                 </div>
               </SheetBlock>
             )}
@@ -407,7 +257,7 @@ function ServicesPageInner({ params }: { params: Promise<{ locale: string; state
 
             {open.tips && (
               <SheetBlock title={t("sheet.tip")}>
-                <p lang={dataLang(open.tips, locale)} className="ftp-body" style={{ margin: 0, fontSize: 14, lineHeight: "21px" }}>
+                <p lang={dataLang(open.tips, locale)} className="ftp-body">
                   {open.tips}
                 </p>
               </SheetBlock>

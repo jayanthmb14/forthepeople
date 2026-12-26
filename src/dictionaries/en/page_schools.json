@@ -1,36 +1,12 @@
 {
-  "description": "Which schools are near you, how many teachers they have, and how their students did in board exams",
-  "tileSub": "UDISE+, results up to {year}",
-  "tileSubNoYear": "UDISE+ yearly data",
-  "tileSubUdise": "UDISE+, school year {year}",
+  "description": "Schools, colleges and universities in the district",
   "answer": {
-    "main": "The <b>{n}</b> {count, plural, one {school} other {schools}} listed for {district} have <b>{students}</b> students and <b>{teachers}</b> teachers: about <b>{ratio}</b> students for each teacher.",
     "noRatio": "<b>{n}</b> {count, plural, one {school is} other {schools are}} listed for {district}.",
-    "pass": "In {year}, about <b>{tenths} of every 10</b> students passed their board exam.",
-    "udise": "{district} has <b>{n}</b> schools with <b>{students}</b> students and <b>{teachers}</b> teachers (UDISE+, school year {year}): about <b>{ratio}</b> students for each teacher.",
-    "udiseNoRatio": "{district} has <b>{n}</b> schools (UDISE+, school year {year}).",
-    "passListed": "In {year}, about <b>{tenths} of every 10</b> students in the schools listed below passed their board exam."
+    "udise": "{district} has <b>{n}</b> schools (school year {year})."
   },
   "tiles": {
-    "schools": "Schools listed",
     "students": "Students",
-    "teachers": "Teachers",
-    "ratio": "Students per teacher",
-    "schoolsUdise": "Schools"
-  },
-  "ratioValue": "{n}:1",
-  "band": {
-    "good": "A good number",
-    "ok": "All right",
-    "high": "Classes are crowded"
-  },
-  "picture": {
-    "passTitle": "Board exam, {year}",
-    "pass": "Each cap is one in ten students. In {year}, {passed} of the {total} students who sat the exam passed.",
-    "classTitle": "One teacher's class",
-    "classroom": "{kids, plural, one {One teacher for every student in the schools listed.} other {One teacher for every {n} students in the schools listed.}}",
-    "classroomDistrict": "{kids, plural, one {One teacher for every student in the district's schools.} other {One teacher for every {n} students in the district's schools.}}",
-    "passTitleListed": "Board exam, {year} (schools listed)"
+    "teachers": "Teachers"
   },
   "list": {
     "title": "Find a school",
@@ -38,70 +14,39 @@
     "searchPlaceholder": "School name or place",
     "typeAria": "Kind of school",
     "allTypes": "All kinds",
-    "levelAria": "Level",
-    "allLevels": "All levels",
-    "noMatch": "No school matches “{query}”",
-    "noMatchBody": "Check the spelling, or try the name of the town.",
-    "typeLevel": "{type} · {level}",
-    "passAria": "{exam} {year}: {pct} passed",
-    "open": "Results, teachers and facilities",
-    "people": "{students} students · {teachers} teachers",
-    "ratio": "Students per teacher",
-    "showAll": "Show all {n}",
-    "udiseNote": "We list {n} of the district's {total} schools by name so far. The figures above count every school."
-  },
-  "types": {
-    "title": "Kinds of schools",
-    "units": "Schools listed, by type",
-    "simple": "<b>{type}</b> schools are the biggest group: {count} of {total}.",
-    "center": "{count, plural, one {school} other {schools}}",
-    "aria": "Schools by type: {list}.",
-    "other": "Other types"
-  },
-  "chart": {
-    "title": "Pass rate by year",
-    "units": "Share of students who passed, all schools listed",
-    "same": "The pass rate was <b>{rate}</b> in both {from} and {to}.",
-    "up": "The pass rate went up from <b>{start}</b> in {from} to <b>{end}</b> in {to}.",
-    "down": "The pass rate went down from <b>{start}</b> in {from} to <b>{end}</b> in {to}.",
-    "legend": "Pass rate"
-  },
-  "sheet": {
-    "directions": "Directions",
-    "udise": "Check on UDISE+",
-    "people": "<b>{students}</b> students and <b>{teachers}</b> teachers: one teacher for every <b>{ratio}</b> students.",
-    "band": {
-      "good": "That is a good number of teachers.",
-      "ok": "That is all right.",
-      "high": "Classes here are crowded."
-    },
-    "noPeople": "The number of students and teachers has not been published for this school.",
-    "results": "Board exam results",
-    "noResults": "No board exam results published for this school yet.",
-    "examYear": "{exam} {year}",
-    "passCount": "{passed} of {appeared} passed",
-    "distinction": "{n} with distinction",
-    "firstClass": "{n} in first class",
-    "facilities": "Facilities",
-    "toilets": "Toilets",
-    "library": "Library",
-    "lab": "Science lab",
-    "yes": "Yes",
-    "no": "No",
-    "about": "About the school",
-    "type": "Kind of school",
-    "level": "Level",
-    "students": "Students",
-    "teachers": "Teachers",
-    "ratio": "Students per teacher",
-    "udiseCode": "UDISE code",
-    "address": "Address",
-    "updated": "Updated on",
-    "note": "Details are from UDISE+, which is published once a year. Ask the school for the latest."
+    "noMatch": "“{query}” is not among the {n} schools we list by name.",
+    "searchAll": "Find any school (government site)",
+    "directionsTo": "Directions to {name}",
+    "here": "{n, plural, one {# school we have by name} other {# schools we have by name}}"
   },
   "end": {
-    "shareWithData": "Schools in {district}: {n} listed, {ratio} students per teacher",
-    "shareNoRatio": "Schools in {district}: {n} listed",
+    "shareUdise": "{district} has {n} schools (UDISE+, school year {year})",
     "shareNoData": "School information for {district}"
+  },
+  "kinds": {
+    "government": "Government",
+    "central": "Central government",
+    "aided": "Government aided",
+    "private": "Private"
+  },
+  "stages": {
+    "primary": "Primary",
+    "secondary": "Up to class 10",
+    "higherSecondary": "Up to class 12"
+  },
+  "colleges": {
+    "title": "Colleges and universities"
+  },
+  "class": {
+    "title": "Students for each teacher",
+    "line": "There is one teacher for every <b>{n}</b> students in the district's schools."
+  },
+  "sourceChip": "Education Ministry (UDISE+)",
+  "why": {
+    "q": "Is {n} students for each teacher good?",
+    "good": "Yes, on average. The school law asks for no more than 30 students for each teacher in classes 1 to 5, and 35 in classes 6 to 8.",
+    "between": "It is near the limit. The school law asks for no more than 30 students for each teacher in classes 1 to 5, and 35 in classes 6 to 8.",
+    "over": "It is more than the school law asks for: no more than 30 students for each teacher in classes 1 to 5, and 35 in classes 6 to 8.",
+    "one": "One school can still be very different."
   }
 }

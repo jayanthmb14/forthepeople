@@ -1,0 +1,4 @@
+/* How much of a project is done: a small bar and "75% done" under the row's facts. */
+.done { display: flex; align-items: center; gap: 8px; margin-top: 4px; color: var(--ftp-text); }
+.bar { flex: 0 1 140px; height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--hue) 16%, var(--ftp-surface)); overflow: hidden; }
+.bar > span { display: block; height: 100%; border-radius: inherit; background: var(--hue); }

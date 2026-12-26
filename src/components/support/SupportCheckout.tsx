@@ -6,40 +6,18 @@
 
 "use client";
 
-// ═══════════════════════════════════════════════════════════════════════
-//  SupportCheckout — a plan card's amount + button, and the checkout popup
-// ═══════════════════════════════════════════════════════════════════════
+// SupportCheckout — a plan's button on /support, and the checkout it opens
+// (the kit DetailSheet; full screen on a phone). In it: the amount, where the
+// name goes (district and state plans), about you, "keep me anonymous", what
+// the supporters list shows, then "Continue to pay" → Razorpay. Afterwards
+// the same sheet says thank you, or that it failed, and keeps what was typed.
+// Escape, the ✕ and the backdrop close it, but not while Razorpay is open.
 //
-//  On the card:   [−] ₹ 99 [+]   [ Subscribe ₹99/mo ]
-//  Pressing the button opens a POPUP (the kit DetailSheet: right panel on
-//  laptops, bottom sheet on tablets, full screen on phones). In it, top to
-//  bottom:
-//    1. the amount (still adjustable) and, for monthly plans, "cancel any time";
-//    2. where your name goes — state / district, only when the plan needs it;
-//    3. about you — your name (required unless anonymous), email for the
-//       receipt, and a mobile number for monthly plans (UPI AutoPay needs it);
-//    4. "Keep me anonymous";
-//    5. on the supporters wall — the name to show, a link (monthly plans; the
-//       one-time API has no link field) and a short message, with a live
-//       preview of the wall card;
-//    6. "Continue to pay ₹99 a month" → Razorpay, as before.
-//  After paying, the same popup says thank you; if it fails, it says so and
-//  keeps everything typed. Escape, the ✕ and the backdrop close it (not
-//  while Razorpay is open). Errors appear politely: after leaving a field,
-//  or all at once (with a short amber summary) when Continue is pressed,
-//  and the first one gets the focus.
-//
-//  The money flow is UNCHANGED: the same endpoints (create-order / verify,
-//  create-subscription / verify-subscription), the same body fields and the
-//  same Razorpay options. The popup's answers are turned into those fields
-//  by resolveCheckout() in checkout-form.ts (one `name` + `isPublic`). The
-//  English tier `label` is still the Razorpay description, and `accent` is
-//  still Razorpay's theme colour. `?tier=&state=&district=` still opens the
-//  right plan, now straight into its popup.
-//
-//  Languages: every word comes from "page_support" (co_* keys); name errors
-//  from "page_site.nameError". Validator and link-check messages from the
-//  shared libraries are mapped to translated text below.
+// The money flow: create-order / verify for a gift, create-subscription /
+// verify-subscription for a monthly plan. resolveCheckout() in
+// checkout-form.ts turns the answers into the API's fields. Razorpay gets the
+// English `label` and the `accent` colour. `?tier=&state=&district=` opens
+// that plan's checkout with the place chosen. Text: "page_support" (co_*).
 
 import { useCallback, useContext, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
@@ -66,11 +44,9 @@ import { QueryClientContext } from "@tanstack/react-query";
 import { INDIA_STATES } from "@/lib/constants/districts";
 import { validateSocialLink } from "@/lib/social-detect";
 import { useFormat, usePlaceText } from "@/i18n/client";
+import { placeName } from "@/i18n/place-name";
 import { nameErrorText } from "@/components/site/name-error";
 import { DetailSheet } from "@/components/district/DetailSheet";
-import TierArt from "./TierArt";
-import SupporterAvatar from "./SupporterAvatar";
-import { tierHueClass, tierKeyOf } from "./tier-look";
 import { markSupporterPaid } from "./nudge-store";
 import {
   checkCheckout,
@@ -80,7 +56,6 @@ import {
   type CheckoutFields,
   type FieldProblem,
 } from "./checkout-form";
-import look from "./look.module.css";
 import css from "./checkout.module.css";
 
 declare global {
@@ -91,8 +66,6 @@ declare global {
 }
 
 export interface TierConfig {
-  /** Kept for compatibility; the card shows a drawn picture (TierArt), never the emoji. */
-  emoji: string;
   label: string;
   defaultAmount: number;
   minAmount: number;
@@ -101,14 +74,13 @@ export interface TierConfig {
   /** Razorpay's theme colour (Razorpay needs a real colour string). */
   accent: string;
   isMonthly?: boolean;
-  isCustom?: boolean;
   tierKey: string;
   requiresDistrict?: boolean;
   requiresState?: boolean;
-  hookLine?: string;
 }
 
-type Step = "form" | "processing" | "success" | "error";
+/** "unopened": Razorpay never opened, so nothing can have been paid. */
+type Step = "form" | "processing" | "success" | "error" | "unopened";
 
 const RAZORPAY_SRC = "https://checkout.razorpay.com/v1/checkout.js";
 const MESSAGE_MAX = 280;
@@ -130,7 +102,11 @@ function loadRazorpayScript(): Promise<boolean> {
     script.src = RAZORPAY_SRC;
     script.async = true;
     script.onload = () => resolve(true);
-    script.onerror = () => resolve(false);
+    script.onerror = () => {
+      // Taken away, so that the next try loads it again.
+      script.remove();
+      resolve(false);
+    };
     document.body.appendChild(script);
   });
 }
@@ -182,22 +158,15 @@ export default function SupportCheckout({ tier }: Props) {
   const uid = useId();
   const fieldId = (k: string) => `${uid}-${k}`;
   const inr = (n: number) => `₹${number(n)}`;
-  const tierKey = tierKeyOf(tier.tierKey);
   // Tier name on screen (the English `tier.label` still goes to Razorpay).
   const tierName = t.has(`tier_${tier.tierKey}_name`) ? t(`tier_${tier.tierKey}_name`) : tier.label;
-  // React Query client, if this component is rendered inside <QueryProvider>.
-  // Every /[locale]/support page is wrapped by the provider in
-  // src/app/[locale]/layout.tsx, but the legacy non-locale /support route is
-  // not. Reading the context directly (instead of useQueryClient(), which
-  // throws when no provider exists) keeps hook order stable on every render
-  // and satisfies react-hooks/rules-of-hooks without a try/catch around a hook.
+  // Read directly: useQueryClient() throws outside <QueryProvider>.
   const queryClient = useContext(QueryClientContext) ?? null;
 
   function invalidateContributorQueries() {
     if (!queryClient) return;
-    queryClient.invalidateQueries({ queryKey: ["contributors"] });
-    queryClient.invalidateQueries({ queryKey: ["contributors-all"] });
-    queryClient.invalidateQueries({ queryKey: ["district-sponsors"] });
+    // Every list of supporters is keyed by its address (api-client.ts).
+    queryClient.invalidateQueries({ predicate: (q) => String(q.queryKey[1]).startsWith("/api/data/contributors") });
   }
 
   // `?tier=district&state=karnataka&district=mandya` opens this plan's popup
@@ -213,7 +182,7 @@ export default function SupportCheckout({ tier }: Props) {
   const [amountStr, setAmountStr] = useState(String(tier.defaultAmount));
   const [open, setOpen] = useState(autoOpen);
   const [step, setStep] = useState<Step>("form");
-  const [scriptReady, setScriptReady] = useState(false);
+  const [script, setScript] = useState<"loading" | "ready" | "failed">("loading");
   const [fields, setFields] = useState<CheckoutFields>(() => ({
     name: "",
     email: "",
@@ -245,8 +214,9 @@ export default function SupportCheckout({ tier }: Props) {
     if (step === "success") markSupporterPaid();
   }, [step]);
 
+  const loadScript = () => loadRazorpayScript().then((ok) => setScript(ok ? "ready" : "failed"));
   useEffect(() => {
-    loadRazorpayScript().then(setScriptReady);
+    loadScript();
   }, []);
 
   const selectedState = fields.state;
@@ -273,8 +243,8 @@ export default function SupportCheckout({ tier }: Props) {
   useEffect(() => {
     if (selectedState && (tier.requiresState || tier.requiresDistrict)) {
       fetch(`/api/data/resolve-ids?state=${selectedState}&district=${selectedDistrict || ""}`)
-        .then((r) => r.json())
-        .then((data) => {
+        .then((r) => (r.ok ? r.json() : {}))
+        .then((data: { stateId?: string; districtId?: string }) => {
           setStateDbId(data.stateId ?? null);
           setDistrictDbId(data.districtId ?? null);
         })
@@ -335,8 +305,16 @@ export default function SupportCheckout({ tier }: Props) {
   }
 
   function openCheckout() {
-    setStep("form");
+    showForm();
     setOpen(true);
+  }
+
+  function showForm() {
+    setStep("form");
+    if (script === "failed") {
+      setScript("loading");
+      loadScript();
+    }
   }
 
   const closeSheet = useCallback(() => {
@@ -522,8 +500,9 @@ export default function SupportCheckout({ tier }: Props) {
         setStep("form");
       }
     } catch {
+      // Everything up to the moment Razorpay opens.
       done();
-      setStep("error");
+      setStep("unopened");
     }
   }
 
@@ -537,14 +516,18 @@ export default function SupportCheckout({ tier }: Props) {
       window.setTimeout(() => document.getElementById(fieldId(first))?.focus(), 0);
       return;
     }
-    if (!scriptReady) return;
-    handlePay();
+    if (script === "loading") return;
+    if (script === "failed") setStep("unopened");
+    else handlePay();
   }
+
+  // The price stands large on the card, so the button only says what it does.
+  const buttonText = t(tier.isMonthly ? "co_subscribeMo" : "co_contribute");
 
   // ── Pieces ────────────────────────────────────────────────
   const atMin = amount <= tier.minAmount;
   const atMax = amount >= tier.maxAmount;
-  const stepper = (idSuffix: string) => (
+  const stepper = (
     <div className={css.stepper}>
       <button
         type="button"
@@ -558,7 +541,7 @@ export default function SupportCheckout({ tier }: Props) {
       <div className={css.amountBox}>
         <span className={`ftp-num ${css.rupee}`} aria-hidden>₹</span>
         <input
-          id={fieldId(`amount-${idSuffix}`)}
+          id={fieldId("amount")}
           type="number"
           inputMode="numeric"
           min={tier.minAmount}
@@ -631,10 +614,6 @@ export default function SupportCheckout({ tier }: Props) {
   };
 
   const lockedDistrictPicked = !!selectedDistrict && !!districtOptions.find((d) => d.slug === selectedDistrict && !d.active);
-  const previewName = fields.anonymous
-    ? t("anonymous")
-    : (fields.displayName.trim() || fields.name.trim() || t("co_previewYou"));
-  const previewMessage = !fields.anonymous && fields.message.trim() ? fields.message.trim() : "";
 
   // ── Popup content per step ────────────────────────────────
   let body: React.ReactNode;
@@ -652,7 +631,6 @@ export default function SupportCheckout({ tier }: Props) {
 
     body = (
       <div role="status" className={css.result}>
-        <TierArt tier={tierKey} size={76} />
         <p className={css.resultTitle}>{t("co_thanks")}</p>
         <p className={css.resultBody}>
           {tier.isMonthly ? t("co_activeMonthly", { amount: inr(paidAmount) }) : t("co_oneTimeThanks", { amount: inr(paidAmount) })}
@@ -667,7 +645,7 @@ export default function SupportCheckout({ tier }: Props) {
           </a>
         </div>
         <div className={css.row}>
-          <Link href={contributorsUrl} className={css.quietBtn} style={{ color: "var(--hue-deep)" }}>
+          <Link href={contributorsUrl} className={css.quietBtn}>
             {t("co_viewContributors")}
           </Link>
           <Link href={`/${locale}`} className={css.quietBtn}>
@@ -686,19 +664,19 @@ export default function SupportCheckout({ tier }: Props) {
         </button>
       </div>
     );
-  } else if (step === "error") {
+  } else if (step === "error" || step === "unopened") {
     body = (
       <div role="alert" className={css.result}>
         <XCircle size={40} aria-hidden className={css.failIcon} />
-        <p className={css.resultTitle} style={{ color: "var(--ftp-text)" }}>{t("co_failed")}</p>
+        <p className={css.resultTitle}>{t(step === "error" ? "co_failed" : "co_unopened")}</p>
         <p className={css.resultBody}>
-          {t.rich("co_failedHelp", { link: (c) => <a href="mailto:support@forthepeople.in">{c}</a> })}
+          {t.rich(step === "error" ? "co_failedHelp" : "co_unopenedHelp", { link: (c) => <a href="mailto:support@forthepeople.in">{c}</a> })}
         </p>
       </div>
     );
     footer = (
       <div className={css.foot}>
-        <button type="button" onClick={() => setStep("form")} className={css.mainBtn}>
+        <button type="button" onClick={showForm} className={css.mainBtn}>
           {t("co_tryAgain")}
         </button>
       </div>
@@ -710,14 +688,14 @@ export default function SupportCheckout({ tier }: Props) {
         {/* 1. The amount */}
         <div className={css.summary}>
           <p className={css.summaryLabel}>{tier.isMonthly ? t("co_youGiveMonthly") : t("co_youGiveOnce")}</p>
-          {stepper("sheet")}
+          {stepper}
           {tier.isMonthly && <p className={css.hint}>{t("co_autoDebit")}</p>}
           {/* NPCI UPI AutoPay cap is ₹15,000 per debit. For higher subscription
               amounts (Founder tier is ₹50k+), users must use card or netbanking. */}
           {tier.isMonthly && amount > 15000 && (
             <p className={`${css.note} ${css.warnNote}`}>
               <AlertTriangle size={15} aria-hidden />
-              <span>{t.rich("co_upiNote", { b: (c) => <strong style={{ fontWeight: 650 }}>{c}</strong> })}</span>
+              <span>{t.rich("co_upiNote", { b: (c) => <strong>{c}</strong> })}</span>
             </p>
           )}
         </div>
@@ -770,10 +748,9 @@ export default function SupportCheckout({ tier }: Props) {
                     style={{ color: selectedDistrict ? undefined : "var(--ftp-text-2)" }}
                   >
                     <option value="">{!selectedState ? t("co_districtFirst") : t("co_districtPick")}</option>
-                    {/* Plain-text markers only: ● live, ○ coming soon (no emoji). */}
                     {selectedState && districtOptions.map((d) => (
                       <option key={d.slug} value={d.slug}>
-                        {d.active ? "● " : "○ "}{d.active ? d.name : t("co_districtSoon", { name: d.name })}
+                        {d.active ? placeName(d, locale) : t("co_districtSoon", { name: placeName(d, locale) })}
                       </option>
                     ))}
                   </select>
@@ -859,7 +836,7 @@ export default function SupportCheckout({ tier }: Props) {
           </span>
         </label>
 
-        {/* 5. On the supporters wall */}
+        {/* 5. On the supporters list */}
         {!fields.anonymous && (
           <fieldset className={css.group}>
             <legend className={css.legend}>{t("co_wallTitle")}</legend>
@@ -972,28 +949,15 @@ export default function SupportCheckout({ tier }: Props) {
             )}
           </fieldset>
         )}
-
-        {/* How it will look on the wall — updates as they type. */}
-        <div className={css.group}>
-          <p className={css.summaryLabel} style={{ color: "var(--ftp-text-2)" }}>{t("co_previewTitle")}</p>
-          <div className={css.preview}>
-            <SupporterAvatar name={previewName} tier={tierKey} size={44} anonymous={fields.anonymous || (!fields.displayName.trim() && !fields.name.trim())} />
-            <span className={css.previewText}>
-              <span className={css.previewName}>{previewName}</span>
-              <span className={css.tierTag}>{tierName}</span>
-              {previewMessage && <span className={css.previewMsg}>&ldquo;{previewMessage}&rdquo;</span>}
-            </span>
-          </div>
-        </div>
       </form>
     );
     footer = (
       <div className={css.foot}>
-        <button type="submit" form={fieldId("form")} disabled={isLoading || !scriptReady} className={css.mainBtn}>
+        <button type="submit" form={fieldId("form")} disabled={isLoading || script === "loading"} className={css.mainBtn}>
           <Lock size={16} aria-hidden />
           {isLoading
             ? t("co_opening")
-            : !scriptReady
+            : script === "loading"
               ? t("co_loadingPay")
               : tier.isMonthly
                 ? t("co_continueMonthly", { amount: inr(amount) })
@@ -1007,14 +971,10 @@ export default function SupportCheckout({ tier }: Props) {
     );
   }
 
-  // ── On the plan card: amount + one button ─────────────────
   return (
-    <div className={css.cardAction}>
-      {stepper("card")}
-      <button type="button" onClick={openCheckout} aria-haspopup="dialog" aria-expanded={open && hydrated} className={css.mainBtn}>
-        {tier.isMonthly
-          ? t("co_subscribeMo", { amount: inr(amount) })
-          : t("co_contribute", { amount: inr(amount) })}
+    <>
+      <button type="button" onClick={openCheckout} aria-haspopup="dialog" aria-expanded={open && hydrated} aria-label={`${buttonText}: ${tierName}, ${inr(tier.defaultAmount)}`} className={css.quietBtn}>
+        {buttonText}
       </button>
 
       <DetailSheet
@@ -1022,12 +982,10 @@ export default function SupportCheckout({ tier }: Props) {
         onClose={closeSheet}
         title={tierName}
         subtitle={tier.isMonthly ? t("co_sheetSubMonthly", { amount: inr(amount) }) : t("co_sheetSubOnce", { amount: inr(amount) })}
-        media={<TierArt tier={tierKey} size={48} />}
-        hueClassName={`${tierHueClass(tierKey)} ${look.metal} ${css.sheet}`}
         footer={footer}
       >
         {body}
       </DetailSheet>
-    </div>
+    </>
   );
 }

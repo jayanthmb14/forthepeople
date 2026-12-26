@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import {
   cleanHeadline,
   displayHeadline,
+  isNotNews,
   isPlaceChecked,
   isPromotional,
   looksTruncated,
@@ -31,6 +32,12 @@ describe("cleanHeadline", () => {
     );
     expect(cleanHeadline("In major reshuffle, 23 police officers transferred in West Bengal | Kolkata", "Hindustan Times")).toBe(
       "In major reshuffle, 23 police officers transferred in West Bengal",
+    );
+  });
+
+  it("drops two outlet names joined by a dash", () => {
+    expect(cleanHeadline("In White Paper on edu, Delhi govt alleges deficiencies during AAP tenure | Latest News Delhi - Hindustan Times", "Hindustan Times")).toBe(
+      "In White Paper on edu, Delhi govt alleges deficiencies during AAP tenure",
     );
   });
 
@@ -87,6 +94,76 @@ describe("isPromotional", () => {
     expect(isPromotional("Mandya ranked first in paddy procurement")).toBe(false);
     expect(isPromotional("Petrol price hike: autos go on strike")).toBe(false);
     expect(isPromotional("Maharashtra declares drought in 265 talukas")).toBe(false);
+  });
+});
+
+// Real rows of the district lists, 21–24 December 2026.
+describe("isNotNews", () => {
+  const drop: [string, string | null][] = [
+    ["Ather Konarc price in Mandya - December 2026 on road price of Konarc in Mandya", "BikeWale"],
+    ["Ather Konarc price in Mandya - December 2026 on road price of Konarc in Mandya", null],
+    ["Maharashtra Cricket Association Stadium, Pune details, matches, stats", "Cricbuzz"],
+    ["Mumbai Under-16s vs Maharashtra Under-16s at Surat, Vijay Merchant Trophy Elite, Semi-Final, 26-29 Dec 2026", "BCCI"],
+    ["Mumbai race results: Vortex takes the honours in Indian 1000 Guineas", null],
+    ["Mangalam Global opens new NEAT EVERYDAY retail kiosk in Pune", "scanx.trade"],
+    ["Mangalam Global opens new NEAT EVERYDAY retail kiosk in Pune", null],
+    ["Shivalik Bimetal Controls receives Pune CTO valid until June 30, 2032", "scanx.trade"],
+    ["Weekly Recap: POWERGRID acquires Pune West Power Transmission and opens 14 MW data centre", "TradingView"],
+    ["Christmas & New Year Celebrations at The LaLiT New Delhi", "HospiBuz"],
+    ["Anurag Sharma takes charge as Director of Operations at Crowne Plaza Today New Delhi Okhla", "BW Hotelier"],
+    ["Shiv Nadar School, Chennai, Tamil Nadu by Vastushilpa Sangath", "ArchitectureLive!"],
+    ["11 New Year’s Eve 2027 Parties In Mumbai To Dance, Dine & Drink Your Way Into 2027", "Curly Tales"],
+    ["Mumbai Foodies, Rejoice! 155-YO Leopold Cafe & Bar Has Reopened And Is Set To Welcome You Again", "Curly Tales"],
+    ["Review: Hyderabad’s OG grilled chicken spot now has 3 new flavours", "The Siasat Daily"],
+    ["Mumbai Airport to redevelop T1 in phases; no flights to shift to Navi Mumbai: Maharashtra CM Fadnavis - CNBC TV18", "LinkedIn"],
+    ["In Pictures", "Outlook India"],
+    // The same page types, in other words
+    ["Horoscope today, December 25: Aries, Leo", null],
+    ["Railway recruitment 2027: 500 posts in Mysuru, apply online by January 10", null],
+    ["Petrol price in Pune on 24 December", null],
+    ["Petrol, Diesel Price Today, December 24: Check rates in Delhi, Mumbai", null],
+    ["Hero Splendor Plus price in Mysuru", null],
+    ["Maruti Dzire Price in Lucknow - Offers, Images", null],
+    ["Apply for 500 posts in Mysuru division", null],
+    ["2 BHK flats for sale in Mandya", null],
+  ];
+  it.each(drop)("leaves out: %s (%s)", (title, publisher) => {
+    expect(isNotNews({ title, publisher, source: publisher ?? "Google News" })).toBe(true);
+  });
+
+  // Real news that shares a word with the pages above.
+  const keep: [string, string | null][] = [
+    ["BJP Protests Against Karnataka Government Over Milk Price Hike in Mandya", "Asianet Newsable"],
+    ["'Pickpocket government, price hike badshah': BJP targets Congress over milk price hike as leaders protest in Mandya", "ANI News"],
+    ["NBCC sells 71 apartments in Delhi's Sarojini Nagar for ₹1,892 crore", "Business Standard"],
+    ["18 hotels booked for illegal sale and consumption of liquor in Mysuru", "The Hindu"],
+    ["New Year bookings soar as Bengaluru hotels hike tariffs", "Deccan Herald"],
+    ["No walk-ins on New Year's Eve? Bengaluru restaurants seek leeway", "Deccan Herald"],
+    ["Maharashtra: Thieves Break Into CaratLane Showroom In Pune, Flee With Jewellery Worth Rs 3.5 Crore", "ETV Bharat"],
+    ["UP Teacher Recruitment: Aspirants Protest in Lucknow, Demand Hiring Against 60,958 Vacancies", "Jagran Josh"],
+    ["SSC defends Delhi Police constable recruitment result, says similarities in names do not indicate malpractice", null],
+    ["Karnataka Deputy CM chairs talks on recruitment and reservation, says Priyank Kharge", "The Bengaluru Live"],
+    ["Mysuru boxers bag 14 medals", "Star of Mysore"],
+    ["Traffic diversion for construction of Railway Under Bridges in Mysuru", "The Hindu"],
+    ["Mysuru Palace Flower Show From December 23 to January 1: Plan Your Christmas and New Year Visit", "The Bengaluru Live"],
+    ["Chennai to host Total Chess World Championship Tour opener in March 2027", "The Hindu"],
+    // Events told with the words of a price, product or job page
+    ["Mandya ranked No 1 in SSLC results", null],
+    ["Mysuru ranked #1 cleanest city in Swachh Survekshan", null],
+    ["Petrol prices in Karnataka hiked by Rs 3 after tax increase", null],
+    ["Gold prices on the rise: Mysuru jewellers see fewer buyers", null],
+    ["Over 20,000 apply for 500 peon jobs in Mandya", null],
+    ["Man dies after hair transplant at Pune clinic, doctor booked", null],
+    ["ED raids real estate companies in Bengaluru in money laundering case", null],
+    ["Karnataka offers flat 50% off on pending traffic fines till March 11", null],
+    ["Dealers asked to display on-road price, says Transport Commissioner", null],
+    ["Women's group opens retail store in Mysuru", null],
+    ["Top 10 schools in Delhi get bomb threats", null],
+    ["IPO subscription scam: Pune man loses Rs 40 lakh", null],
+    ["70 flights cancelled, 16 delayed as dense fog disrupts aviation operations at Delhi's IGI Airport", "The Economic Times"],
+  ];
+  it.each(keep)("keeps: %s (%s)", (title, publisher) => {
+    expect(isNotNews({ title, publisher, source: publisher ?? "Google News" })).toBe(false);
   });
 });
 

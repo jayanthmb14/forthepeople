@@ -15,10 +15,11 @@
  * exist does not answer 200, or the site gets too big for the free plan.
  */
 import { spawn } from "node:child_process";
-import { cp, mkdir, readdir, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { INDIA_STATES } from "../../src/lib/constants/districts.ts";
-import { dataFile, pageScript } from "./data-files.mjs";
+import { dataFile, pageFile, pageScript, saysFailed } from "./data-files.mjs";
+import { districtPages, sitePages } from "./routes.mjs";
 
 const OUT = path.resolve(process.env.STATIC_OUT ?? "static-site");
 const SERVERS = Number(process.env.STATIC_SERVERS ?? 4);
@@ -35,10 +36,10 @@ const failures = [];
 const missing = [];
 let turn = 0;
 
-async function get(url, tries = 3) {
+async function get(url, { tries = 3, at, headers } = {}) {
   for (let n = 1; ; n++) {
     try {
-      const res = await fetch(base(turn++) + url, { redirect: "manual", signal: AbortSignal.timeout(60_000) });
+      const res = await fetch((at ?? base(turn++)) + url, { redirect: "manual", headers, signal: AbortSignal.timeout(60_000) });
       if (res.status < 500 || n === tries) return res;
     } catch (err) {
       if (n === tries) throw err;
@@ -94,6 +95,10 @@ function data(url, { required = true, load, after } = {}) {
         return;
       }
       body = await res.json();
+      if (saysFailed(body)) {
+        (required ? failures : missing).push(`failed answer ${url}`);
+        return;
+      }
     }
     await save(file, JSON.stringify(body));
     after?.(body);
@@ -103,7 +108,9 @@ function data(url, { required = true, load, after } = {}) {
 async function json(url) {
   const res = await get(url);
   if (!res.ok) throw new Error(`${res.status} ${url}`);
-  return res.json();
+  const body = await res.json();
+  if (saysFailed(body)) throw new Error(`failed answer ${url}`);
+  return body;
 }
 
 /** Every row of a paged tender list. */
@@ -138,7 +145,7 @@ async function updateLog(slug) {
 const MODULES = (
   "overview leaders budget revenue crops weather rainfall soil water infrastructure schemes news police rti courts elections " +
   "panchayats schools jjm housing power transport factories local-industries services alerts offices population taluks " +
-  "famous-personalities court-pendency dam-history scheme-coverage exams exam-news population/profile verification"
+  "famous-personalities court-pendency dam-history exams exam-news population/profile verification"
 ).split(" ");
 const LOCALIZED = new Set(["news", "exam-news"]);
 const INSIGHTS = (
@@ -154,7 +161,7 @@ function districtData(state, district) {
     if (LOCALIZED.has(m)) byLocale(`/api/data/${m}?${q}`);
     else data(`/api/data/${m}?${q}`, { after });
   }
-  for (const m of ["freshness", "dataset-dates", "health-score"]) data(`/api/data/${m}?district=${district}`);
+  for (const m of ["freshness", "dataset-dates"]) data(`/api/data/${m}?district=${district}`);
   data(`/api/data/glance?${q}`);
   data(`/api/data/forecast?${q}`, { required: false });
   data(`/api/data/responsibility?${q}`);
@@ -170,9 +177,8 @@ function siteData() {
     "/api/data/prices", "/api/features", "/api/payment/contributors", "/api/site-announcement",
     "/api/tenders/how-it-works", "/api/district-request?all=1", "/api/data/contributors?limit=500",
     "/api/data/contributors?type=district-rankings", "/api/data/contributors?type=leaderboard&limit=100",
-    "/api/data/contributors?type=top-tier&limit=100", "/api/data/contributors?type=growth-trend",
+    "/api/data/contributors?type=top-tier&limit=100",
   ]) data(url);
-  data("/api/india/updates", { after: (b) => new Set((b.updates ?? b.data ?? []).map((u) => u.category)).forEach((c) => c && data(`/api/india/updates?category=${c}`)) });
 }
 
 
@@ -191,7 +197,8 @@ function page(url, { required = true } = {}) {
   if (!/^\/(en|hi|kn)(\/|$)/.test(p) || /\/admin(\/|$)/.test(p) || savedPages.has(p) || underLockedDistrict(p)) return;
   savedPages.add(p);
   queue.push(async () => {
-    const res = await get(p);
+    const at = base(turn++); // one server, so the page and its content file are the same drawing
+    const res = await get(p, { at });
     if (res.status >= 300 && res.status < 400) {
       redirected.push(p);
       const to = new URL(res.headers.get("location"), base(0));
@@ -206,27 +213,30 @@ function page(url, { required = true } = {}) {
     if (!type.includes("text/html")) return save(p.slice(1), Buffer.from(await res.arrayBuffer()));
     const html = await res.text();
     await saveHtml(`${p.slice(1)}.html`, html);
+    await saveContent(p, at);
     for (const [, href] of html.matchAll(/href="(\/(?:en|hi|kn)(?:\/[^"]*)?)"/g)) page(href.replace(/&amp;/g, "&"), { required: false });
-    for (const [, img] of html.matchAll(/content="https:\/\/forthepeople\.in(\/[^"]*opengraph-image[^"]*)"/g)) image(img);
   });
 }
 
-const savedImages = new Set();
-function image(url) {
-  const p = url.replace(/[?#].*$/, "");
-  if (savedImages.has(p)) return;
-  savedImages.add(p);
-  queue.push(async () => {
-    const res = await get(p);
-    if (!res.ok) return void failures.push(`${res.status} ${p}`);
-    await save(p.slice(1), Buffer.from(await res.arrayBuffer()));
-  });
+/**
+ * The page's content for in-place page changes (/_rsc/…, see pageScript).
+ * Next first answers with the address that carries its cache-busting mark.
+ */
+async function saveContent(p, at) {
+  const headers = { RSC: "1" };
+  let res = await get(p, { at, headers });
+  const to = res.status === 307 && new URL(res.headers.get("location"), at);
+  if (to && to.pathname === p) res = await get(to.pathname + to.search, { at, headers });
+  if (!res.ok || !(res.headers.get("content-type") ?? "").startsWith("text/x-component")) throw new Error(`no content file for ${p}: ${res.status}`);
+  const body = await res.text();
+  if (/localhost:31\d\d/.test(body)) throw new Error(`local address inside the content of ${p}`);
+  await save(pageFile(p).slice(1), body);
 }
 
 async function saveHtml(file, html) {
   if (!html.includes("</html>")) throw new Error(`incomplete page ${file}`);
   if (/localhost:31\d\d/.test(html)) throw new Error(`local address inside ${file}`);
-  await save(file, html.replace(/<head>/, `<head>${HEAD}`));
+  await save(file, html.replace("<head>", () => `<head>${HEAD}`));
 }
 
 /** The live server's own security headers, as Cloudflare's _headers file. */
@@ -235,7 +245,7 @@ function headersFile(headers) {
     "x-dns-prefetch-control strict-transport-security x-content-type-options x-frame-options referrer-policy permissions-policy " +
     "content-security-policy content-security-policy-report-only x-powered-by x-creator x-project-id x-license";
   const lines = KEEP.split(" ").filter((h) => headers.get(h)).map((h) => `  ${h}: ${headers.get(h)}`);
-  for (const must of ["strict-transport-security", "x-frame-options", "x-content-type-options"]) {
+  for (const must of ["strict-transport-security", "x-frame-options", "x-content-type-options", "content-security-policy"]) {
     if (!headers.get(must)) throw new Error(`the server did not send ${must}`);
   }
   const tooLong = lines.find((l) => l.length > 2000);
@@ -253,11 +263,10 @@ ${lines.join("\n")}
   Cache-Control: public, max-age=60, stale-while-revalidate=600
   X-Robots-Tag: noindex
 
-/:locale/opengraph-image
-  Content-Type: image/png
-
-/:locale/india/:slug/opengraph-image
-  Content-Type: image/png
+/_rsc/*
+  Content-Type: text/x-component
+  Cache-Control: public, max-age=60, stale-while-revalidate=600
+  X-Robots-Tag: noindex
 `;
 }
 
@@ -267,7 +276,7 @@ async function main() {
     ? []
     : Array.from({ length: SERVERS }, (_, i) =>
         spawn("node", ["--max-old-space-size=4096", "node_modules/next/dist/bin/next", "start", "-p", String(3101 + i)], {
-          env: { ...process.env, NODE_ENV: "production", ADMIN_ALLOWED_IPS: "" },
+          env: { ...process.env, NODE_ENV: "production" },
           stdio: ["ignore", "ignore", "inherit"],
         }),
       );
@@ -286,9 +295,16 @@ async function main() {
     await cp(".next/static", path.join(OUT, "_next/static"), { recursive: true });
 
     const sitemap = await (await get("/sitemap.xml")).text();
+    if (!sitemap.includes(`<loc>${SITE}/`)) {
+      throw new Error(`the build is for another address: build again with NEXT_PUBLIC_SITE_URL=${SITE}`);
+    }
     await save("sitemap.xml", sitemap);
     for (const f of ["robots.txt", "manifest.webmanifest"]) await save(f, await (await get(`/${f}`)).text());
     const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(SITE, ""));
+    // The one picture every shared link shows (src/lib/share-preview.ts).
+    const picture = await get("/share-image.png");
+    if (!picture.ok) throw new Error(`share image: ${picture.status}`);
+    await save("share-image.png", Buffer.from(await picture.arrayBuffer()));
     const districts = [...new Set(urls.map((u) => u.match(/^\/en\/([a-z-]+\/[a-z-]+)\/crops$/)?.[1]).filter(Boolean))];
     if (districts.length < 10) throw new Error(`only ${districts.length} live districts in the sitemap`);
 
@@ -296,6 +312,11 @@ async function main() {
 
     LOCALES.forEach((l) => page(`/${l}`));
     urls.forEach((u) => page(u));
+    // Every page with a fixed name, also the ones no page links to today.
+    for (const l of LOCALES) {
+      sitePages().forEach((p) => page(`/${l}/${p}`));
+      districts.forEach((d) => districtPages().forEach((p) => page(`/${l}/${d}/${p}`)));
+    }
     // Every state and district in the registry has a page, live or "coming soon".
     for (const l of LOCALES) {
       for (const state of INDIA_STATES) {
@@ -310,8 +331,8 @@ async function main() {
     for (const d of districts) {
       const [state, district] = d.split("/");
       districtData(state, district);
-      const { data: taluks } = await json(`/api/data/taluks?district=${district}&state=${state}`);
-      LOCALES.forEach((l) => taluks.forEach((t) => page(`/${l}/${d}/${t.slug}`, { required: false })));
+      const { taluks } = INDIA_STATES.find((x) => x.slug === state).districts.find((x) => x.slug === district);
+      LOCALES.forEach((l) => taluks.forEach((t) => page(`/${l}/${d}/${t.slug}`)));
       if (withTenders.some((x) => x.districtSlug === district)) {
         data(`/api/tenders/${district}`, {
           load: () => allTenders(district),
@@ -341,8 +362,8 @@ async function main() {
     await drain(queue);
 
     await save("_headers", headersFile((await get("/en")).headers));
-    const notFound = await get("/en/page-that-does-not-exist");
-    await saveHtml("404.html", await notFound.text());
+    // The one missing-page file, for every address: in three languages, readable without JavaScript.
+    await saveHtml("404.html", await readFile(".next/server/app/_not-found.html", "utf8"));
     await save("_data/build.json", JSON.stringify({ builtAt: new Date().toISOString(), pages: savedPages.size - redirected.length, commit: process.env.GITHUB_SHA ?? null }));
   } finally {
     children.forEach((c) => c.kill());
@@ -350,7 +371,7 @@ async function main() {
 
   const total = (await readdir(OUT, { recursive: true, withFileTypes: true })).filter((f) => f.isFile()).length;
   console.log(`pages ${savedPages.size - redirected.length} (${redirected.length} redirects), data ${savedData.size}, files ${total}, ${Math.round((Date.now() - started) / 1000)} s`);
-  if (missing.length) console.log(`optional and absent: ${missing.length}\n  ${missing.slice(0, 40).join("\n  ")}`);
+  if (missing.length) console.log(`linked or listed, but absent: ${missing.length}\n  ${missing.slice(0, 40).join("\n  ")}`);
   if (total > MAX_FILES) failures.push(`${total} files is over ${MAX_FILES}`);
   if (savedPages.size - redirected.length < 1000) failures.push("fewer than 1,000 pages");
   if (failures.length) {

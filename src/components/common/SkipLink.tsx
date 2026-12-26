@@ -4,8 +4,8 @@
  */
 
 // "Skip to main content" for keyboard and screen-reader users, in the page
-// language. Most pages have no #main-content, so it falls back to the first
-// <main> (the district layout, home, state and India pages all have one).
+// language. Every public page has <main id="main-content" tabIndex={-1}>;
+// the admin pages only have a plain <main>.
 "use client";
 
 import { useTranslations } from "next-intl";
@@ -21,6 +21,8 @@ export default function SkipLink() {
         if (!target) return;
         e.preventDefault();
         if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+        // The whole page is the target: no ring around it.
+        target.style.outline = "none";
         target.focus();
         target.scrollIntoView();
       }}

@@ -7,6 +7,7 @@ import { INDIA_STATES } from "@/lib/constants/districts";
 import {
   DISTRICT_ALIASES,
   buildDistrictIndex,
+  earlyQuery,
   normaliseSearch,
   searchDistricts,
 } from "@/components/home/district-search";
@@ -77,5 +78,13 @@ describe("district search", () => {
     const hi = buildDistrictIndex((slug, name) => (slug === "karnataka" ? "कर्नाटक" : name));
     const r = searchDistricts(hi, "कर्नाटक");
     expect(r.live.map((m) => m.district.slug)).toContain("mandya");
+  });
+});
+
+describe("earlyQuery: words typed before the page could answer", () => {
+  it("keeps the text in the box, else the one in the address", () => {
+    expect(earlyQuery(" mandya ", "?q=pune")).toBe("mandya");
+    expect(earlyQuery("", "?q=pune+&fbclid=x")).toBe("pune");
+    expect(earlyQuery(undefined, "?utm_source=ig")).toBe("");
   });
 });

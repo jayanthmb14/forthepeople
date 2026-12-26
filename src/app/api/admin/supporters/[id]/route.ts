@@ -80,7 +80,7 @@ export async function PATCH(req: NextRequest, ctx: RouteCtx) {
       : { disconnect: true };
   }
 
-  const supporter = await prisma.supporter.update({ where: { id }, data });
+  const supporter = await prisma.supporter.update({ where: { id }, data, omit: { razorpayData: true } });
   await bustSupporterCaches();
 
   await logAuditAuto({

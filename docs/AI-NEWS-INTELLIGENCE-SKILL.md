@@ -395,7 +395,7 @@ Note:    Returns graceful status:'error' (NOT HTTP 500) if AI fails
 7. Old/stale news articles appearing as "today" in alerts?
    - Root cause: Google News RSS returns articles by relevance, not date
    - Fix: isArticleFresh() in news.ts rejects articles >3 days old
-   - Run cleanup: POST /api/admin/cleanup-news (x-admin-password header)
+   - Run cleanup: POST /api/admin/cleanup-news (signed in to the admin)
    - Then regenerate: POST /api/cron/generate-insights
 
 8. Duplicate articles flooding the queue?

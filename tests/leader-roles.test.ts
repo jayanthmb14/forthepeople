@@ -57,7 +57,18 @@ describe("isInChargeMinisterRole", () => {
   it("matches the district in-charge minister only", async () => {
     const { isInChargeMinisterRole } = await import("@/lib/leader-roles");
     expect(isInChargeMinisterRole("Minister in charge of Mandya district")).toBe(true);
+    expect(isInChargeMinisterRole("Deputy Chief Minister of Maharashtra (Guardian Minister, Pune)")).toBe(true);
     expect(isInChargeMinisterRole("Minister for Agriculture, Karnataka")).toBe(false);
     expect(isInChargeMinisterRole("Chief Minister of Karnataka")).toBe(false);
+  });
+});
+
+describe("isMpRole", () => {
+  it("knows an MP by any stored spelling, and not an MLA", async () => {
+    const { isMpRole } = await import("@/lib/leader-roles");
+    expect(isMpRole("Member of Parliament (Lok Sabha)")).toBe(true);
+    expect(isMpRole("Union Minister for Heavy Industries & Steel; MP, Mandya")).toBe(true);
+    expect(isMpRole("MLA, Nampally")).toBe(false);
+    expect(isMpRole("Temple Board Member")).toBe(false);
   });
 });

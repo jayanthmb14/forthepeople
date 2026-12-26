@@ -4,9 +4,6 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-import type { LucideIcon } from "lucide-react";
-import { Building, Building2, House } from "lucide-react";
-
 // Plain helpers for the Housing schemes page.
 //
 // A housing row only carries a name, a year and counts. To say WHAT a
@@ -78,18 +75,9 @@ export function whereOfLevel(level: string | null | undefined): Where | null {
   return null;
 }
 
-/** A small line icon per kind of housing scheme (v5: no emoji). */
-export const FAMILY_ICON: Record<Family, LucideIcon> = {
-  pmayg: House,
-  pmayu: Building,
-  state: House,
-  city: Building2,
-  other: House,
-};
-
-/** Official website per family, for "check your name / apply" when the scheme list has no link. */
+/** Official website per family, for "check your name / apply" (it wins over the link in the scheme list). */
 export const FAMILY_SITE: Partial<Record<Family, string>> = {
-  pmayg: "https://pmayg.nic.in",
+  pmayg: "https://pmayg.dord.gov.in",
   pmayu: "https://pmay-urban.gov.in",
 };
 

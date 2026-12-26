@@ -7,6 +7,8 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getState, getDistrict } from "@/lib/constants/districts";
+import { TopicPageData } from "@/components/providers/PageData";
+import { sharePreview } from "@/lib/share-preview";
 import { scriptLang } from "@/lib/utils/script-lang";
 import ContributorsClient from "./ContributorsClient";
 
@@ -24,10 +26,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, state, district } = await params;
   const t = await getTranslations({ locale, namespace: "page_contributors" });
   const name = localName(locale, getDistrict(state, district), district);
-  return {
-    title: t("metaTitle", { name }),
-    description: t("metaDescription", { name }),
-  };
+  const title = t("metaTitle", { name });
+  const description = t("metaDescription", { name });
+  return { title, description, ...sharePreview({ locale, path: `/${state}/${district}/contributors`, title, description }) };
 }
 
 export default async function ContributorsPage({ params }: Props) {
@@ -37,13 +38,14 @@ export default async function ContributorsPage({ params }: Props) {
   const districtData = getDistrict(state, district);
 
   return (
-    <ContributorsClient
-      locale={locale}
-      stateSlug={state}
-      districtSlug={district}
-      districtName={districtData?.name ?? district}
-      stateName={stateData?.name ?? state}
-      population={districtData?.population ?? null}
-    />
+    <TopicPageData topic="contributors" params={params}>
+      <ContributorsClient
+        locale={locale}
+        stateSlug={state}
+        districtSlug={district}
+        districtName={districtData?.name ?? district}
+        stateName={stateData?.name ?? state}
+      />
+    </TopicPageData>
   );
 }

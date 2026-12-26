@@ -8,13 +8,14 @@ import {
   fyStartDate,
   isPrimary,
   judgeDataset,
-  liveFeedSummary,
   rejudged,
   ruleFor,
+  topicHasContent,
+  topicSummary,
   yearEndDate,
   type DatasetFreshness,
 } from "@/lib/freshness";
-import { MODULE_FRESHNESS, SIDEBAR_MODULES } from "@/lib/constants/sidebar-modules";
+import { MODULE_FRESHNESS, MODULE_GROUPS, SIDEBAR_MODULES, getGroupedModules } from "@/lib/constants/sidebar-modules";
 
 const NOW = new Date("2026-09-27T12:00:00Z");
 const hoursAgo = (h: number) => new Date(NOW.getTime() - h * 3_600_000);
@@ -31,6 +32,10 @@ describe("judgeDataset", () => {
     expect(j.status).toBe("late");
     expect(j.ageDays).toBe(160);
     expect(j.lateByDays).toBe(159);
+  });
+
+  it("does not call a reading a day late when it is only hours late", () => {
+    expect(judgeDataset({ rows: 5, dataDate: hoursAgo(11), rule: weather, now: NOW })).toMatchObject({ status: "late", lateByDays: 0 });
   });
 
   it("is not collected when there are no rows, whatever the date", () => {
@@ -98,7 +103,7 @@ describe("registry", () => {
   });
 
   it("uses the owner's thresholds for the fast feeds", () => {
-    expect(MODULE_FRESHNESS.weather.maxAgeHours).toBe(6);
+    expect(MODULE_FRESHNESS.weather.maxAgeHours).toBe(9);
     expect(MODULE_FRESHNESS.news.maxAgeHours).toBe(24);
     expect(MODULE_FRESHNESS.alerts.maxAgeHours).toBe(24);
     expect(MODULE_FRESHNESS.water.maxAgeHours).toBe(72);
@@ -106,19 +111,59 @@ describe("registry", () => {
   });
 });
 
-describe("liveFeedSummary", () => {
-  const row = (key: string, status: DatasetFreshness["status"]) => ({ key, status }) as DatasetFreshness;
+describe("the six groups (design v6)", () => {
+  it("places every topic in exactly one group, in the order of the tabs", () => {
+    const groups = getGroupedModules();
+    expect(groups.map((g) => g.key)).toEqual(["today", "whoRuns", "money", "dailyLife", "getHelp", "about"]);
+    expect(MODULE_GROUPS).toHaveLength(6);
+    const slugs = groups.flatMap((g) => g.modules.map((m) => m.slug));
+    expect(slugs).toEqual(SIDEBAR_MODULES.map((m) => m.slug));
+    expect(new Set(slugs).size).toBe(slugs.length);
+    expect(groups[0].modules[0].slug).toBe("overview");
+  });
+});
 
-  it("counts current fast feeds and skips feeds not collected here", () => {
-    const s = liveFeedSummary([
-      row("weather", "late"),
-      row("mandi", "current"),
-      row("dams", "not_collected"),
-      row("news", "current"),
-      row("alerts", "current"),
-      row("budget", "current"),
+describe("topicHasContent: one answer for tabs, lists and notices", () => {
+  const d = (module: string, status: DatasetFreshness["status"]) => ({ module, status });
+
+  it("looks at every dataset of the topic, not only the main one", () => {
+    // Bengaluru Urban: no crime figures, but 44 police stations.
+    expect(topicHasContent("police", [d("police", "not_collected"), d("police", "reference")])).toBe(true);
+    expect(topicHasContent("police", [d("police", "not_collected"), d("police", "not_collected")])).toBe(false);
+  });
+
+  it("shows elections when only the election dates are known", () => {
+    const keys = DATASETS.filter((x) => x.module === "elections").map((x) => x.key);
+    expect(keys).toEqual(["elections", "electionDates"]);
+    expect(topicHasContent("elections", [d("elections", "not_collected"), d("elections", "reference")])).toBe(true);
+  });
+
+  it("late or undated data still counts", () => {
+    expect(topicHasContent("weather", [d("weather", "late")])).toBe(true);
+    expect(topicHasContent("schools", [d("schools", "unknown")])).toBe(true);
+  });
+
+  it("keeps guides, maps and our own pages, and everything while loading", () => {
+    expect(topicHasContent("map", [d("weather", "current")])).toBe(true);
+    expect(topicHasContent("weather", [])).toBe(true);
+  });
+});
+
+describe("topicSummary", () => {
+  const row = (module: string, status: DatasetFreshness["status"], primary = true) => ({ module, status, primary });
+
+  it("counts topics, not datasets or feeds", () => {
+    const s = topicSummary([
+      row("weather", "current"),
+      row("weather", "not_collected", false),
+      row("water", "late"),
+      row("water", "not_collected", false),
+      // No crime figures, but a list of stations: the topic has data.
+      row("police", "not_collected"),
+      row("police", "reference", false),
+      row("power", "not_collected"),
     ]);
-    expect(s).toEqual({ current: 3, total: 4 });
+    expect(s).toEqual({ topics: 4, withData: 3, late: 1 });
   });
 });
 

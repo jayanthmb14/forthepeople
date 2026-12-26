@@ -2,8 +2,8 @@
   "sourceLabel": "Government procurement portals",
   "backToTenders": "Back to tenders",
   "tag": {
-    "mse": "MSE-reserved",
-    "startup": "Startup-eligible"
+    "mse": "Kept for small businesses (MSE)",
+    "startup": "Open to startups"
   },
   "status": {
     "OPEN_FOR_BIDS": "Open",
@@ -16,37 +16,6 @@
     "COMPLETED": "Completed",
     "NO_BID": "No bid received"
   },
-  "countdown": {
-    "closed": "Closed",
-    "dh": "{d}d {h}h",
-    "hm": "{h}h {m}m",
-    "dhm": "{d}d {h}h {m}m"
-  },
-  "card": {
-    "aria": "{title}. {deadline}",
-    "deadline": {
-      "passed": "Deadline has passed",
-      "urgent": "{n, plural, one {Deadline in # hour (urgent)} other {Deadline in # hours (urgent)}}",
-      "soon": "{n, plural, one {Deadline in # day (approaching)} other {Deadline in # days (approaching)}}",
-      "ample": "{n, plural, one {Deadline in # day (ample time)} other {Deadline in # days (ample time)}}"
-    },
-    "closesIn": "Closes in",
-    "published": "{n, plural, =0 {Published today} one {Published <num>#</num> day ago} other {Published <num>#</num> days ago}}",
-    "corrigenda": "{n, plural, one {<num>#</num> corrigendum} other {<num>#</num> corrigenda}}",
-    "flags": "{n, plural, one {<num>#</num> flag} other {<num>#</num> flags}}",
-    "openAria": "{title}: show details",
-    "more": "See details"
-  },
-  "flag": {
-    "SINGLE_BIDDER": "Single bidder",
-    "SHORT_WINDOW": "Short bidding window",
-    "PRICE_HIT_RATE": "Price ≈ estimate",
-    "REPEAT_WINNER": "Repeat winner",
-    "RETENDERED": "Re-tendered",
-    "RESTRICTIVE_TURNOVER": "Higher-than-typical turnover",
-    "DIRECT_NOMINATION": "Direct nomination"
-  },
-  "flagHint": "{statement} (reference: {rule})",
   "flagTitle": {
     "SINGLE_BIDDER": "Single bidder",
     "SHORT_WINDOW": "Short bidding window",
@@ -66,7 +35,6 @@
     "DIRECT_NOMINATION": "Awarded via nomination/single-source rather than open tender. Allowed under Rule 194 in specific cases but always flagged for transparency."
   },
   "disclaimer": {
-    "compact": "<s>Data source:</s> tenders published on the official procurement portals listed on this page — aggregated under RTI §4 proactive-disclosure rules and the GODL-India licence.",
     "fullLink": "Full disclaimer",
     "heading": "Legal and usage disclaimer for tenders",
     "englishOnly": "The official version of this legal text is in English.",
@@ -79,14 +47,10 @@
     "c7": "<s>Licence.</s> Aggregated data is republished under <godl>GODL-India (Feb 2017)</godl> and Copyright Act §52(1)(q)."
   },
   "timeline": {
-    "title": "Timeline",
-    "empty": "No timeline events yet.",
-    "current": "(current step)",
-    "dotHint": "{label}: {time} IST",
     "PUBLISHED": "Tender published",
     "PRE_BID": "Pre-bid meeting",
     "CORRIGENDUM": "Corrigendum",
-    "corrigendumN": "Corrigendum {n}",
+    "corrigendumN": "Change {n}",
     "CLOSING": "Bid submission closes",
     "OPENING_TECH": "Technical bid opening",
     "OPENING_FIN": "Financial bid opening",
@@ -96,11 +60,8 @@
     "COMPLETED": "Completed"
   },
   "how": {
-    "title": "How government tenders actually work",
-    "description": "Plain-English explainer for first-time bidders — citizens, freelancers, SMEs. No jargon, no marketing. Scroll through or open a section below.",
-    "language": "Language of the explainer",
-    "knPending": "Kannada translation pending. Showing English below.",
-    "stepsAria": "The life of a tender, step by step",
+    "title": "How government tenders work",
+    "description": "A tender goes through five steps, from the notice to the finished work.",
     "steps": {
       "publish": {
         "title": "Tender is published",
@@ -124,20 +85,10 @@
       }
     },
     "loadError": "Couldn't load the explainer.",
-    "empty": "The explainer sections are not published yet."
-  },
-  "locked": {
-    "title": "Tender tracking for {district} is coming soon",
-    "description": "We are gathering procurement data from {state}’s government eProc portals. Until then, the districts below are tracked.",
-    "tracked": "Currently tracked",
-    "none": {
-      "title": "No tender source for {district} yet",
-      "description": "We have not found a public source of {district}'s tenders that we are allowed to read automatically, so we show none instead of guessing. The districts below are tracked."
-    }
+    "more": "More detail"
   },
   "wizard": {
-    "title": "Can I apply? (checked in your browser)",
-    "privacy": "Your answers never leave this browser. Matching runs against the tender's published eligibility criteria. Information only — not legal advice.",
+    "privacy": "Your answers stay in this browser. We compare them with the rules in the tender's notice. This is information, not legal advice.",
     "turnoverLabel": "Your annual turnover (last year)",
     "turnover": {
       "under50L": "Under ₹50 L",
@@ -185,93 +136,27 @@
       "dscOk": "DSC ready"
     },
     "startupNote": "Startup India exemptions apply — EMD waived, turnover/experience relaxed.",
-    "mseNote": "MSE-reserved — register free at udyamregistration.gov.in."
-  },
-  "header": {
-    "title": "Government Tenders",
-    "titleIn": "Government Tenders in {district}",
-    "description": "Open government tenders from the official portals listed below. Factual red-flag indicators and an apply guide.",
-    "newest": "Newest tender published"
-  },
-  "tiles": {
-    "live": "Open tenders",
-    "value": "Value of open tenders",
-    "closing48": "Closing in 48h",
-    "flagged": "Flagged",
-    "flaggedSub": "Factual indicators, not allegations",
-    "flaggedUnchecked": "Not checked yet"
-  },
-  "explainer": {
-    "plainIn": "Right now <num>{n}</num> government {n, plural, one {tender is} other {tenders are}} open for bids in {district}. <num>{closing}</num> of them close within two days.",
-    "withValueIn": "Right now <num>{n}</num> government {n, plural, one {tender is} other {tenders are}} open for bids in {district}, with a combined listed value of <num>{value}</num>. <num>{closing}</num> of them close within two days."
-  },
-  "pictogram": "About {n} of every 10 open tenders are reserved for micro and small businesses (MSE).",
-  "pictogramNone": "None of the open tenders is reserved for micro and small businesses.",
-  "work": {
-    "title": "What kind of work is open",
-    "units": "Open tenders in each category",
-    "simple": "The most common kind is <b>{name}</b>: {n} of {total} open tenders.",
-    "center": "open tenders",
-    "aria": "Open tenders by category: {list}"
-  },
-  "buyers": {
-    "title": "Who is buying",
-    "units": "Government bodies with the most open tenders (top 5)",
-    "simple": "<b>{name}</b> has the most open tenders: {n}.",
-    "value": "{n, plural, one {# tender} other {# tenders}}"
-  },
-  "deadline": {
-    "title": "When open tenders close",
-    "units": "Number of open tenders by time left to submit a bid",
-    "simple": "<num>{week}</num> of <num>{total}</num> open tenders close within a week.",
-    "legend": "Open tenders"
-  },
-  "buckets": {
-    "within2d": "Within 2 days",
-    "d2to7": "2 to 7 days",
-    "d7to14": "7 to 14 days",
-    "after14": "After 14 days"
+    "mseNote": "MSE-reserved — register free at udyamregistration.gov.in.",
+    "met": "You meet",
+    "notMet": "Still needed"
   },
   "list": {
     "title": "Tenders",
     "statusAria": "Tender status",
     "error": "Couldn't load tenders. Please try again in a moment.",
-    "empty": "No tenders match your filters.",
-    "emptyLive": "Try switching tabs or loosening filters. Tenders are added when the source portal publishes them; red-flag labels are recalculated when new tenders arrive.",
-    "emptyOther": "Try the Open now tab for current opportunities."
-  },
-  "tabs": {
-    "LIVE": "Open now",
-    "CLOSING_SOON": "Closing in 48h",
-    "AWARDED": "Recently awarded",
-    "ARCHIVE": "Archive"
-  },
-  "filters": {
-    "value": "Value",
-    "values": {
-      "any": "Any",
-      "sme": "SME (₹1L–₹5Cr)",
-      "mid": "Mid (₹5Cr–₹50Cr)",
-      "large": "Large (₹50Cr+)"
-    },
-    "category": "Category",
-    "all": "All",
-    "mseOnly": "MSE only",
-    "flaggedOnly": "Flagged only",
-    "search": "Search",
-    "searchPlaceholder": "Search tender title…"
+    "empty": "No tender has these words in its title.",
+    "open": "Open",
+    "closed": "Closed",
+    "search": "Search by title",
+    "clear": "Clear the search",
+    "first": "These are the first {shown} of {total}. Search to find the others."
   },
   "guides": {
-    "label": "Tender guides",
-    "apply": "Apply guide",
-    "transparency": "Transparency",
-    "how": "How it works"
-  },
-  "pages": {
-    "aria": "Tender pages",
-    "prev": "Prev",
-    "next": "Next",
-    "of": "Page <cur>{page}</cur> of <all>{total}</all>"
+    "apply": "What you need to bid",
+    "transparency": "Tenders that differ from the usual rules",
+    "how": "How government tenders work",
+    "title": "Guides",
+    "read": "Read the guide"
   },
   "changeType": {
     "DEADLINE_EXTENSION": "Deadline extension",
@@ -282,93 +167,61 @@
   },
   "detail": {
     "loadError": "Couldn't load this tender.",
-    "byline": "{authority}, {place}",
-    "shareText": "{title}: {value}, closes {date}. {url}",
-    "urgency": {
-      "passed": "Deadline passed",
-      "within48": "Closes within 48 hours",
-      "within7": "Closes within 7 days",
-      "more7": "More than 7 days left"
-    },
+    "shareText": "{title}: bids close {date}.",
     "viewSource": "View on source portal",
-    "share": "Share",
-    "alert": "Save & alert me",
-    "tiles": {
-      "value": "Estimated value",
-      "emd": "EMD",
-      "exempt": "Exempt",
-      "fee": "Tender fee",
-      "closesIn": "Closes in"
-    },
-    "flagsTitle": "Factual indicators",
-    "flagsIntro": "Data-derived factual observations, compared against public rules such as GFR 2017 / KTPPA 1999 / CVC guidelines. These are not allegations — legitimate reasons may exist in any individual case.",
+    "flagsTitle": "Where it differs from the usual rules",
+    "flagsIntro": "These are facts worked out from the published notice and compared with public rules (GFR 2017, KTPPA 1999, CVC guidelines). They are not allegations. There may be good reasons in any single case.",
     "plainTitle": "In plain words",
     "what": "<s>What:</s> {text}",
     "who": "<s>Who can apply:</s> {text}",
     "deadline": "<s>Deadline:</s> {text}",
-    "plainPending": "Summary being prepared. Check back soon.",
     "fullTitle": "Full summary",
-    "fullNote": "Written by AI ({model}) on <num>{time}</num>. Check it against the NIT PDF before bidding.",
+    "fullNote": "Written by AI ({model}) on {time}. Check it against the notice before you bid.",
     "canApply": "Can I apply?",
-    "corrigendaTitle": "Corrigenda",
+    "corrigendaTitle": "Changes issued",
     "awardTitle": "Award of contract",
-    "winner": "Winner:",
-    "awarded": "Awarded amount:",
-    "ofEstimate": "Of estimate:",
-    "awardedOn": "Awarded <num>{date}</num>",
+    "ofEstimate": "{pct}% of the estimate, {date}",
     "documents": "Documents",
-    "explainer": "{authority} is asking firms to bid for this work{hasValue, select, yes {, worth about <b>{value}</b>} other {}}. {closed, select, yes {Bids closed on <b>{date}</b>.} other {Bids close on <b>{date}</b>.}}"
+    "answer": "{authority} is asking firms to bid for this work{hasValue, select, yes {, worth about <b>{value}</b>} other {}}. {closed, select, yes {Bids closed on <b>{date}</b>.} other {Bids close on <b>{date}</b>.}}",
+    "facts": "About this tender",
+    "exempt": "Not needed for these bidders",
+    "checkPortal": "Before you bid, read the full notice on the source portal. ForThePeople.in only shows what the portal published.",
+    "dates": "Dates"
   },
   "apply": {
-    "title": "Apply guide",
-    "descriptionIn": "Find tenders you qualify for in {district}. Fully client-side matching — your answers never leave your browser.",
-    "countsAria": "Open tenders at a glance",
-    "countOpen": "open tenders",
-    "countMse": "kept for MSEs",
-    "countStartup": "open to startups",
-    "filterTitle": "Quick filter: tell us about yourself",
-    "startup": "DPIIT Startup recognition",
-    "matches": "{n, plural, one {<num>#</num> tender matches} other {<num>#</num> tenders match}}",
-    "empty": "No open tenders match your filters right now. Try toggling filters, or check back later.",
+    "title": "What you need to bid",
     "dsc": {
-      "title": "Get your DSC",
-      "l1": "Class-3 required for KPPP/CPPP/IREPS",
-      "l2": "Cost: <num>₹849 – ₹2,500</num> (1–3 yr validity)",
-      "l3": "Issuance: 2–3 working days",
-      "l4": "Top CAs: eMudhra, Capricorn, Sify, nCode"
+      "title": "Digital signature (DSC)",
+      "l1": "Class 3 is needed for KPPP, CPPP and IREPS",
+      "l2": "Costs ₹849 to ₹2,500, valid for 1 to 3 years",
+      "l3": "Ready in 2 to 3 working days",
+      "l4": "Issued by eMudhra, Capricorn, Sify and nCode, among others"
     },
     "emd": {
-      "title": "EMD pathways",
-      "l1": "DD payable to authority",
-      "l2": "FDR pledged",
-      "l3": "Bank Guarantee",
-      "l4": "NEFT / RTGS / BSD (portal)",
-      "l5": "MSEs & Startups: fully exempt"
+      "title": "Ways to pay the bid security (EMD)",
+      "l1": "Demand draft in the name of the authority",
+      "l2": "Fixed deposit receipt, pledged",
+      "l3": "Bank guarantee",
+      "l4": "NEFT / RTGS / BSD (portal)"
     },
     "checklist": {
-      "title": "Submission checklist",
-      "l1": "PAN + GST + Udyam cert",
-      "l2": "Last 3 years audited turnover",
-      "l3": "Similar-work experience certs",
-      "l4": "ISO / BIS / PSARA (if required)",
-      "l5": "Filled BOQ, DSC signed, before deadline"
+      "title": "Papers to send with the bid",
+      "l1": "PAN, GST and Udyam certificates",
+      "l2": "Audited turnover of the last 3 years",
+      "l3": "Certificates of similar work done",
+      "l4": "ISO, BIS or PSARA papers, if the notice asks for them",
+      "l5": "The filled price list (BOQ), signed with the DSC before the deadline"
     },
-    "notLegalAdvice": "This is information, not legal advice (Advocates Act §33). Consult an enrolled advocate for interpretation."
+    "notLegalAdvice": "This is information, not legal advice (Advocates Act §33). Consult an enrolled advocate for interpretation.",
+    "description": "A digital signature, the bid security and a short set of papers. Small businesses and startups do not pay the security.",
+    "kept": "Open tenders for small firms and startups in {district}"
   },
   "transparency": {
-    "title": "Factual indicators",
-    "descriptionIn": "Data-derived observations on open and recent tenders in {district}. Each label is a mathematical comparison against a published rule (GFR 2017, KTPPA 1999, CVC guidelines). They are not allegations. Legitimate reasons may exist for any individual case.",
+    "title": "Tenders that differ from the usual rules",
     "loadError": "Couldn't load flag data.",
-    "emptyTitle": "No flagged tenders in {district} right now.",
-    "emptyBody": "Tenders are added when the source portal publishes them; red-flag labels are recalculated when new tenders arrive.",
-    "uncheckedTitle": "Red-flag indicators are not checked yet.",
-    "uncheckedBody": "We have not run the checks on these tenders yet, so no tender here is marked either way. The tenders themselves are on the main tenders page.",
-    "chartTitle": "Which indicators come up most",
-    "chartUnits": "Number of tenders carrying each indicator",
-    "chartSimple": "The most common is <b>{name}</b>, on {n, plural, one {# tender} other {# tenders}}.",
-    "count": "{n, plural, one {# tender} other {# tenders}}",
-    "methodology": "How this is worked out",
-    "explainer": "<b>{n}</b> of the {total} tenders checked in {district} carry at least one factual indicator. An indicator compares a tender with a public rule; it is not an accusation."
+    "answer": "{n} of the {total} tenders checked in {district} differ from a public rule in some way.",
+    "none": "No tender of {district} is marked now.",
+    "unchecked": "We have not checked these tenders yet, so none is marked either way."
   },
   "legalPage": {
     "title": "Tenders: legal and usage disclaimer",
@@ -378,38 +231,38 @@
     "stateSpecific": "Specific to {state}",
     "grievance": "<s>Takedown or grievance?</s> Email <mail>{email}</mail>. We reply within 7 working days, as the IT Rules 2021 require."
   },
-  "explainerTap": "Tap a tender to see the money, the dates, who can apply and the documents.",
   "sheet": {
-    "timeLeft": "Time left to bid",
-    "lastDate": "Last date to bid: {date}",
-    "publishedOn": "Published {date}",
-    "value": "Estimated value",
     "emd": "EMD (bid security)",
     "fee": "Tender fee",
-    "buyer": "Buyer",
     "category": "Category",
     "place": "Place",
-    "preBid": "Pre-bid meeting",
-    "corrigenda": "Changes issued",
-    "portal": "Source portal",
-    "winner": "Winner",
-    "awarded": "Awarded amount",
-    "ofEstimate": "Share of the estimate",
-    "awardedOn": "Awarded on",
-    "openPage": "Open full tender page",
-    "checkPortal": "Before you bid, read the full notice on the source portal. ForThePeople.in only shows what the portal published."
+    "status": "Status",
+    "keptFor": "Who it favours"
   },
-  "sources": {
-    "title": "Where these tenders come from",
-    "full": "Tenders of {district}'s city and state bodies from the state portal, plus central-government bodies located in {district}. Each tender names its source portal.",
-    "central": "Only central-government bodies and institutions located in {district} are covered. City, district and state-department tenders in {state} are published on a portal we cannot read yet, so they are not here. Nothing is estimated or filled in.",
-    "via": "Source portal: {portal}",
-    "open": "Open the portal",
+  "closes": "Closes {date}",
+  "left": "{n, plural, =0 {Closes within a day} one {# day left} other {# days left}}",
+  "answer": {
+    "open": "{n, plural, one {<num>#</num> tender is} other {<num>#</num> tenders are}} open for bids in {district}. The next to close is on {date}.",
+    "value": "{n, plural, one {The one that states a value is worth {value}.} other {The {n} that state a value add up to {value}.}}",
+    "none": "No tender in our list is open for bids in {district} now.",
+    "notListed": "We do not list tenders for {district} yet. These central websites list open ones; state and city tenders are not in them.",
+    "notListedPortals": "We do not list tenders for {district} yet. The official websites have the open ones."
+  },
+  "portals": {
+    "title": "Official tender portals",
     "kind": {
       "state": "State portal",
       "central": "Central portal",
       "institution": "Institution's own page"
     },
-    "emptyCentral": "No open tenders from these sources right now. City, district and state-department tenders in {state} are not included."
+    "full": "Tenders of {district}'s city and state bodies from the state portal, plus central-government bodies located in {district}. Each tender names its source portal.",
+    "central": "Only central-government bodies and institutions located in {district} are covered. City, district and state-department tenders in {state} are published on a portal we cannot read yet, so they are not here. Nothing is estimated or filled in.",
+    "open": "Open the website"
+  },
+  "share": "Government tenders in {district}: what is open and when bids close.",
+  "buyers": "Who is buying",
+  "why": {
+    "q": "Why does the government ask for bids?",
+    "a": "So that many businesses can offer a price for the same work. Usually the lowest price that meets the rules wins, and the result is published."
   }
 }

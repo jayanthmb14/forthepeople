@@ -1,29 +1,26 @@
 {
-  "description": "Warnings in force for the district, colour-coded, with what to do",
   "empty": {
     "title": "No active warnings for {district} right now.",
-    "body": "Warnings from IMD, the district administration and NDMA appear here when they are published.",
     "staleTitle": "We have not been able to check for official warnings for {district} since {date}.",
     "uncheckedTitle": "We could not check for official warnings for {district}.",
-    "staleBody": "So we cannot say whether any warning is in force right now. Check the official alerts from IMD and NDMA on SACHET before you rely on this page.",
+    "staleBody": "Look at the government's own warnings on SACHET before you go out.",
     "staleLink": "Official alerts on SACHET (NDMA)"
   },
   "call": {
     "title": "Emergency numbers",
-    "n112": "Call 112 (emergency)",
-    "n1077": "Call 1077 (district disaster help)",
-    "n101": "Call 101 (fire)"
+    "n112": "Any emergency",
+    "n1077": "District disaster help",
+    "n101": "Fire",
+    "button": "Emergency? Call 112",
+    "aria": "{name}: call {number}",
+    "more": "Other helplines",
+    "all": "All helplines",
+    "see": "See them all",
+    "tap": "Tap to call"
   },
-  "answer": "{total, plural, =0 {No warning is in force for {district} now.} one {<b>#</b> warning is in force for {district}.} other {<b>#</b> warnings are in force for {district}.}}",
-  "answerSevere": "Red (act now): <b>{red}</b>. Orange (be ready): <b>{orange}</b>.",
+  "answer": "{total, plural, one {# warning is in force for {district}.} other {# warnings are in force for {district}.}}",
+  "answerSevere": "Red (act now): {red}. Orange (be ready): {orange}.",
   "answerCalm": "None of them is red or orange.",
-  "answerEnded": "{ended, plural, one {# more has already ended.} other {# more have already ended.}}",
-  "tiles": {
-    "active": "Warnings in force",
-    "red": "Red",
-    "orange": "Orange",
-    "types": "Kinds of warning"
-  },
   "level": {
     "critical": {
       "name": "Red",
@@ -48,37 +45,19 @@
     "other": {
       "name": "Notice",
       "meaning": "read the details"
-    }
+    },
+    "title": "What the colours mean"
   },
   "levelLabel": "{name}: {meaning}",
-  "symbols": {
-    "aria": "{total} warnings in force: {red} red, {orange} orange, {other} other.",
-    "more": "+{n} more",
-    "each": "Each circle is one warning. What the colours mean:"
-  },
   "list": {
     "title": "Warnings for your district",
-    "hint": "What to do",
     "from": "From {start}",
     "range": "{start} to {end}",
     "ended": "Ended {date}",
     "fromNews": "Picked up from news reports"
   },
-  "charts": {
-    "title": "At a glance"
-  },
-  "kinds": {
-    "title": "Kinds of warning",
-    "units": "Warnings of each kind",
-    "simple": "Most warnings are about <b>{type}</b>: {n} of {total}.",
-    "aria": "{total} warnings, split by kind.",
-    "other": "Other kinds",
-    "center": "warnings"
-  },
   "sheet": {
     "readNotice": "Read the full notice",
-    "levelNote": "<b>{level}</b>: {meaning}.",
-    "endedNote": "This warning ended on {date}.",
     "whatToDo": "What to do",
     "level": "Colour",
     "kind": "Kind",
@@ -185,6 +164,8 @@
     "general": "General",
     "advisory": "Advisory"
   },
-  "share": "{district} warnings: {total} in force ({red} red, {orange} orange)",
-  "shareEmpty": "No active warnings for {district}"
+  "why": {
+    "q": "What if I see danger but no warning here?",
+    "a": "Do not wait for one. A warning can reach this page late. Move to a safe place first, then call 112."
+  }
 }

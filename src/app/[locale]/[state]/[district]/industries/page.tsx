@@ -4,485 +4,241 @@
  * https://github.com/jayanthmb14/forthepeople
  */
 
-// ═══════════════════════════════════════════════════════════════════════
-//  Local industries — "Who gives work here, and who owes farmers money?"
-// ═══════════════════════════════════════════════════════════════════════
-//  Two views, picked by the district's data:
-//    sugar  → sugar factories + crushing seasons + money owed to farmers
-//             (the Karnataka sugar belt: Mandya …)
-//    local  → every listed place from the LocalIndustry table (IT parks in
-//             Bengaluru, heritage and factories in Mysuru, IT and pharma
-//             in Hyderabad, anything elsewhere)
-//  Page recipe (docs/LAYOUT.md, v4.1):
-//    ModulePage → PageHeader → Explainer → 3–4 StatTiles → the picture
-//    (factories that still owe farmers / a row of counts by kind) →
-//    cards in .ftp-grid; tapping a card opens a DetailSheet with every
-//    stored detail, the seasons, the source and Call / Directions →
-//    charts two to a row → AI insight → Download / Share / Compare.
-//  v5: no emoji (small line icons for kinds of place); sources, "not an
-//  official website" and the stale-data note come from the district shell.
-//  Every number is counted from the rows the API sends; nothing is typed
-//  in by hand. Names, descriptions and figures from the database stay as
-//  published. Words live in "page_industries".
+// Local industries — the places that give work here. In the sugar belt of
+// Karnataka: its sugar factories and the money they still owe farmers.
+//
+//   header   the answer in one or two sentences
+//   cards    one per place or factory, with the icon of its kind; a card
+//            opens a sheet with every stored detail, the source, Call and
+//            Directions. A factory card draws how much cane it can crush
+//
+// No totals of people, visitors or companies: the stored figures are round
+// estimates that overlap (BKC, its diamond bourse and the NSE are one
+// place), so their sum is not a number about the district. Names and figures
+// stay as published. Words live in "page_industries".
 "use client";
 
-import { use, useCallback, useEffect, useState } from "react";
+import { use, useState } from "react";
+import { Factory, MapPin } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
-import { Briefcase, Building2, Coins, Cpu, Factory, Landmark, Layers, Luggage, Sprout, Tractor, Users } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 import { useFactories, useLocalIndustries } from "@/hooks/useRealtimeData";
-import {
-  ModulePage,
-  PageHeader,
-  StatStrip,
-  StatTile,
-  Section,
-  Card,
-  Chips,
-  LoadingShell,
-  ErrorBlock,
-  EmptyState,
-} from "@/components/district/ui";
+import { CardGrid, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Pill, useShowAll } from "@/components/district/ui";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
+import { PageActions } from "@/components/district/page-kit";
 import AIInsightCard from "@/components/common/AIInsightCard";
-import { ChartCard, ChartGradients, Explainer, CHART_AXIS, chartTooltipStyle } from "@/components/district/visuals";
-import { IconPictogram } from "@/components/district/calm-parts";
-import { useDistrictName, useModuleText } from "@/i18n/client";
-import { IconCountRow, TopBarList } from "@/components/money/visuals";
+import { downloadCSV } from "@/lib/csv";
 import { useMoney } from "@/components/money/useMoney";
-import MoneyToolbar, { downloadCsv } from "@/components/money/MoneyToolbar";
-import {
-  FactoryCard,
-  FactorySheet,
-  IndustryCard,
-  IndustrySheet,
-  companiesOf,
-  industryIcon,
-  jobsOf,
-  numeric,
-  useGloss,
-  visitorsOf,
-  type FactoryRow,
-  type LocalIndustry,
-} from "./industry-parts";
+import { TapPicture } from "@/components/district/pictures";
+import { useDistrictName, useModuleText } from "@/i18n/client";
+import { placeLine } from "@/lib/place-line";
+import { topShare } from "@/lib/top-share";
+import { CRORE, FactorySheet, IndustrySheet, companiesOf, numeric, useGloss, visitorsOf, type FactoryRow, type LocalIndustry } from "./industry-parts";
+import { industryIcon } from "./industry-icon";
+import s from "./industries.module.css";
 
-/** One CSV row. */
-type CsvRow = Record<string, string | number | null | undefined>;
-/** What each view reports to the page: freshness date + CSV rows. */
-type ViewData = { asOf: string | null; rows: CsvRow[] };
+/** Districts whose page is about sugar factories. */
+const SUGAR_BELT = new Set(["mandya", "mysuru-rural", "chamarajanagar", "kodagu"]);
 
-const CRORE = 10_000_000;
-const GRID_CARDS = { ["--ftp-grid-min" as string]: "280px" } as React.CSSProperties;
-const GRID_CHARTS = { ["--ftp-grid-min" as string]: "360px", alignItems: "start", marginTop: 28 } as React.CSSProperties;
+type Props = { locale: string; state: string; district: string };
 
-/** The newest `updatedAt` among rows (the API sends it with every row). */
-function latestUpdatedAt(rows: Array<{ updatedAt?: string | null }>): string | null {
-  let best: string | null = null;
-  for (const r of rows) if (r.updatedAt && (!best || r.updatedAt > best)) best = r.updatedAt;
-  return best;
-}
+const CARDS = "repeat(auto-fill, minmax(min(300px, 100%), 1fr))";
 
-/** Cut long names for a chart axis; the tooltip keeps the full name. */
-function shortName(s: string, max = 22): string {
-  return s.length > max ? s.slice(0, max - 1) + "…" : s;
-}
-
-/** A horizontal bar chart in the module hue. Rows are { name (full), label (axis), value }. */
-function HueBarChart({ rows, valueName, format }: { rows: Array<{ name: string; label: string; value: number }>; valueName: string; format: (v: number) => string }) {
-  return (
-    <ResponsiveContainer width="100%" height={Math.max(160, rows.length * 40 + 40)}>
-      <BarChart data={rows} layout="vertical" margin={{ top: 5, right: 16, bottom: 8, left: 0 }}>
-        <ChartGradients />
-        <CartesianGrid strokeDasharray="3 3" stroke="var(--ftp-surface-2)" horizontal={false} />
-        <XAxis type="number" tick={CHART_AXIS} tickFormatter={(v) => format(Number(v))} />
-        <YAxis type="category" dataKey="label" tick={CHART_AXIS} width={130} interval={0} />
-        <Tooltip
-          formatter={(v) => [format(Number(v)), valueName]}
-          labelFormatter={(_, payload) => payload?.[0]?.payload?.name ?? ""}
-          contentStyle={chartTooltipStyle}
-          cursor={{ fill: "var(--hue-tint)" }}
-        />
-        <Bar dataKey="value" fill="url(#ftpHueFillH)" radius={[0, 6, 6, 0]} name={valueName} />
-      </BarChart>
-    </ResponsiveContainer>
-  );
-}
-
-const b = (c: React.ReactNode) => <strong>{c}</strong>;
 const num = (c: React.ReactNode) => <strong className="ftp-num">{c}</strong>;
 
-// ── Which view, which title ───────────────────────────────
-type Mode = "sugar" | "local";
-function getIndustryMeta(district: string): { key: string; icon: LucideIcon; mode: Mode } {
-  if (district === "bengaluru-urban") return { key: "tech", icon: Cpu, mode: "local" };
-  if (district === "mysuru") return { key: "heritage", icon: Landmark, mode: "local" };
-  if (district === "hyderabad") return { key: "hyderabad", icon: Cpu, mode: "local" };
-  // Karnataka sugar belt districts (Mandya, etc.)
-  const sugarDistricts = ["mandya", "mysuru-rural", "chamarajanagar", "kodagu"];
-  if (sugarDistricts.includes(district)) return { key: "sugar", icon: Factory, mode: "sugar" };
-  return { key: "general", icon: Factory, mode: "local" };
+export default function IndustriesPage({ params }: { params: Promise<Props> }) {
+  const place = use(params);
+  return SUGAR_BELT.has(place.district) ? <SugarFactories {...place} /> : <Places {...place} />;
 }
 
-// ── Sugar factories ───────────────────────────────────────
-function SugarView({ district, state, onData }: { district: string; state: string; onData: (d: ViewData) => void }) {
-  const t = useTranslations("page_industries");
-  const m = useMoney();
-  const { data, isLoading, error } = useFactories(district, state);
-  const factories = (data?.data ?? []) as FactoryRow[];
-  const [openId, setOpenId] = useState<string | null>(null);
-  const closeSheet = useCallback(() => setOpenId(null), []);
-  const open = openId ? factories.find((f) => f.id === openId) ?? null : null;
-
-  const totalArrears = factories.reduce((s, f) => s + (f.seasonData[0]?.totalArrears ?? 0), 0);
-  const totalFarmers = factories.reduce((s, f) => s + (f.seasonData[0]?.farmersCount ?? 0), 0);
-  const totalCane = factories.reduce((s, f) => s + (f.seasonData[0]?.totalCaneCrushed ?? 0), 0);
-  const asOf = latestUpdatedAt(factories);
-  const latestSeason = factories.map((f) => f.seasonData[0]?.season).filter(Boolean).sort().pop();
-  const source = { label: t("sourceLabel") };
-
-  // The picture: one factory per factory whose latest season has a recorded
-  // arrears figure; lit when that figure is above zero.
-  const withArrearsFigure = factories.filter((f) => f.seasonData[0]?.totalArrears != null);
-  const owing = withArrearsFigure.filter((f) => (f.seasonData[0]?.totalArrears ?? 0) > 0);
-  const pictoTotal = withArrearsFigure.length <= 12 ? withArrearsFigure.length : 10;
-  const pictoFilled =
-    withArrearsFigure.length <= 12 ? owing.length : withArrearsFigure.length > 0 ? (owing.length / withArrearsFigure.length) * 10 : 0;
-  // Charts: money owed per factory, and cane crushed per factory (latest season).
-  const arrearsChart = owing
-    .map((f) => ({ name: f.name, label: shortName(f.name), value: Number(((f.seasonData[0]?.totalArrears ?? 0) / CRORE).toFixed(2)) }))
-    .sort((a, c) => c.value - a.value);
-  const crushed = factories
-    .map((f) => ({ f, season: f.seasonData[0]?.season, value: f.seasonData[0]?.totalCaneCrushed ?? 0 }))
-    .filter((r) => r.value > 0)
-    .sort((a, c) => c.value - a.value);
-  const tonnes = (n: number) => t("units.tonnes", { n: m.num(n) });
-
-  useEffect(() => {
-    if (!data) return;
-    onData({
-      asOf,
-      rows: factories.flatMap((f) =>
-        f.seasonData.map((s) => ({
-          factory: f.name,
-          location: f.location,
-          season: s.season,
-          cane_crushed_mt: s.totalCaneCrushed ?? "",
-          recovery_pct: s.recoveryPct ?? "",
-          frp_rate: s.frpRate ?? "",
-          sap_rate: s.sapRate ?? "",
-          arrears_cr: s.totalArrears ? (s.totalArrears / CRORE).toFixed(2) : "",
-          farmers: s.farmersCount ?? "",
-          status: s.status,
-        })),
-      ),
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data]);
-
-  if (isLoading) return <LoadingShell rows={4} />;
-  if (error) return <ErrorBlock />;
-  if (factories.length === 0) return <EmptyState title={t("sugar.empty.title")} body={t("sugar.empty.body")} />;
-
+/** What both pages share: the header, the list (or its loading and error states) and the page's end. */
+function Shell({
+  place,
+  answer,
+  source,
+  loading,
+  error,
+  csv,
+  children,
+  why,
+}: {
+  place: Props;
+  answer?: React.ReactNode;
+  source?: string;
+  loading: boolean;
+  error: boolean;
+  csv: Array<Record<string, string | number | null | undefined>>;
+  children: React.ReactNode;
+  /** One "why?" from the figures above. */
+  why: { q: string; a: string } | null;
+}) {
+  const mt = useModuleText();
   return (
-    <>
-      {/* 1. The answer in one sentence. */}
-      {withArrearsFigure.length > 0 && (
-        <Explainer>
-          {totalArrears > 0
-            ? t.rich("sugar.explainer", { amount: m.crore(totalArrears / CRORE, 2), owing: owing.length, total: withArrearsFigure.length, num })
-            : t.rich("sugar.explainerNone", { total: withArrearsFigure.length, num })}{" "}
-          {t("sugar.explainerTap")}
-        </Explainer>
+    <ModulePage>
+      <PageHeader title={mt.label("industries")} description={answer} source={answer && source ? { label: source } : undefined} />
+      {loading && <LoadingShell rows={5} />}
+      {error && <ErrorBlock />}
+      {children}
+      {answer && (
+        <>
+          {why && <TopicWhy {...place} why={why} />}
+          <TopicNext {...place} topic="industries" />
+          <div style={{ marginTop: 24 }}>
+            <AIInsightCard module="industries" district={place.district} />
+          </div>
+          <div style={{ marginTop: 24 }}>
+            <PageActions
+              locale={place.locale}
+              district={place.district}
+              moduleSlug="industries"
+              shareText={mt.label("industries")}
+              onCsv={csv.length > 0 ? () => downloadCSV(csv, `${place.district}-industries.csv`) : undefined}
+            />
+          </div>
+        </>
       )}
-
-      {/* 2. The big numbers. */}
-      <StatStrip cols={4}>
-        <StatTile icon={Factory} label={t("sugar.tiles.factories")} value={m.num(factories.length)} asOf={asOf} />
-        <StatTile
-          icon={Coins}
-          label={t("sugar.tiles.arrears")}
-          value={totalArrears > 0 ? m.num(totalArrears / CRORE, 2) : "—"}
-          unit={totalArrears > 0 ? t("units.crore") : undefined}
-          sub={latestSeason ? t("sugar.tiles.arrearsSubSeason", { season: latestSeason }) : t("sugar.tiles.arrearsSub")}
-        />
-        <StatTile icon={Sprout} label={t("sugar.tiles.farmers")} value={totalFarmers ? m.num(totalFarmers) : "—"} sub={latestSeason ? t("season", { season: latestSeason }) : undefined} />
-        <StatTile icon={Tractor} label={t("sugar.tiles.cane")} value={totalCane ? m.num(totalCane) : "—"} sub={t("sugar.tiles.caneSub")} />
-      </StatStrip>
-
-      {/* 3. The picture: who still owes farmers money. Needs two factories with a figure. */}
-      {withArrearsFigure.length >= 2 && (
-        <Card padding={18} style={{ marginTop: 16 }}>
-          <IconPictogram
-            total={pictoTotal}
-            filled={pictoFilled}
-            icon={Factory}
-            label={
-              withArrearsFigure.length <= 12
-                ? t("sugar.pictogramCount", { owing: owing.length, total: withArrearsFigure.length })
-                : t("sugar.pictogramShare", { n: Math.round(pictoFilled) })
-            }
-          />
-        </Card>
-      )}
-
-      {/* 4. Factories as cards; tap one for its seasons, Call and Directions. */}
-      <Section title={t("sugar.listTitle", { n: factories.length })}>
-        <div className="ftp-grid" style={GRID_CARDS}>
-          {factories.map((f) => (
-            <FactoryCard key={f.id} f={f} onOpen={() => setOpenId(f.id)} />
-          ))}
-        </div>
-      </Section>
-
-      {/* 5. Charts. */}
-      {(arrearsChart.length >= 2 || crushed.length >= 2) && (
-        <div className="ftp-grid" style={GRID_CHARTS}>
-          {arrearsChart.length >= 2 && (
-            <ChartCard
-              title={t("sugar.arrearsChart.title")}
-              units={t("sugar.arrearsChart.units")}
-              simple={t.rich("sugar.arrearsChart.simple", { name: arrearsChart[0].name, amount: m.crore(arrearsChart[0].value, 2), b })}
-              source={source}
-              asOf={asOf}
-              table={arrearsChart.map((r) => ({ label: r.name, value: m.crore(r.value, 2) }))}
-            >
-              <HueBarChart rows={arrearsChart} valueName={t("sugar.arrearsChart.legend")} format={(v) => m.crore(v)} />
-            </ChartCard>
-          )}
-          {crushed.length >= 2 && (
-            <ChartCard
-              title={t("sugar.crushed.title")}
-              units={t("sugar.crushed.units")}
-              simple={t.rich("sugar.crushed.simple", { name: crushed[0].f.name, amount: tonnes(crushed[0].value), b })}
-              source={source}
-              asOf={asOf}
-              table={crushed.slice(0, 5).map((r) => ({ label: r.f.name, value: tonnes(r.value) }))}
-            >
-              <TopBarList
-                rows={crushed.map((r) => ({
-                  key: r.f.id,
-                  label: r.f.name,
-                  sub: r.season ? t("season", { season: r.season }) : undefined,
-                  value: r.value,
-                  display: tonnes(r.value),
-                }))}
-              />
-            </ChartCard>
-          )}
-        </div>
-      )}
-
-      <FactorySheet f={open} onClose={closeSheet} />
-    </>
+    </ModulePage>
   );
 }
 
-// ── Every listed place (IT parks, heritage, factories, markets …) ──
-function LocalView({ district, state, metaKey, onData }: { district: string; state: string; metaKey: string; onData: (d: ViewData) => void }) {
+function SugarFactories(place: Props) {
   const t = useTranslations("page_industries");
   const m = useMoney();
   const gloss = useGloss();
-  const districtName = useDistrictName(state, district);
-  const { data, isLoading, error } = useLocalIndustries(district, state);
-  const industries = (data?.data ?? []) as LocalIndustry[];
-  const [kind, setKind] = useState("all");
+  const districtName = useDistrictName(place.state, place.district);
+  const { data, isLoading, error } = useFactories(place.district, place.state);
+  const factories = (data?.data ?? []) as FactoryRow[];
   const [openId, setOpenId] = useState<string | null>(null);
-  const closeSheet = useCallback(() => setOpenId(null), []);
-  const open = openId ? industries.find((p) => p.id === openId) ?? null : null;
-  const asOf = latestUpdatedAt(industries);
-  const source = { label: t("sourceLabel") };
 
-  // Kinds of place, counted from the rows (largest first).
-  const counts = new Map<string, { n: number; sample: LocalIndustry }>();
-  for (const p of industries) {
-    const c = p.category?.trim() || "Other";
-    const cur = counts.get(c);
-    counts.set(c, { n: (cur?.n ?? 0) + 1, sample: cur?.sample ?? p });
-  }
-  const kinds = [...counts.entries()].sort((a, c) => c[1].n - a[1].n);
-  const shown = kind === "all" ? industries : industries.filter((p) => (p.category?.trim() || "Other") === kind);
+  const latest = factories.map((f) => f.seasonData[0]).filter((x) => x !== undefined);
+  const sum = (key: "totalArrears" | "farmersCount" | "totalCaneCrushed") => latest.reduce((n, x) => n + (x[key] ?? 0), 0);
+  const recorded = latest.filter((x) => x.totalArrears != null);
+  const owing = recorded.filter((x) => (x.totalArrears ?? 0) > 0);
+  const cane = sum("totalCaneCrushed");
+  const farmers = sum("farmersCount");
+  const biggest = Math.max(0, ...factories.map((f) => f.capacity ?? 0));
 
-  // Totals that only count rows that report a figure.
-  const withJobs = industries.map((p) => ({ p, value: jobsOf(p) })).filter((r): r is { p: LocalIndustry; value: number } => r.value !== null).sort((a, c) => c.value - a.value);
-  const jobsTotal = withJobs.reduce((s, r) => s + r.value, 0);
-  const withVisitors = industries.map((p) => ({ p, value: visitorsOf(p) })).filter((r): r is { p: LocalIndustry; value: number } => r.value !== null).sort((a, c) => c.value - a.value);
-  const visitorsTotal = withVisitors.reduce((s, r) => s + r.value, 0);
-  const withCompanies = industries.map((p) => ({ p, value: companiesOf(p) })).filter((r): r is { p: LocalIndustry; value: number } => r.value !== null).sort((a, c) => c.value - a.value);
-  const companiesTotal = withCompanies.reduce((s, r) => s + r.value, 0);
+  return (
+    <Shell
+      place={place}
+      loading={isLoading}
+      error={Boolean(error)}
+      answer={
+        factories.length === 0 ? undefined : (
+          <>
+            {recorded.length === 0
+              ? t.rich("sugar.count", { total: factories.length, district: districtName, num })
+              : owing.length > 0
+                ? t.rich("sugar.owed", { amount: m.crore(sum("totalArrears") / CRORE, 2), owing: owing.length, total: recorded.length, num })
+                : t.rich("sugar.none", { total: recorded.length, num })}
+            {cane > 0 && farmers > 0 && <> {t("sugar.crushed", { cane: m.num(cane), farmers: m.num(farmers) })}</>}
+          </>
+        )
+      }
+      why={owing.length > 0 ? { q: t("sugar.whyQ"), a: t("sugar.whyA") } : recorded.length === 0 ? { q: t("sugar.noFigureQ"), a: t("sugar.noFigureA") } : null}
+      csv={factories.flatMap((f) =>
+        f.seasonData.map((x) => ({
+          factory: f.name,
+          location: f.location,
+          season: x.season,
+          cane_crushed_mt: x.totalCaneCrushed ?? "",
+          recovery_pct: x.recoveryPct ?? "",
+          frp_rate: x.frpRate ?? "",
+          sap_rate: x.sapRate ?? "",
+          arrears_cr: x.totalArrears ? (x.totalArrears / CRORE).toFixed(2) : "",
+          farmers: x.farmersCount ?? "",
+          status: x.status,
+        })),
+      )}
+    >
+      {factories.length > 0 && (
+        <CardGrid cols="repeat(auto-fit, minmax(min(280px, 100%), 1fr))">
+          {factories.map((f) => {
+            const season = f.seasonData[0];
+            const owed = season?.totalArrears;
+            const where = placeLine(f.location, f.taluk);
+            return (
+              <TapPicture
+                key={f.id}
+                media={<IconChip icon={Factory} size={40} />}
+                title={<span lang="en">{f.name}</span>}
+                local={gloss("factoryType", f.type)}
+                badge={owed == null ? undefined : <Pill tone={owed > 0 ? "warn" : "live"}>{owed > 0 ? t("sugar.owes", { amount: m.crore(owed / CRORE, 2) }) : t("sugar.paid")}</Pill>}
+                onOpen={() => setOpenId(f.id)}
+              >
+                {where && <span className={s.place}><MapPin size={16} aria-hidden /><span>{where}</span></span>}
+                {f.capacity != null && f.capacity > 0 && (
+                  <span className={s.figure}>
+                    <span className="ftp-body">{t("sugar.sheet.capacity")}</span>
+                    <span className={`ftp-body ${s.value}`}>{t("sugar.sheet.capacityValue", { n: m.num(f.capacity) })}</span>
+                    <span aria-hidden className={s.track}><span className={s.fill} style={{ width: `${(f.capacity / biggest) * 100}%` }} /></span>
+                  </span>
+                )}
+                {season && <span className="ftp-body">{t("season", { season: season.season })}</span>}
+              </TapPicture>
+            );
+          })}
+        </CardGrid>
+      )}
+      <FactorySheet f={factories.find((f) => f.id === openId) ?? null} onClose={() => setOpenId(null)} />
+    </Shell>
+  );
+}
 
-  useEffect(() => {
-    if (!data) return;
-    onData({
-      asOf: latestUpdatedAt(industries),
-      rows: industries.map((p) => ({
+function Places(place: Props) {
+  const t = useTranslations("page_industries");
+  const gloss = useGloss();
+  const districtName = useDistrictName(place.state, place.district);
+  const { data, isLoading, error } = useLocalIndustries(place.district, place.state);
+  const places = (data?.data ?? []) as LocalIndustry[];
+  const [openId, setOpenId] = useState<string | null>(null);
+
+  const counts = new Map<string, number>();
+  for (const p of places) if (p.category?.trim()) counts.set(p.category.trim(), (counts.get(p.category.trim()) ?? 0) + 1);
+  const top = topShare([...counts], ([, n]) => n);
+  const { rows, button } = useShowAll(places);
+
+  return (
+    <Shell
+      place={place}
+      loading={isLoading}
+      error={Boolean(error)}
+      answer={
+        places.length === 0 ? undefined : (
+          <>
+            {t.rich("local.count", { total: places.length, district: districtName, num })}
+            {top?.share === "most" && <> {t("local.top", { name: gloss("cat", top.row[0]), n: top.count })}</>}
+          </>
+        )
+      }
+      why={{ q: t("local.whyQ"), a: t("local.whyA") }}
+      csv={places.map((p) => ({
         name: p.name,
         category: p.category ?? "",
         type: p.type ?? "",
         location: p.location ?? "",
-        employees: jobsOf(p) ?? "",
         visitors_per_year: visitorsOf(p) ?? "",
         companies: companiesOf(p) ?? "",
         area: numeric(p.details?.area) ?? numeric(p.details?.area_acres) ?? "",
         source: p.source ?? "",
-      })),
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data]);
-
-  if (isLoading) return <LoadingShell rows={5} />;
-  if (error) return <ErrorBlock />;
-  if (industries.length === 0) return <EmptyState title={metaKey === "tech" ? t("tech.empty") : t("general.empty")} />;
-
-  const topKind = kinds[0];
-  return (
-    <>
-      {/* 1. The answer in one sentence. */}
-      <Explainer>
-        {t.rich("local.explainer", { total: industries.length, district: districtName, name: gloss("cat", topKind[0]), n: topKind[1].n, num, b })}
-        {withJobs.length > 0 && <> {t.rich("local.explainerJobs", { people: m.num(jobsTotal), places: withJobs.length, num })}</>} {t("local.explainerTap")}
-      </Explainer>
-
-      {/* 2. The big numbers — only figures the rows report. */}
-      <StatStrip>
-        <StatTile icon={Building2} label={t("local.tiles.listed")} value={m.num(industries.length)} asOf={asOf} />
-        <StatTile icon={Layers} label={t("local.tiles.kinds")} value={m.num(kinds.length)} />
-        {withJobs.length > 0 && (
-          <StatTile icon={Users} label={t("local.tiles.jobs")} value={m.num(jobsTotal)} sub={t("local.tiles.reportedBy", { n: withJobs.length })} />
-        )}
-        {withVisitors.length > 0 ? (
-          <StatTile icon={Luggage} label={t("facts.visitors")} value={m.num(visitorsTotal)} sub={t("local.tiles.reportedBy", { n: withVisitors.length })} />
-        ) : withCompanies.length > 0 ? (
-          <StatTile icon={Briefcase} label={t("facts.companies")} value={m.num(companiesTotal)} sub={t("local.tiles.reportedBy", { n: withCompanies.length })} />
-        ) : null}
-      </StatStrip>
-
-      {/* 3. The picture: what kinds of place this district has, one tile per kind. */}
-      {kinds.length >= 2 && (
-        <div style={{ marginTop: 16 }}>
-          <IconCountRow
-            label={t("local.kindsAria")}
-            items={kinds.slice(0, 8).map(([c, v]) => ({ key: c, icon: industryIcon(v.sample), count: m.num(v.n), label: gloss("cat", c) }))}
-          />
-        </div>
-      )}
-
-      {/* 4. The list: every place as a card; tap for everything stored about it. */}
-      <Section title={t("local.listTitle", { n: industries.length })}>
-        {kinds.length >= 2 && (
-          <div style={{ marginBottom: 16 }}>
-            <Chips
-              label={t("local.filterAria")}
-              value={kind}
-              onChange={setKind}
-              // Counts are in the picture above, so the chips stay short.
-              items={[{ value: "all", label: t("local.all") }, ...kinds.map(([c]) => ({ value: c, label: gloss("cat", c) }))]}
-            />
-          </div>
-        )}
-        <div className="ftp-grid" style={GRID_CARDS}>
-          {shown.map((p) => (
-            <IndustryCard key={p.id} p={p} onOpen={() => setOpenId(p.id)} />
+      }))}
+    >
+      {places.length > 0 && (
+        <CardGrid cols={CARDS}>
+          {rows.map((p) => (
+            <TapPicture
+              key={p.id}
+              media={<IconChip icon={industryIcon(p)} size={40} />}
+              title={<span lang="en">{p.name}</span>}
+              local={gloss("cat", p.type || p.category) || undefined}
+              onOpen={() => setOpenId(p.id)}
+            >
+              {p.location && <span className={s.place}><MapPin size={16} aria-hidden /><span lang="en">{p.location}</span></span>}
+            </TapPicture>
           ))}
-        </div>
-      </Section>
-
-      {/* 5. Charts: who gives the most work, most visited, most companies. */}
-      {(withJobs.length >= 2 || withVisitors.length >= 2 || withCompanies.length >= 2) && (
-        <div className="ftp-grid" style={GRID_CHARTS}>
-          {withJobs.length >= 2 && (
-            <ChartCard
-              title={t("general.jobs.title")}
-              units={t("general.jobs.units")}
-              simple={t.rich("general.jobs.simple", { name: withJobs[0].p.name, n: m.num(withJobs[0].value), b })}
-              source={source}
-              asOf={asOf}
-              table={withJobs.slice(0, 5).map((r) => ({ label: r.p.name, value: m.num(r.value) }))}
-            >
-              <TopBarList
-                rows={withJobs.map((r) => ({
-                  key: r.p.id,
-                  label: r.p.name,
-                  sub: gloss("cat", r.p.category) || undefined,
-                  icon: industryIcon(r.p),
-                  value: r.value,
-                  display: m.num(r.value),
-                }))}
-              />
-            </ChartCard>
-          )}
-          {withVisitors.length >= 2 && (
-            <ChartCard
-              title={t("local.visitors.title")}
-              units={t("local.visitors.units")}
-              simple={t.rich("local.visitors.simple", { name: withVisitors[0].p.name, n: m.num(withVisitors[0].value), b })}
-              source={source}
-              asOf={asOf}
-              table={withVisitors.slice(0, 5).map((r) => ({ label: r.p.name, value: m.num(r.value) }))}
-            >
-              <TopBarList
-                rows={withVisitors.map((r) => ({ key: r.p.id, label: r.p.name, icon: industryIcon(r.p), value: r.value, display: m.num(r.value) }))}
-              />
-            </ChartCard>
-          )}
-          {withCompanies.length >= 2 && (
-            <ChartCard
-              title={t("tech.companies.title")}
-              units={t("tech.companies.units")}
-              simple={t.rich("tech.companies.simple", { name: withCompanies[0].p.name, n: m.num(withCompanies[0].value), b })}
-              source={source}
-              asOf={asOf}
-              table={withCompanies.slice(0, 5).map((r) => ({ label: r.p.name, value: t("tech.companies.value", { n: m.num(r.value) }) }))}
-            >
-              <HueBarChart
-                rows={withCompanies.slice(0, 8).map((r) => ({ name: r.p.name, label: shortName(r.p.name), value: r.value }))}
-                valueName={t("facts.companies")}
-                format={(v) => m.num(v)}
-              />
-            </ChartCard>
-          )}
-        </div>
+        </CardGrid>
       )}
-
-      <IndustrySheet p={open} onClose={closeSheet} />
-    </>
-  );
-}
-
-// ── Main Page ─────────────────────────────────────────────
-export default function IndustriesPage({ params }: { params: Promise<{ locale: string; state: string; district: string }> }) {
-  const { locale, state, district } = use(params);
-  const t = useTranslations("page_industries");
-  const mt = useModuleText();
-  const meta = getIndustryMeta(district);
-  const title = meta.key === "sugar" || meta.key === "general" ? mt.label("industries") : t(`meta.${meta.key}.title`);
-  // Filled in by whichever view is showing (see ViewData above).
-  const [view, setView] = useState<ViewData>({ asOf: null, rows: [] });
-
-  return (
-    <ModulePage>
-      <PageHeader
-        icon={meta.icon}
-        title={title}
-        description={t(`meta.${meta.key}.description`)}
-        freshness={view.asOf ? { asOf: view.asOf } : undefined}
-        source={{ label: t("sourceLabel") }}
-      />
-      {meta.mode === "sugar" ? (
-        <SugarView district={district} state={state} onData={setView} />
-      ) : (
-        <LocalView district={district} state={state} metaKey={meta.key} onData={setView} />
-      )}
-
-      <div style={{ marginTop: 24 }}>
-        <AIInsightCard module="industries" district={district} />
-      </div>
-
-      <MoneyToolbar
-        shareTitle={title}
-        onCsv={() => downloadCsv(`${district}-industries.csv`, view.rows)}
-        csvDisabled={view.rows.length === 0}
-        compareHref={`/${locale}/compare?module=industries&a=${district}`}
-      />
-    </ModulePage>
+      {button}
+      <IndustrySheet p={places.find((p) => p.id === openId) ?? null} onClose={() => setOpenId(null)} />
+    </Shell>
   );
 }

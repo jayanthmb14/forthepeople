@@ -29,6 +29,6 @@ export async function GET() {
       })),
     });
   } catch {
-    return NextResponse.json({ districts: [] });
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

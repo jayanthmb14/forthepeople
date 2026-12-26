@@ -12,7 +12,9 @@
 //   cleanHeadline()      publisher suffixes, "India News |" kickers and
 //                        invisible characters out of a headline
 //   displayHeadline()    a headline the feed cut short ends with "…"
-//   isPromotional()      advertorials, price pages and listicles
+//   isPromotional()      a headline of a price page, product page, job
+//                        advert, horoscope, match card or party list
+//   isNotNews()          isPromotional(), or a site that does not report news
 //   isPlaceChecked()     a keyword-only row that may be about another place
 //   newsForDisplay()     all of the above over one district's rows
 //   newsDisplayTitle()   one row's headline exactly as the list shows it
@@ -69,7 +71,8 @@ export function cleanHeadline(raw: string, publisher?: string | null): string {
   for (let i = 0; i < 2 && LEADING_KICKER.test(t); i++) t = t.replace(LEADING_KICKER, "");
   // Strip up to two trailing outlet segments: "… | Tap to know more | Inshorts".
   for (let i = 0; i < 2; i++) {
-    const m = /\s+(?:\||-)\s+([^|]+)$/.exec(t);
+    // The last segment only: "… | Latest News Delhi - Hindustan Times" is two.
+    const m = /\s+[|-]\s+((?:(?!\s[|-]\s).)+)$/.exec(t);
     if (!m || !isOutletSegment(m[1], publisher)) break;
     t = t.slice(0, m.index).trim();
   }
@@ -114,25 +117,105 @@ export function newsDisplayTitle(row: { title: string; publisher?: string | null
 
 // ── Promotions ──────────────────────────────────────────────
 /**
- * Advertorials, daily price pages and travel listicles. They are not civic
- * news; the job does not save them and the list does not show them.
+ * Pages that are not news: price and product pages, horoscopes, job
+ * adverts, match cards, shop openings, party lists. The job does not save
+ * them and the list does not show them. Every pattern is a page type, not a
+ * topic, and all but the daily pages give way to EVENT: "Petrol price in
+ * Pune on 24 December" is a page, "Petrol prices in Karnataka hiked by
+ * Rs 3" is news (tests/news-quality.test.ts has both kinds).
  */
-const PROMO_RE = new RegExp(
-  [
-    String.raw`\branked\s+(?:#|no\.?\s*)?1\b`,
-    String.raw`\b(?:gold|silver|petrol|diesel)\s+(?:rate|rates|price|prices)\s+today\b`,
-    String.raw`\bplaces\s+you\s+(?:can|must|should)\s+(?:explore|visit)\b`,
-    String.raw`\bthings\s+to\s+do\b`,
-    String.raw`\bhair\s+(?:restoration|transplant)\b`,
-    String.raw`\breal\s+estate\s+(?:companies|hotspots?)\b`,
-    String.raw`\bdestination\s+wedding\b`,
-    String.raw`\b(?:horoscope|lottery\s+result)s?\b`,
-  ].join("|"),
-  "i",
-);
+const anyOf = (patterns: string[]) => new RegExp(patterns.join("|"), "i");
+
+/** Printed every day whatever happened: never news. */
+const DAILY_PAGE_RE = anyOf([
+  String.raw`\b(?:gold|silver|petrol|diesel|vegetable)\s+(?:rate|price)s?\s+today\b`,
+  String.raw`\b(?:gold|silver|petrol|diesel)\s+(?:rate|price)s?\s+in\s+[\w\s]+\s+today\b`,
+  String.raw`\b(?:horoscope|rashifal|numerology)s?\b`,
+]);
+
+/** Makers whose model pages ("Hero Splendor Plus price in Mysuru") Google News lists for every city. */
+const MAKERS =
+  "ather|honda|hero|tvs|bajaj|yamaha|suzuki|royal enfield|ola|ktm|jawa|vida|maruti|hyundai|tata|mahindra|kia|toyota|mg|skoda|volkswagen|renault|nissan|citroen|byd|samsung|oneplus|iphone|vivo|oppo|realme|redmi|xiaomi";
+
+const PROMO_RE = anyOf([
+  // "Labs Ranked #1 in Diagnostics", but not a district's exam or cleanliness rank
+  String.raw`^(?!.*\b(?:sslc|puc|exams?|results?|swachh|clean\w*|nirf|literacy|district|city)\b).*\branked\s+(?:#|no\.?\s*)?1\b`,
+  // Prices, vehicles and products
+  String.raw`\b(?:gold|silver|petrol|diesel)\s+(?:rate|price)s?\s+(?:in|on)\b`,
+  String.raw`\bon[- ]road\s+prices?\b`,
+  String.raw`\bex[- ]showroom\s+price`,
+  String.raw`^(?:${MAKERS})\b.*\bprice\s+in\b`,
+  String.raw`\bspec(?:s|ifications)\s*(?:,|and|&)\s*(?:features|price|mileage)\b`,
+  String.raw`\b(?:mileage|price)\s*(?:,|and|&)\s*(?:specs|specifications|features|colou?rs|variants)\b`,
+  String.raw`\bemi\s+(?:calculator|plans?|options?|starts?)\b`,
+  String.raw`\b(?:coupon|promo)\s+codes?\b`,
+  String.raw`^(?!.*\b(?:fines?|challans?|tax|dues)\b).*\b(?:flat|up\s*to)\s+\d+%\s+off\b`,
+  String.raw`\b\d\s*bhk\b.*\bfor\s+(?:sale|rent)\b`,
+  // A company's new shop, but not one opened by a minister, farmers or a women's group
+  String.raw`^(?!.*\b(?:minister|cm|governor|mla|khadi|nandini|kmf|hopcoms|farmers?|women|shg|self-help|tribal|weavers?|artisans?|co-?operative)\b).*\bopens?\b.*\b(?:retail|flagship|franchise|exclusive\s+brand)\s+(?:kiosk|store|outlet|showroom|boutique)\b`,
+  // Share tips
+  String.raw`\bstocks?\s+to\s+(?:buy|watch)\b`,
+  String.raw`\bipo\s+(?:gmp|allotment|subscription)\b`,
+  // Match pages
+  String.raw`\b(?:live\s+score|scorecard|dream11|race\s+results)\b`,
+  String.raw`\bdetails,\s*matches,\s*stats\b`,
+  String.raw`\bunder-\d+s?\s+vs?\.?\s`,
+  // Almanacs and lotteries
+  String.raw`\b(?:panchang|lottery\s+result)s?\b`,
+  // Job adverts: "…: apply online" (people who "apply for 500 peon jobs" are news)
+  String.raw`\b(?:recruitment|vacanc(?:y|ies)|hiring|jobs?)\b.*\bapply\s+(?:now|online|here|by|before|for|till)\b`,
+  String.raw`\bapply\s+(?:now|online|here)\b.*\b(?:vacanc(?:y|ies)|jobs?)\b`,
+  String.raw`^apply\s+for\b.*\b(?:vacanc(?:y|ies)|jobs?|posts?)\b`,
+  String.raw`\bwalk[- ]in\s+interviews?\b`,
+  // Lists and going out
+  String.raw`\bplaces\s+you\s+(?:can|must|should)\s+(?:explore|visit)\b`,
+  String.raw`\bthings\s+to\s+do\b`,
+  String.raw`^\d+\s+(?:new\s+year|christmas|diwali|holi|valentine)\S*\s.*\b(?:parties|getaways|gifts?)\b`,
+  String.raw`^\d+\s+best\s+(?:places|restaurants|cafes|hotels|gifts?|phones?|cars|bikes|getaways)\b`,
+  String.raw`^(?:the\s+)?(?:top|best)\s+\d+\s+(?:places|restaurants|cafes|hotels|schools|colleges|gifts?|phones?|cars|bikes)\b`,
+  String.raw`\bfoodies\b`,
+  String.raw`^review\s*:.*\b(?:restaurant|cafe|bar|menu|flavou?rs?|chicken|biryani|dish(?:es)?|film|movie|phone)\b`,
+  String.raw`\bhair\s+(?:restoration|transplant)\b`,
+  String.raw`\breal\s+estate\s+(?:companies|hotspots?)\b`,
+  String.raw`\bdestination\s+wedding\b`,
+  // A picture page with no headline of its own
+  String.raw`^in\s+(?:pictures|photos|pics)\W*$`,
+]);
+
+/** Something happened, or somebody said something: words that price, product and job pages do not use. */
+const EVENT_RE = anyOf([
+  String.raw`\b(?:dies?|died|dead|deaths?|kill\w*|injur\w*|arrest\w*|raid\w*|booked|held\s+for|detain\w*|bust\w*|thieves|stolen|blaze|fire\s+(?:at|in)|falls?\s+ill)\b`,
+  String.raw`\b(?:scams?|racket|fraud|cheat\w*|duped?|fined|threats?|probe|court|hc|ban(?:s|ned))\b`,
+  String.raw`\b(?:protest\w*|demand(?:s|ed|ing)?|seeks?|alleg\w+|accus\w+|says?|said|ask(?:s|ed)|urge[sd]?|order(?:s|ed)|abandoned)\b`,
+  String.raw`\b(?:hike[ds]?|raise[ds]?|cuts?|slash\w*|soar\w*|crash\w*|jump(?:s|ed)|on\s+the\s+rise|(?:up|down)\s+by|falls?|fell)\b`,
+]);
 
 export function isPromotional(title: string): boolean {
-  return PROMO_RE.test(title);
+  const t = title.trim();
+  return DAILY_PAGE_RE.test(t) || (PROMO_RE.test(t) && !EVENT_RE.test(t));
+}
+
+/**
+ * Sites Google News lists that do not report news: vehicle, property and
+ * job portals, share-market notice pages, score pages, hotel and design
+ * trade pages, and social networks (the link opens a post, not a report).
+ * Compared in lower case with everything but letters and digits removed.
+ */
+const NOT_NEWS_SITES = new Set([
+  "bikewale", "bikedekho", "cardekho", "carwale", "zigwheels", "91wheels", "cars24",
+  "magicbricks", "99acres", "nobroker", "housingcom", "justdial", "indiamart", "goodreturns", "bankbazaar",
+  "naukri", "naukricom", "indeed", "shine", "freejobalert", "sarkariresult",
+  "scanxtrade", "tradingview", "equitybulls", "marketscreener",
+  "cricbuzz", "bcci", "bccitv", "espncricinfo", "sofascore",
+  "hospibuz", "bwhotelier", "architecturelive", "archdaily", "medianews4u", "vogueindia",
+  "linkedin", "facebook", "instagram", "youtube", "reddit", "quora", "twitter", "x", "howllink",
+]);
+
+const siteKey = (name: string | null | undefined): string => (name ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/** True for a page that is not a news report, by its headline or by who published it. */
+export function isNotNews(item: { title: string; publisher?: string | null; source?: string | null }): boolean {
+  return isPromotional(item.title) || NOT_NEWS_SITES.has(siteKey(item.publisher)) || NOT_NEWS_SITES.has(siteKey(item.source));
 }
 
 // ── Place ───────────────────────────────────────────────────
@@ -166,7 +249,7 @@ export interface NewsDisplayRow extends NewsRowLike {
 
 /**
  * The rows a district's news list may show, cleaned and in the same order:
- * promotions and keyword-only rows that may be about another place are
+ * pages that are not news and keyword-only rows that may be about another place are
  * left out; headlines are cleaned; category (always keyword-based) and a
  * keyword row's page tag follow today's classifier (rows saved by the old
  * substring classifier said "Crop prices" for "Kalaburagi").
@@ -178,7 +261,7 @@ export function newsForDisplay<T extends NewsDisplayRow>(
   const out: T[] = [];
   for (const row of rows) {
     const title = cleanHeadline(row.title, row.publisher ?? row.source);
-    if (isPromotional(title)) continue;
+    if (isNotNews({ ...row, title })) continue;
     if (!isPlaceChecked({ ...row, title }, place.districtName, place.stateName)) continue;
     const keywordOnly = !row.classifiedBy || row.classifiedBy === "keyword";
     out.push({

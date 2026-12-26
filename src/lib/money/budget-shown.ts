@@ -60,3 +60,13 @@ export function rowsSource(rows: Array<{ source?: string | null; sourceUrl?: str
   const [label] = [...names];
   return href ? { label, href } : { label };
 }
+
+/** Given and spent, added up. `published` counts the rows whose spending is known (0 stored = not published). */
+export function budgetTotals(rows: ReadonlyArray<{ allocated: number; spent: number }>): { given: number; spent: number; published: number; rows: number } {
+  return {
+    given: rows.reduce((s, r) => s + r.allocated, 0),
+    spent: rows.reduce((s, r) => s + r.spent, 0),
+    published: rows.filter((r) => r.spent > 0).length,
+    rows: rows.length,
+  };
+}

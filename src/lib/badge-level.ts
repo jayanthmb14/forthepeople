@@ -24,10 +24,3 @@ export function getMonthsActive(activatedAt: Date | null): number {
     (Date.now() - activatedAt.getTime()) / (30 * 24 * 60 * 60 * 1000)
   );
 }
-
-export const BADGE_COLORS: Record<string, { bg: string; text: string; border: string }> = {
-  bronze: { bg: "#FED7AA", text: "#9A3412", border: "#CD7F32" },
-  silver: { bg: "#F1F5F9", text: "#475569", border: "#C0C0C0" },
-  gold: { bg: "#FEF3C7", text: "#92400E", border: "#FFD700" },
-  platinum: { bg: "#EDE9FE", text: "#5B21B6", border: "#E5E4E2" },
-};

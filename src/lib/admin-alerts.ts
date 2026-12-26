@@ -6,6 +6,8 @@
 
 import { Resend } from "resend";
 import { prisma } from "@/lib/db";
+import { errorSummary } from "@/lib/error-summary";
+import { escapeHtml } from "@/lib/escape-html";
 
 type AlertLevel = "critical" | "warning" | "info";
 
@@ -19,8 +21,7 @@ interface AlertPayload {
 }
 
 /** Titles, messages and details can hold text a visitor typed. */
-const esc = (v: string | number) =>
-  String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const esc = (v: string | number) => escapeHtml(String(v));
 
 // In-memory rate limiter
 const alertLog = new Map<string, number[]>();
@@ -80,7 +81,7 @@ export async function sendAdminAlert(payload: AlertPayload): Promise<boolean> {
       });
       emailed = true;
     } catch (err) {
-      console.error("[admin-alert] Email failed:", err instanceof Error ? err.message : err);
+      console.error("[admin-alert] Email failed:", errorSummary(err));
     }
   }
 
@@ -98,7 +99,7 @@ export async function sendAdminAlert(payload: AlertPayload): Promise<boolean> {
       },
     });
   } catch (dbErr) {
-    console.error("[admin-alert] DB store failed:", dbErr);
+    console.error("[admin-alert] DB store failed:", errorSummary(dbErr));
   }
 
   return emailed;

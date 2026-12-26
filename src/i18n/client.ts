@@ -15,24 +15,28 @@ import { intlLocale, NUMBER_LOCALE } from "./languages";
 import { SIDEBAR_MODULES, MODULE_GROUPS, getModuleGroup } from "@/lib/constants/sidebar-modules";
 import { INDIA_STATES, getDistrict } from "@/lib/constants/districts";
 import { placeName } from "./place-name";
-import { formatDate } from "./format-date";
+import { formatDate, formatTime } from "./format-date";
+import { useHydrated } from "@/hooks/useHydrated";
 
 
 /** Locale-aware number and date formatting (IST for dates). */
 export function useFormat() {
   const locale = useLocale();
   const intl = intlLocale(locale);
+  const hydrated = useHydrated();
   return {
     locale,
     intl,
     number: (n: number, opts?: Intl.NumberFormatOptions) => n.toLocaleString(NUMBER_LOCALE, opts),
-    /** Kannada is written day first with full month names (format-date.ts). */
+    /** Kannada and Hindi: day first, full month names (format-date.ts). */
     date: (d: Date | string | number, opts?: Intl.DateTimeFormatOptions) =>
       formatDate(d, intl, { timeZone: "Asia/Kolkata", ...opts }),
     time: (d: Date | string | number, opts?: Intl.DateTimeFormatOptions) =>
-      new Date(d).toLocaleTimeString(intl, { timeZone: "Asia/Kolkata", ...opts }),
-    /** "5 hours ago" / "5 ಗಂಟೆಗಳ ಹಿಂದೆ" (Intl.RelativeTimeFormat); older than a week → "12 Sep". */
+      formatTime(d, intl, { timeZone: "Asia/Kolkata", ...opts }),
+    /** "5 hours ago" / "5 ಗಂಟೆಗಳ ಹಿಂದೆ" (Intl.RelativeTimeFormat); older than a week → "12 Sep".
+     *  The page as published says the date: a file can be hours old. */
     ago: (d: Date | string | number) => {
+      if (!hydrated) return formatDate(d, intl, { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
       const diffMin = Math.round((new Date(d).getTime() - Date.now()) / 60000);
       const rtf = new Intl.RelativeTimeFormat(intl, { numeric: "auto" });
       if (Math.abs(diffMin) < 60) return rtf.format(diffMin, "minute");
@@ -70,23 +74,17 @@ export function useModuleText() {
 }
 
 /**
- * Reference text that lives in the registry/DB in English: state names and
- * district taglines/badges. Returns the translation when the language has
- * one (messages "states" / "placeLabels"), otherwise the English text.
+ * State names in the reader's language (messages "states"), otherwise the
+ * English name.
  */
 export function usePlaceText() {
   const tState = useTranslations("states");
-  const tLabel = useTranslations("placeLabels");
   const stateSlugByName = (name: string) => INDIA_STATES.find((s) => s.name === name)?.slug;
   return {
     state: (slugOrName: string | null | undefined, fallback?: string) => {
       if (!slugOrName) return fallback ?? "";
       const slug = tState.has(slugOrName) ? slugOrName : stateSlugByName(slugOrName);
       return slug && tState.has(slug) ? tState(slug) : fallback ?? slugOrName;
-    },
-    label: (text: string | null | undefined) => {
-      if (!text) return "";
-      return tLabel.has(text) ? tLabel(text) : text;
     },
   };
 }

@@ -8,9 +8,8 @@
 //  Home page — server-side loaders (database)
 // ═══════════════════════════════════════════════════════════════════════
 //
-//  SERVER ONLY: imports Prisma. src/app/[locale]/page.tsx calls these (and
-//  /api/data/homepage-stats reuses loadDataPointCount so the two agree).
-//  (Prices need no database: see home-markets.ts.)
+//  SERVER ONLY: imports Prisma. src/app/[locale]/page.tsx calls these;
+//  loadDataPointCount is for /api/data/homepage-stats.
 //  Every loader is read-only and never throws: a failed query leaves its
 //  part of the page out (or shows an empty state), it never invents a number.
 //
@@ -20,18 +19,34 @@
 //                 the District row (labelled an estimate)   (= /api/data/glance)
 //    building     InfraProject in the district (LOCAL_INFRA), renamings left
 //                 out, stage "building"                     (= Projects page)
-//    grade        DistrictHealthScore, with its date; `expired` when past
-//                 its own expiry                             (= overview card)
 //    newest       newest weather reading / news story / dam or mandi row we
 //                 collected for the district
 //
 import { prisma } from "@/lib/db";
-import { LOCAL_INFRA, VERIFIED_PANCHAYAT_SOURCES } from "@/lib/data-filters";
-import { COURTSTAT_SOURCE_PREFIX } from "@/lib/courts/snapshot";
-import { JJM_SOURCE } from "@/scraper/lib/jjm";
-import { getPlatformFacts } from "@/lib/platform-facts";
+import {
+  ACTIVE_TRANSPORT,
+  BORN_HERE_PERSONALITY,
+  JJM_DISTRICT_TOTAL,
+  LOCAL_INFRA,
+  NJDG_COURTSTAT,
+  NOT_FROM_NEWS,
+  NOT_FROM_NEWS_OPTIONAL,
+  NOT_STUB_TENDER,
+  OFFICIAL_ALERTS,
+  SHOWN_BUDGET_ALLOCATION,
+  SHOWN_BUDGET_ENTRY,
+  SHOWN_CRIME,
+  SHOWN_SCHEME,
+  SHOWN_SCHOOL,
+  VERIFIED_PANCHAYAT,
+  ECI_RESULT,
+  electionResultsWithheld,
+  shownCropPrices,
+  shownIndustries,
+} from "@/lib/data-filters";
+import { tendersCollectedFor } from "@/lib/constants/tender-portals";
 import { buildMapStat } from "./home-picks";
-import type { IndiaFigure, MapDistrictStat, PlatformStats } from "./home-types";
+import type { IndiaFigure, MapDistrictStat } from "./home-types";
 
 /** A live district row as the page loads it. */
 export interface LiveDistrictRow {
@@ -54,7 +69,7 @@ export async function loadMapStats(districts: LiveDistrictRow[]): Promise<Record
   const year = new Date().getFullYear();
   const safe = <T,>(p: Promise<T>, fallback: T) => p.catch(() => fallback);
 
-  const [profiles, censusRows, projects, scores, newest] = await Promise.all([
+  const [profiles, censusRows, projects, newest] = await Promise.all([
     safe(
       prisma.demographicProfile.findMany({
         where: { districtId: { in: ids }, totalPopulation: { not: null } },
@@ -79,17 +94,10 @@ export async function loadMapStats(districts: LiveDistrictRow[]): Promise<Record
     safe(
       prisma.infraProject.findMany({
         where: { districtId: { in: ids }, ...LOCAL_INFRA },
-        select: { districtId: true, status: true, name: true },
+        select: { districtId: true, status: true, name: true, description: true },
         take: 5000,
       }),
       null,
-    ),
-    safe(
-      prisma.districtHealthScore.findMany({
-        where: { districtId: { in: ids } },
-        select: { districtId: true, grade: true, generatedAt: true, expiresAt: true },
-      }),
-      [],
     ),
     loadNewestPerDistrict(ids),
   ]);
@@ -97,13 +105,11 @@ export async function loadMapStats(districts: LiveDistrictRow[]): Promise<Record
   for (const d of districts) {
     const profile = profiles.find((p) => p.districtId === d.id) ?? null;
     const census = censusRows.find((p) => p.districtId === d.id) ?? null;
-    const score = scores.find((s) => s.districtId === d.id) ?? null;
     out[statKey(d.stateSlug, d.slug)] = buildMapStat({
       profile,
       census,
       districtPopulation: d.population,
       projects: projects ? projects.filter((p) => p.districtId === d.id) : null,
-      score,
       newest: newest.get(d.id) ?? null,
     });
   }
@@ -140,105 +146,81 @@ async function loadNewestPerDistrict(ids: string[]): Promise<Map<string, string>
 //  Platform stats line
 // ─────────────────────────────────────────────────────────────────────
 
+interface LiveRow {
+  slug: string;
+  name: string;
+  tendersActive: boolean;
+  state: { slug: string };
+}
+
 /**
- * The district datasets counted as "data points": one row = one reading,
- * price, project, office, leader, story… held for a LIVE district. The
- * same filters as the pages apply, so nothing is counted that a page would
- * hide (news-written leader / crime / power rows; estimated crime rows;
- * hand-seeded court, tap-water and village-council rows; state-wide projects).
- * Seeded demo tables (rainfall history, traffic fines, sugar factories) are
- * not counted at all.
+ * The rows of a live district that its pages can show, one count per table:
+ * one row = one reading, price, project, office, leader, story... Every
+ * filter is the one the pages use (src/lib/data-filters.ts), so a row no
+ * page shows (switched off, ended, seeded, lifted from a news story) is
+ * not counted. Seeded demo tables (rainfall history, traffic fines) are left
+ * out; tenders count only where the tender page is open.
  */
-/** A constant as an SQL string literal (constants only, never user input). */
-const sqlText = (v: string) => `'${v.replace(/'/g, "''")}'`;
+function shownRowCounts(districts: LiveRow[]) {
+  const slugs = districts.map((d) => d.slug);
+  const tenderPlaces = districts.filter((d) => d.tendersActive && tendersCollectedFor(d.state.slug, d.slug)).map((d) => d.name);
+  const live = { district: { active: true } };
+  const active = { ...live, active: true };
+  const perDistrict = <T extends object>(filter: (slug: string) => T) => ({
+    OR: slugs.map((slug) => ({ AND: [{ district: { slug } }, filter(slug)] })),
+  });
+  return [
+    prisma.cropPrice.count({ where: perDistrict(shownCropPrices) }),
+    prisma.weatherReading.count({ where: live }),
+    prisma.damReading.count({ where: live }),
+    prisma.canalRelease.count({ where: live }),
+    prisma.newsItem.count({ where: { ...live, duplicateOf: null } }),
+    prisma.localAlert.count({ where: { ...active, ...OFFICIAL_ALERTS } }),
+    prisma.leader.count({ where: { ...active, ...NOT_FROM_NEWS_OPTIONAL } }),
+    prisma.electionResult.count({ where: { ...ECI_RESULT, district: { active: true, slug: { in: slugs.filter((s) => !electionResultsWithheld(s)) } } } }),
+    prisma.gramPanchayat.count({ where: { ...live, ...VERIFIED_PANCHAYAT } }),
+    prisma.courtStat.count({ where: { ...live, ...NJDG_COURTSTAT } }),
+    prisma.policeStation.count({ where: live }),
+    prisma.crimeStat.count({ where: { ...live, ...SHOWN_CRIME } }),
+    prisma.infraProject.count({ where: { ...live, ...LOCAL_INFRA } }),
+    prisma.budgetEntry.count({ where: { ...live, ...SHOWN_BUDGET_ENTRY } }),
+    prisma.budgetAllocation.count({ where: { ...live, ...SHOWN_BUDGET_ALLOCATION } }),
+    prisma.tender.count({ where: { locationDistrict: { in: tenderPlaces }, ...NOT_STUB_TENDER } }),
+    prisma.scheme.count({ where: { ...live, ...SHOWN_SCHEME } }),
+    prisma.housingScheme.count({ where: live }),
+    prisma.serviceGuide.count({ where: active }),
+    prisma.govOffice.count({ where: active }),
+    prisma.jJMStatus.count({ where: { ...live, ...JJM_DISTRICT_TOTAL } }),
+    prisma.powerOutage.count({ where: { ...live, ...NOT_FROM_NEWS } }),
+    prisma.busRoute.count({ where: { ...live, ...ACTIVE_TRANSPORT } }),
+    prisma.trainSchedule.count({ where: { ...live, ...ACTIVE_TRANSPORT } }),
+    prisma.school.count({ where: { ...live, ...SHOWN_SCHOOL } }),
+    prisma.soilHealth.count({ where: live }),
+    prisma.agriAdvisory.count({ where: live }),
+    prisma.localIndustry.count({ where: perDistrict(shownIndustries) }),
+    prisma.sugarFactory.count({ where: active }),
+    prisma.populationHistory.count({ where: live }),
+    prisma.demographicProfile.count({ where: live }),
+    prisma.famousPersonality.count({ where: { ...live, ...BORN_HERE_PERSONALITY } }),
+    prisma.rtiStat.count({ where: live }),
+  ];
+}
 
-const COUNTED_TABLES: Array<{ table: string; extra?: string }> = [
-  { table: "CropPrice" },
-  { table: "WeatherReading" },
-  { table: "DamReading" },
-  { table: "CanalRelease" },
-  { table: "NewsItem" },
-  { table: "LocalAlert" },
-  { table: "Leader", extra: `(x."source" IS NULL OR x."source" NOT LIKE 'http%')` },
-  { table: "ElectionResult" },
-  // None shown until a checked source writes them (VERIFIED_PANCHAYAT); the seeded rows are hidden.
-  { table: "GramPanchayat", extra: VERIFIED_PANCHAYAT_SOURCES.length ? `x."source" IN (${VERIFIED_PANCHAYAT_SOURCES.map(sqlText).join(", ")})` : "FALSE" },
-  // Only rows the NJDG collector wrote (NJDG_COURTSTAT); hand seeds are hidden.
-  { table: "CourtStat", extra: `x."source" LIKE ${sqlText(`${COURTSTAT_SOURCE_PREFIX}%`)}` },
-  { table: "PoliceStation" },
-  { table: "CrimeStat", extra: `x."source" NOT LIKE 'http%' AND x."source" NOT ILIKE '%estimat%'` },
-  { table: "InfraProject", extra: `(x."scope" IS NULL OR x."scope" IN ('DISTRICT', 'CITY'))` },
-  { table: "BudgetEntry" },
-  { table: "Scheme" },
-  { table: "HousingScheme" },
-  { table: "ServiceGuide" },
-  { table: "GovOffice" },
-  // Only the JJM dashboard's district total (JJM_DISTRICT_TOTAL); seeded area rows are hidden.
-  { table: "JJMStatus", extra: `x."source" = ${sqlText(JJM_SOURCE)}` },
-  { table: "PowerOutage", extra: `x."source" NOT LIKE 'http%'` },
-  { table: "BusRoute" },
-  { table: "TrainSchedule" },
-  { table: "School" },
-  { table: "SoilHealth" },
-  { table: "AgriAdvisory" },
-  { table: "LocalIndustry" },
-  { table: "PopulationHistory" },
-  { table: "DemographicProfile" },
-  { table: "FamousPersonality" },
-  { table: "RtiStat" },
-];
-
-/** SQL built only from the constant list above (no user input). */
-const DATA_POINTS_SQL = `SELECT (${COUNTED_TABLES.map(
-  ({ table, extra }) =>
-    `(SELECT count(*) FROM "${table}" x JOIN "District" d ON d.id = x."districtId" WHERE d.active${extra ? ` AND ${extra}` : ""})`,
-).join(" + ")})::int AS total`;
-
-/** Rows of district data held for the live districts, or null when the count failed. */
+/** Rows of district data the pages of the live districts can show, or null when the count failed. */
 export async function loadDataPointCount(): Promise<number | null> {
   try {
-    const r = await prisma.$queryRawUnsafe<Array<{ total: number }>>(DATA_POINTS_SQL);
-    const n = Number(r[0]?.total);
-    return Number.isFinite(n) && n > 0 ? n : null;
+    const live = await prisma.district.findMany({ where: { active: true }, select: { slug: true, name: true, tendersActive: true, state: { select: { slug: true } } } });
+    // One transaction, so the counts use one connection.
+    const counts = await prisma.$transaction(shownRowCounts(live));
+    const total = counts.reduce((sum, n) => sum + n, 0);
+    return total > 0 ? total : null;
   } catch {
     return null;
   }
 }
 
-/**
- * The stats row ("Your district data — tracked and checked"):
- *   districts live, states  the live District rows the page loaded from the
- *                           database (the same rows as the "Live districts"
- *                           list, so the two numbers always agree)
- *   dashboards each         the district sidebar (getPlatformFacts →
- *                           DASHBOARDS_PER_DISTRICT = SIDEBAR_MODULES.length)
- *   data points             loadDataPointCount() (null → left out)
- *   updated                 the newest collection time among the live
- *                           districts (from loadMapStats)
- */
-export function platformStats(
-  mapStats: Record<string, MapDistrictStat>,
-  dataPoints: number | null,
-  live: ReadonlyArray<{ stateSlug: string }>,
-): PlatformStats {
-  const facts = getPlatformFacts();
-  const lastUpdate =
-    Object.values(mapStats)
-      .map((s) => s.newest)
-      .filter((x): x is string => Boolean(x))
-      .sort()
-      .at(-1) ?? null;
-  return {
-    activeDistricts: live.length,
-    activeStates: new Set(live.map((d) => d.stateSlug)).size,
-    modulesPerDistrict: facts.modulesPerDistrict,
-    dataPoints,
-    lastUpdate,
-  };
-}
-
 // ─────────────────────────────────────────────────────────────────────
-//  "Explore all of India" — four national figures
+//  Explore India: four national figures
 // ─────────────────────────────────────────────────────────────────────
 
 /**

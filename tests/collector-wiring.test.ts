@@ -44,7 +44,10 @@ describe("MGNREGA lakh counts", () => {
   });
   it("keeps real figures in lakh", () => {
     expect(lakhDisplay(1.92)).toEqual({ kind: "lakh", lakh: 1.92 });
-    expect(lakhDisplay(0.01)).toEqual({ kind: "lakh", lakh: 0.01 });
+    expect(lakhDisplay(0.01)).toEqual({ kind: "about", count: 1000 });
+    expect(lakhDisplay(0.16)).toEqual({ kind: "about", count: 16000 });
+    expect(lakhDisplay(0.29)).toEqual({ kind: "about", count: 29000 });
+    expect(lakhDisplay(1)).toEqual({ kind: "lakh", lakh: 1 });
   });
   it("leaves a missing figure out", () => {
     expect(lakhDisplay(null)).toEqual({ kind: "none" });
