@@ -1,0 +1,154 @@
+{
+  "answer": {
+    "next": "The next holiday on the 2027 list is {name}, on {day}.",
+    "count": "{state} has {n} holidays on its 2027 list. {w} of them fall from Monday to Friday.",
+    "countCentral": "This list has {n} holidays. {w} of them fall from Monday to Friday.",
+    "central": "We could not open an official copy of {state}'s own 2027 list, so these are the central government's holidays.",
+    "over": "All the holidays on the 2027 list are over."
+  },
+  "next": {
+    "title": "The next holiday",
+    "in": "{n, plural, =0 {It is today} =1 {It is tomorrow} other {In # days}}",
+    "after": "After that"
+  },
+  "long": {
+    "title": "Long weekends",
+    "days": "{n} days in a row",
+    "andMore": "{name} and {n} more",
+    "all": "Show all {n} long weekends",
+    "note": "The coloured days are holidays. Saturday and Sunday are counted as free days, but some offices and schools work on Saturday.",
+    "none": "No more long weekends on the 2027 list."
+  },
+  "moon": {
+    "short": "The date can change with the moon",
+    "long": "This date can change. It depends on when the moon is seen.",
+    "key": "A small moon means the date can change. It depends on when the moon is seen."
+  },
+  "year": {
+    "title": "The year, month by month",
+    "empty": "No holiday on the list.",
+    "all": "Show all 12 months"
+  },
+  "leftOut": {
+    "karnataka": "Why are Independence Day, Dussehra and Christmas missing? In 2027 they fall on a Sunday, or on a second or fourth Saturday. Karnataka's list leaves out such days.",
+    "west-bengal": "Why is Independence Day missing? 15 August 2027 is a Sunday. West Bengal's list leaves out days that fall on a Sunday."
+  },
+  "who": {
+    "title": "Who gets these days off?",
+    "name": {
+      "offices": "Government offices",
+      "banks": "Banks",
+      "schools": "Schools",
+      "private": "Private offices and shops"
+    },
+    "offices": "Offices of the state government are closed on these days.",
+    "officesCentral": "This is the list for central government offices in Delhi. State offices follow the state's own list, so some days will differ.",
+    "banks": "Bank holidays can be different. Ask your bank before you go.",
+    "banksToo": "Tamil Nadu's list is for banks too. Banks are also closed on 1 April.",
+    "schools": "School holidays can be different. Ask your school for its own list.",
+    "private": "They may be open. Each one decides for itself."
+  },
+  "why": {
+    "title": "Why it helps to know",
+    "body": "A trip to a closed office can cost you a day's work and the bus fare. Look here before you go for a certificate, a pension or a ration card."
+  },
+  "goOffice": {
+    "q": "Where is the office you need?",
+    "a": "See the government offices"
+  },
+  "goService": {
+    "q": "Which papers should you take?",
+    "a": "See how to get certificates"
+  },
+  "goPlace": {
+    "q": "Where can you go on a free day?",
+    "a": "See the old places near you"
+  },
+  "file": {
+    "add": "Add all these days to my calendar",
+    "title": "Holidays 2027: {state}"
+  },
+  "centralGov": "Central government",
+  "notes": {
+    "moon": "Id, Muharram and Milad follow the moon. The government can move these dates later.",
+    "central": "{state} is reported to have made its own list for 2027. When we can open an official copy, we will show it here.",
+    "karnataka": "We read a copy of the state's notification on the website of a government college.",
+    "tamil-nadu": "1 April 2027 is a holiday for banks only, so it is not in the list above.",
+    "maharashtra": "Bhaubeej, 31 October, is an extra holiday for offices of the state and of local bodies.",
+    "west-bengal": "Some of these days are only for state government offices. Holidays on a Saturday are for offices that work on Saturdays. Two days that are only for North Bengal or the hills are left out.",
+    "delhi": "This is the Delhi government's list. Central government offices in Delhi have the same days, except 15 October.",
+    "change": "A government can add a holiday later in the year."
+  },
+  "source": {
+    "state": "{state}: government notification of holidays in 2027",
+    "central": "Central government: holidays in 2027",
+    "when": "For January to December 2027"
+  },
+  "share": "{place}: the next government holiday is {name}, on {day}.",
+  "name": {
+    "new-year": "New Year's Day",
+    "vivekananda": "Swami Vivekananda's birthday",
+    "sankranti": "Makara Sankranti",
+    "pongal": "Pongal",
+    "thiruvalluvar": "Thiruvalluvar Day",
+    "uzhavar": "Uzhavar Thirunal (farmers' day)",
+    "thai-poosam": "Thai Poosam",
+    "netaji": "Netaji's birthday",
+    "republic": "Republic Day",
+    "saraswati": "Saraswati Puja",
+    "shivaji": "Chhatrapati Shivaji Maharaj Jayanti",
+    "shivaratri": "Maha Shivaratri",
+    "id-fitr": "Id-ul-Fitr (Ramzan)",
+    "doljatra": "Doljatra",
+    "holi": "Holi",
+    "holi-second": "Holi (second day)",
+    "good-friday": "Good Friday",
+    "ugadi": "Ugadi",
+    "telugu-new-year": "Telugu New Year's Day",
+    "gudi-padwa": "Gudi Padwa",
+    "ambedkar": "Dr. B. R. Ambedkar Jayanti",
+    "tamil-new-year": "Tamil New Year's Day",
+    "bengali-new-year": "Bengali New Year's Day",
+    "ram-navami": "Ram Navami",
+    "mahavir": "Mahavir Jayanti",
+    "may-day": "May Day (Labour Day)",
+    "maharashtra-day": "Maharashtra Day",
+    "bakrid": "Bakrid (Id-ul-Zuha)",
+    "buddha": "Buddha Purnima",
+    "muharram": "Muharram",
+    "rathayatra": "Rathayatra",
+    "mookerjee": "Dr. Syama Prasad Mookerjee's birthday",
+    "independence": "Independence Day",
+    "parsi-new-year": "Parsi New Year",
+    "milad": "Id-e-Milad (Prophet's birthday)",
+    "rakhi": "Raksha Bandhan (Rakhi)",
+    "janmashtami": "Krishna Janmashtami",
+    "ganesh": "Ganesh Chaturthi",
+    "viswakarma": "Vishwakarma Puja",
+    "mahalaya": "Mahalaya Amavasya",
+    "gandhi": "Gandhi Jayanti",
+    "durga-6": "Durga Puja, Maha Shashthi",
+    "durga-7": "Durga Puja, Maha Saptami",
+    "durga-8": "Durga Puja, Maha Ashtami",
+    "durga-9": "Durga Puja, Maha Navami",
+    "durga-extra": "Extra day for Durga Puja",
+    "ayudha": "Ayudha Puja",
+    "dussehra": "Dussehra (Vijayadashami)",
+    "valmiki": "Maharishi Valmiki Jayanti",
+    "lakshmi": "Lakshmi Puja",
+    "kali": "Kali Puja",
+    "kali-extra": "Extra day for Kali Puja",
+    "naraka": "Naraka Chaturdashi",
+    "diwali": "Diwali (Deepavali)",
+    "diwali-lakshmi": "Diwali (Lakshmi Pujan)",
+    "diwali-bali": "Diwali (Balipratipada)",
+    "bhaubeej": "Bhaubeej (Bhai Dooj)",
+    "rajyotsava": "Kannada Rajyotsava",
+    "chhat": "Chhath Puja",
+    "chhat-extra": "Extra day for Chhath Puja",
+    "guru-nanak": "Guru Nanak Jayanti",
+    "birsa": "Birsa Munda's birthday",
+    "kanakadasa": "Kanakadasa Jayanti",
+    "christmas": "Christmas"
+  }
+}
