@@ -8,6 +8,8 @@
 .word { font-size: var(--ftp-fs-13); line-height: 18px; }
 /* On a phone the door says it; the word is still read aloud. */
 @media (max-width: 639px) {
-  .week { gap: 6px; }
+  .week { gap: 4px; grid-template-columns: repeat(7, minmax(min-content, 1fr)); }
+  .day { padding-inline: 2px; }
+  .name { font-size: var(--ftp-fs-13); }
   .word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
