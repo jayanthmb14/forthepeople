@@ -1,7 +1,7 @@
 /* Old places to see (PlacesView.tsx). Tokens only. */
 
-.grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
-.place { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px; border: 1px solid var(--ftp-border); border-radius: 12px; background: color-mix(in srgb, var(--hue-tint) 45%, var(--ftp-surface)); }
+.grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px 20px; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
+.place { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .words { min-width: 0; display: grid; gap: 2px; }
 .name { font-size: 16px; line-height: 1.35; font-weight: 600; color: var(--ftp-text); overflow-wrap: anywhere; }
 .at { display: flex; align-items: flex-start; gap: 4px; font-size: 14px; line-height: 1.4; color: var(--ftp-text-2); }

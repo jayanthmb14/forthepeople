@@ -10,7 +10,7 @@
 
 import { useTranslations } from "next-intl";
 import { Castle, ExternalLink, Info, ListOrdered, MapPin } from "lucide-react";
-import { ModulePage, PageHeader, PictureCard, SimpleWords } from "@/components/district/ui";
+import { ModulePage, PageHeader, PictureCard, SimpleWords, useShowAll } from "@/components/district/ui";
 import { AskWhy, FactNotes, FactPair, FactStack, NextStep, useAreaName } from "@/components/facts/parts";
 import { PageActions } from "@/components/district/page-kit";
 import { useFormat, usePlaceText } from "@/i18n/client";
@@ -26,29 +26,35 @@ export interface PlaceGroup {
   places: OldPlace[];
 }
 
+const FIRST_SHOWN = 8;
+
 function PlaceCards({ places }: { places: OldPlace[] }) {
   const t = useTranslations("page_places");
   // "Lucknow" eight times says nothing: places are named only where they differ.
   const many = new Set(places.map((p) => p.at)).size > 1;
   // Nor does "Red Fort" under "Red Fort (Lal Qila)".
   const say = (p: OldPlace) => many && !t(`names.${p.key}`).startsWith(t(`localities.${p.at}`));
+  const list = useShowAll(places, FIRST_SHOWN);
   return (
-    <ul className={s.grid}>
-      {places.map((p) => (
-        <li key={p.key} className={s.place}>
-          <PlaceIcon kind={p.kind} />
-          <span className={s.words}>
-            <span className={s.name}>{t(`names.${p.key}`)}</span>
-            {say(p) && (
-              <span className={s.at}>
-                <MapPin size={14} aria-hidden />
-                {t(`localities.${p.at}`)}
-              </span>
-            )}
-          </span>
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className={s.grid}>
+        {list.rows.map((p) => (
+          <li key={`${p.key} ${p.at}`} className={s.place}>
+            <PlaceIcon kind={p.kind} />
+            <span className={s.words}>
+              <span className={s.name}>{t(`names.${p.key}`)}</span>
+              {say(p) && (
+                <span className={s.at}>
+                  <MapPin size={14} aria-hidden />
+                  {t(`localities.${p.at}`)}
+                </span>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {list.button}
+    </>
   );
 }
 
@@ -83,7 +89,8 @@ export default function PlacesView({ locale, state, district, groups, elsewhere,
         {groups.map((g) => (
           <PictureCard key={g.area ?? "here"} icon={Castle} title={g.area ? areaName(g.area) : t("list.title")}>
             <PlaceCards places={g.places} />
-            <p className={s.foot}>{g.places.length < g.total ? t("list.some", { shown: g.places.length, n: g.total }) : t("list.all")}</p>
+            {g.places.length < g.total && <p className={s.foot}>{t("list.some", { shown: g.places.length, n: g.total })}</p>}
+            {g.places.length === g.total && g.total <= FIRST_SHOWN && <p className={s.foot}>{t("list.all")}</p>}
             {g.places.length < g.total && (
               <a className={s.link} href={source.url} target="_blank" rel="noopener noreferrer">
                 {t("list.full")}
