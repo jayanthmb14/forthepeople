@@ -23,7 +23,7 @@ import { Card, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Pictu
 import { CompareBars, HowItWorks, Ring } from "@/components/district/visuals";
 import { Pair } from "@/components/services-1/pictures";
 import NotCollected, { useNotCollected } from "@/components/district/NotCollected";
-import TopicNext from "@/components/facts/TopicNext";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import PageEnd from "@/components/services-1/PageEnd";
 import { ActionLink, SheetBlock, SheetNote, SheetSmall, dataLang, extUrl, firstUrl } from "@/components/services-2/kit";
 import { Row, Rows } from "@/components/services-2/rows";
@@ -193,8 +193,8 @@ function HousingPageInner({ params }: { params: Promise<{ locale: string; state:
             <Card>
               <HowItWorks steps={stepsOf("other").map((k) => ({ title: t(`how.${k}.title`), body: t(`how.${k}.body`) }))} />
             </Card>
-            {items.some((x) => x.family === "pmayg") && <p className="ftp-body ftp-prose" style={{ marginTop: 12, color: "var(--ftp-text-2)" }}>{t("how.pmaygNote")}</p>}
           </Section>
+          {items.some((x) => x.family === "pmayg") && <TopicWhy locale={locale} state={state} district={district} why={{ q: t("why.q"), a: t("why.a") }} />}
         </>
       )}
 
