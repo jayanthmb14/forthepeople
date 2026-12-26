@@ -1184,7 +1184,7 @@ export const INDIA_STATES: State[] = [
   },
   {
     slug: "andaman-nicobar", name: "Andaman & Nicobar", nameLocal: "Andaman & Nicobar",
-    active: false, capital: "Port Blair", type: "ut",
+    active: false, capital: "Sri Vijaya Puram (Port Blair)", type: "ut",
     districts: [lockedDistrict("south-andaman", "South Andaman", "दक्षिण अंडमान", "ದಕ್ಷಿಣ ಅಂಡಮಾನ್"), lockedDistrict("north-middle-andaman", "N & M Andaman", "उत्तर और मध्य अंडमान", "ಉತ್ತರ ಮತ್ತು ಮಧ್ಯ ಅಂಡಮಾನ್")],
   },
   {

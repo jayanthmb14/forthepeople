@@ -29,6 +29,39 @@ export function measure(id: string, metric: string, state: string, tol?: Toleran
   };
 }
 
+export const INCOME_YEAR = "2024-25";
+
+/**
+ * Average income of one person. The district pages set a district beside the
+ * state's figure in the state's own book, which counts a little differently
+ * from the list of all states; so a reader meets one figure, the book's comes
+ * first. Its place among all states is left out: that list has another figure.
+ */
+export function incomeOf(state: string): { m: Measure; id: string; row?: FactRow } | null {
+  const row = factRows("income-per-person-district", "state", state)[0];
+  if (row?.asOf?.startsWith(INCOME_YEAR)) {
+    const m = measure("income-per-person-district", row.metric, state);
+    if (m) return { m: { ...m, rank: null }, id: "income-per-person-district", row };
+  }
+  const m = measure("income-per-person-state", "per-capita-nsdp-current", state);
+  return m && { m, id: "income-per-person-state" };
+}
+
+/**
+ * A share as whole people of 100. One decimal where two unlike figures would
+ * look the same, and where rounding would say "100 of 100" of a place that has
+ * not reached everybody (99.7).
+ */
+export function shownShare(m: Pick<Measure, "value" | "india" | "verdict">): { here: number | "less1"; india: number | "less1" | null } {
+  const close = m.india !== null && m.verdict !== "same" && Math.round(m.value) === Math.round(m.india) && m.value !== m.india;
+  const write = (n: number) => {
+    if (n < 100 && Math.round(n) === 100) return Math.floor(n * 10) / 10;
+    if (close) return Math.round(n * 10) / 10;
+    return n > 0 && n < 1 ? "less1" : Math.round(n);
+  };
+  return { here: write(m.value), india: m.india === null ? null : write(m.india) };
+}
+
 /** The newest family survey that covers the state: NFHS-6, or NFHS-5 for Manipur. */
 export const surveyOf = (state: string): "nfhs6" | "nfhs5" => (factNumber("nfhs6-children-stunted", "state", state, "children-stunted") === null ? "nfhs5" : "nfhs6");
 

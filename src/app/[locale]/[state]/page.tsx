@@ -5,8 +5,8 @@
  */
 
 // State page. First what most visitors come for: which districts of this state
-// can I open, and how do I vote for one that is not open yet (closed list).
-// Then four numbers at a glance, the map beside all this, a sticky list of
+// can I open, and how do I vote for one that is not open yet (closed list),
+// with the capital, people and districts under the name. Then four numbers at a glance, the map beside all this, a sticky list of
 // sections, and the state in checked facts (src/components/state/StateFacts.tsx), for all 36
 // states and union territories. Supporters and one closed part with the sources.
 // Every count of districts comes from the registry (src/lib/constants/districts.ts),
@@ -34,7 +34,7 @@ import DistrictLandmark from "@/components/district/DistrictLandmark";
 import PlaceHero from "@/components/district/overview/PlaceHero";
 import { Card, ModulePage, Pill, Section } from "@/components/district/ui";
 import SectionTabs from "@/components/common/SectionTabs";
-import { StateFacts, StateGlance, StateNotes, stateTabs } from "@/components/state/StateFacts";
+import { StateBasics, StateFacts, StateGlance, StateNotes, stateTabs } from "@/components/state/StateFacts";
 import f from "@/components/state/state.module.css";
 import { getDistrictHue, hueClass } from "@/lib/design/hues";
 import PageData from "@/components/providers/PageData";
@@ -138,6 +138,7 @@ async function StatePageContent({ params }: Props) {
               : t.rich("simpleSome", { live: live.length, total: totalDistricts, coming: coming.length, state: stateName, b })
           }
         />
+        <StateBasics locale={locale} state={stateSlug} />
 
         <div className={s.fit}>
           <div className={hasMap ? s.pair : undefined}>

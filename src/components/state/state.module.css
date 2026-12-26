@@ -20,10 +20,25 @@
 .under { margin: 10px 0 0; }
 .small { display: block; margin: 0; font-size: 13px; line-height: 19px; color: var(--ftp-text-2); overflow-wrap: anywhere; }
 
+/* ── In short ── */
+.basics { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 12px 0 0; padding: 14px 16px; }
+.basics > div { flex: 1 1 150px; min-width: 0; }
+.basics dt { font-size: 14px; line-height: 20px; color: var(--ftp-text-2); }
+.basics dt span { margin-inline-end: 2px; }
+.basics dd { margin: 0; }
+.basics b { display: block; font-size: 20px; line-height: 28px; font-weight: 700; color: var(--ftp-text); overflow-wrap: anywhere; }
+.basics [data-long] { font-size: 16px; line-height: 23px; }
+
 /* ── At a glance ── */
 .glance { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .tile { display: flex; flex-direction: column; gap: 4px; padding: 14px; min-width: 0; }
 .tileValue { margin-top: 6px; font-size: 22px; line-height: 30px; }
+.tileTop { display: flex; justify-content: space-between; align-items: flex-start; color: var(--hue-deep); }
+.glance > .tile { position: relative; }
+.tileLink { color: inherit; text-decoration: none; }
+.tileLink::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.tileLink:focus-visible { outline: none; }
+.tile:has(.tileLink:focus-visible) { outline: 2px solid var(--ftp-focus); outline-offset: 2px; }
 .tileLabel { font-size: 15px; line-height: 21px; font-weight: 500; color: var(--ftp-text); overflow-wrap: anywhere; }
 .tile .verdict { margin-top: auto; padding-top: 8px; }
 @media (min-width: 960px) {
@@ -41,6 +56,7 @@
 .column { display: grid; gap: 16px; min-width: 0; }
 .card { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 16px; }
 .card > * { margin-block: 0; }
+.card[id] { scroll-margin-top: 150px; }
 @media (min-width: 1000px) { .wide { grid-row: span 2; } }
 .head { display: flex; align-items: center; gap: 12px; }
 .head h3 { min-width: 0; overflow-wrap: anywhere; }
@@ -59,7 +75,6 @@
 .light { background: color-mix(in srgb, var(--hue) 45%, var(--hue-pop)); }
 .tick { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-inline-start: -1px; border-radius: 2px; background: var(--ftp-text); }
 .card :global(.ftp-fold) .bars { padding-top: 4px; }
-.rest { display: flex; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid var(--ftp-border); font-size: 15px; line-height: 21px; color: var(--ftp-text); }
 
 /* ── Pictures ── */
 .ten { display: grid; grid-template-columns: repeat(10, minmax(0, 28px)); justify-content: start; gap: 2px; margin: 0; font-size: clamp(18px, 6vw, 23px); line-height: 1.2; }
@@ -89,6 +104,7 @@
 .from dl div + div::before { background: color-mix(in srgb, var(--hue) 45%, var(--hue-pop)); }
 .from dt { flex: 1 1 auto; min-width: 0; }
 .from dd { margin: 0; font-weight: 700; }
+.from .small { margin-top: 8px; }
 
 /* ── People ── */
 .person { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }
@@ -97,6 +113,13 @@
 .seats { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .seats li { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: baseline; gap: 10px; }
 .seats b { font-size: 20px; line-height: 27px; font-weight: 700; color: var(--hue-deep); }
+
+/* ── The first card of a group on a phone ── */
+.foldButton { display: none; align-items: center; justify-content: center; padding: 6px 14px; border-radius: 10px; font-size: 15px; line-height: 21px; font-weight: 600; }
+@media (max-width: 639px) and (scripting: enabled) {
+  .fold:not([data-open]):not(:has(:target)) [data-more] { display: none; }
+  .foldButton { display: flex; width: 100%; min-height: 44px; margin-top: 12px; }
+}
 
 /* ── A question to put to somebody ── */
 .ask { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0 0; padding: 12px 16px; border-radius: 12px; background: color-mix(in srgb, var(--hue-tint) 55%, var(--ftp-surface)); border: 1px solid var(--hue-pop); font-size: 15px; line-height: 22px; color: var(--ftp-text); }
@@ -148,6 +171,11 @@
 /* ── Districts not open yet ── */
 .coming { padding: 4px 16px 16px; }
 @media (max-width: 639px) {
+  .basics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+  .basics:has(> :last-child:nth-child(3)) > :last-child { grid-column: 1 / -1; }
+  .phones { gap: 8px; }
+  .phone { padding: 6px 12px; }
+  .phoneWhat { display: none; }
   .group { margin-top: 28px; }
   .coming { padding: 4px 12px 14px; }
 }

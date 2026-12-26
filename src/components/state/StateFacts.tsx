@@ -8,12 +8,14 @@
 // symbols and holidays, help) and one closed part with every source.
 // A card without a figure is not drawn, and a group without cards is not in
 // the list, so a small union territory looks as finished as a big state.
-// Drawn on the server: no script is sent for it but the list of holidays.
+// On a phone a group shows its first card and a button for the rest.
+// Drawn on the server: no script is sent for it but that button and the list
+// of holidays.
 
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { ArrowRight, CircleCheck, CircleHelp, Equal, ExternalLink, Phone, TrendingDown } from "lucide-react";
+import { ArrowDown, ArrowRight, CircleCheck, CircleHelp, Equal, ExternalLink, Phone, TrendingDown } from "lucide-react";
 import type { SectionTab } from "@/components/common/SectionTabs";
 import { toHolidays } from "@/app/[locale]/[state]/[district]/holidays/holidays";
 import { initialsOf } from "@/components/district/kit-logic";
@@ -24,9 +26,10 @@ import { ambulanceNumber } from "@/lib/civic/ambulance";
 import { hueClass, type Hue } from "@/lib/design/hues";
 import { factNumber, factRows, factSource } from "@/lib/facts";
 import type { Verdict } from "@/lib/facts/verdict";
-import { budgetOf, checkedOn, holidaysOf, measure, surveyOf, type Measure } from "./facts";
+import { budgetOf, checkedOn, holidaysOf, INCOME_YEAR, incomeOf, measure, shownShare, surveyOf, type Measure } from "./facts";
 import { SYMBOL_EMOJI, symbolKey } from "./names";
 import NextHolidays from "./NextHolidays";
+import PhoneFold from "./PhoneFold";
 import s from "./state.module.css";
 
 type Group = "people" | "money" | "family" | "schools" | "nature" | "more" | "help";
@@ -77,11 +80,11 @@ async function kit(locale: string) {
   ]);
   const num = (n: number, digits = 0) => new Intl.NumberFormat(NUMBER_LOCALE, { maximumFractionDigits: digits }).format(n);
   const date = (d: Date, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" }) => formatDate(d, intlLocale(locale), { ...opts, timeZone: "Asia/Kolkata" });
-  /** A share as whole people of 100; one decimal where two unlike figures would look the same. */
+  /** A share as people of 100 (facts.ts says how it is rounded). */
   const share = (m: Pick<Measure, "value" | "india" | "verdict">) => {
-    const close = m.india !== null && m.verdict !== "same" && Math.round(m.value) === Math.round(m.india) && m.value !== m.india;
-    const write = (n: number) => (n > 0 && n < 1 && !close ? t("less1") : num(n, close ? 1 : 0));
-    return { here: write(m.value), india: m.india === null ? null : write(m.india) };
+    const x = shownShare(m);
+    const write = (n: number | "less1") => (n === "less1" ? t("less1") : num(n, 1));
+    return { here: write(x.here), india: x.india === null ? null : write(x.india) };
   };
   const rupees = (n: number) => (n >= 100_000 ? t("lakh", { n: num(n / 100_000, 1) }) : t("money.rupees", { n: num(n) }));
   return { locale, t, names, help, days, num, date, share, rupees, rank: (m: Measure) => (m.rank ? t("rank", m.rank) : null) };
@@ -90,7 +93,7 @@ type Kit = Awaited<ReturnType<typeof kit>>;
 
 /* ── Small parts ── */
 
-function Verdicts({ k, m, words = "vs" }: { k: Kit; m: Measure; words?: "vs" | "nature.waterVs" | "nature.treesVs" }) {
+function Verdicts({ k, m, words = "vs", who }: { k: Kit; m: Measure; words?: "vs" | "nature.waterVs" | "nature.treesVs"; /** The people it is about, where a card shows more than one group. */ who?: string }) {
   if (!m.verdict) return null;
   const Icon = VERDICT_ICON[m.verdict];
   const rank = k.rank(m);
@@ -99,16 +102,17 @@ function Verdicts({ k, m, words = "vs" }: { k: Kit; m: Measure; words?: "vs" | "
     <p className={`${facts.verdict} ${s.verdict}`} data-verdict={m.verdict}>
       <Icon size={18} aria-hidden />
       <span>
-        {said(m.verdict)}
+        {who && <strong>{who}: </strong>}{said(m.verdict)}
         {rank && <span className={s.rank}><span className="sr-only">{k.t("rankSay")}: </span>{rank}</span>}
       </span>
     </p>
   );
 }
 
-function PCard({ emoji, title, children, wide }: { emoji: string; title: ReactNode; children: ReactNode; wide?: boolean }) {
+/** `rest`: behind the button of its group on a phone. `id`: a tile at the top leads to it. */
+function PCard({ emoji, title, children, wide, rest, id }: { emoji: string; title: ReactNode; children: ReactNode; wide?: boolean; rest?: boolean; id?: string }) {
   return (
-    <div className={`ftp-card ftp-edge-top ${s.card}${wide ? ` ${s.wide}` : ""}`}>
+    <div id={id} data-more={rest || undefined} className={`ftp-card ftp-edge-top ${s.card}${wide ? ` ${s.wide}` : ""}`}>
       <div className={s.head}>
         <span aria-hidden className={`ftp-icon-chip ftp-emoji ${s.chip}`}>{emoji}</span>
         <h3 className="ftp-title">{title}</h3>
@@ -156,20 +160,53 @@ function Big({ children, small }: { children: ReactNode; small?: ReactNode }) {
 
 function Ask({ k, group }: { k: Kit; group: "money" | "family" | "schools" | "nature" }) {
   return (
-    <p className={s.ask}>
+    <p className={s.ask} data-more="">
       <CircleHelp size={20} aria-hidden />
       <span><strong>{k.t("ask")}</strong> {k.t(`${group}.ask`)}</span>
     </p>
   );
 }
 
+/* ── In short ── */
+
+/** Under the name: the capital, how many people, how many districts, how many can read. */
+export async function StateBasics({ locale, state }: { locale: string; state: string }) {
+  const { t, names, num } = await kit(locale);
+  const people = factNumber("state-census-2011", "state", state, "population-2011");
+  const districts = factNumber("state-basic-numbers", "state", state, "districts");
+  const read = factNumber("state-census-2011", "state", state, "literacy-2011");
+  const short = (n: number) => (n >= 1e7 ? t("who.crore", { n: num(n / 1e7, 1) }) : n >= 1e5 ? t("who.lakh", { n: num(n / 1e5, 1) }) : num(n));
+  const cells: { key: "capital" | "people" | "districts" | "read"; emoji: string; value: string | null; sub?: string }[] = [
+    { key: "capital", emoji: "🏛️", value: names(`capital.${state}`) },
+    { key: "people", emoji: "👥", value: people === null ? null : short(people), sub: t("who.census") },
+    ...(districts === null ? [] : [{ key: "districts" as const, emoji: "🗺️", value: num(districts) }]),
+    { key: "read", emoji: "📖", value: read === null ? null : t("of100", { n: num(read) }), sub: read === null ? t("who.noRead") : t("who.readSub") },
+  ];
+  return (
+    <dl className={`ftp-card ${s.basics}`} aria-label={t("who.title")}>
+      {cells.map((c) => (
+        <div key={c.key}>
+          <dt><span aria-hidden className="ftp-emoji">{c.emoji}</span> {t(`who.${c.key}`)}</dt>
+          <dd>
+            {c.value && <b data-long={c.value.length > 14 || undefined}>{c.value}</b>}
+            {c.sub && <span className={s.small}>{c.sub}</span>}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /* ── At a glance ── */
+
+/** The card further down that says more about a tile. */
+const CARD_OF: Partial<Record<"income" | "power" | "births" | "unemployed" | "forest", string>> = { income: "card-income", births: "family", unemployed: "card-idle", forest: "card-forest" };
 
 export async function StateGlance({ locale, state, name, beside }: { locale: string; state: string; name: string; /** Beside the map: two and two. */ beside?: boolean }) {
   const k = await kit(locale);
   const { t } = k;
   const wave = surveyOf(state);
-  const income = measure("income-per-person-state", "per-capita-nsdp-current", state);
+  const income = incomeOf(state)?.m;
   const shareTile = (key: "power" | "births" | "unemployed" | "forest", emoji: string, hue: Hue, m: Measure | null, words?: "nature.treesVs") => {
     if (!m) return null;
     const x = k.share(m);
@@ -188,10 +225,13 @@ export async function StateGlance({ locale, state, name, beside }: { locale: str
       <h2 id="glance" className={`ftp-h2 ${s.title}`}>{t("glance.title", { state: name })}</h2>
       <ul className={s.glance} data-beside={beside || undefined}>
         {tiles.map((x) => (
-          <li key={x.key} className={`ftp-card ftp-edge-top ${hueClass(x.hue)} ${s.tile}`}>
-            <span aria-hidden className={`ftp-icon-chip ftp-emoji ${s.chip}`}>{x.emoji}</span>
+          <li key={x.key} className={`ftp-card ${CARD_OF[x.key] ? "ftp-card-link " : ""}ftp-edge-top ${hueClass(x.hue)} ${s.tile}`}>
+            <span className={s.tileTop}>
+              <span aria-hidden className={`ftp-icon-chip ftp-emoji ${s.chip}`}>{x.emoji}</span>
+              {CARD_OF[x.key] && <ArrowDown size={18} aria-hidden />}
+            </span>
             <b className={`ftp-stat-value ${s.tileValue}`}>{x.value}</b>
-            <span className={s.tileLabel}>{t(`glance.${x.key}`)}</span>
+            <span className={s.tileLabel}>{CARD_OF[x.key] ? <a href={`#${CARD_OF[x.key]}`} className={s.tileLink}>{t(`glance.${x.key}`)}</a> : t(`glance.${x.key}`)}</span>
             {x.india && <span className={s.small}>{t("indiaValue", { value: x.india })}</span>}
             <Verdicts k={k} m={x.m} words={x.words} />
           </li>
@@ -215,12 +255,12 @@ function People({ k, state }: { k: Kit; state: string }) {
     <>
       <div className={s.halves}>
         <div className={s.column}>
-          {leaders.map((r) => {
+          {leaders.map((r, i) => {
             const role = r.metric as "chief-minister" | "governor" | "lieutenant-governor";
             const since = r.since ? k.date(noon(r.since)) : null;
             const note = role === "chief-minister" && state === "uttar-pradesh" ? "uttar-pradesh" : role === "governor" && state === "tamil-nadu" ? "tamil-nadu" : null;
             return (
-              <div key={r.metric} className={`ftp-card ftp-edge-top ${s.card}`}>
+              <div key={r.metric} data-more={i > 0 || undefined} className={`ftp-card ftp-edge-top ${s.card}`}>
                 <div className={s.person}>
                   <span aria-hidden className={`ftp-initials ${s.initials}`}>{initialsOf(String(r.value))}</span>
                   <div>
@@ -236,7 +276,7 @@ function People({ k, state }: { k: Kit; state: string }) {
           })}
         </div>
         {seats.length > 0 && (
-          <PCard emoji="🗳️" title={t("people.seats")}>
+          <PCard emoji="🗳️" title={t("people.seats")} rest>
             <ul className={s.seats}>
               {seats.map((x) => <li key={x.key}><b className="ftp-num">{k.num(x.n!)}</b><span className="ftp-body">{t(`people.${x.key}`)}</span></li>)}
             </ul>
@@ -252,13 +292,12 @@ function People({ k, state }: { k: Kit; state: string }) {
 function Money({ k, state, name }: { k: Kit; state: string; name: string }) {
   const { t, num } = k;
   const b = budgetOf(state);
-  const income = measure("income-per-person-state", "per-capita-nsdp-current", state);
+  const income = incomeOf(state)?.m;
   const work = measure("worker-population-ratio", "worker-population-ratio-15plus", state);
   const all = measure("unemployment-rate", "unemployment-rate-15plus", state, { points: 0.5 });
   const young = measure("youth-unemployment-rate", "unemployment-rate-15to29", state, { points: 1 });
   const rs = (n: number) => (n < 1 ? t("money.under1") : t("money.rupees", { n: num(n) }));
   const marked = b?.parts.some((x) => x.all !== null);
-  const top = b ? Math.max(...b.parts.flatMap((x) => [x.value, x.all ?? 0])) * 1.05 : 1;
   const rows: BarRow[] = (b?.parts ?? []).map((x) => ({
     key: x.key, emoji: PART_EMOJI[x.key], label: t(`money.share.${x.key}`), text: rs(x.value), value: x.value, mark: x.all,
     markText: x.all === null ? undefined : t("money.all", { value: rs(x.all) }),
@@ -270,25 +309,36 @@ function Money({ k, state, name }: { k: Kit; state: string; name: string }) {
     const x = k.share(m);
     return { key, label, text: t("of100", { n: x.here }), value: m.value, mark: m.india, markText: x.india ? t("indiaValue", { value: t("of100", { n: x.india }) }) : undefined };
   });
+  const said = [!b && t("money.noBoth", { state: name }), !income && t("money.noIncome", { state: name })].filter(Boolean);
   return (
     <>
+      {said.length > 0 && <p className={s.when}>{said.join(" ")}</p>}
       <div className={s.grid}>
         {b && (
           <PCard emoji="🧾" title={t("money.budget")} wide>
+            {b.rest >= 1 && (
+              <div className={s.from}>
+                <span aria-hidden className={s.split}><span style={{ flex: 100 - b.rest }} /><span style={{ flex: b.rest }} /></span>
+                <dl>
+                  <div><dt>{t("money.namedPart")}</dt><dd className="ftp-num">{rs(100 - b.rest)}</dd></div>
+                  <div><dt>{t("money.restPart")}</dt><dd className="ftp-num">{rs(b.rest)}</dd></div>
+                </dl>
+                <p className={s.small}>{t("money.named", { n: num(100 - b.rest) })}</p>
+              </div>
+            )}
             <p className="ftp-body">{t("money.budgetIntro", { state: name })}</p>
-            <Bars rows={rows.slice(0, PARTS_SHOWN)} max={top} />
+            <Bars rows={rows.slice(0, PARTS_SHOWN)} max={100} />
             {rows.length > PARTS_SHOWN && (
               <details className="ftp-fold">
                 <summary>{t("money.more")}</summary>
-                <Bars rows={rows.slice(PARTS_SHOWN)} max={top} />
+                <Bars rows={rows.slice(PARTS_SHOWN)} max={100} />
               </details>
             )}
-            {b.rest >= 1 && <p className={s.rest}><span>{t("money.rest")}</span><b className="ftp-num">{rs(b.rest)}</b></p>}
             <p className={s.small}>{marked ? t("money.mark") : state === "delhi" ? t("money.delhi") : null}</p>
           </PCard>
         )}
         {b && (
-          <PCard emoji="📒" title={t("money.plan")}>
+          <PCard emoji="📒" title={t("money.plan")} rest>
             <Big>{t("money.total", { n: num(b.total / 100_000, 1) })}</Big>
             <p className="ftp-body">{t("money.totalWhat")}</p>
             {b.own !== null && b.centre !== null && (
@@ -305,7 +355,7 @@ function Money({ k, state, name }: { k: Kit; state: string; name: string }) {
           </PCard>
         )}
         {income && (
-          <PCard emoji="💰" title={t("money.income")}>
+          <PCard emoji="💰" title={t("money.income")} id="card-income" rest>
             <Bars
               max={Math.max(income.value, income.india ?? 0)}
               rows={[
@@ -314,20 +364,21 @@ function Money({ k, state, name }: { k: Kit; state: string; name: string }) {
               ]}
             />
             <Verdicts k={k} m={income} />
-            <p className={s.small}>{t("money.month", { n: num(Math.round(income.value / 1200) * 100) })}</p>
+            <p className={s.small}>{t("money.month", { n: num(Math.round(income.value / 1200) * 100) })} · {INCOME_YEAR}</p>
           </PCard>
         )}
         {work && (
-          <PCard emoji="🧑‍🌾" title={t("money.work")}>
+          <PCard emoji="🧑‍🌾" title={t("money.work")} rest={Boolean(b)}>
             <Ten emoji="🧑" value={work.value} />
             <p className="ftp-body">{t("money.workText", { n: k.share(work).here })}</p>
             <Verdicts k={k} m={work} />
           </PCard>
         )}
         {idle.length > 0 && (
-          <PCard emoji="🔎" title={t("money.none")}>
-            <Bars rows={idle} max={Math.max(30, ...idle.map((r) => r.value))} />
-            {young && <Verdicts k={k} m={young} />}
+          <PCard emoji="🔎" title={t("money.none")} id="card-idle" rest>
+            <Bars rows={idle} max={100} />
+            {all && <Verdicts k={k} m={all} who={t("money.noneAll")} />}
+            {young && <Verdicts k={k} m={young} who={t("money.noneYoung")} />}
             <p className={s.small}>{t("money.noneText")} {t("schools.mark")}</p>
           </PCard>
         )}
@@ -369,14 +420,14 @@ function Family({ k, state }: { k: Kit; state: string }) {
           </PCard>
         )}
         {stunted && (
-          <PCard emoji="📏" title={t("family.stunted")}>
+          <PCard emoji="📏" title={t("family.stunted")} rest={Boolean(vaccine)}>
             <Big small={stunted.india === null ? undefined : t("indiaValue", { value: t("of100", { n: k.share(stunted).india! }) })}>{t("of100", { n: k.share(stunted).here })}</Big>
             <p className="ftp-body">{t("family.stuntedText")}</p>
             <Verdicts k={k} m={stunted} />
           </PCard>
         )}
         {insured && (
-          <PCard emoji="🩺" title={t("family.insurance")}>
+          <PCard emoji="🩺" title={t("family.insurance")} rest>
             <div className={s.ringLine}>
               <Ring pct={insured.value} text={k.share(insured).here} />
               <p className="ftp-body">{t("family.insuranceText")}</p>
@@ -386,7 +437,7 @@ function Family({ k, state }: { k: Kit; state: string }) {
         )}
       </div>
       {older.length > 0 && (
-        <details className="ftp-fold">
+        <details className="ftp-fold" data-more="">
           <summary>{t("family.older")}</summary>
           <ul className={s.older}>
             {older.map((r) => (
@@ -447,7 +498,7 @@ function Schools({ k, state }: { k: Kit; state: string }) {
           </PCard>
         )}
         {pupils && (
-          <PCard emoji="🧑‍🏫" title={t("schools.teacher")}>
+          <PCard emoji="🧑‍🏫" title={t("schools.teacher")} rest={Boolean(left)}>
             <p aria-hidden className={`ftp-emoji ${s.class}`}>
               <span>🧑‍🏫</span>
               <span>{Array.from({ length: Math.round(pupils.value) }, (_, i) => <span key={i}>🧒</span>)}</span>
@@ -457,7 +508,7 @@ function Schools({ k, state }: { k: Kit; state: string }) {
           </PCard>
         )}
         {have.length > 0 && (
-          <PCard emoji="🖥️" title={t("schools.have")}>
+          <PCard emoji="🖥️" title={t("schools.have")} rest>
             <Bars rows={have} max={100} />
             <p className={s.small}>{t("schools.mark")}</p>
           </PCard>
@@ -504,7 +555,7 @@ function Nature({ k, state }: { k: Kit; state: string }) {
           </PCard>
         )}
         {trees && (
-          <PCard emoji="🌳" title={t("nature.trees")}>
+          <PCard emoji="🌳" title={t("nature.trees")} id="card-forest" rest={Boolean(water)}>
             <Ten emoji="🌳" value={trees.value} />
             <p className="ftp-body">{t("nature.treesText", { n: k.share(trees).here })}</p>
             <Verdicts k={k} m={trees} words="nature.treesVs" />
@@ -515,7 +566,7 @@ function Nature({ k, state }: { k: Kit; state: string }) {
           </PCard>
         )}
         {deaths !== null && (
-          <PCard emoji="🛣️" title={t("roads.deaths")}>
+          <PCard emoji="🛣️" title={t("roads.deaths")} rest>
             {deaths === 0 ? (
               <p className="ftp-body">{t("roads.none")}</p>
             ) : (
@@ -571,7 +622,7 @@ function More({ k, state, name, holidaysHref }: { k: Kit; state: string; name: s
           <p className={s.small}>{t("more.book")}{state === "karnataka" && <> {t("more.karnataka")}</>}</p>
         </PCard>
       )}
-      <PCard emoji="📅" title={t("more.holidays")}>
+      <PCard emoji="📅" title={t("more.holidays")} rest={symbols.length > 0}>
         <NextHolidays rows={rows} over={t("more.over")} />
         <p className={s.small}>{list.own ? t("more.own") : t("more.central", { state: name })}</p>
         {holidaysHref && <p className={s.end}><Link href={holidaysHref} className="ftp-link">{t("more.all")} <ArrowRight size={16} aria-hidden /></Link></p>}
@@ -612,7 +663,7 @@ function Help({ k, state }: { k: Kit; state: string }) {
           <li key={p.key} className={`ftp-card ${s.phone}`}>
             <span className={s.dayName}>
               <span className="ftp-title">{p.name}</span>
-              <span className={s.small}>{p.text}</span>
+              <span className={`${s.small} ${s.phoneWhat}`}>{p.text}</span>
             </span>
             <a href={`tel:${p.number.replace(/\s/g, "")}`} className={s.dial} aria-label={`${t("help.call")}: ${p.name}, ${p.number}`}>
               <Phone size={18} aria-hidden /> <b className="ftp-num">{p.number}</b>
@@ -620,8 +671,8 @@ function Help({ k, state }: { k: Kit; state: string }) {
           </li>
         ))}
       </ul>
-      <h3 className={`ftp-title ${s.sitesTitle}`}>{t("help.sites")}</h3>
-      <ul className={s.sites}>
+      <h3 data-more="" className={`ftp-title ${s.sitesTitle}`}>{t("help.sites")}</h3>
+      <ul data-more="" className={s.sites}>
         {sites.map((x) => (
           <li key={x.key}>
             <a href={x.url} target="_blank" rel="noopener noreferrer" className={`ftp-card ftp-card-link ${s.site}`}>
@@ -636,7 +687,7 @@ function Help({ k, state }: { k: Kit; state: string }) {
           </li>
         ))}
       </ul>
-      {checked && <p className={`ftp-source ${s.under}`}>{t("help.checked", { date: k.date(checked) })}</p>}
+      {checked && <p data-more="" className={`ftp-source ${s.under}`}>{t("help.checked", { date: k.date(checked) })}</p>}
     </>
   );
 }
@@ -654,13 +705,15 @@ export async function StateFacts({ locale, state, name, holidaysHref }: { locale
     help: <Help k={k} state={state} />,
   };
   const symbols = factRows("state-symbols", "state", state).length > 0;
+  // A group with one card has nothing to fold away.
+  const folds = (g: Group) => g !== "more" || symbols;
   return GROUPS.filter((g) => has[g.key](state)).map((g) => (
     <section key={g.key} id={g.key} data-section="" className={`${hueClass(g.hue)} ${s.group}`}>
       <h2 className={`ftp-h2 ${s.groupTitle}`}>
         <span aria-hidden className={`ftp-icon-chip ftp-emoji ${s.groupChip}`}>{g.emoji}</span>
         {g.key === "more" && !symbols ? t("more.titleHolidays") : t(`${g.key}.title`)}
       </h2>
-      {body[g.key]}
+      {folds(g.key) ? <PhoneFold more={t(`moreAbout.${g.key}`)} less={t("showLess")}>{body[g.key]}</PhoneFold> : body[g.key]}
     </section>
   ));
 }
@@ -673,11 +726,13 @@ export async function StateNotes({ locale, state, census, map }: { locale: strin
   const wave = surveyOf(state);
   const day = (id: string) => { const d = checkedOn(id); return d ? date(d) : ""; };
   const has = (id: string) => factRows(id, "state", state).length > 0;
+  const income = incomeOf(state);
   const listed: { id: string; when: string }[] = [
+    { id: "state-census-2011", when: "2011" },
     { id: "who-runs-the-state", when: day("who-runs-the-state") },
     { id: "state-basic-numbers", when: day("who-runs-the-state") },
     { id: "state-budget-2026-27", when: "2026-27" },
-    { id: "income-per-person-state", when: "2024-25" },
+    { id: "income-per-person-state", when: INCOME_YEAR },
     { id: "unemployment-rate", when: "2025" },
     ...(wave === "nfhs6" ? [{ id: "nfhs6-children-stunted", when: "2023-24" }] : []),
     { id: "nfhs5-children-stunted", when: "2019-21" },
@@ -693,7 +748,7 @@ export async function StateNotes({ locale, state, census, map }: { locale: strin
     ...listed.map((x) => {
       const row = factRows(x.id, "state", state)[0];
       // The budget has one document for each state; the other files are for all states.
-      const src = factSource(x.id, x.id === "state-budget-2026-27" ? row : undefined);
+      const src = x.id === "income-per-person-state" && income ? factSource(income.id, income.row) : factSource(x.id, x.id === "state-budget-2026-27" ? row : undefined);
       return { what: t(`notes.src.${x.id}`), name: src.name, url: src.url, when: x.when };
     }),
     { what: t("notes.src.public-holidays-2027"), name: factSource("public-holidays-2027").name.replace(/ \(see bySlug\)/, ""), url: factSource("public-holidays-2027", holidays).url, when: "2027" },
@@ -702,6 +757,7 @@ export async function StateNotes({ locale, state, census, map }: { locale: strin
   ];
   const notes = [
     t("notes.average"),
+    t("notes.census"),
     t("notes.survey"),
     ...(has("income-per-person-state") ? [t("notes.income")] : []),
     ...(has("state-budget-2026-27") ? [t("notes.budget")] : []),

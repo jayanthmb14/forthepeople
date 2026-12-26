@@ -63,7 +63,6 @@
     "budget": "Where the public money is meant to go",
     "budgetIntro": "Of every ₹100 {state} plans to spend in 2026-27, about:",
     "mark": "The dark line shows all states together, a year earlier.",
-    "rest": "Everything not named here",
     "rupees": "₹{n}",
     "under1": "under ₹1",
     "all": "all states: {value}",
@@ -99,7 +98,12 @@
     "noneYoung": "Aged 15 to 29",
     "noneText": "Out of every 100 people who work or want to work, in 2025.",
     "ask": "Which kinds of work do young people here look for, and who teaches those skills?",
-    "more": "The other parts"
+    "more": "The other parts",
+    "named": "This list names about ₹{n} of every ₹100. The rest is not split up in our source.",
+    "namedPart": "Named in this list",
+    "restPart": "Not split up",
+    "noIncome": "We do not have the average income of {state} from this source yet.",
+    "noBoth": "We have not checked the leaders and the budget of {state} yet."
   },
   "family": {
     "title": "Children and health",
@@ -233,9 +237,11 @@
       "state-basic-numbers": "Seats",
       "state-symbols": "State symbols",
       "public-holidays-2027": "Holidays",
-      "state-help-links": "Help numbers and sites"
+      "state-help-links": "Help numbers and sites",
+      "state-census-2011": "People, reading and writing"
     },
-    "symbols": "The symbols are from a book of 2017 by the Wildlife Institute of India. A state can change them."
+    "symbols": "The symbols are from a book of 2017 by the Wildlife Institute of India. A state can change them.",
+    "census": "The last full count of people was the Census of 2011. There are more people today."
   },
   "roads": {
     "deaths": "Lives lost on the roads in 2024",
@@ -245,5 +251,27 @@
     "none": "The police recorded no road deaths in 2024.",
     "accidents": "{n, plural, one {{count} accident was} other {{count} accidents were}} recorded by the police.",
     "big": "A state with more people and vehicles also has more accidents. So the number does not say which state has safer roads."
-  }
+  },
+  "who": {
+    "title": "The state in short",
+    "capital": "Capital",
+    "people": "People",
+    "census": "Census of 2011",
+    "districts": "Districts",
+    "read": "Can read and write",
+    "readSub": "of people aged 7 or more, 2011",
+    "noRead": "No figure for today’s borders",
+    "crore": "{n} crore",
+    "lakh": "{n} lakh"
+  },
+  "moreAbout": {
+    "people": "Show more about who runs it",
+    "money": "Show more about money and work",
+    "family": "Show more about children and health",
+    "schools": "Show more about schools",
+    "nature": "Show more about water, trees and roads",
+    "more": "Show the next holidays",
+    "help": "Show websites that help"
+  },
+  "showLess": "Show less"
 }
