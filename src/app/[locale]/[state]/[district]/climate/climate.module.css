@@ -1,0 +1,46 @@
+/* Is it getting hotter?: a bar for each year, then and now. Tokens only. */
+
+.key { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0 0 14px; font-size: 15px; line-height: 1.45; }
+.key > span { display: inline-flex; align-items: center; gap: 8px; }
+.keyHot, .keyCool { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: var(--hue-pop); color: var(--hue-deep); }
+
+.chart { min-width: 0; padding-inline-start: 34px; }
+.plot { position: relative; height: clamp(190px, 26vw, 260px); }
+.line, .zero { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--ftp-border); }
+.zero { border-top: 2px solid var(--ftp-text-2); z-index: 1; margin-top: -1px; }
+.tick { position: absolute; right: 100%; top: 0; transform: translateY(-50%); padding-inline-end: 8px; font-size: 13px; line-height: 1; color: var(--ftp-text-2); font-variant-numeric: tabular-nums; }
+.bars { position: absolute; inset: 0; display: flex; }
+.year { position: relative; flex: 1; min-width: 0; }
+.bar { position: absolute; left: 8%; right: 8%; min-height: 2px; background: color-mix(in srgb, var(--hue) 55%, var(--hue-pop)); }
+.bar[data-hot] { border-radius: 2px 2px 0 0; }
+.bar:not([data-hot]) { border-radius: 0 0 2px 2px; }
+.bar[data-strong] { background: var(--hue); }
+.zeroText { position: absolute; left: 0; bottom: 2px; font-size: 13px; line-height: 1.3; color: var(--ftp-text-2); }
+.marks { position: relative; height: 20px; margin-top: 6px; }
+.marks span { position: absolute; transform: translateX(-50%); font-size: 13px; line-height: 20px; color: var(--ftp-text-2); font-variant-numeric: tabular-nums; }
+
+.facts { list-style: disc; margin: 14px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: 16px; line-height: 1.5; }
+.facts li { display: list-item; }
+.facts li::marker { color: var(--hue); }
+.small { margin: 12px 0 0; font-size: 14px; line-height: 1.5; color: var(--ftp-text-2); max-width: 72ch; }
+.credit { color: var(--ftp-brand); text-decoration: underline; text-underline-offset: 2px; }
+
+.table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 8px 0 8px 10px; text-align: end; vertical-align: bottom; font-weight: 400; border-top: 1px solid var(--ftp-border); overflow-wrap: normal; }
+.table thead th { border-top: 0; font-weight: 600; }
+.table th:first-child { padding-left: 0; text-align: start; font-weight: 600; }
+
+.three { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+.three > * { margin-block: 0; min-width: 0; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.side { min-width: 0; padding: 10px 12px 12px; border-radius: 12px; background: var(--ftp-surface-2); }
+.side[data-now] { background: var(--hue-tint); }
+.when { margin: 0; font-size: 13px; line-height: 1.4; color: var(--ftp-text-2); }
+.big { margin: 2px 0 0; font-size: 24px; line-height: 1.3; font-weight: 700; color: var(--hue-deep); }
+.verdict { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; font-size: 16px; line-height: 1.45; }
+.verdict svg { flex: none; margin-top: 2px; color: var(--hue-deep); }
+
+.days { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; max-width: 110px; margin-top: 8px; }
+.days span { aspect-ratio: 1; border-radius: 50%; background: var(--hue); }
+.glass { position: relative; height: 84px; max-width: 64px; margin-top: 8px; border: 2px solid var(--hue-pop); border-top: 0; border-radius: 0 0 10px 10px; background: var(--ftp-surface); overflow: hidden; }
+.glass span { position: absolute; left: 0; right: 0; bottom: 0; background: var(--hue); }
