@@ -37,7 +37,7 @@ import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { SheetBlock, dataLang, extUrl, hostOf, useNow } from "@/components/services-2/kit";
 import { CARD_COLS, LinkCard, PhoneCard } from "@/components/services-2/cards";
 import { PhoneRow, Rows } from "@/components/services-2/rows";
-import TopicNext from "@/components/facts/TopicNext";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import { PageActions } from "@/components/district/page-kit";
 import { useFreshness } from "@/hooks/useFreshness";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
@@ -185,6 +185,8 @@ function AlertsPageInner({ params }: { params: Promise<{ locale: string; state: 
           {list.button}
         </Section>
       )}
+
+      <TopicWhy locale={locale} state={state} district={district} why={{ q: t("why.q"), a: t("why.a") }} />
 
       <Section title={t("level.title")}>
         <ul className={s.levels}>

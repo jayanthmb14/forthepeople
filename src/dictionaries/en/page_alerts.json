@@ -3,7 +3,7 @@
     "title": "No active warnings for {district} right now.",
     "staleTitle": "We have not been able to check for official warnings for {district} since {date}.",
     "uncheckedTitle": "We could not check for official warnings for {district}.",
-    "staleBody": "So we cannot say whether any warning is in force right now. Check the official alerts from IMD and NDMA on SACHET before you rely on this page.",
+    "staleBody": "Look at the government's own warnings on SACHET before you go out.",
     "staleLink": "Official alerts on SACHET (NDMA)"
   },
   "call": {
@@ -163,5 +163,9 @@
     "election": "Election",
     "general": "General",
     "advisory": "Advisory"
+  },
+  "why": {
+    "q": "What if I see danger but no warning here?",
+    "a": "Do not wait for one. A warning can reach this page late. Move to a safe place first, then call 112."
   }
 }
