@@ -19,10 +19,10 @@ import { BookOpen, Laptop, MapPin, PenLine, ScrollText, Tag, UserCheck, UsersRou
 import ModuleErrorBoundary from "@/components/common/ModuleErrorBoundary";
 import NoDataCard from "@/components/common/NoDataCard";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
-import { CardGrid, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Pill, Section, useShowAll } from "@/components/district/ui";
+import { CardGrid, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Section, useShowAll } from "@/components/district/ui";
 import { TapPicture } from "@/components/district/pictures";
 import { HowItWorks } from "@/components/district/visuals";
-import TopicNext from "@/components/facts/TopicNext";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import PageEnd from "@/components/services-1/PageEnd";
 import { ActionLink, SheetBlock, SheetNote, SheetSmall, TagList, extUrl, firstUrl, hostOf } from "@/components/services-2/kit";
 import { CARD_COLS, Lines } from "@/components/services-2/cards";
@@ -34,6 +34,17 @@ import { KIND_ICON, audiences, catKey, docsFor, levelKey, schemeKind, splitEligi
 
 const FIRST_SHOWN = 6;
 const FINDER = "https://www.myscheme.gov.in";
+
+/** Published words that few readers know, said in plain ones (page_schemes.plain.<key>). */
+const PLAIN_WORDS = [
+  [/pre\s*(?:&|and)\s*post[- ]matric scholarship/i, "matric"],
+  [/farm pond.*drip irrigation subsidy/i, "farmPond"],
+  [/tap water connection/i, "tap"],
+  // Named, but with no words on what it gives: what the name itself says.
+  [/\(free coaching\)/i, "coaching"],
+  [/\(citizen services portal\)/i, "portal"],
+  [/one district one product/i, "oneProduct"],
+] as const;
 
 /** Everything the list and the sheet need about one scheme, worked out once. */
 interface SchemeView {
@@ -68,6 +79,8 @@ function useWhatYouGet() {
       if (basis === "coverYear") return { text: kind === "health" ? t("get.health", { amount: t("amount.perYear", { amount }) }) : text };
       return { text: t(`get.${kind}`, { amount: text }) };
     }
+    const plain = PLAIN_WORDS.find(([re]) => re.test(what ?? s.name));
+    if (plain) return { text: t(`plain.${plain[1]}`) };
     return what ? { text: what[0].toUpperCase() + what.slice(1), lang: "en" } : { text: t(`getText.${kind}`) };
   };
 }
@@ -133,27 +146,36 @@ function SchemesPageInner({ params }: { params: Promise<{ locale: string; state:
                   title={v.s.name}
                   titleLang="en"
                   onOpen={() => setOpenId(v.s.id)}
+                  hint={t("seeWho")}
                 >
                   <span lang={get.lang} style={{ fontWeight: 600, color: "var(--hue-deep)" }}>{get.text}</span>
-                  <Lines rows={[{ icon: UserCheck, text: who && t("forWho", { who }) }]} />
-                  <span style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                    {v.level && <Pill tone="neutral" icon={MapPin}>{t(`level.${v.level}`, { state: stateName, district: districtName })}</Pill>}
-                    {v.apply && online < views.length && <Pill tone="brand" icon={Laptop}>{t("sheet.apply")}</Pill>}
-                  </span>
+                  <Lines
+                    rows={[
+                      { icon: UserCheck, text: who && t("forWho", { who }) },
+                      { icon: MapPin, text: v.level && t(`level.${v.level}`, { state: stateName, district: districtName }) },
+                      { icon: Laptop, text: v.apply && t("online") },
+                    ]}
+                  />
                 </TapPicture>
               );
             })}
           </CardGrid>
           {list.button}
-          <p className="ftp-body" style={{ marginTop: 12, color: "var(--ftp-text-2)" }}>
-            {t.rich("finder", {
-              a: (c) => (
-                <a href={FINDER} target="_blank" rel="noopener noreferrer">
-                  {c}
-                </a>
-              ),
-            })}
-          </p>
+          <TopicWhy
+            locale={locale}
+            state={state}
+            district={district}
+            why={{
+              q: t("why.q", { n: views.length }),
+              a: t.rich("why.a", {
+                a: (c) => (
+                  <a href={FINDER} target="_blank" rel="noopener noreferrer">
+                    {c}
+                  </a>
+                ),
+              }),
+            }}
+          />
         </div>
       )}
 

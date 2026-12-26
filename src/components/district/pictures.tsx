@@ -27,6 +27,7 @@ import s from "./pictures.module.css";
  * @prop title     The name, with `titleLang` when it is in another script.
  * @prop local     The same name in the other script, under it.
  * @prop badge     A Pill at the end of the first line.
+ * @prop hint      What a press shows, instead of "See details".
  * @prop children  Spans and drawings only: the card is a button.
  */
 export function TapPicture({
@@ -37,6 +38,7 @@ export function TapPicture({
   localLang,
   badge,
   onOpen,
+  hint,
   children,
 }: {
   media?: React.ReactNode;
@@ -46,6 +48,7 @@ export function TapPicture({
   localLang?: string;
   badge?: React.ReactNode;
   onOpen: () => void;
+  hint?: string;
   children?: React.ReactNode;
 }) {
   const t = useTranslations("page_kit");
@@ -61,7 +64,7 @@ export function TapPicture({
         {badge}
       </span>
       {children}
-      <span className={`ftp-tap-hint ${s.tapFoot}`}>{t("details")}</span>
+      <span className={`ftp-tap-hint ${s.tapFoot}`}>{hint ?? t("details")}</span>
     </button>
   );
 }

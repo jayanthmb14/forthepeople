@@ -13,13 +13,13 @@
     "perMonth": "{amount} a month",
     "perYear": "{amount} a year",
     "oneTime": "{amount} one time",
-    "coverYear": "{amount} cover a year",
+    "coverYear": "Bills paid up to {amount} a year",
     "loanUpTo": "Loan of up to {amount}",
     "pensionMonth": "Pension of up to {amount} a month"
   },
   "get": {
-    "health": "Health cover of {amount}",
-    "housing": "{amount} towards a pucca house",
+    "health": "Hospital bills paid, up to {amount}",
+    "housing": "{amount} to build a strong house",
     "education": "{amount} to help with studies",
     "farm": "{amount} for farmers",
     "women": "{amount} for women and families",
@@ -28,13 +28,13 @@
     "water": "{amount} for water and toilets",
     "energy": "{amount} help with gas or power",
     "pension": "{amount} in support",
-    "business": "{amount} as a loan or subsidy",
+    "business": "{amount} as a loan or money help",
     "transport": "{amount} in travel support",
     "other": "A benefit of {amount}"
   },
   "getText": {
     "health": "Help with medical and hospital costs",
-    "housing": "Help to get a pucca home",
+    "housing": "Help to get a strong house",
     "education": "Help with school or college studies",
     "farm": "Help for farmers",
     "women": "Help for women and children",
@@ -42,8 +42,8 @@
     "food": "Food grains or meals",
     "water": "Tap water or a toilet at home",
     "energy": "Help with cooking gas or electricity",
-    "pension": "A pension or welfare support",
-    "business": "Loans or support for small businesses",
+    "pension": "A pension or other money help",
+    "business": "Loans or help for small shops and makers",
     "transport": "Help with travel",
     "other": "Government help"
   },
@@ -53,14 +53,14 @@
     "women": "Women",
     "children": "Children",
     "students": "Students",
-    "scst": "SC / ST",
-    "obc": "OBC",
-    "lowIncome": "Low-income families",
-    "seniors": "Senior citizens",
+    "scst": "Scheduled Castes and Tribes",
+    "obc": "Other Backward Classes",
+    "lowIncome": "Families with little income",
+    "seniors": "Older people",
     "disabled": "People with disability",
     "rural": "Villages",
     "urban": "Towns and cities",
-    "noHome": "No pucca house",
+    "noHome": "Families without a strong house",
     "youth": "Young people",
     "workers": "Workers",
     "business": "Small businesses",
@@ -69,7 +69,7 @@
   },
   "sheet": {
     "who": "Who can get it",
-    "whoNote": "As published",
+    "whoNote": "The rule",
     "where": "Where it runs",
     "how": "How it usually works",
     "docs": "Documents usually asked for",
@@ -77,10 +77,10 @@
     "category": "Category",
     "howApply": "How to apply",
     "applyOnlineAt": "Online at {site}",
-    "applyOffice": "Ask at your gram panchayat, ward office or taluk office",
+    "applyOffice": "Ask at your village council, ward office or taluk office",
     "source": "Source",
     "apply": "Apply online",
-    "openSource": "Open source",
+    "openSource": "See where this comes from",
     "check": "Check the official site before you apply. ForThePeople.in only shows what the source published."
   },
   "step": {
@@ -99,12 +99,12 @@
     "applyPortal": "Apply on the scholarship site",
     "schoolChecks": "Your school or college checks",
     "moneyBank": "Money reaches your bank account",
-    "askPanchayat": "Ask your gram panchayat",
+    "askPanchayat": "Ask your village council",
     "tapFitted": "The tap connection is fitted",
     "rationCard": "Get a ration card",
     "rationShop": "Go to the ration shop",
     "getGrain": "Get your food grains",
-    "register": "Register and get a job card",
+    "register": "Register and get a job card, which lets you ask for work",
     "askWork": "Ask for work",
     "work": "Do the work",
     "wagesBank": "Wages reach your bank",
@@ -164,6 +164,19 @@
     "skilldevelopment": "Skill development"
   },
   "answer": "{district} has <b>{total}</b> government {total, plural, one {scheme} other {schemes}} listed here. {online, plural, =0 {} other {You can apply for <b>{online}</b> of them online.}}",
-  "finder": "Looking for something else? The government's <a>myScheme site</a> finds schemes by your age, income and work.",
-  "forWho": "For: {who}"
+  "forWho": "For: {who}",
+  "seeWho": "Who can get it and how",
+  "online": "You can apply online",
+  "why": {
+    "q": "Why only {n, plural, one {# scheme} other {# schemes}}?",
+    "a": "The government runs many more. These are the ones we have on record so far. The government's <a>myScheme site</a> finds the ones for you by your age, income and work."
+  },
+  "plain": {
+    "matric": "Money for study, up to class 10 and after it",
+    "farmPond": "Money help for a pond on the farm and drip watering",
+    "tap": "A water tap at home",
+    "coaching": "Free coaching for exams",
+    "portal": "One website for government services",
+    "oneProduct": "Help for makers of the district's special product"
+  }
 }

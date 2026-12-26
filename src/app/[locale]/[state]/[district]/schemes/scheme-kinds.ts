@@ -100,6 +100,8 @@ export function splitEligibility(text: string | null | undefined): { who: string
   if (!text) return { who: null, what: null };
   const s = text.trim();
   const m = s.match(/^(.+?)\s+[—–]\s+(.+)$/);
+  // "Girl child — family income below ₹3 lakh/year" is a rule, not what you get.
+  if (m && /^(family |annual )?income\b|^aged?\b/i.test(m[2])) return { who: s, what: null };
   if (m) return { who: m[1].trim(), what: m[2].trim() };
   return { who: s, what: null };
 }
