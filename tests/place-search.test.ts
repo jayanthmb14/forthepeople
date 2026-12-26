@@ -36,7 +36,7 @@ describe("searchTaluks", () => {
 describe("searchTopics", () => {
   const topics = [
     { slug: "water", name: "Dams & rivers", about: "How full the dams are, and canal water" },
-    { slug: "jjm", name: "Tap water (JJM)", about: "How many homes have a tap connection" },
+    { slug: "jjm", name: "Tap water", about: "How many homes have a tap connection" },
     { slug: "schools", name: "Schools", about: "Schools, exam results and teachers" },
   ];
   const find = (q: string) => searchTopics(q, topics, (x) => [[x.name], [x.about]]).map((x) => x.slug);
@@ -76,6 +76,11 @@ describe("the words people type", () => {
   it("lead to every page that deals with the thing", () => {
     expect(find("sugarcane")).toEqual(["industries", "made-here", "crops"]);
     expect(find("water").slice(0, 3)).toEqual(["jjm", "groundwater", "water"]);
+  });
+  it("find a topic by a short name the page no longer shows", () => {
+    for (const q of ["JJM", "जेजेएम", "ಜೆಜೆಎಂ"]) expect(find(q), q).toEqual(["jjm"]);
+    expect(find("MGNREGA")).toContain("gram-panchayat");
+    expect(find("mandi")).toEqual(["crops"]);
   });
   it("still find something when one word of a longer line is known", () => {
     expect(find("cheap potato seller")).toEqual(["crops"]);

@@ -133,8 +133,8 @@ const MODULES: readonly ModuleEntry[] = [
   // Who runs it
   { group: "whoRuns", slug: "leadership",     label: "Leaders & officers", emoji: "👥", icon: Users,    description: "Your MP, MLAs and district officers", related: ["elections"] },
   { group: "whoRuns", slug: "elections",      label: "Elections",          emoji: "🗳️", icon: Vote,     description: "When you vote next, and where your polling booth is", related: ["leadership"] },
-  { group: "whoRuns", slug: "gram-panchayat", label: "Village councils",   emoji: "🏘️", icon: Building, description: "Gram panchayats, their money and MGNREGA work" },
-  { group: "whoRuns", slug: "courts",         label: "Courts",             emoji: "⚖️", icon: Scale,    description: "How many cases are waiting, and how fast they close" },
+  { group: "whoRuns", slug: "gram-panchayat", label: "Village councils",   emoji: "🏘️", icon: Building, description: "Village councils and the village jobs scheme" },
+  { group: "whoRuns", slug: "courts",         label: "Courts",             emoji: "⚖️", icon: Scale,    description: "How many court cases are waiting, and how fast they finish" },
   { group: "whoRuns", slug: "police",         label: "Police & safety",    emoji: "👮", icon: Shield,   description: "Police stations, and how to report a crime" },
   { group: "whoRuns", slug: "scorecard", label: "How is my district doing?", emoji: "🧭", icon: Gauge, description: "Your district next to the state and India", related: ["family-health", "income"] },
 
@@ -147,7 +147,7 @@ const MODULES: readonly ModuleEntry[] = [
   { group: "money", slug: "made-here", label: "Made here", emoji: "🧺", icon: ShoppingBasket, description: "What your district is known for making and growing", related: ["industries", "places"] },
 
   // Daily life
-  { group: "dailyLife", slug: "jjm",       label: "Tap water (JJM)",    emoji: "🚰", icon: Droplets,      description: "How many homes have a tap connection", related: ["water"] },
+  { group: "dailyLife", slug: "jjm",       label: "Tap water",          emoji: "🚰", icon: Droplets,      description: "How many homes have a tap connection", related: ["water"] },
   { group: "dailyLife", slug: "water",     label: "Dams & rivers",      emoji: "🌊", icon: Waves,        description: "How full the dams are", related: ["jjm", "weather"] },
   { group: "dailyLife", slug: "groundwater", label: "Water under the ground", emoji: "💧", icon: Droplet, description: "Is more taken out than the rain puts back?", related: ["water", "jjm"] },
   { group: "dailyLife", slug: "power",     label: "Power cuts",         emoji: "⚡", icon: Zap,           description: "Planned power cuts and who to call" },
@@ -156,7 +156,7 @@ const MODULES: readonly ModuleEntry[] = [
   { group: "dailyLife", slug: "health",    label: "Hospitals & health", emoji: "🏥", icon: Heart,         description: "Hospitals, health centres and numbers to call" },
   { group: "dailyLife", slug: "family-health", label: "Family health", emoji: "👶", icon: Baby, description: "How mothers, children and homes are doing", related: ["health", "schools"] },
   { group: "dailyLife", slug: "schools",   label: "Schools",            emoji: "🎓", icon: GraduationCap, description: "Schools, students and teachers" },
-  { group: "dailyLife", slug: "crops", label: "Crop prices",         emoji: "🌾", icon: Wheat,   description: "Mandi prices for your crops, with dates", related: ["farm"] },
+  { group: "dailyLife", slug: "crops", label: "Crop prices",         emoji: "🌾", icon: Wheat,   description: "Farmers' market prices for your crops, with dates", related: ["farm"] },
   { group: "dailyLife", slug: "farm",  label: "Farm & soil advice",  emoji: "🚜", icon: Tractor, description: "Soil health and advice to grow better crops", related: ["crops", "weather"] },
 
   // Get help
