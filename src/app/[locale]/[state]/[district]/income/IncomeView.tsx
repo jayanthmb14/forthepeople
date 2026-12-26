@@ -13,7 +13,7 @@ import { useTranslations } from "next-intl";
 import { Landmark, PiggyBank, Scale, UserRound, UsersRound } from "lucide-react";
 import { ModulePage, PageHeader, PictureCard, SimpleWords } from "@/components/district/ui";
 import { CompareBars, HowItWorks } from "@/components/district/visuals";
-import { AskWhy, CompareCard, FactNotes, FactPair, FactStack, NextStep, useAreaName } from "@/components/facts/parts";
+import { AskWhy, CompareCard, FactNotes, FactPair, FactStack, NextStep, PhoneFold, useAreaName } from "@/components/facts/parts";
 import { PageActions } from "@/components/district/page-kit";
 import { useFormat, usePlaceText } from "@/i18n/client";
 import type { Comparison, FactSource } from "@/lib/facts";
@@ -131,7 +131,7 @@ export default function IncomeView({ locale, state, district, income, year, bank
             )}
           </PictureCard>
           <PictureCard icon={Landmark} title={t("how.title")}>
-            <div className={s.steps}><HowItWorks steps={[1, 2, 3].map((i) => ({ title: t(`how.s${i}`), body: t(`how.b${i}`) }))} /></div>
+            <PhoneFold><div className={s.steps}><HowItWorks steps={[1, 2, 3].map((i) => ({ title: t(`how.s${i}`), body: t(`how.b${i}`) }))} /></div></PhoneFold>
           </PictureCard>
         </FactPair>
 

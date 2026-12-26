@@ -14,7 +14,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Briefcase, Building2, CalendarDays, CalendarHeart, CalendarPlus, Info, Landmark, Moon, School, Sun, type LucideIcon } from "lucide-react";
 import { IconChip, ModulePage, PageHeader, PictureCard, ShowAllButton, SimpleWords, ToolbarButton, useShowAll } from "@/components/district/ui";
-import { FactNotes, FactPair, FactStack, NextStep } from "@/components/facts/parts";
+import { FactNotes, FactPair, FactStack, NextStep, PhoneFold } from "@/components/facts/parts";
 import { PageActions, useClientNow } from "@/components/district/page-kit";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useDistrictName, useFormat, usePlaceText } from "@/i18n/client";
@@ -201,14 +201,16 @@ export default function HolidaysView({ locale, state, district, central, holiday
         </PictureCard>
 
         <PictureCard icon={Landmark} title={t("who.title")}>
-          <ul className={s.who}>
-            {who.map((x) => (
-              <li key={x.key}>
-                <IconChip icon={x.icon} size={40} />
-                <span><strong>{t(`who.name.${x.key}`)}</strong>{x.text}</span>
-              </li>
-            ))}
-          </ul>
+          <PhoneFold>
+            <ul className={s.who}>
+              {who.map((x) => (
+                <li key={x.key}>
+                  <IconChip icon={x.icon} size={40} />
+                  <span><strong>{t(`who.name.${x.key}`)}</strong>{x.text}</span>
+                </li>
+              ))}
+            </ul>
+          </PhoneFold>
         </PictureCard>
 
         <SimpleWords title={t("why.title")}>{t("why.body")}</SimpleWords>
