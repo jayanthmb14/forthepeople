@@ -7,7 +7,8 @@
     "lastDate": "Last date to apply for {name} {when}",
     "admitCard": "{name} admit card {when}",
     "exam": "{name} exam {when}",
-    "result": "{name} result {when}"
+    "result": "{name} result {when}",
+    "mainExam": "{name}: main exam {when}"
   },
   "countdownShort": {
     "notification": "Notification {when}",
@@ -15,7 +16,8 @@
     "lastDate": "Last date to apply {when}",
     "admitCard": "Admit card {when}",
     "exam": "Exam {when}",
-    "result": "Result {when}"
+    "result": "Result {when}",
+    "mainExam": "Main exam {when}"
   },
   "postsLine": "{count} {n, plural, one {post} other {posts}}",
   "applyNow": "Apply now",
@@ -50,7 +52,7 @@
   },
   "newsMeta": "{publisher} · {when}",
   "comingTitle": "Coming up",
-  "waitingTitle": "Next date not announced yet",
+  "waitingTitle": "We do not have the next date",
   "staffingTitle": "Government posts in {name}",
   "staffingSentence": "Of the <b>{sanctioned}</b> government posts listed here, <b>{working}</b> have someone working in them and <b>{vacant}</b> are empty.",
   "tableFilled": "{working} of {sanctioned} filled",
@@ -64,7 +66,9 @@
     "result": "Result",
     "done": "Done",
     "when": "{n, plural, =0 {Today} =1 {Tomorrow} other {In # days}}",
-    "tbaList": "Not announced yet: {steps}."
+    "tbaList": "We have no date yet for: {steps}.",
+    "firstRound": "First round",
+    "mainExam": "Main exam"
   },
   "v5": {
     "notConfirmed": "Dates not confirmed",
@@ -81,7 +85,8 @@
     "none": "No exam on our list is open to everyone right now.",
     "some": "You can apply for <b>{n, plural, one {# exam} other {# exams}}</b> right now.",
     "next": "Next: <b>{next}</b>.",
-    "waiting": "We are waiting for the next date of <b>{n, plural, one {# exam} other {# exams}}</b>."
+    "waiting": "For <b>{n, plural, one {# exam} other {# exams}}</b> we do not have the next date.",
+    "over": "<b>{n, plural, one {# exam} other {# exams}}</b> on our list {n, plural, one {is} other {are}} over, and the next step is awaited."
   },
   "staffOnly": {
     "title": "Only for people already in government service",
@@ -124,5 +129,11 @@
     "neet-ug": "Entrance exam to study medicine (NEET UG)",
     "wbjee": "Entrance exam to study engineering (WBJEE)",
     "wbcs": "State officers exam (WBPSC Civil Service)"
+  },
+  "overTitle": "The exam is over",
+  "held": {
+    "all": "{days, select, none {} other {Held: {days}. }}Waiting for the result.",
+    "first": "{days, select, none {} other {First round: {days}. }}Waiting for its result.",
+    "mainNext": "{days, select, none {} other {First round: {days}. }}Its result is out. We do not have the main exam date."
   }
 }

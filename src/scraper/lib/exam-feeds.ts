@@ -40,6 +40,7 @@
 // UPPSC (PDF-only notices without dates in the text).
 // ═══════════════════════════════════════════════════════════
 import * as cheerio from "cheerio";
+import { liveBoardUrl } from "@/lib/exams/hand-read";
 import type { OfficialExam } from "./exam-sources";
 
 export const TNPSC_BASE = "https://tnpsc.gov.in";
@@ -495,7 +496,7 @@ export function parseKpscHome(html: string): OfficialExam[] {
     const href = $(a).attr("href") ?? "";
     if (!text || !href || seen.has(text)) return;
     seen.add(text);
-    headlines.push({ text, href: new URL(href, KPSC_BASE + "/").toString() });
+    headlines.push({ text, href: liveBoardUrl(new URL(href, KPSC_BASE + "/").toString()) });
   });
 
   const exams: Array<{ exam: OfficialExam; subject: string }> = [];

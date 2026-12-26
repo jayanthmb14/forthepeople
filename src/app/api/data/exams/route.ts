@@ -24,6 +24,7 @@ import { isSlug, publicCacheHeaders } from "@/lib/read-api";
 import { examsForDisplay, storedExamScope } from "@/lib/dedupe/exam-rules";
 import { isOfficialStaffingRow } from "@/lib/data-filters";
 import { withoutEligibilityTestPosts } from "@/lib/exams/eligibility-test";
+import { withHandRead } from "@/lib/exams/hand-read";
 
 const TTL_SECONDS = 3600;
 
@@ -98,7 +99,7 @@ export async function GET(req: NextRequest) {
     });
     const byDate = (a: { announcedDate: Date | null; title: string }, b: { announcedDate: Date | null; title: string }) =>
       (b.announcedDate?.getTime() ?? 0) - (a.announcedDate?.getTime() ?? 0) || a.title.localeCompare(b.title);
-    const shown = examsForDisplay(relevant).map(withoutEligibilityTestPosts);
+    const shown = examsForDisplay(relevant).map((e) => withHandRead(withoutEligibilityTestPosts(e)));
     const allExams = shown.filter((e) => storedExamScope(e) !== "DISTRICT").sort(byDate);
     const districtExams = shown.filter((e) => storedExamScope(e) === "DISTRICT").sort(byDate);
 

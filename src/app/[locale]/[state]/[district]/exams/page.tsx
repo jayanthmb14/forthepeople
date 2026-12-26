@@ -6,8 +6,8 @@
 
 // Exams & jobs: which government exams can I apply for, and when?
 //   title, how many are open and the next date → "Coming up"
-//   (confirmed exams as cards, soonest first) → "Next date not announced
-//   yet" → closed lists: exams only serving government staff can take (never
+//   (confirmed exams as cards, soonest first) → "The exam is over" (held, and
+//   what comes next) → "We do not have the next date" → closed lists: exams only serving government staff can take (never
 //   counted as open), exams whose dates we could not confirm, finished ones →
 //   government posts filled in the district → why some have no dates → next
 //   step, news, share. A card or row opens the exam in a sheet: its dates, who can apply, news, sources and the official links.
@@ -34,7 +34,7 @@ import { Ring } from "@/components/district/visuals";
 import { CalmNote } from "@/components/district/calm-parts";
 import { cleanText, useNow, withScheme } from "@/components/community/pageTools";
 import {
-  CONFIRM_DAYS, canApply, examConfirmation, examPhase, examSteps, nextExamStep,
+  CONFIRM_DAYS, canApply, examConfirmation, examPhase, examSteps, nextExamStep, pendingSteps,
   type ExamConfirmation, type ExamPhase, type ExamStep,
 } from "@/components/community/examTimeline";
 import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
@@ -44,6 +44,7 @@ import { CARD_COLS, Lines } from "@/components/services-2/cards";
 import { examIcon, officeIcon } from "@/components/services-2/kind-icons";
 import { Row, RowFold, Rows } from "@/components/services-2/rows";
 import { isServingStaffOnly, plainExamKey } from "@/lib/exams/plain-names";
+import type { HeldRound } from "@/lib/exams/hand-read";
 import { useDistrictData } from "@/hooks/useDistrictData";
 import { useDistrictName, useFormat, useModuleText } from "@/i18n/client";
 
@@ -78,6 +79,8 @@ interface GovernmentExam {
   lastVerifiedAt?: string | null;
   needsVerification?: boolean | null;
   updatedAt?: string | null;
+  /** The exam or its first round, once held (lib/exams/hand-read.ts). */
+  held?: HeldRound | null;
 }
 
 interface DepartmentStaffing {
@@ -152,6 +155,16 @@ const STEP_ICON: Record<ExamStep["key"], LucideIcon> = {
   result: Trophy,
 };
 
+/** "exam" is the main exam once a first round has been held. */
+const stepName = (e: GovernmentExam, key: ExamStep["key"]) => (key === "exam" && e.held?.firstRound ? "mainExam" : key);
+
+/** "15 Nov 2026", "5 Dec 2026 – 6 Dec 2026": the days an exam was held. */
+function useHeldDays() {
+  const f = useFormat();
+  const day = (d: string) => f.date(d, { day: "numeric", month: "short", year: "numeric" });
+  return (e: GovernmentExam) => (e.held ? [...new Set([e.held.from, e.held.to])].map(day).join(" – ") : e.examDate ? day(e.examDate) : null);
+}
+
 /** Cards or rows before "Show all". */
 const FIRST_SHOWN = 6;
 
@@ -163,21 +176,24 @@ const iconOf = (e: GovernmentExam) => examIcon(e.title, e.organizingBody ?? e.de
 function ExamDates({ exam, now, relative }: { exam: GovernmentExam; now: number; relative: boolean }) {
   const t = useTranslations("page_exams");
   const f = useFormat();
+  const days = useHeldDays();
+  const firstRound = exam.held?.firstRound ?? false;
   const steps = examSteps(exam, now);
-  const open = steps.filter((s) => s.state === "tba");
+  const open = pendingSteps(steps, Boolean(exam.held));
   const when = (s: ExamStep) => (s.state === "done" ? t("stepper.done") : relative ? t("stepper.when", { n: s.days ?? 0 }) : null);
   return (
     <>
       <DetailList
         rows={steps
-          .filter((s) => s.date)
-          .map((s) => ({
-            icon: STEP_ICON[s.key],
-            label: t(`stepper.${s.key}`),
-            value: [f.date(s.date as string, { day: "numeric", month: "short", year: "numeric" }), when(s)].filter(Boolean).join(" · "),
-          }))}
+          .flatMap((s) => {
+            const round = firstRound && s.key === "exam" ? [{ icon: NotebookPen, label: t("stepper.firstRound"), value: [days(exam), t("stepper.done")].join(" · ") }] : [];
+            if (!s.date) return round;
+            const held = s.key === "exam" && !firstRound && s.state === "done";
+            const date = held ? days(exam) : f.date(s.date, { day: "numeric", month: "short", year: "numeric" });
+            return [...round, { icon: STEP_ICON[s.key], label: t(`stepper.${stepName(exam, s.key)}`), value: [date, when(s)].filter(Boolean).join(" · ") }];
+          })}
       />
-      {open.length > 0 && <SheetSmall>{t("stepper.tbaList", { steps: open.map((s) => t(`stepper.${s.key}`)).join(", ") })}</SheetSmall>}
+      {open.length > 0 && <SheetSmall>{t("stepper.tbaList", { steps: open.map((s) => t(`stepper.${stepName(exam, s.key)}`)).join(", ") })}</SheetSmall>}
     </>
   );
 }
@@ -204,7 +220,7 @@ function ExamSheet({
   const { confirmed, officialUrl, checkedDays } = view.confirm;
   const active = view.phase !== "done";
   const sources = (Array.isArray(e.sourceUrls) ? e.sourceUrls : []).filter((u) => typeof u === "string" && u).slice(0, 3).map(withScheme);
-  const applyUrl = e.applyUrl && confirmed && !view.staffOnly && canApply(view.phase) ? withScheme(e.applyUrl) : null;
+  const applyUrl = e.applyUrl && confirmed && !view.staffOnly && canApply(e, now) ? withScheme(e.applyUrl) : null;
 
   return (
     <DetailSheet
@@ -227,7 +243,7 @@ function ExamSheet({
     >
       {view.staffOnly && <CalmNote tone="warn" icon={BriefcaseBusiness}><strong>{t("staffOnly.title")}.</strong> {t("staffOnly.note")}</CalmNote>}
       {confirmed && view.next && (
-        <SheetNote>{t(`countdown.${view.next.key}`, { name: view.name, when: t("whenLower", { n: view.next.days ?? 0 }) })}</SheetNote>
+        <SheetNote>{t(`countdown.${stepName(e, view.next.key)}`, { name: view.name, when: t("whenLower", { n: view.next.days ?? 0 }) })}</SheetNote>
       )}
       {!confirmed && active && officialUrl && (
         <CalmNote tone="warn" icon={AlertTriangle}>
@@ -311,6 +327,7 @@ function ExamsPageInner({ params }: { params: Promise<{ locale: string; state: s
   const { data: apiResponse, isLoading, error } = useDistrictData<ExamsResponse>("exams", district, state);
   const examsData = apiResponse?.data;
   const [selected, setSelected] = useState<ExamView | null>(null);
+  const heldDays = useHeldDays();
   const close = useCallback(() => setSelected(null), []);
 
   // Headlines that mention each exam: fetched only once someone opens an exam.
@@ -343,7 +360,9 @@ function ExamsPageInner({ params }: { params: Promise<{ locale: string; state: s
   const active = running.filter((v) => !v.staffOnly);
   const confirmed = active.filter((v) => v.confirm.confirmed);
   const comingUp = confirmed.filter((v) => v.next).sort((a, b) => (a.next?.days ?? 0) - (b.next?.days ?? 0) || byName(a, b));
-  const waiting = confirmed.filter((v) => !v.next).sort(byName);
+  const noNext = confirmed.filter((v) => !v.next).sort(byName);
+  const over = noNext.filter((v) => v.exam.held || v.phase === "resultWait");
+  const waiting = noNext.filter((v) => !over.includes(v));
   const unconfirmed = active.filter((v) => !v.confirm.confirmed).sort(byName);
   const finished = views.filter((v) => v.phase === "done").sort((a, b) => lastKnownDate(b.exam).localeCompare(lastKnownDate(a.exam)));
   const openNow = confirmed.filter((v) => v.phase === "applyOpen").length;
@@ -359,6 +378,11 @@ function ExamsPageInner({ params }: { params: Promise<{ locale: string; state: s
   const posts = useShowAll(staffing, FIRST_SHOWN);
   const bold = (c: React.ReactNode) => <strong>{c}</strong>;
 
+  /** "Held on 14 Dec 2026. The result is not out yet." */
+  const heldLine = (v: ExamView) => {
+    const h = v.exam.held;
+    return t(h?.firstRound ? (h.resultOut ? "held.mainNext" : "held.first") : "held.all", { days: heldDays(v.exam) ?? "none" });
+  };
   const nameRow = (v: ExamView) => (
     <Row key={v.exam.id} media={<IconChip icon={iconOf(v.exam)} size={36} />} title={v.name} sub={v.official ?? v.exam.organizingBody ?? v.exam.department} onOpen={() => setSelected(v)} />
   );
@@ -371,7 +395,8 @@ function ExamsPageInner({ params }: { params: Promise<{ locale: string; state: s
     ) : (
       <>
         {openNow > 0 ? t.rich("answer.some", { n: openNow, b: bold }) : t("answer.none")}
-        {soonest?.next && <> {t.rich("answer.next", { next: t(`countdown.${soonest.next.key}`, { name: soonest.name, when: t("whenLower", { n: soonest.next.days ?? 0 }) }), b: bold })}</>}
+        {soonest?.next && <> {t.rich("answer.next", { next: t(`countdown.${stepName(soonest.exam, soonest.next.key)}`, { name: soonest.name, when: t("whenLower", { n: soonest.next.days ?? 0 }) }), b: bold })}</>}
+        {over.length > 0 && !soonest && <> {t.rich("answer.over", { n: over.length, b: bold })}</>}
         {waiting.length > 0 && !soonest && <> {t.rich("answer.waiting", { n: waiting.length, b: bold })}</>}
       </>
     );
@@ -414,7 +439,7 @@ function ExamsPageInner({ params }: { params: Promise<{ locale: string; state: s
                         icon: CalendarClock,
                         text: v.next?.date && (
                           <span suppressHydrationWarning style={{ color: "var(--ftp-text)" }}>
-                            {t(`countdownShort.${v.next.key}`, { when: t("whenLower", { n: v.next.days ?? 0 }) })}
+                            {t(`countdownShort.${stepName(v.exam, v.next.key)}`, { when: t("whenLower", { n: v.next.days ?? 0 }) })}
                             {comingUp.length > 1 && ` · ${f.date(v.next.date, { day: "numeric", month: "short", year: "numeric" })}`}
                           </span>
                         ),
@@ -427,6 +452,16 @@ function ExamsPageInner({ params }: { params: Promise<{ locale: string; state: s
             })}
           </CardGrid>
           {coming.button}
+        </Section>
+      )}
+
+      {over.length > 0 && (
+        <Section title={t("overTitle")}>
+          <Rows label={t("overTitle")}>
+            {over.map((v) => (
+              <Row key={v.exam.id} media={<IconChip icon={iconOf(v.exam)} size={36} />} title={v.name} sub={heldLine(v)} onOpen={() => setSelected(v)} />
+            ))}
+          </Rows>
         </Section>
       )}
 

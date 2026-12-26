@@ -7,7 +7,8 @@
     "lastDate": "{name} के आवेदन की आख़िरी तारीख़ {when}",
     "admitCard": "{name} का प्रवेश पत्र {when}",
     "exam": "{name} परीक्षा {when}",
-    "result": "{name} का परिणाम {when}"
+    "result": "{name} का परिणाम {when}",
+    "mainExam": "{name}: मुख्य परीक्षा {when}"
   },
   "countdownShort": {
     "notification": "अधिसूचना {when}",
@@ -15,7 +16,8 @@
     "lastDate": "आवेदन की आख़िरी तारीख़ {when}",
     "admitCard": "प्रवेश पत्र {when}",
     "exam": "परीक्षा {when}",
-    "result": "परिणाम {when}"
+    "result": "परिणाम {when}",
+    "mainExam": "मुख्य परीक्षा {when}"
   },
   "postsLine": "{count} {n, plural, =1 {पद} other {पद}}",
   "applyNow": "अभी आवेदन करें",
@@ -50,7 +52,7 @@
   },
   "newsMeta": "{publisher} · {when}",
   "comingTitle": "आने वाली तारीख़ें",
-  "waitingTitle": "अगली तारीख़ अभी घोषित नहीं",
+  "waitingTitle": "अगली तारीख़ हमारे पास नहीं है",
   "staffingTitle": "{name} जिले में सरकारी पद",
   "staffingSentence": "यहाँ दिए गए <b>{sanctioned}</b> सरकारी पदों में से <b>{working}</b> पदों पर लोग काम कर रहे हैं और <b>{vacant}</b> पद खाली हैं।",
   "tableFilled": "{sanctioned} में से {working} भरे",
@@ -64,7 +66,9 @@
     "result": "परिणाम",
     "done": "हो गया",
     "when": "{n, plural, =0 {आज} =1 {कल} other {# दिन बाद}}",
-    "tbaList": "अभी घोषित नहीं: {steps}।"
+    "tbaList": "इनकी तारीख़ अभी हमारे पास नहीं है: {steps}।",
+    "firstRound": "पहला दौर",
+    "mainExam": "मुख्य परीक्षा"
   },
   "v5": {
     "notConfirmed": "तारीख़ों की पुष्टि नहीं",
@@ -81,7 +85,8 @@
     "none": "हमारी सूची की कोई परीक्षा अभी सबके लिए खुली नहीं है।",
     "some": "अभी आप <b>{n, plural, =1 {# परीक्षा} other {# परीक्षाओं}}</b> के लिए आवेदन कर सकते हैं।",
     "next": "अगली तारीख़: <b>{next}</b>।",
-    "waiting": "<b>{n, plural, =1 {# परीक्षा} other {# परीक्षाओं}}</b> की अगली तारीख़ का इंतज़ार है।"
+    "waiting": "<b>{n, plural, =1 {# परीक्षा} other {# परीक्षाओं}}</b> की अगली तारीख़ हमारे पास नहीं है।",
+    "over": "हमारी सूची की <b>{n, plural, =1 {# परीक्षा} other {# परीक्षाएँ}}</b> हो {n, plural, =1 {चुकी है} other {चुकी हैं}}। अब अगले क़दम का इंतज़ार है।"
   },
   "staffOnly": {
     "title": "सिर्फ़ उनके लिए जो पहले से सरकारी सेवा में हैं",
@@ -124,5 +129,11 @@
     "neet-ug": "डॉक्टरी की पढ़ाई की प्रवेश परीक्षा (NEET UG)",
     "wbjee": "इंजीनियरिंग की पढ़ाई की प्रवेश परीक्षा (WBJEE)",
     "wbcs": "राज्य अधिकारी परीक्षा (WBPSC सिविल सर्विस)"
+  },
+  "overTitle": "परीक्षा हो चुकी है",
+  "held": {
+    "all": "{days, select, none {} other {परीक्षा के दिन: {days}। }}परिणाम का इंतज़ार है।",
+    "first": "{days, select, none {} other {पहला दौर: {days}। }}इसके परिणाम का इंतज़ार है।",
+    "mainNext": "{days, select, none {} other {पहला दौर: {days}। }}इसका परिणाम आ गया है। मुख्य परीक्षा की तारीख़ हमारे पास नहीं है।"
   }
 }

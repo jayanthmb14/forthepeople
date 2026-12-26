@@ -7,7 +7,8 @@
     "lastDate": "{name} ಅರ್ಜಿಗೆ ಕೊನೆಯ ದಿನ {when}",
     "admitCard": "{name} ಪ್ರವೇಶ ಪತ್ರ {when}",
     "exam": "{name} ಪರೀಕ್ಷೆ {when}",
-    "result": "{name} ಫಲಿತಾಂಶ {when}"
+    "result": "{name} ಫಲಿತಾಂಶ {when}",
+    "mainExam": "{name}: ಮುಖ್ಯ ಪರೀಕ್ಷೆ {when}"
   },
   "countdownShort": {
     "notification": "ಅಧಿಸೂಚನೆ {when}",
@@ -15,7 +16,8 @@
     "lastDate": "ಅರ್ಜಿಗೆ ಕೊನೆಯ ದಿನ {when}",
     "admitCard": "ಪ್ರವೇಶ ಪತ್ರ {when}",
     "exam": "ಪರೀಕ್ಷೆ {when}",
-    "result": "ಫಲಿತಾಂಶ {when}"
+    "result": "ಫಲಿತಾಂಶ {when}",
+    "mainExam": "ಮುಖ್ಯ ಪರೀಕ್ಷೆ {when}"
   },
   "postsLine": "{count} {n, plural, =1 {ಹುದ್ದೆ} other {ಹುದ್ದೆಗಳು}}",
   "applyNow": "ಈಗ ಅರ್ಜಿ ಸಲ್ಲಿಸಿ",
@@ -50,7 +52,7 @@
   },
   "newsMeta": "{publisher} · {when}",
   "comingTitle": "ಮುಂಬರುವವು",
-  "waitingTitle": "ಮುಂದಿನ ದಿನಾಂಕ ಇನ್ನೂ ಘೋಷಿಸಿಲ್ಲ",
+  "waitingTitle": "ಮುಂದಿನ ದಿನಾಂಕ ನಮ್ಮಲ್ಲಿಲ್ಲ",
   "staffingTitle": "{name} ಜಿಲ್ಲೆಯ ಸರ್ಕಾರಿ ಹುದ್ದೆಗಳು",
   "staffingSentence": "ಇಲ್ಲಿ ಪಟ್ಟಿ ಮಾಡಿರುವ <b>{sanctioned}</b> ಸರ್ಕಾರಿ ಹುದ್ದೆಗಳಲ್ಲಿ <b>{working}</b> ಹುದ್ದೆಗಳಲ್ಲಿ ಸಿಬ್ಬಂದಿ ಕೆಲಸ ಮಾಡುತ್ತಿದ್ದಾರೆ, <b>{vacant}</b> ಹುದ್ದೆಗಳು ಖಾಲಿ ಇವೆ.",
   "tableFilled": "{sanctioned}ರಲ್ಲಿ {working} ಭರ್ತಿ",
@@ -64,7 +66,9 @@
     "result": "ಫಲಿತಾಂಶ",
     "done": "ಮುಗಿದಿದೆ",
     "when": "{n, plural, =0 {ಇಂದು} =1 {ನಾಳೆ} other {# ದಿನಗಳ ನಂತರ}}",
-    "tbaList": "ಇನ್ನೂ ಪ್ರಕಟವಾಗಿಲ್ಲ: {steps}."
+    "tbaList": "ಇವುಗಳ ದಿನಾಂಕ ಇನ್ನೂ ನಮ್ಮಲ್ಲಿಲ್ಲ: {steps}.",
+    "firstRound": "ಮೊದಲ ಸುತ್ತು",
+    "mainExam": "ಮುಖ್ಯ ಪರೀಕ್ಷೆ"
   },
   "v5": {
     "notConfirmed": "ದಿನಾಂಕಗಳು ದೃಢಪಟ್ಟಿಲ್ಲ",
@@ -81,7 +85,8 @@
     "none": "ನಮ್ಮ ಪಟ್ಟಿಯ ಯಾವ ಪರೀಕ್ಷೆಯೂ ಈಗ ಎಲ್ಲರಿಗೂ ತೆರೆದಿಲ್ಲ.",
     "some": "ಈಗ ನೀವು <b>{n, plural, =1 {# ಪರೀಕ್ಷೆಗೆ} other {# ಪರೀಕ್ಷೆಗಳಿಗೆ}}</b> ಅರ್ಜಿ ಸಲ್ಲಿಸಬಹುದು.",
     "next": "ಮುಂದಿನ ದಿನಾಂಕ: <b>{next}</b>.",
-    "waiting": "<b>{n, plural, =1 {# ಪರೀಕ್ಷೆಯ} other {# ಪರೀಕ್ಷೆಗಳ}}</b> ಮುಂದಿನ ದಿನಾಂಕಕ್ಕೆ ಕಾಯುತ್ತಿದ್ದೇವೆ."
+    "waiting": "<b>{n, plural, =1 {# ಪರೀಕ್ಷೆಯ} other {# ಪರೀಕ್ಷೆಗಳ}}</b> ಮುಂದಿನ ದಿನಾಂಕ ನಮ್ಮಲ್ಲಿಲ್ಲ.",
+    "over": "ನಮ್ಮ ಪಟ್ಟಿಯ <b>{n, plural, =1 {# ಪರೀಕ್ಷೆ} other {# ಪರೀಕ್ಷೆಗಳು}}</b> {n, plural, =1 {ಮುಗಿದಿದೆ} other {ಮುಗಿದಿವೆ}}. ಮುಂದಿನ ಹಂತಕ್ಕೆ ಕಾಯುತ್ತಿದ್ದೇವೆ."
   },
   "staffOnly": {
     "title": "ಈಗಾಗಲೇ ಸರ್ಕಾರಿ ಸೇವೆಯಲ್ಲಿರುವವರಿಗೆ ಮಾತ್ರ",
@@ -124,5 +129,11 @@
     "neet-ug": "ವೈದ್ಯಕೀಯ ಓದಲು ಪ್ರವೇಶ ಪರೀಕ್ಷೆ (NEET UG)",
     "wbjee": "ಎಂಜಿನಿಯರಿಂಗ್ ಓದಲು ಪ್ರವೇಶ ಪರೀಕ್ಷೆ (WBJEE)",
     "wbcs": "ರಾಜ್ಯ ಅಧಿಕಾರಿಗಳ ಪರೀಕ್ಷೆ (WBPSC ಸಿವಿಲ್ ಸರ್ವಿಸ್)"
+  },
+  "overTitle": "ಪರೀಕ್ಷೆ ಮುಗಿದಿದೆ",
+  "held": {
+    "all": "{days, select, none {} other {ಪರೀಕ್ಷೆ ನಡೆದ ದಿನ: {days}. }}ಫಲಿತಾಂಶಕ್ಕೆ ಕಾಯಬೇಕು.",
+    "first": "{days, select, none {} other {ಮೊದಲ ಸುತ್ತು: {days}. }}ಅದರ ಫಲಿತಾಂಶಕ್ಕೆ ಕಾಯಬೇಕು.",
+    "mainNext": "{days, select, none {} other {ಮೊದಲ ಸುತ್ತು: {days}. }}ಅದರ ಫಲಿತಾಂಶ ಬಂದಿದೆ. ಮುಖ್ಯ ಪರೀಕ್ಷೆಯ ದಿನಾಂಕ ನಮ್ಮಲ್ಲಿಲ್ಲ."
   }
 }

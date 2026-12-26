@@ -136,9 +136,26 @@ export function examPhase(e: ExamDates, now: number): ExamPhase {
   return EXAM_PHASES.indexOf(byDate) >= EXAM_PHASES.indexOf(byStatus) ? byDate : byStatus;
 }
 
-/** True while people can still apply or the notice is just out. */
-export function canApply(phase: ExamPhase): boolean {
-  return phase === "announced" || phase === "applyOpen";
+/**
+ * True only while applications are open: the phase says so, or a last date is
+ * still to come and no later opening date is known. A notice alone is not enough
+ * (Dec 2026: "Apply now" stood on an exam that had already been held).
+ */
+export function canApply(e: ExamDates, now: number): boolean {
+  const phase = examPhase(e, now);
+  if (phase !== "announced") return phase === "applyOpen";
+  const has = (d: string | null | undefined): d is string => validMs(d) !== null;
+  return has(e.endDate) && calendarDaysUntil(now, e.endDate) >= 0 && !has(e.startDate);
+}
+
+/**
+ * The steps with no date that can still come: nothing before a step that is
+ * already over (after the exam, an admit card is not "awaited"), and nothing
+ * before the exam once a round has been held.
+ */
+export function pendingSteps(steps: readonly ExamStep[], roundHeld = false): ExamStep[] {
+  const over = steps.reduce((last, s, i) => (s.state === "done" ? Math.max(last, i) : last), roundHeld ? EXAM_STEPS.indexOf("admitCard") : -1);
+  return steps.filter((s, i) => s.state === "tba" && i > over);
 }
 
 // ─────────────────────────────────────────────────────────────────────
