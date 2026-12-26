@@ -37,7 +37,7 @@ import { useFreshness } from "@/hooks/useFreshness";
 import { Chips, EmptyState, ErrorBlock, LoadingShell, ModulePage, PageHeader, PrimaryButton, Section, ToolbarButton } from "@/components/district/ui";
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { cleanText } from "@/components/community/pageTools";
-import TopicNext from "@/components/facts/TopicNext";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import { PageActions } from "@/components/district/page-kit";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import { CategoryGlyph } from "@/components/graphics/CategoryGlyph";
@@ -309,9 +309,12 @@ function NewsPageInner({ params }: { params: Promise<{ locale: string; state: st
               openOriginalLabel={(headline) => t("openStoryNamed", { headline })}
             />
             {publisherCounts.length > 1 && (
-              <p className="ftp-body ftp-prose" style={{ marginTop: 12, color: "var(--ftp-text-2)" }}>
-                {t(rest > 0 ? "publishedByMore" : "publishedBy", { list: publisherLine, n: rest })}
-              </p>
+              <TopicWhy
+                locale={locale}
+                state={state}
+                district={district}
+                why={{ q: t("why.q"), a: `${t(rest > 0 ? "why.many" : "why.few", { list: publisherLine, n: rest })} ${t("why.a")}` }}
+              />
             )}
           </Section>
 

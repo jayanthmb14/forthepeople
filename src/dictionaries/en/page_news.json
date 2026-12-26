@@ -69,8 +69,12 @@
     "note": "This is what the paper reported. For official warnings, see Alerts.",
     "others": "More stories about this"
   },
-  "publishedBy": "Published by {list}.",
-  "publishedByMore": "Published by {list} and {n, plural, one {# other} other {# others}}.",
   "papers": "{n} papers wrote about this",
-  "storiesOn": "{n} stories about this"
+  "storiesOn": "{n} stories about this",
+  "why": {
+    "q": "Who wrote these stories?",
+    "few": "{list} did.",
+    "many": "{list} and {n, plural, one {# other} other {# others}}.",
+    "a": "We did not write them. We show the headline, and a tap opens the original story."
+  }
 }
