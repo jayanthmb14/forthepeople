@@ -1,0 +1,18 @@
+/* Old places to see (PlacesView.tsx). Tokens only. */
+
+.grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
+.place { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px; border: 1px solid var(--ftp-border); border-radius: 12px; background: color-mix(in srgb, var(--hue-tint) 45%, var(--ftp-surface)); }
+.words { min-width: 0; display: grid; gap: 2px; }
+.name { font-size: 16px; line-height: 1.35; font-weight: 600; color: var(--ftp-text); overflow-wrap: anywhere; }
+.at { display: flex; align-items: flex-start; gap: 4px; font-size: 14px; line-height: 1.4; color: var(--ftp-text-2); }
+.at svg { flex: none; margin-top: 3px; }
+.foot { margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: var(--ftp-text); }
+.link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--ftp-brand); }
+.link:hover { text-decoration: underline; }
+.link svg { flex: none; }
+
+.counts { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.count { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--ftp-border); }
+.count:last-child { padding-bottom: 0; border-bottom: 0; }
+.count span:first-child { min-width: 0; font-size: 16px; line-height: 1.4; }
+.count span:last-child { flex: none; font-size: 24px; line-height: 1.2; font-weight: 700; color: var(--hue-deep); font-variant-numeric: tabular-nums; }
