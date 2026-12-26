@@ -242,7 +242,7 @@ export const MODULE_FRESHNESS: Readonly<Record<string, FreshnessRule>> = {
   income:                  { maxAgeHours: null,      every: "yearly",   method: "reference" },
   "made-here":             { maxAgeHours: null,      every: "yearly",   method: "reference", portal: "https://www.investindia.gov.in/one-district-one-product" },
   groundwater:             { maxAgeHours: null,      every: "yearly",   method: "reference", portal: "https://cgwb.gov.in/en/ground-water-resource-assessment-0" },
-  "family-health":         { maxAgeHours: null,      every: "yearly",   method: "reference", portal: "https://nfhsiips.in/nfhsuser/index.php" },
+  "family-health":         { maxAgeHours: null,      every: "yearly",   method: "reference", portal: "https://www.nfhsiips.in/nfhsuser/index.php" },
   "road-safety":           { maxAgeHours: null,      every: "yearly",   method: "reference" },
   "find-work":             { maxAgeHours: null,      every: "yearly",   method: "reference", portal: "https://www.ncs.gov.in" },
   trees:                   { maxAgeHours: null,      every: "yearly",   method: "reference", portal: "https://fsi.nic.in/forest-report-2023" },
