@@ -45,7 +45,7 @@ export const CLIENT_NAMESPACES = {
   "state/district/map": ["page_map", "subUnitNote", "subUnitOne"],
   "state/district/news": ["ai", "page_facts", "page_news", "page_next"],
   "state/district/offices": ["moduleNews", "page_facts", "page_next", "page_offices", "page_service-names"],
-  "state/district/overview": ["page_census", "page_crop-names", "page_locked", "page_money", "page_overview", "page_weather", "subUnitNote", "subUnitOne"],
+  "state/district/overview": ["page_census", "page_crop-names", "page_know", "page_locked", "page_money", "page_overview", "page_places", "page_weather", "site", "subUnitNote", "subUnitOne"],
   "state/district/places": ["page_facts", "page_places", "site"],
   "state/district/police": ["ai", "moduleNews", "page_facts", "page_next", "page_police"],
   "state/district/population": ["ai", "moduleNews", "page_census", "page_facts", "page_next", "page_population"],
