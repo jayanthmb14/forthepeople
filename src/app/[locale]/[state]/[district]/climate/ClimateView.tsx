@@ -40,7 +40,7 @@ const at = (v: number) => `${((TOP - Math.min(TOP, Math.max(BOTTOM, v))) / (TOP 
 const TICKS = [2, 1, 0, -1];
 const YEAR_MARKS = [1960, 1980, 2000, 2020];
 
-function YearBars({ years, base, label, zero }: { years: ClimateYear[]; base: number; label: string; zero: string }) {
+function YearBars({ years, base, label }: { years: ClimateYear[]; base: number; label: string }) {
   const first = years[0].y;
   return (
     <div role="img" aria-label={label} className={s.chart}>
@@ -61,7 +61,6 @@ function YearBars({ years, base, label, zero }: { years: ClimateYear[]; base: nu
             );
           })}
         </div>
-        <span className={s.zeroText}>{zero}</span>
       </div>
       <div className={s.marks}>
         {YEAR_MARKS.map((y) => <span key={y} style={{ left: `${((y - first + 0.5) / years.length) * 100}%` }}>{y}</span>)}
@@ -162,7 +161,7 @@ export default function ClimateView({ locale, state, district, years, heat, hot,
   const hottest = byHeat.filter((x) => tenth(x.mean) === tenth(byHeat[0].mean)).map((x) => x.y).sort();
   const recent = byHeat.slice(0, 10).filter((x) => x.y >= 2016).length;
   const facts = [
-    t("chart.hottest", { years: new Intl.ListFormat(f.intl, { type: "conjunction" }).format(hottest.map(String)), n: one(byHeat[0].mean) }),
+    t("chart.hottest", { years: new Intl.ListFormat(f.intl, { type: "conjunction" }).format(hottest.map(String)), count: hottest.length, n: one(byHeat[0].mean) }),
     t("chart.recent", { n: recent }),
   ];
 
@@ -176,7 +175,8 @@ export default function ClimateView({ locale, state, district, years, heat, hot,
             <span><span aria-hidden className={s.keyHot}><ArrowUp size={16} /></span>{t("chart.up")}</span>
             <span><span aria-hidden className={`${s.keyCool} ftp-hue-sky`}><ArrowDown size={16} /></span>{t("chart.down")}</span>
           </p>
-          <YearBars years={years} base={middle} label={`${t("chart.label", { first: years[0].y, last: years[years.length - 1].y })} ${facts.join(" ")}`} zero={t("chart.zero")} />
+          <YearBars years={years} base={middle} label={`${t("chart.label", { first: years[0].y, last: years[years.length - 1].y })} ${facts.join(" ")}`} />
+          <p className={s.zeroText}>{t("chart.zero")}</p>
           <ul className={s.facts}>{facts.map((x) => <li key={x}>{x}</li>)}</ul>
           <p className={s.small}>
             {t("chart.model", { district: name })} <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" className={s.credit}>{t("chart.credit")}</a>

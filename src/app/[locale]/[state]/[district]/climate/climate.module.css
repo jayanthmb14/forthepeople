@@ -15,7 +15,7 @@
 .bar[data-hot] { border-radius: 2px 2px 0 0; }
 .bar:not([data-hot]) { border-radius: 0 0 2px 2px; }
 .bar[data-strong] { background: var(--hue); }
-.zeroText { position: absolute; left: 0; bottom: 2px; font-size: 13px; line-height: 1.3; color: var(--ftp-text-2); }
+.zeroText { margin: 4px 0 0; padding-inline-start: 34px; font-size: 14px; line-height: 1.45; color: var(--ftp-text-2); }
 .marks { position: relative; height: 20px; margin-top: 6px; }
 .marks span { position: absolute; transform: translateX(-50%); font-size: 13px; line-height: 20px; color: var(--ftp-text-2); font-variant-numeric: tabular-nums; }
 
