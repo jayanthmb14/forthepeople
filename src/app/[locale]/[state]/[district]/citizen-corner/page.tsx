@@ -6,7 +6,7 @@
 
 // Helplines & your rights: whom do I call, and what are my rights?
 //   title and "call 112" → the numbers as cards, grouped by need; a card
-//   calls the number → the rights as cards; one opens in a sheet with 3
+//   calls the number → why to keep the complaint number → the rights as cards; one opens in a sheet with 3
 //   steps, the law and the links → this month's tips, only when there are any → news.
 //
 // Tips come from /api/ai/citizen-tips (written by AI, and marked so); they
@@ -22,12 +22,11 @@ import { HELPLINE_ICON, KINDS, KIND_ICON, RIGHT_ICON, RightSheet, getHelplines, 
 import { LevelTitle, TapPicture } from "@/components/district/pictures";
 import { PhoneCard } from "@/components/services-2/cards";
 import { Row, Rows } from "@/components/services-2/rows";
-import TopicNext from "@/components/facts/TopicNext";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import PageEnd from "@/components/services-1/PageEnd";
 import { useFormat, useModuleText } from "@/i18n/client";
 import { apiQuery } from "@/lib/api-client";
 import { citizenTipsUrl } from "@/lib/page-queries";
-import s from "./citizen.module.css";
 
 interface CitizenTip {
   category: string;
@@ -90,11 +89,13 @@ export default function CitizenCornerPage({ params }: { params: Promise<{ locale
         </Section>
       ))}
 
+      <TopicWhy locale={locale} state={state} district={district} why={{ q: t("why.q"), a: t("why.a") }} />
+
       <Section title={<LevelTitle icon={Scale}>{t("rightsTitle")}</LevelTitle>}>
         <CardGrid cols={colsFor(rights.length)}>
           {rights.map((r) => (
             <TapPicture key={r.id} media={<IconChip icon={RIGHT_ICON[r.id]} size={40} />} title={t(`rights.${r.id}.title`)} onOpen={() => setRight(r)}>
-              <span className={`ftp-body ${s.desc}`} style={{ color: "var(--ftp-text-2)" }}>{t(`rights.${r.id}.desc`, { body: r.body ?? "" })}</span>
+              <span className="ftp-body" style={{ color: "var(--ftp-text-2)" }}>{t(`rights.${r.id}.desc`, { body: r.body ?? "" })}</span>
             </TapPicture>
           ))}
         </CardGrid>
