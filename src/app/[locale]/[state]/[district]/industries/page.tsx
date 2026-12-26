@@ -23,7 +23,7 @@ import { Factory, MapPin } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFactories, useLocalIndustries } from "@/hooks/useRealtimeData";
 import { CardGrid, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, Pill, useShowAll } from "@/components/district/ui";
-import TopicNext from "@/components/facts/TopicNext";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import { PageActions } from "@/components/district/page-kit";
 import AIInsightCard from "@/components/common/AIInsightCard";
 import { downloadCSV } from "@/lib/csv";
@@ -59,6 +59,7 @@ function Shell({
   error,
   csv,
   children,
+  why,
 }: {
   place: Props;
   answer?: React.ReactNode;
@@ -67,6 +68,8 @@ function Shell({
   error: boolean;
   csv: Array<Record<string, string | number | null | undefined>>;
   children: React.ReactNode;
+  /** One "why?" from the figures above. */
+  why: { q: string; a: string } | null;
 }) {
   const mt = useModuleText();
   return (
@@ -77,6 +80,7 @@ function Shell({
       {children}
       {answer && (
         <>
+          {why && <TopicWhy {...place} why={why} />}
           <TopicNext {...place} topic="industries" />
           <div style={{ marginTop: 24 }}>
             <AIInsightCard module="industries" district={place.district} />
@@ -130,6 +134,7 @@ function SugarFactories(place: Props) {
           </>
         )
       }
+      why={owing.length > 0 ? { q: t("sugar.whyQ"), a: t("sugar.whyA") } : recorded.length === 0 ? { q: t("sugar.noFigureQ"), a: t("sugar.noFigureA") } : null}
       csv={factories.flatMap((f) =>
         f.seasonData.map((x) => ({
           factory: f.name,
@@ -195,7 +200,6 @@ function Places(place: Props) {
   return (
     <Shell
       place={place}
-      source={t("sourceLabel")}
       loading={isLoading}
       error={Boolean(error)}
       answer={
@@ -206,6 +210,7 @@ function Places(place: Props) {
           </>
         )
       }
+      why={{ q: t("local.whyQ"), a: t("local.whyA") }}
       csv={places.map((p) => ({
         name: p.name,
         category: p.category ?? "",

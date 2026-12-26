@@ -1,5 +1,4 @@
 {
-  "sourceLabel": "Each place names its source",
   "season": "Season {season}",
   "units": {
     "tonnes": "{n} MT"
@@ -25,7 +24,11 @@
     "owed": "Sugar factories here still owe sugarcane farmers about <num>{amount}</num> from their latest crushing season. <num>{owing}</num> of the <num>{total}</num> factories with a recorded figure have not paid in full.",
     "none": "None of the <num>{total}</num> factories with a recorded figure shows unpaid money to farmers for its latest crushing season.",
     "owes": "Owes {amount}",
-    "listAria": "Sugar factories"
+    "listAria": "Sugar factories",
+    "whyQ": "Why do factories still owe farmers money?",
+    "whyA": "We do not know the reason. Our records say how much is owed, not why. Farmers can ask the factory, or ask the government with an RTI.",
+    "noFigureQ": "Do these factories owe farmers money?",
+    "noFigureA": "We have no figure for that yet. A farmer can ask the factory, or ask the government with an RTI."
   },
   "cat": {
     "itpark": "IT Park",
@@ -84,7 +87,9 @@
   "local": {
     "count": "{district} has <num>{total}</num> {total, plural, one {place} other {places}} listed here.",
     "top": "The most common type is {name} ({n}).",
-    "listAria": "Places"
+    "listAria": "Places",
+    "whyQ": "Why only these places?",
+    "whyA": "These are the ones we have found so far, each with its source inside. There are more in the district."
   },
   "sheet": {
     "location": "Location",
