@@ -38,7 +38,7 @@ import { CardGrid, ErrorBlock, IconChip, LoadingShell, ModulePage, PageHeader, P
 import { DetailList, DetailSheet } from "@/components/district/DetailSheet";
 import { getStateConfig } from "@/lib/constants/state-config";
 import { TapPicture } from "@/components/district/pictures";
-import TopicNext from "@/components/facts/TopicNext";
+import TopicNext, { TopicWhy } from "@/components/facts/TopicNext";
 import PageEnd from "@/components/services-1/PageEnd";
 import { usePlaceName } from "@/components/services-1/kit";
 import { CARD_COLS, Lines } from "@/components/services-2/cards";
@@ -291,6 +291,7 @@ function OfficesPageInner({ params }: { params: Promise<{ locale: string; state:
         </Section>
       )}
 
+      {offices.length > 0 && <TopicWhy locale={locale} state={state} district={district} why={{ q: t("why.q"), a: t("why.a") }} />}
       <TopicNext locale={locale} state={state} district={district} topic="offices" />
       <PageEnd module="offices" locale={locale} state={state} district={district} />
 

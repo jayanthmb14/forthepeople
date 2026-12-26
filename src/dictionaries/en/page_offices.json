@@ -56,6 +56,10 @@
     "closed": "Closed",
     "today": "today",
     "hours": "Usually {hours}, India time.",
-    "note": "{some, select, yes {Open on some Saturdays only. } other {}}Closed on public holidays. The ringed day is today."
+    "note": "{some, select, yes {Open on some Saturdays only. } other {}}The ringed day is today."
+  },
+  "why": {
+    "q": "Why call before I go?",
+    "a": "So that you do not go for nothing. Offices close on public holidays, and hours can change. Ask which papers to bring too."
   }
 }
