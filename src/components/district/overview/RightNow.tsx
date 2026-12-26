@@ -88,7 +88,7 @@ export function useNowTiles(place: Place): NowTile[] {
       note: t("looked", { date: day(looked) }),
       hue: warnings === 0 ? "green" : undefined,
     },
-    prices?.last && { slug: "crops", label: crop(prices.last.name), value: t("perKg", { price: `₹${f.number(prices.last.per100kg / 100, { maximumFractionDigits: 2 })}` }), note: `${prices.last.market}, ${day(prices.date)}` },
+    prices?.last && { slug: "crops", label: crop(prices.last.name), value: t("perKg", { price: `₹${f.number(prices.last.per100kg / 100, { minimumFractionDigits: prices.last.per100kg % 100 ? 2 : 0, maximumFractionDigits: 2 })}` }), note: `${prices.last.market}, ${day(prices.date)}` },
     courts && { slug: "courts", label: mt.label("courts"), value: t("courts", { n: courts.waiting, shown: f.number(courts.waiting) }), note: day(courts.date) },
     taps && { slug: "jjm", label: mt.label("jjm"), value: t("taps", { n: f.number(taps.of100) }), note: day(taps.date) },
     schools && { slug: "schools", label: mt.label("schools"), value: t("schools", { n: schools.schools, shown: f.number(schools.schools) }), note: schools.year },
